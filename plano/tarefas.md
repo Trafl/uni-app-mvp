@@ -82,9 +82,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.3.
   - *Pronto quando:* os exemplos numéricos da spec 5.8, os casos sem cor e as permissões passam na suíte SQL local.
   - *Situação:* a função SQL já existente foi validada nos pontos da tabela, nos limites, com fator configurável e para mestre, jogador, NPC liberado e não liberado. As 139 verificações da suíte SQL passaram.
-- [ ] **F2.5** Paleta de dez pontos e interpolação LAB no front com chroma-js, com testes unitários nos pontos e na transição de 1,3 para 1,6.
+- [x] **F2.5** Paleta de dez pontos e interpolação LAB no front com chroma-js, com testes unitários nos pontos e na transição de 1,3 para 1,6.
   - *Depende de:* F2.4.
   - *Pronto quando:* 1,3 aparece verde escuro e 1,6 vermelho claro, com degradê contínuo entre eles.
+  - *Situação:* criada a função compartilhada de paleta/interpolação LAB com `chroma-js`; testes cobrem os dez pontos, o degradê entre verde escuro e vermelho claro, limites e ausência de cor. Build, 31 testes unitários e 1 E2E passaram. A integração visual às fichas e listas fica para F2.22.
 - [x] **F2.6** Seções e entradas: criar, renomear, reordenar (dnd-kit) e apagar. Apagar seção mostra a contagem de entradas e pede confirmação.
   - *Pronto quando:* apagar uma seção remove as entradas, e o app mostra a contagem antes de apagar.
   - *Situação:* editor integrado à ficha do jogador para criar, editar, ordenar e excluir seções e entradas, com confirmação e contagem antes de apagar seção; layout reorganizado e validado manualmente pelo usuário. Testes SQL de permissões, build, 17 testes unitários e 1 E2E passaram. Manual correspondente: ficha do personagem; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
