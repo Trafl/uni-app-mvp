@@ -67,6 +67,18 @@ where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR';
 select check_('atributo aceita valor negativo sem remover os demais',
   (select count(*) = 9 and bool_or(codigo = 'FOR' and valor = -1)
    from atributos_personagem where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001'));
+select check_('atributo aceita dado com 20 caracteres',
+  t_erro($q$update atributos_personagem set dado = repeat('D', 20)
+    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$) = false);
+select check_('dado com 20 caracteres fica gravado',
+  (select char_length(dado) = 20 from atributos_personagem
+   where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'));
+select check_('atributo recusa dado com mais de 20 caracteres',
+  t_erro($q$update atributos_personagem set dado = repeat('D', 21)
+    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$));
+select check_('atributo recusa valor não inteiro',
+  t_erro($q$update atributos_personagem set valor = 'texto'
+    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$));
 
 -- Atributos: Trafal soma 36912 (valores da ficha), Luca soma 36000.
 update atributos_personagem set valor = 4359 where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'FOR';
@@ -169,6 +181,11 @@ select check_('criação, edição e reordenação pelo dono persistem, sem alte
       or (id = 'f1110006-0000-0000-0000-000000000006' and not visivel_ao_jogador and valor = 'Ainda oculto')) = 3);
 
 -- ---------- permissões de leitura ----------
+select as_('mestre@x.com');
+select check_('mestre vê o poder total de qualquer ficha',
+  poder_total('bbbbbbbb-0000-0000-0000-000000000002') = 36000);
+select como_postgres();
+
 select as_('jog1@x.com');
 select check_('jogador vê NPC liberado (Rainha) e não vê Goblin',
   (select count(*) from personagens where tipo = 'NPC') = 1);

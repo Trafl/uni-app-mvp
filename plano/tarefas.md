@@ -71,8 +71,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F2.2** Cabeçalho em linhas (`campos_cabecalho`): criar, editar e reordenar campos livres, com visibilidade campo a campo em NPC.
   - *Pronto quando:* campo oculto de NPC não sai do banco para o jogador.
   - *Situação:* políticas e tipos já estavam nas migrações ativas. Suíte SQL ampliada para validar criação, edição, ordenação e visibilidade: o mestre vê e altera tudo, o jogador edita o próprio PC, e campos ocultos ou de NPC não liberado não chegam ao jogador. `supabase db reset` e suítes SQL passam; build, testes unitários e E2E passam. A lista local de `pivolluz@gmail.com` (mestre) e `uniappmvc@gmail.com` (jogador) foi restaurada após o reset.
-- [ ] **F2.3** Atributos: valor inteiro, dado (até 20 caracteres) e destaque. Poder total pela função SQL.
+- [x] **F2.3** Atributos: valor inteiro, dado (até 20 caracteres) e destaque. Poder total pela função SQL.
   - *Pronto quando:* o poder total aparece só para o mestre e o dono, e o jogador não recebe o número de outra ficha.
+  - *Situação:* schema, políticas e função SQL já existiam nas migrações; suíte ampliada para validar dados de até 20 caracteres, rejeição de texto acima do limite e de valor não inteiro, além do poder total para mestre e dono e do retorno nulo para outro jogador. Reset e suítes locais passam (90 testes de fichas e 4 de login); build, 8 testes unitários e 1 E2E passam. A lista local do mestre e do jogador foi restaurada após o reset; será necessário autenticar novamente.
 - [ ] **F2.4** Cor de ameaça (spec 5.8):
   - função SQL com logaritmo de base 3, extremo fixo em 3 vezes, lido de `configuracao_mesa`;
   - paleta de dez pontos e interpolação em LAB com chroma-js, no front;
