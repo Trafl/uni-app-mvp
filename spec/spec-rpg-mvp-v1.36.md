@@ -1,0 +1,961 @@
+# Spec: App de Informações da Campanha de RPG
+
+**Versão:** 1.36 (MVP)
+**Status:** decisões confirmadas, falta revisão final
+
+---
+
+## 1. Objetivo
+
+Centralizar as informações da campanha (fichas, lore, itens, relações entre personagens, chat e planejamento das sessões) em um único aplicativo, acessível pelo celular e pelo computador, para que o mestre e os jogadores não dependam de memória, papel ou arquivos perdidos.
+
+## 2. Escopo do MVP
+
+- Uma campanha (uma mesa).
+- Um mestre.
+- Jogadores (personagens jogadores, os PCs).
+- NPCs controlados pelo mestre, com nível de ameaça em relação aos PCs (seção 5.8).
+- Imagens em fichas, itens, pastas e documentos da lore.
+- Textos com imagens embutidas na lore, nos conhecimentos e na ficha, para dar imersão à leitura.
+- Links entre nós da lore, mesmo em pastas diferentes.
+- Linha do tempo da lore.
+- Versões salvas das fichas (até 5 por ficha, somente texto).
+- Biblioteca compartilhada de pixel art, no armazenamento do Supabase.
+
+## 3. Atores e permissões
+
+O mestre é também o administrador do sistema, com acesso total: pode fazer tudo o que esta tabela mostra, em qualquer ficha, item, nó da lore e imagem.
+
+| Ação | Mestre | Jogador |
+|---|---|---|
+| Ver a própria ficha | Sim | Sim |
+| Ver fichas de outros jogadores | Sim | Só as liberadas pelo dono (por parte, seção 5.10) ou arquivadas |
+| Liberar partes da própria ficha a jogadores escolhidos (5.10) | Sim, em qualquer ficha | Sim, na própria ficha, enquanto ela estiver ativa |
+| Ver NPCs | Sim | Só os liberados pelo mestre, e só o nome |
+| Ver seções, campos do cabeçalho, anotações e itens de um NPC liberado | Sim | Só o que o mestre marcar como visível |
+| Criar e editar fichas | Sim (todas) | Só a própria |
+| Apagar fichas de NPC | Sim | Não |
+| Apagar fichas de PC | Sim, mas o certo é arquivar | Não |
+| Marcar morte de PC (arquiva a ficha) | Sim | Não |
+| Editar ficha arquivada (PC morto) | Sim | Não, só leitura |
+| Decidir sobre itens de PC arquivado (6.9) | Sim | Não |
+| Criar, renomear, reordenar e apagar seções e campos | Sim (em qualquer ficha) | Só na própria ficha |
+| Marcar seção, campo do cabeçalho, anotação ou imagem de NPC como visível ao jogador | Sim | Não |
+| Adicionar, trocar ou remover imagem da ficha | Sim (em qualquer ficha) | Só na própria ficha |
+| Escolher pixel art da biblioteca para uma ficha | Sim (em qualquer ficha) | Só na própria ficha |
+| Adicionar pixel art à biblioteca compartilhada | Sim | Sim, e fica disponível a todos |
+| Salvar e restaurar versão da ficha | Sim (em qualquer ficha) | Só a própria |
+| Editar os blocos de maestrias e perícias e o destaque de atributo | Sim (em qualquer ficha) | Só na própria ficha, enquanto ela estiver ativa |
+| Ver maestrias de NPC | Sim | Só as marcadas como visíveis, se o NPC estiver liberado |
+| Ver o próprio poder total | Sim | Sim |
+| Ver poder total de outras fichas | Sim | Não |
+| Ver cor de ameaça de outras fichas (seção 5.8) | Sim, com número e cor | Só a cor. Em NPC, se o mestre liberar. Em PC, a cor de qualquer PC |
+| Liberar nível de ameaça de um NPC ao jogador | Sim | Não |
+| Criar itens | Sim, vão para o armazém | Sim, vão para a própria ficha |
+| Adicionar, trocar ou remover imagem de item | Sim (em qualquer item) | Só nos itens da própria ficha |
+| Escolher pixel art da biblioteca para um item | Sim (em qualquer item) | Só nos itens da própria ficha |
+| Retirar item de qualquer ficha ou NPC | Sim | Não |
+| Marcar item de NPC como visível ao jogador | Sim | Não |
+| Passar item para outro PC | Sim | Sim |
+| Ativar ou desativar item na ficha | Sim | Sim, na própria ficha |
+| Relações (NPCs e PCs conhecidos) | Ver e editar todas | Ver e editar as próprias |
+| Afinidade (1 a 10 corações) | Define em qualquer relação | Define nas próprias relações |
+| Sistema de jogo (PDF e links, seção 5.5) | Gerencia | Vê |
+| Notas do mestre | Lê e edita | Não vê |
+| Anotações do jogador | Vê | Lê e edita as próprias |
+| Lore (pastas e documentos), inclusive texto e imagens | Cria, edita, apaga, libera e envia imagens | Lê o que foi liberado |
+| Conhecimentos criados pelo jogador, inclusive texto e imagens | Vê | Cria e edita os da própria ficha |
+| Guia da aventura do dia | Cria, edita e apaga | Não vê |
+| Linkar PCs, NPCs, itens e lore em textos (lore, guia, entradas e anotações) | Sim | Só itens da própria ficha (ver seção 16) |
+| Chat da mesa | Sim | Sim |
+| Avisos automáticos de afinidade e de transferência de item | Recebe (ver seções 5.4 e 6.4) | Recebe só os de transferência em que está envolvido |
+| Manual de uso | Sim | Sim |
+
+## 4. Autenticação e acesso
+
+- Login com Google, via Supabase Auth, restrito a e-mails autorizados.
+- **Fluxo:**
+  1. O mestre cadastra no sistema o e-mail de cada jogador.
+  2. Só depois disso o jogador consegue entrar, fazendo login com Google usando esse mesmo e-mail.
+  3. Contas Google com e-mails não cadastrados são recusadas.
+- O login fica salvo no navegador, então o usuário não precisa entrar toda vez.
+- Não existe cadastro aberto. O app não aceita qualquer conta Google.
+
+## 5. Fichas
+
+### 5.1 Tipos
+- **PC:** personagem jogador. Tem um dono. Cada jogador tem um PC ativo por vez. Só o mestre marca a morte de um personagem. Quando ele faz isso, a ficha fica arquivada, e o jogador cria outro. A nova ficha começa zerada (seção 16.1, decisão 82). Os itens do personagem morto ficam na ficha arquivada (seção 6.9), que fica só para leitura do jogador. O mestre pode apagar um PC, mas o certo é arquivar (decisão 86).
+- **NPC:** personagem controlado pelo mestre. Ao ser liberado, o jogador vê somente o nome, e o resto fica oculto até o mestre liberar cada parte.
+
+### 5.2 Estrutura
+
+A ficha é totalmente livre. Não há seções fixas nem um modelo obrigatório.
+
+- **Nome:** campo obrigatório da ficha, guardado fora do cabeçalho. É o único dado de um NPC que o jogador vê ao liberar a ficha.
+- **Cabeçalho:** campos chave/valor criados livremente (raça, classe, nível, cor da aura etc.). Cada ficha tem os campos que fizerem sentido para ela. Em NPC, cada campo pode ser marcado como *visível ao jogador*. Os nove atributos base não ficam aqui (ver seção 5.8).
+- **Seções:** blocos criados por quem edita a ficha. O usuário pode criar, renomear, reordenar e apagar seções quando quiser. Cada ficha tem as próprias seções. Por exemplo, a ficha da Trafal tem Tatuagens, Livros e Selos, mas outras fichas podem ter seções completamente diferentes.
+- **Entradas dentro das seções:** cada entrada tem título, campos chave/valor opcionais e descrição em markdown. Também são criadas, editadas, reordenadas e apagadas livremente. O comando `/` funciona nas entradas e nas anotações (ver seção 7.8).
+- **Apagar seção:** o app pede confirmação e mostra quantas entradas ela tem, como "Apagar a seção Tatuagens e suas 5 entradas?".
+- **Anotações livres:** texto em markdown no fim da ficha.
+- **Ficha nova:** começa vazia, sem seções. O usuário monta a estrutura do zero.
+- **Visibilidade em NPC:** as seções, os campos do cabeçalho, as anotações, as imagens e os itens de um NPC são ocultos ao jogador por padrão. O mestre marca como visível só o que o jogador pode saber.
+- **Liberação de NPC:** ao liberar a ficha de um NPC, o jogador vê somente o nome. Todo o resto (cabeçalho, imagens, seções, itens e anotações) fica oculto até o mestre liberar. O cabeçalho é liberado campo a campo.
+
+A estrutura não depende de um sistema de RPG. Quando o sistema for incluído (fora do MVP), modelos prontos por sistema podem ser oferecidos, mas sem mudança no banco.
+
+### 5.3 Abas da ficha
+
+A ficha de cada personagem tem estas abas:
+
+1. **Ficha:** nome, cabeçalho, imagem, atributos, maestrias e perícias (seção 5.9), seções, anotações livres e cor de ameaça (seção 5.8). Conteúdo principal.
+2. **Itens:** itens do personagem, com aba separada para os inativos (ver seção 6).
+3. **Conhecimentos:** dois grupos:
+   - *Liberados pelo mestre* (somente leitura, vindos da lore, ver seção 7). São referências vivas ao nó da lore: o jogador sempre vê o texto atual. Podem trazer texto e imagens.
+   - *Criados pelo jogador* (editáveis pelo dono da ficha). Também podem trazer texto e imagens (ver seção 7.6).
+4. **Relações:** PCs e NPCs que o personagem conhece. Cada linha mostra só o nome, o ícone e a afinidade (ver seção 5.4). A lista completa de NPCs fica na aba NPC (seção 5.5).
+5. **Anotações do jogador:** coisas importantes que não são conhecimento, como pendências, promessas e dicas de jogo. Editável pelo dono. Visível ao dono e ao mestre. Em NPC, editada pelo mestre e oculta ao jogador até ele liberar.
+6. **Notas do mestre:** texto livre lido e editado somente pelo mestre. Nunca é liberado ao jogador. Para passar uma informação ao jogador, o mestre usa a liberação da lore ou outro meio ainda a definir (seção 16.2).
+
+### 5.4 Relações e afinidade
+
+- Cada relação liga a ficha a um NPC ou a outro PC, com um valor de afinidade de **1 a 10 corações**.
+- **Quem define a afinidade:** o mestre, em qualquer relação, e o jogador, nas relações da própria ficha.
+- O jogador vê apenas as próprias relações. Ele não vê relações de outros personagens.
+- As relações de um NPC, com PCs ou com outros NPCs, são vistas só pelo mestre.
+- Se a relação aponta para outro PC, o jogador vê só o nome, não a ficha desse PC.
+- Se a relação aponta para um NPC que não foi liberado, ela não aparece para o jogador.
+- Cada relação tem uma nota curta opcional, editável por quem tem permissão sobre a relação.
+- No MVP, a afinidade não guarda histórico de alterações.
+- **Aviso de alteração:** quando um jogador altera a afinidade de uma relação da própria ficha, o mestre recebe um aviso automático, como "Luca aumentou em 1 coração com Icarus." ou "Luca diminuiu em 2 corações com Icarus.".
+  - O aviso é enviado em tempo real, por um canal privado entre o jogador e o mestre. Ele não aparece no chat da mesa.
+  - O aviso não é gravado no servidor. Se o mestre estiver offline, não o recebe depois.
+  - Alterações feitas pelo próprio mestre não geram aviso.
+  - O aviso não é um histórico. A afinidade continua sem histórico no MVP.
+
+### 5.5 Abas rápidas
+
+A barra de abas é fixa e predefinida, visível em todas as telas. As abas mudam conforme o papel de quem usa. A lista proposta está em debate (seção 16.2).
+
+- **Jogador:** Chat, Lore, Ficha, NPC e Sistema de jogo e ajuda. O jogador não vê o armazém de itens.
+- **Mestre:** Chat, Lore, Fichas, NPC, Armazém de itens, Guia da aventura e Sistema de jogo e ajuda.
+
+Sistema de jogo e ajuda ficam numa aba só, nos dois papéis: PDFs e links de referência, com o manual do papel.
+
+**Tela inicial do jogador:** tem um botão para criar a ficha. Se o jogador já tem PC ativo, o app abre direto a ficha do personagem. O desenho da tela ainda será definido (seção 16.2).
+
+Cada aba:
+- **Ficha:** a ficha do PC ativo do jogador (seção 5.3). O mestre vê a lista de fichas de PC.
+- **NPC:** lista de NPCs. O jogador vê só os liberados, com nome e ícone, como na regra de NPC liberado (seção 5.1). O mestre vê todos, com a ficha completa.
+- **Armazém de itens:** os itens sem dono, com as regras da seção 6. Só o mestre acessa esta aba.
+- **Guia da aventura:** só o mestre (seção 8).
+- **Sistema de jogo:** o PDF do sistema, enviado pelo mestre, e uma lista de links de referência com nome, link (opcional), texto de referência (opcional) e ordem. Só o mestre envia e edita. Todos veem. O PDF tem limite de 15 MB e fica no Storage privado, em pasta própria, separada da biblioteca de pixel art (decisão 83). A integração com o sistema fica para o backlog.
+- **Chat:** seção 9.
+- **Ajuda:** o manual do papel de quem usa (seção 11).
+
+### 5.6 Imagens da ficha
+
+A ficha de PC e de NPC pode ter três tipos de imagem:
+
+- **Ícone:** pequeno, de lado maior de até **128 px**, em pixel art, exibido em 32 × 32. Aparece em listas, em relações e em cards de personagem. Pode ser escolhido na biblioteca de pixel art ou enviado e marcado como pixel art.
+- **Retrato:** grande, com lado maior escolhido entre **128 px e 1600 px** (ver seção 12.7), padrão 1080 px. Aparece no topo da ficha.
+- **Imagens dentro do texto:** as entradas e as anotações livres da ficha podem ter imagens embutidas, do mesmo jeito que na lore (ver seção 7.6), com lado maior de até 1600 px.
+
+Regras:
+- Quem pode definir ou trocar cada imagem segue a tabela da seção 3: o mestre em qualquer ficha, e o jogador na própria.
+- A imagem de uma ficha de PC é visível só ao dono e ao mestre.
+- O ícone e o retrato de um NPC ficam ocultos ao jogador até o mestre marcar a imagem como visível. Enquanto estiver oculta, o app mostra uma imagem padrão no lugar.
+- Ao trocar uma imagem, a anterior continua na biblioteca. Ela só é apagada manualmente pelo mestre (seção 12.7).
+
+### 5.7 Versões da ficha
+
+- Antes de modificar uma ficha, o dono ou o mestre pode tocar em "Salvar versão". O app guarda uma cópia do texto da ficha: atributos, maestrias, perícias, cabeçalho, seções, entradas e anotações livres, com data e nome opcional.
+- **Somente texto.** As imagens não entram na versão. Elas ficam na biblioteca e não são alteradas pela restauração.
+- A ficha pode ser restaurada para uma versão salva. O mestre pode restaurar versões de qualquer ficha. O jogador restaura as da própria ficha.
+- Antes de restaurar, o app salva o estado atual como uma nova versão, para que nada se perca. Essa versão conta no limite de 5.
+- Itens e relações não entram na versão e não são alterados pela restauração.
+- O app guarda as últimas **5 versões** de cada ficha. Ao salvar a sexta, a mais antiga é apagada.
+- Versões de NPC são vistas somente pelo mestre.
+- As versões fazem parte do backup (seção 10).
+
+### 5.8 Atributos, cor de ameaça e poder total
+
+Toda ficha, de PC ou NPC, tem os nove atributos base, sempre os mesmos e sempre todos, mesmo que zerados ou negativos:
+
+- **FOR:** Força
+- **CON:** Constituição
+- **DES:** Destreza
+- **AGI:** Agilidade
+- **INT:** Inteligência
+- **VON:** Força de Vontade
+- **PER:** Percepção
+- **CAR:** Carisma
+- **ENE:** Energia
+
+Cada atributo tem:
+- **Valor:** número inteiro, que pode ser zero ou negativo.
+- **Dado:** texto livre, digitado na ficha (por exemplo D4, D6, D20 ou D100). Por enquanto é só informação, sem efeito no cálculo.
+- **Destaque:** marcação sim ou não, feita à mão pelo dono da ficha ou pelo mestre. Quando está marcado, o app destaca o atributo na ficha. Não altera nenhum cálculo.
+
+Bônus efetivo, multiplicador e bônus de escalada ficam para o backlog (seção 14).
+
+Os nove atributos ficam fora do cabeçalho livre. Assim, todas as fichas têm o mesmo conjunto, e a comparação entre elas é justa.
+
+- **Poder total:** soma dos nove valores. Bônus, dados e multiplicadores não entram na soma.
+- **Referência:** a ficha de referência é o PC ativo de quem olha. Para o mestre, a comparação pode ser feita com qualquer PC.
+- **PC ativo:** cada jogador tem um PC ativo por vez. Quando o mestre marca a morte do personagem, o jogador cria outro, que passa a ser o ativo. A ficha anterior fica arquivada e continua visível aos jogadores, como os demais PCs, porque pode estar citado na lore ou nos conhecimentos.
+- **Cálculo da cor:** a comparação é pela razão entre os poderes (poder da ficha observada ÷ poder da referência). Essa razão é convertida para um valor de −1 a 1 com logaritmo de base 3:
+  - 3 vezes mais poder, ou mais: +1 (extremo).
+  - Igual: 0.
+  - Um terço do poder, ou menos: −1 (extremo).
+  - Como é logaritmo, os dois lados são simétricos. Por exemplo, 2 vezes mais poder fica perto de +0,63, e 1,5 vez fica perto de +0,37.
+- **Paleta provisória:** dez pontos de cor, do extremo fraco ao extremo forte. O app interpola entre eles para formar o degradê contínuo. Vermelho e azul têm quatro tons cada, e o verde é o centro:
+  - −1: azul claro (extremo fraco).
+  - −0,631: azul médio-claro.
+  - −0,5: azul normal.
+  - −0,428: azul escuro.
+  - 0: verde (equivalente).
+  - +0,239: verde escuro (transição entre o verde e o vermelho).
+  - +0,428: vermelho claro.
+  - +0,5: vermelho normal.
+  - +0,631: vermelho forte.
+  - +1: vermelho escuro (grande ameaça, 3 vezes ou mais).
+- **Como ler a cor:** quanto mais vermelho e escuro, mais forte a ficha observada é em relação à referência. Vermelho escuro significa que ela tem pelo menos 3 vezes o poder da referência. Azul claro significa que ela tem um terço do poder ou menos.
+- **Precisão:** a diferença de poder é calculada com casas decimais, o que dá mais flexibilidade ao degradê. O valor final tem três casas decimais. Os atributos em si continuam inteiros.
+- **Exemplos de cálculo:** a cor depende da razão exata, então duas fichas com diferença pequena já ficam com tons diferentes. Valores arredondados em três casas:
+
+  | Razão (poder observado ÷ poder da referência) | Valor da cor | Leitura |
+  |---|---|---|
+  | 0,333 (1 ÷ 3) ou menos | −1,000 | azul claro, extremo fraco |
+  | 0,500 (1 ÷ 2) | −0,631 | azul médio-claro |
+  | 0,577 (1 ÷ √3) | −0,500 | azul normal |
+  | 0,625 (1 ÷ 1,6) | −0,428 | azul escuro |
+  | 0,769 (1 ÷ 1,3) | −0,239 | entre o verde e o azul escuro |
+  | 1,000 | 0,000 | verde, equivalente |
+  | 1,300 | 0,239 | verde escuro |
+  | 1,600 | 0,428 | vermelho claro |
+  | 1,732 (√3) | 0,500 | vermelho normal |
+  | 2,000 | 0,631 | vermelho forte |
+  | 3,000 ou mais | 1,000 | vermelho escuro, extremo |
+
+  Com essa paleta, 1,3 fica verde escuro e 1,6 fica vermelho claro. As duas cores são diferentes, e a escala continua contínua: quanto maior a razão, mais a cor se afasta do verde.
+- **Interpolação de cor:** o degradê é calculado no espaço de cor LAB (ou LCH), e não em RGB direto. Assim, as cores intermediárias entre verde e vermelho não ficam marrons ou opacas, e a diferença entre 1,3 (verde escuro) e 1,6 (vermelho claro) continua visível. A biblioteca de cor é definida na seção 12.2.
+- **Casos sem cor:**
+  - Jogador sem PC ativo, por exemplo logo depois que o personagem morreu e antes de criar ou ativar outro: as cores das outras fichas não aparecem, porque não há referência.
+  - Referência com poder igual ou abaixo de zero: a razão não existe, então a cor não aparece.
+  - Ficha observada com poder igual ou abaixo de zero, comparada a uma referência positiva: −1 (azul claro, extremo fraco).
+- **Quem vê o quê:**
+  - *Mestre:* vê os atributos e o poder total de todas as fichas, e a cor de cada ficha em relação a qualquer PC.
+  - *Jogador:* vê os próprios atributos e o próprio poder total. Nas outras fichas, vê só a cor, em relação ao próprio PC ativo. Para NPC, a cor aparece só se o mestre liberar a cor, e os atributos só se o mestre liberar os atributos.
+  - Se o mestre liberar os atributos de um NPC, o jogador também consegue somar o poder total dele. Por isso a liberação dos atributos é separada da liberação da cor.
+- **Atualização:** a cor é recalculada quando um atributo muda.
+- **Cálculo no banco:** atributos de PC nunca vão ao navegador de outro jogador. A razão entre duas fichas é calculada no banco, na hora de exibir, para cada par de fichas. Nada disso é guardado. O navegador recebe só o valor da cor, e a paleta e a interpolação ficam no front (seção 12.3).
+- **Efeito conhecido (decisão 59):** como o jogador vê o próprio número, a cor das outras fichas permite estimar o poder delas.
+
+### 5.9 Maestrias e perícias
+
+Maestrias são habilidades ligadas a um atributo. No MVP, elas são um texto livre em markdown, dentro da ficha, no bloco "Maestrias", ao lado das anotações. Na ficha do Trafal, por exemplo, Manipulação Volúvel e Mãos Relâmpago são de Destreza, e Corpo Relâmpago é de Agilidade.
+
+- O bloco de maestrias é um texto em markdown, com o mesmo editor das anotações. Pode ter links (comando `/`, seção 7.8). No MVP, não aceita imagens.
+- O atributo ligado a cada maestria aparece no próprio texto, como o mestre ou o jogador escrever.
+- Os atributos que têm maestria podem ser destacados com a marcação de destaque (seção 5.8). O destaque é uma marcação manual, sem cálculo.
+- Perícias seguem a mesma regra: um bloco de texto em markdown, no bloco "Perícias" da ficha, com o mesmo editor, links e sem imagens. Também são agrupadas por atributo no texto, como na ficha do Trafal (Força, Constituição, Destreza, Percepção e Inteligência). Não entram no poder total nem têm efeito mecânico no MVP.
+- Os blocos de maestrias e de perícias entram na versão da ficha (5.7) e no backup (seção 10).
+- Maestrias não entram na soma do poder total e não alteram os valores dos atributos. Os efeitos mecânicos ficam para o backlog (seção 14).
+- Visibilidade e edição seguem as anotações (seção 5.3): dono e mestre veem. Em NPC, cada bloco (maestrias e perícias) fica oculto ao jogador até o mestre marcá-lo como visível.
+
+### 5.10 Liberação de ficha de PC
+
+- Por padrão, a ficha de um PC só é vista pelo dono e pelo mestre. Outro jogador não vê, mesmo que tenha relação com o personagem.
+- O dono pode liberar a ficha a jogadores escolhidos, um por um. Não é liberação para todos, porque o grupo pode ter jogadores de lados opostos.
+- Em cada liberação, o dono escolhe as partes visíveis, com a mesma lista das fichas de NPC: nome, cabeçalho, cor de ameaça, atributos e poder total, imagens, seções, anotações, maestrias e perícias, e itens. As notas do mestre nunca entram.
+- O dono pode mudar ou revogar a liberação a qualquer momento. O mestre sempre vê tudo.
+- A liberação é por ficha. Um PC novo não herda as liberações do anterior.
+- **Ficha arquivada (PC morto):** fica visível a todos os jogadores, somente para leitura. Ao arquivar, o mestre marca quais partes ficam visíveis. O padrão proposto é nome e cabeçalho (seção 16.2).
+- A ficha liberada aparece para o jogador pela aba Relações e pelos links de PC nos textos (seção 7.8).
+
+## 6. Itens
+
+### 6.1 Regras gerais
+- Cada item tem um **ID aleatório de 10 caracteres** (letras e números), gerado no cliente e único no banco.
+- Um item está sempre em um de três estados:
+  - **No armazém:** sem dono. Qualquer jogador pode reivindicar pelo ID.
+  - **Ativo** em uma ficha (ou NPC).
+  - **Inativo** em uma ficha. Continua na ficha, mas fica na aba de inativos.
+
+### 6.2 Criação
+- Jogador cria item → vai direto para a própria ficha, ativo.
+- Mestre cria item → vai para o armazém. Para entregar, o mestre passa o ID ao jogador.
+
+### 6.3 Reivindicação
+- O jogador digita o ID e o item é adicionado à sua ficha, desde que esteja no armazém.
+- A reivindicação é feita por uma função do banco, que verifica o estado do item e faz a troca em uma única operação. Isso evita que dois jogadores peguem o mesmo item ao mesmo tempo.
+- Quem souber o ID pode reivindicá-lo. O grupo aceita esse risco (ver seção 16).
+
+### 6.4 Transferência entre PCs
+- Jogador pode passar um item da sua ficha para outro PC.
+- A transferência é direta, sem confirmação do recebedor. Ela aparece na ficha do recebedor.
+- Assim como a reivindicação, é feita por função do banco.
+- A imagem do item vai junto com ele.
+- **Aviso:** quando a transferência acontece, o mestre e os dois jogadores envolvidos recebem um aviso automático, como "Luca mandou algo para Icarus.". O aviso não diz qual é o item e vai por canal privado, não pelo chat da mesa.
+- O aviso não é gravado no servidor. Quem estiver offline não o recebe, mas a transferência continua aparecendo na ficha do recebedor.
+
+### 6.5 Retirada
+- Somente o mestre pode retirar um item de uma ficha ou NPC, ativo ou inativo.
+- O item retirado volta para o armazém. Não é apagado.
+
+### 6.6 Ativar e desativar
+- O dono da ficha pode ativar ou desativar os próprios itens.
+- O mestre pode ativar ou desativar qualquer item.
+
+### 6.7 Visibilidade de itens de NPC
+
+Liberar a ficha de um NPC não libera automaticamente os itens dele.
+
+- Cada item de NPC tem uma flag **"visível ao jogador"**, desligada por padrão.
+- O mestre liga a flag item a item, para mostrar só o que o jogador pode saber.
+- Itens de PC são visíveis apenas ao dono e ao mestre. Outro PC não vê, mesmo que a ficha esteja em contato com ele por uma relação.
+- Quando um item de NPC é entregue a um PC, ele passa a ser do PC e segue as regras de item de PC.
+
+### 6.8 Imagem do item
+
+- Cada item pode ter **uma imagem**, opcional, de tamanho de ícone (lado maior de até **128 px**, exibido em 32 × 32).
+- A imagem pode ser **enviada** ou **escolhida** na biblioteca de pixel art (ver seção 12.7). Ícones de item costumam ser pixel art.
+- Quem pode definir ou trocar a imagem segue a tabela da seção 3: o mestre em qualquer item, e o jogador só nos itens da própria ficha.
+- A imagem de um item de NPC segue a flag "visível ao jogador": se o item estiver oculto, a imagem também fica oculta.
+- Ao trocar ou remover a imagem, o arquivo anterior continua na biblioteca (seção 12.7).
+
+### 6.9 Itens de PC arquivado
+
+- Quando o mestre marca a morte de um PC, nenhum item é movido. Os itens ficam na ficha arquivada.
+- O mestre recebe um aviso pendente, com o nome do personagem e a quantidade de itens, perguntando o que fazer. As opções são:
+  - **Retirar:** os itens voltam ao armazém (seção 6.5).
+  - **Deixar com o personagem:** os itens continuam na ficha arquivada.
+- O aviso fica guardado até o mestre decidir. Ele pode decidir depois, a qualquer momento, pela ficha arquivada. Ao contrário dos avisos de afinidade e de transferência, este não é só em tempo real: ele continua pendente se o mestre estiver offline.
+- Enquanto os itens estiverem na ficha arquivada, os jogadores não podem transferi-los nem reivindicá-los. Só o mestre os retira.
+- Itens deixados com o personagem seguem a regra de itens de PC (seção 6.7): visíveis só ao dono e ao mestre.
+
+## 7. Lore (mundo)
+
+### 7.1 Estrutura
+- Árvore de **pastas dentro de pastas**, sem limite de profundidade.
+- Dois tipos de nó: **pasta** (contém outros nós) e **documento** (texto em markdown). Pastas podem ter uma data opcional. Cada documento fica em uma única pasta.
+- Nomes como dimensão, universo, galáxia, sistema solar, planeta, continente e reino são sugestões, não níveis fixos.
+
+### 7.2 Edição
+- Somente o mestre cria, edita, move e apaga nós.
+
+### 7.3 Imagens da lore
+
+- **Pasta:** pode ter um **ícone** em pixel art, de lado maior de até **128 px**, exibido em 32 × 32, escolhido na biblioteca de pixel art ou enviado e marcado como pixel art. Serve para identificar a pasta na árvore.
+- **Documento:** pode ter uma **capa**, de lado maior de até **1600 px**. Serve para cenas, cidades, batalhas e acontecimentos.
+- Ao abrir o documento, a capa aparece no topo, em tela cheia com toque para ampliar.
+- A imagem segue a mesma visibilidade do nó: o jogador só vê se o nó estiver liberado para a sua ficha.
+- Ao trocar ou remover a imagem, a anterior continua na biblioteca (seção 12.7).
+- Somente o mestre envia e troca imagens da lore.
+
+### 7.4 Liberação para fichas
+Liberação é feita por ficha, em nível de nó. Cada nó guarda uma allowlist com os IDs das fichas de PC que podem vê-lo, então o conteúdo vai só para a pessoa certa. Um mesmo nó pode estar liberado para um jogador e não para outro. Como a liberação é por ficha, um PC novo não herda as liberações do anterior (decisão 82).
+
+- **Liberar pasta inteira:** ao clicar em "liberar" numa pasta, o mestre recebe um diálogo com duas opções:
+  - **Liberar tudo:** libera a pasta e tudo que está dentro dela, inclusive o conteúdo criado depois.
+  - **Selecionar:** abre a árvore da pasta com caixas de marcação. Só o que o mestre marcar é liberado.
+- **Liberar um documento** isolado também é possível.
+- **Revogar:** o mestre pode remover qualquer liberação.
+- Um nó liberado de forma recursiva cobre todos os filhos, inclusive os criados depois.
+- Um nó liberado por seleção vale só para ele, não para os filhos.
+
+### 7.5 Visibilidade
+- Cada jogador vê somente os nós liberados para a sua ficha.
+- Um mesmo nó pode ser liberado para jogadores diferentes, e cada um vê uma parte diferente da árvore.
+- Documentos e pastas liberados aparecem na aba Conhecimentos da ficha, como referências vivas: se o mestre editar o documento, o jogador vê a versão atual. Se a liberação for revogada, o item some da aba.
+
+### 7.6 Texto com imagens (lore e conhecimentos)
+
+Documentos da lore, conhecimentos, entradas e anotações livres da ficha aceitam **texto em markdown com imagens embutidas**, para dar imersão à leitura.
+
+- O autor escreve o texto normalmente e usa o botão **"Inserir imagem"** para colocar uma imagem no ponto do cursor. O seletor de imagens é descrito na seção 12.9.
+- A imagem inserida ocupa uma linha própria, com uma legenda opcional.
+- Imagens embutidas no texto têm lado maior de até **1600 px**.
+- Quem pode inserir imagens nos conhecimentos é o dono da ficha. Nos documentos da lore, somente o mestre.
+- Se a imagem embutida for removida do texto, ela continua na biblioteca e pode ser inserida de novo depois.
+- Os conhecimentos liberados pelo mestre mostram o texto e as imagens atuais da lore, seguindo a visibilidade de cada imagem (ver seção 12.8).
+
+### 7.7 Compatibilidade com .md
+
+- O texto dos documentos e conhecimentos é markdown padrão.
+- As imagens são escritas no padrão de markdown (`![legenda](caminho)`), e o app troca o caminho por uma referência interna ao gravar (ver seção 12.8).
+- Ao exportar pelo backup, cada documento vira um arquivo `.md` que abre em qualquer editor, com as imagens em uma pasta ao lado.
+
+### 7.8 Links entre nós da lore
+
+Qualquer nó da lore pode ser ligado a outro, mesmo que estejam em pastas diferentes. Isso permite navegar pelos acontecimentos do mundo sem seguir a árvore de pastas.
+
+- **Como inserir:** ao digitar `/` no editor, abre-se uma busca por nome. Conforme o mestre digita, a lista mostra os nós que combinam com o texto, com o caminho de cada um (por exemplo, "Planeta Thessa > Continente Norte > Reino de Brenn"). Ao escolher um item, o app insere o link. O caminho ajuda a diferenciar nomes repetidos.
+- **Busca:** feita sobre um índice local de títulos, carregado pelo app. A resposta é imediata, sem consulta ao servidor a cada tecla. O mesmo comando `/` também busca NPCs, PCs e itens.
+- **Teclado:** no celular, a lista aparece logo abaixo do cursor. No computador, as setas navegam e Enter insere.
+- **Gravação:** o link é guardado como referência interna (`lore:ID`), e não como caminho de pasta. Mover o nó de pasta não quebra o link.
+- **Como aparece:** o link mostra o nome do nó de destino. Ao tocar, o app abre esse nó.
+- **Link para conteúdo não liberado:** o jogador que não tem acesso ao destino vê o link como "conteúdo não liberado", sem o nome do nó. Assim, o título de um segredo não vaza.
+- **Link para nó apagado:** o link mostra "conteúdo removido".
+- **Referenciado por:** cada documento mostra, no fim, a lista de nós que o citam. A lista só mostra os nós que o usuário pode ver.
+- **Guia da aventura:** os links do guia (NPCs, PCs, lore e itens) usam o mesmo mecanismo, com o comando `/`.
+- **Link para PC:** o nome do PC aparece no texto para quem puder ler o documento, porque os nomes são conhecidos pelo grupo. A ficha abre para o dono, para o mestre e para os jogadores que receberam liberação (seção 5.10). Para os demais, o nome aparece sem navegação.
+- **Citado em (PC):** a ficha de PC mostra a lista de documentos da lore que o citam. A lista respeita a visibilidade de quem está olhando, e aparece para o dono e para o mestre.
+- Um link não libera nada. Liberar um nó não libera os nós que ele cita, e um link para um nó não liberado não dá acesso a ele.
+
+### 7.9 Linha do tempo da lore
+
+A linha do tempo mostra os documentos da lore em ordem cronológica do mundo. O mundo é contado aos poucos: um documento criado hoje pode tratar do passado, do presente ou do futuro, e pode ser inserido em qualquer ponto da linha. A ordem de cadastro no app não tem efeito sobre a linha.
+
+- **Ano do mundo:** número inteiro, que aceita valores negativos para o passado distante (por exemplo, -340). O ano é o eixo principal da linha.
+- **Texto de exibição:** descrição livre da data, como "inverno, após a queda de Vastmoor". O texto é só para leitura e não é usado para ordenar.
+- **Posição dentro do ano:** eventos do mesmo ano são ordenados por uma posição numérica fracionária. Uma posição 1,5 fica entre 1 e 2. Ao inserir um evento "antes de" ou "depois de" outro, o app calcula a posição sozinho. Quando as posições ficam muito próximas, o app redistribui as posições daquele ano.
+- **Reordenar:** o mestre pode arrastar um evento na linha. Só a posição do evento arrastado muda. Os outros eventos ficam onde estão.
+- **Quem entra:** só documentos com ano aparecem na linha. Documentos sem ano ficam numa lista "sem data", separada da linha, visível só para quem pode ver o documento. Para entrar na linha, o mestre preenche o ano do documento que estava em "sem data".
+- **Visibilidade:** o jogador vê só os documentos liberados para a sua ficha. Um evento secreto não aparece na linha, mesmo que tenha ano.
+- **Navegação:** cada item abre o documento. Ao abrir um evento, aparecem os links dele e a lista "Referenciado por" (seção 7.8). Os links entre nós continuam funcionando a partir dele.
+- Somente o mestre edita o ano, o texto de exibição e a posição.
+
+### 7.10 Estrutura da lore: pastas, documentos e linha do tempo
+
+A lore se organiza em três partes, que se complementam:
+
+- **Pastas (a árvore):** organizam o mundo por lugar e hierarquia, de dimensão até reino. Uma pasta pode ser genérica, como "Conhecimento de energia", e não precisa de data. Pastas podem ter uma data opcional.
+- **Documentos (a história):** contam os acontecimentos e as informações do mundo. Cada documento fica em uma única pasta.
+- **Linha do tempo (uma vista por ano):** mostra só os documentos com ano do mundo, em ordem cronológica. Não é uma pasta nem uma estrutura nova: é outra forma de ver os mesmos documentos.
+
+Exemplo de organização:
+
+```
+Dimensão Éter
+├─ Universo Aurelion
+│  └─ Sistema Vael
+│     └─ Planeta Thessa
+│        └─ Continente Norte
+│           ├─ Reino de Vastmoor
+│           │  ├─ Fundação de Vastmoor        (-340)
+│           │  ├─ Queda de Vastmoor           (1031)
+│           │  └─ Guerra das Cinzas           (-12)
+│           └─ Reino de Brenn
+│              └─ Rota das caravanas          (1032)
+└─ Dimensão Sombra
+   └─ ...
+```
+
+Regras:
+- Um documento fica em uma única pasta. Para que ele apareça em outros lugares, usa-se um link (seção 7.8), que não muda a pasta de origem.
+- A árvore e a linha do tempo mostram os mesmos documentos, respeitando a visibilidade de cada jogador.
+- Mover uma pasta não altera o ano dos documentos dentro dela.
+- Mudar um documento de pasta não altera o ano dele.
+- Pastas podem ser criadas, renomeadas, movidas e apagadas pelo mestre.
+- Ao apagar uma pasta que tem documentos, o app pede para escolher a pasta de destino dos documentos ou confirmar a exclusão de tudo. Para confirmar a exclusão de tudo, o mestre digita o nome da pasta.
+
+## 8. Guia da aventura do dia (mestre)
+
+Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
+
+### 8.1 Visibilidade
+- Visível somente ao mestre. Os jogadores não veem o guia.
+
+### 8.2 Conteúdo
+- Um guia por sessão, com título e data.
+- Texto em markdown, já criado com um modelo de seções:
+  - Sinopse
+  - Objetivos
+  - Cenas (lista ordenada, com título e descrição)
+  - NPCs envolvidos (links para os NPCs)
+  - Lore relacionada (links para os nós de lore)
+  - Itens e recompensas (links para os itens)
+  - Checklist de preparação
+- O mestre pode editar o modelo livremente, apagar seções e acrescentar outras.
+- O guia não aceita imagens embutidas no MVP (ver seção 14).
+
+### 8.3 Uso
+- Lista de guias ordenada por data, com o mais recente em destaque.
+- Opção de **duplicar** um guia, útil para aventuras que se repetem em formato semelhante.
+- Pensado para ser consultado durante a sessão, com boa legibilidade no celular.
+
+## 9. Chat
+
+### 9.1 Escopo
+- Um único canal de chat para toda a mesa.
+- Sem conversas privadas no MVP.
+- Avisos automáticos (transferência de item e afinidade) não vão para o chat. Eles seguem os canais privados das seções 5.4 e 6.4.
+
+### 9.2 Armazenamento
+- As mensagens **não são gravadas no servidor**. Elas são retransmitidas em tempo real.
+- Cada aparelho guarda o próprio histórico no navegador (IndexedDB).
+- Quem estiver offline quando a mensagem é enviada não a recebe depois. Isso deve constar no manual.
+
+### 9.3 Notificações
+- **Com o app aberto:** contador de mensagens não lidas e aviso visual ou sonoro.
+- **Com o app fechado ou em segundo plano:** notificação push pelo navegador (Chrome, Edge ou Firefox, no computador ou no Android).
+  - O iPhone fica fora do escopo do MVP, sem notificação push nem testes no iOS.
+  - O conteúdo da mensagem não vai na notificação por padrão. A notificação diz só "Nova mensagem no chat".
+  - O envio é feito por uma função do servidor (ver seção 12), chamada pelo cliente de quem enviou a mensagem. A mensagem em si continua não sendo gravada.
+- **Preferência:** cada usuário liga ou desliga as notificações.
+- Quem envia a mensagem não recebe notificação da própria mensagem.
+
+## 10. Backup
+
+- Botão que baixa um arquivo **ZIP** com tudo o que o usuário pode ver:
+  - Um arquivo JSON com os dados (fichas, maestrias, perícias, itens, relações, notas, guias, versões salvas das fichas e configurações).
+  - Os documentos da lore e os conhecimentos como arquivos `.md`, com as imagens embutidas.
+  - Uma pasta de imagens com todas as imagens enviadas que o usuário pode ver, incluindo ícones, capas e as imagens embutidas nos textos.
+- **Mestre:** exporta tudo, inclusive as versões salvas de todas as fichas.
+- **Jogador:** exporta a própria ficha, os itens, as relações, as anotações, as imagens dessas fichas e itens, os conhecimentos, as versões salvas da própria ficha e o que foi liberado para ele, com as imagens dos nós liberados.
+- O backup inclui todas as imagens que o usuário pode ver, inclusive a pixel art, porque as imagens também fazem parte da lore.
+- O backup não inclui o histórico do chat (não é gravado) nem dados de login.
+- A importação fica para depois do MVP (ver seção 14).
+
+## 11. Manuais de uso (entregáveis do MVP)
+
+A documentação de uso é um README em markdown, no repositório. Faz parte da entrega do MVP, não do backlog. A aba "Ajuda" do app mostra a parte do papel de quem usa. O README deve dar ênfase à lore, à linha do tempo, aos links entre personagens, itens e lore, e aos conhecimentos.
+
+- **Manual do jogador:** login, ficha, abas, maestrias e perícias, seções e campos, imagens, itens, relações e afinidade, avisos de afinidade e de transferência de item, versões da ficha, conhecimentos (com texto e imagens), anotações, lore, chat, notificações, backup e limitações conhecidas (como o chat offline e a ausência de suporte ao iPhone).
+- **Manual do mestre:** tudo do manual do jogador, mais cadastro de jogadores, estrutura da lore (pastas, documentos e linha do tempo), links entre nós com o comando `/`, seletor de imagens, etiquetas obrigatórias nas imagens e comando `/imagem`, liberação de lore, ícones de pasta e capas de documento, texto com imagens na lore, criação de NPCs, visibilidade de seções, campos, anotações, imagens e itens de NPC, cor de ameaça (cálculo, comparação entre fichas e liberação), notas do mestre, guia da aventura do dia, itens (armazém, entrega, retirada), aba do sistema de jogo e backup completo.
+
+Os manuais devem ser atualizados sempre que uma funcionalidade mudar.
+
+## 12. Arquitetura e stack
+
+### 12.1 Visão geral
+
+```
+Celular / PC
+  └─ SPA em React + TypeScript (PWA), publicado na Vercel
+        │  supabase-js, com o token do usuário logado
+        ▼
+Supabase
+  ├─ Auth: login com Google e validação da sessão
+  ├─ API automática (PostgREST): leitura e escrita nas tabelas
+  ├─ Row Level Security (RLS): regras de quem vê e altera cada dado
+  ├─ Funções SQL (RPC): operações que envolvem mais de uma tabela
+  ├─ Storage: arquivos de imagem
+  ├─ Realtime: canal do chat da mesa e canais privados de aviso
+  └─ Edge Functions: envio de notificações push
+
+Vercel
+  └─ Arquivos estáticos do app, incluindo a biblioteca de pixel art
+```
+
+O navegador conversa diretamente com o Supabase. Não existe servidor de aplicação próprio no MVP. As permissões ficam no banco (RLS), e não apenas na interface.
+
+### 12.2 Stack
+
+| Camada | Tecnologia | Função |
+|---|---|---|
+| Linguagem | TypeScript | Tipagem em todo o código, inclusive nos tipos gerados do banco |
+| Interface | React | Componentes e navegação |
+| Build | Vite | Empacotamento e servidor de desenvolvimento |
+| Dados no cliente | TanStack Query | Cache, revalidação e estados de carregamento |
+| Markdown | react-markdown, com rehype-sanitize | Exibição de lore, conhecimentos, fichas e guias, sem executar HTML embutido |
+| Arrastar e soltar | dnd-kit | Reorganização de pastas, seções e entradas |
+| PWA | vite-plugin-pwa (Workbox) | Service worker, cache do app e instalação na tela inicial |
+| Histórico do chat | Dexie (IndexedDB) | Armazenamento local das mensagens em cada aparelho |
+| Compressão de imagem | Canvas no navegador | Redimensiona e converte para WebP antes do envio |
+| Degradê de cor de ameaça | Biblioteca de cores para o front-end (por exemplo, chroma-js) | Interpola a escala azul → verde → vermelho em LAB (ou LCH), com valores decimais (5.8) |
+| Banco e autenticação | Supabase (Postgres, Auth) | Dados, login com Google e permissões |
+| Armazenamento de imagens | Supabase Storage | Arquivos de imagem enviados por usuários |
+| Tempo real | Supabase Realtime | Chat da mesa e avisos privados |
+| Funções do servidor | Supabase Edge Functions | Notificações push |
+| Hospedagem | Vercel | Publicação automática a partir do GitHub |
+| Testes | Vitest e Playwright | Unitários, fluxos no navegador e testes de permissão |
+
+### 12.3 Responsabilidades do Supabase
+
+| Tarefa | Mecanismo |
+|---|---|
+| Leitura e gravação de fichas, seções, entradas, lore, relações, guias e atalhos | API automática, com RLS |
+| Login e lista de e-mails autorizados | Auth, com a tabela de autorizados consultada pelas políticas |
+| Reivindicar item pelo ID | Função SQL que verifica o estado e faz a troca em uma operação |
+| Transferir item entre PCs | Função SQL com as mesmas verificações de permissão |
+| Retirar item (somente mestre) | Função SQL restrita ao papel de mestre |
+| Liberar pasta ou documento para uma ficha | Gravação na tabela de liberações, com RLS que permite só ao mestre |
+| Apagar pasta com documentos | Função SQL que move ou apaga o conteúdo em uma operação, depois da confirmação no app |
+| Cor de ameaça e poder total | Funções SQL: a cor compara duas fichas, e o poder total só é devolvido ao mestre e ao dono da ficha. Os atributos dos PCs não saem do banco |
+| Salvar e restaurar versão da ficha | Função SQL que guarda o texto da ficha e mantém 5 versões por ficha. Restaurar salva antes o estado atual |
+| Upload e leitura de imagens | Storage, com bucket privado e RLS nos objetos |
+| Biblioteca de imagens | Mesmo Storage para todas as imagens. Quem vê cada imagem segue a visibilidade do conteúdo que a usa. A pixel art compartilhada pode ser escrita por qualquer usuário autenticado |
+| PDF do sistema de jogo | Mesmo Storage privado, em pasta própria, fora da biblioteca de pixel art. Leitura por todos os usuários autenticados, escrita só pelo mestre |
+| Marcar morte de PC | Função SQL restrita ao mestre: arquiva a ficha e abre a pendência dos itens, se houver |
+| Decidir sobre itens de PC arquivado | Função SQL restrita ao mestre: retira os itens ou só fecha a pendência |
+| Linha do tempo | Consulta ordenada por ano e posição, com o mesmo RLS dos nós da lore |
+| Busca de imagens por nome e etiqueta | Consulta no Postgres, com o mesmo RLS das mídias |
+| Registrar uso de imagens | Função SQL que atualiza as referências de visibilidade. Imagens não são apagadas automaticamente |
+| Apagar imagem da biblioteca | Função SQL restrita ao mestre. O app avisa antes se a imagem estiver em uso |
+| Chat em tempo real | Realtime, em canal único com autorização para os membros da mesa |
+| Avisos de afinidade e de transferência | Realtime, em canais privados (mestre e envolvidos), sem gravação |
+| Notificação push do chat | Edge Function que envia o aviso sem gravar a mensagem |
+
+### 12.4 Modelo de dados (principais tabelas)
+
+Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porque o RLS filtra linhas, e não campos dentro de uma linha. O schema detalhado está no rascunho anexo a esta versão.
+
+- **usuarios_autorizados:** e-mail, papel (mestre ou jogador).
+- **preferencias_usuario:** e-mail, preferência de notificações do chat.
+- **configuracao_mesa:** fator do extremo da cor de ameaça (3 vezes por padrão).
+- **personagens (identidade):** id, tipo (PC ou NPC), nome (obrigatório), dono (só PC), NPC liberado ao jogador (somente o nome), nível de ameaça liberado ao jogador (só NPC), atributos liberados ao jogador (só NPC). Todo jogador lê os PCs e os NPCs liberados.
+- **campos_cabecalho:** id, personagem, chave, valor, ordem, visível ao jogador (só NPC). Um campo por linha, para que campos ocultos não sejam enviados junto com os visíveis.
+- **atributos_personagem:** personagem, código (um dos nove: FOR, CON, DES, AGI, INT, VON, PER, CAR, ENE), valor inteiro, dado (texto livre, digitado), destaque (sim ou não). Criada automaticamente com os nove atributos em cada ficha nova.
+- **textos_personagem:** personagem, tipo (anotações, maestrias ou perícias), texto em markdown, visível ao jogador (só NPC). Uma linha por tipo e por personagem. Tabela separada, pelo mesmo motivo.
+- **imagens_personagem:** personagem, papel (ícone ou retrato), mídia, visível ao jogador (só NPC).
+- **secoes:** id, personagem, nome, ordem, visível ao jogador (só NPC).
+- **entradas:** id, seção, título, campos em JSON, descrição em markdown, ordem. A visibilidade segue a seção.
+- **itens:** id de 10 caracteres, nome, descrição, personagem (ou nulo, se estiver no armazém), ativo, visível ao jogador (só NPC), imagem (referência a uma mídia).
+- **nos_lore:** id, pai, tipo (pasta ou documento), título, conteúdo em markdown, ordem, imagem de ícone ou capa (referência a uma mídia), ano do mundo (inteiro, pode ser negativo), texto de exibição da data, posição dentro do ano (número fracionário).
+- **links:** origem (nó da lore, entrada, anotação de ficha, maestria ou guia da aventura) e destino (nó da lore, personagem ou item). Atualizada a cada salvamento do texto, para montar a lista de referências.
+- **liberacoes_lore:** nó, personagem liberado (só PC), modo (recursivo ou só o nó).
+- **conhecimentos:** id, personagem (PC), título, conteúdo em markdown. Só os criados pelo jogador. Os liberados pelo mestre são derivados de `liberacoes_lore`, como referências vivas ao nó.
+- **midias:** id, caminho no Storage, largura, altura, tamanho em bytes, quem enviou, data de envio, hash do conteúdo (para não guardar a mesma imagem duas vezes), nome, etiquetas (pelo menos uma), tipo (pixel art, ilustração ou retrato), indicação de pixel art compartilhada (aparece na aba Biblioteca do seletor).
+- **midia_referencias:** mídia, tipo de origem (imagem de personagem, item, nó da lore, entrada, anotação, guia ou conhecimento), id de origem. Usada para saber quem pode ver cada imagem.
+- **relacoes:** ficha, alvo (NPC ou PC), afinidade de 1 a 10, nota curta.
+- **notas_mestre:** texto por personagem, lido e editado só pelo mestre.
+- **guias_sessao:** id, título, data, conteúdo em markdown.
+- **atalhos_sistema:** nome, link, texto de referência, ordem.
+- **pdfs_sistema:** nome, caminho no Storage (pasta própria, fora da biblioteca de pixel art), tamanho (até 15 MB), ordem.
+- **pendencias_mestre:** pendências que esperam a decisão do mestre. Hoje, só a dos itens de PC arquivado: personagem, decisão tomada (retirar ou deixar), data de criação e de resolução. Fica aberta até o mestre decidir.
+- **fichas_versoes:** id, personagem, data, nome opcional, conteúdo da ficha em JSON (cabeçalho, seções, entradas e anotações, somente texto). Máximo de 5 por ficha.
+- **inscricoes_push:** usuário e dados de inscrição do navegador.
+
+Imagens nunca são guardadas como URL. A tabela `midias` guarda o caminho interno, e os textos guardam apenas uma referência à mídia (ver seção 12.8).
+
+Os campos de entradas são guardados em JSON, com validação no código. Os campos do cabeçalho ficam em linhas (`campos_cabecalho`), para que a visibilidade seja aplicada campo a campo pelo banco.
+
+### 12.5 Segurança
+
+- A chave pública (`anon key`) fica no aplicativo. Ela é segura de expor porque o acesso é controlado pelo RLS.
+- A chave de serviço (`service_role key`) nunca vai para o navegador nem para o repositório. Fica só nas Edge Functions, como variável de ambiente.
+- Toda tabela tem RLS ativo. Nenhuma tabela fica sem política.
+- Campos ocultos ficam em tabelas ou linhas separadas dos campos visíveis. Nenhum campo oculto fica na mesma linha de um campo visível, para que o banco possa filtrar o que o jogador recebe.
+- O bucket de imagens é **privado**, e todas as imagens ficam nele. Uma mídia só é lida se pelo menos um conteúdo que a usa estiver visível para o usuário naquele momento. Imagem oculta de NPC não gera link para o jogador. A pixel art compartilhada é a exceção: lida e escrita por qualquer usuário autenticado. O app gera links temporários de acesso para exibir as imagens.
+- Atributos de PC nunca são enviados ao navegador de outro jogador. O poder total só vai ao mestre e ao dono da ficha. A cor de ameaça é calculada no banco e devolve só um valor de cor (seção 5.8). Para NPC, só quando o mestre liberou.
+- Cada política tem teste automatizado com usuários de cada papel: mestre, jogador, NPC liberado e NPC não liberado.
+- Os testes de permissão cobrem também campos ocultos, anotações ocultas, imagens ocultas, itens no armazém, versões de NPC, relações com NPC não liberado, cor de ameaça e poder total.
+- O envio de arquivos aceita somente os formatos listados na seção 12.7. A validação acontece no navegador e de novo no servidor, por política do bucket e por verificação do tipo real do arquivo.
+- O markdown é renderizado sem HTML embutido. Isso impede que um texto execute código no app.
+
+### 12.6 Banco de dados como código
+
+- Alterações no schema são feitas por migrações SQL versionadas no repositório, usando a CLI do Supabase.
+- Os tipos TypeScript são gerados a partir do schema. Uma mudança no banco que não for refletida no código quebra o build.
+
+### 12.7 Imagens e biblioteca de pixel art
+
+**Componente de upload (comum a fichas, itens, lore e textos):**
+- Um botão "Enviar imagem" abre o seletor do dispositivo:
+  - No celular, oferece as opções do sistema: galeria, câmera ou arquivos.
+  - No computador, abre a janela de seleção de arquivos.
+- Antes de enviar, o app pede um **nome** e pelo menos uma **etiqueta**. Sem etiqueta, a imagem não é enviada, e o app avisa o motivo.
+- Abaixo do botão, um aviso fixo informa o que é aceito:
+  - **Formatos:** JPEG, PNG e WebP.
+  - **Tamanho máximo do arquivo original:** 15 MB.
+  - **Não aceitos:** GIF animado, SVG e vídeos.
+- Se o arquivo escolhido não for aceito, o app mostra a mensagem de erro com o motivo (formato não suportado ou arquivo maior que o limite), e não envia nada.
+- Antes de salvar, o app mostra uma **pré-visualização** da imagem já ajustada, com a opção de confirmar ou escolher outra.
+- **Aviso de resolução:** se o arquivo for menor que o tamanho escolhido, o app avisa que a imagem pode ficar borrada e pede confirmação. O aviso não bloqueia o envio.
+- **Marcação de pixel art:** caixa "Esta imagem é pixel art". Quando marcada, a imagem é exibida com renderização pixelada, sem suavização. A marcação não altera o tamanho nem o formato enviado.
+
+**Ajuste automático antes do envio (feito no navegador):**
+
+| Uso | Lado maior | Formato enviado | Peso estimado |
+|---|---|---|---|
+| Ícone de pasta da lore | até 128 px | WebP | 5 a 20 KB |
+| Ícone de item | até 128 px | WebP | 5 a 20 KB |
+| Ícone de ficha (PC e NPC) | até 128 px | WebP ou PNG em pixel art | 5 a 20 KB |
+| Retrato de ficha (PC e NPC) | escolhido pelo usuário, de 128 a 1600 px | WebP | 5 a 500 KB, conforme o tamanho |
+| Capa de documento da lore | até 1600 px | WebP | 200 a 500 KB |
+| Imagem embutida em texto (lore e conhecimentos) | até 1600 px | WebP | 200 a 500 KB |
+
+**Ícones em 32 × 32:** os ícones de pasta, de item e de ficha são exibidos em 32 × 32 nas listas, nos menus e nas relações. O arquivo de 128 px é 4 vezes maior, e essa proporção inteira mantém a pixel art nítida, sem pixels de tamanhos diferentes. A área de toque é de pelo menos 48 × 48, e o arquivo de 128 px cobre telas de alta densidade.
+
+**Seletor de tamanho do retrato:**
+- Ao enviar um retrato, o app mostra um seletor de tamanho com faixa de **128 a 1600 px**. Valores comuns (128, 256, 512, 1024, 1080 e 1600) ficam como atalhos.
+- O tamanho padrão é **1080 px**.
+- A pré-visualização mostra o tamanho escolhido e o peso estimado do arquivo.
+- Quem envia pode escolher um tamanho diferente para cada retrato. A escolha não muda os outros usos de imagem (pasta, item, documento e textos).
+
+- A imagem original não é guardada. Só a versão ajustada vai para o Storage.
+- O ajuste preserva a proporção da imagem, sem cortar.
+- Os pesos são estimativas. Imagens com muito detalhe pesam mais, e ilustrações com cores chapadas pesam menos.
+
+**Biblioteca de pixel art:**
+- A pixel art fica no mesmo Storage das demais imagens. As marcadas como **compartilhadas** aparecem para todos na aba Biblioteca do seletor.
+- Mestre e jogadores enviam pixel art para a biblioteca compartilhada. Todos os usuários autenticados podem escolhê-la para fichas, itens e ícones de pastas.
+- Imagens que não são pixel art, enviadas por um jogador, também vão para a biblioteca. Elas só ficam visíveis onde forem usadas, pela regra de visibilidade do conteúdo que as usa.
+- Estilo: 2D pixel art, inclusive em 8 e 16 bits.
+- **Licenças:** sprites criados pelo grupo não precisam de licença. Pacotes de terceiros precisam de licença que permita o uso no projeto, verificada e registrada antes do envio.
+- **Reaproveitamento:** cada imagem é identificada pelo hash do conteúdo. Se o mesmo arquivo for enviado de novo, o app reaproveita a imagem já guardada. Pastas, itens e fichas diferentes podem usar o mesmo ícone.
+- A pixel art da biblioteca é exibida com renderização pixelada (`image-rendering: pixelated`), para manter a nitidez em qualquer tamanho. Imagens enviadas e marcadas como pixel art recebem o mesmo tratamento. Fotos e ilustrações ficam com renderização normal.
+- **Permanência:** todas as imagens ficam na biblioteca, mesmo quando deixam de ser usadas. Assim o backup e a lore continuam completos. Apagar uma imagem é ação manual do mestre, com aviso se ela estiver em uso.
+- Capas de documentos e imagens em textos usam imagens enviadas por quem tem permissão.
+
+**Limites:**
+- O app mostra o espaço usado do armazenamento na tela do mestre. A biblioteca de pixel art ocupa pouco espaço: cada imagem pesa poucos KB.
+- O plano gratuito oferece 1 GB de armazenamento. Com imagens de 200 a 500 KB, cabem entre cerca de 2.000 e 5.000 imagens de tamanho grande, o que sobra para uma mesa.
+
+### 12.8 Texto com imagens: como é guardado
+
+Um texto de lore ou de conhecimento é guardado em duas partes separadas:
+
+- **Texto:** vai para a coluna de conteúdo na tabela do documento ou do conhecimento, em markdown.
+- **Imagens:** cada uma vai para o Storage e recebe um registro na tabela `midias`.
+
+No texto, a imagem aparece como uma referência interna, e não como URL:
+
+```markdown
+Os portões de Vastmoor se abriram ao amanhecer.
+
+![Portões de Vastmoor](midia:7c1e4a92)
+
+Os guardas não se moveram.
+```
+
+**Ao exibir:** o app lê o texto, encontra `midia:7c1e4a92` e pede ao Supabase um link temporário de acesso. Esse link só é gerado se a imagem estiver visível para o usuário.
+
+**Por que não guardar a URL direta:** links do Storage expiram, e um link fixo ficaria acessível para quem o tivesse. A referência interna mantém o controle de acesso e permite trocar o arquivo sem editar o texto.
+
+**Ao salvar:** o app registra na tabela `midia_referencias` cada imagem usada no texto. Quando uma imagem sai do texto, a referência é removida. A imagem continua na biblioteca.
+
+**Ao exportar pelo backup:** o `midia:ID` é trocado por um caminho relativo, como `imagens/7c1e4a92.webp`. O arquivo `.md` fica com as imagens ao lado, e abre normalmente em qualquer editor de markdown.
+
+**Ao importar (fora do MVP):** o processo inverso recria as referências `midia:ID`.
+
+### 12.9 Seletor de imagens
+
+Ao inserir uma imagem em um texto, o usuário não precisa lembrar nomes nem códigos. Abre-se um seletor com três abas:
+
+- **Biblioteca:** pixel art compartilhada, como ícones de pasta, de item e retratos genéricos. Visível a todos.
+- **Minhas imagens:** imagens enviadas pelo próprio usuário.
+- **Enviar nova:** o mesmo componente de upload da seção 12.7, com pré-visualização e aviso de formatos.
+
+Recursos de busca:
+- Busca por nome e por etiquetas, como "cidade", "batalha" ou "floresta".
+- Filtros por tipo (pixel art, ilustração ou retrato) e por ordem (recentes ou mais usadas).
+- As listas mostram miniaturas leves. A imagem em alta só carrega quando o usuário escolhe.
+- Se a imagem escolhida já existir (mesmo conteúdo), o app reaproveita a imagem guardada, sem duplicar.
+
+Inserção:
+- Ao confirmar, o app insere a imagem no texto com uma legenda que o usuário pode editar tocando sobre ela. O código `midia:ID` fica oculto.
+- O comando `/imagem` seguido de palavras, como `/imagem cidade`, lista as imagens que combinam, com miniatura. Ele segue o mesmo padrão do comando `/` da seção 7.8.
+
+Etiquetas:
+- Quem envia uma imagem dá um nome e pelo menos uma etiqueta, como "cidade", "batalha" ou "floresta". O app sugere etiquetas já usadas no grupo.
+- As etiquetas são obrigatórias e servem para achar a imagem depois.
+
+Visibilidade do seletor:
+- O seletor só lista imagens que o usuário pode ver: a biblioteca, as próprias imagens e as que aparecem em conteúdo visível para ele.
+- Uma imagem de conteúdo que o usuário não vê não aparece no seletor, mesmo que ele saiba o nome dela.
+- O mestre vê todas as imagens.
+
+## 13. Requisitos não funcionais
+
+- **Tecnologia:** React, TypeScript e Vite, conforme a seção 12.
+- **Build e publicação:** a Vercel faz o build automaticamente a cada envio ao GitHub. Cada branch gera uma versão de teste (preview) antes de ir para produção.
+- **Hospedagem:** Vercel (plano Hobby, gratuito, uso pessoal).
+- **Banco, autenticação, armazenamento e tempo real:** Supabase (plano gratuito). O projeto pausa após 1 semana sem atividade. O mestre fica responsável por reativar o projeto manualmente, antes das sessões.
+- **Segurança:** permissões aplicadas no banco (RLS), com testes automatizados para cada papel. Bucket de imagens privado, validação de formato no navegador e no servidor, e markdown sem HTML embutido.
+- **Imagens:** ajustadas no navegador antes do envio. Carregadas sob demanda, com miniaturas nas listas e versão em alta na abertura do documento.
+- **Offline:** o service worker faz cache do shell do app. As fichas, a lore, as notas, os conhecimentos e as imagens já carregadas ficam disponíveis sem internet. O histórico do chat fica no aparelho.
+- **PWA:** instalável na tela inicial, com abertura rápida pelo cache.
+- **Mobile first:** layout pensado para celular, com compatibilidade para PC. Os controles de toque têm tamanho adequado para uso com o dedo. Textos com imagens quebram bem em telas estreitas.
+- **Desempenho:** a lore e as fichas são carregadas sob demanda, para que o app abra rápido mesmo com muitos documentos.
+- **Busca e paginação:** as listas de NPCs, fichas, itens, lore, guias e biblioteca de imagens têm barra de pesquisa e paginação, com 20 itens por página.
+- **Compatibilidade de navegadores:** as duas últimas versões de Chrome, Edge e Firefox, no computador e no Android, e o Safari do macOS. O iPhone fica fora do escopo do MVP.
+- **Idioma:** interface em português do Brasil.
+- **Testes:** unitários para a lógica de permissão, de itens, de imagens, da cor de ameaça e do poder total, e fluxos completos no navegador para login, criação de ficha, upload de imagem (incluindo casos de formato inválido), texto com imagem na lore, liberação de lore, versões da ficha e chat.
+- **Limites gratuitos:** 500 MB de banco e 1 GB de armazenamento de imagens. Ambos são suficientes para uma campanha, com as imagens ajustadas.
+
+## 14. Fora do MVP (backlog)
+
+Itens anotados para versões futuras:
+
+- **Visitante:** login de visitante para outras pessoas lerem a lore do mundo. No MVP, a lore só é vista pelos jogadores autorizados.
+- Visitante com acesso a fichas liberadas.
+- Efeitos mecânicos das maestrias: redução de dado, ações extras, bônus de esquiva e outros (seção 5.9).
+- Armazém de maestrias: funciona como o armazém de itens. As maestrias ficam separadas por atributo, e a mesma maestria pode aparecer em mais de um personagem.
+- Comando `/` com caminho completo (por exemplo, `/Brenn/rota`), para filtrar a busca pelo contexto da árvore.
+- Múltiplas campanhas e múltiplos mestres.
+- Cálculos do sistema de RPG além da soma de atributos (dados, bônus, multiplicadores, validações). A soma de atributos para o nível de ameaça já está no MVP (seção 5.8).
+- Modelos prontos de ficha por sistema de RPG.
+- Galeria de imagens da lore, com várias imagens por nó.
+- Imagens embutidas no texto do guia da aventura e nas anotações do jogador.
+- Visualização em grafo das conexões entre lore, PCs, NPCs e itens, além dos links em texto e da lista "Referenciado por".
+- Importar imagens do Google Drive (com o seletor do Google, sem links públicos).
+- Importação de backup, para migrar de banco ou infraestrutura.
+- Histórico de chat no servidor.
+- Conversas privadas no chat.
+- Silenciar chat por período e menções (@nome).
+- Notificações de outros eventos: lore liberada, item recebido, ficha alterada.
+- Histórico de transferências de itens e de alterações de afinidade, gravado no servidor. No MVP existem só avisos em tempo real, sem registro.
+- Busca global em lore, fichas, itens e guias.
+- Histórico automático de edições de documentos e fichas (o "Salvar versão" manual já existe no MVP).
+- Leitura offline completa (hoje, só o último estado carregado).
+- Confirmação do recebedor em transferências de item.
+- Guia da aventura com links automáticos e modo de sessão em tela cheia.
+- Liberar trechos do guia da aventura para os jogadores.
+- Suporte a iPhone (notificação push e testes no iOS).
+- Retrato quadrado 1:1 (1080 × 1080) com recorte.
+- Filtro da linha do tempo por conexão (personagem, lugar ou tema). Para achar falas de um personagem dentro dos textos, vale a busca global, que também está neste backlog.
+- Pastas com data aparecendo na linha do tempo como era, por exemplo "Era dos Reinos, do ano -340 ao 1031".
+- Bônus efetivo, multiplicador e bônus de escalada dos atributos, com as regras do sistema. No MVP, valor e dado são só digitados.
+
+## 15. Regras de visibilidade resumidas
+
+Para evitar confusão, cada tipo de informação tem regra própria:
+
+| Informação | Quem vê |
+|---|---|
+| Ficha de PC | Dono e mestre; outros jogadores só se o dono liberar a eles, por parte (5.10), ou se a ficha estiver arquivada |
+| Ficha de NPC | Mestre; jogadores, só o nome, se o mestre liberar a ficha |
+| Seção de NPC | Mestre; jogadores, só se a seção estiver marcada como visível |
+| Campo do cabeçalho de NPC | Mestre; jogadores, só os campos marcados como visíveis |
+| Anotações de NPC | Mestre; jogadores, só se o mestre liberar |
+| Imagem de ficha de NPC | Mestre; jogadores, só se a imagem estiver marcada como visível |
+| Cor de ameaça de NPC | Mestre; jogadores, só a cor, se o mestre liberar |
+| Poder total | Mestre; cada jogador, o da própria ficha |
+| Atributos de NPC | Mestre; jogadores, se o mestre liberar os atributos |
+| Cor de ameaça de PC | Todos os jogadores, só a cor |
+| Item de NPC | Mestre; jogadores, só se o item estiver marcado como visível |
+| Imagem de item de NPC | Mesma regra do item de NPC |
+| Item de PC | Dono e mestre |
+| Imagem de ficha ou item de PC | Dono e mestre |
+| Maestrias de PC | Dono e mestre |
+| Maestrias de NPC | Mestre; jogadores, só as marcadas como visíveis, se o NPC estiver liberado |
+| Marcar morte de PC e decidir sobre os itens dele | Mestre |
+| Sistema de jogo (PDF e links) | Mestre gerencia; todos veem |
+| Lore (pastas e documentos) | Mestre; jogadores, só o que for liberado para a sua ficha |
+| Ícone de pasta e capa de documento | Mesma regra do nó ao qual pertencem |
+| Imagem embutida em texto da lore | Mesma regra do documento onde aparece |
+| Link para nó da lore | Quem tem acesso ao destino vê o nome; os demais veem "conteúdo não liberado" |
+| Lista "referenciado por" | Só os nós que o usuário pode ver |
+| Link para PC | Nome visível a quem lê o texto; ficha aberta pelo dono, pelo mestre e por quem recebeu liberação (5.10) |
+| Conhecimento criado pelo jogador | Dono da ficha e mestre |
+| Imagem embutida em conhecimento criado | Dono da ficha e mestre |
+| Conhecimento liberado pelo mestre | Dono da ficha e mestre (texto atual da lore) |
+| Relações de PC | Dono da ficha e mestre (jogador vê só as próprias, e não as de NPC não liberado) |
+| Relações de NPC | Só mestre |
+| Versões da ficha | Dono da ficha e mestre (versões de NPC: só mestre) |
+| Guia da aventura | Só mestre |
+| Notas do mestre | Só mestre |
+| Aviso de afinidade | Só mestre |
+| Aviso de transferência de item | Mestre e os dois jogadores envolvidos |
+| Pixel art compartilhada | Usuários autenticados |
+| Linha do tempo | Mesma regra dos nós da lore, só os documentos com data |
+
+## 16. Decisões
+
+### 16.1 Decisões confirmadas
+
+1. **Afinidade:** mestre em qualquer relação, jogador nas próprias, sem histórico, com aviso ao mestre (5.4).
+2. **Sistema de jogo:** aba com PDF e links de referência, geridos pelo mestre (5.5). A cor de ameaça tem seção própria (5.8).
+3. **Notas do mestre:** só o mestre vê, sem liberação.
+4. **Cadastro de jogadores:** o mestre cadastra o e-mail antes do primeiro login.
+5. **Transferência de item:** sem confirmação, com aviso privado ao mestre e aos envolvidos (6.4).
+6. **Item retirado pelo mestre:** volta ao armazém.
+7. **Push do chat:** sem o conteúdo da mensagem.
+8. **Liberação de pasta "tudo":** inclui conteúdo criado depois. Para conteúdo sensível, usar "Selecionar".
+9. **Guia da aventura:** só o mestre vê.
+10. **NPC liberado:** o jogador vê só o nome. Cabeçalho, imagens, seções, itens e anotações ficam ocultos até o mestre liberar.
+11. **Itens de NPC:** ocultos por padrão.
+12. **Seções de jogador:** livres, com confirmação ao apagar, mostrando quantas entradas serão apagadas (5.2).
+13. **Stack:** React, TypeScript e Vite, com Supabase e Vercel. O mestre reativa o Supabase manualmente.
+14. **Campos:** o cabeçalho fica em linhas, para que a visibilidade seja aplicada campo a campo. Os campos de entradas ficam em JSON, com validação no código.
+15. **Push:** Web Push, sem suporte a iPhone.
+16. **Imagens:** todas ficam na biblioteca, inclusive as que saem de uso. Apagar é manual (12.7).
+17. **Backup:** ZIP com JSON, `.md` e imagens. Inclui as versões salvas das fichas.
+18. **Licenças:** pacotes de terceiros precisam de licença que permita o uso. Sprites criados pelo grupo não precisam.
+19. **Limite de 15 MB por arquivo:** fotos, pixel art e o PDF do sistema.
+20. **HEIC:** removido, sem iPhone na mesa.
+21. **Uma capa por documento e um ícone por pasta.** Galeria no backlog.
+22. **Retrato de 128 a 1600 px, padrão 1080 px.**
+23. **Imagens embutidas no conhecimento:** limite de 1600 px.
+24. **Formato do texto:** markdown com `midia:ID`, sem HTML.
+25. **Demais usos de imagem:** tamanho fixo (12.7).
+26. **Pixelado:** só nas imagens marcadas e na biblioteca.
+27. **Aviso de resolução baixa:** sem bloquear o envio.
+28. **Recorte quadrado:** backlog.
+29. **Ícone de ficha:** 128 px em pixel art, exibido em 32 × 32.
+30. **Pacote inicial de pixel art:** enviado pelo mestre.
+31. **Link para conteúdo não liberado:** mostra "conteúdo não liberado".
+32. **"Referenciado por":** só nós que o usuário pode ver.
+33. **Linha do tempo no MVP:** com ano do mundo e posição dentro do ano.
+34. **Calendário do mundo:** só ano inteiro.
+35. **Pixel art de jogador:** vai para a biblioteca compartilhada e fica disponível a todos.
+36. **Eventos sem ano:** lista "sem data", entram na linha quando o mestre preenche o ano.
+37. **Conexões na linha do tempo:** links e "referenciado por" dentro do evento. Filtro por conexão e busca de falas no backlog.
+38. **Pasta com data:** não aparece na linha. Era no backlog.
+39. **Apagar pasta com documentos:** pede destino ou confirmação. Para excluir tudo, o mestre digita o nome da pasta.
+40. **Comando `/` para links:** com busca por nome e caminho.
+41. **Links para PC:** o nome aparece, a ficha abre para o dono, o mestre e quem recebeu liberação (5.10).
+42. **Links nas anotações do jogador:** só itens da própria ficha.
+43. **Editor de textos:** visual, com acesso ao código markdown.
+44. **Etiquetas de imagem:** obrigatórias no envio, pelo menos uma por imagem.
+45. **Versões da ficha:** 5 por ficha, só com texto. O mestre restaura qualquer uma; o jogador, as da própria ficha.
+46. **Cor de ameaça:** calculada a partir dos nove atributos base, comparando duas fichas, em degradê contínuo azul → verde → vermelho (5.8). O mestre decide, NPC a NPC, se o jogador vê a cor.
+47. **Ícones:** exibidos em 32 × 32, com arquivo de 128 px.
+48. **Avisos de transferência e de afinidade:** privados (mestre e envolvidos), fora do chat da mesa.
+49. **Conhecimento liberado:** referência viva ao nó da lore.
+50. **Imagens fora de uso:** continuam na biblioteca, para o backup e a lore ficarem completos.
+51. **Biblioteca única:** todas as imagens ficam no mesmo armazenamento e entram no backup. Quem vê cada uma segue a visibilidade do conteúdo que a usa.
+52. **Poder total:** cada ficha tem o seu. Só o mestre e o dono da ficha veem o número.
+53. **Comparação entre fichas:** a cor de uma ficha é sempre em relação a outra ficha (PC ou NPC), tanto PC↔PC quanto PC↔NPC.
+54. **Restaurar versão:** antes de restaurar, o app salva o estado atual como versão.
+55. **Cor contínua:** degradê com decimais. A paleta tem dez pontos de referência, quatro tons de cada lado do verde, e o resto é interpolado (5.8).
+56. **PC ativo:** um por jogador. Quando o mestre marca a morte, o personagem é arquivado e o jogador cria outro.
+57. **Cor de PC:** visível a todos os jogadores, sem número.
+58. **Biblioteca única:** todas as imagens ficam no mesmo armazenamento e entram no backup. Apagar é manual, pelo mestre.
+59. **Efeito da cor:** aceito pelo grupo. Como cada jogador vê o próprio número, a cor permite estimar o poder das outras fichas.
+60. **Escala da cor:** 3 vezes de diferença é o extremo, em escala logarítmica. Um terço de poder é o outro extremo.
+61. **PC arquivado:** continua visível aos jogadores, como os demais PCs, porque pode estar citado na lore ou nos conhecimentos.
+62. **Atributos:** números inteiros. As casas decimais aparecem só no cálculo da cor.
+63. **Extremo fraco:** azul claro, confirmado.
+64. **Relação com NPC não liberado:** o jogador não vê a relação (5.4).
+65. **Relações de NPC:** só o mestre vê, incluindo as relações com PCs.
+66. **Conhecimento liberado como referência viva:** se o mestre editar o nó, o jogador vê a versão nova. Se o nó for apagado, o link mostra "conteúdo removido" (7.5 e 7.8).
+67. **Atributos base:** nove fixos (FOR, CON, DES, AGI, INT, VON, PER, CAR, ENE), todos em toda ficha, com valor inteiro que pode ser zero ou negativo, e dado em texto livre. Poder total = soma dos valores (5.8).
+68. **Atributos de NPC:** só o mestre vê, a não ser que ele libere os atributos.
+69. **Bônus e multiplicador:** ficam para o backlog. No MVP, valor e dado são só digitados.
+70. **Versões com atributos:** guardam os atributos, porque são dados da ficha, e não imagens.
+71. **Interpolação de cor:** o degradê é calculado em LAB (ou LCH), para as cores intermediárias ficarem limpas. A diferença entre 1,3 e 1,6 continua visível, com a tabela de exemplos na seção 5.8.
+72. **Casos sem cor:** sem PC ativo, ou com referência de poder igual ou abaixo de zero, a cor não aparece. Ficha com poder igual ou abaixo de zero, comparada a uma referência positiva, fica em −1 (5.8).
+73. **Paleta com tons iguais:** vermelho e azul têm quatro tons cada. Em +0,239 (razão 1,3), o vermelho bem claro vira verde escuro (5.8).
+74. **Morte de personagem:** só o mestre marca. Ele arquiva a ficha, e o jogador cria outro. O jogador não arquiva a própria ficha.
+75. **Mestre administrador:** tem acesso total, como administrador do sistema (seção 3).
+76. **Pixel art de jogador:** qualquer usuário autenticado envia pixel art para a biblioteca compartilhada. As imagens de jogador que não são pixel art vão para a biblioteca e ficam visíveis só onde forem usadas (12.7).
+77. **Sistema de jogo:** aba fixa, com PDF e links de referência, geridos pelo mestre (5.5).
+78. **Dado livre:** texto livre na ficha, sem validação de tipo de dado no MVP (5.8).
+79. **Liberação por allowlist:** cada nó da lore guarda a lista de IDs das fichas de PC liberadas (7.4).
+80. **Cor calculada no banco:** a razão entre duas fichas é calculada no banco, sob demanda, para cada par. Nada é guardado. O navegador recebe só o valor da cor, e a paleta fica no front (5.8).
+81. **Banco de dados:** Postgres pelo Supabase. MongoDB não entra no projeto.
+82. **PC novo:** começa zerado. Os atributos começam em zero, e a ficha não herda liberações, relações, conhecimentos nem anotações do PC anterior.
+83. **PDF do sistema de jogo:** fica no Storage, em pasta própria, separada da biblioteca de pixel art.
+84. **Itens de PC morto:** ficam na ficha arquivada. O mestre recebe um aviso pendente para retirá-los ou deixá-los com o personagem (6.9).
+85. **Itens de PC arquivado:** os jogadores não os transferem nem reivindicam. Só o mestre os retira.
+86. **Apagar PC:** o mestre pode apagar, mas o certo é arquivar. O jogador não apaga fichas de PC.
+87. **Maestrias:** texto em markdown no bloco de maestrias da ficha. Atributo com destaque é marcado à mão (5.8 e 5.9).
+88. **Maestria sem efeito mecânico no MVP:** não altera dado, bônus nem poder total. Os efeitos ficam no backlog (5.9).
+89. **Ficha arquivada:** só leitura para o jogador. Itens e relações ficam como estão.
+90. **Maestrias em texto:** com links, sem imagens no MVP (5.9).
+91. **Documentação:** README no repositório, escrito depois que a spec fechar (seção 11).
+92. **Armazém de maestrias:** fica no backlog (seção 14).
+93. **Apagar PC com itens:** bloqueado. O mestre retira ou transfere os itens antes de apagar. Confirmado.
+94. **Perícias:** como as maestrias, um bloco de texto em markdown na ficha, sem efeito mecânico no MVP (5.9).
+95. **Abas:** o jogador não vê o armazém de itens. Sistema de jogo e ajuda são uma aba só, para jogador e mestre (5.5).
+96. **Regras do produto:** só o mestre marca a morte e altera a situação (ativo) de um PC. Allowlist de lore segue a decisão 79. Confirmado.
+97. **Liberação de ficha de PC:** o dono escolhe os jogadores e as partes, por ficha, como nos NPCs. Não é para todos (5.10).
+98. **Ficha arquivada:** visível a todos os jogadores, somente leitura, com as partes que o mestre marcar ao arquivar (5.10). Padrão a confirmar (16.2).
+99. **Busca e paginação:** NPCs, fichas, itens, lore, guias e biblioteca têm barra de pesquisa e paginação (seção 13).
+
+### 16.2 Pontos a confirmar
+
+- **Partes da ficha arquivada:** o padrão proposto é que, ao arquivar, o mestre marque quais partes ficam visíveis a todos, e que o padrão seja nome e cabeçalho. Confirmar.
+- **Bilhete do mestre:** hoje, as notas do mestre são só do mestre. Para passar uma informação ao jogador, o mestre pode usar a liberação de conhecimento da lore. Quer um bilhete do mestre, visível ao jogador e liberável por parte, como as anotações de NPC?
+
+Pontos a conferir antes do plano técnico:
+
+- **Tela inicial do jogador:** botão para criar a ficha, e entrada direta na ficha se já houver PC ativo (5.5). Desenho visual, decidido fora da spec.
+- **Schema:** o schema v1.26 traz todas as pendências anteriores (pixel art de jogador, PDF do sistema, pendência de itens, textos de anotações, maestrias e perícias, destaque de atributo, Realtime, Storage, ciclo na lore e `apagar_pasta`). Os 62 testes de permissão passaram em Postgres 16 com stubs do Supabase. Falta rodar no Supabase real.
+- **Documentação (seção 11):** o README ainda não foi escrito. Será escrito depois que a spec estiver fechada.
+- **Diagrama:** atualizado para o schema v1.26.
+- **Plano técnico, tarefas e implementação:** ainda não começaram. Só devem começar depois que a spec estiver fechada.
