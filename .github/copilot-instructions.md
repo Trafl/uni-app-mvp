@@ -14,6 +14,8 @@ Trabalhe sempre em português do Brasil, nos textos, nos commits, nas PRs e nos 
 
 Se a spec, o plano e as tarefas se contradisserem, pare e pergunte antes de implementar.
 
+Para executar tarefas do MVP, siga também a skill `.github/skills/tarefas-mvp/SKILL.md`, que detalha validação e abertura automática da PR após confirmação.
+
 ## Fluxo de trabalho
 
 1. Crie uma branch `feature/<nome-curto>` a partir da `develop` atualizada.

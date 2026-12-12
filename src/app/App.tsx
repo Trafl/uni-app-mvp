@@ -3,6 +3,7 @@ import { configuracaoSupabaseOk, supabase } from '../shared/supabase';
 import { useSessao } from '../features/auth/useSessao';
 import { buscarPapel, type Papel } from '../features/auth/papel';
 import { TelaLogin } from '../features/auth/TelaLogin';
+import { TelaInicialJogador } from '../features/fichas/TelaInicialJogador';
 
 type EstadoPapel =
   | { status: 'carregando' }
@@ -56,6 +57,10 @@ export function App() {
   }
   if (estado.status === 'erro') {
     return <main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>;
+  }
+  if (estado.papel === 'jogador') {
+    if (!email) return <main style={estilo}><p role="alert">A conta não possui um e-mail válido.</p></main>;
+    return <TelaInicialJogador email={email} onSair={() => void supabase.auth.signOut()} />;
   }
 
   return (
