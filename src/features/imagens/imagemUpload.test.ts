@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { prepararDadosImagemParaEnvio, normalizarEtiquetas } from './imagemUpload';
+import {
+  normalizarEtiquetas,
+  prepararDadosImagemParaEnvio,
+  TAMANHO_MAXIMO_IMAGEM_ORIGINAL,
+  validarArquivoImagem,
+} from './imagemUpload';
 import type { ImagemAjustada } from './ajustarImagem';
 
 const imagemAjustada: ImagemAjustada = {
@@ -25,6 +30,31 @@ describe('dados do upload de imagem', () => {
     expect(prepararDadosImagemParaEnvio('Cidade', ['cidade'], null, false, 'ilustracao')).toEqual({
       ok: false,
       mensagem: 'Selecione uma imagem para enviar.',
+    });
+  });
+
+  describe('validação do arquivo original', () => {
+    it.each(['image/jpeg', 'image/png', 'image/webp'])(
+      'aceita %s no limite de 15 MB',
+      (type) => {
+        expect(validarArquivoImagem({ size: TAMANHO_MAXIMO_IMAGEM_ORIGINAL, type })).toEqual({ ok: true });
+      },
+    );
+
+    it('informa quando o formato não é aceito', () => {
+      expect(validarArquivoImagem({ size: 1024, type: 'image/gif' })).toEqual({
+        ok: false,
+        motivo: 'formato',
+        mensagem: 'Formato não suportado. Envie uma imagem JPEG, PNG ou WebP.',
+      });
+    });
+
+    it('informa quando o arquivo excede 15 MB', () => {
+      expect(validarArquivoImagem({ size: TAMANHO_MAXIMO_IMAGEM_ORIGINAL + 1, type: 'image/jpeg' })).toEqual({
+        ok: false,
+        motivo: 'tamanho',
+        mensagem: 'Arquivo muito grande. O limite do arquivo original é 15 MB.',
+      });
     });
   });
 

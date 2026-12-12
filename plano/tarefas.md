@@ -150,8 +150,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F3.3.
   - *Pronto quando:* imagem sem etiqueta não é enviada, e o aviso aparece antes do envio.
   - *Situação:* criado componente reutilizável com sugestões de etiquetas já usadas, validação antes do callback de envio, prévia processada, confirmação para resolução abaixo da escolhida e marcação de pixel art compartilhada conforme a decisão 76. Build, 42 testes unitários e 1 E2E passaram. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
-- [ ] **F3.5** Recusa no navegador de formato não aceito e de arquivo acima de 15 MB, com a mensagem do motivo.
+- [x] **F3.5** Recusa no navegador de formato não aceito e de arquivo acima de 15 MB, com a mensagem do motivo.
   - *Pronto quando:* teste de fluxo mostra a mensagem certa para cada caso.
+  - *Situação:* validação aplicada ao arquivo original antes do ajuste: aceita JPEG, PNG e WebP até 15 MB e exibe o motivo ao rejeitar formato ou tamanho, limpando uma seleção anterior inválida. Build, 47 testes unitários e 1 E2E passaram. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
 - [ ] **F3.6** Edge Function de validação: confere o tipo real do arquivo (pelos bytes), o tamanho e as dimensões antes de gravar em `midias`.
   - *Depende de:* F3.2.
   - *Pronto quando:* um arquivo com extensão `.webp` que é um PNG renomeado, ou um SVG, é recusado pelo servidor.

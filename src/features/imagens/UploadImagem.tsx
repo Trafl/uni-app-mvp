@@ -4,6 +4,7 @@ import {
   buscarEtiquetasSugeridas,
   normalizarEtiquetas,
   prepararDadosImagemParaEnvio,
+  validarArquivoImagem,
   type DadosImagemParaEnvio,
   type TipoImagemNaoPixel,
 } from './imagemUpload';
@@ -32,6 +33,7 @@ export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao' }:
   const [enviando, setEnviando] = useState(false);
   const [urlPrevia, setUrlPrevia] = useState<string | null>(null);
   const [erroSugestoes, setErroSugestoes] = useState<string | null>(null);
+  const [erroArquivo, setErroArquivo] = useState<string | null>(null);
   const [erroImagem, setErroImagem] = useState<string | null>(null);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const [mensagemSucesso, setMensagemSucesso] = useState<string | null>(null);
@@ -178,13 +180,29 @@ export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao' }:
           accept="image/jpeg,image/png,image/webp"
           disabled={carregandoImagem || enviando}
           onChange={(evento) => {
-            setArquivo(evento.target.files?.[0] ?? null);
+            const arquivoSelecionado = evento.target.files?.[0] ?? null;
+            setArquivo(null);
+            setImagem(null);
+            setErroArquivo(null);
+            setErroImagem(null);
             setErroEnvio(null);
             setMensagemSucesso(null);
+
+            if (!arquivoSelecionado) return;
+
+            const validacao = validarArquivoImagem(arquivoSelecionado);
+            if (!validacao.ok) {
+              evento.currentTarget.value = '';
+              setErroArquivo(validacao.mensagem);
+              return;
+            }
+
+            setArquivo(arquivoSelecionado);
           }}
         />
       </label>
 
+      {erroArquivo && <p className="mensagem-erro" role="alert">{erroArquivo}</p>}
       {carregandoImagem && <p className="texto-suave" role="status">Ajustando imagem...</p>}
       {erroImagem && <p className="mensagem-erro" role="alert">Não foi possível ajustar a imagem: {erroImagem}</p>}
 
