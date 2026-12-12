@@ -1,4 +1,4 @@
-﻿
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -299,14 +299,14 @@ isOneToOne: false
                   ]
                 },"midias": {
                   Row: {
-                    "altura": number,"bytes": number,"caminho_storage": string,"enviado_em": string,"enviado_por": string | null,"etiquetas": (string)[],"hash_conteudo": string,"id": string,"largura": number,"nome": string,"pixel_art_compartilhada": boolean,"tipo": string
+                    "altura": number,"bucket_id": string,"bytes": number,"caminho_storage": string,"enviado_em": string,"enviado_por": string | null,"etiquetas": (string)[],"hash_conteudo": string,"id": string,"largura": number,"nome": string,"pixel_art_compartilhada": boolean,"tipo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "altura": number,"bytes": number,"caminho_storage": string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas": (string)[],"hash_conteudo": string,"id"?: string,"largura": number,"nome": string,"pixel_art_compartilhada"?: boolean,"tipo": string
+                    "altura": number,"bucket_id"?: string,"bytes": number,"caminho_storage": string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas": (string)[],"hash_conteudo": string,"id"?: string,"largura": number,"nome": string,"pixel_art_compartilhada"?: boolean,"tipo": string
                   }
                   Update: {
-                    "altura"?: number,"bytes"?: number,"caminho_storage"?: string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas"?: (string)[],"hash_conteudo"?: string,"id"?: string,"largura"?: number,"nome"?: string,"pixel_art_compartilhada"?: boolean,"tipo"?: string
+                    "altura"?: number,"bucket_id"?: string,"bytes"?: number,"caminho_storage"?: string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas"?: (string)[],"hash_conteudo"?: string,"id"?: string,"largura"?: number,"nome"?: string,"pixel_art_compartilhada"?: boolean,"tipo"?: string
                   }
                   Relationships: [
                     {
@@ -365,14 +365,14 @@ isOneToOne: true
                   ]
                 },"pdfs_sistema": {
                   Row: {
-                    "bytes": number,"caminho_storage": string,"enviado_em": string,"id": string,"nome": string,"ordem": number
+                    "bucket_id": string,"bytes": number,"caminho_storage": string,"enviado_em": string,"id": string,"nome": string,"ordem": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "bytes": number,"caminho_storage": string,"enviado_em"?: string,"id"?: string,"nome": string,"ordem"?: number
+                    "bucket_id"?: string,"bytes": number,"caminho_storage": string,"enviado_em"?: string,"id"?: string,"nome": string,"ordem"?: number
                   }
                   Update: {
-                    "bytes"?: number,"caminho_storage"?: string,"enviado_em"?: string,"id"?: string,"nome"?: string,"ordem"?: number
+                    "bucket_id"?: string,"bytes"?: number,"caminho_storage"?: string,"enviado_em"?: string,"id"?: string,"nome"?: string,"ordem"?: number
                   }
                   Relationships: [
                     
@@ -529,15 +529,6 @@ isOneToOne: false
 "apagar_pasta":
 { Args: { "p_destino"?: string,"p_pasta": string }; Returns: number
                            },
-"as_":
-{ Args: { "p_email": string }; Returns: undefined
-                           },
-"check_":
-{ Args: { "p_nome": string,"p_ok": boolean }; Returns: undefined
-                           },
-"como_postgres":
-{ Args: Record<PropertyKey, never>; Returns: undefined
-                           },
 "cor_ameaca":
 { Args: { "p_alvo": string,"p_referencia"?: string }; Returns: number
                            },
@@ -594,9 +585,6 @@ isOneToOne: false
                            },
 "salvar_versao":
 { Args: { "p_nome": string,"p_personagem": string }; Returns: string
-                           },
-"t_erro":
-{ Args: { "p_sql": string }; Returns: boolean
                            },
 "transferir_item":
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined
