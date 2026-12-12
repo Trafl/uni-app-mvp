@@ -12,7 +12,7 @@ Resumo da seção 12 da spec:
 - **Front:** SPA em React e TypeScript, com Vite, publicada na Vercel como PWA.
 - **Dados e permissões:** Supabase (Postgres, Auth, Storage, Realtime e Edge Functions). O navegador fala direto com o Supabase, com o token do usuário logado.
 - **Não existe servidor de aplicação próprio.** Toda regra de permissão fica no banco (RLS e funções SQL), e a interface só esconde o que o banco já bloqueia.
-- **Chaves:** a `anon key` vai no app. A `service_role` fica só nas Edge Functions, como variável de ambiente.
+- **Chaves:** a `publishable key` (antes chamada de anon key) vai no app. A `secret key` (antes service_role) fica só nas Edge Functions, como variável de ambiente.
 
 ## 2. Estrutura do repositório
 

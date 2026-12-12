@@ -16,10 +16,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* `npm run build` gera a pasta de saída sem erro.
 - [ ] **F0.3** Configurar lint, Vitest e Playwright, com um teste de exemplo em cada.
   - *Pronto quando:* `npm test` e o teste de navegador passam.
-- [ ] **F0.4** Configurar o PWA com `vite-plugin-pwa`: manifest, ícones e service worker básico.
+- [x] **F0.4** Configurar o PWA com `vite-plugin-pwa`: manifest, ícones e service worker básico.
   - *Pronto quando:* o Chrome do computador oferece instalação do app.
-- [ ] **F0.5** ⚠ Criar o projeto no Supabase (plano gratuito) e me passar a URL e a `anon key`. A `service_role` não sai do painel.
-  - *Pronto quando:* a URL e a `anon key` estão configuradas no app, em `.env.local` ignorado pelo git.
+- [x] **F0.5** ⚠ Criar o projeto no Supabase (plano gratuito) e configurar `.env.local` com a URL e a `publishable key` (antes chamada de anon key). A `secret key` (antes service_role) não sai do painel.
+  - *Pronto quando:* a URL e a `publishable key` estão em `.env.local`, ignorado pelo git.
 - [ ] **F0.6** Subir o Supabase local com a CLI (`supabase start`) e confirmar que as migrações rodam do zero.
   - *Depende de:* F0.1.
   - *Pronto quando:* `supabase db reset` termina sem erro.
