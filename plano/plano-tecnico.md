@@ -177,14 +177,24 @@ Cada fase termina com o que está funcionando e testado. A ordem segue a depend�
 - **Unitários (Vitest):** cálculo de cor e razão, paleta e interpolação, validação de formato, montagem de caminho da lore e linha do tempo.
 - **Fluxos (Playwright):** login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação de lore, versões e chat.
 
-## 7. Decisões pendentes
+## 7. Decisões
 
-1. **Pastas:** confirmar a estrutura da seção 2, com `supabase/migrations/` e `supabase/tests/`.
-2. **Validação de upload:** Edge Function para checar o tipo real e o tamanho antes de gravar em `midias`. A spec pede isso (12.5), mas o schema ainda não tem essa etapa. Proposta: incluir na F3.
-3. **Formato do ícone:** a seção 5.6 diz "WebP ou PNG em pixel art", e a tabela da seção 12.7 diz só WebP. Escolher uma das duas. Proposta: WebP para todos, com `image-rendering: pixelated` para pixel art.
-4. **Primeira migração:** gerar a partir do schema v1.26 em arquivos por área, como descrito na seção 4.
-5. **Testes de permissão em pgTAP:** manter SQL puro (proposta) ou converter para pgTAP, que roda direto no `supabase test db`.
+Confirmadas pelo mestre:
+
+1. **Pastas:** `supabase/migrations/` e `supabase/tests/`, como na seção 2.
+2. **Validação de upload:** Edge Function para checar o tipo real e o tamanho antes de gravar em `midias`, na fase F3.
+4. **Primeira migração:** gerada do schema v1.26 em arquivos separados por área (seção 4).
+5. **Testes de permissão:** SQL puro, sem pgTAP.
+
+Em aberto:
+
+3. **Formatos aceitos e tamanho:**
+   - *Proposta:* aceitar JPEG, PNG, WebP e GIF estático na entrada. Guardar tudo como WebP. Pixel art vai em WebP sem perda, para continuar nítida. SVG, GIF animado e vídeo são recusados.
+   - *Limite de 15 MB:* vale para o arquivo original escolhido pelo usuário, antes do ajuste, e é checado no navegador. O original não é guardado (spec 12.7). O que vai para o Storage é a versão ajustada, de algumas centenas de KB. Por isso o limite de 15 MB não aumenta o custo de armazenamento.
+   - *Efeito real do tamanho:* um arquivo de 15 MB pode ter dimensões muito grandes. A decodificação usa memória, principalmente no celular. O ajuste deve reduzir a imagem já na decodificação, sem carregar o tamanho original inteiro na tela.
+   - *Ponto a verificar:* o Safari do macOS pode não codificar WebP pelo Canvas. Se isso for confirmado, o fallback é PNG para pixel art e WebP nos demais.
+   - *Inconsistência encontrada:* o schema limita `midias.bytes` e o bucket a 15 MB. Como o que é guardado tem algumas centenas de KB, o limite certo para o arquivo guardado é de cerca de 2 MB. A correção vai para uma migração na F3.
 
 ## 8. Próximo passo
 
-Depois da revisão deste plano, a etapa seguinte é o arquivo de tarefas (`plano/tarefas.md`), com uma lista por fase, critério de pronto e dependências. Cada fase vira uma branch `feature/...` a partir da `develop`, com PR para a `develop`.
+As tarefas, com uma lista por fase, critério de pronto e dependências, estão em `plano/tarefas.md`. Cada fase vira uma branch `feature/...` a partir da `develop`, com PR para a `develop`.
