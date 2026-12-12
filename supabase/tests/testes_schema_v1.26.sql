@@ -31,7 +31,7 @@ end $$;
 -- ---------- cenário ----------
 insert into usuarios_autorizados (email, papel) values
   ('mestre@x.com', 'mestre'), ('jog1@x.com', 'jogador'), ('jog2@x.com', 'jogador'),
-  ('f21@x.com', 'jogador');
+  ('f21@x.com', 'jogador'), ('cor@x.com', 'jogador');
 
 insert into personagens (id, tipo, nome, dono_email, liberado_ao_jogador) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'PC',  'Trafal', 'jog1@x.com', false),
@@ -39,9 +39,14 @@ insert into personagens (id, tipo, nome, dono_email, liberado_ao_jogador) values
   ('cccccccc-0000-0000-0000-000000000003', 'NPC', 'Goblin', null, false),
   ('cccccccc-0000-0000-0000-000000000005', 'NPC', 'Rainha', null, true);
 
-insert into personagens (id, tipo, nome, dono_email) values
-  ('eeeeeeee-0000-0000-0000-000000000001', 'PC', 'PC F2.1', 'f21@x.com'),
-  ('eeeeeeee-0000-0000-0000-000000000002', 'NPC', 'NPC F2.1', null);
+insert into personagens (id, tipo, nome, dono_email, ativo) values
+  ('eeeeeeee-0000-0000-0000-000000000001', 'PC', 'PC F2.1', 'f21@x.com', true),
+  ('eeeeeeee-0000-0000-0000-000000000002', 'NPC', 'NPC F2.1', null, true),
+  ('f2400001-0000-0000-0000-000000000001', 'PC', 'Referência de cor', 'cor@x.com', true),
+  ('f2400002-0000-0000-0000-000000000002', 'PC', 'Alvo de cor', 'cor@x.com', false);
+
+update personagens set nivel_ameaca_liberado = true
+where id = 'cccccccc-0000-0000-0000-000000000003';
 
 insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao_jogador) values
   ('f1110001-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000001', 'Raça', 'Humana', 1, false),
@@ -109,6 +114,8 @@ update atributos_personagem set valor = 7650 where personagem_id = 'aaaaaaaa-000
 update atributos_personagem set valor = 4000 where personagem_id = 'bbbbbbbb-0000-0000-0000-000000000002';
 
 update atributos_personagem set valor = 900 where personagem_id = 'cccccccc-0000-0000-0000-000000000003';
+update atributos_personagem set valor = 10000
+where personagem_id = 'f2400001-0000-0000-0000-000000000001' and codigo = 'FOR';
 
 insert into itens (id, nome, personagem_id) values
   ('ABCDEFGHIJ', 'Terço', 'aaaaaaaa-0000-0000-0000-000000000001'),
@@ -202,6 +209,124 @@ select check_('mestre vê o poder total de qualquer ficha',
   poder_total('bbbbbbbb-0000-0000-0000-000000000002') = 36000);
 select check_('mestre lê seções e entradas de qualquer ficha',
   (select count(*) from secoes) = 6 and (select count(*) from entradas) = 6);
+
+select check_('mestre sem referência não recebe cor',
+  cor_ameaca(
+    'f2400002-0000-0000-0000-000000000002',
+    null
+  ) is null);
+select check_('mestre não usa NPC como referência',
+  cor_ameaca(
+    'f2400002-0000-0000-0000-000000000002',
+    'cccccccc-0000-0000-0000-000000000005'
+  ) is null);
+select check_('ficha inexistente não recebe cor',
+  cor_ameaca(
+    'ffffffff-0000-0000-0000-000000000001',
+    'f2400001-0000-0000-0000-000000000001'
+  ) is null);
+
+do $teste_cor_ameaca$
+declare
+  v_ponto record;
+begin
+  for v_ponto in
+    select * from (values
+      ('um terço ou menos', 3333, -1.000::numeric),
+      ('metade', 5000, -0.631::numeric),
+      ('um sobre raiz de três', 5774, -0.500::numeric),
+      ('um sobre 1,6', 6250, -0.428::numeric),
+      ('um sobre 1,3', 7692, -0.239::numeric),
+      ('equivalente', 10000, 0.000::numeric),
+      ('1,3 vezes', 13000, 0.239::numeric),
+      ('1,6 vezes', 16000, 0.428::numeric),
+      ('raiz de três vezes', 17321, 0.500::numeric),
+      ('duas vezes', 20000, 0.631::numeric),
+      ('três vezes', 30000, 1.000::numeric),
+      ('acima de três vezes', 40000, 1.000::numeric)
+    ) as pontos(nome, poder_alvo, valor_esperado)
+  loop
+    update atributos_personagem set valor = 0
+    where personagem_id = 'f2400002-0000-0000-0000-000000000002';
+    update atributos_personagem set valor = v_ponto.poder_alvo
+    where personagem_id = 'f2400002-0000-0000-0000-000000000002'
+      and codigo = 'FOR';
+
+    perform check_(
+      'cor de ameaça: ' || v_ponto.nome,
+      cor_ameaca(
+        'f2400002-0000-0000-0000-000000000002',
+        'f2400001-0000-0000-0000-000000000001'
+      ) = v_ponto.valor_esperado
+    );
+  end loop;
+
+  update configuracao_mesa set fator_extremo = 2 where id = 1;
+  update atributos_personagem set valor = 20000
+  where personagem_id = 'f2400002-0000-0000-0000-000000000002'
+    and codigo = 'FOR';
+  perform check_(
+    'fator extremo é lido de configuracao_mesa',
+    cor_ameaca(
+      'f2400002-0000-0000-0000-000000000002',
+      'f2400001-0000-0000-0000-000000000001'
+    ) = 1.000
+  );
+  update configuracao_mesa set fator_extremo = 3 where id = 1;
+end
+$teste_cor_ameaca$;
+
+update atributos_personagem set valor = 0
+where personagem_id = 'f2400002-0000-0000-0000-000000000002';
+select check_('alvo com poder zero recebe o extremo fraco',
+  cor_ameaca(
+    'f2400002-0000-0000-0000-000000000002',
+    'f2400001-0000-0000-0000-000000000001'
+  ) = -1.000);
+update atributos_personagem set valor = -1
+where personagem_id = 'f2400002-0000-0000-0000-000000000002' and codigo = 'FOR';
+select check_('alvo com poder negativo recebe o extremo fraco',
+  cor_ameaca(
+    'f2400002-0000-0000-0000-000000000002',
+    'f2400001-0000-0000-0000-000000000001'
+  ) = -1.000);
+
+update atributos_personagem set valor = 0
+where personagem_id = 'f2400001-0000-0000-0000-000000000001';
+select check_('referência com poder zero não recebe cor',
+  cor_ameaca(
+    'f2400002-0000-0000-0000-000000000002',
+    'f2400001-0000-0000-0000-000000000001'
+  ) is null);
+update atributos_personagem set valor = -1
+where personagem_id = 'f2400001-0000-0000-0000-000000000001' and codigo = 'FOR';
+select check_('referência com poder negativo não recebe cor',
+  cor_ameaca(
+    'f2400002-0000-0000-0000-000000000002',
+    'f2400001-0000-0000-0000-000000000001'
+  ) is null);
+update atributos_personagem set valor = 10000
+where personagem_id = 'f2400001-0000-0000-0000-000000000001' and codigo = 'FOR';
+
+select como_postgres();
+select as_('f21@x.com');
+select check_('jogador com referência de poder negativo não recebe cor',
+  cor_ameaca('bbbbbbbb-0000-0000-0000-000000000002') is null);
+select como_postgres();
+
+select as_('mestre@x.com');
+update personagens set ativo = false
+where id = 'eeeeeeee-0000-0000-0000-000000000001';
+select as_('f21@x.com');
+select check_('jogador sem PC ativo não recebe cor, mesmo informando referência',
+  cor_ameaca(
+    'bbbbbbbb-0000-0000-0000-000000000002',
+    'f2400001-0000-0000-0000-000000000001'
+  ) is null);
+select como_postgres();
+select as_('mestre@x.com');
+update personagens set ativo = true
+where id = 'eeeeeeee-0000-0000-0000-000000000001';
 select como_postgres();
 
 select as_('jog1@x.com');
@@ -239,6 +364,15 @@ select check_('jogador NÃO vê poder total de outro PC',
   poder_total('bbbbbbbb-0000-0000-0000-000000000002') is null);
 select check_('jogador vê a cor de Luca em relação ao próprio PC (ratio 36000/36912 => -0.023)',
   cor_ameaca('bbbbbbbb-0000-0000-0000-000000000002') = -0.023);
+select check_('jogador não pode escolher outra referência',
+  cor_ameaca(
+    'bbbbbbbb-0000-0000-0000-000000000002',
+    'f2400001-0000-0000-0000-000000000001'
+  ) = -0.023);
+select check_('jogador não vê cor de NPC sem liberação da cor',
+  cor_ameaca('cccccccc-0000-0000-0000-000000000005') is null);
+select check_('jogador não vê cor de NPC não liberado, mesmo com cor liberada',
+  cor_ameaca('cccccccc-0000-0000-0000-000000000003') is null);
 select check_('jogador não vê itens do armazém',
   (select count(*) from itens where personagem_id is null) = 0);
 select check_('jogador vê lore liberada recursivamente (pasta + documento filho)',
@@ -247,6 +381,14 @@ select check_('jogador não vê pasta não liberada (Reino)',
   (select count(*) from nos_lore where id = 'dddddddd-0000-0000-0000-00000000000b') = 0);
 
 -- ---------- escrita do jogador ----------
+select como_postgres();
+update personagens set nivel_ameaca_liberado = true
+where id = 'cccccccc-0000-0000-0000-000000000005';
+select as_('jog1@x.com');
+select check_('jogador vê cor de NPC liberado quando o mestre libera a cor',
+  cor_ameaca('cccccccc-0000-0000-0000-000000000005') = -1.000);
+select como_postgres();
+select as_('jog1@x.com');
 select check_('jogador cria seção no próprio PC',
   t_erro($q$insert into secoes (id, personagem_id, nome, ordem)
     values ('f2600007-0000-0000-0000-000000000007',
