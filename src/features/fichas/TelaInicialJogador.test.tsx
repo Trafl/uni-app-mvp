@@ -1,0 +1,35 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { VisaoInicioJogador } from './TelaInicialJogador';
+
+describe('tela inicial do jogador', () => {
+  const props = {
+    nome: '',
+    criando: false,
+    erroCriacao: null,
+    onNomeChange: vi.fn(),
+    onCriar: vi.fn(),
+    onTentarNovamente: vi.fn(),
+    onSair: vi.fn(),
+  };
+
+  it('oferece criar ficha quando não há PC ativo', () => {
+    const html = renderToStaticMarkup(<VisaoInicioJogador {...props} estado={{ status: 'sem_pc' }} />);
+
+    expect(html).toContain('Nome do personagem');
+    expect(html).toContain('Criar ficha');
+  });
+
+  it('abre a ficha do PC ativo do jogador', () => {
+    const html = renderToStaticMarkup(
+      <VisaoInicioJogador
+        {...props}
+        estado={{ status: 'pc_ativo', personagem: { id: 'pc-1', nome: 'Trafal' } }}
+      />,
+    );
+
+    expect(html).toContain('<h2>Ficha</h2>');
+    expect(html).toContain('Trafal');
+    expect(html).not.toContain('Criar ficha');
+  });
+});
