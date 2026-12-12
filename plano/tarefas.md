@@ -143,8 +143,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F0.6.
   - *Pronto quando:* o banco e o bucket `midias` recusam imagens acima de 2 MB, enquanto o bucket e a tabela de PDFs aceitam até 15 MB.
   - *Situação:* migração separou os buckets de imagens e PDFs, preservando `campanha` para objetos existentes e registrando o bucket de cada mídia/PDF. A suíte SQL local passou com 152 verificações; build, 34 testes unitários e 1 E2E passaram.
-- [ ] **F3.3** Ajuste no navegador: reduz a imagem já na decodificação, mantém a proporção sem cortar, converte para WebP (ou PNG em pixel art, se o Safari exigir) e não guarda o original.
+- [x] **F3.3** Ajuste no navegador: reduz a imagem já na decodificação, mantém a proporção sem cortar, converte para WebP (ou PNG em pixel art, se o Safari exigir) e não guarda o original.
   - *Pronto quando:* testes unitários confirmam as dimensões e o formato, conforme a tabela da spec 12.7.
+  - *Situação:* criada função reutilizável de ajuste no navegador; reduz sem ampliar, preserva a proporção, gera WebP e aceita PNG apenas como fallback para pixel art. O resultado contém só a imagem processada e suas dimensões. Build, 38 testes unitários e 1 E2E passaram.
 - [ ] **F3.4** Componente de upload: nome, etiquetas obrigatórias (com sugestão das já usadas), aviso fixo de formatos e tamanho, pré-visualização, aviso de resolução que não bloqueia e caixa "Esta imagem é pixel art".
   - *Depende de:* F3.3.
   - *Pronto quando:* imagem sem etiqueta não é enviada, e o aviso aparece antes do envio.
