@@ -2,7 +2,12 @@
 
 **Base:** `plano/plano-tecnico.md` e spec v1.35.
 **Como usar:** cada fase vira uma branch `feature/fN-nome` a partir da `develop`, com um PR para a `develop`. Uma tarefa só é concluída quando o critério de pronto dela passa.
-**Marcação:** ⚠ indica tarefa que depende de você (conta, painel ou decisão). Todas as outras eu faço.
+**Marcação:** ⚠ indica tarefa que depende de você (conta, painel ou decisão). As demais eu faço.
+
+**Regras que valem para todas as fases:**
+- Toda funcionalidade com permissão tem teste automatizado para os quatro casos: mestre, jogador, NPC liberado e NPC não liberado (spec 12.5).
+- Cada PR que muda uma funcionalidade atualiza o manual correspondente no README (spec 11).
+- Toda lista (NPCs, fichas, itens, lore, guias e biblioteca) tem barra de pesquisa e paginação de 20 itens (spec 13 e decisão 99).
 
 Legenda de status: `[ ]` pendente, `[x]` concluída.
 
@@ -10,82 +15,119 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F0. Fundação
 
-- [x] **F0.1** Mover `db/` e `tests/` para a estrutura da seção 2 do plano (schema em `supabase/referencia/`, testes em `supabase/tests/`, diagrama em `plano/`).
-  - *Pronto quando:* a estrutura da seção 2 do plano existe e o histórico do git é preservado (`git mv`).
-- [ ] **F0.2** Criar o projeto Vite, React e TypeScript na raiz, com `package.json`, `tsconfig` e `.gitignore`.
-  - *Pronto quando:* `npm run build` gera a pasta de saída sem erro.
-- [ ] **F0.3** Configurar lint, Vitest e Playwright, com um teste de exemplo em cada.
-  - *Pronto quando:* `npm test` e o teste de navegador passam.
-- [x] **F0.4** Configurar o PWA com `vite-plugin-pwa`: manifest, ícones e service worker básico.
+- [x] **F0.1** Organizar as pastas conforme a seção 2 do plano (schema em `supabase/referencia/`, testes em `supabase/tests/`, diagrama em `plano/`).
+- [x] **F0.2** Criar o projeto Vite, React e TypeScript na raiz, com `package.json`, `tsconfig` e `.gitignore`.
+  - *Pronto quando:* `npm run build` passa. Verificado no Windows.
+- [x] **F0.3** Configurar Vitest e Playwright, com um teste de exemplo em cada.
+  - *Pronto quando:* `npm test` e `npm run test:e2e` passam. Verificado no Windows.
+  - *Nota:* o lint ainda não foi configurado. Fica para quando houver código de verdade.
+- [x] **F0.4** Configurar o PWA com `vite-plugin-pwa`: manifest, ícone e service worker básico.
   - *Pronto quando:* o Chrome do computador oferece instalação do app.
+  - *Situação:* instalação conferida no Chrome, com o build local.
 - [x] **F0.5** ⚠ Criar o projeto no Supabase (plano gratuito) e configurar `.env.local` com a URL e a `publishable key` (antes chamada de anon key). A `secret key` (antes service_role) não sai do painel.
   - *Pronto quando:* a URL e a `publishable key` estão em `.env.local`, ignorado pelo git.
-- [ ] **F0.6** Subir o Supabase local com a CLI (`supabase start`) e confirmar que as migrações rodam do zero.
+- [ ] **F0.6** Subir o Supabase local com a CLI (`supabase start`). Dividir o schema de referência em migrações com nome de data, por área (tipos e tabelas, funções, triggers, RLS, Realtime e Storage, operações), e rodar `supabase db reset`.
   - *Depende de:* F0.1.
-  - *Pronto quando:* `supabase db reset` termina sem erro.
-- [ ] **F0.7** ⚠ Conectar o repositório à Vercel (plano Hobby), com preview por branch.
+  - *Pronto quando:* `supabase db reset` termina sem erro e os testes de permissão passam no ambiente local.
+- [ ] **F0.7** ⚠ Conectar o repositório à Vercel (plano Hobby), com produção na `main` e preview nas outras branches.
   - *Pronto quando:* cada PR gera uma URL de preview.
 - [ ] **F0.8** Gerar os tipos TypeScript do banco com `supabase gen types` e colocar em `src/tipos`.
   - *Depende de:* F0.6.
   - *Pronto quando:* o build passa usando os tipos gerados.
+- [ ] **F0.9** Componentes compartilhados de lista: barra de pesquisa (por nome) e paginação de 20 itens. Usados por todas as listas do app.
+  - *Pronto quando:* o componente tem testes unitários para a busca, a troca de página e a página vazia.
 
 ## F1. Acesso e identidade
 
-- [ ] **F1.1** Migração com a tabela de e-mails autorizados e a trigger que recusa contas não cadastradas.
+- [ ] **F1.1** Migração com a tabela de e-mails autorizados e a trigger que recusa contas não cadastradas (spec 4).
   - *Depende de:* F0.6.
   - *Pronto quando:* teste SQL confirma que um e-mail fora da lista não cria usuário.
 - [ ] **F1.2** ⚠ Configurar o login com Google no Supabase Auth (client ID e secret do Google Cloud).
   - *Pronto quando:* o botão de login abre a tela do Google e volta autenticado.
-- [ ] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco.
+- [ ] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco. A sessão fica salva no navegador.
   - *Depende de:* F1.2, F0.8.
   - *Pronto quando:* mestre e jogador veem o próprio papel, e a sessão persiste ao reabrir o navegador.
-- [ ] **F1.4** Tela inicial do jogador: botão para criar ficha, e entrada direta na ficha do PC ativo (spec 5.5). Desenho visual fora da spec.
+- [ ] **F1.4** Tela inicial do jogador: botão para criar a ficha, e entrada direta na ficha do PC ativo (spec 5.5). Desenho visual fora da spec.
   - *Depende de:* F1.3.
   - *Pronto quando:* jogador sem PC vê o botão, e jogador com PC ativo cai na ficha.
-- [ ] **F1.5** Cadastro de jogadores pelo mestre (e-mail e papel).
+- [ ] **F1.5** Cadastro de jogadores pelo mestre (e-mail e papel), na aba Fichas do mestre ou em tela própria.
   - *Depende de:* F1.3.
   - *Pronto quando:* o mestre cadastra um e-mail e esse e-mail consegue entrar.
 
 ## F2. Fichas
 
-- [ ] **F2.1** Migração e tipos de identidade de PC e NPC, com criação dos nove atributos por trigger.
+- [ ] **F2.1** Migração e tipos de identidade de PC e NPC, com criação automática dos nove atributos por trigger.
   - *Depende de:* F1.1.
-  - *Pronto quando:* toda ficha nova tem exatamente nove atributos.
-- [ ] **F2.2** Cabeçalho em linhas (`campos_cabecalho`), com visibilidade campo a campo em NPC.
-  - *Pronto quando:* teste confirma que campo oculto não sai do banco para o jogador.
-- [ ] **F2.3** Atributos: valor, dado (até 20 caracteres) e destaque, com poder total pela função SQL.
+  - *Pronto quando:* toda ficha nova tem exatamente nove atributos, mesmo zerados ou negativos.
+- [ ] **F2.2** Cabeçalho em linhas (`campos_cabecalho`): criar, editar e reordenar campos livres, com visibilidade campo a campo em NPC.
+  - *Pronto quando:* campo oculto de NPC não sai do banco para o jogador.
+- [ ] **F2.3** Atributos: valor inteiro, dado (até 20 caracteres) e destaque. Poder total pela função SQL.
   - *Pronto quando:* o poder total aparece só para o mestre e o dono, e o jogador não recebe o número de outra ficha.
-- [ ] **F2.4** Cor de ameaça: função SQL com o logaritmo de base 3 e o limite do extremo.
-  - *Pronto quando:* todos os exemplos da tabela da spec 5.8 batem com o valor calculado.
-- [ ] **F2.5** Paleta de dez pontos e interpolação em LAB com chroma-js, no front.
+- [ ] **F2.4** Cor de ameaça (spec 5.8):
+  - função SQL com logaritmo de base 3, extremo fixo em 3 vezes, lido de `configuracao_mesa`;
+  - paleta de dez pontos e interpolação em LAB com chroma-js, no front;
+  - recálculo quando um atributo muda;
+  - seletor de referência para o mestre (qualquer PC);
+  - casos sem cor: jogador sem PC ativo, referência com poder até zero, e ficha com poder até zero (cor −1 contra referência positiva).
+  - *Depende de:* F2.3.
+  - *Pronto quando:* todos os exemplos da tabela da spec 5.8 batem com o valor calculado, e os casos sem cor são testados.
+- [ ] **F2.5** Interpolação e paleta no front, com testes unitários nos pontos da paleta e na transição de 1,3 para 1,6.
   - *Depende de:* F2.4.
-  - *Pronto quando:* testes unitários confirmam as cores nos pontos da paleta e na transição de 1,3 para 1,6.
-- [ ] **F2.6** Seções e entradas, com apagar seção mostrando a contagem de entradas.
-  - *Pronto quando:* apagar uma seção remove as entradas, e o app pede confirmação com a contagem.
-- [ ] **F2.7** Blocos de texto (`textos_personagem`) para anotações, maestrias e perícias, com o mesmo editor.
+  - *Pronto quando:* 1,3 aparece verde escuro e 1,6 vermelho claro, com degradê contínuo entre eles.
+- [ ] **F2.6** Seções e entradas: criar, renomear, reordenar (dnd-kit) e apagar. Apagar seção mostra a contagem de entradas e pede confirmação.
+  - *Pronto quando:* apagar uma seção remove as entradas, e o app mostra a contagem antes de apagar.
+- [ ] **F2.7** Blocos de texto (`textos_personagem`) para anotações, maestrias e perícias, com o mesmo editor. Anotações ficam no fim da ficha.
   - *Pronto quando:* os três blocos salvam, e o bloco de NPC só aparece para o jogador quando marcado.
-- [ ] **F2.8** Editor de markdown com react-markdown e rehype-sanitize, sem HTML embutido.
-  - *Pronto quando:* um texto com `<script>` é exibido como texto, sem executar.
+- [ ] **F2.8** Editor de markdown com react-markdown e rehype-sanitize, sem HTML embutido. Usado em entradas, anotações e blocos de texto, com:
+  - comando `/` para links (busca na lista da F6.4);
+  - imagens embutidas com o botão "Inserir imagem" (seletor da F3.9), lado maior de até 1600 px.
+  - *Pronto quando:* um texto com `<script>` é exibido como texto, e uma imagem inserida aparece no texto.
 - [ ] **F2.9** Notas do mestre (`notas_mestre`), lidas e editadas só pelo mestre.
   - *Pronto quando:* teste de permissão confirma que o jogador não lê nem grava.
-- [ ] **F2.10** Versões: salvar, restaurar com salvamento prévio e limite de 5 por ficha.
-  - *Pronto quando:* a sexta versão apaga a mais antiga, e a restauração cria a versão "Antes de restaurar".
-- [ ] **F2.11** Morte de PC pelo mestre: arquiva a ficha e abre a pendência de itens.
-  - *Depende de:* F4.5 (decisão de itens). Pode ser feita antes com a pendência só registrada.
-  - *Pronto quando:* a ficha vira somente leitura para o jogador, e o mestre vê o aviso.
-- [ ] **F2.12** Suíte de permissão de fichas, incluindo textos, atributos, versões e morte.
+- [ ] **F2.10** Versões: "Salvar versão" com nome e data opcionais, restauração com salvamento prévio e limite de 5 por ficha.
+  - *Pronto quando:* a sexta versão apaga a mais antiga, e a restauração cria a versão "Antes de restaurar". Versões de NPC só para o mestre.
+- [ ] **F2.11** Morte de PC pelo mestre: arquiva a ficha e abre a pendência de itens. A ficha fica só para leitura, e visível a todos os jogadores conforme a F2.21.
+  - *Depende de:* F4.5 para a decisão de itens. Pode ser feita antes, com a pendência só registrada.
+  - *Pronto quando:* a ficha vira somente leitura, e o mestre vê o aviso.
+- [ ] **F2.12** Suíte de permissão de fichas: textos, atributos, versões, morte e cabeçalho.
   - *Pronto quando:* todos os testes de fichas passam no Supabase local.
+- [ ] **F2.13** Aba Fichas do mestre: lista de fichas de PC, ativas e arquivadas separadas, com busca e paginação (F0.9). Abrir, criar e editar qualquer ficha.
+  - *Depende de:* F0.9.
+  - *Pronto quando:* o mestre abre a ficha de qualquer PC, e a busca encontra um PC arquivado pelo nome.
+- [ ] **F2.14** Aba NPC do mestre: lista de todos os NPCs, com busca e paginação (F0.9), criar NPC com nome obrigatório, editar a ficha completa e apagar NPC (só o mestre).
+  - *Depende de:* F2.1, F0.9.
+  - *Pronto quando:* o NPC criado aparece na lista, e o jogador não o vê antes da liberação.
+- [ ] **F2.15** Controles de liberação de NPC para o jogador, cada um separado: nome da ficha, ícone e retrato, campos do cabeçalho, seções, anotações e maestrias, cor de ameaça e atributos (spec 5.1 e 15).
+  - *Depende de:* F2.14, F2.2, F2.6, F2.7, F3.12.
+  - *Pronto quando:* liberar só o nome não mostra mais nada ao jogador, e a cor e os atributos continuam separados.
+- [ ] **F2.16** Aba NPC do jogador: lista só os NPCs liberados, com nome e ícone, com busca e paginação (F0.9). Abrir mostra só o que foi liberado.
+  - *Depende de:* F2.15, F0.9.
+  - *Pronto quando:* NPC não liberado não aparece na lista, nem por busca.
+- [ ] **F2.17** Aba Ficha do jogador: a ficha do PC ativo com a visibilidade da spec 5.3. Sem PC ativo, leva à tela inicial (F1.4).
+  - *Depende de:* F2.2, F2.3, F2.6, F2.7.
+  - *Pronto quando:* o jogador não vê atributo, ficha ou poder total de outro PC.
+- [ ] **F2.18** Estrutura da ficha com as abas da spec 5.3: Ficha, Itens, Conhecimentos, Relações, Anotações e Notas do mestre (esta última só para o mestre).
+  - *Depende de:* F2.17.
+  - *Pronto quando:* as abas aparecem na ordem da spec, e a aba de notas do mestre não aparece para o jogador.
+- [ ] **F2.20** Liberação de ficha de PC (spec 5.10): o dono escolhe, para cada jogador, as partes visíveis (mesma lista dos NPCs). Tela de liberação, revogar a qualquer momento, e PC novo não herda liberações. Mestre sempre vê. O jogador acessa a ficha liberada pela aba Relações e pelos links de PC.
+  - *Depende de:* F2.15, F5.2, F2.17.
+  - *Pronto quando:* jogador sem liberação não abre a ficha, e jogador liberado vê só as partes marcadas.
+- [ ] **F2.21** Ficha arquivada: visível a todos os jogadores, inteira e somente para leitura, sem as notas do mestre.
+  - *Depende de:* F2.11, F2.20.
+  - *Pronto quando:* todos os jogadores veem a ficha arquivada completa, e as notas do mestre não aparecem.
+- [ ] **F2.19** Suíte de permissão e fluxos de NPC e de liberação de PC: criação, liberação em partes, visualização do jogador e ficha arquivada.
+  - *Depende de:* F2.15, F2.16.
+  - *Pronto quando:* testes de permissão e o fluxo no navegador passam para NPC liberado e não liberado.
 
 ## F3. Imagens e biblioteca
 
-- [x] **F3.1** Decidir o formato de entrada e de armazenamento (plano, seção 7, decisão 3).
-  - *Pronto quando:* a decisão está registrada no plano. Aprovada pelo mestre.
+- [x] **F3.1** Decidir o formato de entrada e de armazenamento (plano, seção 7, decisão 3). Aprovado pelo mestre.
 - [ ] **F3.2** Migração que reduz o limite do arquivo guardado (`midias.bytes` e bucket) de 15 MB para 2 MB. O limite de 15 MB do original continua no navegador.
   - *Depende de:* F0.6.
   - *Pronto quando:* teste SQL recusa um arquivo guardado acima de 2 MB.
-- [ ] **F3.3** Ajuste no navegador: redimensiona na decodificação, mantém a proporção, sem cortar, e converte para WebP (ou PNG, se o Safari exigir).
-  - *Pronto quando:* testes unitários confirmam as dimensões das faixas da spec 12.7.
-- [ ] **F3.4** Componente de upload: nome, etiquetas obrigatórias, pré-visualização, aviso de resolução e marcação de pixel art.
+- [ ] **F3.3** Ajuste no navegador: reduz a imagem já na decodificação, mantém a proporção sem cortar, converte para WebP (ou PNG em pixel art, se o Safari exigir) e não guarda o original.
+  - *Pronto quando:* testes unitários confirmam as dimensões e o formato, conforme a tabela da spec 12.7.
+- [ ] **F3.4** Componente de upload: nome, etiquetas obrigatórias (com sugestão das já usadas), aviso fixo de formatos e tamanho, pré-visualização, aviso de resolução que não bloqueia e caixa "Esta imagem é pixel art".
   - *Depende de:* F3.3.
   - *Pronto quando:* imagem sem etiqueta não é enviada, e o aviso aparece antes do envio.
 - [ ] **F3.5** Recusa no navegador de formato não aceito e de arquivo acima de 15 MB, com a mensagem do motivo.
@@ -95,45 +137,60 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* um arquivo com extensão `.webp` que é um PNG renomeado, ou um SVG, é recusado pelo servidor.
 - [ ] **F3.7** Deduplicação por hash do conteúdo, reaproveitando a imagem já guardada.
   - *Pronto quando:* o mesmo arquivo enviado duas vezes gera uma linha só em `midias`.
-- [ ] **F3.8** Biblioteca de pixel art compartilhada e seletor com as abas Biblioteca, Minhas imagens e Enviar nova.
-  - *Pronto quando:* o seletor só lista imagens que o usuário pode ver.
-- [ ] **F3.9** Comando `/imagem` com busca por nome e etiqueta.
-  - *Depende de:* F3.8, F6.4 (mecanismo do `/`). Pode ser feito antes com a busca só por imagens.
-  - *Pronto quando:* `/imagem cidade` lista as imagens com etiqueta "cidade".
-- [ ] **F3.10** Registro de referências (`midia_referencias`) ao salvar texto, e apagar imagem só pelo mestre, com aviso de uso.
-  - *Pronto quando:* imagem em uso não é apagada sem confirmação.
-- [ ] **F3.11** Suíte de permissão de imagens: imagem oculta de NPC não gera link para o jogador.
-  - *Pronto quando:* teste confirma o caso, e o link temporário não é gerado.
+- [ ] **F3.8** Biblioteca de pixel art compartilhada e seletor com as abas Biblioteca, Minhas imagens e Enviar nova. Busca por nome e etiqueta, filtros por tipo e por ordem (recentes ou mais usadas), paginação (F0.9), miniaturas leves, imagem em alta só ao escolher. Pixel art com renderização pixelada.
+  - *Depende de:* F0.9.
+  - *Pronto quando:* o seletor só lista imagens que o usuário pode ver, e pixel art aparece nítida.
+- [ ] **F3.9** Inserção no texto: legenda editável tocando sobre a imagem, código `midia:ID` oculto, e comando `/imagem` com busca e miniatura.
+  - *Depende de:* F3.8, F6.4 (mecanismo do `/`). Pode ser feita antes, com a busca só por imagens.
+  - *Pronto quando:* `/imagem cidade` lista as imagens com etiqueta "cidade", e a legenda editada é gravada.
+- [ ] **F3.10** Registro de referências (`midia_referencias`) ao salvar texto. Apagar imagem só pelo mestre, com aviso se estiver em uso.
+  - *Pronto quando:* imagem em uso não é apagada sem confirmação, e imagem removida do texto continua na biblioteca.
+- [ ] **F3.11** Links temporários de acesso ao Storage, gerados só para imagem visível ao usuário. Suíte de permissão de imagens.
+  - *Pronto quando:* imagem oculta de NPC não gera link para o jogador, e o teste confirma o caso.
+- [ ] **F3.12** Imagens da ficha: ícone (até 128 px, exibido em 32 × 32) e retrato (escolha de 128 a 1600 px, padrão 1080, com atalhos 128, 256, 512, 1024, 1080 e 1600). Enviar ou escolher da biblioteca. Trocar mantém a anterior na biblioteca.
+  - *Depende de:* F3.4, F3.8.
+  - *Pronto quando:* o retrato mostra o seletor de tamanho com a prévia e o peso estimado.
+- [ ] **F3.13** Imagem padrão no lugar do ícone e do retrato de NPC enquanto a imagem não estiver visível ao jogador.
+  - *Depende de:* F3.12.
+  - *Pronto quando:* o jogador vê a imagem padrão, e não a imagem oculta.
+- [ ] **F3.14** Espaço usado do armazenamento na tela do mestre.
+  - *Pronto quando:* o mestre vê o total usado em relação ao limite de 1 GB.
 
 ## F4. Itens
 
 - [ ] **F4.1** Migração e tipos de item, com ID de 10 caracteres gerado no cliente e validado no banco.
-  - *Pronto quando:* ID com menos de 10 caracteres é recusado.
+  - *Pronto quando:* ID com menos de 10 caracteres é recusado, e ID repetido também.
 - [ ] **F4.2** Criação: jogador cria na própria ficha, mestre cria no armazém.
   - *Pronto quando:* o teste confirma o destino de cada papel.
-- [ ] **F4.3** Reivindicar item pela função SQL, em uma única operação.
+- [ ] **F4.3** Reivindicar item pela função SQL, em uma única operação. Campo para digitar o ID na aba Itens.
   - *Pronto quando:* duas reivindicações simultâneas do mesmo item deixam só uma vencedora.
-- [ ] **F4.4** Transferir entre PCs e retirar, por funções SQL com permissão.
+- [ ] **F4.4** Transferir entre PCs e retirar, por funções SQL com permissão. Tela de transferir para o jogador. O mestre entrega item do armazém ou de NPC a um PC, e o item passa a seguir as regras de item de PC (spec 6.7).
   - *Pronto quando:* PC arquivado não transfere nem reivindica, e retirada só é feita pelo mestre.
-- [ ] **F4.5** Pendência de itens de PC arquivado: retirar ou deixar com o personagem.
-  - *Pronto quando:* a pendência fica aberta até o mestre decidir, mesmo offline.
-- [ ] **F4.6** Ativar e desativar itens, aba de inativos e flag de visibilidade em NPC.
-  - *Pronto quando:* item oculto de NPC e a imagem dele não aparecem para o jogador.
-- [ ] **F4.7** Suíte de permissão de itens, incluindo armazém, ativo e inativo, e PC arquivado.
+- [ ] **F4.5** Pendência de itens de PC arquivado: retirar ou deixar com o personagem. Fica aberta até o mestre decidir, mesmo offline.
+  - *Pronto quando:* a pendência continua aberta depois de recarregar, e some só depois da decisão.
+- [ ] **F4.6** Ativar e desativar itens, aba de inativos e flag "visível ao jogador" em itens de NPC.
+  - *Pronto quando:* item oculto de NPC, e a imagem dele, não aparecem para o jogador.
+- [ ] **F4.7** Suíte de permissão de itens: armazém, ativo, inativo, NPC e PC arquivado.
   - *Pronto quando:* todos os testes de itens passam.
+- [ ] **F4.9** Lista de itens (aba Itens da ficha e Armazém do mestre) com busca por nome e paginação (F0.9). Abas de ativos e inativos.
+  - *Depende de:* F0.9, F4.6.
+  - *Pronto quando:* a busca encontra o item pelo nome, e a lista pagina com mais de 20 itens.
+- [ ] **F4.8** Imagem do item: enviar ou escolher da biblioteca, tamanho de ícone. Imagem de item de NPC segue a flag de visibilidade. Trocar mantém a anterior na biblioteca.
+  - *Depende de:* F3.4, F3.8, F4.6.
+  - *Pronto quando:* a imagem de item oculto não aparece, e a troca não apaga o arquivo anterior.
 
 ## F5. Relações e afinidade
 
 - [ ] **F5.1** Migração e tipos de relação, com afinidade de 1 a 10 e nota curta.
   - *Pronto quando:* afinidade fora de 1 a 10 é recusada.
-- [ ] **F5.2** Tela de relações: nome, ícone e afinidade, com edição conforme a permissão.
+- [ ] **F5.2** Tela de relações: nome, ícone e afinidade, com edição conforme a permissão. Nota curta editável por quem tem permissão sobre a relação.
   - *Depende de:* F5.1.
-  - *Pronto quando:* jogador vê só as próprias relações, e não as de NPC não liberado.
-- [ ] **F5.3** Avisos de afinidade pelo canal privado `afinidade:<id>`, sem gravação.
-  - *Pronto quando:* o aviso chega ao mestre e não chega a outro jogador.
-- [ ] **F5.4** Avisos de transferência pelo canal `transferencia:<origem>:<destino>`, sem gravação.
+  - *Pronto quando:* jogador vê só as próprias relações, e não as de NPC não liberado. Se a relação aponta para outro PC, o jogador vê só o nome.
+- [ ] **F5.3** Avisos de afinidade pelo canal privado `afinidade:<id>`, sem gravação, com a frase da spec (por exemplo, "Luca aumentou em 1 coração com Icarus.").
+  - *Pronto quando:* o aviso chega ao mestre, não chega a outro jogador, e não aparece no chat. Alterações feitas pelo próprio mestre não geram aviso.
+- [ ] **F5.4** Avisos de transferência pelo canal `transferencia:<origem>:<destino>`, sem gravação e sem nomear o item.
   - *Depende de:* F4.4.
-  - *Pronto quando:* o aviso chega ao mestre e aos dois jogadores, sem nomear o item.
+  - *Pronto quando:* o aviso chega ao mestre e aos dois jogadores, sem o nome do item.
 - [ ] **F5.5** Suíte de permissão de relações e canais privados.
   - *Pronto quando:* todos os testes passam.
 
@@ -141,47 +198,56 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 - [ ] **F6.1** Migração e tipos de nós da lore, com ciclo bloqueado pela trigger.
   - *Pronto quando:* mover uma pasta para dentro dela mesma é recusado.
-- [ ] **F6.2** Árvore de pastas e documentos, com criar, renomear, mover e apagar pelo mestre.
-  - *Pronto quando:* apagar pasta com documentos pede destino ou confirmação digitando o nome.
-- [ ] **F6.3** Liberação por ficha: recursiva ou só o nó, com allowlist em `liberacoes_lore`.
+- [ ] **F6.2** Árvore de pastas e documentos, sem limite de profundidade, com criar, renomear, mover e apagar pelo mestre. Pastas podem ter data opcional. Apagar pasta com documentos pede o destino, ou confirmação digitando o nome.
+  - *Pronto quando:* a árvore abre, a pasta com data mostra a data, e apagar com documentos exige a escolha.
+- [ ] **F6.3** Liberação por ficha, com allowlist em `liberacoes_lore`. Diálogo ao liberar uma pasta: "Liberar tudo" (recursivo, inclusive o que for criado depois) ou "Selecionar" (árvore com caixas de marcação, só o marcado, sem filhos). Liberar documento isolado e revogar.
   - *Pronto quando:* PC novo não herda liberações, e revogar faz o nó sumir para o jogador.
-- [ ] **F6.4** Links com `/`: busca em índice local, caminho do nó, e gravação como `lore:ID`.
-  - *Pronto quando:* mover o nó não quebra o link.
-- [ ] **F6.5** Regras de exibição de link: "conteúdo não liberado" e "conteúdo removido", e a lista "Referenciado por".
-  - *Pronto quando:* o título de um nó não liberado não aparece para o jogador.
-- [ ] **F6.6** Texto com imagens embutidas (`midia:ID`) e capa de documento.
-  - *Depende de:* F3.4.
-  - *Pronto quando:* a imagem aparece no texto, e o caminho gravado é `midia:ID`.
-- [ ] **F6.7** Linha do tempo: ano do mundo, posição fracionária e redistribuição de posições próximas.
-  - *Pronto quando:* inserir "antes de" e "depois de" calcula a posição sozinho.
+- [ ] **F6.4** Links com `/`: busca em índice local, com o caminho de cada nó, que também encontra NPCs, PCs e itens. Gravação como `lore:ID`, de modo que mover o nó não quebra o link. Teclado: setas e Enter. Celular: lista logo abaixo do cursor.
+  - *Pronto quando:* mover o nó não quebra o link, e o `/` encontra nomes repetidos pelo caminho.
+- [ ] **F6.5** Exibição dos links: nome do destino, "conteúdo não liberado" sem o nome, "conteúdo removido", e a lista "Referenciado por" no fim do documento. Link para PC mostra o nome, e abre a ficha só para o dono e o mestre. Na ficha de PC, a lista "Citado em" para o dono e o mestre. Um link não libera nada.
+  - *Pronto quando:* o título de um nó não liberado não aparece para o jogador, e a lista "Referenciado por" só mostra nós visíveis.
+- [ ] **F6.6** Ícone de pasta (pixel art, 32 × 32) e capa de documento (até 1600 px). Capa aparece no topo, com toque para ampliar em tela cheia. Texto com imagens embutidas (`midia:ID`), com o botão "Inserir imagem".
+  - *Depende de:* F3.4, F3.9.
+  - *Pronto quando:* a capa amplia em tela cheia, e o texto guarda `midia:ID`.
+- [ ] **F6.10** Barra de pesquisa na aba Lore, pelo título, com o mesmo índice local do `/` (F6.4). O resultado mostra o caminho de cada nó.
+  - *Depende de:* F6.4, F0.9.
+  - *Pronto quando:* a busca encontra documento em pasta aninhada, e não mostra nó não liberado ao jogador.
+- [ ] **F6.11** Paginação nas listas da lore (documentos de uma pasta e lista "sem data").
+  - *Depende de:* F0.9.
+  - *Pronto quando:* pasta com mais de 20 documentos pagina, sem perder a ordem.
+- [ ] **F6.7** Linha do tempo: ano do mundo (aceita negativo), texto de exibição, posição fracionária, inserção "antes de" e "depois de", redistribuição quando as posições ficam próximas. Lista "sem data" separada, e o mestre preenche o ano para entrar na linha. Evento secreto não aparece para o jogador.
+  - *Pronto quando:* inserir "antes de" calcula a posição sozinho, e documento sem ano fica só na lista "sem data".
 - [ ] **F6.8** Arrastar um evento na linha do tempo, mudando só a posição dele.
   - *Pronto quando:* os outros eventos mantêm a posição.
-- [ ] **F6.9** Suíte de permissão de lore, incluindo links, liberação e linha do tempo.
+- [ ] **F6.9** Suíte de permissão de lore: links, liberação, linha do tempo e regra de "um link não libera nada".
   - *Pronto quando:* todos os testes passam.
 
 ## F7. Conhecimentos
 
-- [ ] **F7.1** Conhecimentos criados pelo jogador, com texto e imagens.
-  - *Depende de:* F6.6.
+- [ ] **F7.1** Conhecimentos criados pelo jogador, com texto e imagens embutidas. Imagens só pelo dono da ficha.
+  - *Depende de:* F2.8.
   - *Pronto quando:* o dono edita, e o mestre lê.
-- [ ] **F7.2** Conhecimentos liberados pela lore, como referências vivas.
+- [ ] **F7.2** Conhecimentos liberados pela lore, como referências vivas: o jogador vê a versão atual do documento, e a revogação faz o item sumir da aba.
   - *Depende de:* F6.3.
-  - *Pronto quando:* o jogador vê a versão atual do documento, e a revogação faz o item sumir.
+  - *Pronto quando:* a revogação remove o item da aba Conhecimentos do jogador.
 
 ## F8. Guia e sistema de jogo
 
-- [ ] **F8.1** Guia da aventura: modelo de seções, lista por data, duplicar e links com `/`.
+- [ ] **F8.1** Guia da aventura: um guia por sessão, com título e data. Modelo de seções (sinopse, objetivos, cenas, NPCs envolvidos, lore relacionada, itens e recompensas, checklist), que o mestre pode editar, apagar e completar. Links com `/`.
   - *Depende de:* F6.4.
   - *Pronto quando:* o jogador não vê nenhum guia.
-- [ ] **F8.2** Sistema de jogo: PDF de até 15 MB em pasta própria do Storage, e atalhos.
-  - *Pronto quando:* só o mestre envia, e o jogador baixa o PDF.
-- [ ] **F8.3** Aba Sistema de jogo e ajuda, com o manual do papel de quem usa.
-  - *Depende de:* F8.2, F11.1.
-  - *Pronto quando:* o jogador vê a aba com os dois conteúdos.
+- [ ] **F8.2** Lista de guias por data, com o mais recente em destaque, busca e paginação (F0.9), e opção de duplicar.
+  - *Depende de:* F0.9.
+  - *Pronto quando:* duplicar cria uma cópia editável com o mesmo conteúdo.
+- [ ] **F8.3** Sistema de jogo: PDF de até 15 MB em pasta própria do Storage, e lista de atalhos com nome, link opcional, texto de referência opcional e ordem. Só o mestre envia e edita.
+  - *Pronto quando:* só o mestre envia, e o jogador baixa o PDF e vê os atalhos.
+- [ ] **F8.4** Aba Sistema de jogo e ajuda, com o manual do papel de quem usa.
+  - *Depende de:* F8.3, F11.1.
+  - *Pronto quando:* o jogador vê a aba com os dois conteúdos, e o mestre também.
 
 ## F9. Chat
 
-- [ ] **F9.1** Canal `mesa-chat` com Realtime, sem gravação no servidor.
+- [ ] **F9.1** Canal `mesa-chat` com Realtime, sem gravação no servidor. Chat da mesa só, sem conversas privadas.
   - *Pronto quando:* a mensagem chega a todos os usuários conectados, e a tabela de mensagens fica vazia.
 - [ ] **F9.2** Histórico local em Dexie, por aparelho.
   - *Pronto quando:* o histórico sobrevive a um recarregamento, e não é enviado ao servidor.
@@ -197,28 +263,32 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F10. Backup
 
-- [ ] **F10.1** Exportação do JSON com o escopo de cada papel (spec seção 10).
+- [ ] **F10.1** Exportação do JSON com o escopo de cada papel (spec 10).
   - *Pronto quando:* o JSON do jogador não contém dados de outros personagens nem de NPC não liberado.
-- [ ] **F10.2** Exportação dos documentos e conhecimentos como `.md`, com as imagens em pasta ao lado.
+- [ ] **F10.2** Exportação dos documentos e conhecimentos como `.md`, com as imagens em pasta ao lado, trocando `midia:ID` por caminho relativo.
   - *Depende de:* F3.7.
   - *Pronto quando:* o `.md` abre em um editor e as imagens aparecem.
-- [ ] **F10.3** Montagem do ZIP com a pasta de imagens.
+- [ ] **F10.3** Montagem do ZIP com a pasta de imagens, incluindo as que o usuário pode ver.
   - *Pronto quando:* o ZIP abre e as referências dos `.md` batem com os arquivos.
 
-## F11. Offline e acabamento
+## F11. Offline, acabamento e manuais
 
-- [ ] **F11.1** Manuais do jogador e do mestre no README, cobrindo as seções 11 da spec.
-  - *Pronto quando:* o README tem os dois manuais e os itens de ênfase da seção 11.
-- [ ] **F11.2** Cache offline do shell e dos dados já carregados.
+- [ ] **F11.1** Manuais do jogador e do mestre no README, cobrindo a seção 11 da spec. Incluir: o chat não entrega mensagem a quem estava offline, o iPhone está fora do escopo, e o projeto do Supabase pausa após 1 semana sem uso (como reativar).
+  - *Pronto quando:* o README tem os dois manuais e os pontos de ênfase da seção 11.
+- [ ] **F11.2** Cache offline do shell e dos dados já carregados. Lore e fichas carregadas sob demanda, para abrir rápido.
   - *Pronto quando:* com o navegador sem rede, o app abre e mostra o último estado.
-- [ ] **F11.3** Ajustes de toque (área de 48 × 48) e de layout em celular.
+- [ ] **F11.3** Ajustes de toque (área de 48 × 48) e de layout para celular.
   - *Pronto quando:* a navegação funciona com o dedo em uma tela de 375 px, sem rolagem horizontal.
 
 ## F12. Fechamento
 
-- [ ] **F12.1** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime.
+- [ ] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça e poder total (spec 13).
+  - *Pronto quando:* todos passam.
+- [ ] **F12.2** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime de verdade.
   - *Pronto quando:* todos os testes passam no projeto real.
-- [ ] **F12.2** Fluxos completos no navegador: login, ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
+- [ ] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
   - *Pronto quando:* todos passam no preview da Vercel.
-- [ ] **F12.3** Revisão final dos manuais e da spec.
+- [ ] **F12.4** Matriz de navegadores da spec 13: Chrome, Edge e Firefox (computador e Android), e Safari do macOS.
+  - *Pronto quando:* os fluxos da F12.3 passam em cada um.
+- [ ] **F12.5** Revisão final dos manuais e da spec.
   - *Pronto quando:* a spec e o README batem com o que está rodando.
