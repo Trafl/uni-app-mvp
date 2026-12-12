@@ -75,15 +75,14 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F2.3** Atributos: valor inteiro, dado (até 20 caracteres) e destaque. Poder total pela função SQL.
   - *Pronto quando:* o poder total aparece só para o mestre e o dono, e o jogador não recebe o número de outra ficha.
   - *Situação:* schema, políticas e função SQL já existiam nas migrações; suíte ampliada para validar dados de até 20 caracteres, rejeição de texto acima do limite e de valor não inteiro, além do poder total para mestre e dono e do retorno nulo para outro jogador. Reset e suítes locais passam (90 testes de fichas e 4 de login); build, 8 testes unitários e 1 E2E passam. A lista local do mestre e do jogador foi restaurada após o reset; será necessário autenticar novamente.
-- [ ] **F2.4** Cor de ameaça (spec 5.8):
-  - função SQL com logaritmo de base 3, extremo fixo em 3 vezes, lido de `configuracao_mesa`;
-  - paleta de dez pontos e interpolação em LAB com chroma-js, no front;
-  - recálculo quando um atributo muda;
-  - seletor de referência para o mestre (qualquer PC);
-  - casos sem cor: jogador sem PC ativo, referência com poder até zero, e ficha com poder até zero (cor −1 contra referência positiva).
+- [x] **F2.4** Cálculo e permissões SQL da cor de ameaça (spec 5.8), calculada sob demanda.
+  - Função com logaritmo de base 3 e fator extremo lido de `configuracao_mesa`.
+  - O mestre pode informar qualquer PC como referência; o jogador usa sempre o PC ativo.
+  - Casos sem cor: jogador sem PC ativo ou referência com poder até zero; ficha observada com poder até zero recebe o extremo fraco.
   - *Depende de:* F2.3.
-  - *Pronto quando:* todos os exemplos da tabela da spec 5.8 batem com o valor calculado, e os casos sem cor são testados.
-- [ ] **F2.5** Interpolação e paleta no front, com testes unitários nos pontos da paleta e na transição de 1,3 para 1,6.
+  - *Pronto quando:* os exemplos numéricos da spec 5.8, os casos sem cor e as permissões passam na suíte SQL local.
+  - *Situação:* a função SQL já existente foi validada nos pontos da tabela, nos limites, com fator configurável e para mestre, jogador, NPC liberado e não liberado. As 139 verificações da suíte SQL passaram.
+- [ ] **F2.5** Paleta de dez pontos e interpolação LAB no front com chroma-js, com testes unitários nos pontos e na transição de 1,3 para 1,6.
   - *Depende de:* F2.4.
   - *Pronto quando:* 1,3 aparece verde escuro e 1,6 vermelho claro, com degradê contínuo entre eles.
 - [x] **F2.6** Seções e entradas: criar, renomear, reordenar (dnd-kit) e apagar. Apagar seção mostra a contagem de entradas e pede confirmação.
@@ -128,6 +127,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F2.21** Ficha arquivada: visível a todos os jogadores, inteira e somente para leitura, sem as notas do mestre.
   - *Depende de:* F2.11, F2.20.
   - *Pronto quando:* todos os jogadores veem a ficha arquivada completa, e as notas do mestre não aparecem.
+- [ ] **F2.22** Integração visual da cor de ameaça nas fichas, listas e relações (spec 5.8): mestre compara com qualquer PC; jogador usa o PC ativo e vê apenas cores liberadas de NPC. A consulta reflete alterações nos atributos.
+  - *Depende de:* F2.5, F2.13, F2.14, F2.15, F2.16, F2.17, F5.2.
+  - *Pronto quando:* o seletor do mestre lista PCs como referência; as cores aparecem nos contextos de ficha, listas e relações corretos para cada papel, e os casos sem cor respeitam a F2.4.
 - [ ] **F2.19** Suíte de permissão e fluxos de NPC e de liberação de PC: criação, liberação em partes, visualização do jogador e ficha arquivada.
   - *Depende de:* F2.15, F2.16.
   - *Pronto quando:* testes de permissão e o fluxo no navegador passam para NPC liberado e não liberado.
