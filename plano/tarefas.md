@@ -139,9 +139,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 ## F3. Imagens e biblioteca
 
 - [x] **F3.1** Decidir o formato de entrada e de armazenamento (plano, seção 7, decisão 3). Aprovado pelo mestre.
-- [ ] **F3.2** Migração que reduz o limite do arquivo guardado (`midias.bytes` e bucket) de 15 MB para 2 MB. O limite de 15 MB do original continua no navegador.
+- [x] **F3.2** Migração: bucket dedicado `midias` e `midias.bytes` limitados a 2 MB; PDFs ficam no bucket `sistema`, com limite de 15 MB. O bucket `campanha` permanece para objetos existentes. O limite de 15 MB do arquivo original continua no navegador (F3.5).
   - *Depende de:* F0.6.
-  - *Pronto quando:* teste SQL recusa um arquivo guardado acima de 2 MB.
+  - *Pronto quando:* o banco e o bucket `midias` recusam imagens acima de 2 MB, enquanto o bucket e a tabela de PDFs aceitam até 15 MB.
+  - *Situação:* migração separou os buckets de imagens e PDFs, preservando `campanha` para objetos existentes e registrando o bucket de cada mídia/PDF. A suíte SQL local passou com 152 verificações; build, 34 testes unitários e 1 E2E passaram.
 - [ ] **F3.3** Ajuste no navegador: reduz a imagem já na decodificação, mantém a proporção sem cortar, converte para WebP (ou PNG em pixel art, se o Safari exigir) e não guarda o original.
   - *Pronto quando:* testes unitários confirmam as dimensões e o formato, conforme a tabela da spec 12.7.
 - [ ] **F3.4** Componente de upload: nome, etiquetas obrigatórias (com sugestão das já usadas), aviso fixo de formatos e tamanho, pré-visualização, aviso de resolução que não bloqueia e caixa "Esta imagem é pixel art".

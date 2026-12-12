@@ -565,10 +565,33 @@ select check_('pastas da árvore apagada (Planeta e Filha) sumiram',
 select como_postgres();
 
 -- ---------- pixel art, PDF do sistema ----------
+select como_postgres();
+select check_('bucket de imagens limita arquivos a 2 MB',
+  (select file_size_limit from storage.buckets where id = 'midias') = 2097152);
+select check_('bucket do sistema preserva limite de 15 MB',
+  (select file_size_limit from storage.buckets where id = 'sistema') = 15728640);
+select check_('bucket legado preserva limite de 15 MB',
+  (select file_size_limit from storage.buckets where id = 'campanha') = 15728640);
+select check_('imagem de exatamente 2 MB pode ser registrada',
+  t_erro($q$insert into midias (caminho_storage, hash_conteudo, largura, altura, bytes, nome, etiquetas, tipo)
+    values ('midias/f3-2-limite-2mb.webp', 'hash-f3-2-2mb', 1600, 1600, 2097152,
+            'Limite de 2 MB', array['teste'], 'ilustracao')$q$) = false);
+select check_('imagem acima de 2 MB é recusada',
+  t_erro($q$insert into midias (caminho_storage, hash_conteudo, largura, altura, bytes, nome, etiquetas, tipo)
+    values ('midias/f3-2-acima-limite.webp', 'hash-f3-2-acima', 1600, 1600, 2097153,
+            'Acima de 2 MB', array['teste'], 'ilustracao')$q$));
+select check_('PDF de exatamente 15 MB pode ser registrado',
+  t_erro($q$insert into pdfs_sistema (nome, caminho_storage, bytes)
+    values ('PDF no limite', 'sistema/f3-2-limite.pdf', 15728640)$q$) = false);
+delete from midias where hash_conteudo = 'hash-f3-2-2mb';
+delete from pdfs_sistema where caminho_storage = 'sistema/f3-2-limite.pdf';
+
 select as_('jog1@x.com');
 select check_('jogador envia pixel art compartilhada',
   t_erro($q$insert into midias (caminho_storage, hash_conteudo, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, enviado_por)
   values ('midias/px1.webp', 'h1', 32, 32, 900, 'Elfo', array['personagem'], 'pixel_art', true, 'jog1@x.com')$q$) = false);
+select check_('nova mídia usa o bucket dedicado',
+  (select bucket_id from midias where caminho_storage = 'midias/px1.webp') = 'midias');
 select check_('jogador NÃO envia imagem comum como compartilhada',
   t_erro($q$insert into midias (caminho_storage, hash_conteudo, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, enviado_por)
   values ('midias/il1.webp', 'h2', 800, 600, 9000, 'Cena', array['cena'], 'ilustracao', true, 'jog1@x.com')$q$));
@@ -585,6 +608,8 @@ select como_postgres();
 
 select as_('mestre@x.com');
 insert into pdfs_sistema (nome, caminho_storage, bytes) values ('Regras', 'sistema/regras.pdf', 1000);
+select check_('novo PDF usa o bucket dedicado',
+  (select bucket_id from pdfs_sistema where caminho_storage = 'sistema/regras.pdf') = 'sistema');
 select como_postgres();
 select as_('jog1@x.com');
 select check_('jogador lê PDF do sistema',
@@ -604,14 +629,29 @@ select check_('jogador não lê aviso de afinidade (só mestre lê)',
   (select count(*) from realtime.messages where topic like 'afinidade:%') = 0);
 select check_('jogador envia no Storage na pasta midias',
   t_erro($q$insert into storage.objects (bucket_id, name) values ('campanha', 'midias/teste.webp')$q$) = false);
+select check_('jogador envia imagem no bucket dedicado',
+  t_erro($q$insert into storage.objects (bucket_id, name) values ('midias', 'midias/px1.webp')$q$) = false);
 select check_('jogador NÃO envia no Storage na pasta sistema',
   t_erro($q$insert into storage.objects (bucket_id, name) values ('campanha', 'sistema/hack.pdf')$q$));
+select check_('jogador NÃO envia no bucket do sistema',
+  t_erro($q$insert into storage.objects (bucket_id, name) values ('sistema', 'sistema/hack.pdf')$q$));
 select como_postgres();
 
 select as_('jog2@x.com');
 select set_config('realtime.topic', 'afinidade:bbbbbbbb-0000-0000-0000-000000000002', false);
 select check_('dono do PC (Luca) envia aviso de afinidade do próprio PC',
   t_erro($q$insert into realtime.messages (topic, extension) values ('afinidade:bbbbbbbb-0000-0000-0000-000000000002', 'broadcast')$q$) = false);
+select check_('outro jogador lê pixel art compartilhada no bucket dedicado',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/px1.webp') = 1);
+select como_postgres();
+
+select as_('mestre@x.com');
+select check_('mestre envia PDF no bucket dedicado',
+  t_erro($q$insert into storage.objects (bucket_id, name) values ('sistema', 'sistema/regras.pdf')$q$) = false);
+select como_postgres();
+select as_('jog1@x.com');
+select check_('jogador lê PDF no bucket dedicado',
+  (select count(*) from storage.objects where bucket_id = 'sistema' and name = 'sistema/regras.pdf') = 1);
 select como_postgres();
 
 -- ---------- versões ----------
