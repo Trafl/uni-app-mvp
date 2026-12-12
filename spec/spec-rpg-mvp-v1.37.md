@@ -1,6 +1,6 @@
 # Spec: App de Informações da Campanha de RPG
 
-**Versão:** 1.36 (MVP)
+**Versão:** 1.37 (MVP)
 **Status:** decisões confirmadas, falta revisão final
 
 ---
@@ -114,7 +114,7 @@ A ficha de cada personagem tem estas abas:
    - *Criados pelo jogador* (editáveis pelo dono da ficha). Também podem trazer texto e imagens (ver seção 7.6).
 4. **Relações:** PCs e NPCs que o personagem conhece. Cada linha mostra só o nome, o ícone e a afinidade (ver seção 5.4). A lista completa de NPCs fica na aba NPC (seção 5.5).
 5. **Anotações do jogador:** coisas importantes que não são conhecimento, como pendências, promessas e dicas de jogo. Editável pelo dono. Visível ao dono e ao mestre. Em NPC, editada pelo mestre e oculta ao jogador até ele liberar.
-6. **Notas do mestre:** texto livre lido e editado somente pelo mestre. Nunca é liberado ao jogador. Para passar uma informação ao jogador, o mestre usa a liberação da lore ou outro meio ainda a definir (seção 16.2).
+6. **Notas do mestre:** texto livre lido e editado somente pelo mestre. Nunca é liberado ao jogador. Para passar uma informação ao jogador, o mestre usa a liberação de conhecimento da lore.
 
 ### 5.4 Relações e afinidade
 
@@ -270,7 +270,7 @@ Maestrias são habilidades ligadas a um atributo. No MVP, elas são um texto liv
 - Em cada liberação, o dono escolhe as partes visíveis, com a mesma lista das fichas de NPC: nome, cabeçalho, cor de ameaça, atributos e poder total, imagens, seções, anotações, maestrias e perícias, e itens. As notas do mestre nunca entram.
 - O dono pode mudar ou revogar a liberação a qualquer momento. O mestre sempre vê tudo.
 - A liberação é por ficha. Um PC novo não herda as liberações do anterior.
-- **Ficha arquivada (PC morto):** fica visível a todos os jogadores, somente para leitura. Ao arquivar, o mestre marca quais partes ficam visíveis. O padrão proposto é nome e cabeçalho (seção 16.2).
+- **Ficha arquivada (PC morto):** fica visível a todos os jogadores, inteira e somente para leitura. As partes são as da ficha ativa, sem seleção. As notas do mestre continuam fora.
 - A ficha liberada aparece para o jogador pela aba Relações e pelos links de PC nos textos (seção 7.8).
 
 ## 6. Itens
@@ -775,6 +775,7 @@ Itens anotados para versões futuras:
 - Efeitos mecânicos das maestrias: redução de dado, ações extras, bônus de esquiva e outros (seção 5.9).
 - Armazém de maestrias: funciona como o armazém de itens. As maestrias ficam separadas por atributo, e a mesma maestria pode aparecer em mais de um personagem.
 - Comando `/` com caminho completo (por exemplo, `/Brenn/rota`), para filtrar a busca pelo contexto da árvore.
+- Bilhete do mestre: texto visível ao jogador, liberável por parte, como as anotações de NPC. No MVP, a informação ao jogador segue pela liberação de conhecimento da lore.
 - Múltiplas campanhas e múltiplos mestres.
 - Cálculos do sistema de RPG além da soma de atributos (dados, bônus, multiplicadores, validações). A soma de atributos para o nível de ameaça já está no MVP (seção 5.8).
 - Modelos prontos de ficha por sistema de RPG.
@@ -944,13 +945,12 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 95. **Abas:** o jogador não vê o armazém de itens. Sistema de jogo e ajuda são uma aba só, para jogador e mestre (5.5).
 96. **Regras do produto:** só o mestre marca a morte e altera a situação (ativo) de um PC. Allowlist de lore segue a decisão 79. Confirmado.
 97. **Liberação de ficha de PC:** o dono escolhe os jogadores e as partes, por ficha, como nos NPCs. Não é para todos (5.10).
-98. **Ficha arquivada:** visível a todos os jogadores, somente leitura, com as partes que o mestre marcar ao arquivar (5.10). Padrão a confirmar (16.2).
+98. **Ficha arquivada:** visível a todos os jogadores, inteira e somente para leitura, sem as notas do mestre (5.10). Confirmado.
+100. **Bilhete do mestre:** fica fora do MVP (seção 14). A informação ao jogador segue pela liberação de conhecimento da lore. Confirmado.
 99. **Busca e paginação:** NPCs, fichas, itens, lore, guias e biblioteca têm barra de pesquisa e paginação (seção 13).
 
 ### 16.2 Pontos a confirmar
 
-- **Partes da ficha arquivada:** o padrão proposto é que, ao arquivar, o mestre marque quais partes ficam visíveis a todos, e que o padrão seja nome e cabeçalho. Confirmar.
-- **Bilhete do mestre:** hoje, as notas do mestre são só do mestre. Para passar uma informação ao jogador, o mestre pode usar a liberação de conhecimento da lore. Quer um bilhete do mestre, visível ao jogador e liberável por parte, como as anotações de NPC?
 
 Pontos a conferir antes do plano técnico:
 

@@ -112,9 +112,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F2.20** Liberação de ficha de PC (spec 5.10): o dono escolhe, para cada jogador, as partes visíveis (mesma lista dos NPCs). Tela de liberação, revogar a qualquer momento, e PC novo não herda liberações. Mestre sempre vê. O jogador acessa a ficha liberada pela aba Relações e pelos links de PC.
   - *Depende de:* F2.15, F5.2, F2.17.
   - *Pronto quando:* jogador sem liberação não abre a ficha, e jogador liberado vê só as partes marcadas.
-- [ ] **F2.21** Ficha arquivada: visível a todos os jogadores, somente leitura, com as partes marcadas pelo mestre ao arquivar. Padrão a confirmar (spec 16.2): nome e cabeçalho.
+- [ ] **F2.21** Ficha arquivada: visível a todos os jogadores, inteira e somente para leitura, sem as notas do mestre.
   - *Depende de:* F2.11, F2.20.
-  - *Pronto quando:* todos os jogadores veem a ficha arquivada com as partes marcadas, e nenhuma outra parte.
+  - *Pronto quando:* todos os jogadores veem a ficha arquivada completa, e as notas do mestre não aparecem.
 - [ ] **F2.19** Suíte de permissão e fluxos de NPC e de liberação de PC: criação, liberação em partes, visualização do jogador e ficha arquivada.
   - *Depende de:* F2.15, F2.16.
   - *Pronto quando:* testes de permissão e o fluxo no navegador passam para NPC liberado e não liberado.
