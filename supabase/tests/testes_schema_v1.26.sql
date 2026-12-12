@@ -30,13 +30,35 @@ end $$;
 
 -- ---------- cenário ----------
 insert into usuarios_autorizados (email, papel) values
-  ('mestre@x.com', 'mestre'), ('jog1@x.com', 'jogador'), ('jog2@x.com', 'jogador');
+  ('mestre@x.com', 'mestre'), ('jog1@x.com', 'jogador'), ('jog2@x.com', 'jogador'),
+  ('f21@x.com', 'jogador');
 
 insert into personagens (id, tipo, nome, dono_email, liberado_ao_jogador) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'PC',  'Trafal', 'jog1@x.com', false),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'PC',  'Luca',   'jog2@x.com', false),
   ('cccccccc-0000-0000-0000-000000000003', 'NPC', 'Goblin', null, false),
   ('cccccccc-0000-0000-0000-000000000005', 'NPC', 'Rainha', null, true);
+
+insert into personagens (id, tipo, nome, dono_email) values
+  ('eeeeeeee-0000-0000-0000-000000000001', 'PC', 'PC F2.1', 'f21@x.com'),
+  ('eeeeeeee-0000-0000-0000-000000000002', 'NPC', 'NPC F2.1', null);
+
+select check_('PC novo recebe exatamente os nove atributos base',
+  (select array_agg(codigo::text order by codigo::text) from atributos_personagem
+   where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001') =
+  array['AGI', 'CAR', 'CON', 'DES', 'ENE', 'FOR', 'INT', 'PER', 'VON']::text[]);
+select check_('NPC novo recebe exatamente os nove atributos base',
+  (select array_agg(codigo::text order by codigo::text) from atributos_personagem
+   where personagem_id = 'eeeeeeee-0000-0000-0000-000000000002') =
+  array['AGI', 'CAR', 'CON', 'DES', 'ENE', 'FOR', 'INT', 'PER', 'VON']::text[]);
+select check_('atributos novos começam em zero',
+  (select count(*) = 18 and bool_and(valor = 0) from atributos_personagem
+   where personagem_id in ('eeeeeeee-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002')));
+update atributos_personagem set valor = -1
+where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR';
+select check_('atributo aceita valor negativo sem remover os demais',
+  (select count(*) = 9 and bool_or(codigo = 'FOR' and valor = -1)
+   from atributos_personagem where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001'));
 
 -- Atributos: Trafal soma 36912 (valores da ficha), Luca soma 36000.
 update atributos_personagem set valor = 4359 where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'FOR';
