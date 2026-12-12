@@ -43,6 +43,14 @@ insert into personagens (id, tipo, nome, dono_email) values
   ('eeeeeeee-0000-0000-0000-000000000001', 'PC', 'PC F2.1', 'f21@x.com'),
   ('eeeeeeee-0000-0000-0000-000000000002', 'NPC', 'NPC F2.1', null);
 
+insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao_jogador) values
+  ('f1110001-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000001', 'Raça', 'Humana', 1, false),
+  ('f1110002-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000002', 'Classe', 'Mago', 1, false),
+  ('f1110003-0000-0000-0000-000000000003', 'cccccccc-0000-0000-0000-000000000003', 'Segredo', 'Campo de NPC não liberado', 1, true),
+  ('f1110004-0000-0000-0000-000000000004', 'cccccccc-0000-0000-0000-000000000005', 'Clã', 'Aurora', 1, true),
+  ('f1110005-0000-0000-0000-000000000005', 'cccccccc-0000-0000-0000-000000000005', 'Identidade', 'Oculta', 2, false),
+  ('f1110006-0000-0000-0000-000000000006', 'cccccccc-0000-0000-0000-000000000005', 'Segredo', 'Ainda oculto', 3, false);
+
 select check_('PC novo recebe exatamente os nove atributos base',
   (select array_agg(codigo::text order by codigo::text) from atributos_personagem
    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001') =
@@ -112,6 +120,53 @@ select check_('jogador lê o próprio cadastro',
 select check_('jogador não lê o cadastro de outro usuário',
   (select count(*) from usuarios_autorizados where email = 'jog2@x.com') = 0);
 select como_postgres();
+
+-- ---------- cabeçalho por campo ----------
+select as_('mestre@x.com');
+select check_('mestre lê campo oculto de NPC',
+  (select count(*) from campos_cabecalho where id = 'f1110006-0000-0000-0000-000000000006') = 1);
+select check_('mestre cria campo de cabeçalho em NPC',
+  t_erro($q$insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao_jogador)
+    values ('f1110007-0000-0000-0000-000000000007', 'cccccccc-0000-0000-0000-000000000003', 'Fraqueza', 'Fogo', 2, true)$q$) = false);
+select check_('mestre edita valor, ordem e visibilidade de campo de NPC',
+  t_erro($q$update campos_cabecalho set valor = 'Revelada', ordem = 3, visivel_ao_jogador = true
+    where id = 'f1110005-0000-0000-0000-000000000005'$q$) = false);
+select como_postgres();
+select check_('criação e edição de cabeçalho pelo mestre são persistidas',
+  (select count(*) from campos_cabecalho
+   where (id = 'f1110007-0000-0000-0000-000000000007' and chave = 'Fraqueza' and ordem = 2)
+      or (id = 'f1110005-0000-0000-0000-000000000005' and valor = 'Revelada' and ordem = 3 and visivel_ao_jogador)) = 2);
+
+select as_('f21@x.com');
+select check_('jogador lê o cabeçalho do próprio PC mesmo com visibilidade desligada',
+  (select count(*) from campos_cabecalho where id = 'f1110001-0000-0000-0000-000000000001') = 1);
+select check_('jogador não lê o cabeçalho do PC de outra pessoa',
+  (select count(*) from campos_cabecalho where id = 'f1110002-0000-0000-0000-000000000002') = 0);
+select check_('jogador lê campos visíveis de NPC liberado',
+  (select count(*) from campos_cabecalho where personagem_id = 'cccccccc-0000-0000-0000-000000000005'
+   and visivel_ao_jogador) = 2);
+select check_('campo oculto de NPC liberado não é enviado ao jogador',
+  (select count(*) from campos_cabecalho where id = 'f1110006-0000-0000-0000-000000000006') = 0);
+select check_('campos de NPC não liberado não são enviados, mesmo marcados visíveis',
+  (select count(*) from campos_cabecalho where personagem_id = 'cccccccc-0000-0000-0000-000000000003') = 0);
+select check_('jogador cria campo no cabeçalho do próprio PC',
+  t_erro($q$insert into campos_cabecalho (id, personagem_id, chave, valor, ordem)
+    values ('f1110008-0000-0000-0000-000000000008', 'eeeeeeee-0000-0000-0000-000000000001', 'Apelido', 'F21', 4)$q$) = false);
+select check_('jogador edita e reordena campo do próprio PC',
+  t_erro($q$update campos_cabecalho set chave = 'Origem', valor = 'Aldeia', ordem = 2
+    where id = 'f1110001-0000-0000-0000-000000000001'$q$) = false);
+select check_('jogador não cria campo no cabeçalho de NPC',
+  t_erro($q$insert into campos_cabecalho (personagem_id, chave, valor, ordem, visivel_ao_jogador)
+    values ('cccccccc-0000-0000-0000-000000000005', 'Invasão', 'X', 4, true)$q$));
+select check_('jogador não consegue alterar campo oculto de NPC (zero linhas)',
+  t_erro($q$update campos_cabecalho set visivel_ao_jogador = true, valor = 'Vazou'
+    where id = 'f1110006-0000-0000-0000-000000000006'$q$) = false);
+select como_postgres();
+select check_('criação, edição e reordenação pelo dono persistem, sem alterar campo oculto de NPC',
+  (select count(*) from campos_cabecalho
+   where (id = 'f1110001-0000-0000-0000-000000000001' and chave = 'Origem' and valor = 'Aldeia' and ordem = 2)
+      or (id = 'f1110008-0000-0000-0000-000000000008' and chave = 'Apelido' and ordem = 4)
+      or (id = 'f1110006-0000-0000-0000-000000000006' and not visivel_ao_jogador and valor = 'Ainda oculto')) = 3);
 
 -- ---------- permissões de leitura ----------
 select as_('jog1@x.com');
