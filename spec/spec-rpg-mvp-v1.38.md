@@ -1,6 +1,6 @@
 # Spec: App de Informações da Campanha de RPG
 
-**Versão:** 1.37 (MVP)
+**Versão:** 1.38 (MVP)
 **Status:** decisões confirmadas, falta revisão final
 
 ---
@@ -776,6 +776,7 @@ Itens anotados para versões futuras:
 - Armazém de maestrias: funciona como o armazém de itens. As maestrias ficam separadas por atributo, e a mesma maestria pode aparecer em mais de um personagem.
 - Comando `/` com caminho completo (por exemplo, `/Brenn/rota`), para filtrar a busca pelo contexto da árvore.
 - Bilhete do mestre: texto visível ao jogador, liberável por parte, como as anotações de NPC. No MVP, a informação ao jogador segue pela liberação de conhecimento da lore.
+- Remover acesso de quem já tem conta: hoje, tirar um e-mail da lista impede o acesso aos dados (as políticas consultam a lista), mas a conta Google continua existindo e pode entrar. Opção futura: checar a lista a cada login.
 - Múltiplas campanhas e múltiplos mestres.
 - Cálculos do sistema de RPG além da soma de atributos (dados, bônus, multiplicadores, validações). A soma de atributos para o nível de ameaça já está no MVP (seção 5.8).
 - Modelos prontos de ficha por sistema de RPG.
