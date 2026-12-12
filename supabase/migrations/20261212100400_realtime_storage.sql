@@ -11,7 +11,9 @@
 --   'afinidade:<personagem_id>'          aviso de afinidade: lê só o mestre; envia o dono do PC.
 --   'transferencia:<origem>:<destino>'   aviso de transferência: mestre e donos dos dois PCs.
 
-alter table realtime.messages enable row level security;
+-- RLS de realtime.messages já vem ligado no Supabase. Não usar ALTER TABLE aqui: a tabela é do
+-- supabase_realtime_admin, e o postgres não pode alterá-la (erro "must be owner of table messages").
+-- Só as políticas são criadas, e o Supabase permite isso.
 
 create policy rt_chat_ler on realtime.messages for select to authenticated
   using (realtime.topic() = 'mesa-chat'
