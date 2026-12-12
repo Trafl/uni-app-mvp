@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
+import { EditorSecoes } from './EditorSecoes';
 
 type EstadoTela =
   | { status: 'carregando' }
@@ -29,8 +30,10 @@ function VisaoInicioJogador({
   onSair,
 }: VisaoProps) {
   return (
-    <main style={{ padding: '16px', fontFamily: 'system-ui, sans-serif' }}>
-      <h1>Campanha RPG</h1>
+    <main className="app-shell">
+      <header className="app-header">
+        <h1>Campanha RPG</h1>
+      </header>
       {estado.status === 'carregando' && <p>Carregando sua ficha...</p>}
       {estado.status === 'erro' && (
         <>
@@ -40,7 +43,10 @@ function VisaoInicioJogador({
       )}
       {estado.status === 'sem_pc' && (
         <>
-          <h2>Crie seu personagem</h2>
+          <section className="ficha-resumo">
+            <h2>Início</h2>
+            <h3>Crie seu personagem</h3>
+          </section>
           <form onSubmit={onCriar}>
             <label htmlFor="nome-personagem">Nome do personagem</label>
             <input
@@ -59,12 +65,14 @@ function VisaoInicioJogador({
       )}
       {estado.status === 'pc_ativo' && (
         <>
-          <h2>Ficha</h2>
-          <h3>{estado.personagem.nome}</h3>
-          <p>A ficha do personagem será desenvolvida nas próximas etapas.</p>
+          <section className="ficha-resumo">
+            <h2>Ficha</h2>
+            <h3>{estado.personagem.nome}</h3>
+          </section>
+          <EditorSecoes personagemId={estado.personagem.id} />
         </>
       )}
-      <button type="button" onClick={onSair}>Sair</button>
+      <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>
     </main>
   );
 }

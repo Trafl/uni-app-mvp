@@ -51,6 +51,22 @@ insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao
   ('f1110005-0000-0000-0000-000000000005', 'cccccccc-0000-0000-0000-000000000005', 'Identidade', 'Oculta', 2, false),
   ('f1110006-0000-0000-0000-000000000006', 'cccccccc-0000-0000-0000-000000000005', 'Segredo', 'Ainda oculto', 3, false);
 
+insert into secoes (id, personagem_id, nome, ordem, visivel_ao_jogador) values
+  ('f2600001-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'Tatuagens', 1, false),
+  ('f2600002-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'Livros', 2, false),
+  ('f2600003-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 'Segredos de Luca', 1, false),
+  ('f2600004-0000-0000-0000-000000000004', 'cccccccc-0000-0000-0000-000000000005', 'Ritual', 1, true),
+  ('f2600005-0000-0000-0000-000000000005', 'cccccccc-0000-0000-0000-000000000005', 'Segredo da Rainha', 2, false),
+  ('f2600006-0000-0000-0000-000000000006', 'cccccccc-0000-0000-0000-000000000003', 'Goblin visível', 1, true);
+
+insert into entradas (id, secao_id, titulo, ordem) values
+  ('f2610001-0000-0000-0000-000000000001', 'f2600001-0000-0000-0000-000000000001', 'Marca antiga', 1),
+  ('f2610002-0000-0000-0000-000000000002', 'f2600001-0000-0000-0000-000000000001', 'Marca nova', 2),
+  ('f2610003-0000-0000-0000-000000000003', 'f2600003-0000-0000-0000-000000000003', 'Luca secreto', 1),
+  ('f2610004-0000-0000-0000-000000000004', 'f2600004-0000-0000-0000-000000000004', 'Voto da Rainha', 1),
+  ('f2610005-0000-0000-0000-000000000005', 'f2600005-0000-0000-0000-000000000005', 'Segredo da Rainha', 1),
+  ('f2610006-0000-0000-0000-000000000006', 'f2600006-0000-0000-0000-000000000006', 'Ataque do Goblin', 1);
+
 select check_('PC novo recebe exatamente os nove atributos base',
   (select array_agg(codigo::text order by codigo::text) from atributos_personagem
    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001') =
@@ -184,11 +200,27 @@ select check_('criação, edição e reordenação pelo dono persistem, sem alte
 select as_('mestre@x.com');
 select check_('mestre vê o poder total de qualquer ficha',
   poder_total('bbbbbbbb-0000-0000-0000-000000000002') = 36000);
+select check_('mestre lê seções e entradas de qualquer ficha',
+  (select count(*) from secoes) = 6 and (select count(*) from entradas) = 6);
 select como_postgres();
 
 select as_('jog1@x.com');
 select check_('jogador vê NPC liberado (Rainha) e não vê Goblin',
   (select count(*) from personagens where tipo = 'NPC') = 1);
+select check_('jogador lê seções do próprio PC e não de outro PC',
+  (select count(*) from secoes where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 2
+  and (select count(*) from secoes where id = 'f2600003-0000-0000-0000-000000000003') = 0);
+select check_('jogador lê só seção visível de NPC liberado',
+  (select count(*) from secoes where personagem_id = 'cccccccc-0000-0000-0000-000000000005') = 1
+  and (select count(*) from secoes where id = 'f2600004-0000-0000-0000-000000000004') = 1);
+select check_('jogador não lê seção de NPC não liberado, mesmo marcada visível',
+  (select count(*) from secoes where id = 'f2600006-0000-0000-0000-000000000006') = 0);
+select check_('entrada herda visibilidade da seção e da liberação do NPC',
+  (select count(*) from entradas where id = 'f2610004-0000-0000-0000-000000000004') = 1
+  and (select count(*) from entradas where id in (
+    'f2610003-0000-0000-0000-000000000003',
+    'f2610005-0000-0000-0000-000000000005',
+    'f2610006-0000-0000-0000-000000000006')) = 0);
 select check_('jogador não lê atributos do Goblin (não liberado)',
   (select count(*) from atributos_personagem where personagem_id = 'cccccccc-0000-0000-0000-000000000003') = 0);
 select check_('bloco de maestrias oculto de NPC não aparece para jogador',
@@ -215,6 +247,42 @@ select check_('jogador não vê pasta não liberada (Reino)',
   (select count(*) from nos_lore where id = 'dddddddd-0000-0000-0000-00000000000b') = 0);
 
 -- ---------- escrita do jogador ----------
+select check_('jogador cria seção no próprio PC',
+  t_erro($q$insert into secoes (id, personagem_id, nome, ordem)
+    values ('f2600007-0000-0000-0000-000000000007',
+            'aaaaaaaa-0000-0000-0000-000000000001', 'Novas histórias', 3)$q$) = false);
+select check_('jogador cria entrada na seção do próprio PC',
+  t_erro($q$insert into entradas (id, secao_id, titulo, ordem)
+    values ('f2610007-0000-0000-0000-000000000007',
+            'f2600007-0000-0000-0000-000000000007', 'Primeiro registro', 1)$q$) = false);
+select check_('jogador cria segunda entrada na própria seção',
+  t_erro($q$insert into entradas (id, secao_id, titulo, ordem)
+    values ('f2610008-0000-0000-0000-000000000008',
+            'f2600007-0000-0000-0000-000000000007', 'Registro temporário', 2)$q$) = false);
+select check_('jogador apaga entrada da própria ficha',
+  t_erro($q$delete from entradas where id = 'f2610008-0000-0000-0000-000000000008'$q$) = false);
+select check_('jogador renomeia e reordena seção do próprio PC',
+  t_erro($q$update secoes set nome = 'Biblioteca', ordem = 1
+    where id = 'f2600002-0000-0000-0000-000000000002'$q$) = false);
+select check_('jogador reordena e edita entradas do próprio PC',
+  t_erro($q$update entradas set titulo = 'Marca antiga', descricao_md = 'Descrição', ordem = 2
+    where id = 'f2610001-0000-0000-0000-000000000001'$q$) = false
+  and t_erro($q$update entradas set ordem = 1
+    where id = 'f2610002-0000-0000-0000-000000000002'$q$) = false);
+select check_('jogador não cria seção em NPC',
+  t_erro($q$insert into secoes (personagem_id, nome, ordem)
+    values ('cccccccc-0000-0000-0000-000000000005', 'Invasão', 3)$q$));
+select check_('jogador não altera seção de outro PC',
+  t_erro($q$update secoes set nome = 'Alteração indevida'
+    where id = 'f2600003-0000-0000-0000-000000000003'$q$) = false);
+select check_('jogador não altera seção visível de NPC',
+  t_erro($q$update secoes set nome = 'Alteração indevida'
+    where id = 'f2600004-0000-0000-0000-000000000004'$q$) = false);
+select check_('jogador não altera entrada de outro PC',
+  t_erro($q$update entradas set titulo = 'Alteração indevida'
+    where id = 'f2610003-0000-0000-0000-000000000003'$q$) = false);
+select check_('jogador confirma a contagem antes de apagar seção própria',
+  (select count(*) = 2 from entradas where secao_id = 'f2600001-0000-0000-0000-000000000001'));
 select check_('jogador não altera ativo do próprio PC',
   t_erro($q$update personagens set ativo = false where id = 'aaaaaaaa-0000-0000-0000-000000000001'$q$));
 select check_('jogador não troca o dono do PC',
@@ -238,8 +306,42 @@ select check_('jogador marca destaque de atributo do próprio PC (valor gravado)
 select check_('jogador não altera destaque de atributo de PC alheio',
   t_erro($q$update atributos_personagem set destaque = true where personagem_id = 'bbbbbbbb-0000-0000-0000-000000000002' and codigo = 'DES'$q$) = false);
 select como_postgres();
+select check_('alterações em seção e entrada próprias foram gravadas',
+  (select count(*) from secoes where id = 'f2600002-0000-0000-0000-000000000002'
+    and nome = 'Biblioteca' and ordem = 1) = 1
+  and (select count(*) from entradas where id = 'f2610001-0000-0000-0000-000000000001'
+    and titulo = 'Marca antiga' and descricao_md = 'Descrição' and ordem = 2) = 1);
+select check_('jogador não alterou seções ou entradas alheias',
+  (select count(*) from secoes where id = 'f2600003-0000-0000-0000-000000000003'
+    and nome = 'Segredos de Luca') = 1
+  and (select count(*) from secoes where id = 'f2600004-0000-0000-0000-000000000004'
+    and nome = 'Ritual') = 1
+  and (select count(*) from entradas where id = 'f2610003-0000-0000-0000-000000000003'
+    and titulo = 'Luca secreto') = 1);
+select check_('nova seção e entrada do PC foram criadas',
+  (select count(*) from secoes where id = 'f2600007-0000-0000-0000-000000000007'
+    and nome = 'Novas histórias') = 1
+  and (select count(*) from entradas where id = 'f2610007-0000-0000-0000-000000000007'
+    and titulo = 'Primeiro registro') = 1
+  and (select count(*) from entradas where id = 'f2610008-0000-0000-0000-000000000008') = 0);
+select as_('jog1@x.com');
+select check_('jogador apaga seção própria',
+  t_erro($q$delete from secoes where id = 'f2600001-0000-0000-0000-000000000001'$q$) = false);
+select como_postgres();
+select check_('seção apagada removeu todas as entradas em cascata',
+  (select count(*) from secoes where id = 'f2600001-0000-0000-0000-000000000001') = 0
+  and (select count(*) from entradas where secao_id = 'f2600001-0000-0000-0000-000000000001') = 0);
 select check_('destaque de PC alheio continua falso (conferido como mestre/postgres)',
   (select destaque from atributos_personagem where personagem_id = 'bbbbbbbb-0000-0000-0000-000000000002' and codigo = 'DES') = false);
+
+select as_('mestre@x.com');
+select check_('mestre edita seção de qualquer ficha',
+  t_erro($q$update secoes set nome = 'Segredos de Luca editados'
+    where id = 'f2600003-0000-0000-0000-000000000003'$q$) = false);
+select como_postgres();
+select check_('edição do mestre foi gravada',
+  (select count(*) from secoes where id = 'f2600003-0000-0000-0000-000000000003'
+    and nome = 'Segredos de Luca editados') = 1);
 
 -- Só o mestre pode marcar texto como visível em PC (trigger).
 select check_('tipo de texto fora da lista é recusado (check de tipo)',
