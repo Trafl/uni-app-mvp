@@ -439,6 +439,84 @@ button:disabled {
   background: #fef2f2;
 }
 
+.upload-imagem {
+  display: grid;
+  gap: 14px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.upload-imagem__aviso,
+.upload-imagem__aviso-resolucao {
+  display: grid;
+  gap: 4px;
+  border-left: 4px solid #2563eb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #253148;
+  background: #eff6ff;
+}
+
+.upload-imagem__aviso-resolucao {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+
+.upload-imagem__previsualizacao {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 0;
+  color: #64748b;
+}
+
+.upload-imagem__previsualizacao img {
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+
+.upload-imagem__previsualizacao--pixel-art img {
+  image-rendering: pixelated;
+}
+
+.upload-imagem__etiquetas {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+
+.upload-imagem__etiquetas .campo {
+  flex: 1;
+}
+
+.upload-imagem__lista-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upload-imagem__lista-etiquetas button {
+  min-height: 32px;
+  padding: 4px 10px;
+  color: #1e3a8a;
+  background: #eff6ff;
+}
+
+.upload-imagem__pixel-art {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #344256;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
 .app-shell > button {
   margin-top: 20px;
 }
@@ -460,6 +538,11 @@ button:disabled {
 
   .form-criar-secao,
   .form-criar-entrada {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .upload-imagem__etiquetas {
     align-items: stretch;
     flex-direction: column;
   }

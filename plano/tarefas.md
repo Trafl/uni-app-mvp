@@ -146,9 +146,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F3.3** Ajuste no navegador: reduz a imagem já na decodificação, mantém a proporção sem cortar, converte para WebP (ou PNG em pixel art, se o Safari exigir) e não guarda o original.
   - *Pronto quando:* testes unitários confirmam as dimensões e o formato, conforme a tabela da spec 12.7.
   - *Situação:* criada função reutilizável de ajuste no navegador; reduz sem ampliar, preserva a proporção, gera WebP e aceita PNG apenas como fallback para pixel art. O resultado contém só a imagem processada e suas dimensões. Build, 38 testes unitários e 1 E2E passaram.
-- [ ] **F3.4** Componente de upload: nome, etiquetas obrigatórias (com sugestão das já usadas), aviso fixo de formatos e tamanho, pré-visualização, aviso de resolução que não bloqueia e caixa "Esta imagem é pixel art".
+- [x] **F3.4** Componente de upload: nome, etiquetas obrigatórias (com sugestão das já usadas), aviso fixo de formatos e tamanho, pré-visualização, aviso de resolução que não bloqueia e caixa "Esta imagem é pixel art".
   - *Depende de:* F3.3.
   - *Pronto quando:* imagem sem etiqueta não é enviada, e o aviso aparece antes do envio.
+  - *Situação:* criado componente reutilizável com sugestões de etiquetas já usadas, validação antes do callback de envio, prévia processada, confirmação para resolução abaixo da escolhida e marcação de pixel art compartilhada conforme a decisão 76. Build, 42 testes unitários e 1 E2E passaram. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
 - [ ] **F3.5** Recusa no navegador de formato não aceito e de arquivo acima de 15 MB, com a mensagem do motivo.
   - *Pronto quando:* teste de fluxo mostra a mensagem certa para cada caso.
 - [ ] **F3.6** Edge Function de validação: confere o tipo real do arquivo (pelos bytes), o tamanho e as dimensões antes de gravar em `midias`.
