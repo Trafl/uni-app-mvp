@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { EditorSecoes } from './EditorSecoes';
+import { EditorTextos } from './EditorTextos';
 
 type EstadoTela =
   | { status: 'carregando' }
@@ -70,6 +71,7 @@ function VisaoInicioJogador({
             <h3>{estado.personagem.nome}</h3>
           </section>
           <EditorSecoes personagemId={estado.personagem.id} />
+          <EditorTextos personagemId={estado.personagem.id} />
         </>
       )}
       <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>

@@ -1,0 +1,166 @@
+import { useEffect, useState } from 'react';
+import {
+  buscarTextosFicha,
+  criarTextosFichaVazios,
+  ORDEM_TEXTOS_FICHA,
+  rotuloTextoFicha,
+  salvarTextoFicha,
+  type TextosFicha,
+  type TipoTextoFicha,
+} from './textosPersonagem';
+
+type VisaoEditorTextosProps = {
+  textos: TextosFicha;
+  carregando: boolean;
+  erroCarregamento: string | null;
+  erroSalvamento: string | null;
+  salvando: TipoTextoFicha | null;
+  ultimoSalvo: TipoTextoFicha | null;
+  onTextoChange: (tipo: TipoTextoFicha, texto: string) => void;
+  onSalvar: (tipo: TipoTextoFicha) => void;
+  onTentarNovamente: () => void;
+};
+
+export function VisaoEditorTextos({
+  textos,
+  carregando,
+  erroCarregamento,
+  erroSalvamento,
+  salvando,
+  ultimoSalvo,
+  onTextoChange,
+  onSalvar,
+  onTentarNovamente,
+}: VisaoEditorTextosProps) {
+  return (
+    <section className="editor-textos" aria-label="Textos da ficha">
+      <header className="editor-textos__cabecalho">
+        <div>
+          <span className="sobretitulo">Conteúdo do personagem</span>
+          <h3>Textos</h3>
+        </div>
+        <p className="texto-suave">Edite e salve cada bloco separadamente.</p>
+      </header>
+      {carregando && <p className="texto-suave">Carregando textos...</p>}
+      {erroCarregamento && (
+        <div className="mensagem-erro" role="alert">
+          <p>Não foi possível carregar os textos: {erroCarregamento}</p>
+          <button className="botao--pequeno" type="button" onClick={onTentarNovamente}>
+            Tentar novamente
+          </button>
+        </div>
+      )}
+      {erroSalvamento && (
+        <p className="mensagem-erro" role="alert">
+          Não foi possível salvar o bloco: {erroSalvamento}
+        </p>
+      )}
+      {!carregando && !erroCarregamento && (
+        <div className="lista-textos">
+          {ORDEM_TEXTOS_FICHA.map((tipo) => {
+            const rotulo = rotuloTextoFicha(tipo);
+            return (
+              <form
+                className="bloco-texto"
+                key={tipo}
+                onSubmit={(evento) => {
+                  evento.preventDefault();
+                  onSalvar(tipo);
+                }}
+              >
+                <h4>{rotulo}</h4>
+                <label className="campo" htmlFor={`texto-${tipo}`}>
+                  <span>Conteúdo em markdown</span>
+                  <textarea
+                    id={`texto-${tipo}`}
+                    value={textos[tipo].texto_md}
+                    rows={8}
+                    disabled={salvando !== null}
+                    onChange={(evento) => onTextoChange(tipo, evento.target.value)}
+                  />
+                </label>
+                <div className="bloco-texto__acoes">
+                  <button className="botao--primario botao--pequeno" type="submit" disabled={salvando !== null}>
+                    {salvando === tipo ? 'Salvando...' : `Salvar ${rotulo.toLowerCase()}`}
+                  </button>
+                  {ultimoSalvo === tipo && <span role="status">Bloco salvo.</span>}
+                </div>
+              </form>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function mensagemErro(erro: unknown): string {
+  return erro instanceof Error ? erro.message : String(erro);
+}
+
+export function EditorTextos({ personagemId }: { personagemId: string }) {
+  const [textos, setTextos] = useState<TextosFicha>(criarTextosFichaVazios);
+  const [carregando, setCarregando] = useState(true);
+  const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
+  const [erroSalvamento, setErroSalvamento] = useState<string | null>(null);
+  const [salvando, setSalvando] = useState<TipoTextoFicha | null>(null);
+  const [ultimoSalvo, setUltimoSalvo] = useState<TipoTextoFicha | null>(null);
+  const [tentativa, setTentativa] = useState(0);
+
+  useEffect(() => {
+    let ativo = true;
+    setTextos(criarTextosFichaVazios());
+    setCarregando(true);
+    setErroCarregamento(null);
+    setErroSalvamento(null);
+    setUltimoSalvo(null);
+    buscarTextosFicha(personagemId)
+      .then((dados) => {
+        if (ativo) setTextos(dados);
+      })
+      .catch((falha: unknown) => {
+        if (ativo) setErroCarregamento(mensagemErro(falha));
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [personagemId, tentativa]);
+
+  function alterarTexto(tipo: TipoTextoFicha, texto: string) {
+    setTextos((atuais) => ({ ...atuais, [tipo]: { ...atuais[tipo], texto_md: texto } }));
+    setErroSalvamento(null);
+    setUltimoSalvo(null);
+  }
+
+  async function salvar(tipo: TipoTextoFicha) {
+    setErroSalvamento(null);
+    setUltimoSalvo(null);
+    setSalvando(tipo);
+    try {
+      await salvarTextoFicha(personagemId, tipo, textos[tipo].texto_md);
+      setUltimoSalvo(tipo);
+    } catch (falha: unknown) {
+      setErroSalvamento(mensagemErro(falha));
+    } finally {
+      setSalvando(null);
+    }
+  }
+
+  return (
+    <VisaoEditorTextos
+      textos={textos}
+      carregando={carregando}
+      erroCarregamento={erroCarregamento}
+      erroSalvamento={erroSalvamento}
+      salvando={salvando}
+      ultimoSalvo={ultimoSalvo}
+      onTextoChange={alterarTexto}
+      onSalvar={(tipo) => void salvar(tipo)}
+      onTentarNovamente={() => setTentativa((valor) => valor + 1)}
+    />
+  );
+}

@@ -98,6 +98,11 @@ button:disabled {
   gap: 20px;
 }
 
+.editor-textos {
+  display: grid;
+  gap: 20px;
+}
+
 .editor-secoes__cabecalho {
   display: flex;
   align-items: end;
@@ -112,6 +117,48 @@ button:disabled {
 
 .editor-secoes__cabecalho p {
   margin: 0;
+}
+
+.editor-textos__cabecalho {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.editor-textos__cabecalho h3 {
+  margin: 2px 0 0;
+  font-size: 1.35rem;
+}
+
+.editor-textos__cabecalho p {
+  margin: 0;
+}
+
+.lista-textos {
+  display: grid;
+  gap: 16px;
+}
+
+.bloco-texto {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.bloco-texto h4 {
+  margin: 0;
+  color: #253148;
+}
+
+.bloco-texto__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .texto-suave,
@@ -403,6 +450,7 @@ button:disabled {
   }
 
   .editor-secoes__cabecalho,
+  .editor-textos__cabecalho,
   .secao-card__cabecalho,
   .secao-card__nome,
   .secao-card__subcabecalho {
