@@ -89,8 +89,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F2.6** Seções e entradas: criar, renomear, reordenar (dnd-kit) e apagar. Apagar seção mostra a contagem de entradas e pede confirmação.
   - *Pronto quando:* apagar uma seção remove as entradas, e o app mostra a contagem antes de apagar.
   - *Situação:* editor integrado à ficha do jogador para criar, editar, ordenar e excluir seções e entradas, com confirmação e contagem antes de apagar seção; layout reorganizado e validado manualmente pelo usuário. Testes SQL de permissões, build, 17 testes unitários e 1 E2E passaram. Manual correspondente: ficha do personagem; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
-- [ ] **F2.7** Blocos de texto (`textos_personagem`) para anotações, maestrias e perícias, com o mesmo editor. Anotações ficam no fim da ficha.
+- [x] **F2.7** Blocos de texto (`textos_personagem`) para anotações, maestrias e perícias, com o mesmo editor. Anotações ficam no fim da ficha.
   - *Pronto quando:* os três blocos salvam, e o bloco de NPC só aparece para o jogador quando marcado.
+  - *Situação:* editor integrado à ficha do jogador com salvamento individual dos três blocos e anotações no fim; a visibilidade de NPC continua protegida pelo RLS. Build, 34 testes unitários e 1 E2E passaram, e o usuário confirmou manualmente que os textos persistem após recarregar. Manual correspondente: ficha do personagem; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
 - [ ] **F2.8** Editor de markdown com react-markdown e rehype-sanitize, sem HTML embutido. Usado em entradas, anotações e blocos de texto, com:
   - comando `/` para links (busca na lista da F6.4);
   - imagens embutidas com o botão "Inserir imagem" (seletor da F3.9), lado maior de até 1600 px.

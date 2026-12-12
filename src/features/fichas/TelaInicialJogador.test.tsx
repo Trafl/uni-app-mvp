@@ -31,5 +31,8 @@ describe('tela inicial do jogador', () => {
     expect(html).toContain('<h2>Ficha</h2>');
     expect(html).toContain('Trafal');
     expect(html).not.toContain('Criar ficha');
+    expect(html.indexOf('aria-label="Seções da ficha"')).toBeLessThan(
+      html.indexOf('aria-label="Textos da ficha"'),
+    );
   });
 });
