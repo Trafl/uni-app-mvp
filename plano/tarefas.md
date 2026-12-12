@@ -48,10 +48,11 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 - [x] **F1.2** ⚠ Configurar o login com Google no Supabase Auth (client ID e secret do Google Cloud).
   - *Pronto quando:* o botão de login abre a tela do Google e volta autenticado.
-  - *Situação:* Google OAuth configurado no projeto Supabase real e no Google Cloud. O cliente local recebeu uma URL válida do provedor Google.
-- [ ] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco. A sessão fica salva no navegador.
+  - *Situação:* Google OAuth configurado no projeto Supabase real e no Google Cloud; login local com Google testado com sucesso.
+- [x] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco. A sessão fica salva no navegador.
   - *Depende de:* F1.2, F0.8.
   - *Pronto quando:* mestre e jogador veem o próprio papel, e a sessão persiste ao reabrir o navegador.
+  - *Situação:* mestre e jogador confirmados no navegador; sessão manteve-se ativa após atualizar e reabrir o app.
 - [ ] **F1.4** Tela inicial do jogador: botão para criar a ficha, e entrada direta na ficha do PC ativo (spec 5.5). Desenho visual fora da spec.
   - *Depende de:* F1.3.
   - *Pronto quando:* jogador sem PC vê o botão, e jogador com PC ativo cai na ficha.
