@@ -26,11 +26,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Situação:* instalação conferida no Chrome, com o build local.
 - [x] **F0.5** ⚠ Criar o projeto no Supabase (plano gratuito) e configurar `.env.local` com a URL e a `publishable key` (antes chamada de anon key). A `secret key` (antes service_role) não sai do painel.
   - *Pronto quando:* a URL e a `publishable key` estão em `.env.local`, ignorado pelo git.
-- [ ] **F0.6** Subir o Supabase local com a CLI (`supabase start`). Dividir o schema de referência em migrações com nome de data, por área (tipos e tabelas, funções, triggers, RLS, Realtime e Storage, operações), e rodar `supabase db reset`.
+- [x] **F0.6** Subir o Supabase local com a CLI (`supabase start`). Dividir o schema de referência em migrações com nome de data, por área (tipos e tabelas, funções, triggers, RLS, Realtime e Storage, operações), e rodar `supabase db reset`.
   - *Depende de:* F0.1.
   - *Pronto quando:* `supabase db reset` termina sem erro e os testes de permissão passam no ambiente local.
-  - *Situação:* seis migrações criadas (`supabase/migrations/2026121210*`). Aplicadas em ordem num Postgres 16 local, com stubs: a suíte de permissões dá 62 PASS e 0 FAIL. Falta rodar `supabase db reset` no Docker do computador.
-
+  - *Situação:* `supabase start`, `supabase db reset` e a suíte de permissões passaram no Supabase local (Windows). As seis migrações estão em `supabase/migrations/`.
 - [ ] **F0.7** ⚠ Conectar o repositório à Vercel (plano Hobby), com produção na `main` e preview nas outras branches.
   - *Pronto quando:* cada PR gera uma URL de preview.
 - [ ] **F0.8** Gerar os tipos TypeScript do banco com `supabase gen types` e colocar em `src/tipos`.
