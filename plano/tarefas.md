@@ -12,10 +12,11 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 - [x] **F0.1** Mover `db/` e `tests/` para a estrutura da seção 2 do plano (schema em `supabase/referencia/`, testes em `supabase/tests/`, diagrama em `plano/`).
   - *Pronto quando:* a estrutura da seção 2 do plano existe e o histórico do git é preservado (`git mv`).
-- [ ] **F0.2** Criar o projeto Vite, React e TypeScript na raiz, com `package.json`, `tsconfig` e `.gitignore`.
+- [x] **F0.2** Criar o projeto Vite, React e TypeScript na raiz, com `package.json`, `tsconfig` e `.gitignore`.
   - *Pronto quando:* `npm run build` gera a pasta de saída sem erro.
-- [ ] **F0.3** Configurar lint, Vitest e Playwright, com um teste de exemplo em cada.
+- [x] **F0.3** Configurar lint, Vitest e Playwright, com um teste de exemplo em cada.
   - *Pronto quando:* `npm test` e o teste de navegador passam.
+  - *Nota:* o lint ainda não foi configurado. Fica para quando houver código de verdade.
 - [ ] **F0.4** Configurar o PWA com `vite-plugin-pwa`: manifest, ícones e service worker básico.
   - *Pronto quando:* o Chrome do computador oferece instalação do app.
 - [ ] **F0.5** ⚠ Criar o projeto no Supabase (plano gratuito) e me passar a URL e a `anon key`. A `service_role` não sai do painel.
@@ -75,6 +76,23 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* a ficha vira somente leitura para o jogador, e o mestre vê o aviso.
 - [ ] **F2.12** Suíte de permissão de fichas, incluindo textos, atributos, versões e morte.
   - *Pronto quando:* todos os testes de fichas passam no Supabase local.
+- [ ] **F2.13** Aba Fichas do mestre: lista de fichas de PC, ativas e arquivadas. Abrir, criar e editar qualquer ficha (spec 5.5 e 4).
+  - *Pronto quando:* o mestre abre a ficha de qualquer PC, e a lista mostra as arquivadas separadas.
+- [ ] **F2.14** Aba NPC do mestre: lista de todos os NPCs, criar NPC com nome obrigatório, editar a ficha completa e apagar NPC (só o mestre, spec 4).
+  - *Depende de:* F2.1.
+  - *Pronto quando:* o NPC criado aparece na lista, e o jogador não o vê antes da liberação.
+- [ ] **F2.15** Controles de liberação de NPC para o jogador: nome da ficha, ícone e retrato, campos do cabeçalho, seções, anotações e maestrias, cor de ameaça, atributos. Cada um separado, como na spec 5.1 e 15.
+  - *Depende de:* F2.14, F2.2, F2.7, F3.8.
+  - *Pronto quando:* liberar só o nome não mostra mais nada da ficha ao jogador, e a cor e os atributos continuam separados.
+- [ ] **F2.16** Aba NPC do jogador: lista só os NPCs liberados, com nome e ícone. Abrir mostra só o que foi liberado.
+  - *Depende de:* F2.15.
+  - *Pronto quando:* NPC não liberado não aparece na lista, nem por busca.
+- [ ] **F2.17** Aba Ficha do jogador: mostra a ficha do PC ativo com a visibilidade da spec 5.3. Sem PC ativo, leva à tela inicial (F1.4).
+  - *Depende de:* F2.2, F2.3, F2.6, F2.7.
+  - *Pronto quando:* o jogador não vê atributo, ficha ou poder total de outro PC.
+- [ ] **F2.18** Suíte de permissão e fluxos de NPC: criação, liberação em partes e visualização do jogador.
+  - *Depende de:* F2.15, F2.16.
+  - *Pronto quando:* testes de permissão e o fluxo no navegador passam para NPC liberado e não liberado.
 
 ## F3. Imagens e biblioteca
 

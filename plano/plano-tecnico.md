@@ -102,6 +102,8 @@ Cada fase termina com o que está funcionando e testado. A ordem segue a depend�
 - Identidade de PC e NPC, nome, cabeçalho em linhas, nove atributos fixos, destaque.
 - Seções e entradas, com apagar seção mostrando a contagem de entradas.
 - Blocos de texto (anotações, maestrias e perícias), com o mesmo editor e o comando `/` (spec 5.9).
+- Aba Fichas do mestre (PCs ativos e arquivados) e aba NPC, com criação de NPC pelo mestre e liberação em partes (spec 5.1 e 15).
+- Aba Ficha do jogador e aba NPC do jogador, sempre com a visibilidade da spec.
 - Cor de ameaça e poder total pelas funções SQL, e a paleta e a interpolação no front (spec 5.8).
 - Notas do mestre, versões (5 por ficha, restauração com salvamento prévio).
 - Morte de PC pelo mestre, com ficha arquivada e pendência de itens.
