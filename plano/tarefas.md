@@ -78,8 +78,8 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F3. Imagens e biblioteca
 
-- [ ] **F3.1** Decidir o formato de entrada e de armazenamento (plano, seção 7, decisão 3). ⚠ Você escolhe entre as opções que eu vou listar.
-  - *Pronto quando:* a decisão está registrada no plano.
+- [x] **F3.1** Decidir o formato de entrada e de armazenamento (plano, seção 7, decisão 3).
+  - *Pronto quando:* a decisão está registrada no plano. Aprovada pelo mestre.
 - [ ] **F3.2** Migração que reduz o limite do arquivo guardado (`midias.bytes` e bucket) de 15 MB para 2 MB. O limite de 15 MB do original continua no navegador.
   - *Depende de:* F0.6.
   - *Pronto quando:* teste SQL recusa um arquivo guardado acima de 2 MB.

@@ -183,17 +183,15 @@ Confirmadas pelo mestre:
 
 1. **Pastas:** `supabase/migrations/` e `supabase/tests/`, como na seção 2.
 2. **Validação de upload:** Edge Function para checar o tipo real e o tamanho antes de gravar em `midias`, na fase F3.
+3. **Formatos e tamanho:**
+   - Entrada: JPEG, PNG, WebP e GIF estático. SVG, GIF animado e vídeo são recusados.
+   - Guardado: sempre WebP. Pixel art vai em WebP sem perda.
+   - Limite de 15 MB para o arquivo original, checado no navegador. O original não é guardado.
+   - Limite de 2 MB para o arquivo guardado, corrigindo o schema (tarefa F3.2).
+   - Se o Safari do macOS não codificar WebP pelo Canvas, o fallback é PNG para pixel art (a verificar na F3.3).
 4. **Primeira migração:** gerada do schema v1.26 em arquivos separados por área (seção 4).
 5. **Testes de permissão:** SQL puro, sem pgTAP.
 
-Em aberto:
-
-3. **Formatos aceitos e tamanho:**
-   - *Proposta:* aceitar JPEG, PNG, WebP e GIF estático na entrada. Guardar tudo como WebP. Pixel art vai em WebP sem perda, para continuar nítida. SVG, GIF animado e vídeo são recusados.
-   - *Limite de 15 MB:* vale para o arquivo original escolhido pelo usuário, antes do ajuste, e é checado no navegador. O original não é guardado (spec 12.7). O que vai para o Storage é a versão ajustada, de algumas centenas de KB. Por isso o limite de 15 MB não aumenta o custo de armazenamento.
-   - *Efeito real do tamanho:* um arquivo de 15 MB pode ter dimensões muito grandes. A decodificação usa memória, principalmente no celular. O ajuste deve reduzir a imagem já na decodificação, sem carregar o tamanho original inteiro na tela.
-   - *Ponto a verificar:* o Safari do macOS pode não codificar WebP pelo Canvas. Se isso for confirmado, o fallback é PNG para pixel art e WebP nos demais.
-   - *Inconsistência encontrada:* o schema limita `midias.bytes` e o bucket a 15 MB. Como o que é guardado tem algumas centenas de KB, o limite certo para o arquivo guardado é de cerca de 2 MB. A correção vai para uma migração na F3.
 
 ## 8. Próximo passo
 
