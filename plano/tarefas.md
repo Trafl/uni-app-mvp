@@ -86,8 +86,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F2.5** Interpolação e paleta no front, com testes unitários nos pontos da paleta e na transição de 1,3 para 1,6.
   - *Depende de:* F2.4.
   - *Pronto quando:* 1,3 aparece verde escuro e 1,6 vermelho claro, com degradê contínuo entre eles.
-- [ ] **F2.6** Seções e entradas: criar, renomear, reordenar (dnd-kit) e apagar. Apagar seção mostra a contagem de entradas e pede confirmação.
+- [x] **F2.6** Seções e entradas: criar, renomear, reordenar (dnd-kit) e apagar. Apagar seção mostra a contagem de entradas e pede confirmação.
   - *Pronto quando:* apagar uma seção remove as entradas, e o app mostra a contagem antes de apagar.
+  - *Situação:* editor integrado à ficha do jogador para criar, editar, ordenar e excluir seções e entradas, com confirmação e contagem antes de apagar seção; layout reorganizado e validado manualmente pelo usuário. Testes SQL de permissões, build, 17 testes unitários e 1 E2E passaram. Manual correspondente: ficha do personagem; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
 - [ ] **F2.7** Blocos de texto (`textos_personagem`) para anotações, maestrias e perícias, com o mesmo editor. Anotações ficam no fim da ficha.
   - *Pronto quando:* os três blocos salvam, e o bloco de NPC só aparece para o jogador quando marcado.
 - [ ] **F2.8** Editor de markdown com react-markdown e rehype-sanitize, sem HTML embutido. Usado em entradas, anotações e blocos de texto, com:
