@@ -46,8 +46,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* teste SQL confirma que um e-mail fora da lista não cria usuário.
   - *Situação:* a tabela e a trigger vieram na F0.6. O teste `supabase/tests/testes_login.sql` passou no Supabase local, como `postgres`.
 
-- [ ] **F1.2** ⚠ Configurar o login com Google no Supabase Auth (client ID e secret do Google Cloud).
+- [x] **F1.2** ⚠ Configurar o login com Google no Supabase Auth (client ID e secret do Google Cloud).
   - *Pronto quando:* o botão de login abre a tela do Google e volta autenticado.
+  - *Situação:* Google OAuth configurado no projeto Supabase real e no Google Cloud. O cliente local recebeu uma URL válida do provedor Google.
 - [ ] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco. A sessão fica salva no navegador.
   - *Depende de:* F1.2, F0.8.
   - *Pronto quando:* mestre e jogador veem o próprio papel, e a sessão persiste ao reabrir o navegador.
