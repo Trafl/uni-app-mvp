@@ -64,9 +64,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F2. Fichas
 
-- [ ] **F2.1** Migração e tipos de identidade de PC e NPC, com criação automática dos nove atributos por trigger.
+- [x] **F2.1** Migração e tipos de identidade de PC e NPC, com criação automática dos nove atributos por trigger.
   - *Depende de:* F1.1.
   - *Pronto quando:* toda ficha nova tem exatamente nove atributos, mesmo zerados ou negativos.
+  - *Situação:* enums, tabelas, trigger e tipos TypeScript já estavam nas migrações e tipos ativos; não foi criada migração redundante. Testes SQL confirmam os nove atributos exatos para PC e NPC, valores zero e negativos. `supabase db reset` e suítes SQL passam; build, testes unitários e E2E passam. A lista local de `pivolluz@gmail.com` (mestre) e `uniappmvc@gmail.com` (jogador) foi restaurada após o reset.
 - [ ] **F2.2** Cabeçalho em linhas (`campos_cabecalho`): criar, editar e reordenar campos livres, com visibilidade campo a campo em NPC.
   - *Pronto quando:* campo oculto de NPC não sai do banco para o jogador.
 - [ ] **F2.3** Atributos: valor inteiro, dado (até 20 caracteres) e destaque. Poder total pela função SQL.
