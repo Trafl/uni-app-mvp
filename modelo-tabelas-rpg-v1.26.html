@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo de dados — App RPG (v1.26)</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --fg: #1d1d1b;
+    --muted: #6b6b66;
+    --card: #ffffff;
+    --line: #dcdcd6;
+    --accent: #2f6f5e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161614;
+      --fg: #ece9e1;
+      --muted: #9a978d;
+      --card: #1f1f1c;
+      --line: #3a3a35;
+      --accent: #6fb9a3;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161614;
+    --fg: #ece9e1;
+    --muted: #9a978d;
+    --card: #1f1f1c;
+    --line: #3a3a35;
+    --accent: #6fb9a3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .diagram { overflow-x: auto; }
+  .diagram .mermaid { min-width: 900px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  ul { margin: 0; padding-left: 18px; }
+  li { margin: 4px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+  .fallback { color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Modelo de dados do app da campanha</h1>
+  <p class="sub">Tabelas e relações do schema (schema v1.26, acompanha spec v1.35). Setas sólidas são chaves estrangeiras. Linhas pontilhadas são referências polimórficas, sem chave no banco.</p>
+
+  <section class="card">
+    <h2>Diagrama de relações</h2>
+    <div class="diagram">
+      <pre class="mermaid">
+erDiagram
+  USUARIOS_AUTORIZADOS ||--o| PREFERENCIAS_USUARIO : "preferências"
+  USUARIOS_AUTORIZADOS ||--o{ INSCRICOES_PUSH : "inscreve"
+  USUARIOS_AUTORIZADOS ||--o{ PERSONAGENS : "dono de PC"
+  USUARIOS_AUTORIZADOS ||--o{ MIDIAS : "envia"
+
+  PERSONAGENS ||--o{ TEXTOS_PERSONAGEM : "anotações, maestrias e perícias (texto)"
+  PERSONAGENS ||--o| NOTAS_MESTRE : "notas do mestre"
+  PERSONAGENS ||--o{ IMAGENS_PERSONAGEM : "ícone e retrato"
+  PERSONAGENS ||--o{ CAMPOS_CABECALHO : "cabeçalho"
+  PERSONAGENS ||--o{ ATRIBUTOS_PERSONAGEM : "nove atributos"
+  PERSONAGENS ||--o{ SECOES : "seções"
+  SECOES ||--o{ ENTRADAS : "entradas"
+  PERSONAGENS ||--o{ CONHECIMENTOS : "criados pelo PC"
+  PERSONAGENS ||--o{ FICHAS_VERSOES : "versões"
+  PERSONAGENS ||--o{ ITENS : "possui (nulo = armazém)"
+  PERSONAGENS ||--o{ RELACOES : "é origem de"
+  PERSONAGENS ||--o{ RELACOES : "é alvo de"
+  PERSONAGENS ||--o{ LIBERACOES_LORE : "recebe lore"
+  PERSONAGENS ||--o{ PENDENCIAS_MESTRE : "pendência do mestre"
+
+  NOS_LORE ||--o{ NOS_LORE : "contém"
+  NOS_LORE ||--o{ LIBERACOES_LORE : "liberado em"
+
+  MIDIAS ||--o{ IMAGENS_PERSONAGEM : "usada em"
+  MIDIAS ||--o{ ITENS : "imagem do item"
+  MIDIAS ||--o{ NOS_LORE : "ícone ou capa"
+  MIDIAS ||--o{ MIDIA_REFERENCIAS : "usada por"
+
+  MIDIA_REFERENCIAS }o..o| PERSONAGENS : "origem polimórfica"
+  MIDIA_REFERENCIAS }o..o| NOS_LORE : "origem polimórfica"
+  LINKS }o..o| NOS_LORE : "origem ou destino"
+  LINKS }o..o| ITENS : "destino"
+  LINKS }o..o| PERSONAGENS : "destino"
+  LINKS }o..o| TEXTOS_PERSONAGEM : "origem (anotação ou maestria)"
+
+  PERSONAGENS {
+    uuid id PK
+    enum tipo "PC ou NPC"
+    text nome
+    text dono_email FK
+    bool liberado_ao_jogador "NPC"
+    bool nivel_ameaca_liberado "NPC"
+    bool atributos_liberados_ao_jogador "NPC"
+    bool ativo "PC ativo"
+  }
+  TEXTOS_PERSONAGEM {
+    uuid personagem_id PK, FK
+    text tipo PK "anotacoes, maestrias ou pericias"
+    text texto_md
+    bool visivel_ao_jogador "NPC"
+  }
+  IMAGENS_PERSONAGEM {
+    uuid id PK
+    uuid personagem_id FK
+    text papel "icone ou retrato"
+    uuid midia_id FK
+    bool visivel_ao_jogador
+  }
+  CAMPOS_CABECALHO {
+    uuid id PK
+    uuid personagem_id FK
+    text chave
+    text valor
+    bool visivel_ao_jogador
+  }
+  ATRIBUTOS_PERSONAGEM {
+    uuid personagem_id PK, FK
+    enum codigo PK "FOR CON DES AGI INT VON PER CAR ENE"
+    int valor
+    text dado "texto livre"
+    bool destaque "marcação manual"
+  }
+  SECOES {
+    uuid id PK
+    uuid personagem_id FK
+    text nome
+    bool visivel_ao_jogador
+  }
+  ENTRADAS {
+    uuid id PK
+    uuid secao_id FK
+    text titulo
+    jsonb campos
+    text descricao_md
+  }
+  ITENS {
+    text id PK "10 caracteres"
+    text nome
+    uuid personagem_id FK "restrict: não apaga PC com itens"
+    bool ativo
+    bool visivel_ao_jogador
+    uuid midia_id FK
+  }
+  NOS_LORE {
+    uuid id PK
+    uuid pai_id FK
+    enum tipo "pasta ou documento"
+    text titulo
+    text conteudo_md
+    uuid midia_id FK
+    int ano_mundo
+    numeric posicao_ano
+  }
+  LIBERACOES_LORE {
+    uuid no_id PK, FK
+    uuid personagem_id PK, FK
+    enum modo "recursivo ou so_no"
+  }
+  LINKS {
+    enum origem_tipo "no, entrada, anotacao, maestria, guia"
+    uuid origem_id PK
+    enum destino_tipo PK
+    text destino_id PK
+  }
+  CONHECIMENTOS {
+    uuid id PK
+    uuid personagem_id FK
+    text titulo
+    text conteudo_md
+  }
+  RELACOES {
+    uuid id PK
+    uuid personagem_id FK
+    uuid alvo_id FK
+    smallint afinidade "1 a 10"
+    text nota_curta
+  }
+  NOTAS_MESTRE {
+    uuid personagem_id PK, FK
+    text texto_md
+  }
+  FICHAS_VERSOES {
+    uuid id PK
+    uuid personagem_id FK
+    text nome
+    jsonb conteudo "somente texto"
+  }
+  MIDIAS {
+    uuid id PK
+    text caminho_storage
+    text hash_conteudo
+    int largura
+    int altura
+    text nome
+    text_array etiquetas "pelo menos uma"
+    enum tipo
+    bool pixel_art_compartilhada
+    text enviado_por FK
+  }
+  MIDIA_REFERENCIAS {
+    uuid midia_id PK, FK
+    enum origem_tipo PK
+    text origem_id PK
+  }
+  USUARIOS_AUTORIZADOS {
+    text email PK
+    enum papel "mestre ou jogador"
+  }
+  PREFERENCIAS_USUARIO {
+    text email PK, FK
+    bool notificacoes_chat
+  }
+  INSCRICOES_PUSH {
+    uuid id PK
+    text usuario_email FK
+    text endpoint
+  }
+  PENDENCIAS_MESTRE {
+    uuid id PK
+    enum tipo "itens_pc_arquivado"
+    uuid personagem_id FK
+    enum decisao "retirar ou deixar, nulo = aberta"
+    timestamptz resolvido_em
+  }
+  PDFS_SISTEMA {
+    uuid id PK
+    text nome
+    text caminho_storage "pasta sistema, fora da biblioteca"
+    int bytes "até 15 MB"
+  }
+      </pre>
+    </div>
+    <p class="fallback">Se o diagrama não aparecer, a versão em texto está no arquivo do schema e na seção 12.4 da spec.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Grupos de tabelas</h2>
+      <ul>
+        <li><strong>Acesso:</strong> usuarios_autorizados, preferencias_usuario, inscricoes_push, configuracao_mesa.</li>
+        <li><strong>Personagens:</strong> personagens (identidade), atributos_personagem, textos_personagem (anotações, maestrias e perícias), notas_mestre, imagens_personagem.</li>
+        <li><strong>Ficha:</strong> campos_cabecalho, secoes, entradas, fichas_versoes (somente texto).</li>
+        <li><strong>Itens:</strong> itens, com personagem nulo quando está no armazém.</li>
+        <li><strong>Lore:</strong> nos_lore (árvore), liberacoes_lore, links.</li>
+        <li><strong>Conhecimento e relações:</strong> conhecimentos (só do jogador), relacoes.</li>
+        <li><strong>Mídia:</strong> midias, midia_referencias.</li>
+        <li><strong>Mestre:</strong> guias_sessao, atalhos_sistema, pdfs_sistema, pendencias_mestre.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Por que algumas tabelas estão separadas</h2>
+      <ul>
+        <li><strong>personagens</strong> guarda só a identidade, porque todo jogador pode ler PCs e NPCs liberados.</li>
+        <li><strong>campos_cabecalho</strong> tem uma linha por campo, para esconder campo a campo em NPC.</li>
+        <li><strong>textos_personagem</strong> tem uma linha por tipo (anotações, maestrias e perícias) e flag própria, para não ficarem na mesma linha que dados visíveis. Maestrias são texto em markdown, sem tabela própria.</li>
+        <li><strong>imagens_personagem</strong> tem flag própria, pelo mesmo motivo.</li>
+        <li><strong>destaque</strong> é uma coluna de atributos_personagem, marcada à mão. Não altera cálculo.</li>
+        <li><strong>pendencias_mestre</strong> guarda a decisão sobre os itens de um PC arquivado até o mestre decidir.</li>
+        <li><strong>atributos_personagem</strong> tem nove linhas fixas por ficha. Assim, a soma do poder total é direta e todas as fichas têm o mesmo conjunto.</li>
+        <li><strong>nivel_ameaca</strong> não é tabela: a cor é calculada por função no banco, e o poder total só sai para o mestre e o dono.</li>
+        <li><strong>conhecimentos</strong> guarda só o que o jogador criou. O liberado vem de liberacoes_lore, como referência viva.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  (function () {
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'strict', er: { useMaxWidth: false } });
+  })();
+</script>
+</body>
+</html>
