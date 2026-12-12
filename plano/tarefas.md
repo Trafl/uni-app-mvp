@@ -40,9 +40,11 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F1. Acesso e identidade
 
-- [ ] **F1.1** Migração com a tabela de e-mails autorizados e a trigger que recusa contas não cadastradas (spec 4).
+- [x] **F1.1** Migração com a tabela de e-mails autorizados e a trigger que recusa contas não cadastradas (spec 4).
   - *Depende de:* F0.6.
   - *Pronto quando:* teste SQL confirma que um e-mail fora da lista não cria usuário.
+  - *Situação:* a tabela e a trigger vieram na F0.6. O teste `supabase/tests/testes_login.sql` passou no Supabase local, como `postgres`.
+
 - [ ] **F1.2** ⚠ Configurar o login com Google no Supabase Auth (client ID e secret do Google Cloud).
   - *Pronto quando:* o botão de login abre a tela do Google e volta autenticado.
 - [ ] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco. A sessão fica salva no navegador.
