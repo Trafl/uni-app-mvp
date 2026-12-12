@@ -10,7 +10,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F0. Fundação
 
-- [ ] **F0.1** Mover `db/` para `supabase/migrations/` e `tests/` para `supabase/tests/`. Atualizar referências.
+- [x] **F0.1** Mover `db/` e `tests/` para a estrutura da seção 2 do plano (schema em `supabase/referencia/`, testes em `supabase/tests/`, diagrama em `plano/`).
   - *Pronto quando:* a estrutura da seção 2 do plano existe e o histórico do git é preservado (`git mv`).
 - [ ] **F0.2** Criar o projeto Vite, React e TypeScript na raiz, com `package.json`, `tsconfig` e `.gitignore`.
   - *Pronto quando:* `npm run build` gera a pasta de saída sem erro.
