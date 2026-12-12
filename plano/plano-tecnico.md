@@ -23,6 +23,7 @@ uni-app-mvp/
 ├─ spec/                      spec do MVP (versões fechadas)
 ├─ plano/                     plano técnico e tarefas
 ├─ supabase/
+│  ├─ referencia/             schema v1.26 de referência, sem execução
 │  ├─ migrations/             migrações SQL versionadas (seção 4)
 │  ├─ functions/              Edge Functions (validação de upload, push do chat)
 │  └─ tests/                  testes de permissão em SQL
@@ -49,7 +50,7 @@ uni-app-mvp/
 └─ package.json
 ```
 
-As pastas `db/` e `tests/` atuais serão movidas para `supabase/migrations/` e `supabase/tests/` na primeira fase. Isso precisa de confirmação (seção 7).
+As pastas `db/` e `tests/` atuais foram movidas: o schema de referência vai para `supabase/referencia/`, os testes para `supabase/tests/`, e o diagrama para `plano/`. `supabase/migrations/` fica vazia até a F0.6, quando o schema for dividido em migrações com nome de data. Assim a CLI do Supabase não tenta rodar o arquivo de referência.
 
 ## 3. Stack
 
