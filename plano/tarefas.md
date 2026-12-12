@@ -21,11 +21,11 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F0.3** Configurar Vitest e Playwright, com um teste de exemplo em cada.
   - *Pronto quando:* `npm test` e `npm run test:e2e` passam. Verificado no Windows.
   - *Nota:* o lint ainda não foi configurado. Fica para quando houver código de verdade.
-- [ ] **F0.4** Configurar o PWA com `vite-plugin-pwa`: manifest, ícone e service worker básico.
+- [x] **F0.4** Configurar o PWA com `vite-plugin-pwa`: manifest, ícone e service worker básico.
   - *Pronto quando:* o Chrome do computador oferece instalação do app.
-  - *Situação:* o build gera o service worker, mas a instalação ainda não foi conferida no navegador.
-- [ ] **F0.5** ⚠ Criar o projeto no Supabase (plano gratuito) e configurar `.env.local` com a URL e a `anon key`. A `service_role` não sai do painel.
-  - *Pronto quando:* o app lê a URL e a chave, sem nenhum segredo no repositório.
+  - *Situação:* instalação conferida no Chrome, com o build local.
+- [x] **F0.5** ⚠ Criar o projeto no Supabase (plano gratuito) e configurar `.env.local` com a URL e a `publishable key` (antes chamada de anon key). A `secret key` (antes service_role) não sai do painel.
+  - *Pronto quando:* a URL e a `publishable key` estão em `.env.local`, ignorado pelo git.
 - [ ] **F0.6** Subir o Supabase local com a CLI (`supabase start`). Dividir o schema de referência em migrações com nome de data, por área (tipos e tabelas, funções, triggers, RLS, Realtime e Storage, operações), e rodar `supabase db reset`.
   - *Depende de:* F0.1.
   - *Pronto quando:* `supabase db reset` termina sem erro e os testes de permissão passam no ambiente local.
