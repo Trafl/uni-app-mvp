@@ -36,8 +36,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F0.6.
   - *Pronto quando:* o build passa usando os tipos gerados.
   - *Situação:* tipos gerados em `src/tipos/database.ts` a partir do banco local e usados pelo cliente Supabase; o build passou.
-- [ ] **F0.9** Componentes compartilhados de lista: barra de pesquisa (por nome) e paginação de 20 itens. Usados por todas as listas do app.
+- [x] **F0.9** Componentes compartilhados de lista: barra de pesquisa (por nome) e paginação de 20 itens. Usados por todas as listas do app.
   - *Pronto quando:* o componente tem testes unitários para a busca, a troca de página e a página vazia.
+  - *Situação:* criado o componente compartilhado com busca por nome sem diferenciar caixa ou acentos, paginação fixa de 20 itens e estado vazio. Testes cobrem busca, página seguinte e lista vazia. Ainda não há listas de conteúdo no app para integrar; as próximas listas devem usar este componente. Build, 12 testes unitários e 1 E2E passam.
 
 ## F1. Acesso e identidade
 
