@@ -16,6 +16,35 @@ export type ResultadoPreparacaoImagem =
   | { ok: true; dados: DadosImagemParaEnvio }
   | { ok: false; mensagem: string };
 
+export const TAMANHO_MAXIMO_IMAGEM_ORIGINAL = 15 * 1024 * 1024;
+const FORMATOS_IMAGEM_ACEITOS = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+export type ResultadoValidacaoArquivoImagem =
+  | { ok: true }
+  | { ok: false; motivo: 'formato' | 'tamanho'; mensagem: string };
+
+export function validarArquivoImagem(
+  arquivo: Pick<Blob, 'size' | 'type'>,
+): ResultadoValidacaoArquivoImagem {
+  if (arquivo.size > TAMANHO_MAXIMO_IMAGEM_ORIGINAL) {
+    return {
+      ok: false,
+      motivo: 'tamanho',
+      mensagem: 'Arquivo muito grande. O limite do arquivo original é 15 MB.',
+    };
+  }
+
+  if (!FORMATOS_IMAGEM_ACEITOS.has(arquivo.type.toLocaleLowerCase())) {
+    return {
+      ok: false,
+      motivo: 'formato',
+      mensagem: 'Formato não suportado. Envie uma imagem JPEG, PNG ou WebP.',
+    };
+  }
+
+  return { ok: true };
+}
+
 export function normalizarEtiquetas(etiquetas: readonly string[]): string[] {
   const resultado: string[] = [];
   const chaves = new Set<string>();
