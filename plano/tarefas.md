@@ -32,9 +32,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Situação:* `supabase start`, `supabase db reset` e a suíte de permissões passaram no Supabase local (Windows). As seis migrações estão em `supabase/migrations/`.
 - [ ] **F0.7** ⚠ Conectar o repositório à Vercel (plano Hobby), com produção na `main` e preview nas outras branches.
   - *Pronto quando:* cada PR gera uma URL de preview.
-- [ ] **F0.8** Gerar os tipos TypeScript do banco com `supabase gen types` e colocar em `src/tipos`.
+- [x] **F0.8** Gerar os tipos TypeScript do banco com `supabase gen types` e colocar em `src/tipos`.
   - *Depende de:* F0.6.
   - *Pronto quando:* o build passa usando os tipos gerados.
+  - *Situação:* tipos gerados em `src/tipos/database.ts` a partir do banco local e usados pelo cliente Supabase; o build passou.
 - [ ] **F0.9** Componentes compartilhados de lista: barra de pesquisa (por nome) e paginação de 20 itens. Usados por todas as listas do app.
   - *Pronto quando:* o componente tem testes unitários para a busca, a troca de página e a página vazia.
 
@@ -45,11 +46,13 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* teste SQL confirma que um e-mail fora da lista não cria usuário.
   - *Situação:* a tabela e a trigger vieram na F0.6. O teste `supabase/tests/testes_login.sql` passou no Supabase local, como `postgres`.
 
-- [ ] **F1.2** ⚠ Configurar o login com Google no Supabase Auth (client ID e secret do Google Cloud).
+- [x] **F1.2** ⚠ Configurar o login com Google no Supabase Auth (client ID e secret do Google Cloud).
   - *Pronto quando:* o botão de login abre a tela do Google e volta autenticado.
-- [ ] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco. A sessão fica salva no navegador.
+  - *Situação:* Google OAuth configurado no projeto Supabase real e no Google Cloud; login local com Google testado com sucesso.
+- [x] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco. A sessão fica salva no navegador.
   - *Depende de:* F1.2, F0.8.
   - *Pronto quando:* mestre e jogador veem o próprio papel, e a sessão persiste ao reabrir o navegador.
+  - *Situação:* mestre e jogador confirmados no navegador; sessão manteve-se ativa após atualizar e reabrir o app.
 - [ ] **F1.4** Tela inicial do jogador: botão para criar a ficha, e entrada direta na ficha do PC ativo (spec 5.5). Desenho visual fora da spec.
   - *Depende de:* F1.3.
   - *Pronto quando:* jogador sem PC vê o botão, e jogador com PC ativo cai na ficha.

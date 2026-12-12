@@ -1,0 +1,729 @@
+﻿
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "atalhos_sistema": {
+                  Row: {
+                    "id": string,"link": string | null,"nome": string,"ordem": number,"texto_referencia": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"link"?: string | null,"nome": string,"ordem"?: number,"texto_referencia"?: string | null
+                  }
+                  Update: {
+                    "id"?: string,"link"?: string | null,"nome"?: string,"ordem"?: number,"texto_referencia"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"atributos_personagem": {
+                  Row: {
+                    "codigo": Database["public"]['Enums']["codigo_atributo"],"dado": string,"destaque": boolean,"personagem_id": string,"valor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "codigo": Database["public"]['Enums']["codigo_atributo"],"dado"?: string,"destaque"?: boolean,"personagem_id": string,"valor"?: number
+                  }
+                  Update: {
+                    "codigo"?: Database["public"]['Enums']["codigo_atributo"],"dado"?: string,"destaque"?: boolean,"personagem_id"?: string,"valor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "atributos_personagem_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"campos_cabecalho": {
+                  Row: {
+                    "chave": string,"id": string,"ordem": number,"personagem_id": string,"valor": string | null,"visivel_ao_jogador": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chave": string,"id"?: string,"ordem"?: number,"personagem_id": string,"valor"?: string | null,"visivel_ao_jogador"?: boolean
+                  }
+                  Update: {
+                    "chave"?: string,"id"?: string,"ordem"?: number,"personagem_id"?: string,"valor"?: string | null,"visivel_ao_jogador"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campos_cabecalho_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"configuracao_mesa": {
+                  Row: {
+                    "atualizado_em": string,"fator_extremo": number,"id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"fator_extremo"?: number,"id"?: number
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"fator_extremo"?: number,"id"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"conhecimentos": {
+                  Row: {
+                    "atualizado_em": string,"conteudo_md": string,"criado_em": string,"id": string,"personagem_id": string,"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"conteudo_md"?: string,"criado_em"?: string,"id"?: string,"personagem_id": string,"titulo": string
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"conteudo_md"?: string,"criado_em"?: string,"id"?: string,"personagem_id"?: string,"titulo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conhecimentos_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"entradas": {
+                  Row: {
+                    "campos": NonNullable<Json>,"descricao_md": string,"id": string,"ordem": number,"secao_id": string,"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campos"?: NonNullable<Json>,"descricao_md"?: string,"id"?: string,"ordem"?: number,"secao_id": string,"titulo": string
+                  }
+                  Update: {
+                    "campos"?: NonNullable<Json>,"descricao_md"?: string,"id"?: string,"ordem"?: number,"secao_id"?: string,"titulo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "entradas_secao_id_fkey"
+      columns: ["secao_id"]
+isOneToOne: false
+      referencedRelation: "secoes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fichas_versoes": {
+                  Row: {
+                    "conteudo": NonNullable<Json>,"criado_em": string,"id": string,"nome": string | null,"personagem_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conteudo": NonNullable<Json>,"criado_em"?: string,"id"?: string,"nome"?: string | null,"personagem_id": string
+                  }
+                  Update: {
+                    "conteudo"?: NonNullable<Json>,"criado_em"?: string,"id"?: string,"nome"?: string | null,"personagem_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fichas_versoes_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"guias_sessao": {
+                  Row: {
+                    "conteudo_md": string,"criado_em": string,"data": string,"id": string,"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conteudo_md"?: string,"criado_em"?: string,"data": string,"id"?: string,"titulo": string
+                  }
+                  Update: {
+                    "conteudo_md"?: string,"criado_em"?: string,"data"?: string,"id"?: string,"titulo"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"imagens_personagem": {
+                  Row: {
+                    "id": string,"midia_id": string,"papel": string,"personagem_id": string,"visivel_ao_jogador": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"midia_id": string,"papel": string,"personagem_id": string,"visivel_ao_jogador"?: boolean
+                  }
+                  Update: {
+                    "id"?: string,"midia_id"?: string,"papel"?: string,"personagem_id"?: string,"visivel_ao_jogador"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "imagens_personagem_midia_id_fkey"
+      columns: ["midia_id"]
+isOneToOne: false
+      referencedRelation: "midias"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "imagens_personagem_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"inscricoes_push": {
+                  Row: {
+                    "chave_auth": string,"chave_p256dh": string,"criado_em": string,"endpoint": string,"id": string,"usuario_email": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chave_auth": string,"chave_p256dh": string,"criado_em"?: string,"endpoint": string,"id"?: string,"usuario_email": string
+                  }
+                  Update: {
+                    "chave_auth"?: string,"chave_p256dh"?: string,"criado_em"?: string,"endpoint"?: string,"id"?: string,"usuario_email"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inscricoes_push_usuario_email_fkey"
+      columns: ["usuario_email"]
+isOneToOne: false
+      referencedRelation: "usuarios_autorizados"
+      referencedColumns: ["email"]
+    }
+                  ]
+                },"itens": {
+                  Row: {
+                    "ativo": boolean,"criado_em": string,"descricao_md": string,"id": string,"midia_id": string | null,"nome": string,"personagem_id": string | null,"visivel_ao_jogador": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"criado_em"?: string,"descricao_md"?: string,"id": string,"midia_id"?: string | null,"nome": string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
+                  }
+                  Update: {
+                    "ativo"?: boolean,"criado_em"?: string,"descricao_md"?: string,"id"?: string,"midia_id"?: string | null,"nome"?: string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "itens_midia_id_fkey"
+      columns: ["midia_id"]
+isOneToOne: false
+      referencedRelation: "midias"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "itens_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"liberacoes_lore": {
+                  Row: {
+                    "modo": Database["public"]['Enums']["modo_liberacao"],"no_id": string,"personagem_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "modo": Database["public"]['Enums']["modo_liberacao"],"no_id": string,"personagem_id": string
+                  }
+                  Update: {
+                    "modo"?: Database["public"]['Enums']["modo_liberacao"],"no_id"?: string,"personagem_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "liberacoes_lore_no_id_fkey"
+      columns: ["no_id"]
+isOneToOne: false
+      referencedRelation: "nos_lore"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "liberacoes_lore_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"links": {
+                  Row: {
+                    "destino_id": string,"destino_tipo": string,"origem_id": string,"origem_tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "destino_id": string,"destino_tipo": string,"origem_id": string,"origem_tipo": string
+                  }
+                  Update: {
+                    "destino_id"?: string,"destino_tipo"?: string,"origem_id"?: string,"origem_tipo"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"midia_referencias": {
+                  Row: {
+                    "midia_id": string,"origem_id": string,"origem_tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "midia_id": string,"origem_id": string,"origem_tipo": string
+                  }
+                  Update: {
+                    "midia_id"?: string,"origem_id"?: string,"origem_tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "midia_referencias_midia_id_fkey"
+      columns: ["midia_id"]
+isOneToOne: false
+      referencedRelation: "midias"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"midias": {
+                  Row: {
+                    "altura": number,"bytes": number,"caminho_storage": string,"enviado_em": string,"enviado_por": string | null,"etiquetas": (string)[],"hash_conteudo": string,"id": string,"largura": number,"nome": string,"pixel_art_compartilhada": boolean,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "altura": number,"bytes": number,"caminho_storage": string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas": (string)[],"hash_conteudo": string,"id"?: string,"largura": number,"nome": string,"pixel_art_compartilhada"?: boolean,"tipo": string
+                  }
+                  Update: {
+                    "altura"?: number,"bytes"?: number,"caminho_storage"?: string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas"?: (string)[],"hash_conteudo"?: string,"id"?: string,"largura"?: number,"nome"?: string,"pixel_art_compartilhada"?: boolean,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "midias_enviado_por_fkey"
+      columns: ["enviado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios_autorizados"
+      referencedColumns: ["email"]
+    }
+                  ]
+                },"nos_lore": {
+                  Row: {
+                    "ano_mundo": number | null,"conteudo_md": string,"criado_em": string,"id": string,"midia_id": string | null,"ordem": number,"pai_id": string | null,"posicao_ano": number | null,"texto_data": string | null,"tipo": Database["public"]['Enums']["tipo_no_lore"],"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ano_mundo"?: number | null,"conteudo_md"?: string,"criado_em"?: string,"id"?: string,"midia_id"?: string | null,"ordem"?: number,"pai_id"?: string | null,"posicao_ano"?: number | null,"texto_data"?: string | null,"tipo": Database["public"]['Enums']["tipo_no_lore"],"titulo": string
+                  }
+                  Update: {
+                    "ano_mundo"?: number | null,"conteudo_md"?: string,"criado_em"?: string,"id"?: string,"midia_id"?: string | null,"ordem"?: number,"pai_id"?: string | null,"posicao_ano"?: number | null,"texto_data"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_no_lore"],"titulo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "nos_lore_midia_id_fkey"
+      columns: ["midia_id"]
+isOneToOne: false
+      referencedRelation: "midias"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nos_lore_pai_id_fkey"
+      columns: ["pai_id"]
+isOneToOne: false
+      referencedRelation: "nos_lore"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notas_mestre": {
+                  Row: {
+                    "personagem_id": string,"texto_md": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "personagem_id": string,"texto_md"?: string
+                  }
+                  Update: {
+                    "personagem_id"?: string,"texto_md"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notas_mestre_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: true
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pdfs_sistema": {
+                  Row: {
+                    "bytes": number,"caminho_storage": string,"enviado_em": string,"id": string,"nome": string,"ordem": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bytes": number,"caminho_storage": string,"enviado_em"?: string,"id"?: string,"nome": string,"ordem"?: number
+                  }
+                  Update: {
+                    "bytes"?: number,"caminho_storage"?: string,"enviado_em"?: string,"id"?: string,"nome"?: string,"ordem"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pendencias_mestre": {
+                  Row: {
+                    "criado_em": string,"decisao": string | null,"id": string,"personagem_id": string,"resolvido_em": string | null,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"decisao"?: string | null,"id"?: string,"personagem_id": string,"resolvido_em"?: string | null,"tipo": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"decisao"?: string | null,"id"?: string,"personagem_id"?: string,"resolvido_em"?: string | null,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pendencias_mestre_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"personagens": {
+                  Row: {
+                    "ativo": boolean,"atributos_liberados_ao_jogador": boolean,"criado_em": string,"dono_email": string | null,"id": string,"liberado_ao_jogador": boolean,"nivel_ameaca_liberado": boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"]
+                  }
+                  Update: {
+                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome"?: string,"tipo"?: Database["public"]['Enums']["tipo_personagem"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "personagens_dono_email_fkey"
+      columns: ["dono_email"]
+isOneToOne: false
+      referencedRelation: "usuarios_autorizados"
+      referencedColumns: ["email"]
+    }
+                  ]
+                },"preferencias_usuario": {
+                  Row: {
+                    "email": string,"notificacoes_chat": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "email": string,"notificacoes_chat"?: boolean
+                  }
+                  Update: {
+                    "email"?: string,"notificacoes_chat"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "preferencias_usuario_email_fkey"
+      columns: ["email"]
+isOneToOne: true
+      referencedRelation: "usuarios_autorizados"
+      referencedColumns: ["email"]
+    }
+                  ]
+                },"relacoes": {
+                  Row: {
+                    "afinidade": number,"alvo_id": string,"id": string,"nota_curta": string | null,"personagem_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "afinidade": number,"alvo_id": string,"id"?: string,"nota_curta"?: string | null,"personagem_id": string
+                  }
+                  Update: {
+                    "afinidade"?: number,"alvo_id"?: string,"id"?: string,"nota_curta"?: string | null,"personagem_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "relacoes_alvo_id_fkey"
+      columns: ["alvo_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacoes_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"secoes": {
+                  Row: {
+                    "id": string,"nome": string,"ordem": number,"personagem_id": string,"visivel_ao_jogador": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"nome": string,"ordem"?: number,"personagem_id": string,"visivel_ao_jogador"?: boolean
+                  }
+                  Update: {
+                    "id"?: string,"nome"?: string,"ordem"?: number,"personagem_id"?: string,"visivel_ao_jogador"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "secoes_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"textos_personagem": {
+                  Row: {
+                    "atualizado_em": string,"personagem_id": string,"texto_md": string,"tipo": string,"visivel_ao_jogador": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"personagem_id": string,"texto_md"?: string,"tipo": string,"visivel_ao_jogador"?: boolean
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"personagem_id"?: string,"texto_md"?: string,"tipo"?: string,"visivel_ao_jogador"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "textos_personagem_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"usuarios_autorizados": {
+                  Row: {
+                    "criado_em": string,"email": string,"papel": Database["public"]['Enums']["papel_usuario"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"email": string,"papel": Database["public"]['Enums']["papel_usuario"]
+                  }
+                  Update: {
+                    "criado_em"?: string,"email"?: string,"papel"?: Database["public"]['Enums']["papel_usuario"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "apagar_midia":
+{ Args: { "p_midia": string }; Returns: string
+                           },
+"apagar_pasta":
+{ Args: { "p_destino"?: string,"p_pasta": string }; Returns: number
+                           },
+"as_":
+{ Args: { "p_email": string }; Returns: undefined
+                           },
+"check_":
+{ Args: { "p_nome": string,"p_ok": boolean }; Returns: undefined
+                           },
+"como_postgres":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"cor_ameaca":
+{ Args: { "p_alvo": string,"p_referencia"?: string }; Returns: number
+                           },
+"decidir_pendencia_itens":
+{ Args: { "p_decisao": string,"p_pendencia": string }; Returns: undefined
+                           },
+"eh_dono":
+{ Args: { "p_personagem": string }; Returns: boolean
+                           },
+"eh_mestre":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"email_atual":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"marcar_morte_pc":
+{ Args: { "p_personagem": string }; Returns: string
+                           },
+"midia_visivel":
+{ Args: { "p_midia": string }; Returns: boolean
+                           },
+"no_liberado_para_mim":
+{ Args: { "p_no": string }; Returns: boolean
+                           },
+"nos_da_subarvore":
+{ Args: { "p_no": string }; Returns: string[]
+                           },
+"npc_liberado":
+{ Args: { "p_personagem": string }; Returns: boolean
+                           },
+"pc_ativo":
+{ Args: { "p_personagem": string }; Returns: boolean
+                           },
+"pode_editar_ficha":
+{ Args: { "p_personagem": string }; Returns: boolean
+                           },
+"pode_escrever_origem":
+{ Args: { "p_id": string,"p_tipo": string }; Returns: boolean
+                           },
+"pode_linkar_destino":
+{ Args: { "p_id": string,"p_tipo": string }; Returns: boolean
+                           },
+"poder_total":
+{ Args: { "p_personagem": string }; Returns: number
+                           },
+"reivindicar_item":
+{ Args: { "p_item": string,"p_personagem": string }; Returns: undefined
+                           },
+"restaurar_versao":
+{ Args: { "p_versao": string }; Returns: undefined
+                           },
+"retirar_item":
+{ Args: { "p_item": string }; Returns: undefined
+                           },
+"salvar_versao":
+{ Args: { "p_nome": string,"p_personagem": string }; Returns: string
+                           },
+"t_erro":
+{ Args: { "p_sql": string }; Returns: boolean
+                           },
+"transferir_item":
+{ Args: { "p_destino": string,"p_item": string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            "codigo_atributo": "FOR"|"CON"|"DES"|"AGI"|"INT"|"VON"|"PER"|"CAR"|"ENE","modo_liberacao": "recursivo"|"so_no","papel_usuario": "mestre"|"jogador","tipo_no_lore": "pasta"|"documento","tipo_personagem": "PC"|"NPC"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "codigo_atributo": ["FOR", "CON", "DES", "AGI", "INT", "VON", "PER", "CAR", "ENE"],"modo_liberacao": ["recursivo", "so_no"],"papel_usuario": ["mestre", "jogador"],"tipo_no_lore": ["pasta", "documento"],"tipo_personagem": ["PC", "NPC"]
+          }
+        }
+} as const
