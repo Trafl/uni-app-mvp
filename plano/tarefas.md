@@ -32,9 +32,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Situação:* `supabase start`, `supabase db reset` e a suíte de permissões passaram no Supabase local (Windows). As seis migrações estão em `supabase/migrations/`.
 - [ ] **F0.7** ⚠ Conectar o repositório à Vercel (plano Hobby), com produção na `main` e preview nas outras branches.
   - *Pronto quando:* cada PR gera uma URL de preview.
-- [ ] **F0.8** Gerar os tipos TypeScript do banco com `supabase gen types` e colocar em `src/tipos`.
+- [x] **F0.8** Gerar os tipos TypeScript do banco com `supabase gen types` e colocar em `src/tipos`.
   - *Depende de:* F0.6.
   - *Pronto quando:* o build passa usando os tipos gerados.
+  - *Situação:* tipos gerados em `src/tipos/database.ts` a partir do banco local e usados pelo cliente Supabase; o build passou.
 - [ ] **F0.9** Componentes compartilhados de lista: barra de pesquisa (por nome) e paginação de 20 itens. Usados por todas as listas do app.
   - *Pronto quando:* o componente tem testes unitários para a busca, a troca de página e a página vazia.
 
