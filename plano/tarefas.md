@@ -57,9 +57,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F1.3.
   - *Pronto quando:* jogador sem PC vê o botão, e jogador com PC ativo cai na ficha.
   - *Situação:* estado sem PC coberto por teste; ficha do PC ativo confirmada no navegador. Build, testes unitários e E2E passam.
-- [ ] **F1.5** Cadastro de jogadores pelo mestre (e-mail e papel), na aba Fichas do mestre ou em tela própria.
+- [x] **F1.5** Cadastro de jogadores pelo mestre (e-mail e papel), na aba Fichas do mestre ou em tela própria.
   - *Depende de:* F1.3.
   - *Pronto quando:* o mestre cadastra um e-mail e esse e-mail consegue entrar.
+  - *Situação:* teste local confirmado: pivolluz@gmail.com entrou como mestre, cadastrou uniappmvc@gmail.com como jogador, que conseguiu entrar e foi direcionado à criação da ficha. Registros conferidos no Supabase local; políticas RLS testadas em transação revertida. Build, testes unitários e E2E passam.
 
 ## F2. Fichas
 
