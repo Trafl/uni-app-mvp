@@ -3,6 +3,7 @@ import { configuracaoSupabaseOk, supabase } from '../shared/supabase';
 import { useSessao } from '../features/auth/useSessao';
 import { buscarPapel, type Papel } from '../features/auth/papel';
 import { TelaLogin } from '../features/auth/TelaLogin';
+import { TelaCadastroJogadores } from '../features/auth/TelaCadastroJogadores';
 import { TelaInicialJogador } from '../features/fichas/TelaInicialJogador';
 
 type EstadoPapel =
@@ -63,11 +64,5 @@ export function App() {
     return <TelaInicialJogador email={email} onSair={() => void supabase.auth.signOut()} />;
   }
 
-  return (
-    <main style={estilo}>
-      <h1>Campanha RPG</h1>
-      <p>Você entrou como {estado.papel === 'mestre' ? 'mestre' : 'jogador'}.</p>
-      <button type="button" onClick={() => void supabase.auth.signOut()}>Sair</button>
-    </main>
-  );
+  return <TelaCadastroJogadores onSair={() => void supabase.auth.signOut()} />;
 }

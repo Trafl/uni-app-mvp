@@ -74,6 +74,23 @@ insert into nos_lore (id, tipo, titulo, pai_id) values
 insert into liberacoes_lore (no_id, personagem_id, modo) values
   ('dddddddd-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000001', 'recursivo');
 
+-- ---------- cadastro de jogadores ----------
+select as_('mestre@x.com');
+select check_('mestre cadastra jogador com papel jogador',
+  t_erro($q$insert into usuarios_autorizados (email, papel) values ('novo-jogador@x.com', 'jogador')$q$) = false);
+select como_postgres();
+select check_('e-mail cadastrado pelo mestre recebe papel jogador',
+  (select papel from usuarios_autorizados where email = 'novo-jogador@x.com') = 'jogador');
+
+select as_('jog1@x.com');
+select check_('jogador não cadastra outro usuário',
+  t_erro($q$insert into usuarios_autorizados (email, papel) values ('tentativa-jogador@x.com', 'jogador')$q$));
+select check_('jogador lê o próprio cadastro',
+  (select count(*) from usuarios_autorizados where email = 'jog1@x.com') = 1);
+select check_('jogador não lê o cadastro de outro usuário',
+  (select count(*) from usuarios_autorizados where email = 'jog2@x.com') = 0);
+select como_postgres();
+
 -- ---------- permissões de leitura ----------
 select as_('jog1@x.com');
 select check_('jogador vê NPC liberado (Rainha) e não vê Goblin',
