@@ -1,6 +1,6 @@
 import { supabase } from '../../shared/supabase';
 
-export const CODIGOS_ATRIBUTO = ['FOR', 'CON', 'DES', 'AGI', 'INT', 'VON', 'PER', 'CAR', 'ENE'] as const;
+export const CODIGOS_ATRIBUTO = ['FOR', 'CON', 'DES', 'AGI', 'INT', 'VON', 'PER', 'CAR'] as const;
 
 export type CodigoAtributo = (typeof CODIGOS_ATRIBUTO)[number];
 
@@ -8,14 +8,14 @@ export type AtributoFicha = {
   codigo: CodigoAtributo;
   valor: number;
   dado: string;
-  destaque: boolean;
+  principal: boolean;
 };
 
 type LinhaAtributo = {
   codigo: string;
   valor: number | null;
   dado: string | null;
-  destaque: boolean | null;
+  principal: boolean | null;
 };
 
 export function completarAtributos(linhas: readonly LinhaAtributo[]): AtributoFicha[] {
@@ -26,7 +26,7 @@ export function completarAtributos(linhas: readonly LinhaAtributo[]): AtributoFi
       codigo,
       valor: linha?.valor ?? 0,
       dado: linha?.dado ?? '',
-      destaque: linha?.destaque ?? false,
+      principal: linha?.principal ?? false,
     };
   });
 }
@@ -34,7 +34,7 @@ export function completarAtributos(linhas: readonly LinhaAtributo[]): AtributoFi
 export async function buscarAtributos(personagemId: string): Promise<AtributoFicha[]> {
   const { data, error } = await supabase
     .from('atributos_personagem')
-    .select('codigo, valor, dado, destaque')
+    .select('codigo, valor, dado, principal')
     .eq('personagem_id', personagemId);
 
   if (error) throw error;
@@ -45,12 +45,12 @@ export async function salvarAtributos(
   personagemId: string,
   atributos: readonly AtributoFicha[],
 ): Promise<void> {
-  // As nove linhas já existem (trigger); só UPDATE é permitido pelo RLS.
+  // As oito linhas já existem (trigger); só UPDATE é permitido pelo RLS.
   const resultados = await Promise.all(
     atributos.map((a) =>
       supabase
         .from('atributos_personagem')
-        .update({ valor: a.valor, dado: a.dado.trim(), destaque: a.destaque })
+        .update({ valor: a.valor, dado: a.dado.trim(), principal: a.principal })
         .eq('personagem_id', personagemId)
         .eq('codigo', a.codigo),
     ),

@@ -54,7 +54,7 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
                 {dados.atributos.map((atributo) => (
                   <div
                     key={atributo.codigo}
-                    className={`atributo-card${atributo.destaque ? ' atributo-card--destaque' : ''}`}
+                    className={`atributo-card${atributo.principal ? ' atributo-card--principal' : ''}`}
                   >
                     <span className="atributo-card__codigo">{atributo.codigo}</span>
                     <p className="atributo-card__valor">

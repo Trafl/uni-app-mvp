@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"atributos_personagem": {
                   Row: {
-                    "codigo": Database["public"]['Enums']["codigo_atributo"],"dado": string,"destaque": boolean,"personagem_id": string,"valor": number
+                    "codigo": Database["public"]['Enums']["codigo_atributo"],"dado": string,"personagem_id": string,"principal": boolean,"sacrificio_percentual": number,"valor": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "codigo": Database["public"]['Enums']["codigo_atributo"],"dado"?: string,"destaque"?: boolean,"personagem_id": string,"valor"?: number
+                    "codigo": Database["public"]['Enums']["codigo_atributo"],"dado"?: string,"personagem_id": string,"principal"?: boolean,"sacrificio_percentual"?: number,"valor"?: number
                   }
                   Update: {
-                    "codigo"?: Database["public"]['Enums']["codigo_atributo"],"dado"?: string,"destaque"?: boolean,"personagem_id"?: string,"valor"?: number
+                    "codigo"?: Database["public"]['Enums']["codigo_atributo"],"dado"?: string,"personagem_id"?: string,"principal"?: boolean,"sacrificio_percentual"?: number,"valor"?: number
                   }
                   Relationships: [
                     {
@@ -587,17 +587,17 @@ isOneToOne: false
 { Args: { "p_item": string }; Returns: undefined
                            },
 "salvar_versao":
-{ Args: { "p_nome": string | null,"p_personagem": string }; Returns: string
+{ Args: { "p_nome"?: string,"p_personagem": string }; Returns: string
                            },
 "sincronizar_referencias_midia":
-{ Args: { "p_midia_ids": string[],"p_origem_id": string,"p_origem_tipo": string }; Returns: undefined
+{ Args: { "p_midia_ids": (string)[],"p_origem_id": string,"p_origem_tipo": string }; Returns: undefined
                            },
 "transferir_item":
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined
                            }
           }
           Enums: {
-            "codigo_atributo": "FOR"|"CON"|"DES"|"AGI"|"INT"|"VON"|"PER"|"CAR"|"ENE","modo_liberacao": "recursivo"|"so_no","papel_usuario": "mestre"|"jogador","tipo_no_lore": "pasta"|"documento","tipo_personagem": "PC"|"NPC"
+            "codigo_atributo": "FOR"|"CON"|"DES"|"AGI"|"INT"|"VON"|"PER"|"CAR","modo_liberacao": "recursivo"|"so_no","papel_usuario": "mestre"|"jogador","tipo_no_lore": "pasta"|"documento","tipo_personagem": "PC"|"NPC"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -717,7 +717,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "codigo_atributo": ["FOR", "CON", "DES", "AGI", "INT", "VON", "PER", "CAR", "ENE"],"modo_liberacao": ["recursivo", "so_no"],"papel_usuario": ["mestre", "jogador"],"tipo_no_lore": ["pasta", "documento"],"tipo_personagem": ["PC", "NPC"]
+            "codigo_atributo": ["FOR", "CON", "DES", "AGI", "INT", "VON", "PER", "CAR"],"modo_liberacao": ["recursivo", "so_no"],"papel_usuario": ["mestre", "jogador"],"tipo_no_lore": ["pasta", "documento"],"tipo_personagem": ["PC", "NPC"]
           }
         }
 } as const

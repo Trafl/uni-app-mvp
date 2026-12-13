@@ -23,7 +23,7 @@ export async function listarVersoes(personagemId: string): Promise<VersaoFicha[]
 export async function salvarVersao(personagemId: string, nome: string): Promise<void> {
   const { error } = await supabase.rpc('salvar_versao', {
     p_personagem: personagemId,
-    p_nome: nome.trim() || null,
+    p_nome: nome.trim() || undefined,
   });
   if (error) throw error;
 }

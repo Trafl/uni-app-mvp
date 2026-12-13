@@ -61,7 +61,7 @@ export async function buscarFichaNpcLeitura(personagemId: string): Promise<Ficha
   const [atributos, cabecalho, secoes, textos] = await Promise.all([
     supabase
       .from('atributos_personagem')
-      .select('codigo, valor, dado, destaque')
+      .select('codigo, valor, dado, principal')
       .eq('personagem_id', personagemId),
     supabase
       .from('campos_cabecalho')
@@ -94,7 +94,7 @@ export async function buscarFichaNpcLeitura(personagemId: string): Promise<Ficha
         codigo: a.codigo as AtributoFicha['codigo'],
         valor: a.valor,
         dado: a.dado,
-        destaque: a.destaque,
+        principal: a.principal,
       }))
       .sort(
         (a, b) =>

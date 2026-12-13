@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { buscarAtributos, salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
+import { DADOS } from './regras/tabelas';
 
 type Props = {
   personagemId: string;
@@ -9,7 +10,7 @@ type RascunhoAtributo = {
   codigo: CodigoAtributo;
   valorTexto: string;
   dado: string;
-  destaque: boolean;
+  principal: boolean;
 };
 
 function paraRascunho(atributos: readonly AtributoFicha[]): RascunhoAtributo[] {
@@ -17,7 +18,7 @@ function paraRascunho(atributos: readonly AtributoFicha[]): RascunhoAtributo[] {
     codigo: a.codigo,
     valorTexto: String(a.valor),
     dado: a.dado,
-    destaque: a.destaque,
+    principal: a.principal,
   }));
 }
 
@@ -64,7 +65,7 @@ export function EditorAtributos({ personagemId }: Props) {
           codigo: a.codigo,
           valor: Number.parseInt(a.valorTexto.trim(), 10),
           dado: a.dado,
-          destaque: a.destaque,
+          principal: a.principal,
         })),
       );
       setSalvo(true);
@@ -91,7 +92,7 @@ export function EditorAtributos({ personagemId }: Props) {
       {salvo && <p role="status">Atributos salvos.</p>}
       <div className="atributos-grade">
         {rascunho.map((atributo) => (
-          <div key={atributo.codigo} className={`atributo-card${atributo.destaque ? ' atributo-card--destaque' : ''}`}>
+          <div key={atributo.codigo} className={`atributo-card${atributo.principal ? ' atributo-card--principal' : ''}`}>
             <span className="atributo-card__codigo">{atributo.codigo}</span>
             <label className="atributo-card__campo">
               <span>Valor</span>
@@ -104,21 +105,25 @@ export function EditorAtributos({ personagemId }: Props) {
             </label>
             <label className="atributo-card__campo">
               <span>Dado</span>
-              <input
-                type="text"
-                maxLength={20}
-                placeholder="D20"
+              <select
                 value={atributo.dado}
                 onChange={(evento) => atualizar(atributo.codigo, { dado: evento.target.value })}
-              />
+              >
+                <option value="">—</option>
+                {DADOS.map((dado) => (
+                  <option key={dado} value={dado}>
+                    {dado}
+                  </option>
+                ))}
+              </select>
             </label>
-            <label className="atributo-card__destaque">
+            <label className="atributo-card__principal">
               <input
                 type="checkbox"
-                checked={atributo.destaque}
-                onChange={(evento) => atualizar(atributo.codigo, { destaque: evento.target.checked })}
+                checked={atributo.principal}
+                onChange={(evento) => atualizar(atributo.codigo, { principal: evento.target.checked })}
               />
-              Destaque
+              Principal
             </label>
           </div>
         ))}

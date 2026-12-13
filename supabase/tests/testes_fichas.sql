@@ -131,7 +131,7 @@ do $$
 declare v int;
 begin
   select count(*) into v from atributos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
-  perform check_(v = 9, 'dona lê os nove atributos do próprio PC');
+  perform check_(v = 8, 'dona lê os oito atributos do próprio PC');
   update atributos_personagem set valor = 42
   where personagem_id = 'f2000001-0000-4000-8000-000000000001' and codigo = 'FOR';
   perform check_(found, 'dona edita atributo do próprio PC');
@@ -144,7 +144,7 @@ begin
   select count(*) into v from atributos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
   perform check_(v = 0, 'outra jogadora não lê atributos de PC alheio');
   select count(*) into v from atributos_personagem where personagem_id = 'f2000004-0000-4000-8000-000000000004';
-  perform check_(v = 9, 'jogadora lê atributos de NPC com atributos liberados');
+  perform check_(v = 8, 'jogadora lê atributos de NPC com atributos liberados');
   select count(*) into v from atributos_personagem where personagem_id = 'f2000005-0000-4000-8000-000000000005';
   perform check_(v = 0, 'jogadora não lê atributos de NPC sem liberação');
   update atributos_personagem set valor = 99
