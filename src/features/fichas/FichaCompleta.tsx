@@ -4,6 +4,8 @@ import { EditorImagensFicha } from './EditorImagensFicha';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { EditorVersoes } from './EditorVersoes';
 import { EditorTextos } from './EditorTextos';
+import { EditorAtributos } from './EditorAtributos';
+import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
 import type { Papel } from '../auth/papel';
 
 type Props = {
@@ -28,6 +30,12 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
         </div>
       </section>
       {acoes}
+      {tipoPersonagem === 'NPC' && papel === 'mestre' && (
+        <PainelLiberacaoNpc personagemId={personagem.id} />
+      )}
+      {(papel === 'mestre' || tipoPersonagem === 'PC') && (
+        <EditorAtributos personagemId={personagem.id} />
+      )}
       <EditorImagensFicha
         key={`imagens-${recarga}`}
         personagemId={personagem.id}
