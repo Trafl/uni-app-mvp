@@ -3,6 +3,7 @@ import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { EditorSecoes } from './EditorSecoes';
 import { EditorImagensFicha } from './EditorImagensFicha';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
+import { EditorVersoes } from './EditorVersoes';
 import { EditorTextos } from './EditorTextos';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
@@ -42,6 +43,7 @@ function VisaoInicioJogador({
   onAbrirImagens,
   imagemSelecionada,
 }: VisaoProps) {
+  const [recarga, setRecarga] = useState(0);
   return (
     <main className="app-shell">
       <header className="app-header app-header--acoes">
@@ -95,13 +97,18 @@ function VisaoInicioJogador({
             </div>
           </section>
           <EditorImagensFicha
+            key={`imagens-${recarga}`}
             personagemId={estado.personagem.id}
             tipoPersonagem="PC"
             papel={papel}
             email={email}
           />
-          <EditorSecoes personagemId={estado.personagem.id} email={email} papel={papel} />
-          <EditorTextos personagemId={estado.personagem.id} email={email} papel={papel} />
+          <EditorSecoes key={`secoes-${recarga}`} personagemId={estado.personagem.id} email={email} papel={papel} />
+          <EditorTextos key={`textos-${recarga}`} personagemId={estado.personagem.id} email={email} papel={papel} />
+          <EditorVersoes
+            personagemId={estado.personagem.id}
+            onRestaurado={() => setRecarga((valor) => valor + 1)}
+          />
         </>
       )}
       <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>

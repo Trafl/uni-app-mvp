@@ -587,7 +587,7 @@ isOneToOne: false
 { Args: { "p_item": string }; Returns: undefined
                            },
 "salvar_versao":
-{ Args: { "p_nome": string,"p_personagem": string }; Returns: string
+{ Args: { "p_nome": string | null,"p_personagem": string }; Returns: string
                            },
 "sincronizar_referencias_midia":
 { Args: { "p_midia_ids": string[],"p_origem_id": string,"p_origem_tipo": string }; Returns: undefined

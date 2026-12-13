@@ -99,3 +99,45 @@ exception when others then
 end $$;
 
 select como_postgres();
+
+-- F2.10: versões — limite de 5, restauração com "Antes de restaurar", NPC só mestre
+select as_('teste.mestre@exemplo.com');
+do $$
+declare v uuid; i int;
+begin
+  -- now() é o timestamp da transação; insere direto com datas escalonadas
+  -- para tornar determinística a escolha da versão mais antiga.
+  for i in 1..6 loop
+    insert into fichas_versoes (personagem_id, nome, criado_em, conteudo)
+    values ('11111111-1111-4111-8111-111111111111', 'v' || i,
+            clock_timestamp() - ((7 - i) || ' seconds')::interval, '{}'::jsonb);
+  end loop;
+  perform check_((select count(*) from fichas_versoes where personagem_id='11111111-1111-4111-8111-111111111111') = 5,
+    'sexta versão apaga a mais antiga (limite 5)');
+  perform check_(not exists (select 1 from fichas_versoes where personagem_id='11111111-1111-4111-8111-111111111111' and nome='v1'),
+    'a versão mais antiga (v1) foi removida');
+end $$;
+
+do $$
+declare v_versao uuid;
+begin
+  select id into v_versao from fichas_versoes
+   where personagem_id='11111111-1111-4111-8111-111111111111' order by criado_em limit 1;
+  perform restaurar_versao(v_versao);
+  perform check_(exists (select 1 from fichas_versoes
+    where personagem_id='11111111-1111-4111-8111-111111111111' and nome='Antes de restaurar'),
+    'restauração cria a versão "Antes de restaurar"');
+end $$;
+
+-- jogador não pode salvar versão de NPC (pode_editar_ficha bloqueia)
+select as_('teste.jogador@exemplo.com');
+do $$
+begin
+  perform salvar_versao('22222222-2222-4222-8222-222222222222', 'invasao');
+  raise exception 'FAIL: jogador salvou versão de NPC';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogador bloqueado em versão de NPC';
+end $$;
+
+select como_postgres();

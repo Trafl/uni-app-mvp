@@ -99,8 +99,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Situação:* Concluída em 18/10/2026. Criado `MarkdownTexto` (react-markdown + rehype-sanitize, `<`/`>` escapados — HTML embutido aparece como texto) com `img` customizado que resolve `midia:ID` em URL assinada; integrado à prévia do `EditorTextoImagem` (entradas e anotações) e a uma nova prévia nos blocos de maestrias e perícias. Imagens embutidas e "Inserir imagem" já vinham da F3.9; o comando `/` para links fica pendente da F6.4 (mesmo precedente). 3 testes unitários; build, 90 testes e E2E passam; validado manualmente pelo usuário.
 - [ ] **F2.9** Notas do mestre (`notas_mestre`), lidas e editadas só pelo mestre.
   - *Pronto quando:* teste de permissão confirma que o jogador não lê nem grava.
-- [ ] **F2.10** Versões: "Salvar versão" com nome e data opcionais, restauração com salvamento prévio e limite de 5 por ficha.
+- [x] **F2.10** Versões: "Salvar versão" com nome e data opcionais, restauração com salvamento prévio e limite de 5 por ficha.
   - *Pronto quando:* a sexta versão apaga a mais antiga, e a restauração cria a versão "Antes de restaurar". Versões de NPC só para o mestre.
+  - *Situação:* Concluída em 18/10/2026. Backend já existia (`salvar_versao`/`restaurar_versao` + trigger `limitar_versoes`); adicionados `versoes.ts` e `EditorVersoes` (salvar com nome opcional, lista datada, restaurar com confirmação) na ficha do PC, com auto-refresh dos editores após restaurar. Suíte SQL cobre limite de 5, "Antes de restaurar" e bloqueio de versão de NPC para o jogador. Build, 90 testes e validação manual passam.
 - [ ] **F2.11** Morte de PC pelo mestre: arquiva a ficha e abre a pendência de itens. A ficha fica só para leitura, e visível a todos os jogadores conforme a F2.21.
   - *Depende de:* F4.5 para a decisão de itens. Pode ser feita antes, com a pendência só registrada.
   - *Pronto quando:* a ficha vira somente leitura, e o mestre vê o aviso.
