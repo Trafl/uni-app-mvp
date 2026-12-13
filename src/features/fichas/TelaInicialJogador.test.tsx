@@ -4,6 +4,8 @@ import { VisaoInicioJogador } from './TelaInicialJogador';
 
 describe('tela inicial do jogador', () => {
   const props = {
+    papel: 'jogador' as const,
+    email: 'jogador@exemplo.com',
     nome: '',
     criando: false,
     erroCriacao: null,

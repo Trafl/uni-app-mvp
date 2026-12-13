@@ -34,6 +34,8 @@ describe('textos da ficha', () => {
     const html = renderToStaticMarkup(
       <VisaoEditorTextos
         textos={textos}
+        email="jogador@exemplo.com"
+        papel="jogador"
         carregando={false}
         erroCarregamento={null}
         erroSalvamento={null}

@@ -17,10 +17,6 @@ const LIMITE_CORPO_BYTES = TAMANHO_MAXIMO_IMAGEM_BYTES
   + TAMANHO_MAXIMO_MINIATURA_BYTES
   + 128 * 1024;
 
-type LeituraCorpo =
-  | { ok: true; bytes: Uint8Array }
-  | { ok: false; motivo: 'limite' | 'leitura' };
-
 class ErroPersistenciaMidia extends Error {
   constructor(mensagem: string, readonly status: number) {
     super(mensagem);
@@ -32,46 +28,6 @@ function respostaJson(corpo: Record<string, unknown>, status: number): Response 
     status,
     headers: { ...CABECALHOS_CORS, 'Content-Type': 'application/json' },
   });
-}
-
-async function lerCorpoComLimite(request: Request): Promise<LeituraCorpo> {
-  if (!request.body) return { ok: true, bytes: new Uint8Array() };
-
-  const reader = request.body.getReader();
-  const partes: Uint8Array[] = [];
-  let tamanhoTotal = 0;
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      tamanhoTotal += value.byteLength;
-      if (tamanhoTotal > LIMITE_CORPO_BYTES) {
-        try {
-          await reader.cancel();
-        } catch (falha: unknown) {
-          console.error('Não foi possível cancelar a leitura do upload acima do limite.', falha);
-        }
-        return { ok: false, motivo: 'limite' };
-      }
-
-      partes.push(value);
-    }
-  } catch (falha: unknown) {
-    console.error('Falha ao ler o corpo do upload.', falha);
-    return { ok: false, motivo: 'leitura' };
-  } finally {
-    reader.releaseLock();
-  }
-
-  const bytes = new Uint8Array(tamanhoTotal);
-  let offset = 0;
-  for (const parte of partes) {
-    bytes.set(parte, offset);
-    offset += parte.byteLength;
-  }
-  return { ok: true, bytes };
 }
 
 function campoTexto(formulario: FormData, nome: string): string | null {
@@ -163,28 +119,17 @@ async function tratarRequisicao(request: Request): Promise<Response> {
     return respostaJson({ error: 'A requisição excede o limite permitido para upload de imagens.' }, 413);
   }
 
-  const corpo = await lerCorpoComLimite(request);
-  if (!corpo.ok) {
-    const status = corpo.motivo === 'limite' ? 413 : 400;
-    const mensagem = corpo.motivo === 'limite'
-      ? 'A requisição excede o limite permitido para upload de imagens.'
-      : 'Não foi possível ler o arquivo enviado.';
-    return respostaJson({ error: mensagem }, status);
-  }
-
   const contentType = request.headers.get('content-type')?.toLowerCase() ?? '';
   if (!contentType.startsWith('multipart/form-data;')) {
     return respostaJson({ error: 'Envie a imagem como formulário multipart.' }, 400);
   }
 
+  // O runtime de Edge Functions só consegue ler o multipart pela requisição
+  // original; reconstruir um Request/Response a partir dos bytes devolve um
+  // formulário vazio.
   let formulario: FormData;
   try {
-    const requisicaoFormulario = new Request(request.url, {
-      method: 'POST',
-      headers: { 'Content-Type': contentType },
-      body: new Blob([corpo.bytes]),
-    });
-    formulario = await requisicaoFormulario.formData();
+    formulario = await request.formData();
   } catch (falha: unknown) {
     console.warn('Corpo multipart inválido.', falha);
     return respostaJson({ error: 'O formulário de upload está inválido.' }, 400);

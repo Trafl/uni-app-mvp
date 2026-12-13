@@ -33,9 +33,13 @@ import {
 } from './secoes';
 import { lerCamposEntrada } from './camposEntrada';
 import { moverItem } from './ordenacaoLista';
+import { EditorTextoImagem } from '../texto/EditorTextoImagem';
+import type { Papel } from '../auth/papel';
 
 type Props = {
   personagemId: string;
+  email: string;
+  papel: Papel;
 };
 
 type ArrastavelProps = {
@@ -77,7 +81,7 @@ function mensagemErro(erro: unknown): string {
   return erro instanceof Error ? erro.message : String(erro);
 }
 
-export function EditorSecoes({ personagemId }: Props) {
+export function EditorSecoes({ personagemId, email, papel }: Props) {
   const [secoes, setSecoes] = useState<SecaoComEntradas[]>([]);
   const [nomeNovaSecao, setNomeNovaSecao] = useState('');
   const [novasEntradas, setNovasEntradas] = useState<Record<string, string>>({});
@@ -447,20 +451,21 @@ export function EditorSecoes({ personagemId }: Props) {
                                       </div>
                                     ))}
                                   </div>
-                                  <label className="campo">
-                                    <span>Descrição</span>
-                                    <textarea
-                                      rows={4}
-                                      value={entrada.descricao_md}
-                                      onChange={(evento) =>
-                                        alterarEntrada(secao.id, entrada.id, (atual) => ({
-                                          ...atual,
-                                          descricao_md: evento.target.value,
-                                        }))
-                                      }
-                                      placeholder="Descreva os detalhes desta entrada..."
-                                    />
-                                  </label>
+                                  <EditorTextoImagem
+                                    valor={entrada.descricao_md}
+                                    rotulo="Descrição em markdown"
+                                    email={email}
+                                    papel={papel}
+                                    desabilitado={salvando}
+                                    linhas={4}
+                                    placeholder="Descreva os detalhes desta entrada..."
+                                    onChange={(descricao) =>
+                                      alterarEntrada(secao.id, entrada.id, (atual) => ({
+                                        ...atual,
+                                        descricao_md: descricao,
+                                      }))
+                                    }
+                                  />
                                   <div className="entrada-card__acoes">
                                     <button
                                       className="botao--perigo botao--pequeno"

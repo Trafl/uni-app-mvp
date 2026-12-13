@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import type { Papel } from '../auth/papel';
+import { EditorTextoImagem } from '../texto/EditorTextoImagem';
 import {
   buscarTextosFicha,
   criarTextosFichaVazios,
@@ -11,6 +13,8 @@ import {
 
 type VisaoEditorTextosProps = {
   textos: TextosFicha;
+  email: string;
+  papel: Papel;
   carregando: boolean;
   erroCarregamento: string | null;
   erroSalvamento: string | null;
@@ -23,6 +27,8 @@ type VisaoEditorTextosProps = {
 
 export function VisaoEditorTextos({
   textos,
+  email,
+  papel,
   carregando,
   erroCarregamento,
   erroSalvamento,
@@ -69,16 +75,28 @@ export function VisaoEditorTextos({
                 }}
               >
                 <h4>{rotulo}</h4>
-                <label className="campo" htmlFor={`texto-${tipo}`}>
-                  <span>Conteúdo em markdown</span>
-                  <textarea
+                {tipo === 'anotacoes' ? (
+                  <EditorTextoImagem
                     id={`texto-${tipo}`}
-                    value={textos[tipo].texto_md}
-                    rows={8}
-                    disabled={salvando !== null}
-                    onChange={(evento) => onTextoChange(tipo, evento.target.value)}
+                    valor={textos[tipo].texto_md}
+                    rotulo="Conteúdo em markdown"
+                    email={email}
+                    papel={papel}
+                    desabilitado={salvando !== null}
+                    onChange={(texto) => onTextoChange(tipo, texto)}
                   />
-                </label>
+                ) : (
+                  <label className="campo" htmlFor={`texto-${tipo}`}>
+                    <span>Conteúdo em markdown</span>
+                    <textarea
+                      id={`texto-${tipo}`}
+                      value={textos[tipo].texto_md}
+                      rows={8}
+                      disabled={salvando !== null}
+                      onChange={(evento) => onTextoChange(tipo, evento.target.value)}
+                    />
+                  </label>
+                )}
                 <div className="bloco-texto__acoes">
                   <button className="botao--primario botao--pequeno" type="submit" disabled={salvando !== null}>
                     {salvando === tipo ? 'Salvando...' : `Salvar ${rotulo.toLowerCase()}`}
@@ -98,7 +116,7 @@ function mensagemErro(erro: unknown): string {
   return erro instanceof Error ? erro.message : String(erro);
 }
 
-export function EditorTextos({ personagemId }: { personagemId: string }) {
+export function EditorTextos({ personagemId, email, papel }: { personagemId: string; email: string; papel: Papel }) {
   const [textos, setTextos] = useState<TextosFicha>(criarTextosFichaVazios);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
@@ -153,6 +171,8 @@ export function EditorTextos({ personagemId }: { personagemId: string }) {
   return (
     <VisaoEditorTextos
       textos={textos}
+      email={email}
+      papel={papel}
       carregando={carregando}
       erroCarregamento={erroCarregamento}
       erroSalvamento={erroSalvamento}

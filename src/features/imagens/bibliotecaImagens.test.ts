@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   filtrarImagensBiblioteca,
   filtrarImagensDaAba,
+  filtrarImagensPorEtiquetaENome,
   type ImagemBiblioteca,
 } from './bibliotecaImagens';
 
@@ -70,6 +71,17 @@ describe('biblioteca de imagens', () => {
       .map((imagem) => imagem.id)).toEqual(['propria']);
     expect(filtrarImagensBiblioteca(imagens, 'personágem', 'todos', 'recentes')
       .map((imagem) => imagem.id)).toEqual(['visivel', 'compartilhada']);
+  });
+
+  it('filtra por etiqueta e nome juntos, sem diferenciar acentos', () => {
+    expect(filtrarImagensPorEtiquetaENome(imagens, 'personagem', 'gob')
+      .map((imagem) => imagem.id)).toEqual(['compartilhada']);
+    expect(filtrarImagensPorEtiquetaENome(imagens, 'cenario', '')
+      .map((imagem) => imagem.id)).toEqual(['propria']);
+    expect(filtrarImagensPorEtiquetaENome(imagens, '', 'rainha')
+      .map((imagem) => imagem.id)).toEqual(['visivel']);
+    expect(filtrarImagensPorEtiquetaENome(imagens, 'personagem', 'floresta'))
+      .toEqual([]);
   });
 
   it('ordena pelas mais usadas e usa a data recente para desempatar', () => {
