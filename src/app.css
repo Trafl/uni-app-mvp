@@ -1294,3 +1294,59 @@ button:disabled {
   gap: 6px;
   font-size: 0.8rem;
 }
+
+.ficha-item--npc {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.ficha-npc-leitura__secao {
+  margin: 0 0 18px;
+}
+
+.ficha-npc-leitura__secao h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.ficha-npc-leitura__campos {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.ficha-npc-leitura__campo {
+  display: flex;
+  gap: 10px;
+}
+
+.ficha-npc-leitura__campo dt {
+  font-weight: 600;
+  min-width: 120px;
+}
+
+.ficha-npc-leitura__campo dd {
+  margin: 0;
+}
+
+.entrada-leitura {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 8px;
+}
+
+.entrada-leitura h3 {
+  margin: 0 0 6px;
+}
+
+.atributo-card__valor {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.atributo-card__valor small {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { FichaCompleta } from './FichaCompleta';
+import { AbaNpcsJogador } from './AbaNpcsJogador';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
 
@@ -39,12 +40,33 @@ function VisaoInicioJogador({
   onAbrirImagens,
   imagemSelecionada,
 }: VisaoProps) {
+  const [aba, setAba] = useState<'ficha' | 'npcs'>('ficha');
   return (
     <main className="app-shell">
       <header className="app-header app-header--acoes">
         <h1>Campanha RPG</h1>
         <button type="button" onClick={onAbrirImagens}>Biblioteca de imagens</button>
       </header>
+      <nav className="abas-mestre" aria-label="Seções do jogador">
+        <button
+          type="button"
+          className={aba === 'ficha' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
+          onClick={() => setAba('ficha')}
+        >
+          Minha ficha
+        </button>
+        <button
+          type="button"
+          className={aba === 'npcs' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
+          onClick={() => setAba('npcs')}
+        >
+          NPCs
+        </button>
+      </nav>
+      {aba === 'npcs' ? (
+        <AbaNpcsJogador />
+      ) : (
+      <>
       {imagemSelecionada && (
         <section className="seletor-imagens__resultado">
           <h2>Prévia temporária</h2>
@@ -89,6 +111,8 @@ function VisaoInicioJogador({
           papel={papel}
           email={email}
         />
+      )}
+      </>
       )}
       <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>
     </main>
