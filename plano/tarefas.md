@@ -157,8 +157,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F3.2.
   - *Pronto quando:* um arquivo com extensão `.webp` que é um PNG renomeado, ou um SVG, é recusado pelo servidor.
   - *Situação:* Edge Function autentica usuários autorizados, valida formato real, extensão/MIME, limite de 2 MB e dimensões de até 1600 px antes de gravar em Storage e `midias`; uploads diretos de imagens e gravações diretas da tabela foram bloqueados. Testes cobrem PNG renomeado como WebP, SVG, tamanho e dimensões. Build, 52 testes unitários, 1 E2E, suíte SQL de permissões e execução local da função passaram. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
-- [ ] **F3.7** Deduplicação por hash do conteúdo, reaproveitando a imagem já guardada.
+- [x] **F3.7** Deduplicação por hash do conteúdo, reaproveitando a imagem já guardada.
   - *Pronto quando:* o mesmo arquivo enviado duas vezes gera uma linha só em `midias`.
+  - *Situação:* a Edge Function consulta o SHA-256 antes de enviar ao Storage e retorna o registro existente sem alterar seus metadados. Se dois envios concorrentes disputarem a mesma hash, limpa o objeto temporário e reaproveita o registro vencedor. Testes cobrem reuso e concorrência. Build, 55 testes unitários, 1 E2E e suíte SQL local (154 verificações) passaram; teste local da função confirmou primeiro envio HTTP 201, segundo HTTP 200, mesmo ID e uma linha em `midias`. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
 - [ ] **F3.8** Biblioteca de pixel art compartilhada e seletor com as abas Biblioteca, Minhas imagens e Enviar nova. Busca por nome e etiqueta, filtros por tipo e por ordem (recentes ou mais usadas), paginação (F0.9), miniaturas leves, imagem em alta só ao escolher. Pixel art com renderização pixelada.
   - *Depende de:* F0.9.
   - *Pronto quando:* o seletor só lista imagens que o usuário pode ver, e pixel art aparece nítida.
