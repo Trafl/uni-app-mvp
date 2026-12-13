@@ -602,6 +602,11 @@ button:disabled {
   font-size: 0.8rem;
 }
 
+.seletor-imagens__botao-perigo {
+  color: var(--perigo);
+  border-color: color-mix(in srgb, var(--perigo) 45%, var(--borda));
+}
+
 .seletor-imagens__miniatura,
 .seletor-imagens__miniatura-vazia {
   display: grid;

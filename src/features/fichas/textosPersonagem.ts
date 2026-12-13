@@ -1,5 +1,6 @@
 import { supabase } from '../../shared/supabase';
 import type { Database } from '../../tipos/database';
+import { extrairIdsMidia } from '../texto/textoImagem';
 
 export const ORDEM_TEXTOS_FICHA = ['maestrias', 'pericias', 'anotacoes'] as const;
 
@@ -75,4 +76,13 @@ export async function salvarTextoFicha(
     { onConflict: 'personagem_id,tipo' },
   );
   if (error) throw error;
+
+  if (tipo === 'anotacoes') {
+    const { error: erroRefs } = await supabase.rpc('sincronizar_referencias_midia', {
+      p_origem_tipo: 'anotacao',
+      p_origem_id: personagemId,
+      p_midia_ids: extrairIdsMidia(textoMd),
+    });
+    if (erroRefs) throw erroRefs;
+  }
 }

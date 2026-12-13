@@ -586,6 +586,9 @@ isOneToOne: false
 "salvar_versao":
 { Args: { "p_nome": string,"p_personagem": string }; Returns: string
                            },
+"sincronizar_referencias_midia":
+{ Args: { "p_midia_ids": string[],"p_origem_id": string,"p_origem_tipo": string }; Returns: undefined
+                           },
 "transferir_item":
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined
                            }
