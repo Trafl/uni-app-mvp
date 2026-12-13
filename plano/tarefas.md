@@ -126,9 +126,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.15, F0.9.
   - *Pronto quando:* NPC não liberado não aparece na lista, nem por busca.
   - *Situação:* Concluída em 18/10/2026. Tela do jogador ganhou abas "Minha ficha" e "NPCs". A aba lista só NPCs liberados (RLS filtra na query — nem a busca os encontra) com ícone ou imagem padrão, nome, busca e paginação. Abrir mostra `FichaNpcLeitura` somente leitura com apenas o liberado: retrato, atributos em grade, campos de cabeçalho, seções/entradas e textos — todos em markdown via `MarkdownTexto`. Build, 94 testes e E2E passam; validado manualmente pelo usuário.
-- [ ] **F2.17** Aba Ficha do jogador: a ficha do PC ativo com a visibilidade da spec 5.3. Sem PC ativo, leva à tela inicial (F1.4).
+- [x] **F2.17** Aba Ficha do jogador: a ficha do PC ativo com a visibilidade da spec 5.3. Sem PC ativo, leva à tela inicial (F1.4).
   - *Depende de:* F2.2, F2.3, F2.6, F2.7.
   - *Pronto quando:* o jogador não vê atributo, ficha ou poder total de outro PC.
+  - *Situação:* Concluída em 18/10/2026. A aba "Minha ficha" já exibia o PC ativo com editores; faltavam os itens da spec 5.3 sem UI. Adicionados `EditorCabecalho` (criar/editar/apagar campos chave-valor com ordem automática), `ResumoAmeaca` (poder total + cor de ameaça calculada via RPCs `poder_total`/`cor_ameaca`) e camada `cabecalho.ts`/`ameaca.ts`, montados na `FichaCompleta` para mestre e PC. Suíte `testes_fichas.sql` ganhou 5 verificações de permissão de poder total/cor (45 PASS) e passou a restaurar as flags de liberação dos NPCs de fixture, que a UI do painel podia alterar. Build, 94 testes e E2E passam.
 - [ ] **F2.18** Estrutura da ficha com as abas da spec 5.3: Ficha, Itens, Conhecimentos, Relações, Anotações e Notas do mestre (esta última só para o mestre).
   - *Depende de:* F2.17.
   - *Pronto quando:* as abas aparecem na ordem da spec, e a aba de notas do mestre não aparece para o jogador.
