@@ -6,8 +6,9 @@ Trabalhe sempre em português do Brasil, nos textos, nos commits, nas PRs e nos 
 
 ## Onde estão as regras
 
-- **Spec:** a versão mais recente de `spec/spec-rpg-mvp-v*.md`. Hoje é a v1.38. A spec define as regras de produto e não deve ser alterada por agente.
+- **Spec:** a versão mais recente de `spec/spec-rpg-mvp-v*.md`. Hoje é a v1.39. A spec define as regras de produto e não deve ser alterada por agente.
 - **Plano técnico:** `plano/plano-tecnico.md`. Define arquitetura, stack e ordem de construção.
+- **Reforma da ficha (F2R):** `plano/plano-reforma-ficha.md`. Schema alvo, módulo de cálculo, ordem de execução e armadilhas. Vale para as tarefas F2R.1 a F2R.12.
 - **Tarefas:** `plano/tarefas.md`. Cada tarefa tem um critério de "Pronto quando". Uma tarefa só é concluída quando esse critério passa.
 - **Schema do banco:** as migrações ativas ficam em `supabase/migrations/`, com nome de data. `supabase/referencia/` é só referência e não é executado.
 - **Testes de permissão:** `supabase/tests/`.
