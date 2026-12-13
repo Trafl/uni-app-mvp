@@ -612,9 +612,7 @@ values
 insert into imagens_personagem (id, personagem_id, papel, midia_id, visivel_ao_jogador) values
   ('f3800002-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000005', 'retrato', 'f3800001-0000-0000-0000-000000000003', true),
   ('f3800002-0000-0000-0000-000000000002', 'cccccccc-0000-0000-0000-000000000003', 'retrato', 'f3800001-0000-0000-0000-000000000004', true);
-insert into midia_referencias (midia_id, origem_tipo, origem_id) values
-  ('f3800001-0000-0000-0000-000000000003', 'imagem_personagem', 'f3800002-0000-0000-0000-000000000001'),
-  ('f3800001-0000-0000-0000-000000000004', 'imagem_personagem', 'f3800002-0000-0000-0000-000000000002');
+-- A trigger trg_referencia_imagem_personagem já registra as referências.
 select check_('nova mídia usa o bucket dedicado',
   (select bucket_id from midias where caminho_storage = 'midias/px1.webp') = 'midias');
 select as_('jog1@x.com');
