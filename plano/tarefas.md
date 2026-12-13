@@ -114,9 +114,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F0.9.
   - *Pronto quando:* o mestre abre a ficha de qualquer PC, e a busca encontra um PC arquivado pelo nome.
   - *Situação:* Concluída em 18/10/2026. Tela do mestre ganhou abas "Jogadores" e "Fichas". A aba lista PCs em "Fichas ativas" e "Fichas arquivadas" (ListaPaginada, busca por nome), abre a ficha completa para edição, cria ficha para um jogador cadastrado e tem "Marcar como morto" (fecha o gatilho da F2.11). Editores extraídos para `FichaCompleta`, compartilhado com a tela do jogador. Build, 92 testes e E2E passam; validado manualmente pelo usuário.
-- [ ] **F2.14** Aba NPC do mestre: lista de todos os NPCs, com busca e paginação (F0.9), criar NPC com nome obrigatório, editar a ficha completa e apagar NPC (só o mestre).
+- [x] **F2.14** Aba NPC do mestre: lista de todos os NPCs, com busca e paginação (F0.9), criar NPC com nome obrigatório, editar a ficha completa e apagar NPC (só o mestre).
   - *Depende de:* F2.1, F0.9.
   - *Pronto quando:* o NPC criado aparece na lista, e o jogador não o vê antes da liberação.
+  - *Situação:* Concluída em 18/10/2026. Nova aba "NPCs" na tela do mestre: lista com busca/paginação e status de liberação, criação só com nome (nasce não liberado — invisível ao jogador via RLS), ficha completa para edição via `FichaCompleta` e "Apagar NPC" com dupla confirmação (só mestre; itens vinculados bloqueiam o delete). Build, 92 testes e E2E passam; validado manualmente pelo usuário.
 - [ ] **F2.15** Controles de liberação de NPC para o jogador, cada um separado: nome da ficha, ícone e retrato, campos do cabeçalho, seções, anotações e maestrias, cor de ameaça e atributos (spec 5.1 e 15).
   - *Depende de:* F2.14, F2.2, F2.6, F2.7, F3.12.
   - *Pronto quando:* liberar só o nome não mostra mais nada ao jogador, e a cor e os atributos continuam separados.
