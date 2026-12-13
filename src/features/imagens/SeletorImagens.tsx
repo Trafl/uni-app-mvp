@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { obterPagina } from '../../shared/paginacaoLista';
 import type { Papel } from '../auth/papel';
 import {
+  apagarImagemBiblioteca,
   buscarImagensDisponiveis,
   criarUrlImagemCompleta,
   criarUrlMiniatura,
@@ -62,6 +63,7 @@ export function SeletorImagens({ email, papel, onFechar, onSelecionar }: Props) 
   const [erroSelecao, setErroSelecao] = useState<string | null>(null);
   const [gerandoMiniaturaId, setGerandoMiniaturaId] = useState<string | null>(null);
   const [erroGeracaoMiniatura, setErroGeracaoMiniatura] = useState<string | null>(null);
+  const [apagandoId, setApagandoId] = useState<string | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -208,6 +210,23 @@ export function SeletorImagens({ email, papel, onFechar, onSelecionar }: Props) 
       setErroGeracaoMiniatura(`Não foi possível gerar a miniatura: ${mensagemErro(falha)}`);
     } finally {
       setGerandoMiniaturaId(null);
+    }
+  }
+
+  async function apagarImagem(imagem: ImagemBiblioteca) {
+    const avisoUso = imagem.usos > 0
+      ? ` Ela está em uso em ${imagem.usos} ${imagem.usos === 1 ? 'referência' : 'referências'}; os textos que a usam ficarão sem a imagem.`
+      : '';
+    if (!window.confirm(`Apagar a imagem "${imagem.nome}" da biblioteca?${avisoUso}`)) return;
+    setApagandoId(imagem.id);
+    setErroSelecao(null);
+    try {
+      await apagarImagemBiblioteca(imagem);
+      setTentativa((atual) => atual + 1);
+    } catch (erro) {
+      setErroSelecao(erro instanceof Error ? erro.message : 'Não foi possível apagar a imagem.');
+    } finally {
+      setApagandoId(null);
     }
   }
 
@@ -380,6 +399,16 @@ export function SeletorImagens({ email, papel, onFechar, onSelecionar }: Props) 
                                 onClick={() => void gerarMiniatura(imagem)}
                               >
                                 {gerandoMiniaturaId === imagem.id ? 'Gerando miniatura...' : 'Gerar miniatura'}
+                              </button>
+                            )}
+                            {papel === 'mestre' && (
+                              <button
+                                type="button"
+                                className="seletor-imagens__botao-perigo"
+                                disabled={selecionandoId !== null || gerandoMiniaturaId !== null || apagandoId !== null}
+                                onClick={() => void apagarImagem(imagem)}
+                              >
+                                {apagandoId === imagem.id ? 'Apagando...' : 'Apagar imagem'}
                               </button>
                             )}
                           </div>

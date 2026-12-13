@@ -97,6 +97,19 @@ type MidiaComCaminhos = Pick<
   'bucket_id' | 'caminho_storage' | 'caminho_miniatura' | 'nome'
 >;
 
+export async function apagarImagemBiblioteca(imagem: ImagemBiblioteca): Promise<void> {
+  const { error } = await supabase.rpc('apagar_midia', { p_midia: imagem.id });
+  if (error) throw error;
+
+  const caminhos = [imagem.caminho_storage, imagem.caminho_miniatura].filter(
+    (caminho): caminho is string => Boolean(caminho),
+  );
+  if (caminhos.length > 0) {
+    const { error: erroStorage } = await supabase.storage.from(imagem.bucket_id).remove(caminhos);
+    if (erroStorage) throw erroStorage;
+  }
+}
+
 export async function buscarMidiasPorIds(ids: readonly string[]): Promise<MidiaResumo[]> {
   if (ids.length === 0) return [];
   const { data, error } = await supabase

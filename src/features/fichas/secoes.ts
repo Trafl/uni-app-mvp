@@ -1,6 +1,7 @@
 import { supabase } from '../../shared/supabase';
 import type { Database } from '../../tipos/database';
 import { lerCamposEntrada, validarCamposEntrada, type CampoEntrada } from './camposEntrada';
+import { extrairIdsMidia } from '../texto/textoImagem';
 
 export type Secao = Database['public']['Tables']['secoes']['Row'];
 export type Entrada = Database['public']['Tables']['entradas']['Row'];
@@ -105,6 +106,13 @@ export async function salvarEntrada(
     .maybeSingle();
   if (error) throw error;
   if (!data) throw new Error('A entrada não foi encontrada ou não pode ser editada.');
+
+  const { error: erroRefs } = await supabase.rpc('sincronizar_referencias_midia', {
+    p_origem_tipo: 'entrada',
+    p_origem_id: id,
+    p_midia_ids: extrairIdsMidia(descricaoMd),
+  });
+  if (erroRefs) throw erroRefs;
 }
 
 export async function apagarEntrada(id: string): Promise<void> {
