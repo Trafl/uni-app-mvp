@@ -325,3 +325,106 @@ begin
 end $$;
 
 select como_postgres();
+
+-- ---------- FICHA_SISTEMA E BÔNUS (F2R.3) ----------
+create or replace function t_erro(p_sql text) returns boolean language plpgsql as $$
+begin
+  execute p_sql;
+  return false;
+exception when others then
+  raise notice '  (erro: %)', sqlerrm;
+  return true;
+end $$;
+
+select como_postgres();
+select check_('toda ficha tem uma linha de ficha_sistema',
+  (select count(*) from ficha_sistema) = (select count(*) from personagens));
+select check_('ficha nova ganha ficha_sistema pelo trigger',
+  (select count(*) from ficha_sistema where personagem_id = 'f2000001-0000-4000-8000-000000000001') = 1);
+
+insert into bonus_ficha (personagem_id, campo, valor, nota) values
+  ('f2000004-0000-4000-8000-000000000004', 'hp', 100, 'anel do npc livre'),
+  ('f2000005-0000-4000-8000-000000000005', 'estamina', 50, 'anel do npc oculto'),
+  ('f2000006-0000-4000-8000-000000000006', 'pm', 10, 'anel do npc so nome');
+
+select check_('classe_tipo inválida é recusada',
+  t_erro($q$update ficha_sistema set classe_tipo = 'hibrido' where personagem_id = 'f2000001-0000-4000-8000-000000000001'$q$));
+select check_('resets acima de 7 é recusado',
+  t_erro($q$update ficha_sistema set resets = 8 where personagem_id = 'f2000001-0000-4000-8000-000000000001'$q$));
+select check_('pm_atual negativo é recusado',
+  t_erro($q$update ficha_sistema set pm_atual = -1 where personagem_id = 'f2000001-0000-4000-8000-000000000001'$q$));
+select check_('estamina_atual negativa é aceita',
+  t_erro($q$update ficha_sistema set estamina_atual = -30 where personagem_id = 'f2000001-0000-4000-8000-000000000001'$q$) = false);
+select check_('campo de bônus inválido é recusado',
+  t_erro($q$insert into bonus_ficha (personagem_id, campo, valor) values ('f2000001-0000-4000-8000-000000000001', 'sorte', 1)$q$));
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int; n int;
+begin
+  select count(*) into v from ficha_sistema where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 1, 'dona lê ficha_sistema do próprio PC');
+  select count(*) into v from bonus_ficha where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'dona não lê bônus de PC sem bônus cadastrados');
+  update ficha_sistema set nivel = 7, classe_tipo = 'magico', resets = 2
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(found, 'dona edita ficha_sistema do próprio PC');
+  insert into bonus_ficha (personagem_id, campo, valor, nota)
+  values ('f2000001-0000-4000-8000-000000000001', 'estamina', 350, 'Anel do Vigor');
+  perform check_(found, 'dona cria bônus no próprio PC');
+  select count(*) into n from bonus_ficha where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(n = 1, 'dona lê o bônus que criou');
+  update ficha_sistema set nivel = 1, classe_tipo = 'fisico', resets = 0
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  delete from bonus_ficha where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int; n int;
+begin
+  select count(*) into v from ficha_sistema where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'outra jogadora não lê ficha_sistema de PC alheio');
+  select count(*) into v from bonus_ficha where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'outra jogadora não lê bônus de PC alheio');
+  update ficha_sistema set nivel = 9 where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  get diagnostics n = row_count;
+  perform check_(n = 0, 'outra jogadora não edita ficha_sistema de PC alheio');
+  perform check_(t_erro($q$insert into bonus_ficha (personagem_id, campo, valor)
+    values ('f2000001-0000-4000-8000-000000000001', 'hp', 1)$q$),
+    'outra jogadora não cria bônus em PC alheio');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from ficha_sistema where personagem_id = 'f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 1, 'jogadora lê ficha_sistema de NPC com atributos liberados');
+  select count(*) into v from bonus_ficha where personagem_id = 'f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 1, 'jogadora lê bônus de NPC com atributos liberados');
+  select count(*) into v from ficha_sistema where personagem_id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 0, 'jogadora não lê ficha_sistema de NPC sem atributos liberados');
+  select count(*) into v from bonus_ficha where personagem_id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 0, 'jogadora não lê bônus de NPC sem atributos liberados');
+  select count(*) into v from ficha_sistema where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  perform check_(v = 0, 'jogadora não lê ficha_sistema de NPC não liberado');
+  select count(*) into v from bonus_ficha where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  perform check_(v = 0, 'jogadora não lê bônus de NPC não liberado');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from ficha_sistema;
+  perform check_(v >= 5, 'mestre lê ficha_sistema de todas as fichas');
+  select count(*) into v from bonus_ficha;
+  perform check_(v >= 3, 'mestre lê bônus de todas as fichas');
+  update ficha_sistema set nivel = 3 where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  perform check_(found, 'mestre edita ficha_sistema de NPC');
+  update ficha_sistema set nivel = 1 where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  delete from bonus_ficha where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+end $$;
+
+select como_postgres();
