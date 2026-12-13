@@ -1421,3 +1421,72 @@ button:disabled {
   color: #64748b;
   font-size: 0.9rem;
 }
+
+.abas-ficha__nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--borda, #c9d2e0);
+  margin-bottom: 14px;
+}
+
+.abas-ficha__botao {
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: inherit;
+}
+
+.abas-ficha__botao--ativa {
+  border-bottom-color: var(--destaque, #2563eb);
+  font-weight: 600;
+}
+
+.abas-ficha__botao:hover {
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.aba-itens__lista,
+.aba-conhecimentos__lista,
+.aba-relacoes__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aba-itens__item,
+.aba-conhecimentos__item,
+.aba-relacoes__item {
+  padding: 10px 12px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 8px;
+}
+
+.aba-itens__item h4,
+.aba-conhecimentos__item h4 {
+  margin: 0 0 6px;
+}
+
+.aba-relacoes__linha {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.aba-relacoes__afinidade {
+  color: #dc2626;
+  letter-spacing: 1px;
+}
+
+.aba-relacoes__nota {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: #475569;
+}
