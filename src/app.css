@@ -1350,3 +1350,74 @@ button:disabled {
   font-size: 0.8rem;
   opacity: 0.7;
 }
+
+.ficha-ameaca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.ficha-ameaca__cor {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--borda, #c9d2e0);
+}
+
+.editor-cabecalho {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 10px;
+}
+
+.editor-cabecalho h2 {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+}
+
+.cabecalho-grade {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cabecalho-campo {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.cabecalho-campo input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cabecalho-campo input:first-child {
+  max-width: 200px;
+}
+
+.cabecalho-novo {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.botao--pequeno {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.botao--perigo {
+  color: #b91c1c;
+}
+
+.texto-suave {
+  color: #64748b;
+  font-size: 0.9rem;
+}

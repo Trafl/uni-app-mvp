@@ -5,6 +5,8 @@ import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { EditorVersoes } from './EditorVersoes';
 import { EditorTextos } from './EditorTextos';
 import { EditorAtributos } from './EditorAtributos';
+import { EditorCabecalho } from './EditorCabecalho';
+import { ResumoAmeaca } from './ResumoAmeaca';
 import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
 import type { Papel } from '../auth/papel';
 
@@ -34,7 +36,13 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
         <PainelLiberacaoNpc personagemId={personagem.id} />
       )}
       {(papel === 'mestre' || tipoPersonagem === 'PC') && (
-        <EditorAtributos personagemId={personagem.id} />
+        <ResumoAmeaca key={`ameaca-${recarga}`} personagemId={personagem.id} />
+      )}
+      {(papel === 'mestre' || tipoPersonagem === 'PC') && (
+        <EditorCabecalho key={`cabecalho-${recarga}`} personagemId={personagem.id} />
+      )}
+      {(papel === 'mestre' || tipoPersonagem === 'PC') && (
+        <EditorAtributos key={`atributos-${recarga}`} personagemId={personagem.id} />
       )}
       <EditorImagensFicha
         key={`imagens-${recarga}`}

@@ -72,6 +72,10 @@ update personagens set ativo = true
 where id in ('f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003');
 delete from pendencias_mestre
 where personagem_id in ('f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003');
+-- restaura as liberações dos NPCs de fixture (podem ter sido alteradas pela UI do painel)
+update personagens set liberado_ao_jogador = true,  atributos_liberados_ao_jogador = true,  nivel_ameaca_liberado = false where id = 'f2000004-0000-4000-8000-000000000004';
+update personagens set liberado_ao_jogador = false, atributos_liberados_ao_jogador = false, nivel_ameaca_liberado = false where id = 'f2000005-0000-4000-8000-000000000005';
+update personagens set liberado_ao_jogador = true,  atributos_liberados_ao_jogador = false, nivel_ameaca_liberado = false where id = 'f2000006-0000-4000-8000-000000000006';
 
 -- ---------- TEXTOS ----------
 select as_('f2.dona@exemplo.com');
@@ -289,6 +293,35 @@ begin
   perform check_(v = 0, 'seções não liberadas ficam ocultas');
   select count(*) into v from atributos_personagem where personagem_id = 'f2000006-0000-4000-8000-000000000006';
   perform check_(v = 0, 'atributos não liberados ficam ocultos');
+end $$;
+
+-- ---------- PODER TOTAL / COR DE AMEAÇA ----------
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  select poder_total('f2000001-0000-4000-8000-000000000001') into v;
+  perform check_(v is not null, 'dona vê o poder total do próprio PC');
+  select poder_total('f2000003-0000-4000-8000-000000000003') into v;
+  perform check_(v is null, 'dona não vê poder total de PC alheio');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v numeric;
+begin
+  select poder_total('f2000001-0000-4000-8000-000000000001') into v;
+  perform check_(v is null, 'outra jogadora não vê poder total de PC alheio');
+  select cor_ameaca('f2000001-0000-4000-8000-000000000001') into v;
+  perform check_(v is null, 'outra jogadora não vê cor de ameaça de PC alheio');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  select poder_total('f2000001-0000-4000-8000-000000000001') into v;
+  perform check_(v is not null, 'mestre vê o poder total de PC alheio');
 end $$;
 
 select como_postgres();
