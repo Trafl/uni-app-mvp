@@ -1,8 +1,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.52.0';
 import { criarOuReutilizarMidia } from '../_shared/criarOuReutilizarMidia.ts';
 import {
+  DIMENSAO_MAXIMA_MINIATURA,
   TAMANHO_MAXIMO_IMAGEM_BYTES,
+  TAMANHO_MAXIMO_MINIATURA_BYTES,
   validarImagemRecebida,
+  validarMiniaturaRecebida,
 } from '../_shared/validarImagem.ts';
 
 const CABECALHOS_CORS = {
@@ -10,7 +13,9 @@ const CABECALHOS_CORS = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-retry-count',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-const LIMITE_CORPO_BYTES = TAMANHO_MAXIMO_IMAGEM_BYTES + 128 * 1024;
+const LIMITE_CORPO_BYTES = TAMANHO_MAXIMO_IMAGEM_BYTES
+  + TAMANHO_MAXIMO_MINIATURA_BYTES
+  + 128 * 1024;
 
 type LeituraCorpo =
   | { ok: true; bytes: Uint8Array }
@@ -142,7 +147,7 @@ async function tratarRequisicao(request: Request): Promise<Response> {
   const email = sessao.user.email.toLowerCase();
   const { data: usuarioAutorizado, error: erroAutorizacao } = await supabaseAdmin
     .from('usuarios_autorizados')
-    .select('email')
+    .select('email, papel')
     .eq('email', email)
     .maybeSingle();
   if (erroAutorizacao) {
@@ -193,6 +198,14 @@ async function tratarRequisicao(request: Request): Promise<Response> {
   if (arquivo.size > TAMANHO_MAXIMO_IMAGEM_BYTES) {
     return respostaJson({ error: 'A imagem ajustada excede o limite de 2 MB.' }, 413);
   }
+  const miniaturas = formulario.getAll('thumbnail');
+  if (miniaturas.length !== 1 || !(miniaturas[0] instanceof File)) {
+    return respostaJson({ error: 'Envie exatamente uma miniatura da imagem.' }, 400);
+  }
+  const arquivoMiniatura = miniaturas[0];
+  if (arquivoMiniatura.size > TAMANHO_MAXIMO_MINIATURA_BYTES) {
+    return respostaJson({ error: 'A miniatura excede o limite de 128 KB.' }, 413);
+  }
 
   const nome = campoTexto(formulario, 'nome')?.trim() ?? '';
   const etiquetasRaw = campoTexto(formulario, 'etiquetas');
@@ -216,6 +229,36 @@ async function tratarRequisicao(request: Request): Promise<Response> {
     return respostaJson({ error: validacao.mensagem }, status);
   }
 
+  let bytesMiniatura: Uint8Array;
+  try {
+    bytesMiniatura = new Uint8Array(await arquivoMiniatura.arrayBuffer());
+  } catch (falha: unknown) {
+    console.error('Falha ao ler os bytes da miniatura.', falha);
+    return respostaJson({ error: 'Não foi possível ler a miniatura.' }, 400);
+  }
+
+  const validacaoMiniatura = validarMiniaturaRecebida(
+    arquivoMiniatura.name,
+    arquivoMiniatura.type,
+    bytesMiniatura,
+  );
+  if (!validacaoMiniatura.ok) {
+    const status = validacaoMiniatura.motivo === 'tamanho'
+      ? 413
+      : validacaoMiniatura.motivo === 'formato'
+        ? 415
+        : 422;
+    return respostaJson({ error: validacaoMiniatura.mensagem }, status);
+  }
+  if (
+    validacaoMiniatura.imagem.largura > validacao.imagem.largura ||
+    validacaoMiniatura.imagem.altura > validacao.imagem.altura ||
+    validacaoMiniatura.imagem.largura > DIMENSAO_MAXIMA_MINIATURA ||
+    validacaoMiniatura.imagem.altura > DIMENSAO_MAXIMA_MINIATURA
+  ) {
+    return respostaJson({ error: 'A miniatura não pode exceder as dimensões da imagem original.' }, 422);
+  }
+
   let hash: string;
   try {
     hash = await hashSha256(bytes);
@@ -227,7 +270,7 @@ async function tratarRequisicao(request: Request): Promise<Response> {
   const buscarPorHash = async () => {
     const { data: existente, error: erroBusca } = await supabaseAdmin
       .from('midias')
-      .select('id, largura, altura')
+      .select('id, largura, altura, caminho_miniatura, enviado_por')
       .eq('hash_conteudo', hash)
       .maybeSingle();
     if (erroBusca) {
@@ -240,6 +283,7 @@ async function tratarRequisicao(request: Request): Promise<Response> {
   const criarMidia = async () => {
     const id = crypto.randomUUID();
     const caminhoStorage = `midias/${sessao.user.id}/${id}.${validacao.imagem.extensao}`;
+    const caminhoMiniatura = `midias/miniaturas/${sessao.user.id}/${id}.${validacaoMiniatura.imagem.extensao}`;
     const { error: erroStorage } = await supabaseAdmin.storage
       .from('midias')
       .upload(caminhoStorage, new Blob([bytes], { type: validacao.imagem.mimeType }), {
@@ -251,9 +295,37 @@ async function tratarRequisicao(request: Request): Promise<Response> {
       throw new ErroPersistenciaMidia('Não foi possível armazenar a imagem.', 502);
     }
 
+    const { error: erroMiniatura } = await supabaseAdmin.storage
+      .from('midias')
+      .upload(caminhoMiniatura, new Blob([bytesMiniatura], { type: validacaoMiniatura.imagem.mimeType }), {
+        contentType: validacaoMiniatura.imagem.mimeType,
+        upsert: false,
+      });
+    if (erroMiniatura) {
+      let limpezaOk = true;
+      try {
+        const { error: erroLimpeza } = await supabaseAdmin.storage.from('midias').remove([caminhoStorage]);
+        if (erroLimpeza) {
+          limpezaOk = false;
+          console.error('Falha ao limpar imagem após erro no envio da miniatura.', erroLimpeza.message);
+        }
+      } catch (falha: unknown) {
+        limpezaOk = false;
+        console.error('Falha ao limpar imagem após erro no envio da miniatura.', falha);
+      }
+      console.error('Falha ao armazenar a miniatura validada.', erroMiniatura.message);
+      throw new ErroPersistenciaMidia(
+        limpezaOk
+          ? 'Não foi possível armazenar a miniatura.'
+          : 'Não foi possível armazenar a miniatura nem limpar o arquivo temporário.',
+        502,
+      );
+    }
+
     const { error: erroRegistro } = await supabaseAdmin.from('midias').insert({
       id,
       caminho_storage: caminhoStorage,
+      caminho_miniatura: caminhoMiniatura,
       hash_conteudo: hash,
       largura: validacao.imagem.largura,
       altura: validacao.imagem.altura,
@@ -268,7 +340,9 @@ async function tratarRequisicao(request: Request): Promise<Response> {
     if (erroRegistro) {
       let limpezaOk = true;
       try {
-        const { error: erroLimpeza } = await supabaseAdmin.storage.from('midias').remove([caminhoStorage]);
+        const { error: erroLimpeza } = await supabaseAdmin.storage
+          .from('midias')
+          .remove([caminhoStorage, caminhoMiniatura]);
         if (erroLimpeza) {
           limpezaOk = false;
           console.error('Falha ao limpar arquivo após erro no registro.', erroLimpeza.message);
@@ -288,12 +362,60 @@ async function tratarRequisicao(request: Request): Promise<Response> {
 
     return {
       tipo: 'criada' as const,
-      midia: { id, largura: validacao.imagem.largura, altura: validacao.imagem.altura },
+      midia: {
+        id,
+        largura: validacao.imagem.largura,
+        altura: validacao.imagem.altura,
+        caminho_miniatura: caminhoMiniatura,
+      },
     };
   };
 
   try {
     const resultado = await criarOuReutilizarMidia(buscarPorHash, criarMidia);
+    if (
+      resultado.reutilizada &&
+      !resultado.midia.caminho_miniatura &&
+      (resultado.midia.enviado_por === email || usuarioAutorizado.papel === 'mestre')
+    ) {
+      const caminhoMiniatura = `midias/miniaturas/${resultado.midia.id}.${validacaoMiniatura.imagem.extensao}`;
+      const { error: erroUploadMiniatura } = await supabaseAdmin.storage
+        .from('midias')
+        .upload(caminhoMiniatura, new Blob([bytesMiniatura], { type: validacaoMiniatura.imagem.mimeType }), {
+          contentType: validacaoMiniatura.imagem.mimeType,
+          upsert: true,
+        });
+      if (erroUploadMiniatura) {
+        console.error('Falha ao armazenar a miniatura de mídia existente.', erroUploadMiniatura.message);
+        throw new ErroPersistenciaMidia('Não foi possível armazenar a miniatura da imagem existente.', 502);
+      }
+
+      const { data: atualizada, error: erroAtualizacao } = await supabaseAdmin
+        .from('midias')
+        .update({ caminho_miniatura: caminhoMiniatura })
+        .eq('id', resultado.midia.id)
+        .is('caminho_miniatura', null)
+        .select('caminho_miniatura')
+        .maybeSingle();
+      if (erroAtualizacao) {
+        console.error('Falha ao registrar miniatura de mídia existente.', erroAtualizacao.message);
+        throw new ErroPersistenciaMidia('Não foi possível registrar a miniatura da imagem existente.', 500);
+      }
+      if (!atualizada) {
+        const { data: concorrente, error: erroConcorrente } = await supabaseAdmin
+          .from('midias')
+          .select('caminho_miniatura')
+          .eq('id', resultado.midia.id)
+          .maybeSingle();
+        if (erroConcorrente) {
+          console.error('Falha ao confirmar a miniatura da mídia existente.', erroConcorrente.message);
+          throw new ErroPersistenciaMidia('Não foi possível confirmar a miniatura da imagem existente.', 500);
+        }
+        if (concorrente?.caminho_miniatura !== caminhoMiniatura) {
+          throw new ErroPersistenciaMidia('Não foi possível registrar a miniatura da imagem existente.', 500);
+        }
+      }
+    }
     return respostaJson(
       { id: resultado.midia.id, largura: resultado.midia.largura, altura: resultado.midia.altura },
       resultado.reutilizada ? 200 : 201,

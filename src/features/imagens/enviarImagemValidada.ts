@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/supabase';
+import { ajustarImagem } from './ajustarImagem';
 import type { DadosImagemParaEnvio } from './imagemUpload';
 
 const EXTENSAO_POR_MIME: Record<string, string> = {
@@ -33,10 +34,18 @@ export async function enviarImagemValidada(dados: DadosImagemParaEnvio): Promise
   const extensao = EXTENSAO_POR_MIME[dados.blob.type];
   if (!extensao) throw new Error('Formato processado não aceito para envio.');
 
+  const miniatura = await ajustarImagem(dados.blob, 160, dados.tipo === 'pixel_art');
+  const extensaoMiniatura = EXTENSAO_POR_MIME[miniatura.blob.type];
+  if (!extensaoMiniatura) throw new Error('Formato processado não aceito para a miniatura.');
+
   const formulario = new FormData();
   formulario.append(
     'file',
     new File([dados.blob], `imagem.${extensao}`, { type: dados.blob.type }),
+  );
+  formulario.append(
+    'thumbnail',
+    new File([miniatura.blob], `miniatura.${extensaoMiniatura}`, { type: miniatura.blob.type }),
   );
   formulario.append('nome', dados.nome);
   formulario.append('etiquetas', JSON.stringify(dados.etiquetas));

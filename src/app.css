@@ -21,7 +21,8 @@ body {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
@@ -47,7 +48,8 @@ button:active:not(:disabled) {
 
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
   outline: 3px solid rgba(37, 99, 235, 0.2);
   outline-offset: 2px;
 }
@@ -65,6 +67,13 @@ button:disabled {
 
 .app-header {
   margin-bottom: 24px;
+}
+
+.app-header--acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .app-header h1 {
@@ -208,7 +217,8 @@ button:disabled {
 }
 
 .campo input,
-.campo textarea {
+.campo textarea,
+.campo select {
   width: 100%;
   min-width: 0;
   border: 1px solid #cbd5e1;
@@ -517,6 +527,162 @@ button:disabled {
   font-weight: 650;
 }
 
+.cadastro-jogadores {
+  display: grid;
+  gap: 12px;
+  max-width: 520px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.cadastro-jogadores form {
+  display: grid;
+  gap: 14px;
+}
+
+.seletor-imagens__abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #dbe3ee;
+  padding-bottom: 10px;
+}
+
+.seletor-imagens__abas [aria-selected="true"] {
+  border-color: #1d4ed8;
+  color: #1e3a8a;
+  background: #eff6ff;
+  font-weight: 700;
+}
+
+.seletor-imagens__painel {
+  display: grid;
+  gap: 18px;
+  padding-top: 18px;
+}
+
+.seletor-imagens__filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(140px, 1fr) minmax(140px, 1fr);
+  gap: 12px;
+}
+
+.seletor-imagens__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seletor-imagens__cartao {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  justify-items: start;
+  gap: 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 10px;
+  background: #fff;
+}
+
+.seletor-imagens__acoes {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+}
+
+.seletor-imagens__acoes button {
+  width: 100%;
+  padding: 7px;
+  font-size: 0.8rem;
+}
+
+.seletor-imagens__miniatura,
+.seletor-imagens__miniatura-vazia {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 6px;
+  background: #e8edf4;
+  object-fit: contain;
+}
+
+.seletor-imagens__miniatura--pixel-art,
+.seletor-imagens__selecionada--pixel-art {
+  image-rendering: pixelated;
+}
+
+.seletor-imagens__nome {
+  overflow: hidden;
+  max-width: 100%;
+  color: #172033;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seletor-imagens__etiquetas,
+.seletor-imagens__detalhe {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.seletor-imagens__paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.seletor-imagens__envio {
+  display: grid;
+  gap: 14px;
+}
+
+.seletor-imagens__envio h2,
+.seletor-imagens__resultado h2 {
+  margin: 0;
+  color: #253148;
+  font-size: 1.15rem;
+}
+
+.seletor-imagens__resultado {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-bottom: 24px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.seletor-imagens__resultado p {
+  margin: 0;
+  color: #64748b;
+}
+
+.seletor-imagens__previa {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.seletor-imagens__selecionada {
+  max-width: min(100%, 480px);
+  max-height: 320px;
+  object-fit: contain;
+}
+
 .app-shell > button {
   margin-top: 20px;
 }
@@ -529,6 +695,7 @@ button:disabled {
 
   .editor-secoes__cabecalho,
   .editor-textos__cabecalho,
+  .app-header--acoes,
   .secao-card__cabecalho,
   .secao-card__nome,
   .secao-card__subcabecalho {
@@ -545,6 +712,14 @@ button:disabled {
   .upload-imagem__etiquetas {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .seletor-imagens__filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .seletor-imagens__paginacao {
+    flex-wrap: wrap;
   }
 
   .form-criar-entrada {

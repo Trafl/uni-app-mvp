@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { EditorSecoes } from './EditorSecoes';
 import { EditorTextos } from './EditorTextos';
+import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 
 type EstadoTela =
   | { status: 'carregando' }
@@ -18,6 +19,8 @@ type VisaoProps = {
   onCriar: (evento: FormEvent<HTMLFormElement>) => void;
   onTentarNovamente: () => void;
   onSair: () => void;
+  onAbrirImagens: () => void;
+  imagemSelecionada: ImagemSelecionada | null;
 };
 
 function VisaoInicioJogador({
@@ -29,12 +32,23 @@ function VisaoInicioJogador({
   onCriar,
   onTentarNovamente,
   onSair,
+  onAbrirImagens,
+  imagemSelecionada,
 }: VisaoProps) {
   return (
     <main className="app-shell">
-      <header className="app-header">
+      <header className="app-header app-header--acoes">
         <h1>Campanha RPG</h1>
+        <button type="button" onClick={onAbrirImagens}>Biblioteca de imagens</button>
       </header>
+      {imagemSelecionada && (
+        <section className="seletor-imagens__resultado">
+          <h2>Prévia temporária</h2>
+          <p>Esta imagem ainda não está vinculada a uma ficha.</p>
+          <ImagemSelecionadaPreview imagem={imagemSelecionada} />
+          <button type="button" onClick={onAbrirImagens}>Escolher outra imagem</button>
+        </section>
+      )}
       {estado.status === 'carregando' && <p>Carregando sua ficha...</p>}
       {estado.status === 'erro' && (
         <>
@@ -79,7 +93,17 @@ function VisaoInicioJogador({
   );
 }
 
-export function TelaInicialJogador({ email, onSair }: { email: string; onSair: () => void }) {
+export function TelaInicialJogador({
+  email,
+  onSair,
+  onAbrirImagens,
+  imagemSelecionada,
+}: {
+  email: string;
+  onSair: () => void;
+  onAbrirImagens: () => void;
+  imagemSelecionada: ImagemSelecionada | null;
+}) {
   const [estado, setEstado] = useState<EstadoTela>({ status: 'carregando' });
   const [nome, setNome] = useState('');
   const [criando, setCriando] = useState(false);
@@ -132,6 +156,8 @@ export function TelaInicialJogador({ email, onSair }: { email: string; onSair: (
       onCriar={handleCriar}
       onTentarNovamente={() => setTentativa((valor) => valor + 1)}
       onSair={onSair}
+      onAbrirImagens={onAbrirImagens}
+      imagemSelecionada={imagemSelecionada}
     />
   );
 }

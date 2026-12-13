@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   DIMENSAO_MAXIMA_IMAGEM,
+  DIMENSAO_MAXIMA_MINIATURA,
   TAMANHO_MAXIMO_IMAGEM_BYTES,
+  TAMANHO_MAXIMO_MINIATURA_BYTES,
+  validarMiniaturaRecebida,
   validarImagemRecebida,
 } from '../../../supabase/functions/_shared/validarImagem';
 
@@ -97,6 +100,26 @@ describe('validador de imagem no servidor', () => {
       'imagem.png',
       'image/png',
       criarPng(DIMENSAO_MAXIMA_IMAGEM + 1, 1),
+    )).toMatchObject({ ok: false, motivo: 'dimensoes' });
+  });
+
+  it('aceita miniatura leve de até 160 px por lado', () => {
+    expect(validarMiniaturaRecebida('miniatura.webp', 'image/webp', criarWebp(160, 80))).toMatchObject({
+      ok: true,
+      imagem: { largura: 160, altura: 80 },
+    });
+  });
+
+  it('recusa miniaturas acima do limite de bytes ou dimensões', () => {
+    expect(validarMiniaturaRecebida(
+      'miniatura.webp',
+      'image/webp',
+      new Uint8Array(TAMANHO_MAXIMO_MINIATURA_BYTES + 1),
+    )).toMatchObject({ ok: false, motivo: 'tamanho' });
+    expect(validarMiniaturaRecebida(
+      'miniatura.webp',
+      'image/webp',
+      criarWebp(DIMENSAO_MAXIMA_MINIATURA + 1, 1),
     )).toMatchObject({ ok: false, motivo: 'dimensoes' });
   });
 });
