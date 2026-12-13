@@ -72,36 +72,49 @@ insert into entradas (id, secao_id, titulo, ordem) values
   ('f2610005-0000-0000-0000-000000000005', 'f2600005-0000-0000-0000-000000000005', 'Segredo da Rainha', 1),
   ('f2610006-0000-0000-0000-000000000006', 'f2600006-0000-0000-0000-000000000006', 'Ataque do Goblin', 1);
 
-select check_('PC novo recebe exatamente os nove atributos base',
+select check_('PC novo recebe exatamente os oito atributos base',
   (select array_agg(codigo::text order by codigo::text) from atributos_personagem
    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001') =
-  array['AGI', 'CAR', 'CON', 'DES', 'ENE', 'FOR', 'INT', 'PER', 'VON']::text[]);
-select check_('NPC novo recebe exatamente os nove atributos base',
+  array['AGI', 'CAR', 'CON', 'DES', 'FOR', 'INT', 'PER', 'VON']::text[]);
+select check_('NPC novo recebe exatamente os oito atributos base',
   (select array_agg(codigo::text order by codigo::text) from atributos_personagem
    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000002') =
-  array['AGI', 'CAR', 'CON', 'DES', 'ENE', 'FOR', 'INT', 'PER', 'VON']::text[]);
+  array['AGI', 'CAR', 'CON', 'DES', 'FOR', 'INT', 'PER', 'VON']::text[]);
 select check_('atributos novos começam em zero',
-  (select count(*) = 18 and bool_and(valor = 0) from atributos_personagem
+  (select count(*) = 16 and bool_and(valor = 0) from atributos_personagem
+   where personagem_id in ('eeeeeeee-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002')));
+select check_('atributos novos nascem sem principal e sem sacrifício',
+  (select count(*) = 16 and bool_and(not principal) and bool_and(sacrificio_percentual = 0)
+   from atributos_personagem
    where personagem_id in ('eeeeeeee-0000-0000-0000-000000000001', 'eeeeeeee-0000-0000-0000-000000000002')));
 update atributos_personagem set valor = -1
 where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR';
 select check_('atributo aceita valor negativo sem remover os demais',
-  (select count(*) = 9 and bool_or(codigo = 'FOR' and valor = -1)
+  (select count(*) = 8 and bool_or(codigo = 'FOR' and valor = -1)
    from atributos_personagem where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001'));
-select check_('atributo aceita dado com 20 caracteres',
-  t_erro($q$update atributos_personagem set dado = repeat('D', 20)
+select check_('atributo aceita dado válido da lista',
+  t_erro($q$update atributos_personagem set dado = 'D20'
     where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$) = false);
-select check_('dado com 20 caracteres fica gravado',
-  (select char_length(dado) = 20 from atributos_personagem
+select check_('dado válido fica gravado',
+  (select dado = 'D20' from atributos_personagem
    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'));
-select check_('atributo recusa dado com mais de 20 caracteres',
-  t_erro($q$update atributos_personagem set dado = repeat('D', 21)
+select check_('atributo recusa dado fora da lista',
+  t_erro($q$update atributos_personagem set dado = repeat('D', 20)
+    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$));
+select check_('atributo recusa dado desconhecido',
+  t_erro($q$update atributos_personagem set dado = 'D7'
+    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$));
+select check_('atributo aceita sacrifício percentual',
+  t_erro($q$update atributos_personagem set sacrificio_percentual = 12.5
+    where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$) = false);
+select check_('atributo recusa sacrifício negativo',
+  t_erro($q$update atributos_personagem set sacrificio_percentual = -1
     where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$));
 select check_('atributo recusa valor não inteiro',
   t_erro($q$update atributos_personagem set valor = 'texto'
     where personagem_id = 'eeeeeeee-0000-0000-0000-000000000001' and codigo = 'FOR'$q$));
 
--- Atributos: Trafal soma 36912 (valores da ficha), Luca soma 36000.
+-- Atributos: Trafal soma 29262 (oito atributos, sem ENE), Luca soma 32000.
 update atributos_personagem set valor = 4359 where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'FOR';
 update atributos_personagem set valor = 5309 where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'CON';
 update atributos_personagem set valor = 6200 where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'DES';
@@ -110,7 +123,6 @@ update atributos_personagem set valor = 1240 where personagem_id = 'aaaaaaaa-000
 update atributos_personagem set valor = 1810 where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'VON';
 update atributos_personagem set valor = 3740 where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'PER';
 update atributos_personagem set valor = 570  where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'CAR';
-update atributos_personagem set valor = 7650 where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'ENE';
 update atributos_personagem set valor = 4000 where personagem_id = 'bbbbbbbb-0000-0000-0000-000000000002';
 
 update atributos_personagem set valor = 900 where personagem_id = 'cccccccc-0000-0000-0000-000000000003';
@@ -206,7 +218,7 @@ select check_('criação, edição e reordenação pelo dono persistem, sem alte
 -- ---------- permissões de leitura ----------
 select as_('mestre@x.com');
 select check_('mestre vê o poder total de qualquer ficha',
-  poder_total('bbbbbbbb-0000-0000-0000-000000000002') = 36000);
+  poder_total('bbbbbbbb-0000-0000-0000-000000000002') = 32000);
 select check_('mestre lê seções e entradas de qualquer ficha',
   (select count(*) from secoes) = 6 and (select count(*) from entradas) = 6);
 
@@ -359,16 +371,16 @@ select check_('bloco de maestrias visível de NPC liberado aparece para jogador'
 select check_('jogador vê as três linhas de texto do próprio PC (anotações, maestrias e perícias)',
   (select count(*) from textos_personagem where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 3);
 select check_('jogador vê o próprio PC com poder total',
-  poder_total('aaaaaaaa-0000-0000-0000-000000000001') = 36912);
+  poder_total('aaaaaaaa-0000-0000-0000-000000000001') = 29262);
 select check_('jogador NÃO vê poder total de outro PC',
   poder_total('bbbbbbbb-0000-0000-0000-000000000002') is null);
-select check_('jogador vê a cor de Luca em relação ao próprio PC (ratio 36000/36912 => -0.023)',
-  cor_ameaca('bbbbbbbb-0000-0000-0000-000000000002') = -0.023);
+select check_('jogador vê a cor de Luca em relação ao próprio PC (ratio 32000/29262 => 0.081)',
+  cor_ameaca('bbbbbbbb-0000-0000-0000-000000000002') = 0.081);
 select check_('jogador não pode escolher outra referência',
   cor_ameaca(
     'bbbbbbbb-0000-0000-0000-000000000002',
     'f2400001-0000-0000-0000-000000000001'
-  ) = -0.023);
+  ) = 0.081);
 select check_('jogador não vê cor de NPC sem liberação da cor',
   cor_ameaca('cccccccc-0000-0000-0000-000000000005') is null);
 select check_('jogador não vê cor de NPC não liberado, mesmo com cor liberada',
@@ -441,12 +453,12 @@ select check_('jogador edita o bloco de maestrias do próprio PC (sem erro)',
   t_erro($q$update textos_personagem set texto_md = 'Punhos de Ferro' where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and tipo = 'maestrias'$q$) = false);
 select check_('jogador edita o bloco de maestrias do próprio PC (texto gravado)',
   (select texto_md from textos_personagem where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and tipo = 'maestrias') = 'Punhos de Ferro');
-select check_('jogador marca destaque de atributo do próprio PC (sem erro)',
-  t_erro($q$update atributos_personagem set destaque = true where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'DES'$q$) = false);
-select check_('jogador marca destaque de atributo do próprio PC (valor gravado)',
-  (select destaque from atributos_personagem where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'DES') = true);
-select check_('jogador não altera destaque de atributo de PC alheio',
-  t_erro($q$update atributos_personagem set destaque = true where personagem_id = 'bbbbbbbb-0000-0000-0000-000000000002' and codigo = 'DES'$q$) = false);
+select check_('jogador marca principal de atributo do próprio PC (sem erro)',
+  t_erro($q$update atributos_personagem set principal = true where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'DES'$q$) = false);
+select check_('jogador marca principal de atributo do próprio PC (valor gravado)',
+  (select principal from atributos_personagem where personagem_id = 'aaaaaaaa-0000-0000-0000-000000000001' and codigo = 'DES') = true);
+select check_('jogador não altera principal de atributo de PC alheio',
+  t_erro($q$update atributos_personagem set principal = true where personagem_id = 'bbbbbbbb-0000-0000-0000-000000000002' and codigo = 'DES'$q$) = false);
 select como_postgres();
 select check_('alterações em seção e entrada próprias foram gravadas',
   (select count(*) from secoes where id = 'f2600002-0000-0000-0000-000000000002'
@@ -473,8 +485,8 @@ select como_postgres();
 select check_('seção apagada removeu todas as entradas em cascata',
   (select count(*) from secoes where id = 'f2600001-0000-0000-0000-000000000001') = 0
   and (select count(*) from entradas where secao_id = 'f2600001-0000-0000-0000-000000000001') = 0);
-select check_('destaque de PC alheio continua falso (conferido como mestre/postgres)',
-  (select destaque from atributos_personagem where personagem_id = 'bbbbbbbb-0000-0000-0000-000000000002' and codigo = 'DES') = false);
+select check_('principal de PC alheio continua falso (conferido como mestre/postgres)',
+  (select principal from atributos_personagem where personagem_id = 'bbbbbbbb-0000-0000-0000-000000000002' and codigo = 'DES') = false);
 
 select as_('mestre@x.com');
 select check_('mestre edita seção de qualquer ficha',

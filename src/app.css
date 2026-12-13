@@ -1268,7 +1268,7 @@ button:disabled {
   border-radius: 8px;
 }
 
-.atributo-card--destaque {
+.atributo-card--principal {
   border-color: var(--destaque, #2f5fb3);
   box-shadow: 0 0 0 1px var(--destaque, #2f5fb3);
 }
@@ -1288,7 +1288,7 @@ button:disabled {
   padding: 4px 8px;
 }
 
-.atributo-card__destaque {
+.atributo-card__principal {
   display: flex;
   align-items: center;
   gap: 6px;
