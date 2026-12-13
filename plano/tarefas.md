@@ -177,9 +177,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F2R.3** Migração de `ficha_sistema` (nível, resets, classe, bases, valores atuais, sorte, pontos reservados, energia) e de `bonus_ficha`, com trigger de criação, backfill e RLS que segue os atributos.
   - *Depende de:* F2R.2.
   - *Pronto quando:* toda ficha tem uma linha de `ficha_sistema`; os quatro casos de permissão passam (mestre, jogador, NPC liberado com atributos liberados, NPC sem atributos liberados); o jogador não lê bônus de NPC sem atributos liberados.
-- [ ] **F2R.4** Maestrias e perícias estruturadas (`maestrias_personagem`, `pericias_personagem`), máximo de 5 maestrias por atributo por trigger, visibilidade por linha em NPC, texto antigo preservado. Refaz a F2.7 (banco).
+- [x] **F2R.4** Maestrias e perícias estruturadas (`maestrias_personagem`, `pericias_personagem`), máximo de 5 maestrias por atributo por trigger, visibilidade por linha em NPC, texto antigo preservado. Refaz a F2.7 (banco).
   - *Depende de:* F2R.2.
   - *Pronto quando:* a sexta maestria do mesmo atributo é recusada; maestria oculta de NPC não sai do banco para o jogador; o texto antigo continua legível.
+  - *Situação:* migração `20261216092000_maestrias_pericias.sql` com trigger `limitar_maestrias_por_atributo` (máx. 5 por atributo), checks de nível/ações/pontos de reset e `visivel_ao_jogador` por linha; RLS igual a `textos_ler`/`pode_editar_ficha`. A origem `maestria` dos links passou a apontar para `maestrias_personagem.id` (política `links_ler` e `pode_escrever_origem` atualizadas). `testes_fichas.sql` cobre os três critérios. `database.ts` regenerado.
 - [ ] **F2R.5** Caminhos de energia (`caminhos_personagem`), um por caminho por personagem, segue os atributos.
   - *Depende de:* F2R.2.
   - *Pronto quando:* caminho repetido é recusado e os quatro casos de permissão passam.

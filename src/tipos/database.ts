@@ -277,6 +277,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"maestrias_personagem": {
+                  Row: {
+                    "acoes_extras": number,"atributo": Database["public"]['Enums']["codigo_atributo"],"criado_em": string,"efeito_md": string,"id": string,"nivel": number,"nome": string,"ordem": number | null,"personagem_id": string,"pontos": number,"raridade": string,"tipo": string,"visivel_ao_jogador": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acoes_extras"?: number,"atributo": Database["public"]['Enums']["codigo_atributo"],"criado_em"?: string,"efeito_md"?: string,"id"?: string,"nivel"?: number,"nome": string,"ordem"?: number | null,"personagem_id": string,"pontos"?: number,"raridade"?: string,"tipo"?: string,"visivel_ao_jogador"?: boolean
+                  }
+                  Update: {
+                    "acoes_extras"?: number,"atributo"?: Database["public"]['Enums']["codigo_atributo"],"criado_em"?: string,"efeito_md"?: string,"id"?: string,"nivel"?: number,"nome"?: string,"ordem"?: number | null,"personagem_id"?: string,"pontos"?: number,"raridade"?: string,"tipo"?: string,"visivel_ao_jogador"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maestrias_personagem_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"midia_referencias": {
                   Row: {
                     "midia_id": string,"origem_id": string,"origem_tipo": string
@@ -391,6 +411,26 @@ isOneToOne: true
                   Relationships: [
                     {
       foreignKeyName: "pendencias_mestre_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pericias_personagem": {
+                  Row: {
+                    "atributo": Database["public"]['Enums']["codigo_atributo"] | null,"criado_em": string,"custo": string,"efeito_md": string,"id": string,"nivel": number | null,"nome": string,"ordem": number | null,"personagem_id": string,"visivel_ao_jogador": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atributo"?: Database["public"]['Enums']["codigo_atributo"] | null,"criado_em"?: string,"custo"?: string,"efeito_md"?: string,"id"?: string,"nivel"?: number | null,"nome": string,"ordem"?: number | null,"personagem_id": string,"visivel_ao_jogador"?: boolean
+                  }
+                  Update: {
+                    "atributo"?: Database["public"]['Enums']["codigo_atributo"] | null,"criado_em"?: string,"custo"?: string,"efeito_md"?: string,"id"?: string,"nivel"?: number | null,"nome"?: string,"ordem"?: number | null,"personagem_id"?: string,"visivel_ao_jogador"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pericias_personagem_personagem_id_fkey"
       columns: ["personagem_id"]
 isOneToOne: false
       referencedRelation: "personagens"

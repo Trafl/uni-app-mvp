@@ -19,6 +19,15 @@ begin
   else raise exception 'FAIL: %', p_msg; end if;
 end $$;
 
+-- Executa um SQL esperando erro (constraint, trigger, RLS). Retorna true se falhou.
+create or replace function t_erro(p_sql text) returns boolean language plpgsql as $$
+begin
+  execute p_sql;
+  return false;
+exception when others then
+  return true;
+end $$;
+
 -- ---------- cenário ----------
 insert into usuarios_autorizados (email, papel) values
   ('f2.mestre@exemplo.com', 'mestre'),
@@ -322,6 +331,125 @@ declare v int;
 begin
   select poder_total('f2000001-0000-4000-8000-000000000001') into v;
   perform check_(v is not null, 'mestre vê o poder total de PC alheio');
+end $$;
+
+select como_postgres();
+
+-- ---------- MAESTRIAS E PERÍCIAS (F2R.4) ----------
+select como_postgres();
+select check_(
+  t_erro($q$insert into maestrias_personagem (personagem_id, nome, tipo, atributo, pontos)
+    values ('f2000001-0000-4000-8000-000000000001', 'Reset X', 'reset', 'FOR', 10)$q$),
+  'maestria de reset não aceita pontos');
+select check_(
+  t_erro($q$insert into maestrias_personagem (personagem_id, nome, atributo, nivel)
+    values ('f2000001-0000-4000-8000-000000000001', 'Nível 6', 'FOR', 6)$q$),
+  'maestria recusa nível acima de 5');
+select check_(
+  t_erro($q$insert into maestrias_personagem (personagem_id, nome, atributo, acoes_extras)
+    values ('f2000001-0000-4000-8000-000000000001', 'Ações 6', 'FOR', 6)$q$),
+  'maestria recusa ações extras acima de 5');
+select check_(
+  t_erro($q$insert into pericias_personagem (personagem_id, nome, nivel)
+    values ('f2000001-0000-4000-8000-000000000001', 'Perícia 9', 9)$q$),
+  'perícia recusa nível fora de 1 a 5');
+
+insert into maestrias_personagem (id, personagem_id, nome, atributo, acoes_extras, visivel_ao_jogador) values
+  ('f2a00001-0000-4000-8000-000000000001', 'f2000001-0000-4000-8000-000000000001', 'Corpo Relâmpago', 'AGI', 1, false),
+  ('f2a00002-0000-4000-8000-000000000002', 'f2000001-0000-4000-8000-000000000001', 'M1 FOR', 'FOR', 0, false),
+  ('f2a00003-0000-4000-8000-000000000003', 'f2000001-0000-4000-8000-000000000001', 'M2 FOR', 'FOR', 0, false),
+  ('f2a00004-0000-4000-8000-000000000004', 'f2000001-0000-4000-8000-000000000001', 'M3 FOR', 'FOR', 0, false),
+  ('f2a00005-0000-4000-8000-000000000005', 'f2000001-0000-4000-8000-000000000001', 'M4 FOR', 'FOR', 0, false),
+  ('f2a00006-0000-4000-8000-000000000006', 'f2000004-0000-4000-8000-000000000004', 'Maestria visível NPC', 'CON', 0, true),
+  ('f2a00007-0000-4000-8000-000000000007', 'f2000004-0000-4000-8000-000000000004', 'Maestria oculta NPC', 'DES', 0, false),
+  ('f2a00008-0000-4000-8000-000000000008', 'f2000006-0000-4000-8000-000000000006', 'Maestria só nome', 'INT', 0, true);
+
+insert into pericias_personagem (id, personagem_id, nome, nivel, atributo, visivel_ao_jogador) values
+  ('f2b00001-0000-4000-8000-000000000001', 'f2000001-0000-4000-8000-000000000001', 'Furtividade', 2, 'AGI', false),
+  ('f2b00002-0000-4000-8000-000000000002', 'f2000004-0000-4000-8000-000000000004', 'Perícia visível NPC', null, null, true),
+  ('f2b00003-0000-4000-8000-000000000003', 'f2000006-0000-4000-8000-000000000006', 'Perícia só nome', 1, 'PER', true);
+
+insert into maestrias_personagem (personagem_id, nome, atributo)
+  values ('f2000001-0000-4000-8000-000000000001', 'M5 FOR', 'FOR');
+select check_(
+  t_erro($q$insert into maestrias_personagem (personagem_id, nome, atributo)
+    values ('f2000001-0000-4000-8000-000000000001', 'M6 FOR', 'FOR')$q$),
+  'sexta maestria do mesmo atributo é recusada');
+select check_(
+  not t_erro($q$insert into maestrias_personagem (personagem_id, nome, atributo)
+    values ('f2000001-0000-4000-8000-000000000001', 'M2 CAR', 'CAR')$q$),
+  'maestria em atributo com menos de 5 passa');
+select check_(
+  (select count(*) from maestrias_personagem where personagem_id = 'f2000004-0000-4000-8000-000000000004') = 2,
+  'maestrias do NPC liberado gravadas');
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from maestrias_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 7, 'dona lê as maestrias do próprio PC');
+  select count(*) into v from pericias_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 1, 'dona lê as perícias do próprio PC');
+  select count(*) into v from textos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and tipo = 'maestrias';
+  perform check_(v = 1, 'texto antigo de maestrias continua legível');
+  update maestrias_personagem set nome = 'Corpo Relâmpago II'
+  where id = 'f2a00001-0000-4000-8000-000000000001';
+  perform check_(found, 'dona edita maestria do próprio PC');
+  delete from maestrias_personagem where id = 'f2a00008-0000-4000-8000-000000000008';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'dona não apaga maestria de NPC');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from maestrias_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'outra jogadora não lê maestrias de PC alheio');
+  select count(*) into v from pericias_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'outra jogadora não lê perícias de PC alheio');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  -- NPC liberado (f2000004): só a linha visível chega ao jogador.
+  select count(*) into v from maestrias_personagem where personagem_id = 'f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 1, 'jogadora lê só a maestria visível do NPC liberado');
+  select count(*) into v from maestrias_personagem where id = 'f2a00006-0000-4000-8000-000000000006';
+  perform check_(v = 1, 'maestria visível do NPC liberado aparece');
+  select count(*) into v from maestrias_personagem where id = 'f2a00007-0000-4000-8000-000000000007';
+  perform check_(v = 0, 'maestria oculta do NPC liberado não aparece');
+  select count(*) into v from pericias_personagem where personagem_id = 'f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 1, 'jogadora lê perícia visível do NPC liberado');
+  -- NPC não liberado (f2000005): nada vaza. NPC só com nome liberado
+  -- (f2000006): a linha marcada como visível aparece, como nos textos.
+  select count(*) into v from maestrias_personagem where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  perform check_(v = 0, 'maestrias de NPC não liberado não aparecem');
+  select count(*) into v from maestrias_personagem where personagem_id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 1, 'maestria visível de NPC só com nome liberado aparece');
+  select count(*) into v from pericias_personagem where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  perform check_(v = 0, 'perícias de NPC não liberado não aparecem');
+  select count(*) into v from pericias_personagem where personagem_id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 1, 'perícia visível de NPC só com nome liberado aparece');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from maestrias_personagem;
+  perform check_(v >= 9, 'mestre lê todas as maestrias');
+  select count(*) into v from pericias_personagem;
+  perform check_(v >= 3, 'mestre lê todas as perícias');
+  update maestrias_personagem set efeito_md = '**novo**'
+  where id = 'f2a00007-0000-4000-8000-000000000007';
+  perform check_(found, 'mestre edita maestria oculta de NPC');
+  update maestrias_personagem set efeito_md = ''
+  where id = 'f2a00007-0000-4000-8000-000000000007';
 end $$;
 
 select como_postgres();
