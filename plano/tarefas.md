@@ -1,6 +1,6 @@
 # Tarefas do MVP
 
-**Base:** `plano/plano-tecnico.md` e spec v1.35.
+**Base:** `plano/plano-tecnico.md`, spec v1.39 e, para a ficha, `plano/plano-reforma-ficha.md`.
 **Como usar:** cada fase vira uma branch `feature/fN-nome` a partir da `develop`, com um PR para a `develop`. Uma tarefa só é concluída quando o critério de pronto dela passa.
 **Marcação:** ⚠ indica tarefa que depende de você (conta, painel ou decisão). As demais eu faço.
 
@@ -69,12 +69,14 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F1.1.
   - *Pronto quando:* toda ficha nova tem exatamente nove atributos, mesmo zerados ou negativos.
   - *Situação:* enums, tabelas, trigger e tipos TypeScript já estavam nas migrações e tipos ativos; não foi criada migração redundante. Testes SQL confirmam os nove atributos exatos para PC e NPC, valores zero e negativos. `supabase db reset` e suítes SQL passam; build, testes unitários e E2E passam. A lista local de `pivolluz@gmail.com` (mestre) e `uniappmvc@gmail.com` (jogador) foi restaurada após o reset.
+  - *Revisada na spec v1.39:* a ficha passa a ter oito atributos (ENE sai) e ganha a linha de `ficha_sistema`; refeita na F2R.2 e na F2R.3.
 - [x] **F2.2** Cabeçalho em linhas (`campos_cabecalho`): criar, editar e reordenar campos livres, com visibilidade campo a campo em NPC.
   - *Pronto quando:* campo oculto de NPC não sai do banco para o jogador.
   - *Situação:* políticas e tipos já estavam nas migrações ativas. Suíte SQL ampliada para validar criação, edição, ordenação e visibilidade: o mestre vê e altera tudo, o jogador edita o próprio PC, e campos ocultos ou de NPC não liberado não chegam ao jogador. `supabase db reset` e suítes SQL passam; build, testes unitários e E2E passam. A lista local de `pivolluz@gmail.com` (mestre) e `uniappmvc@gmail.com` (jogador) foi restaurada após o reset.
 - [x] **F2.3** Atributos: valor inteiro, dado (até 20 caracteres) e destaque. Poder total pela função SQL.
   - *Pronto quando:* o poder total aparece só para o mestre e o dono, e o jogador não recebe o número de outra ficha.
   - *Situação:* schema, políticas e função SQL já existiam nas migrações; suíte ampliada para validar dados de até 20 caracteres, rejeição de texto acima do limite e de valor não inteiro, além do poder total para mestre e dono e do retorno nulo para outro jogador. Reset e suítes locais passam (90 testes de fichas e 4 de login); build, 8 testes unitários e 1 E2E passam. A lista local do mestre e do jogador foi restaurada após o reset; será necessário autenticar novamente.
+  - *Revisada na spec v1.39:* dado validado entre D4 e D100, `principal` no lugar de `destaque` e coluna de sacrifício; banco na F2R.2 e interface na F2R.8. O poder total soma oito atributos.
 - [x] **F2.4** Cálculo e permissões SQL da cor de ameaça (spec 5.8), calculada sob demanda.
   - Função com logaritmo de base 3 e fator extremo lido de `configuracao_mesa`.
   - O mestre pode informar qualquer PC como referência; o jogador usa sempre o PC ativo.
@@ -82,6 +84,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.3.
   - *Pronto quando:* os exemplos numéricos da spec 5.8, os casos sem cor e as permissões passam na suíte SQL local.
   - *Situação:* a função SQL já existente foi validada nos pontos da tabela, nos limites, com fator configurável e para mestre, jogador, NPC liberado e não liberado. As 139 verificações da suíte SQL passaram.
+  - *Revisada na spec v1.39:* a fórmula não muda; só os fixtures que usam ENE (F2R.2).
 - [x] **F2.5** Paleta de dez pontos e interpolação LAB no front com chroma-js, com testes unitários nos pontos e na transição de 1,3 para 1,6.
   - *Depende de:* F2.4.
   - *Pronto quando:* 1,3 aparece verde escuro e 1,6 vermelho claro, com degradê contínuo entre eles.
@@ -92,6 +95,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F2.7** Blocos de texto (`textos_personagem`) para anotações, maestrias e perícias, com o mesmo editor. Anotações ficam no fim da ficha.
   - *Pronto quando:* os três blocos salvam, e o bloco de NPC só aparece para o jogador quando marcado.
   - *Situação:* editor integrado à ficha do jogador com salvamento individual dos três blocos e anotações no fim; a visibilidade de NPC continua protegida pelo RLS. Build, 34 testes unitários e 1 E2E passaram, e o usuário confirmou manualmente que os textos persistem após recarregar. Manual correspondente: ficha do personagem; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
+  - *Revisada na spec v1.39:* maestrias e perícias deixam de ser texto livre; banco na F2R.4 e interface na F2R.9. As anotações não mudam.
 - [x] **F2.8** Editor de markdown com react-markdown e rehype-sanitize, sem HTML embutido. Usado em entradas, anotações e blocos de texto, com:
   - comando `/` para links (busca na lista da F6.4);
   - imagens embutidas com o botão "Inserir imagem" (seletor da F3.9), lado maior de até 1600 px.
@@ -103,6 +107,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F2.10** Versões: "Salvar versão" com nome e data opcionais, restauração com salvamento prévio e limite de 5 por ficha.
   - *Pronto quando:* a sexta versão apaga a mais antiga, e a restauração cria a versão "Antes de restaurar". Versões de NPC só para o mestre.
   - *Situação:* Concluída em 18/10/2026. Backend já existia (`salvar_versao`/`restaurar_versao` + trigger `limitar_versoes`); adicionados `versoes.ts` e `EditorVersoes` (salvar com nome opcional, lista datada, restaurar com confirmação) na ficha do PC, com auto-refresh dos editores após restaurar. Suíte SQL cobre limite de 5, "Antes de restaurar" e bloqueio de versão de NPC para o jogador. Build, 90 testes e validação manual passam.
+  - *Revisada na spec v1.39:* versões com os dados novos e compatíveis com as antigas (F2R.7).
 - [x] **F2.11** Morte de PC pelo mestre: arquiva a ficha e abre a pendência de itens. A ficha fica só para leitura, e visível a todos os jogadores conforme a F2.21.
   - *Depende de:* F4.5 para a decisão de itens. Pode ser feita antes, com a pendência só registrada.
   - *Pronto quando:* a ficha vira somente leitura, e o mestre vê o aviso.
@@ -110,6 +115,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F2.12** Suíte de permissão de fichas: textos, atributos, versões, morte e cabeçalho.
   - *Pronto quando:* todos os testes de fichas passam no Supabase local.
   - *Situação:* Concluída em 18/10/2026. Nova suíte `supabase/tests/testes_fichas.sql` com 35 verificações: dono lê/edita textos, atributos e cabeçalho do próprio PC; jogadora não acessa PC alheio; NPC liberado expõe só o marcado como visível; atributos de NPC exigem `atributos_liberados_ao_jogador`; versões e `marcar_morte_pc` restritas; ficha arquivada vira somente leitura para o dono; pendências só do mestre. Reexecutável (fixtures com ids fixos, PCs reativados e pendências limpas no setup). 35 PASS no Supabase local.
+  - *Revisada na spec v1.39:* suíte de permissão refeita com as tabelas novas (F2R.12).
 - [x] **F2.13** Aba Fichas do mestre: lista de fichas de PC, ativas e arquivadas separadas, com busca e paginação (F0.9). Abrir, criar e editar qualquer ficha.
   - *Depende de:* F0.9.
   - *Pronto quando:* o mestre abre a ficha de qualquer PC, e a busca encontra um PC arquivado pelo nome.
@@ -122,20 +128,25 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.14, F2.2, F2.6, F2.7, F3.12.
   - *Pronto quando:* liberar só o nome não mostra mais nada ao jogador, e a cor e os atributos continuam separados.
   - *Situação:* Concluída em 18/10/2026. `PainelLiberacaoNpc` aparece na ficha de NPC para o mestre: checkboxes separados para nome, cor de ameaça e atributos (`personagens`), um por campo de cabeçalho, seção e bloco de texto; ícone/retrato seguem no toggle das imagens (F3.12). Suíte SQL prova que NPC com só o nome liberado expõe apenas a linha do personagem (40 verificações). Na mesma entrega entrou o `EditorAtributos` (nove atributos, valor inteiro livre, dado ≤20, destaque) — a ficha não tinha editor de atributos; o save usa UPDATE por linha porque o RLS não tem policy de INSERT. Build, 94 testes e E2E passam; validado manualmente pelo usuário.
+  - *Revisada na spec v1.39:* painel de liberação com os blocos novos (F2R.10).
 - [x] **F2.16** Aba NPC do jogador: lista só os NPCs liberados, com nome e ícone, com busca e paginação (F0.9). Abrir mostra só o que foi liberado.
   - *Depende de:* F2.15, F0.9.
   - *Pronto quando:* NPC não liberado não aparece na lista, nem por busca.
   - *Situação:* Concluída em 18/10/2026. Tela do jogador ganhou abas "Minha ficha" e "NPCs". A aba lista só NPCs liberados (RLS filtra na query — nem a busca os encontra) com ícone ou imagem padrão, nome, busca e paginação. Abrir mostra `FichaNpcLeitura` somente leitura com apenas o liberado: retrato, atributos em grade, campos de cabeçalho, seções/entradas e textos — todos em markdown via `MarkdownTexto`. Build, 94 testes e E2E passam; validado manualmente pelo usuário.
+  - *Revisada na spec v1.39:* leitura de NPC com os blocos novos (F2R.10).
 - [x] **F2.17** Aba Ficha do jogador: a ficha do PC ativo com a visibilidade da spec 5.3. Sem PC ativo, leva à tela inicial (F1.4).
   - *Depende de:* F2.2, F2.3, F2.6, F2.7.
   - *Pronto quando:* o jogador não vê atributo, ficha ou poder total de outro PC.
   - *Situação:* Concluída em 18/10/2026. A aba "Minha ficha" já exibia o PC ativo com editores; faltavam os itens da spec 5.3 sem UI. Adicionados `EditorCabecalho` (criar/editar/apagar campos chave-valor com ordem automática), `ResumoAmeaca` (poder total + cor de ameaça calculada via RPCs `poder_total`/`cor_ameaca`) e camada `cabecalho.ts`/`ameaca.ts`, montados na `FichaCompleta` para mestre e PC. Suíte `testes_fichas.sql` ganhou 5 verificações de permissão de poder total/cor (45 PASS) e passou a restaurar as flags de liberação dos NPCs de fixture, que a UI do painel podia alterar. Build, 94 testes e E2E passam.
+  - *Revisada na spec v1.39:* aba Ficha recomposta (F2R.8, F2R.9 e F2R.11).
 - [x] **F2.18** Estrutura da ficha com as abas da spec 5.3: Ficha, Itens, Conhecimentos, Relações, Anotações e Notas do mestre (esta última só para o mestre).
   - *Depende de:* F2.17.
   - *Pronto quando:* as abas aparecem na ordem da spec, e a aba de notas do mestre não aparece para o jogador.
   - *Situação:* Concluída em 18/10/2026. `FichaCompleta` passou a renderizar `AbasFicha` com as abas na ordem da spec: Ficha (resumo, ameaça, liberação, cabeçalho, atributos, imagens, maestrias/perícias acima das seções, versões), Itens (ativos/inativos, leitura), Conhecimentos (liberados pelo mestre + criados pelo jogador), Relações (nome, tipo, afinidade em corações e nota) e Anotações (bloco próprio). "Notas do mestre" só entra na lista quando `papel === 'mestre'` — o jogador nunca a vê (aba ausente + RLS). `EditorTextos` ganhou prop `tipos` para filtrar blocos. Build, 95 testes e E2E passam; validado manualmente pelo usuário.
+  - *Revisada na spec v1.39:* as abas não mudam; só o conteúdo da aba Ficha (F2R.8, F2R.9 e F2R.11).
 - [ ] **F2.20** Liberação de ficha de PC (spec 5.10): o dono escolhe, para cada jogador, as partes visíveis (mesma lista dos NPCs). Tela de liberação, revogar a qualquer momento, e PC novo não herda liberações. Mestre sempre vê. O jogador acessa a ficha liberada pela aba Relações e pelos links de PC.
-  - *Depende de:* F2.15, F5.2, F2.17.
+  - *Depende de:* F2.15, F5.2, F2.17, F2R.12.
+  - *Spec v1.39:* recursos, passivos, energia e bônus seguem a parte atributos; equipamentos seguem a parte itens; maestrias e perícias seguem a parte maestrias e perícias. Não há parte nova.
   - *Pronto quando:* jogador sem liberação não abre a ficha, e jogador liberado vê só as partes marcadas.
 - [ ] **F2.21** Ficha arquivada: visível a todos os jogadores, inteira e somente para leitura, sem as notas do mestre.
   - *Depende de:* F2.11, F2.20.
@@ -144,8 +155,53 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.5, F2.13, F2.14, F2.15, F2.16, F2.17, F5.2.
   - *Pronto quando:* o seletor do mestre lista PCs como referência; as cores aparecem nos contextos de ficha, listas e relações corretos para cada papel, e os casos sem cor respeitam a F2.4.
 - [ ] **F2.19** Suíte de permissão e fluxos de NPC e de liberação de PC: criação, liberação em partes, visualização do jogador e ficha arquivada.
-  - *Depende de:* F2.15, F2.16.
-  - *Pronto quando:* testes de permissão e o fluxo no navegador passam para NPC liberado e não liberado.
+  - *Depende de:* F2.15, F2.16, F2R.12.
+  - *Pronto quando:* testes de permissão e o fluxo no navegador passam para NPC liberado e não liberado, já com os blocos novos da ficha (spec v1.39).
+
+## F2R. Reforma da ficha (spec v1.39)
+
+**Roteiro:** `plano/plano-reforma-ficha.md` (schema alvo, módulo de cálculo, ordem e armadilhas).
+**Regra da fase:** as tarefas F2.1, F2.3, F2.4, F2.7, F2.10, F2.12, F2.15, F2.16, F2.17 e F2.18 continuam marcadas como concluídas (histórico) e são refeitas aqui. Enquanto a F2R não terminar, não executar F2.19 a F2.22, F4.1, F4.2, F4.6 a F4.9 e F10.1.
+
+- [ ] **F2R.0** Spec v1.39, plano da reforma e tarefas atualizados.
+  - *Pronto quando:* a PR da documentação é aprovada e mesclada pelo dono.
+  - *Situação:* decisões D1 a D9 respondidas pelo dono em 13/12/2026 (Estamina pelo Códice, ENE removido, nível, resets e classe como campos próprios, base de Estamina 1.480, itens e equipamentos com a mesma lógica, campos calculados automáticos com bônus manuais, +100 pontos de reset à mão). Entra com a PR de documentação; o dono marca `[x]` ao mesclar.
+- [ ] **F2R.1** Módulo de cálculo em TypeScript puro (`src/features/fichas/regras/`): tabelas, aritmética em inteiros, passivos, recursos, bônus manuais e próximo nível de maestria.
+  - *Depende de:* F2R.0.
+  - *Pronto quando:* os testes unitários reproduzem todos os números da ficha da Trafal (poder total 2.924, carga 326 kg, velocidade 24,1 m/s, redução física 15,9%, redução mágica 6,1%, ações rápidas 3, ações por turno 3, PM 305, HP 60.700, Estamina 8.280, 8.630 com +350) e os casos extras do plano (níveis ganhos com 0, 1 e 2 resets, 21,45% vira 21,5%, teto de 80%, dado vazio, classe mágica). O HP conta os 149 níveis do ciclo anterior (spec 5.11).
+- [ ] **F2R.2** Migração dos atributos: oito (sem ENE), dado validado, `destaque` vira `principal`, coluna de sacrifício. Refaz a F2.1, a F2.3 (banco) e os fixtures da F2.4.
+  - *Depende de:* F2R.0.
+  - *Pronto quando:* ficha nova tem exatamente oito atributos; dado fora da lista é recusado; as suítes SQL existentes passam já ajustadas; as tarefas anteriores continuam passando com 8 atributos.
+- [ ] **F2R.3** Migração de `ficha_sistema` (nível, resets, classe, bases, valores atuais, sorte, pontos reservados, energia) e de `bonus_ficha`, com trigger de criação, backfill e RLS que segue os atributos.
+  - *Depende de:* F2R.2.
+  - *Pronto quando:* toda ficha tem uma linha de `ficha_sistema`; os quatro casos de permissão passam (mestre, jogador, NPC liberado com atributos liberados, NPC sem atributos liberados); o jogador não lê bônus de NPC sem atributos liberados.
+- [ ] **F2R.4** Maestrias e perícias estruturadas (`maestrias_personagem`, `pericias_personagem`), máximo de 5 maestrias por atributo por trigger, visibilidade por linha em NPC, texto antigo preservado. Refaz a F2.7 (banco).
+  - *Depende de:* F2R.2.
+  - *Pronto quando:* a sexta maestria do mesmo atributo é recusada; maestria oculta de NPC não sai do banco para o jogador; o texto antigo continua legível.
+- [ ] **F2R.5** Caminhos de energia (`caminhos_personagem`), um por caminho por personagem, segue os atributos.
+  - *Depende de:* F2R.2.
+  - *Pronto quando:* caminho repetido é recusado e os quatro casos de permissão passam.
+- [ ] **F2R.6** Itens e equipamentos: categoria, dado da arma e bônus em `itens`, com check de consistência.
+  - *Depende de:* F2R.0.
+  - *Pronto quando:* item com dado da arma é recusado; equipamento aceita dado e bônus; reivindicar, transferir e retirar continuam funcionando.
+- [ ] **F2R.7** Versões: `salvar_versao` e `restaurar_versao` com os dados novos e compatíveis com versões antigas. Refaz a F2.10.
+  - *Depende de:* F2R.3, F2R.4, F2R.5.
+  - *Pronto quando:* salvar e restaurar devolve atributos, recursos, bônus, maestrias, perícias e caminhos; uma versão salva antes da migração (com ENE e `destaque`) restaura sem erro e sem tocar nas listas novas.
+- [ ] **F2R.8** Interface da aba Ficha, parte 1: Recursos (com estrelas de reset), Atributos novos, Passivos calculados e bônus manuais. Refaz a F2.3 (interface) e a F2.17.
+  - *Depende de:* F2R.1, F2R.3.
+  - *Pronto quando:* a ficha da Trafal exibe os valores da F2R.1; um bônus de +350 em Estamina mostra 8.280, 350 e 8.630; trocar o nível, os resets ou um atributo recalcula na hora.
+- [ ] **F2R.9** Interface da aba Ficha, parte 2: maestrias, perícias e caminhos, com próximo nível automático e texto antigo. Refaz a F2.7 (interface) e a F2.18.
+  - *Depende de:* F2R.4, F2R.5, F2R.8.
+  - *Pronto quando:* o atributo sem maestria mostra o bônus efetivo marcado como "sem maestria"; a maestria Corpo Relâmpago soma +1 nas ações por turno; o aviso de 5 maestrias aparece.
+- [ ] **F2R.10** NPC: leitura do jogador e painel de liberação com os blocos novos. Refaz a F2.15 e a F2.16.
+  - *Depende de:* F2R.8, F2R.9.
+  - *Pronto quando:* NPC com só o nome liberado não mostra recursos, passivos nem maestrias; liberar os atributos mostra recursos, passivos, energia e bônus; maestria e perícia aparecem só nas linhas marcadas.
+- [ ] **F2R.11** Equipamentos ativos em leitura na aba Ficha, grupos Itens e Equipamentos na aba Itens, e cola de mesa.
+  - *Depende de:* F2R.6, F2R.8.
+  - *Pronto quando:* a cola mostra as tabelas do Códice e os custos de Estamina 50, 70, 45 e 0; equipamento ativo aparece na ficha com dado e bônus.
+- [ ] **F2R.12** Suíte de permissão, fluxo no navegador e fechamento: atualizar os testes SQL e E2E da ficha e revisar a spec e o README. Refaz a F2.12.
+  - *Depende de:* F2R.1 a F2R.11.
+  - *Pronto quando:* a suíte SQL passa com as tabelas novas nos quatro casos; o E2E cobre preencher a ficha, ver os passivos e restaurar uma versão antiga; build, testes unitários e E2E passam.
 
 ## F3. Imagens e biblioteca
 
@@ -199,9 +255,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F4. Itens
 
-- [ ] **F4.1** Migração e tipos de item, com ID de 10 caracteres gerado no cliente e validado no banco.
+- [ ] **F4.1** Migração e tipos de item, com ID de 10 caracteres gerado no cliente e validado no banco. Categoria, dado da arma e bônus entram na F2R.6.
   - *Pronto quando:* ID com menos de 10 caracteres é recusado, e ID repetido também.
-- [ ] **F4.2** Criação: jogador cria na própria ficha, mestre cria no armazém.
+- [ ] **F4.2** Criação: jogador cria na própria ficha, mestre cria no armazém. Escolha da categoria (item ou equipamento); equipamento aceita dado da arma e bônus.
   - *Pronto quando:* o teste confirma o destino de cada papel.
 - [ ] **F4.3** Reivindicar item pela função SQL, em uma única operação. Campo para digitar o ID na aba Itens.
   - *Pronto quando:* duas reivindicações simultâneas do mesmo item deixam só uma vencedora.
@@ -213,7 +269,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* item oculto de NPC, e a imagem dele, não aparecem para o jogador.
 - [ ] **F4.7** Suíte de permissão de itens: armazém, ativo, inativo, NPC e PC arquivado.
   - *Pronto quando:* todos os testes de itens passam.
-- [ ] **F4.9** Lista de itens (aba Itens da ficha e Armazém do mestre) com busca por nome e paginação (F0.9). Abas de ativos e inativos.
+- [ ] **F4.9** Lista de itens (aba Itens da ficha e Armazém do mestre) com busca por nome e paginação (F0.9). Abas de ativos e inativos, com os grupos Itens e Equipamentos.
   - *Depende de:* F0.9, F4.6.
   - *Pronto quando:* a busca encontra o item pelo nome, e a lista pagina com mais de 20 itens.
 - [ ] **F4.8** Imagem do item: enviar ou escolher da biblioteca, tamanho de ícone. Imagem de item de NPC segue a flag de visibilidade. Trocar mantém a anterior na biblioteca.
@@ -243,7 +299,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* a árvore abre, a pasta com data mostra a data, e apagar com documentos exige a escolha.
 - [ ] **F6.3** Liberação por ficha, com allowlist em `liberacoes_lore`. Diálogo ao liberar uma pasta: "Liberar tudo" (recursivo, inclusive o que for criado depois) ou "Selecionar" (árvore com caixas de marcação, só o marcado, sem filhos). Liberar documento isolado e revogar.
   - *Pronto quando:* PC novo não herda liberações, e revogar faz o nó sumir para o jogador.
-- [ ] **F6.4** Links com `/`: busca em índice local, com o caminho de cada nó, que também encontra NPCs, PCs e itens. Gravação como `lore:ID`, de modo que mover o nó não quebra o link. Teclado: setas e Enter. Celular: lista logo abaixo do cursor.
+- [ ] **F6.4** Links com `/`: busca em índice local, com o caminho de cada nó, que também encontra NPCs, PCs e itens. Gravação como `lore:ID`, de modo que mover o nó não quebra o link. Teclado: setas e Enter. Celular: lista logo abaixo do cursor. Spec v1.39: a origem `maestria` do link aponta para `maestrias_personagem.id`.
   - *Pronto quando:* mover o nó não quebra o link, e o `/` encontra nomes repetidos pelo caminho.
 - [ ] **F6.5** Exibição dos links: nome do destino, "conteúdo não liberado" sem o nome, "conteúdo removido", e a lista "Referenciado por" no fim do documento. Link para PC mostra o nome, e abre a ficha só para o dono e o mestre. Na ficha de PC, a lista "Citado em" para o dono e o mestre. Um link não libera nada.
   - *Pronto quando:* o título de um nó não liberado não aparece para o jogador, e a lista "Referenciado por" só mostra nós visíveis.
@@ -304,7 +360,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F10. Backup
 
-- [ ] **F10.1** Exportação do JSON com o escopo de cada papel (spec 10).
+- [ ] **F10.1** Exportação do JSON com o escopo de cada papel (spec 10). Inclui recursos, bônus, maestrias, perícias e caminhos (spec v1.39).
   - *Pronto quando:* o JSON do jogador não contém dados de outros personagens nem de NPC não liberado.
 - [ ] **F10.2** Exportação dos documentos e conhecimentos como `.md`, com as imagens em pasta ao lado, trocando `midia:ID` por caminho relativo.
   - *Depende de:* F3.7.
@@ -314,7 +370,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F11. Offline, acabamento e manuais
 
-- [ ] **F11.1** Manuais do jogador e do mestre no README, cobrindo a seção 11 da spec. Incluir: o chat não entrega mensagem a quem estava offline, o iPhone está fora do escopo, e o projeto do Supabase pausa após 1 semana sem uso (como reativar).
+- [ ] **F11.1** Manuais do jogador e do mestre no README, cobrindo a seção 11 da spec (inclui recursos, passivos e bônus manuais, maestrias e perícias estruturadas e a categoria de item). Incluir: o chat não entrega mensagem a quem estava offline, o iPhone está fora do escopo, e o projeto do Supabase pausa após 1 semana sem uso (como reativar).
   - *Pronto quando:* o README tem os dois manuais e os pontos de ênfase da seção 11.
 - [ ] **F11.2** Cache offline do shell e dos dados já carregados. Lore e fichas carregadas sob demanda, para abrir rápido.
   - *Pronto quando:* com o navegador sem rede, o app abre e mostra o último estado.
@@ -323,7 +379,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F12. Fechamento
 
-- [ ] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça e poder total (spec 13).
+- [ ] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça, poder total e cálculo de passivos e recursos (spec 13).
   - *Pronto quando:* todos passam.
 - [ ] **F12.2** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime de verdade.
   - *Pronto quando:* todos os testes passam no projeto real.

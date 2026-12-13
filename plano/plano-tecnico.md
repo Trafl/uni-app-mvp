@@ -1,6 +1,6 @@
 # Plano técnico do MVP
 
-**Base:** spec v1.35 (`spec/spec-rpg-mvp-v1.35.md`), schema v1.26 (`db/schema-rpg-mvp-v1.26.sql`).
+**Base:** spec v1.39 (`spec/spec-rpg-mvp-v1.39.md`), schema v1.26 mais as migrações da reforma da ficha (`plano/plano-reforma-ficha.md`).
 **Status:** rascunho para revisão. Define a ordem de construção e as decisões técnicas que a spec deixou abertas. Não repete regras de produto: quando algo for regra, vale a spec.
 
 ---
@@ -99,13 +99,19 @@ Cada fase termina com o que está funcionando e testado. A ordem segue a depend�
 - **Pronto quando:** e-mail não cadastrado é recusado; jogador cadastrado entra; mestre cadastra e vê a lista.
 
 ### F2. Fichas
-- Identidade de PC e NPC, nome, cabeçalho em linhas, nove atributos fixos, destaque.
+- Identidade de PC e NPC, nome, cabeçalho em linhas, oito atributos fixos (v1.39), marcação Principal.
 - Seções e entradas, com apagar seção mostrando a contagem de entradas.
 - Blocos de texto (anotações, maestrias e perícias), com o mesmo editor e o comando `/` (spec 5.9).
 - Cor de ameaça e poder total pelas funções SQL, e a paleta e a interpolação no front (spec 5.8).
 - Notas do mestre, versões (5 por ficha, restauração com salvamento prévio).
 - Morte de PC pelo mestre, com ficha arquivada e pendência de itens.
 - **Pronto quando:** a suíte de permissão de fichas passa e a cor bate com a tabela de exemplos da spec 5.8.
+
+### F2R. Reforma da ficha (spec v1.39)
+- Ficha no novo modelo: oito atributos, dado escolhido, recursos, passivos e bônus efetivo calculados no navegador, bônus manuais, nível, resets e classe como campos próprios, maestrias e perícias estruturadas, caminhos de energia, categoria de item e cola de mesa.
+- Tabelas novas: `ficha_sistema`, `bonus_ficha`, `maestrias_personagem`, `pericias_personagem` e `caminhos_personagem`. Colunas novas em `atributos_personagem` e `itens`. Versões e testes de permissão atualizados.
+- Roteiro, schema alvo, módulo de cálculo e ordem em `plano/plano-reforma-ficha.md`. Tarefas F2R.1 a F2R.12 em `plano/tarefas.md`.
+- **Pronto quando:** a ficha da Trafal mostra os valores calculados da spec 5.11 (HP 60.700, Estamina 8.280, carga 326 kg etc.) e a suíte de permissão passa com as tabelas novas.
 
 ### F3. Imagens e biblioteca
 - Componente de upload: nome, etiquetas obrigatórias, pré-visualização, aviso de resolução, pixel art.
@@ -169,13 +175,13 @@ Cada fase termina com o que está funcionando e testado. A ordem segue a depend�
 - Testes de permissão rodando no Supabase real, com login Google, Storage e Realtime de verdade.
 - Fluxos completos no navegador da spec 13.
 - README com os manuais completos.
-- **Pronto quando:** todos os testes passam no ambiente real e a v1.35 é o que está rodando.
+- **Pronto quando:** todos os testes passam no ambiente real e a v1.39 é o que está rodando.
 
 ## 6. Testes
 
 - **Permissão (SQL):** a suíte atual (`testes_schema_v1.26.sql`) cresce junto com cada fase. Hoje cobre leitura, escrita, morte, itens, lore, Storage, Realtime, versões e textos. Cada fase acrescenta os seus casos.
 - **Regra de teste:** nenhuma verificação pode depender do resultado de um comando que a própria operação alterou no mesmo comando. Lição do teste de `apagar PC`, corrigida na v1.25.
-- **Unitários (Vitest):** cálculo de cor e razão, paleta e interpolação, validação de formato, montagem de caminho da lore e linha do tempo.
+- **Unitários (Vitest):** cálculo de cor e razão, cálculo de passivos e recursos, paleta e interpolação, validação de formato, montagem de caminho da lore e linha do tempo.
 - **Fluxos (Playwright):** login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação de lore, versões e chat.
 
 ## 7. Decisões
