@@ -182,9 +182,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2R.2.
   - *Pronto quando:* a sexta maestria do mesmo atributo é recusada; maestria oculta de NPC não sai do banco para o jogador; o texto antigo continua legível.
   - *Situação:* migração `20261216092000_maestrias_pericias.sql` com trigger `limitar_maestrias_por_atributo` (máx. 5 por atributo), checks de nível/ações/pontos de reset e `visivel_ao_jogador` por linha; RLS igual a `textos_ler`/`pode_editar_ficha`. A origem `maestria` dos links passou a apontar para `maestrias_personagem.id` (política `links_ler` e `pode_escrever_origem` atualizadas). `testes_fichas.sql` cobre os três critérios. `database.ts` regenerado.
-- [ ] **F2R.5** Caminhos de energia (`caminhos_personagem`), um por caminho por personagem, segue os atributos.
+- [x] **F2R.5** Caminhos de energia (`caminhos_personagem`), um por caminho por personagem, segue os atributos.
   - *Depende de:* F2R.2.
   - *Pronto quando:* caminho repetido é recusado e os quatro casos de permissão passam.
+  - *Situação:* migração `20261216092500_caminhos_personagem.sql` com check dos 12 caminhos, `nivel_dominio >= 0` e `unique (personagem_id, caminho)`; RLS igual a `bonus_ficha`/`atributos_ler` (mestre, dono, NPC só com atributos liberados). `testes_fichas.sql` cobre caminho inválido, repetido, nível negativo e os quatro casos de permissão. `database.ts` regenerado.
 - [ ] **F2R.6** Itens e equipamentos: categoria, dado da arma e bônus em `itens`, com check de consistência.
   - *Depende de:* F2R.0.
   - *Pronto quando:* item com dado da arma é recusado; equipamento aceita dado e bônus; reivindicar, transferir e retirar continuam funcionando.

@@ -77,6 +77,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"caminhos_personagem": {
+                  Row: {
+                    "anotacoes": string,"caminho": string,"criado_em": string,"id": string,"nivel_dominio": number,"ordem": number | null,"personagem_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anotacoes"?: string,"caminho": string,"criado_em"?: string,"id"?: string,"nivel_dominio"?: number,"ordem"?: number | null,"personagem_id": string
+                  }
+                  Update: {
+                    "anotacoes"?: string,"caminho"?: string,"criado_em"?: string,"id"?: string,"nivel_dominio"?: number,"ordem"?: number | null,"personagem_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "caminhos_personagem_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"campos_cabecalho": {
                   Row: {
                     "chave": string,"id": string,"ordem": number,"personagem_id": string,"valor": string | null,"visivel_ao_jogador": boolean

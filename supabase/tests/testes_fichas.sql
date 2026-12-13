@@ -557,3 +557,74 @@ begin
 end $$;
 
 select como_postgres();
+
+-- ---------- CAMINHOS DE ENERGIA (F2R.5) ----------
+select como_postgres();
+select check_(
+  t_erro($q$insert into caminhos_personagem (personagem_id, caminho) values
+    ('f2000001-0000-4000-8000-000000000001', 'caminho_invalido')$q$),
+  'caminho fora dos 12 é recusado');
+
+insert into caminhos_personagem (personagem_id, caminho, nivel_dominio, anotacoes) values
+  ('f2000001-0000-4000-8000-000000000001', 'vitalidade', 3, 'coração do PC'),
+  ('f2000004-0000-4000-8000-000000000004', 'manipulacao', 1, 'caminho do NPC livre'),
+  ('f2000006-0000-4000-8000-000000000006', 'tempo', 2, 'caminho do NPC só nome');
+
+select check_(
+  t_erro($q$insert into caminhos_personagem (personagem_id, caminho)
+    values ('f2000001-0000-4000-8000-000000000001', 'vitalidade')$q$),
+  'caminho repetido no mesmo personagem é recusado');
+select check_(
+  not t_erro($q$insert into caminhos_personagem (personagem_id, caminho)
+    values ('f2000001-0000-4000-8000-000000000001', 'axioma')$q$),
+  'outro caminho no mesmo personagem passa');
+select check_(
+  t_erro($q$insert into caminhos_personagem (personagem_id, caminho, nivel_dominio)
+    values ('f2000001-0000-4000-8000-000000000001', 'retorno', -5)$q$),
+  'nível de domínio negativo é recusado');
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from caminhos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 2, 'dona lê caminhos do próprio PC');
+  update caminhos_personagem set nivel_dominio = 4
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and caminho = 'vitalidade';
+  perform check_(found, 'dona edita caminho do próprio PC');
+  delete from caminhos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and caminho = 'axioma';
+  perform check_(found, 'dona apaga caminho do próprio PC');
+  update caminhos_personagem set nivel_dominio = 3
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and caminho = 'vitalidade';
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from caminhos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'outra jogadora não lê caminhos de PC alheio');
+  -- NPC liberado com atributos (f2000004): lê. NPC só com nome (f2000006)
+  -- e NPC não liberado (f2000005): não lê.
+  select count(*) into v from caminhos_personagem where personagem_id = 'f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 1, 'jogadora lê caminhos de NPC com atributos liberados');
+  select count(*) into v from caminhos_personagem where personagem_id in
+    ('f2000005-0000-4000-8000-000000000005', 'f2000006-0000-4000-8000-000000000006');
+  perform check_(v = 0, 'jogadora não lê caminhos de NPC sem atributos liberados');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from caminhos_personagem;
+  perform check_(v >= 3, 'mestre lê caminhos de todas as fichas');
+  update caminhos_personagem set anotacoes = 'revisado'
+  where personagem_id = 'f2000004-0000-4000-8000-000000000004' and caminho = 'manipulacao';
+  perform check_(found, 'mestre edita caminho de NPC');
+  update caminhos_personagem set anotacoes = 'caminho do NPC livre'
+  where personagem_id = 'f2000004-0000-4000-8000-000000000004' and caminho = 'manipulacao';
+end $$;
+
+select como_postgres();
