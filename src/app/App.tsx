@@ -88,6 +88,7 @@ export function App() {
     return (
       <TelaInicialJogador
         email={email}
+        papel={estado.papel}
         onSair={() => void supabase.auth.signOut()}
         onAbrirImagens={() => setMostrarSeletorImagens(true)}
         imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}

@@ -87,7 +87,53 @@ export function filtrarImagensBiblioteca(
   });
 }
 
-export async function criarUrlMiniatura(imagem: ImagemBiblioteca): Promise<string | null> {
+export type MidiaResumo = Pick<
+  LinhaMidia,
+  'id' | 'bucket_id' | 'caminho_storage' | 'caminho_miniatura' | 'nome' | 'tipo'
+>;
+
+type MidiaComCaminhos = Pick<
+  LinhaMidia,
+  'bucket_id' | 'caminho_storage' | 'caminho_miniatura' | 'nome'
+>;
+
+export async function buscarMidiasPorIds(ids: readonly string[]): Promise<MidiaResumo[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from('midias')
+    .select('id, bucket_id, caminho_storage, caminho_miniatura, nome, tipo')
+    .in('id', [...ids]);
+  if (error) throw error;
+  if (!data) throw new Error('Não foi possível carregar as imagens do texto.');
+  return data;
+}
+
+// Filtro do comando `/imagem/<etiqueta>/<nome>`: a etiqueta precisa constar
+// nas etiquetas da imagem e o nome precisa constar no nome dela.
+export function filtrarImagensPorEtiquetaENome(
+  imagens: readonly ImagemBiblioteca[],
+  etiqueta: string,
+  nome: string,
+): ImagemBiblioteca[] {
+  let resultado = [...imagens];
+
+  if (etiqueta.trim()) {
+    resultado = filtrarPorNome(
+      resultado.map((imagem) => ({ imagem, nome: imagem.etiquetas.join(' ') })),
+      etiqueta,
+    ).map((item) => item.imagem);
+  }
+  if (nome.trim()) {
+    resultado = filtrarPorNome(
+      resultado.map((imagem) => ({ imagem, nome: imagem.nome })),
+      nome,
+    ).map((item) => item.imagem);
+  }
+
+  return filtrarImagensBiblioteca(resultado, '', 'todos', 'recentes');
+}
+
+export async function criarUrlMiniatura(imagem: MidiaComCaminhos): Promise<string | null> {
   if (!imagem.caminho_miniatura) return null;
 
   const { data, error } = await supabase.storage
@@ -98,7 +144,7 @@ export async function criarUrlMiniatura(imagem: ImagemBiblioteca): Promise<strin
   return data.signedUrl;
 }
 
-export async function criarUrlImagemCompleta(imagem: ImagemBiblioteca): Promise<string> {
+export async function criarUrlImagemCompleta(imagem: MidiaComCaminhos): Promise<string> {
   const { data, error } = await supabase.storage
     .from(imagem.bucket_id)
     .createSignedUrl(imagem.caminho_storage, 900);

@@ -3,6 +3,7 @@ import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { EditorSecoes } from './EditorSecoes';
 import { EditorTextos } from './EditorTextos';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
+import type { Papel } from '../auth/papel';
 
 type EstadoTela =
   | { status: 'carregando' }
@@ -12,6 +13,8 @@ type EstadoTela =
 
 type VisaoProps = {
   estado: EstadoTela;
+  papel: Papel;
+  email: string;
   nome: string;
   criando: boolean;
   erroCriacao: string | null;
@@ -25,6 +28,8 @@ type VisaoProps = {
 
 function VisaoInicioJogador({
   estado,
+  papel,
+  email,
   nome,
   criando,
   erroCriacao,
@@ -84,8 +89,8 @@ function VisaoInicioJogador({
             <h2>Ficha</h2>
             <h3>{estado.personagem.nome}</h3>
           </section>
-          <EditorSecoes personagemId={estado.personagem.id} />
-          <EditorTextos personagemId={estado.personagem.id} />
+          <EditorSecoes personagemId={estado.personagem.id} email={email} papel={papel} />
+          <EditorTextos personagemId={estado.personagem.id} email={email} papel={papel} />
         </>
       )}
       <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>
@@ -95,11 +100,13 @@ function VisaoInicioJogador({
 
 export function TelaInicialJogador({
   email,
+  papel,
   onSair,
   onAbrirImagens,
   imagemSelecionada,
 }: {
   email: string;
+  papel: Papel;
   onSair: () => void;
   onAbrirImagens: () => void;
   imagemSelecionada: ImagemSelecionada | null;
@@ -149,6 +156,8 @@ export function TelaInicialJogador({
   return (
     <VisaoInicioJogador
       estado={estado}
+      papel={papel}
+      email={email}
       nome={nome}
       criando={criando}
       erroCriacao={erroCriacao}
