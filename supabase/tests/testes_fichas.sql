@@ -1,0 +1,264 @@
+-- Suíte de permissão de fichas (F2.12): textos, atributos, versões, morte e cabeçalho.
+-- Rodar como postgres. Reexecutável: fixtures usam ids fixos e o setup reativa PCs.
+create or replace function as_(p_email text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('email', p_email)::text, false);
+  perform set_config('request.jwt.claim.sub', gen_random_uuid()::text, false);
+  execute 'set role authenticated';
+end $$;
+
+create or replace function como_postgres() returns void language plpgsql as $$
+begin
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', false);
+end $$;
+
+create or replace function check_(p_cond boolean, p_msg text) returns void language plpgsql as $$
+begin
+  if p_cond then raise notice 'PASS: %', p_msg;
+  else raise exception 'FAIL: %', p_msg; end if;
+end $$;
+
+-- ---------- cenário ----------
+insert into usuarios_autorizados (email, papel) values
+  ('f2.mestre@exemplo.com', 'mestre'),
+  ('f2.dona@exemplo.com', 'jogador'),
+  ('f2.outra@exemplo.com', 'jogador'),
+  ('f2.morto@exemplo.com', 'jogador')
+on conflict (email) do nothing;
+
+insert into personagens (id, tipo, nome, dono_email, liberado_ao_jogador, atributos_liberados_ao_jogador) values
+  ('f2000001-0000-4000-8000-000000000001', 'PC',   'PC da Dona',    'f2.dona@exemplo.com',  false, false),
+  ('f2000003-0000-4000-8000-000000000003', 'PC',   'PC do Morto',   'f2.morto@exemplo.com', false, false),
+  ('f2000004-0000-4000-8000-000000000004', 'NPC',  'NPC Livre',     null,                   true,  true),
+  ('f2000005-0000-4000-8000-000000000005', 'NPC',  'NPC Oculto',    null,                   false, false)
+on conflict (id) do nothing;
+
+insert into textos_personagem (personagem_id, tipo, texto_md, visivel_ao_jogador) values
+  ('f2000001-0000-4000-8000-000000000001', 'anotacoes', 'anotação do PC', false),
+  ('f2000001-0000-4000-8000-000000000001', 'maestrias',  'maestria do PC', false),
+  ('f2000004-0000-4000-8000-000000000004', 'anotacoes', 'anotação visível', true),
+  ('f2000005-0000-4000-8000-000000000005', 'anotacoes', 'anotação oculta', true)
+on conflict (personagem_id, tipo) do nothing;
+
+insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao_jogador) values
+  ('f2c00001-0000-4000-8000-000000000001', 'f2000001-0000-4000-8000-000000000001', 'Raça',   'Humana', 1, false),
+  ('f2c00002-0000-4000-8000-000000000002', 'f2000001-0000-4000-8000-000000000001', 'Classe', 'Guerreiro', 2, false),
+  ('f2c00003-0000-4000-8000-000000000003', 'f2000004-0000-4000-8000-000000000004', 'Clã',    'Aurora', 1, true),
+  ('f2c00004-0000-4000-8000-000000000004', 'f2000004-0000-4000-8000-000000000004', 'Segredo','Oculto', 2, false),
+  ('f2c00005-0000-4000-8000-000000000005', 'f2000005-0000-4000-8000-000000000005', 'Segredo','NPC oculto', 1, true)
+on conflict (id) do nothing;
+
+insert into itens (id, nome, personagem_id, ativo) values
+  ('F2MORTO001', 'Item do morto', 'f2000003-0000-4000-8000-000000000003', true)
+on conflict (id) do update set personagem_id = excluded.personagem_id, ativo = true;
+
+-- reexecutável: PCs ativos e sem pendências abertas de execuções anteriores
+select as_('f2.mestre@exemplo.com');
+update personagens set ativo = true
+where id in ('f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003');
+delete from pendencias_mestre
+where personagem_id in ('f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003');
+
+-- ---------- TEXTOS ----------
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from textos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 2, 'dona lê os textos do próprio PC');
+  update textos_personagem set texto_md = 'editado'
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and tipo = 'anotacoes';
+  perform check_(found, 'dona edita texto do próprio PC');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from textos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'outra jogadora não lê textos de PC alheio');
+  select count(*) into v from textos_personagem where personagem_id = 'f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 1, 'jogadora lê texto de NPC liberado e visível');
+  select count(*) into v from textos_personagem where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  perform check_(v = 0, 'jogadora não lê texto de NPC não liberado');
+end $$;
+
+do $$
+begin
+  insert into textos_personagem (personagem_id, tipo, texto_md)
+  values ('f2000004-0000-4000-8000-000000000004', 'maestrias', 'invasão');
+  raise exception 'FAIL: jogadora gravou texto de NPC';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogadora bloqueada ao gravar texto de NPC';
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from textos_personagem
+  where tipo = 'anotacoes'
+    and personagem_id in ('f2000001-0000-4000-8000-000000000001', 'f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005');
+  perform check_(v = 3, 'mestre lê textos de PCs e NPCs');
+  insert into textos_personagem (personagem_id, tipo, texto_md, visivel_ao_jogador)
+  values ('f2000005-0000-4000-8000-000000000005', 'maestrias', 'do mestre', true)
+  on conflict (personagem_id, tipo) do update set texto_md = 'do mestre';
+  perform check_(true, 'mestre grava texto de NPC');
+end $$;
+
+-- ---------- ATRIBUTOS ----------
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from atributos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 9, 'dona lê os nove atributos do próprio PC');
+  update atributos_personagem set valor = 42
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and codigo = 'FOR';
+  perform check_(found, 'dona edita atributo do próprio PC');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int; n int;
+begin
+  select count(*) into v from atributos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'outra jogadora não lê atributos de PC alheio');
+  select count(*) into v from atributos_personagem where personagem_id = 'f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 9, 'jogadora lê atributos de NPC com atributos liberados');
+  select count(*) into v from atributos_personagem where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  perform check_(v = 0, 'jogadora não lê atributos de NPC sem liberação');
+  update atributos_personagem set valor = 99
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and codigo = 'FOR';
+  get diagnostics n = row_count;
+  perform check_(n = 0, 'outra jogadora não edita atributo de PC alheio');
+end $$;
+
+-- ---------- VERSÕES ----------
+select as_('f2.dona@exemplo.com');
+do $$
+declare v uuid; n int;
+begin
+  v := salvar_versao('f2000001-0000-4000-8000-000000000001', 'minha versão');
+  perform check_(v is not null, 'dona salva versão do próprio PC');
+  select count(*) into n from fichas_versoes where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(n >= 1, 'dona lê as próprias versões');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+begin
+  perform salvar_versao('f2000001-0000-4000-8000-000000000001', 'invasão');
+  raise exception 'FAIL: jogadora salvou versão de PC alheio';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogadora bloqueada ao salvar versão de PC alheio';
+end $$;
+
+do $$
+begin
+  perform salvar_versao('f2000004-0000-4000-8000-000000000004', 'invasão');
+  raise exception 'FAIL: jogadora salvou versão de NPC';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogadora bloqueada ao salvar versão de NPC';
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v uuid;
+begin
+  v := salvar_versao('f2000001-0000-4000-8000-000000000001', 'versão do mestre');
+  perform check_(v is not null, 'mestre salva versão de PC alheio');
+end $$;
+
+-- ---------- MORTE ----------
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v_pend uuid;
+begin
+  v_pend := marcar_morte_pc('f2000003-0000-4000-8000-000000000003');
+  perform check_(v_pend is not null, 'morte de PC com itens abre pendência');
+  perform check_(exists (select 1 from pendencias_mestre where id = v_pend and resolvido_em is null),
+    'pendência de itens aberta e visível ao mestre');
+  perform check_(not (select ativo from personagens where id = 'f2000003-0000-4000-8000-000000000003'),
+    'PC fica inativo após a morte');
+end $$;
+
+select as_('f2.morto@exemplo.com');
+do $$
+declare n int;
+begin
+  perform check_(not pode_editar_ficha('f2000003-0000-4000-8000-000000000003'),
+    'ficha arquivada não pode ser editada pelo dono');
+  update atributos_personagem set valor = 7
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003' and codigo = 'FOR';
+  get diagnostics n = row_count;
+  perform check_(n = 0, 'dono não edita atributos de ficha arquivada');
+  update textos_personagem set texto_md = 'tentativa'
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003';
+  get diagnostics n = row_count;
+  perform check_(n = 0, 'dono não edita textos de ficha arquivada');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare n int;
+begin
+  select count(*) into n from pendencias_mestre;
+  perform check_(n = 0, 'jogadora não lê pendências do mestre');
+end $$;
+
+do $$
+begin
+  perform marcar_morte_pc('f2000001-0000-4000-8000-000000000001');
+  raise exception 'FAIL: jogadora marcou morte de PC';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogadora bloqueada em marcar_morte_pc';
+end $$;
+
+-- ---------- CABEÇALHO ----------
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from campos_cabecalho where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 2, 'dona lê campos de cabeçalho do próprio PC');
+  update campos_cabecalho set valor = 'Alterada'
+  where id = 'f2c00001-0000-4000-8000-000000000001';
+  perform check_(found, 'dona edita campo de cabeçalho do próprio PC');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int; n int;
+begin
+  select count(*) into v from campos_cabecalho where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'outra jogadora não lê cabeçalho de PC alheio');
+  select count(*) into v from campos_cabecalho where personagem_id = 'f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 1, 'jogadora lê só campos visíveis de NPC liberado');
+  select count(*) into v from campos_cabecalho where personagem_id = 'f2000005-0000-4000-8000-000000000005';
+  perform check_(v = 0, 'jogadora não lê cabeçalho de NPC não liberado');
+  update campos_cabecalho set valor = 'hack'
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  get diagnostics n = row_count;
+  perform check_(n = 0, 'outra jogadora não edita cabeçalho de PC alheio');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from campos_cabecalho
+  where personagem_id = 'f2000005-0000-4000-8000-000000000005' and chave = 'Segredo';
+  perform check_(v = 1, 'mestre lê cabeçalho de NPC oculto');
+  insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao_jogador)
+  values ('f2c00006-0000-4000-8000-000000000006', 'f2000005-0000-4000-8000-000000000005', 'Novo', 'x', 9, false)
+  on conflict (id) do nothing;
+  perform check_(true, 'mestre cria campo de cabeçalho em NPC');
+end $$;
+
+select como_postgres();
