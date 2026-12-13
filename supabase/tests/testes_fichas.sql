@@ -31,14 +31,17 @@ insert into personagens (id, tipo, nome, dono_email, liberado_ao_jogador, atribu
   ('f2000001-0000-4000-8000-000000000001', 'PC',   'PC da Dona',    'f2.dona@exemplo.com',  false, false),
   ('f2000003-0000-4000-8000-000000000003', 'PC',   'PC do Morto',   'f2.morto@exemplo.com', false, false),
   ('f2000004-0000-4000-8000-000000000004', 'NPC',  'NPC Livre',     null,                   true,  true),
-  ('f2000005-0000-4000-8000-000000000005', 'NPC',  'NPC Oculto',    null,                   false, false)
+  ('f2000005-0000-4000-8000-000000000005', 'NPC',  'NPC Oculto',    null,                   false, false),
+  ('f2000006-0000-4000-8000-000000000006', 'NPC',  'NPC So Nome',    null,                   true,  false)
 on conflict (id) do nothing;
 
 insert into textos_personagem (personagem_id, tipo, texto_md, visivel_ao_jogador) values
   ('f2000001-0000-4000-8000-000000000001', 'anotacoes', 'anotação do PC', false),
   ('f2000001-0000-4000-8000-000000000001', 'maestrias',  'maestria do PC', false),
   ('f2000004-0000-4000-8000-000000000004', 'anotacoes', 'anotação visível', true),
-  ('f2000005-0000-4000-8000-000000000005', 'anotacoes', 'anotação oculta', true)
+  ('f2000005-0000-4000-8000-000000000005', 'anotacoes', 'anotação oculta', true),
+  ('f2000006-0000-4000-8000-000000000006', 'anotacoes', 'anotação não liberada', false),
+  ('f2000006-0000-4000-8000-000000000006', 'maestrias',  'maestria não liberada', false)
 on conflict (personagem_id, tipo) do nothing;
 
 insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao_jogador) values
@@ -46,15 +49,25 @@ insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao
   ('f2c00002-0000-4000-8000-000000000002', 'f2000001-0000-4000-8000-000000000001', 'Classe', 'Guerreiro', 2, false),
   ('f2c00003-0000-4000-8000-000000000003', 'f2000004-0000-4000-8000-000000000004', 'Clã',    'Aurora', 1, true),
   ('f2c00004-0000-4000-8000-000000000004', 'f2000004-0000-4000-8000-000000000004', 'Segredo','Oculto', 2, false),
-  ('f2c00005-0000-4000-8000-000000000005', 'f2000005-0000-4000-8000-000000000005', 'Segredo','NPC oculto', 1, true)
+  ('f2c00005-0000-4000-8000-000000000005', 'f2000005-0000-4000-8000-000000000005', 'Segredo','NPC oculto', 1, true),
+  ('f2c00007-0000-4000-8000-000000000007', 'f2000006-0000-4000-8000-000000000006', 'Clã',    'Não liberado', 1, false)
+on conflict (id) do nothing;
+
+insert into secoes (id, personagem_id, nome, ordem, visivel_ao_jogador) values
+  ('f2e00001-0000-4000-8000-000000000001', 'f2000006-0000-4000-8000-000000000006', 'Seção NPC', 1, false)
 on conflict (id) do nothing;
 
 insert into itens (id, nome, personagem_id, ativo) values
   ('F2MORTO001', 'Item do morto', 'f2000003-0000-4000-8000-000000000003', true)
 on conflict (id) do update set personagem_id = excluded.personagem_id, ativo = true;
 
--- reexecutável: PCs ativos e sem pendências abertas de execuções anteriores
+-- reexecutável: arquiva PCs ativos extras dos donos de fixture (um PC ativo por jogador),
+-- reativa os PCs do cenário e limpa pendências de execuções anteriores
 select as_('f2.mestre@exemplo.com');
+update personagens set ativo = false
+where tipo = 'PC' and ativo
+  and dono_email in ('f2.dona@exemplo.com', 'f2.morto@exemplo.com')
+  and id not in ('f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003');
 update personagens set ativo = true
 where id in ('f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003');
 delete from pendencias_mestre
@@ -259,6 +272,23 @@ begin
   values ('f2c00006-0000-4000-8000-000000000006', 'f2000005-0000-4000-8000-000000000005', 'Novo', 'x', 9, false)
   on conflict (id) do nothing;
   perform check_(true, 'mestre cria campo de cabeçalho em NPC');
+end $$;
+
+-- ---------- LIBERAÇÃO DE NPC (F2.15): só o nome não mostra mais nada ----------
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from personagens where id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 1, 'jogadora vê o nome do NPC liberado');
+  select count(*) into v from textos_personagem where personagem_id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 0, 'textos do NPC não liberados ficam ocultos');
+  select count(*) into v from campos_cabecalho where personagem_id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 0, 'campos de cabeçalho não liberados ficam ocultos');
+  select count(*) into v from secoes where personagem_id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 0, 'seções não liberadas ficam ocultas');
+  select count(*) into v from atributos_personagem where personagem_id = 'f2000006-0000-4000-8000-000000000006';
+  perform check_(v = 0, 'atributos não liberados ficam ocultos');
 end $$;
 
 select como_postgres();

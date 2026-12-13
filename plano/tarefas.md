@@ -118,9 +118,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.1, F0.9.
   - *Pronto quando:* o NPC criado aparece na lista, e o jogador não o vê antes da liberação.
   - *Situação:* Concluída em 18/10/2026. Nova aba "NPCs" na tela do mestre: lista com busca/paginação e status de liberação, criação só com nome (nasce não liberado — invisível ao jogador via RLS), ficha completa para edição via `FichaCompleta` e "Apagar NPC" com dupla confirmação (só mestre; itens vinculados bloqueiam o delete). Build, 92 testes e E2E passam; validado manualmente pelo usuário.
-- [ ] **F2.15** Controles de liberação de NPC para o jogador, cada um separado: nome da ficha, ícone e retrato, campos do cabeçalho, seções, anotações e maestrias, cor de ameaça e atributos (spec 5.1 e 15).
+- [x] **F2.15** Controles de liberação de NPC para o jogador, cada um separado: nome da ficha, ícone e retrato, campos do cabeçalho, seções, anotações e maestrias, cor de ameaça e atributos (spec 5.1 e 15).
   - *Depende de:* F2.14, F2.2, F2.6, F2.7, F3.12.
   - *Pronto quando:* liberar só o nome não mostra mais nada ao jogador, e a cor e os atributos continuam separados.
+  - *Situação:* Concluída em 18/10/2026. `PainelLiberacaoNpc` aparece na ficha de NPC para o mestre: checkboxes separados para nome, cor de ameaça e atributos (`personagens`), um por campo de cabeçalho, seção e bloco de texto; ícone/retrato seguem no toggle das imagens (F3.12). Suíte SQL prova que NPC com só o nome liberado expõe apenas a linha do personagem (40 verificações). Na mesma entrega entrou o `EditorAtributos` (nove atributos, valor inteiro livre, dado ≤20, destaque) — a ficha não tinha editor de atributos; o save usa UPDATE por linha porque o RLS não tem policy de INSERT. Build, 94 testes e E2E passam; validado manualmente pelo usuário.
 - [ ] **F2.16** Aba NPC do jogador: lista só os NPCs liberados, com nome e ícone, com busca e paginação (F0.9). Abrir mostra só o que foi liberado.
   - *Depende de:* F2.15, F0.9.
   - *Pronto quando:* NPC não liberado não aparece na lista, nem por busca.

@@ -1205,3 +1205,92 @@ button:disabled {
   font-size: 0.85rem;
   opacity: 0.75;
 }
+
+.liberacao-npc {
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 10px;
+}
+
+.liberacao-npc h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.liberacao-npc__dica {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.liberacao-npc__grupo {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 8px;
+}
+
+.liberacao-npc__grupo legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0 6px;
+}
+
+.liberacao-npc__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.editor-atributos {
+  margin: 0 0 18px;
+}
+
+.editor-atributos h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.atributos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.atributo-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 8px;
+}
+
+.atributo-card--destaque {
+  border-color: var(--destaque, #2f5fb3);
+  box-shadow: 0 0 0 1px var(--destaque, #2f5fb3);
+}
+
+.atributo-card__codigo {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.atributo-card__campo {
+  display: grid;
+  gap: 2px;
+  font-size: 0.8rem;
+}
+
+.atributo-card__campo input {
+  padding: 4px 8px;
+}
+
+.atributo-card__destaque {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+}
