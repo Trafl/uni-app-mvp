@@ -1034,3 +1034,29 @@ button:disabled {
   gap: 14px;
   align-items: center;
 }
+
+.espaco-storage {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+.espaco-storage__rotulo {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave, #5b6b80);
+}
+
+.espaco-storage__barra {
+  height: 8px;
+  border-radius: 999px;
+  background: #e8edf4;
+  overflow: hidden;
+}
+
+.espaco-storage__preenchimento {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--acento, #3b6fd4);
+  transition: width 0.3s ease;
+}
