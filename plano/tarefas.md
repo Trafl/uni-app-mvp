@@ -130,9 +130,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.2, F2.3, F2.6, F2.7.
   - *Pronto quando:* o jogador não vê atributo, ficha ou poder total de outro PC.
   - *Situação:* Concluída em 18/10/2026. A aba "Minha ficha" já exibia o PC ativo com editores; faltavam os itens da spec 5.3 sem UI. Adicionados `EditorCabecalho` (criar/editar/apagar campos chave-valor com ordem automática), `ResumoAmeaca` (poder total + cor de ameaça calculada via RPCs `poder_total`/`cor_ameaca`) e camada `cabecalho.ts`/`ameaca.ts`, montados na `FichaCompleta` para mestre e PC. Suíte `testes_fichas.sql` ganhou 5 verificações de permissão de poder total/cor (45 PASS) e passou a restaurar as flags de liberação dos NPCs de fixture, que a UI do painel podia alterar. Build, 94 testes e E2E passam.
-- [ ] **F2.18** Estrutura da ficha com as abas da spec 5.3: Ficha, Itens, Conhecimentos, Relações, Anotações e Notas do mestre (esta última só para o mestre).
+- [x] **F2.18** Estrutura da ficha com as abas da spec 5.3: Ficha, Itens, Conhecimentos, Relações, Anotações e Notas do mestre (esta última só para o mestre).
   - *Depende de:* F2.17.
   - *Pronto quando:* as abas aparecem na ordem da spec, e a aba de notas do mestre não aparece para o jogador.
+  - *Situação:* Concluída em 18/10/2026. `FichaCompleta` passou a renderizar `AbasFicha` com as abas na ordem da spec: Ficha (resumo, ameaça, liberação, cabeçalho, atributos, imagens, maestrias/perícias acima das seções, versões), Itens (ativos/inativos, leitura), Conhecimentos (liberados pelo mestre + criados pelo jogador), Relações (nome, tipo, afinidade em corações e nota) e Anotações (bloco próprio). "Notas do mestre" só entra na lista quando `papel === 'mestre'` — o jogador nunca a vê (aba ausente + RLS). `EditorTextos` ganhou prop `tipos` para filtrar blocos. Build, 95 testes e E2E passam; validado manualmente pelo usuário.
 - [ ] **F2.20** Liberação de ficha de PC (spec 5.10): o dono escolhe, para cada jogador, as partes visíveis (mesma lista dos NPCs). Tela de liberação, revogar a qualquer momento, e PC novo não herda liberações. Mestre sempre vê. O jogador acessa a ficha liberada pela aba Relações e pelos links de PC.
   - *Depende de:* F2.15, F5.2, F2.17.
   - *Pronto quando:* jogador sem liberação não abre a ficha, e jogador liberado vê só as partes marcadas.

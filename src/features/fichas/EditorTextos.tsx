@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Papel } from '../auth/papel';
 import { EditorTextoImagem } from '../texto/EditorTextoImagem';
-import { EditorNotasMestre } from './EditorNotasMestre';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import {
   buscarTextosFicha,
@@ -15,6 +14,7 @@ import {
 
 type VisaoEditorTextosProps = {
   textos: TextosFicha;
+  tipos?: readonly TipoTextoFicha[];
   email: string;
   papel: Papel;
   carregando: boolean;
@@ -29,6 +29,7 @@ type VisaoEditorTextosProps = {
 
 export function VisaoEditorTextos({
   textos,
+  tipos = ORDEM_TEXTOS_FICHA,
   email,
   papel,
   carregando,
@@ -65,7 +66,7 @@ export function VisaoEditorTextos({
       )}
       {!carregando && !erroCarregamento && (
         <div className="lista-textos">
-          {ORDEM_TEXTOS_FICHA.map((tipo) => {
+          {tipos.map((tipo) => {
             const rotulo = rotuloTextoFicha(tipo);
             return (
               <form
@@ -126,7 +127,17 @@ function mensagemErro(erro: unknown): string {
   return erro instanceof Error ? erro.message : String(erro);
 }
 
-export function EditorTextos({ personagemId, email, papel }: { personagemId: string; email: string; papel: Papel }) {
+export function EditorTextos({
+  personagemId,
+  email,
+  papel,
+  tipos = ORDEM_TEXTOS_FICHA,
+}: {
+  personagemId: string;
+  email: string;
+  papel: Papel;
+  tipos?: readonly TipoTextoFicha[];
+}) {
   const [textos, setTextos] = useState<TextosFicha>(criarTextosFichaVazios);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
@@ -182,6 +193,7 @@ export function EditorTextos({ personagemId, email, papel }: { personagemId: str
     <>
       <VisaoEditorTextos
         textos={textos}
+        tipos={tipos}
         email={email}
         papel={papel}
         carregando={carregando}
@@ -193,7 +205,6 @@ export function EditorTextos({ personagemId, email, papel }: { personagemId: str
         onSalvar={(tipo) => void salvar(tipo)}
         onTentarNovamente={() => setTentativa((valor) => valor + 1)}
       />
-      {papel === 'mestre' && <EditorNotasMestre personagemId={personagemId} />}
     </>
   );
 }
