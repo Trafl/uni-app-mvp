@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Papel } from '../auth/papel';
 import { EditorTextoImagem } from '../texto/EditorTextoImagem';
+import { EditorNotasMestre } from './EditorNotasMestre';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import {
   buscarTextosFicha,
@@ -178,18 +179,21 @@ export function EditorTextos({ personagemId, email, papel }: { personagemId: str
   }
 
   return (
-    <VisaoEditorTextos
-      textos={textos}
-      email={email}
-      papel={papel}
-      carregando={carregando}
-      erroCarregamento={erroCarregamento}
-      erroSalvamento={erroSalvamento}
-      salvando={salvando}
-      ultimoSalvo={ultimoSalvo}
-      onTextoChange={alterarTexto}
-      onSalvar={(tipo) => void salvar(tipo)}
-      onTentarNovamente={() => setTentativa((valor) => valor + 1)}
-    />
+    <>
+      <VisaoEditorTextos
+        textos={textos}
+        email={email}
+        papel={papel}
+        carregando={carregando}
+        erroCarregamento={erroCarregamento}
+        erroSalvamento={erroSalvamento}
+        salvando={salvando}
+        ultimoSalvo={ultimoSalvo}
+        onTextoChange={alterarTexto}
+        onSalvar={(tipo) => void salvar(tipo)}
+        onTentarNovamente={() => setTentativa((valor) => valor + 1)}
+      />
+      {papel === 'mestre' && <EditorNotasMestre personagemId={personagemId} />}
+    </>
   );
 }
