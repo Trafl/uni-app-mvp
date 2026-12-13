@@ -102,9 +102,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Situação:* Concluída em 18/10/2026. `notasMestre.ts` (buscar/salvar) + `EditorNotasMestre` (markdown + prévia) montado no `EditorTextos` só para `papel === 'mestre'`. Suíte SQL confirma: mestre grava/lê, jogador não lê nem grava. Build e 90 testes passam. A UI fica pronta mas ainda não alcançável — a aba Fichas do mestre é a F2.13.
 - [ ] **F2.10** Versões: "Salvar versão" com nome e data opcionais, restauração com salvamento prévio e limite de 5 por ficha.
   - *Pronto quando:* a sexta versão apaga a mais antiga, e a restauração cria a versão "Antes de restaurar". Versões de NPC só para o mestre.
-- [ ] **F2.11** Morte de PC pelo mestre: arquiva a ficha e abre a pendência de itens. A ficha fica só para leitura, e visível a todos os jogadores conforme a F2.21.
+- [x] **F2.11** Morte de PC pelo mestre: arquiva a ficha e abre a pendência de itens. A ficha fica só para leitura, e visível a todos os jogadores conforme a F2.21.
   - *Depende de:* F4.5 para a decisão de itens. Pode ser feita antes, com a pendência só registrada.
   - *Pronto quando:* a ficha vira somente leitura, e o mestre vê o aviso.
+  - *Situação:* Concluída em 18/10/2026. `marcar_morte_pc` já existia (só mestre; arquiva o PC e abre `itens_pc_arquivado` quando há itens) e `pode_editar_ficha` já torna a ficha arquivada somente leitura para o dono. Suíte SQL cobre pendência com/sem itens, PC inativo, read-only e bloqueio do jogador. Tela do mestre ganha seção "Pendências" com as abertas. Build, 90 testes e E2E passam. O gatilho visual de marcar morte chega com a aba Fichas do mestre (F2.13).
 - [ ] **F2.12** Suíte de permissão de fichas: textos, atributos, versões, morte e cabeçalho.
   - *Pronto quando:* todos os testes de fichas passam no Supabase local.
 - [ ] **F2.13** Aba Fichas do mestre: lista de fichas de PC, ativas e arquivadas separadas, com busca e paginação (F0.9). Abrir, criar e editar qualquer ficha.
