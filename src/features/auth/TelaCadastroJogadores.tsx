@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { cadastrarJogador } from './usuariosAutorizados';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } from '../../shared/espacoStorage';
+import { buscarPendenciasAbertas, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
 
 type VisaoProps = {
   email: string;
@@ -14,6 +15,7 @@ type VisaoProps = {
   onAbrirImagens: () => void;
   imagemSelecionada: ImagemSelecionada | null;
   espacoUsado: number | null;
+  pendencias: PendenciaMestre[];
 };
 
 function VisaoCadastroJogadores({
@@ -27,6 +29,7 @@ function VisaoCadastroJogadores({
   onAbrirImagens,
   imagemSelecionada,
   espacoUsado,
+  pendencias,
 }: VisaoProps) {
   return (
     <main className="app-shell">
@@ -53,6 +56,18 @@ function VisaoCadastroJogadores({
               style={{ width: `${Math.min(100, (espacoUsado / LIMITE_STORAGE_BYTES) * 100)}%` }}
             />
           </div>
+        </section>
+      )}
+      {pendencias.length > 0 && (
+        <section className="pendencias-mestre" aria-label="Pendências do mestre">
+          <h2>Pendências</h2>
+          <ul>
+            {pendencias.map((pendencia) => (
+              <li key={pendencia.id}>
+                {rotuloPendencia(pendencia.tipo)}: {pendencia.personagemNome}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {imagemSelecionada && (
@@ -103,6 +118,7 @@ export function TelaCadastroJogadores({
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [espacoUsado, setEspacoUsado] = useState<number | null>(null);
+  const [pendencias, setPendencias] = useState<PendenciaMestre[]>([]);
 
   useEffect(() => {
     let ativo = true;
@@ -112,6 +128,13 @@ export function TelaCadastroJogadores({
       })
       .catch(() => {
         if (ativo) setEspacoUsado(null);
+      });
+    buscarPendenciasAbertas()
+      .then((lista) => {
+        if (ativo) setPendencias(lista);
+      })
+      .catch(() => {
+        if (ativo) setPendencias([]);
       });
     return () => {
       ativo = false;
@@ -146,6 +169,7 @@ export function TelaCadastroJogadores({
       onAbrirImagens={onAbrirImagens}
       imagemSelecionada={imagemSelecionada}
       espacoUsado={espacoUsado}
+      pendencias={pendencias}
     />
   );
 }

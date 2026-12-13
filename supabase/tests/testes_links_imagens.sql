@@ -100,6 +100,83 @@ end $$;
 
 select como_postgres();
 
+-- F2.9: notas_mestre só o mestre lê e grava
+select as_('teste.mestre@exemplo.com');
+do $$
+declare v text;
+begin
+  insert into notas_mestre (personagem_id, texto_md)
+  values ('11111111-1111-4111-8111-111111111111', 'nota secreta')
+  on conflict (personagem_id) do update set texto_md = 'nota secreta';
+  select texto_md into v from notas_mestre where personagem_id = '11111111-1111-4111-8111-111111111111';
+  perform check_(v = 'nota secreta', 'mestre grava e lê notas_mestre');
+end $$;
+
+select as_('teste.jogador@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from notas_mestre;
+  perform check_(v = 0, 'jogador não lê notas_mestre');
+exception when others then
+  raise notice 'PASS: jogador bloqueado na leitura de notas_mestre';
+end $$;
+
+do $$
+begin
+  insert into notas_mestre (personagem_id, texto_md)
+  values ('11111111-1111-4111-8111-111111111111', 'hack');
+  raise exception 'FAIL: jogador conseguiu gravar notas_mestre';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogador bloqueado na escrita de notas_mestre';
+end $$;
+
+select como_postgres();
+
+-- F2.11: morte de PC — arquiva, vira somente leitura e abre pendência de itens
+insert into personagens (id, tipo, nome, dono_email) values
+  ('55555555-5555-4555-8555-555555555555', 'PC', 'PC Sem Itens', 'teste.mestre@exemplo.com')
+on conflict (id) do nothing;
+insert into itens (id, nome, personagem_id) values
+  ('ITEMTEST10', 'Espada teste', '11111111-1111-4111-8111-111111111111')
+on conflict (id) do nothing;
+
+select as_('teste.mestre@exemplo.com');
+
+-- reexecutável: reativa os PCs e limpa pendências de execuções anteriores
+update personagens set ativo = true
+where id in ('11111111-1111-4111-8111-111111111111', '55555555-5555-4555-8555-555555555555');
+delete from pendencias_mestre
+where personagem_id = '11111111-1111-4111-8111-111111111111';
+
+do $$
+declare v_pend uuid;
+begin
+  v_pend := marcar_morte_pc('11111111-1111-4111-8111-111111111111');
+  perform check_(v_pend is not null, 'morte de PC com itens abre pendência');
+  perform check_(exists (select 1 from pendencias_mestre where id = v_pend and tipo='itens_pc_arquivado' and resolvido_em is null),
+    'pendência de itens registrada e aberta');
+  perform check_(not (select ativo from personagens where id='11111111-1111-4111-8111-111111111111'),
+    'PC marcado como inativo (arquivado)');
+  perform check_(marcar_morte_pc('55555555-5555-4555-8555-555555555555') is null,
+    'PC sem itens não gera pendência');
+end $$;
+
+select as_('teste.jogador@exemplo.com');
+do $$
+begin
+  perform check_(not pode_editar_ficha('11111111-1111-4111-8111-111111111111'),
+    'ficha arquivada vira somente leitura para o dono');
+  perform marcar_morte_pc('55555555-5555-4555-8555-555555555555');
+  raise exception 'FAIL: jogador marcou morte de PC';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogador bloqueado em marcar_morte_pc';
+end $$;
+
+select como_postgres();
+
 -- F2.10: versões — limite de 5, restauração com "Antes de restaurar", NPC só mestre
 select as_('teste.mestre@exemplo.com');
 do $$
