@@ -122,9 +122,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.14, F2.2, F2.6, F2.7, F3.12.
   - *Pronto quando:* liberar só o nome não mostra mais nada ao jogador, e a cor e os atributos continuam separados.
   - *Situação:* Concluída em 18/10/2026. `PainelLiberacaoNpc` aparece na ficha de NPC para o mestre: checkboxes separados para nome, cor de ameaça e atributos (`personagens`), um por campo de cabeçalho, seção e bloco de texto; ícone/retrato seguem no toggle das imagens (F3.12). Suíte SQL prova que NPC com só o nome liberado expõe apenas a linha do personagem (40 verificações). Na mesma entrega entrou o `EditorAtributos` (nove atributos, valor inteiro livre, dado ≤20, destaque) — a ficha não tinha editor de atributos; o save usa UPDATE por linha porque o RLS não tem policy de INSERT. Build, 94 testes e E2E passam; validado manualmente pelo usuário.
-- [ ] **F2.16** Aba NPC do jogador: lista só os NPCs liberados, com nome e ícone, com busca e paginação (F0.9). Abrir mostra só o que foi liberado.
+- [x] **F2.16** Aba NPC do jogador: lista só os NPCs liberados, com nome e ícone, com busca e paginação (F0.9). Abrir mostra só o que foi liberado.
   - *Depende de:* F2.15, F0.9.
   - *Pronto quando:* NPC não liberado não aparece na lista, nem por busca.
+  - *Situação:* Concluída em 18/10/2026. Tela do jogador ganhou abas "Minha ficha" e "NPCs". A aba lista só NPCs liberados (RLS filtra na query — nem a busca os encontra) com ícone ou imagem padrão, nome, busca e paginação. Abrir mostra `FichaNpcLeitura` somente leitura com apenas o liberado: retrato, atributos em grade, campos de cabeçalho, seções/entradas e textos — todos em markdown via `MarkdownTexto`. Build, 94 testes e E2E passam; validado manualmente pelo usuário.
 - [ ] **F2.17** Aba Ficha do jogador: a ficha do PC ativo com a visibilidade da spec 5.3. Sem PC ativo, leva à tela inicial (F1.4).
   - *Depende de:* F2.2, F2.3, F2.6, F2.7.
   - *Pronto quando:* o jogador não vê atributo, ficha ou poder total de outro PC.
