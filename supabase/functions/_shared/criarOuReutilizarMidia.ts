@@ -2,6 +2,8 @@ export type MidiaIdentificada = {
   id: string;
   largura: number;
   altura: number;
+  caminho_miniatura?: string | null;
+  enviado_por?: string | null;
 };
 
 export type TentativaCriacaoMidia =

@@ -299,14 +299,14 @@ isOneToOne: false
                   ]
                 },"midias": {
                   Row: {
-                    "altura": number,"bucket_id": string,"bytes": number,"caminho_storage": string,"enviado_em": string,"enviado_por": string | null,"etiquetas": (string)[],"hash_conteudo": string,"id": string,"largura": number,"nome": string,"pixel_art_compartilhada": boolean,"tipo": string
+                    "altura": number,"bucket_id": string,"bytes": number,"caminho_miniatura": string | null,"caminho_storage": string,"enviado_em": string,"enviado_por": string | null,"etiquetas": (string)[],"hash_conteudo": string,"id": string,"largura": number,"nome": string,"pixel_art_compartilhada": boolean,"tipo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "altura": number,"bucket_id"?: string,"bytes": number,"caminho_storage": string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas": (string)[],"hash_conteudo": string,"id"?: string,"largura": number,"nome": string,"pixel_art_compartilhada"?: boolean,"tipo": string
+                    "altura": number,"bucket_id"?: string,"bytes": number,"caminho_miniatura"?: string | null,"caminho_storage": string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas": (string)[],"hash_conteudo": string,"id"?: string,"largura": number,"nome": string,"pixel_art_compartilhada"?: boolean,"tipo": string
                   }
                   Update: {
-                    "altura"?: number,"bucket_id"?: string,"bytes"?: number,"caminho_storage"?: string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas"?: (string)[],"hash_conteudo"?: string,"id"?: string,"largura"?: number,"nome"?: string,"pixel_art_compartilhada"?: boolean,"tipo"?: string
+                    "altura"?: number,"bucket_id"?: string,"bytes"?: number,"caminho_miniatura"?: string | null,"caminho_storage"?: string,"enviado_em"?: string,"enviado_por"?: string | null,"etiquetas"?: (string)[],"hash_conteudo"?: string,"id"?: string,"largura"?: number,"nome"?: string,"pixel_art_compartilhada"?: boolean,"tipo"?: string
                   }
                   Relationships: [
                     {

@@ -5,6 +5,7 @@ import { buscarPapel, type Papel } from '../features/auth/papel';
 import { TelaLogin } from '../features/auth/TelaLogin';
 import { TelaCadastroJogadores } from '../features/auth/TelaCadastroJogadores';
 import { TelaInicialJogador } from '../features/fichas/TelaInicialJogador';
+import { SeletorImagens, type ImagemSelecionada } from '../features/imagens/SeletorImagens';
 
 type EstadoPapel =
   | { status: 'carregando' }
@@ -17,7 +18,17 @@ const estilo = { padding: '16px', fontFamily: 'system-ui, sans-serif' };
 export function App() {
   const { sessao, carregando } = useSessao();
   const [estado, setEstado] = useState<EstadoPapel>({ status: 'carregando' });
+  const [mostrarSeletorImagens, setMostrarSeletorImagens] = useState(false);
+  const [imagemSelecionada, setImagemSelecionada] = useState<{
+    email: string;
+    imagem: ImagemSelecionada;
+  } | null>(null);
   const email = sessao?.user.email?.toLowerCase() ?? null;
+
+  useEffect(() => {
+    setImagemSelecionada(null);
+    setMostrarSeletorImagens(false);
+  }, [email]);
 
   useEffect(() => {
     if (!email) return;
@@ -59,10 +70,36 @@ export function App() {
   if (estado.status === 'erro') {
     return <main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>;
   }
+  if (!email) return <main style={estilo}><p role="alert">A conta não possui um e-mail válido.</p></main>;
+  if (mostrarSeletorImagens) {
+    return (
+      <SeletorImagens
+        email={email}
+        papel={estado.papel}
+        onFechar={() => setMostrarSeletorImagens(false)}
+        onSelecionar={(imagem) => {
+          setImagemSelecionada({ email, imagem });
+          setMostrarSeletorImagens(false);
+        }}
+      />
+    );
+  }
   if (estado.papel === 'jogador') {
-    if (!email) return <main style={estilo}><p role="alert">A conta não possui um e-mail válido.</p></main>;
-    return <TelaInicialJogador email={email} onSair={() => void supabase.auth.signOut()} />;
+    return (
+      <TelaInicialJogador
+        email={email}
+        onSair={() => void supabase.auth.signOut()}
+        onAbrirImagens={() => setMostrarSeletorImagens(true)}
+        imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
+      />
+    );
   }
 
-  return <TelaCadastroJogadores onSair={() => void supabase.auth.signOut()} />;
+  return (
+    <TelaCadastroJogadores
+      onSair={() => void supabase.auth.signOut()}
+      onAbrirImagens={() => setMostrarSeletorImagens(true)}
+      imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
+    />
+  );
 }

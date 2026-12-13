@@ -1,5 +1,7 @@
 export const TAMANHO_MAXIMO_IMAGEM_BYTES = 2 * 1024 * 1024;
 export const DIMENSAO_MAXIMA_IMAGEM = 1600;
+export const TAMANHO_MAXIMO_MINIATURA_BYTES = 128 * 1024;
+export const DIMENSAO_MAXIMA_MINIATURA = 160;
 
 type FormatoImagem = {
   extensao: string;
@@ -262,4 +264,33 @@ export function validarImagemRecebida(
     imagem: { ...formato, extensao },
     bytes: bytes.byteLength,
   };
+}
+
+export function validarMiniaturaRecebida(
+  nomeArquivo: string,
+  mimeDeclarado: string,
+  bytes: Uint8Array,
+): ResultadoValidacaoImagem {
+  if (bytes.byteLength > TAMANHO_MAXIMO_MINIATURA_BYTES) {
+    return {
+      ok: false,
+      motivo: 'tamanho',
+      mensagem: 'A miniatura excede o limite de 128 KB.',
+    };
+  }
+
+  const validacao = validarImagemRecebida(nomeArquivo, mimeDeclarado, bytes);
+  if (!validacao.ok) return validacao;
+  if (
+    validacao.imagem.largura > DIMENSAO_MAXIMA_MINIATURA ||
+    validacao.imagem.altura > DIMENSAO_MAXIMA_MINIATURA
+  ) {
+    return {
+      ok: false,
+      motivo: 'dimensoes',
+      mensagem: 'A miniatura deve ter no máximo 160 px por lado.',
+    };
+  }
+
+  return validacao;
 }

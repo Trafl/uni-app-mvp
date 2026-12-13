@@ -11,6 +11,8 @@ describe('tela inicial do jogador', () => {
     onCriar: vi.fn(),
     onTentarNovamente: vi.fn(),
     onSair: vi.fn(),
+    onAbrirImagens: vi.fn(),
+    imagemSelecionada: null,
   };
 
   it('oferece criar ficha quando não há PC ativo', () => {
@@ -18,6 +20,7 @@ describe('tela inicial do jogador', () => {
 
     expect(html).toContain('Nome do personagem');
     expect(html).toContain('Criar ficha');
+    expect(html).toContain('Biblioteca de imagens');
   });
 
   it('abre a ficha do PC ativo do jogador', () => {

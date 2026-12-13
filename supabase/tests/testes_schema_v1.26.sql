@@ -1,4 +1,4 @@
--- Testes de permissão do schema v1.26 (acompanha spec v1.35). Rodar como postgres (superusuário), depois do schema.
+-- Testes de permissão do schema v1.26 (acompanha spec v1.38). Rodar como postgres (superusuário), depois do schema.
 create or replace function as_(p_email text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('email', p_email)::text, false);
@@ -591,13 +591,27 @@ select check_('jogador não grava mídia diretamente',
   t_erro($q$insert into midias (caminho_storage, hash_conteudo, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, enviado_por)
   values ('midias/px1.webp', 'h1', 32, 32, 900, 'Elfo', array['personagem'], 'pixel_art', true, 'jog1@x.com')$q$));
 select como_postgres();
-insert into midias (caminho_storage, hash_conteudo, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, enviado_por)
+insert into midias (id, caminho_storage, caminho_miniatura, hash_conteudo, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, enviado_por)
 values
-  ('midias/px1.webp', 'h1', 32, 32, 900, 'Elfo', array['personagem'], 'pixel_art', true, 'jog1@x.com'),
-  ('midias/il1.webp', 'h2', 800, 600, 9000, 'Cena', array['cena'], 'ilustracao', false, 'jog1@x.com');
+  ('f3800001-0000-0000-0000-000000000001', 'midias/px1.webp', 'midias/miniaturas/px1.webp', 'h1', 32, 32, 900, 'Elfo', array['personagem'], 'pixel_art', true, 'jog1@x.com'),
+  ('f3800001-0000-0000-0000-000000000002', 'midias/il1.webp', 'midias/miniaturas/il1.webp', 'h2', 800, 600, 9000, 'Cena', array['cena'], 'ilustracao', false, 'jog1@x.com'),
+  ('f3800001-0000-0000-0000-000000000003', 'midias/npc-liberado.webp', 'midias/miniaturas/npc-liberado.webp', 'h3', 128, 128, 1000, 'Rainha', array['personagem'], 'retrato', false, 'mestre@x.com'),
+  ('f3800001-0000-0000-0000-000000000004', 'midias/npc-bloqueado.webp', 'midias/miniaturas/npc-bloqueado.webp', 'h4', 128, 128, 1000, 'Goblin', array['personagem'], 'retrato', false, 'mestre@x.com');
+insert into imagens_personagem (id, personagem_id, papel, midia_id, visivel_ao_jogador) values
+  ('f3800002-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000005', 'retrato', 'f3800001-0000-0000-0000-000000000003', true),
+  ('f3800002-0000-0000-0000-000000000002', 'cccccccc-0000-0000-0000-000000000003', 'retrato', 'f3800001-0000-0000-0000-000000000004', true);
+insert into midia_referencias (midia_id, origem_tipo, origem_id) values
+  ('f3800001-0000-0000-0000-000000000003', 'imagem_personagem', 'f3800002-0000-0000-0000-000000000001'),
+  ('f3800001-0000-0000-0000-000000000004', 'imagem_personagem', 'f3800002-0000-0000-0000-000000000002');
 select check_('nova mídia usa o bucket dedicado',
   (select bucket_id from midias where caminho_storage = 'midias/px1.webp') = 'midias');
 select as_('jog1@x.com');
+select check_('jogador encontra a própria imagem não compartilhada',
+  (select count(*) from midias where caminho_storage = 'midias/il1.webp') = 1);
+select check_('jogador encontra imagem de NPC liberado e visível',
+  (select count(*) from midias where caminho_storage = 'midias/npc-liberado.webp') = 1);
+select check_('jogador não encontra imagem de NPC não liberado',
+  (select count(*) from midias where caminho_storage = 'midias/npc-bloqueado.webp') = 0);
 update midias set nome = 'Nome adulterado' where caminho_storage = 'midias/px1.webp';
 select check_('jogador não edita metadados da mídia diretamente',
   (select nome from midias where caminho_storage = 'midias/px1.webp') = 'Elfo');
@@ -608,7 +622,7 @@ select como_postgres();
 select as_('jog2@x.com');
 select check_('outro jogador vê a pixel art compartilhada de jog1',
   (select count(*) from midias where caminho_storage = 'midias/px1.webp') = 1);
-select check_('outro jogador não vê imagem comum de jog1 (não usada)',
+select check_('outro jogador não vê imagem própria não compartilhada de jog1',
   (select count(*) from midias where caminho_storage = 'midias/il1.webp') = 0);
 select como_postgres();
 
@@ -648,15 +662,53 @@ select set_config('realtime.topic', 'afinidade:bbbbbbbb-0000-0000-0000-000000000
 select check_('dono do PC (Luca) envia aviso de afinidade do próprio PC',
   t_erro($q$insert into realtime.messages (topic, extension) values ('afinidade:bbbbbbbb-0000-0000-0000-000000000002', 'broadcast')$q$) = false);
 select como_postgres();
-insert into storage.objects (bucket_id, name) values ('midias', 'midias/px1.webp');
+insert into storage.objects (bucket_id, name) values
+  ('midias', 'midias/px1.webp'),
+  ('midias', 'midias/miniaturas/px1.webp');
 select as_('jog2@x.com');
 select check_('outro jogador lê pixel art compartilhada no bucket dedicado',
   (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/px1.webp') = 1);
+select check_('outro jogador lê miniatura de pixel art compartilhada',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/miniaturas/px1.webp') = 1);
+select como_postgres();
+
+insert into storage.objects (bucket_id, name) values
+  ('midias', 'midias/il1.webp'),
+  ('midias', 'midias/npc-liberado.webp'),
+  ('midias', 'midias/npc-bloqueado.webp'),
+  ('midias', 'midias/miniaturas/il1.webp'),
+  ('midias', 'midias/miniaturas/npc-liberado.webp'),
+  ('midias', 'midias/miniaturas/npc-bloqueado.webp');
+select as_('jog1@x.com');
+select check_('jogador lê própria imagem no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/il1.webp') = 1);
+select check_('jogador lê miniatura da própria imagem no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/miniaturas/il1.webp') = 1);
+select check_('jogador lê imagem de NPC liberado no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/npc-liberado.webp') = 1);
+select check_('jogador lê miniatura de NPC liberado no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/miniaturas/npc-liberado.webp') = 1);
+select check_('jogador não lê imagem de NPC não liberado no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/npc-bloqueado.webp') = 0);
+select check_('jogador não lê miniatura de NPC não liberado no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/miniaturas/npc-bloqueado.webp') = 0);
+select como_postgres();
+select as_('jog2@x.com');
+select check_('outro jogador não lê imagem própria não compartilhada no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/il1.webp') = 0);
+select check_('outro jogador não lê miniatura própria não compartilhada no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/miniaturas/il1.webp') = 0);
 select como_postgres();
 
 select as_('mestre@x.com');
 select check_('mestre envia PDF no bucket dedicado',
   t_erro($q$insert into storage.objects (bucket_id, name) values ('sistema', 'sistema/regras.pdf')$q$) = false);
+select check_('mestre vê imagem de NPC não liberado',
+  (select count(*) from midias where caminho_storage = 'midias/npc-bloqueado.webp') = 1);
+select check_('mestre lê imagem de NPC não liberado no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/npc-bloqueado.webp') = 1);
+select check_('mestre lê miniatura de NPC não liberado no Storage',
+  (select count(*) from storage.objects where bucket_id = 'midias' and name = 'midias/miniaturas/npc-bloqueado.webp') = 1);
 select check_('mestre não envia imagem diretamente no Storage',
   t_erro($q$insert into storage.objects (bucket_id, name) values ('midias', 'midias/mestre.webp')$q$));
 select check_('mestre não grava mídia diretamente',
