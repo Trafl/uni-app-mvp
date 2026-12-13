@@ -178,9 +178,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F3.4, F3.8.
   - *Pronto quando:* o retrato mostra o seletor de tamanho com a prévia e o peso estimado.
   - *Situação:* Concluída em 17/10/2026. Seção "Imagens da ficha" na ficha do PC com cartões de ícone (≤128 px, exibido 32×32) e retrato; envio ou escolha da biblioteca via upsert em `imagens_personagem`, mantendo a mídia anterior na biblioteca. `UploadImagem` ganhou `faixaTamanho` com slider 128–1600, atalhos e padrão 1080, prévia com dimensões e peso estimado. Toggle "Visível ao jogador" preparado para NPC/mestre. Validado manualmente pelo usuário.
-- [ ] **F3.13** Imagem padrão no lugar do ícone e do retrato de NPC enquanto a imagem não estiver visível ao jogador.
+- [x] **F3.13** Imagem padrão no lugar do ícone e do retrato de NPC enquanto a imagem não estiver visível ao jogador.
   - *Depende de:* F3.12.
   - *Pronto quando:* o jogador vê a imagem padrão, e não a imagem oculta.
+  - *Situação:* Concluída em 17/10/2026. Migração `20261214090000` cria trigger que registra `midia_referencias` (origem `imagem_personagem`) em insert/update/delete de `imagens_personagem`, com backfill — antes a imagem da ficha não ficava visível para outros usuários. Novo `ImagemFichaOuPadrao`/`ImagemFichaVisual` renderiza a imagem visível ou um placeholder SVG padrão; montado no cabeçalho da ficha (retrato 96×96). O jogador só recebe imagens visíveis via RLS, então NPC oculto mostra a padrão. Validado: retrato aparece no topo da ficha; caso de NPC oculto será exercitado quando a aba NPC existir (F2.14/F2.16).
 - [ ] **F3.14** Espaço usado do armazenamento na tela do mestre.
   - *Pronto quando:* o mestre vê o total usado em relação ao limite de 1 GB.
 

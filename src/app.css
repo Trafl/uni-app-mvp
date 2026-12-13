@@ -988,3 +988,49 @@ button:disabled {
 .upload-imagem__atalhos button[aria-pressed='true'] {
   font-weight: 700;
 }
+
+.imagem-ficha {
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e8edf4;
+  flex-shrink: 0;
+}
+
+.imagem-ficha--icone {
+  width: 32px;
+  height: 32px;
+}
+
+.imagem-ficha--retrato {
+  width: 96px;
+  height: 96px;
+}
+
+.imagem-ficha img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imagem-ficha--icone img,
+.imagem-ficha--icone .imagem-ficha-padrao {
+  image-rendering: pixelated;
+}
+
+.imagem-ficha--carregando {
+  background: #e8edf4;
+}
+
+.imagem-ficha-padrao {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ficha-resumo--com-imagem {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}

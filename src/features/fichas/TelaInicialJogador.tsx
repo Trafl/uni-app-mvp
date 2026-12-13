@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { EditorSecoes } from './EditorSecoes';
 import { EditorImagensFicha } from './EditorImagensFicha';
+import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { EditorTextos } from './EditorTextos';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
@@ -86,9 +87,12 @@ function VisaoInicioJogador({
       )}
       {estado.status === 'pc_ativo' && (
         <>
-          <section className="ficha-resumo">
-            <h2>Ficha</h2>
-            <h3>{estado.personagem.nome}</h3>
+          <section className="ficha-resumo ficha-resumo--com-imagem">
+            <ImagemFichaOuPadrao personagemId={estado.personagem.id} papel="retrato" />
+            <div>
+              <h2>Ficha</h2>
+              <h3>{estado.personagem.nome}</h3>
+            </div>
           </section>
           <EditorImagensFicha
             personagemId={estado.personagem.id}
