@@ -107,8 +107,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F4.5 para a decisão de itens. Pode ser feita antes, com a pendência só registrada.
   - *Pronto quando:* a ficha vira somente leitura, e o mestre vê o aviso.
   - *Situação:* Concluída em 18/10/2026. `marcar_morte_pc` já existia (só mestre; arquiva o PC e abre `itens_pc_arquivado` quando há itens) e `pode_editar_ficha` já torna a ficha arquivada somente leitura para o dono. Suíte SQL cobre pendência com/sem itens, PC inativo, read-only e bloqueio do jogador. Tela do mestre ganha seção "Pendências" com as abertas. Build, 90 testes e E2E passam. O gatilho visual de marcar morte chega com a aba Fichas do mestre (F2.13).
-- [ ] **F2.12** Suíte de permissão de fichas: textos, atributos, versões, morte e cabeçalho.
+- [x] **F2.12** Suíte de permissão de fichas: textos, atributos, versões, morte e cabeçalho.
   - *Pronto quando:* todos os testes de fichas passam no Supabase local.
+  - *Situação:* Concluída em 18/10/2026. Nova suíte `supabase/tests/testes_fichas.sql` com 35 verificações: dono lê/edita textos, atributos e cabeçalho do próprio PC; jogadora não acessa PC alheio; NPC liberado expõe só o marcado como visível; atributos de NPC exigem `atributos_liberados_ao_jogador`; versões e `marcar_morte_pc` restritas; ficha arquivada vira somente leitura para o dono; pendências só do mestre. Reexecutável (fixtures com ids fixos, PCs reativados e pendências limpas no setup). 35 PASS no Supabase local.
 - [ ] **F2.13** Aba Fichas do mestre: lista de fichas de PC, ativas e arquivadas separadas, com busca e paginação (F0.9). Abrir, criar e editar qualquer ficha.
   - *Depende de:* F0.9.
   - *Pronto quando:* o mestre abre a ficha de qualquer PC, e a busca encontra um PC arquivado pelo nome.
