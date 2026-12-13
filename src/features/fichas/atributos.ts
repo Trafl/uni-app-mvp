@@ -9,6 +9,7 @@ export type AtributoFicha = {
   valor: number;
   dado: string;
   principal: boolean;
+  sacrificioPercentual: number;
 };
 
 type LinhaAtributo = {
@@ -16,6 +17,7 @@ type LinhaAtributo = {
   valor: number | null;
   dado: string | null;
   principal: boolean | null;
+  sacrificio_percentual?: number | null;
 };
 
 export function completarAtributos(linhas: readonly LinhaAtributo[]): AtributoFicha[] {
@@ -27,6 +29,7 @@ export function completarAtributos(linhas: readonly LinhaAtributo[]): AtributoFi
       valor: linha?.valor ?? 0,
       dado: linha?.dado ?? '',
       principal: linha?.principal ?? false,
+      sacrificioPercentual: linha?.sacrificio_percentual ?? 0,
     };
   });
 }
@@ -34,7 +37,7 @@ export function completarAtributos(linhas: readonly LinhaAtributo[]): AtributoFi
 export async function buscarAtributos(personagemId: string): Promise<AtributoFicha[]> {
   const { data, error } = await supabase
     .from('atributos_personagem')
-    .select('codigo, valor, dado, principal')
+    .select('codigo, valor, dado, principal, sacrificio_percentual')
     .eq('personagem_id', personagemId);
 
   if (error) throw error;
@@ -50,7 +53,12 @@ export async function salvarAtributos(
     atributos.map((a) =>
       supabase
         .from('atributos_personagem')
-        .update({ valor: a.valor, dado: a.dado.trim(), principal: a.principal })
+        .update({
+          valor: a.valor,
+          dado: a.dado.trim(),
+          principal: a.principal,
+          sacrificio_percentual: a.sacrificioPercentual,
+        })
         .eq('personagem_id', personagemId)
         .eq('codigo', a.codigo),
     ),

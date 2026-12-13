@@ -8,8 +8,8 @@ import { EditorImagensFicha } from './EditorImagensFicha';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { EditorVersoes } from './EditorVersoes';
 import { EditorTextos } from './EditorTextos';
-import { EditorAtributos } from './EditorAtributos';
 import { EditorCabecalho } from './EditorCabecalho';
+import { FichaCalculo } from './FichaCalculo';
 import { EditorNotasMestre } from './EditorNotasMestre';
 import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
 import { ResumoAmeaca } from './ResumoAmeaca';
@@ -53,7 +53,7 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
             <EditorCabecalho key={`cabecalho-${recarga}`} personagemId={personagem.id} />
           )}
           {podeVerFicha && (
-            <EditorAtributos key={`atributos-${recarga}`} personagemId={personagem.id} />
+            <FichaCalculo key={`calculo-${recarga}`} personagemId={personagem.id} />
           )}
           <EditorImagensFicha
             key={`imagens-${recarga}`}
