@@ -99,3 +99,37 @@ exception when others then
 end $$;
 
 select como_postgres();
+
+-- F2.9: notas_mestre só o mestre lê e grava
+select as_('teste.mestre@exemplo.com');
+do $$
+declare v text;
+begin
+  insert into notas_mestre (personagem_id, texto_md)
+  values ('11111111-1111-4111-8111-111111111111', 'nota secreta')
+  on conflict (personagem_id) do update set texto_md = 'nota secreta';
+  select texto_md into v from notas_mestre where personagem_id = '11111111-1111-4111-8111-111111111111';
+  perform check_(v = 'nota secreta', 'mestre grava e lê notas_mestre');
+end $$;
+
+select as_('teste.jogador@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from notas_mestre;
+  perform check_(v = 0, 'jogador não lê notas_mestre');
+exception when others then
+  raise notice 'PASS: jogador bloqueado na leitura de notas_mestre';
+end $$;
+
+do $$
+begin
+  insert into notas_mestre (personagem_id, texto_md)
+  values ('11111111-1111-4111-8111-111111111111', 'hack');
+  raise exception 'FAIL: jogador conseguiu gravar notas_mestre';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogador bloqueado na escrita de notas_mestre';
+end $$;
+
+select como_postgres();

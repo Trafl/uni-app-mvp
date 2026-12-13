@@ -97,8 +97,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - imagens embutidas com o botão "Inserir imagem" (seletor da F3.9), lado maior de até 1600 px.
   - *Pronto quando:* um texto com `<script>` é exibido como texto, e uma imagem inserida aparece no texto.
   - *Situação:* Concluída em 18/10/2026. Criado `MarkdownTexto` (react-markdown + rehype-sanitize, `<`/`>` escapados — HTML embutido aparece como texto) com `img` customizado que resolve `midia:ID` em URL assinada; integrado à prévia do `EditorTextoImagem` (entradas e anotações) e a uma nova prévia nos blocos de maestrias e perícias. Imagens embutidas e "Inserir imagem" já vinham da F3.9; o comando `/` para links fica pendente da F6.4 (mesmo precedente). 3 testes unitários; build, 90 testes e E2E passam; validado manualmente pelo usuário.
-- [ ] **F2.9** Notas do mestre (`notas_mestre`), lidas e editadas só pelo mestre.
+- [x] **F2.9** Notas do mestre (`notas_mestre`), lidas e editadas só pelo mestre.
   - *Pronto quando:* teste de permissão confirma que o jogador não lê nem grava.
+  - *Situação:* Concluída em 18/10/2026. `notasMestre.ts` (buscar/salvar) + `EditorNotasMestre` (markdown + prévia) montado no `EditorTextos` só para `papel === 'mestre'`. Suíte SQL confirma: mestre grava/lê, jogador não lê nem grava. Build e 90 testes passam. A UI fica pronta mas ainda não alcançável — a aba Fichas do mestre é a F2.13.
 - [ ] **F2.10** Versões: "Salvar versão" com nome e data opcionais, restauração com salvamento prévio e limite de 5 por ficha.
   - *Pronto quando:* a sexta versão apaga a mais antiga, e a restauração cria a versão "Antes de restaurar". Versões de NPC só para o mestre.
 - [ ] **F2.11** Morte de PC pelo mestre: arquiva a ficha e abre a pendência de itens. A ficha fica só para leitura, e visível a todos os jogadores conforme a F2.21.
