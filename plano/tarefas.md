@@ -186,9 +186,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2R.2.
   - *Pronto quando:* caminho repetido é recusado e os quatro casos de permissão passam.
   - *Situação:* migração `20261216092500_caminhos_personagem.sql` com check dos 12 caminhos, `nivel_dominio >= 0` e `unique (personagem_id, caminho)`; RLS igual a `bonus_ficha`/`atributos_ler` (mestre, dono, NPC só com atributos liberados). `testes_fichas.sql` cobre caminho inválido, repetido, nível negativo e os quatro casos de permissão. `database.ts` regenerado.
-- [ ] **F2R.6** Itens e equipamentos: categoria, dado da arma e bônus em `itens`, com check de consistência.
+- [x] **F2R.6** Itens e equipamentos: categoria, dado da arma e bônus em `itens`, com check de consistência.
   - *Depende de:* F2R.0.
   - *Pronto quando:* item com dado da arma é recusado; equipamento aceita dado e bônus; reivindicar, transferir e retirar continuam funcionando.
+  - *Situação:* migração `20261216093000_itens_categoria.sql` com `categoria` (item/equipamento), `dado_arma` (D4–D100 da lista) e `bonus`, mais check de que dado e bônus só valem em equipamento. RLS e funções de item sem mudança. `testes_fichas.sql` cobre os checks e reivindicar/transferir/retirar. `database.ts` regenerado.
 - [ ] **F2R.7** Versões: `salvar_versao` e `restaurar_versao` com os dados novos e compatíveis com versões antigas. Refaz a F2.10.
   - *Depende de:* F2R.3, F2R.4, F2R.5.
   - *Pronto quando:* salvar e restaurar devolve atributos, recursos, bônus, maestrias, perícias e caminhos; uma versão salva antes da migração (com ENE e `destaque`) restaura sem erro e sem tocar nas listas novas.
