@@ -628,3 +628,63 @@ begin
 end $$;
 
 select como_postgres();
+
+-- ---------- ITENS E EQUIPAMENTOS (F2R.6) ----------
+select como_postgres();
+select check_(
+  t_erro($q$insert into itens (id, nome, categoria, dado_arma)
+    values ('F2ITM00001', 'Poção', 'item', 'D6')$q$),
+  'item comum com dado de arma é recusado');
+select check_(
+  t_erro($q$insert into itens (id, nome, categoria, bonus)
+    values ('F2ITM00002', 'Amuleto', 'item', '+2')$q$),
+  'item comum com bônus é recusado');
+select check_(
+  t_erro($q$insert into itens (id, nome, categoria)
+    values ('F2ITM00003', 'X', 'arma')$q$),
+  'categoria fora de item/equipamento é recusada');
+select check_(
+  t_erro($q$insert into itens (id, nome, categoria, dado_arma)
+    values ('F2ITM00004', 'Espada', 'equipamento', 'D7')$q$),
+  'dado de arma fora da lista é recusado');
+select check_(
+  t_erro($q$update itens set categoria = 'item', dado_arma = 'D6'
+    where id = 'F2MORTO001'$q$),
+  'item existente não pode virar item com dado');
+
+insert into itens (id, nome, categoria, dado_arma, bonus, personagem_id) values
+  ('F2ITM00005', 'Espada curta', 'equipamento', 'D6', '+1 dano', 'f2000001-0000-4000-8000-000000000001'),
+  ('F2ITM00006', 'Arco', 'equipamento', 'D8', '', null),
+  ('F2ITM00007', 'Elmo', 'equipamento', null, '+1 def', null);
+select check_(
+  (select categoria = 'equipamento' and dado_arma = 'D6' and bonus = '+1 dano'
+   from itens where id = 'F2ITM00005'),
+  'equipamento aceita dado de arma e bônus');
+
+-- PC extra ativo para testar transferência.
+insert into personagens (id, tipo, nome, dono_email, ativo) values
+  ('f2000007-0000-4000-8000-000000000007', 'PC', 'PC Extra', 'f2.dona@exemplo.com', true)
+on conflict (id) do update set ativo = true;
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare v text;
+begin
+  perform reivindicar_item('F2ITM00006', 'f2000001-0000-4000-8000-000000000001');
+  select nome into v from itens where id = 'F2ITM00006';
+  perform check_(v = 'Arco', 'dona reivindica equipamento do armazém');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v uuid;
+begin
+  perform transferir_item('F2ITM00005', 'f2000007-0000-4000-8000-000000000007');
+  select personagem_id into v from itens where id = 'F2ITM00005';
+  perform check_(v = 'f2000007-0000-4000-8000-000000000007', 'mestre transfere equipamento entre PCs');
+  perform retirar_item('F2ITM00007');
+  select personagem_id into v from itens where id = 'F2ITM00007';
+  perform check_(v is null, 'mestre retira equipamento para o armazém');
+end $$;
+
+select como_postgres();
