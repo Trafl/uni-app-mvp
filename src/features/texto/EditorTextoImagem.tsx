@@ -10,6 +10,7 @@ import {
   type ImagemBiblioteca,
 } from '../imagens/bibliotecaImagens';
 import { SeletorImagens } from '../imagens/SeletorImagens';
+import { MarkdownTexto } from './MarkdownTexto';
 import {
   detectarComandoImagem,
   dividirSegmentosImagem,
@@ -411,9 +412,9 @@ export function EditorTextoImagem({
         <span className="sobretitulo">Prévia</span>
         {segmentos.map((segmento, indice) =>
           segmento.tipo === 'texto' ? (
-            <div className="editor-texto__previa-texto" key={`texto-${indice}`}>
+            <MarkdownTexto className="editor-texto__previa-texto" key={`texto-${indice}`}>
               {segmento.texto}
-            </div>
+            </MarkdownTexto>
           ) : (
             <FiguraImagemTexto
               key={`imagem-${segmento.indice}`}

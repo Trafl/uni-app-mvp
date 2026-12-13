@@ -92,10 +92,11 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F2.7** Blocos de texto (`textos_personagem`) para anotações, maestrias e perícias, com o mesmo editor. Anotações ficam no fim da ficha.
   - *Pronto quando:* os três blocos salvam, e o bloco de NPC só aparece para o jogador quando marcado.
   - *Situação:* editor integrado à ficha do jogador com salvamento individual dos três blocos e anotações no fim; a visibilidade de NPC continua protegida pelo RLS. Build, 34 testes unitários e 1 E2E passaram, e o usuário confirmou manualmente que os textos persistem após recarregar. Manual correspondente: ficha do personagem; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
-- [ ] **F2.8** Editor de markdown com react-markdown e rehype-sanitize, sem HTML embutido. Usado em entradas, anotações e blocos de texto, com:
+- [x] **F2.8** Editor de markdown com react-markdown e rehype-sanitize, sem HTML embutido. Usado em entradas, anotações e blocos de texto, com:
   - comando `/` para links (busca na lista da F6.4);
   - imagens embutidas com o botão "Inserir imagem" (seletor da F3.9), lado maior de até 1600 px.
   - *Pronto quando:* um texto com `<script>` é exibido como texto, e uma imagem inserida aparece no texto.
+  - *Situação:* Concluída em 18/10/2026. Criado `MarkdownTexto` (react-markdown + rehype-sanitize, `<`/`>` escapados — HTML embutido aparece como texto) com `img` customizado que resolve `midia:ID` em URL assinada; integrado à prévia do `EditorTextoImagem` (entradas e anotações) e a uma nova prévia nos blocos de maestrias e perícias. Imagens embutidas e "Inserir imagem" já vinham da F3.9; o comando `/` para links fica pendente da F6.4 (mesmo precedente). 3 testes unitários; build, 90 testes e E2E passam; validado manualmente pelo usuário.
 - [ ] **F2.9** Notas do mestre (`notas_mestre`), lidas e editadas só pelo mestre.
   - *Pronto quando:* teste de permissão confirma que o jogador não lê nem grava.
 - [ ] **F2.10** Versões: "Salvar versão" com nome e data opcionais, restauração com salvamento prévio e limite de 5 por ficha.
