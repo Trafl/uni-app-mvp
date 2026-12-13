@@ -25,16 +25,16 @@ export type LiberacaoNpc = {
   campos: ItemVisibilidade[];
   secoes: ItemVisibilidade[];
   textos: TextoVisibilidade[];
+  maestrias: ItemVisibilidade[];
+  pericias: ItemVisibilidade[];
 };
 
 const ROTULOS_TEXTO: Record<string, string> = {
   anotacoes: 'Anotações',
-  maestrias: 'Maestrias',
-  pericias: 'Perícias',
 };
 
 export async function buscarLiberacaoNpc(personagemId: string): Promise<LiberacaoNpc> {
-  const [personagem, campos, secoes, textos] = await Promise.all([
+  const [personagem, campos, secoes, textos, maestrias, pericias] = await Promise.all([
     supabase
       .from('personagens')
       .select('liberado_ao_jogador, nivel_ameaca_liberado, atributos_liberados_ao_jogador')
@@ -53,13 +53,26 @@ export async function buscarLiberacaoNpc(personagemId: string): Promise<Liberaca
     supabase
       .from('textos_personagem')
       .select('tipo, visivel_ao_jogador')
-      .eq('personagem_id', personagemId),
+      .eq('personagem_id', personagemId)
+      .eq('tipo', 'anotacoes'),
+    supabase
+      .from('maestrias_personagem')
+      .select('id, nome, visivel_ao_jogador')
+      .eq('personagem_id', personagemId)
+      .order('ordem'),
+    supabase
+      .from('pericias_personagem')
+      .select('id, nome, visivel_ao_jogador')
+      .eq('personagem_id', personagemId)
+      .order('ordem'),
   ]);
 
   if (personagem.error) throw personagem.error;
   if (campos.error) throw campos.error;
   if (secoes.error) throw secoes.error;
   if (textos.error) throw textos.error;
+  if (maestrias.error) throw maestrias.error;
+  if (pericias.error) throw pericias.error;
 
   const p = personagem.data;
   return {
@@ -80,6 +93,16 @@ export async function buscarLiberacaoNpc(personagemId: string): Promise<Liberaca
       tipo: t.tipo,
       rotulo: ROTULOS_TEXTO[t.tipo] ?? t.tipo,
       visivel: t.visivel_ao_jogador,
+    })),
+    maestrias: (maestrias.data ?? []).map((m) => ({
+      id: m.id,
+      rotulo: m.nome,
+      visivel: m.visivel_ao_jogador,
+    })),
+    pericias: (pericias.data ?? []).map((p) => ({
+      id: p.id,
+      rotulo: p.nome,
+      visivel: p.visivel_ao_jogador,
     })),
   };
 }
@@ -121,5 +144,19 @@ export async function definirVisibilidadeTexto(
     .update({ visivel_ao_jogador: visivel })
     .eq('personagem_id', personagemId)
     .eq('tipo', tipo);
+  if (error) throw error;
+}
+
+export type TabelaLinhaVisivel = 'maestrias_personagem' | 'pericias_personagem';
+
+export async function definirVisibilidadeLinha(
+  tabela: TabelaLinhaVisivel,
+  id: string,
+  visivel: boolean,
+): Promise<void> {
+  const { error } = await supabase
+    .from(tabela)
+    .update({ visivel_ao_jogador: visivel })
+    .eq('id', id);
   if (error) throw error;
 }

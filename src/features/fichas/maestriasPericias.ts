@@ -1,6 +1,8 @@
 import { supabase } from '../../shared/supabase';
 import type { Database } from '../../tipos/database';
 import type { CodigoAtributo } from './atributos';
+import { proximoNivel, type TipoMaestria } from './regras/maestrias';
+import { NIVEL_MAESTRIA_MAX } from './regras/tabelas';
 
 export type MaestriaFicha = Database['public']['Tables']['maestrias_personagem']['Row'];
 export type PericiaFicha = Database['public']['Tables']['pericias_personagem']['Row'];
@@ -52,6 +54,23 @@ export const ROTULO_RARIDADE: Record<MaestriaFicha['raridade'], string> = {
 
 export const TIPOS_MAESTRIA = ['aprendizado', 'reset'] as const;
 export const RARIDADES = ['comum', 'rara', 'epica', 'lendaria'] as const;
+
+// Texto do "próximo nível" exibido no editor e na leitura de NPC (spec 5.9).
+export function textoProximoNivelMaestria(maestria: {
+  tipo: TipoMaestria;
+  nivel: number;
+  pontos: number;
+}): string {
+  const p = proximoNivel(maestria);
+  if (p.tipoReset) return 'Maestria de reset — sobe no próximo reset.';
+  if (p.travada) {
+    return `Nível máximo (${NIVEL_MAESTRIA_MAX}). Sobe quando o dado do atributo aumentar.`;
+  }
+  if (p.faltaParaProximo === 0) {
+    return `Pontos suficientes para o nível ${p.proximoNivel}.`;
+  }
+  return `Próximo nível ${p.proximoNivel}: faltam ${p.faltaParaProximo} pontos (custo ${p.custoProximo}).`;
+}
 
 // ---------- maestrias ----------
 
