@@ -57,6 +57,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"bonus_ficha": {
+                  Row: {
+                    "campo": string,"criado_em": string,"id": string,"nota": string,"ordem": number,"personagem_id": string,"valor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campo": string,"criado_em"?: string,"id"?: string,"nota"?: string,"ordem"?: number,"personagem_id": string,"valor": number
+                  }
+                  Update: {
+                    "campo"?: string,"criado_em"?: string,"id"?: string,"nota"?: string,"ordem"?: number,"personagem_id"?: string,"valor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bonus_ficha_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"campos_cabecalho": {
                   Row: {
                     "chave": string,"id": string,"ordem": number,"personagem_id": string,"valor": string | null,"visivel_ao_jogador": boolean
@@ -128,6 +148,26 @@ isOneToOne: false
       columns: ["secao_id"]
 isOneToOne: false
       referencedRelation: "secoes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ficha_sistema": {
+                  Row: {
+                    "atualizado_em": string,"bonus_sorte": number,"categoria_energia": string,"classe_tipo": string,"estamina_atual": number | null,"estamina_base": number,"excedente_pm": number | null,"hp_atual": number | null,"hp_base": number,"nivel": number,"nivel_energetico": number,"personagem_id": string,"pm_atual": number | null,"polaridade": string,"pontos_fisicos_reservados": number,"pontos_refinamento": number,"resets": number,"teto_pm": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id": string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"resets"?: number,"teto_pm"?: number | null
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id"?: string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"resets"?: number,"teto_pm"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ficha_sistema_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: true
+      referencedRelation: "personagens"
       referencedColumns: ["id"]
     }
                   ]
