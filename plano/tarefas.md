@@ -190,9 +190,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2R.0.
   - *Pronto quando:* item com dado da arma é recusado; equipamento aceita dado e bônus; reivindicar, transferir e retirar continuam funcionando.
   - *Situação:* migração `20261216093000_itens_categoria.sql` com `categoria` (item/equipamento), `dado_arma` (D4–D100 da lista) e `bonus`, mais check de que dado e bônus só valem em equipamento. RLS e funções de item sem mudança. `testes_fichas.sql` cobre os checks e reivindicar/transferir/retirar. `database.ts` regenerado.
-- [ ] **F2R.7** Versões: `salvar_versao` e `restaurar_versao` com os dados novos e compatíveis com versões antigas. Refaz a F2.10.
+- [x] **F2R.7** Versões: `salvar_versao` e `restaurar_versao` com os dados novos e compatíveis com versões antigas. Refaz a F2.10.
   - *Depende de:* F2R.3, F2R.4, F2R.5.
   - *Pronto quando:* salvar e restaurar devolve atributos, recursos, bônus, maestrias, perícias e caminhos; uma versão salva antes da migração (com ENE e `destaque`) restaura sem erro e sem tocar nas listas novas.
+  - *Situação:* migração `20261216094000_versoes_ficha_nova.sql`. `salvar_versao` grava as chaves `sistema`, `bonus`, `lista_maestrias`, `lista_pericias` e `caminhos` além das antigas (`maestrias`/`pericias` em texto continuam). `restaurar_versao` ignora códigos fora do enum (ENE), lê `principal` com fallback `destaque`, só aceita dado válido e, para cada chave nova, apaga e reinsere apenas se a chave existir no JSON — versão antiga não toca nas listas novas. `testes_fichas.sql` cobre o roundtrip completo e a versão antiga. Corrigida também a seção F2R.6 da suíte (reativação do PC do Morto pelo mestre; PC extra violava `pc_ativo_unico`).
 - [ ] **F2R.8** Interface da aba Ficha, parte 1: Recursos (com estrelas de reset), Atributos novos, Passivos calculados e bônus manuais. Refaz a F2.3 (interface) e a F2.17.
   - *Depende de:* F2R.1, F2R.3.
   - *Pronto quando:* a ficha da Trafal exibe os valores da F2R.1; um bônus de +350 em Estamina mostra 8.280, 350 e 8.630; trocar o nível, os resets ou um atributo recalcula na hora.

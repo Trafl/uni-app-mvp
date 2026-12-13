@@ -655,16 +655,21 @@ select check_(
 insert into itens (id, nome, categoria, dado_arma, bonus, personagem_id) values
   ('F2ITM00005', 'Espada curta', 'equipamento', 'D6', '+1 dano', 'f2000001-0000-4000-8000-000000000001'),
   ('F2ITM00006', 'Arco', 'equipamento', 'D8', '', null),
-  ('F2ITM00007', 'Elmo', 'equipamento', null, '+1 def', null);
+  ('F2ITM00007', 'Elmo', 'equipamento', null, '+1 def', null)
+on conflict (id) do update set
+  categoria = excluded.categoria, dado_arma = excluded.dado_arma,
+  bonus = excluded.bonus, personagem_id = excluded.personagem_id;
 select check_(
   (select categoria = 'equipamento' and dado_arma = 'D6' and bonus = '+1 dano'
    from itens where id = 'F2ITM00005'),
   'equipamento aceita dado de arma e bônus');
 
--- PC extra ativo para testar transferência.
-insert into personagens (id, tipo, nome, dono_email, ativo) values
-  ('f2000007-0000-4000-8000-000000000007', 'PC', 'PC Extra', 'f2.dona@exemplo.com', true)
-on conflict (id) do update set ativo = true;
+-- PC do Morto está arquivado após o teste de morte; o mestre o reativa
+-- para a transferência (só o mestre muda a situação de uma ficha).
+select as_('f2.mestre@exemplo.com');
+update personagens set ativo = true
+where id = 'f2000003-0000-4000-8000-000000000003';
+select como_postgres();
 
 select as_('f2.dona@exemplo.com');
 do $$
@@ -679,12 +684,134 @@ select as_('f2.mestre@exemplo.com');
 do $$
 declare v uuid;
 begin
-  perform transferir_item('F2ITM00005', 'f2000007-0000-4000-8000-000000000007');
+  perform transferir_item('F2ITM00005', 'f2000003-0000-4000-8000-000000000003');
   select personagem_id into v from itens where id = 'F2ITM00005';
-  perform check_(v = 'f2000007-0000-4000-8000-000000000007', 'mestre transfere equipamento entre PCs');
+  perform check_(v = 'f2000003-0000-4000-8000-000000000003', 'mestre transfere equipamento entre PCs');
   perform retirar_item('F2ITM00007');
   select personagem_id into v from itens where id = 'F2ITM00007';
   perform check_(v is null, 'mestre retira equipamento para o armazém');
 end $$;
 
 select como_postgres();
+
+-- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
+select como_postgres();
+-- Estado conhecido antes de salvar.
+delete from bonus_ficha where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+insert into bonus_ficha (personagem_id, campo, valor, nota) values
+  ('f2000001-0000-4000-8000-000000000001', 'hp', 77, 'anel da versão');
+update ficha_sistema set nivel = 9, classe_tipo = 'magico', resets = 3,
+  hp_base = 500, bonus_sorte = 2
+where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+update atributos_personagem set valor = 40, dado = 'D6', principal = true
+where personagem_id = 'f2000001-0000-4000-8000-000000000001' and codigo = 'FOR';
+update atributos_personagem set valor = 30, dado = '', principal = false
+where personagem_id = 'f2000001-0000-4000-8000-000000000001' and codigo = 'DES';
+insert into caminhos_personagem (personagem_id, caminho, nivel_dominio)
+values ('f2000001-0000-4000-8000-000000000001', 'vitalidade', 3)
+on conflict (personagem_id, caminho) do update set nivel_dominio = 3;
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare v1 uuid;
+begin
+  v1 := salvar_versao('f2000001-0000-4000-8000-000000000001', 'roundtrip F2R7');
+  perform check_(v1 is not null, 'dona salva versão com dados novos');
+
+  -- Mutila tudo e restaura.
+  update ficha_sistema set nivel = 1, classe_tipo = 'fisico', resets = 0, bonus_sorte = 0
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  delete from bonus_ficha where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  delete from maestrias_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  delete from pericias_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  delete from caminhos_personagem where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  update atributos_personagem set valor = 999
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and codigo = 'FOR';
+
+  perform restaurar_versao(v1);
+  perform check_(true, 'dona restaura a versão sem erro');
+end $$;
+
+select como_postgres();
+do $$
+declare
+  p uuid := 'f2000001-0000-4000-8000-000000000001';
+  v int; t text; b boolean;
+begin
+  select nivel into v from ficha_sistema where personagem_id = p;
+  perform check_(v = 9, 'restaurar devolve nível do sistema');
+  select classe_tipo into t from ficha_sistema where personagem_id = p;
+  perform check_(t = 'magico', 'restaurar devolve classe do sistema');
+  select resets into v from ficha_sistema where personagem_id = p;
+  perform check_(v = 3, 'restaurar devolve resets do sistema');
+  select count(*) into v from bonus_ficha where personagem_id = p;
+  perform check_(v = 1, 'restaurar devolve bônus');
+  select count(*) into v from maestrias_personagem where personagem_id = p;
+  perform check_(v = 7, 'restaurar devolve maestrias');
+  select count(*) into v from pericias_personagem where personagem_id = p;
+  perform check_(v = 1, 'restaurar devolve perícias');
+  select nivel_dominio into v from caminhos_personagem
+  where personagem_id = p and caminho = 'vitalidade';
+  perform check_(v = 3, 'restaurar devolve caminhos');
+  select valor into v from atributos_personagem where personagem_id = p and codigo = 'FOR';
+  perform check_(v = 40, 'restaurar devolve valor do atributo');
+  select dado into t from atributos_personagem where personagem_id = p and codigo = 'FOR';
+  perform check_(t = 'D6', 'restaurar devolve dado do atributo');
+  select principal into b from atributos_personagem where personagem_id = p and codigo = 'FOR';
+  perform check_(b, 'restaurar devolve principal do atributo');
+end $$;
+
+-- Versão antiga: sem as chaves novas, atributos com ENE e 'destaque', dado inválido.
+insert into fichas_versoes (id, personagem_id, nome, conteudo)
+select 'f2aa0001-0000-4000-8000-000000000001', f.personagem_id, 'versao antiga F2R7',
+  jsonb_set(f.conteudo - 'sistema' - 'bonus' - 'lista_maestrias' - 'lista_pericias' - 'caminhos',
+    '{atributos}',
+    (select jsonb_agg(jsonb_build_object(
+        'codigo', case when a->>'codigo' = 'FOR' then 'ENE' else a->>'codigo' end,
+        'valor', a->>'valor',
+        'dado', case when a->>'codigo' = 'DES' then 'D7' else a->>'dado' end,
+        'destaque', (a->>'codigo' = 'INT')) order by t.ord)
+     from jsonb_array_elements(f.conteudo->'atributos') with ordinality as t(a, ord)))
+from fichas_versoes f
+where f.personagem_id = 'f2000001-0000-4000-8000-000000000001' and f.nome = 'roundtrip F2R7'
+order by f.criado_em desc limit 1
+on conflict (id) do update set conteudo = excluded.conteudo, nome = excluded.nome;
+
+-- Mutila o estado atual: as listas novas não podem ser tocadas pela versão antiga.
+update atributos_personagem set valor = 999
+where personagem_id = 'f2000001-0000-4000-8000-000000000001' and codigo = 'FOR';
+insert into bonus_ficha (personagem_id, campo, valor, nota) values
+  ('f2000001-0000-4000-8000-000000000001', 'carga', 5, 'bônus pós-versão');
+delete from maestrias_personagem
+where personagem_id = 'f2000001-0000-4000-8000-000000000001'
+  and nome = 'M1 FOR';
+update caminhos_personagem set nivel_dominio = 9
+where personagem_id = 'f2000001-0000-4000-8000-000000000001' and caminho = 'vitalidade';
+
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  perform restaurar_versao('f2aa0001-0000-4000-8000-000000000001');
+  perform check_(true, 'versão antiga (ENE e destaque) restaura sem erro');
+end $$;
+
+select como_postgres();
+do $$
+declare
+  p uuid := 'f2000001-0000-4000-8000-000000000001';
+  v int; t text; b boolean;
+begin
+  select valor into v from atributos_personagem where personagem_id = p and codigo = 'FOR';
+  perform check_(v = 999, 'ENE da versão antiga é ignorado (FOR não muda)');
+  select dado into t from atributos_personagem where personagem_id = p and codigo = 'DES';
+  perform check_(t = '', 'dado inválido da versão antiga vira vazio');
+  select principal into b from atributos_personagem where personagem_id = p and codigo = 'INT';
+  perform check_(b, 'destaque da versão antiga vira principal');
+  select count(*) into v from bonus_ficha where personagem_id = p;
+  perform check_(v = 2, 'versão antiga não toca nos bônus atuais');
+  select count(*) into v from maestrias_personagem where personagem_id = p;
+  perform check_(v = 6, 'versão antiga não toca nas maestrias atuais');
+  select nivel_dominio into v from caminhos_personagem
+  where personagem_id = p and caminho = 'vitalidade';
+  perform check_(v = 9, 'versão antiga não toca nos caminhos atuais');
+end $$;
