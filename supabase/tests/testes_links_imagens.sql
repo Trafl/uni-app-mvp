@@ -1,0 +1,80 @@
+-- Testes de permissão de links de imagem (F3.11). Rodar como postgres.
+-- Garante que storage.objects só devolve a mídia visível ao usuário —
+-- é o mesmo RLS que o createSignedUrl respeita ao gerar o link temporário.
+create or replace function as_(p_email text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('email', p_email)::text, false);
+  perform set_config('request.jwt.claim.sub', gen_random_uuid()::text, false);
+  execute 'set role authenticated';
+end $$;
+
+create or replace function como_postgres() returns void language plpgsql as $$
+begin
+  execute 'reset role';
+end $$;
+
+create or replace function check_(p_cond boolean, p_msg text) returns void language plpgsql as $$
+begin
+  if p_cond then raise notice 'PASS: %', p_msg;
+  else raise exception 'FAIL: %', p_msg; end if;
+end $$;
+
+-- Fixtures
+insert into usuarios_autorizados (email, papel) values
+  ('teste.mestre@exemplo.com', 'mestre'),
+  ('teste.jogador@exemplo.com', 'jogador')
+on conflict (email) do nothing;
+
+insert into personagens (id, tipo, nome, dono_email, liberado_ao_jogador) values
+  ('11111111-1111-4111-8111-111111111111', 'PC',  'PC Teste',    'teste.jogador@exemplo.com', false),
+  ('22222222-2222-4222-8222-222222222222', 'NPC', 'NPC Liberado', null, true),
+  ('33333333-3333-4333-8333-333333333333', 'NPC', 'NPC Oculto',   null, false)
+on conflict (id) do nothing;
+
+insert into textos_personagem (personagem_id, tipo, texto_md, visivel_ao_jogador) values
+  ('11111111-1111-4111-8111-111111111111', 'anotacoes', 'x', false),
+  ('22222222-2222-4222-8222-222222222222', 'anotacoes', 'x', true),
+  ('33333333-3333-4333-8333-333333333333', 'anotacoes', 'x', false)
+on conflict (personagem_id, tipo) do nothing;
+
+insert into midias (id, enviado_por, bucket_id, caminho_storage, caminho_miniatura, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, hash_conteudo)
+select ('44444444-4444-4444-8444-44444444444' || lpad(n::text, 1, '0'))::uuid,
+       'teste.mestre@exemplo.com', 'midias',
+       'midias/teste-link-' || n || '.png', null, 10, 10, 100,
+       'Teste link ' || n, array['teste'], 'ilustracao', false, 'hash-teste-' || n
+from generate_series(1, 3) n
+on conflict (id) do nothing;
+
+insert into storage.objects (bucket_id, name)
+select 'midias', 'midias/teste-link-' || n || '.png' from generate_series(1, 3) n
+on conflict do nothing;
+
+insert into midia_referencias (midia_id, origem_tipo, origem_id) values
+  ('44444444-4444-4444-8444-444444444441', 'anotacao', '11111111-1111-4111-8111-111111111111'),
+  ('44444444-4444-4444-8444-444444444442', 'anotacao', '22222222-2222-4222-8222-222222222222'),
+  ('44444444-4444-4444-8444-444444444443', 'anotacao', '33333333-3333-4333-8333-333333333333')
+on conflict do nothing;
+
+-- mestre: vê as 3
+select as_('teste.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from storage.objects where bucket_id = 'midias' and name like 'midias/teste-link-%';
+  perform check_(v = 3, 'mestre acessa as 3 imagens de teste');
+end $$;
+
+-- jogador: vê PC próprio e NPC liberado; NÃO vê NPC não liberado
+select as_('teste.jogador@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from storage.objects where bucket_id = 'midias' and name = 'midias/teste-link-1.png';
+  perform check_(v = 1, 'jogador acessa imagem do próprio PC');
+  select count(*) into v from storage.objects where bucket_id = 'midias' and name = 'midias/teste-link-2.png';
+  perform check_(v = 1, 'jogador acessa imagem de NPC liberado');
+  select count(*) into v from storage.objects where bucket_id = 'midias' and name = 'midias/teste-link-3.png';
+  perform check_(v = 0, 'jogador NÃO acessa imagem de NPC não liberado');
+end $$;
+
+select como_postgres();

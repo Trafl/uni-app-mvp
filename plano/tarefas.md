@@ -171,8 +171,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F3.10** Registro de referências (`midia_referencias`) ao salvar texto. Apagar imagem só pelo mestre, com aviso se estiver em uso.
   - *Pronto quando:* imagem em uso não é apagada sem confirmação, e imagem removida do texto continua na biblioteca.
   - *Situação:* Concluída em 17/10/2026. Função SQL `sincronizar_referencias_midia` (security definer) atualiza `midia_referencias` ao salvar anotações e descrição de entradas, ignorando ids de imagens já apagadas; imagem removida do texto perde a referência, mas a mídia permanece na biblioteca. No `SeletorImagens`, o mestre vê "Apagar imagem" com confirmação que avisa a quantidade de usos; a exclusão remove a linha em `midias` (cascade nas referências) e os arquivos do Storage. Validado manualmente pelo usuário.
-- [ ] **F3.11** Links temporários de acesso ao Storage, gerados só para imagem visível ao usuário. Suíte de permissão de imagens.
+- [x] **F3.11** Links temporários de acesso ao Storage, gerados só para imagem visível ao usuário. Suíte de permissão de imagens.
   - *Pronto quando:* imagem oculta de NPC não gera link para o jogador, e o teste confirma o caso.
+  - *Situação:* Concluída em 17/10/2026. Os links já eram temporários (`createSignedUrl` com expiração de 900s) e a política `storage_ler` já impedia a leitura de objetos cuja `midia` não é visível ao usuário via `midia_visivel`/RLS de `midias`. Adicionada a suíte `supabase/tests/testes_links_imagens.sql` com fixtures de PC, NPC liberado e NPC não liberado: mestre acessa as 3 imagens; jogador acessa as dos dois primeiros e não acessa a do NPC oculto — confirmando que imagem oculta de NPC não gera link para o jogador.
 - [ ] **F3.12** Imagens da ficha: ícone (até 128 px, exibido em 32 × 32) e retrato (escolha de 128 a 1600 px, padrão 1080, com atalhos 128, 256, 512, 1024, 1080 e 1600). Enviar ou escolher da biblioteca. Trocar mantém a anterior na biblioteca.
   - *Depende de:* F3.4, F3.8.
   - *Pronto quando:* o retrato mostra o seletor de tamanho com a prévia e o peso estimado.
