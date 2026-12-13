@@ -10,6 +10,8 @@ import { EditorVersoes } from './EditorVersoes';
 import { EditorTextos } from './EditorTextos';
 import { EditorCabecalho } from './EditorCabecalho';
 import { FichaCalculo } from './FichaCalculo';
+import { EditorMaestrias } from './EditorMaestrias';
+import { EditorPericias } from './EditorPericias';
 import { EditorNotasMestre } from './EditorNotasMestre';
 import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
 import { ResumoAmeaca } from './ResumoAmeaca';
@@ -24,7 +26,6 @@ type Props = {
   acoes?: ReactNode;
 };
 
-const TEXTOS_FICHA = ['maestrias', 'pericias'] as const;
 const TEXTO_ANOTACOES = ['anotacoes'] as const;
 
 export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtitulo, acoes }: Props) {
@@ -62,13 +63,16 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
             papel={papel}
             email={email}
           />
-          <EditorTextos
-            key={`textos-${recarga}`}
-            personagemId={personagem.id}
-            email={email}
-            papel={papel}
-            tipos={TEXTOS_FICHA}
-          />
+          {podeVerFicha && (
+            <EditorMaestrias
+              personagemId={personagem.id}
+              tipoPersonagem={tipoPersonagem}
+              onMudou={() => setRecarga((valor) => valor + 1)}
+            />
+          )}
+          {podeVerFicha && (
+            <EditorPericias personagemId={personagem.id} tipoPersonagem={tipoPersonagem} />
+          )}
           <EditorSecoes key={`secoes-${recarga}`} personagemId={personagem.id} email={email} papel={papel} />
           <EditorVersoes
             personagemId={personagem.id}

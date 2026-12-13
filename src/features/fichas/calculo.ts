@@ -30,6 +30,17 @@ export type CamposRecursos = Pick<
   | 'pontos_fisicos_reservados'
 >;
 
+// Campos de energia de ficha_sistema (spec 5.12).
+export type CamposEnergia = Pick<
+  FichaSistema,
+  | 'nivel_energetico'
+  | 'categoria_energia'
+  | 'teto_pm'
+  | 'excedente_pm'
+  | 'pontos_refinamento'
+  | 'polaridade'
+>;
+
 export async function buscarFichaSistema(personagemId: string): Promise<FichaSistema | null> {
   const { data, error } = await supabase
     .from('ficha_sistema')
@@ -42,7 +53,7 @@ export async function buscarFichaSistema(personagemId: string): Promise<FichaSis
 
 export async function salvarFichaSistema(
   personagemId: string,
-  campos: Partial<CamposRecursos>,
+  campos: Partial<FichaSistema>,
 ): Promise<void> {
   const { error } = await supabase
     .from('ficha_sistema')

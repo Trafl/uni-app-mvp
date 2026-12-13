@@ -6,12 +6,12 @@ import {
   buscarMaestriasResumo,
   montarVisaoCalculo,
   type BonusFicha,
-  type CamposRecursos,
   type FichaSistema,
   type MaestriaResumo,
 } from './calculo';
 import { BlocoRecursos } from './BlocoRecursos';
 import { BlocoPassivos } from './BlocoPassivos';
+import { BlocoEnergia } from './BlocoEnergia';
 import { EditorAtributos } from './EditorAtributos';
 
 type Props = {
@@ -78,7 +78,7 @@ export function FichaCalculo({ personagemId }: Props) {
     maestrias: dados.maestrias,
   });
 
-  function mesclarSistema(campos: Partial<CamposRecursos>) {
+  function mesclarSistema(campos: Partial<FichaSistema>) {
     setDados((atual) =>
       atual?.sistema ? { ...atual, sistema: { ...atual.sistema, ...campos } } : atual,
     );
@@ -103,6 +103,11 @@ export function FichaCalculo({ personagemId }: Props) {
         visao={visao}
         bonus={dados.bonus}
         onBonusMudou={recarregar}
+      />
+      <BlocoEnergia
+        personagemId={personagemId}
+        sistema={dados.sistema}
+        onSalvo={mesclarSistema}
       />
     </>
   );
