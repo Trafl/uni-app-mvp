@@ -110,9 +110,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F2.12** Suíte de permissão de fichas: textos, atributos, versões, morte e cabeçalho.
   - *Pronto quando:* todos os testes de fichas passam no Supabase local.
   - *Situação:* Concluída em 18/10/2026. Nova suíte `supabase/tests/testes_fichas.sql` com 35 verificações: dono lê/edita textos, atributos e cabeçalho do próprio PC; jogadora não acessa PC alheio; NPC liberado expõe só o marcado como visível; atributos de NPC exigem `atributos_liberados_ao_jogador`; versões e `marcar_morte_pc` restritas; ficha arquivada vira somente leitura para o dono; pendências só do mestre. Reexecutável (fixtures com ids fixos, PCs reativados e pendências limpas no setup). 35 PASS no Supabase local.
-- [ ] **F2.13** Aba Fichas do mestre: lista de fichas de PC, ativas e arquivadas separadas, com busca e paginação (F0.9). Abrir, criar e editar qualquer ficha.
+- [x] **F2.13** Aba Fichas do mestre: lista de fichas de PC, ativas e arquivadas separadas, com busca e paginação (F0.9). Abrir, criar e editar qualquer ficha.
   - *Depende de:* F0.9.
   - *Pronto quando:* o mestre abre a ficha de qualquer PC, e a busca encontra um PC arquivado pelo nome.
+  - *Situação:* Concluída em 18/10/2026. Tela do mestre ganhou abas "Jogadores" e "Fichas". A aba lista PCs em "Fichas ativas" e "Fichas arquivadas" (ListaPaginada, busca por nome), abre a ficha completa para edição, cria ficha para um jogador cadastrado e tem "Marcar como morto" (fecha o gatilho da F2.11). Editores extraídos para `FichaCompleta`, compartilhado com a tela do jogador. Build, 92 testes e E2E passam; validado manualmente pelo usuário.
 - [ ] **F2.14** Aba NPC do mestre: lista de todos os NPCs, com busca e paginação (F0.9), criar NPC com nome obrigatório, editar a ficha completa e apagar NPC (só o mestre).
   - *Depende de:* F2.1, F0.9.
   - *Pronto quando:* o NPC criado aparece na lista, e o jogador não o vê antes da liberação.

@@ -1,10 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
-import { EditorSecoes } from './EditorSecoes';
-import { EditorImagensFicha } from './EditorImagensFicha';
-import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
-import { EditorVersoes } from './EditorVersoes';
-import { EditorTextos } from './EditorTextos';
+import { FichaCompleta } from './FichaCompleta';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
 
@@ -43,7 +39,6 @@ function VisaoInicioJogador({
   onAbrirImagens,
   imagemSelecionada,
 }: VisaoProps) {
-  const [recarga, setRecarga] = useState(0);
   return (
     <main className="app-shell">
       <header className="app-header app-header--acoes">
@@ -88,28 +83,12 @@ function VisaoInicioJogador({
         </>
       )}
       {estado.status === 'pc_ativo' && (
-        <>
-          <section className="ficha-resumo ficha-resumo--com-imagem">
-            <ImagemFichaOuPadrao personagemId={estado.personagem.id} papel="retrato" />
-            <div>
-              <h2>Ficha</h2>
-              <h3>{estado.personagem.nome}</h3>
-            </div>
-          </section>
-          <EditorImagensFicha
-            key={`imagens-${recarga}`}
-            personagemId={estado.personagem.id}
-            tipoPersonagem="PC"
-            papel={papel}
-            email={email}
-          />
-          <EditorSecoes key={`secoes-${recarga}`} personagemId={estado.personagem.id} email={email} papel={papel} />
-          <EditorTextos key={`textos-${recarga}`} personagemId={estado.personagem.id} email={email} papel={papel} />
-          <EditorVersoes
-            personagemId={estado.personagem.id}
-            onRestaurado={() => setRecarga((valor) => valor + 1)}
-          />
-        </>
+        <FichaCompleta
+          personagem={estado.personagem}
+          tipoPersonagem="PC"
+          papel={papel}
+          email={email}
+        />
       )}
       <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>
     </main>

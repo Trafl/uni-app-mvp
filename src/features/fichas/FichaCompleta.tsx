@@ -1,0 +1,46 @@
+import { useState, type ReactNode } from 'react';
+import { EditorSecoes } from './EditorSecoes';
+import { EditorImagensFicha } from './EditorImagensFicha';
+import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
+import { EditorVersoes } from './EditorVersoes';
+import { EditorTextos } from './EditorTextos';
+import type { Papel } from '../auth/papel';
+
+type Props = {
+  personagem: { id: string; nome: string };
+  tipoPersonagem: 'PC' | 'NPC';
+  papel: Papel;
+  email: string;
+  subtitulo?: string;
+  acoes?: ReactNode;
+};
+
+export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtitulo, acoes }: Props) {
+  const [recarga, setRecarga] = useState(0);
+  return (
+    <>
+      <section className="ficha-resumo ficha-resumo--com-imagem">
+        <ImagemFichaOuPadrao personagemId={personagem.id} papel="retrato" />
+        <div>
+          <h2>Ficha</h2>
+          <h3>{personagem.nome}</h3>
+          {subtitulo && <p className="ficha-subtitulo">{subtitulo}</p>}
+        </div>
+      </section>
+      {acoes}
+      <EditorImagensFicha
+        key={`imagens-${recarga}`}
+        personagemId={personagem.id}
+        tipoPersonagem={tipoPersonagem}
+        papel={papel}
+        email={email}
+      />
+      <EditorSecoes key={`secoes-${recarga}`} personagemId={personagem.id} email={email} papel={papel} />
+      <EditorTextos key={`textos-${recarga}`} personagemId={personagem.id} email={email} papel={papel} />
+      <EditorVersoes
+        personagemId={personagem.id}
+        onRestaurado={() => setRecarga((valor) => valor + 1)}
+      />
+    </>
+  );
+}
