@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.52.0';
+import { criarOuReutilizarMidia } from '../_shared/criarOuReutilizarMidia.ts';
 import {
   TAMANHO_MAXIMO_IMAGEM_BYTES,
   validarImagemRecebida,
@@ -14,6 +15,12 @@ const LIMITE_CORPO_BYTES = TAMANHO_MAXIMO_IMAGEM_BYTES + 128 * 1024;
 type LeituraCorpo =
   | { ok: true; bytes: Uint8Array }
   | { ok: false; motivo: 'limite' | 'leitura' };
+
+class ErroPersistenciaMidia extends Error {
+  constructor(mensagem: string, readonly status: number) {
+    super(mensagem);
+  }
+}
 
 function respostaJson(corpo: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(corpo), {
@@ -209,8 +216,6 @@ async function tratarRequisicao(request: Request): Promise<Response> {
     return respostaJson({ error: validacao.mensagem }, status);
   }
 
-  const id = crypto.randomUUID();
-  const caminhoStorage = `midias/${sessao.user.id}/${id}.${validacao.imagem.extensao}`;
   let hash: string;
   try {
     hash = await hashSha256(bytes);
@@ -219,46 +224,87 @@ async function tratarRequisicao(request: Request): Promise<Response> {
     return respostaJson({ error: 'Não foi possível preparar a imagem para armazenamento.' }, 500);
   }
 
-  const { error: erroStorage } = await supabaseAdmin.storage
-    .from('midias')
-    .upload(caminhoStorage, new Blob([bytes], { type: validacao.imagem.mimeType }), {
-      contentType: validacao.imagem.mimeType,
-      upsert: false,
-    });
-  if (erroStorage) {
-    console.error('Falha ao armazenar a imagem validada.', erroStorage.message);
-    return respostaJson({ error: 'Não foi possível armazenar a imagem.' }, 502);
-  }
+  const buscarPorHash = async () => {
+    const { data: existente, error: erroBusca } = await supabaseAdmin
+      .from('midias')
+      .select('id, largura, altura')
+      .eq('hash_conteudo', hash)
+      .maybeSingle();
+    if (erroBusca) {
+      console.error('Falha ao consultar mídia pelo hash.', erroBusca.message);
+      throw new ErroPersistenciaMidia('Não foi possível consultar a biblioteca de imagens.', 500);
+    }
+    return existente;
+  };
 
-  const { error: erroRegistro } = await supabaseAdmin.from('midias').insert({
-    id,
-    caminho_storage: caminhoStorage,
-    hash_conteudo: hash,
-    largura: validacao.imagem.largura,
-    altura: validacao.imagem.altura,
-    bytes: validacao.bytes,
-    nome,
-    etiquetas,
-    tipo: tipoRaw,
-    pixel_art_compartilhada: tipoRaw === 'pixel_art',
-    enviado_por: email,
-    bucket_id: 'midias',
-  });
-  if (erroRegistro) {
-    try {
-      const { error: erroLimpeza } = await supabaseAdmin.storage.from('midias').remove([caminhoStorage]);
-      if (erroLimpeza) console.error('Falha ao limpar arquivo após erro no registro.', erroLimpeza.message);
-    } catch (falha: unknown) {
-      console.error('Falha ao limpar arquivo após erro no registro.', falha);
+  const criarMidia = async () => {
+    const id = crypto.randomUUID();
+    const caminhoStorage = `midias/${sessao.user.id}/${id}.${validacao.imagem.extensao}`;
+    const { error: erroStorage } = await supabaseAdmin.storage
+      .from('midias')
+      .upload(caminhoStorage, new Blob([bytes], { type: validacao.imagem.mimeType }), {
+        contentType: validacao.imagem.mimeType,
+        upsert: false,
+      });
+    if (erroStorage) {
+      console.error('Falha ao armazenar a imagem validada.', erroStorage.message);
+      throw new ErroPersistenciaMidia('Não foi possível armazenar a imagem.', 502);
     }
-    console.error('Falha ao registrar metadados da imagem.', erroRegistro.message);
-    if (erroRegistro.code === '23505') {
-      return respostaJson({ error: 'Esta imagem já existe na biblioteca.' }, 409);
+
+    const { error: erroRegistro } = await supabaseAdmin.from('midias').insert({
+      id,
+      caminho_storage: caminhoStorage,
+      hash_conteudo: hash,
+      largura: validacao.imagem.largura,
+      altura: validacao.imagem.altura,
+      bytes: validacao.bytes,
+      nome,
+      etiquetas,
+      tipo: tipoRaw,
+      pixel_art_compartilhada: tipoRaw === 'pixel_art',
+      enviado_por: email,
+      bucket_id: 'midias',
+    });
+    if (erroRegistro) {
+      let limpezaOk = true;
+      try {
+        const { error: erroLimpeza } = await supabaseAdmin.storage.from('midias').remove([caminhoStorage]);
+        if (erroLimpeza) {
+          limpezaOk = false;
+          console.error('Falha ao limpar arquivo após erro no registro.', erroLimpeza.message);
+        }
+      } catch (falha: unknown) {
+        limpezaOk = false;
+        console.error('Falha ao limpar arquivo após erro no registro.', falha);
+      }
+
+      console.error('Falha ao registrar metadados da imagem.', erroRegistro.message);
+      if (erroRegistro.code === '23505' && limpezaOk) return { tipo: 'duplicada' as const };
+      if (erroRegistro.code === '23505') {
+        throw new ErroPersistenciaMidia('Não foi possível concluir o reaproveitamento da imagem.', 502);
+      }
+      throw new ErroPersistenciaMidia('Não foi possível registrar a imagem.', 500);
     }
+
+    return {
+      tipo: 'criada' as const,
+      midia: { id, largura: validacao.imagem.largura, altura: validacao.imagem.altura },
+    };
+  };
+
+  try {
+    const resultado = await criarOuReutilizarMidia(buscarPorHash, criarMidia);
+    return respostaJson(
+      { id: resultado.midia.id, largura: resultado.midia.largura, altura: resultado.midia.altura },
+      resultado.reutilizada ? 200 : 201,
+    );
+  } catch (falha: unknown) {
+    if (falha instanceof ErroPersistenciaMidia) {
+      return respostaJson({ error: falha.message }, falha.status);
+    }
+    console.error('Falha inesperada ao criar ou reutilizar a mídia.', falha);
     return respostaJson({ error: 'Não foi possível registrar a imagem.' }, 500);
   }
-
-  return respostaJson({ id, largura: validacao.imagem.largura, altura: validacao.imagem.altura }, 201);
 }
 
 Deno.serve(tratarRequisicao);
