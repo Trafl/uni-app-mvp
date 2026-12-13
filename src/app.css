@@ -1087,6 +1087,44 @@ button:disabled {
   background: #e8edf4;
 }
 
+.editor-versoes {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.editor-versoes__salvar {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.editor-versoes__salvar .campo {
+  flex: 1;
+}
+
+.editor-versoes__lista {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-versoes__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 8px;
+}
+
+.editor-versoes__item > div {
+  display: grid;
+}
+
 .pendencias-mestre {
   margin: 0 0 14px;
   padding: 12px;
