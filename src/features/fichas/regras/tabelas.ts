@@ -72,4 +72,5 @@ export const ACOES_RAPIDAS_MAX = 5;
 export const HP_CON_A_CADA = 100;
 export const HP_CON_POR_DEGRAU = 500;
 
-export const TETO_PERCENTUAL = 80;
+// Percentuais são guardados em décimos: 80% = 800.
+export const TETO_PERCENTUAL = 800;

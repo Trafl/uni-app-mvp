@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
-import { buscarAtributos, salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
+import { useState } from 'react';
+import { salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
 import { DADOS } from './regras/tabelas';
+import type { Passivos } from './regras/passivos';
 
 type Props = {
   personagemId: string;
+  atributos: readonly AtributoFicha[];
+  passivos: Passivos;
+  onSalvo: (atributos: AtributoFicha[]) => void;
 };
 
 type RascunhoAtributo = {
@@ -11,6 +15,7 @@ type RascunhoAtributo = {
   valorTexto: string;
   dado: string;
   principal: boolean;
+  sacrificioTexto: string;
 };
 
 function paraRascunho(atributos: readonly AtributoFicha[]): RascunhoAtributo[] {
@@ -19,55 +24,60 @@ function paraRascunho(atributos: readonly AtributoFicha[]): RascunhoAtributo[] {
     valorTexto: String(a.valor),
     dado: a.dado,
     principal: a.principal,
+    sacrificioTexto: String(a.sacrificioPercentual),
   }));
 }
 
-export function EditorAtributos({ personagemId }: Props) {
-  const [rascunho, setRascunho] = useState<RascunhoAtributo[] | null>(null);
+function formatarMultiplicador(centesimos: number | null): string {
+  if (centesimos === null) return '—';
+  return `×${(centesimos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+}
+
+export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: Props) {
+  const [rascunho, setRascunho] = useState<RascunhoAtributo[]>(() => paraRascunho(atributos));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [salvo, setSalvo] = useState(false);
 
-  useEffect(() => {
-    let ativo = true;
-    buscarAtributos(personagemId)
-      .then((lista) => {
-        if (ativo) setRascunho(paraRascunho(lista));
-      })
-      .catch((falha: unknown) => {
-        if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
-      });
-    return () => {
-      ativo = false;
-    };
-  }, [personagemId]);
+  // Reinicia o rascunho quando os atributos são recarregados (versão, outra aba).
+  const [atributosCarregados, setAtributosCarregados] = useState(atributos);
+  if (atributos !== atributosCarregados) {
+    setAtributosCarregados(atributos);
+    setRascunho(paraRascunho(atributos));
+  }
+
+  const calculados = new Map(passivos.porAtributo.map((p) => [p.codigo, p]));
 
   function atualizar(codigo: CodigoAtributo, mudanca: Partial<RascunhoAtributo>) {
     setSalvo(false);
     setRascunho((atual) =>
-      atual?.map((a) => (a.codigo === codigo ? { ...a, ...mudanca } : a)) ?? atual,
+      atual.map((a) => (a.codigo === codigo ? { ...a, ...mudanca } : a)),
     );
   }
 
   async function handleSalvar() {
-    if (!rascunho) return;
     const invalidos = rascunho.filter((a) => !/^-?\d+$/.test(a.valorTexto.trim()));
     if (invalidos.length > 0) {
       setErro(`Valor inválido em: ${invalidos.map((a) => a.codigo).join(', ')}. Use números inteiros.`);
       return;
     }
+    const sacrifícios = rascunho.map((a) => Number.parseFloat(a.sacrificioTexto.trim().replace(',', '.')));
+    if (sacrifícios.some((s) => !Number.isFinite(s) || s < 0)) {
+      setErro('Sacrifício inválido. Use números maiores ou iguais a zero.');
+      return;
+    }
+    const novos: AtributoFicha[] = rascunho.map((a, i) => ({
+      codigo: a.codigo,
+      valor: Number.parseInt(a.valorTexto.trim(), 10),
+      dado: a.dado,
+      principal: a.principal,
+      sacrificioPercentual: sacrifícios[i],
+    }));
     setErro(null);
     setSalvando(true);
     try {
-      await salvarAtributos(
-        personagemId,
-        rascunho.map((a) => ({
-          codigo: a.codigo,
-          valor: Number.parseInt(a.valorTexto.trim(), 10),
-          dado: a.dado,
-          principal: a.principal,
-        })),
-      );
+      await salvarAtributos(personagemId, novos);
+      onSalvo(novos);
       setSalvo(true);
     } catch (falha: unknown) {
       setErro(falha instanceof Error ? falha.message : String(falha));
@@ -76,57 +86,71 @@ export function EditorAtributos({ personagemId }: Props) {
     }
   }
 
-  if (!rascunho) {
-    return (
-      <section className="editor-atributos">
-        <h2>Atributos</h2>
-        {erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}
-      </section>
-    );
-  }
-
   return (
     <section className="editor-atributos">
       <h2>Atributos</h2>
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Atributos salvos.</p>}
       <div className="atributos-grade">
-        {rascunho.map((atributo) => (
-          <div key={atributo.codigo} className={`atributo-card${atributo.principal ? ' atributo-card--principal' : ''}`}>
-            <span className="atributo-card__codigo">{atributo.codigo}</span>
-            <label className="atributo-card__campo">
-              <span>Valor</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={atributo.valorTexto}
-                onChange={(evento) => atualizar(atributo.codigo, { valorTexto: evento.target.value })}
-              />
-            </label>
-            <label className="atributo-card__campo">
-              <span>Dado</span>
-              <select
-                value={atributo.dado}
-                onChange={(evento) => atualizar(atributo.codigo, { dado: evento.target.value })}
-              >
-                <option value="">—</option>
-                {DADOS.map((dado) => (
-                  <option key={dado} value={dado}>
-                    {dado}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="atributo-card__principal">
-              <input
-                type="checkbox"
-                checked={atributo.principal}
-                onChange={(evento) => atualizar(atributo.codigo, { principal: evento.target.checked })}
-              />
-              Principal
-            </label>
-          </div>
-        ))}
+        {rascunho.map((atributo) => {
+          const calc = calculados.get(atributo.codigo);
+          return (
+            <div key={atributo.codigo} className={`atributo-card${atributo.principal ? ' atributo-card--principal' : ''}`}>
+              <span className="atributo-card__codigo">{atributo.codigo}</span>
+              <label className="atributo-card__campo">
+                <span>Valor</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={atributo.valorTexto}
+                  onChange={(evento) => atualizar(atributo.codigo, { valorTexto: evento.target.value })}
+                />
+              </label>
+              <label className="atributo-card__campo">
+                <span>Dado</span>
+                <select
+                  value={atributo.dado}
+                  onChange={(evento) => atualizar(atributo.codigo, { dado: evento.target.value })}
+                >
+                  <option value="">—</option>
+                  {DADOS.map((dado) => (
+                    <option key={dado} value={dado}>
+                      {dado}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="atributo-card__campo">
+                <span>Sacrifício %</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={atributo.sacrificioTexto}
+                  onChange={(evento) => atualizar(atributo.codigo, { sacrificioTexto: evento.target.value })}
+                />
+              </label>
+              <label className="atributo-card__principal">
+                <input
+                  type="checkbox"
+                  checked={atributo.principal}
+                  onChange={(evento) => atualizar(atributo.codigo, { principal: evento.target.checked })}
+                />
+                Principal
+              </label>
+              <div className="atributo-card__calc">
+                <span>Multiplicador {formatarMultiplicador(calc?.multiplicador ?? null)}</span>
+                <span>
+                  Bônus efetivo{' '}
+                  {calc?.bonusEfetivo == null
+                    ? '—'
+                    : calc.bonusEfetivoComMaestria
+                      ? `+${calc.bonusEfetivo}`
+                      : `${calc.bonusEfetivo} (sem maestria)`}
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
       <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>
         {salvando ? 'Salvando...' : 'Salvar atributos'}
