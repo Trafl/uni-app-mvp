@@ -1142,3 +1142,66 @@ button:disabled {
   margin: 0;
   padding-left: 20px;
 }
+
+.abas-mestre {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.abas-mestre__botao {
+  padding: 8px 16px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 8px;
+  background: var(--superficie, #fff);
+  cursor: pointer;
+}
+
+.abas-mestre__botao--ativa {
+  background: var(--destaque, #2f5fb3);
+  border-color: var(--destaque, #2f5fb3);
+  color: #fff;
+}
+
+.aba-fichas__acoes {
+  margin: 0 0 12px;
+}
+
+.aba-fichas__criar {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 10px;
+}
+
+.aba-fichas h3 {
+  margin: 18px 0 8px;
+}
+
+.ficha-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 8px;
+  background: var(--superficie, #fff);
+  cursor: pointer;
+  text-align: left;
+}
+
+.ficha-item span {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.ficha-subtitulo {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
