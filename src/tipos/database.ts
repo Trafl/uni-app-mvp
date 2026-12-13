@@ -544,6 +544,9 @@ isOneToOne: false
 "email_atual":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"espaco_usado_storage":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "marcar_morte_pc":
 { Args: { "p_personagem": string }; Returns: string
                            },

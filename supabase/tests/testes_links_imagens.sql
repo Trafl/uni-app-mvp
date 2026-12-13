@@ -78,3 +78,24 @@ begin
 end $$;
 
 select como_postgres();
+
+-- F3.14: espaco_usado_storage é restrito ao mestre
+select as_('teste.mestre@exemplo.com');
+do $$
+declare v bigint;
+begin
+  select espaco_usado_storage() into v;
+  perform check_(v >= 0, 'mestre consulta o espaço usado do storage');
+end $$;
+
+select as_('teste.jogador@exemplo.com');
+do $$
+begin
+  perform espaco_usado_storage();
+  raise exception 'FAIL: jogador conseguiu consultar o espaço usado';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'PASS: jogador bloqueado em espaco_usado_storage';
+end $$;
+
+select como_postgres();

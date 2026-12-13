@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { cadastrarJogador } from './usuariosAutorizados';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
+import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } from '../../shared/espacoStorage';
 
 type VisaoProps = {
   email: string;
@@ -12,6 +13,7 @@ type VisaoProps = {
   onSair: () => void;
   onAbrirImagens: () => void;
   imagemSelecionada: ImagemSelecionada | null;
+  espacoUsado: number | null;
 };
 
 function VisaoCadastroJogadores({
@@ -24,6 +26,7 @@ function VisaoCadastroJogadores({
   onSair,
   onAbrirImagens,
   imagemSelecionada,
+  espacoUsado,
 }: VisaoProps) {
   return (
     <main className="app-shell">
@@ -34,6 +37,24 @@ function VisaoCadastroJogadores({
         </div>
         <button type="button" onClick={onAbrirImagens}>Biblioteca de imagens</button>
       </header>
+      {espacoUsado !== null && (
+        <section className="espaco-storage" aria-label="Espaço usado do armazenamento">
+          <p className="espaco-storage__rotulo">{formatarEspacoUsado(espacoUsado)}</p>
+          <div
+            className="espaco-storage__barra"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={LIMITE_STORAGE_BYTES}
+            aria-valuenow={espacoUsado}
+            aria-label="Espaço usado do armazenamento"
+          >
+            <div
+              className="espaco-storage__preenchimento"
+              style={{ width: `${Math.min(100, (espacoUsado / LIMITE_STORAGE_BYTES) * 100)}%` }}
+            />
+          </div>
+        </section>
+      )}
       {imagemSelecionada && (
         <section className="seletor-imagens__resultado">
           <h2>Prévia temporária</h2>
@@ -81,6 +102,21 @@ export function TelaCadastroJogadores({
   const [cadastrando, setCadastrando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
+  const [espacoUsado, setEspacoUsado] = useState<number | null>(null);
+
+  useEffect(() => {
+    let ativo = true;
+    buscarEspacoUsadoStorage()
+      .then((bytes) => {
+        if (ativo) setEspacoUsado(bytes);
+      })
+      .catch(() => {
+        if (ativo) setEspacoUsado(null);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   async function handleCadastrar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -109,6 +145,7 @@ export function TelaCadastroJogadores({
       onSair={onSair}
       onAbrirImagens={onAbrirImagens}
       imagemSelecionada={imagemSelecionada}
+      espacoUsado={espacoUsado}
     />
   );
 }

@@ -182,8 +182,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F3.12.
   - *Pronto quando:* o jogador vê a imagem padrão, e não a imagem oculta.
   - *Situação:* Concluída em 17/10/2026. Migração `20261214090000` cria trigger que registra `midia_referencias` (origem `imagem_personagem`) em insert/update/delete de `imagens_personagem`, com backfill — antes a imagem da ficha não ficava visível para outros usuários. Novo `ImagemFichaOuPadrao`/`ImagemFichaVisual` renderiza a imagem visível ou um placeholder SVG padrão; montado no cabeçalho da ficha (retrato 96×96). O jogador só recebe imagens visíveis via RLS, então NPC oculto mostra a padrão. Validado: retrato aparece no topo da ficha; caso de NPC oculto será exercitado quando a aba NPC existir (F2.14/F2.16).
-- [ ] **F3.14** Espaço usado do armazenamento na tela do mestre.
+- [x] **F3.14** Espaço usado do armazenamento na tela do mestre.
   - *Pronto quando:* o mestre vê o total usado em relação ao limite de 1 GB.
+  - *Situação:* Concluída em 17/10/2026. Função SQL `espaco_usado_storage()` (security definer, restrita ao mestre) soma `midias.bytes` + `pdfs_sistema.bytes`; caso de permissão adicionado à suíte SQL. `TelaCadastroJogadores` exibe "X de 1 GB usados (Y%)" com barra de progresso via `formatarEspacoUsado`. Validado manualmente pelo usuário.
 
 ## F4. Itens
 
