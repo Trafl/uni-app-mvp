@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { EditorSecoes } from './EditorSecoes';
+import { EditorImagensFicha } from './EditorImagensFicha';
 import { EditorTextos } from './EditorTextos';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
@@ -89,6 +90,12 @@ function VisaoInicioJogador({
             <h2>Ficha</h2>
             <h3>{estado.personagem.nome}</h3>
           </section>
+          <EditorImagensFicha
+            personagemId={estado.personagem.id}
+            tipoPersonagem="PC"
+            papel={papel}
+            email={email}
+          />
           <EditorSecoes personagemId={estado.personagem.id} email={email} papel={papel} />
           <EditorTextos personagemId={estado.personagem.id} email={email} papel={papel} />
         </>

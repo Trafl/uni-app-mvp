@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type KeyboardEvent, type FormEvent } from '
 import { ajustarImagem, type ImagemAjustada } from './ajustarImagem';
 import {
   buscarEtiquetasSugeridas,
+  formatarBytes,
   normalizarEtiquetas,
   prepararDadosImagemParaEnvio,
   validarArquivoImagem,
@@ -9,18 +10,28 @@ import {
   type TipoImagemNaoPixel,
 } from './imagemUpload';
 
+type FaixaTamanho = {
+  minimo: number;
+  maximo: number;
+  padrao: number;
+  atalhos: readonly number[];
+};
+
 type Props = {
   ladoMaior: number;
   onEnviar: (dados: DadosImagemParaEnvio) => Promise<void>;
   tipoImagem?: TipoImagemNaoPixel;
+  faixaTamanho?: FaixaTamanho;
 };
 
 function mensagemErro(erro: unknown): string {
   return erro instanceof Error ? erro.message : String(erro);
 }
 
-export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao' }: Props) {
+export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao', faixaTamanho }: Props) {
   const id = useId();
+  const [ladoEscolhido, setLadoEscolhido] = useState(faixaTamanho?.padrao ?? ladoMaior);
+  const ladoAlvo = faixaTamanho ? ladoEscolhido : ladoMaior;
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [imagem, setImagem] = useState<ImagemAjustada | null>(null);
   const [pixelArt, setPixelArt] = useState(false);
@@ -69,7 +80,7 @@ export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao' }:
     }
 
     setCarregandoImagem(true);
-    ajustarImagem(arquivo, ladoMaior, pixelArt)
+    ajustarImagem(arquivo, ladoAlvo, pixelArt)
       .then((dados) => {
         if (ativo) setImagem(dados);
       })
@@ -83,7 +94,7 @@ export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao' }:
     return () => {
       ativo = false;
     };
-  }, [arquivo, ladoMaior, pixelArt]);
+  }, [arquivo, ladoAlvo, pixelArt]);
 
   useEffect(() => {
     if (!imagem) {
@@ -140,7 +151,7 @@ export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao' }:
 
     const ladoAtual = Math.max(imagem.largura, imagem.altura);
     if (
-      ladoAtual < ladoMaior &&
+      ladoAtual < ladoAlvo &&
       !window.confirm(
         `A imagem tem ${ladoAtual} px no lado maior e pode ficar borrada. Deseja enviá-la mesmo assim?`,
       )
@@ -206,16 +217,47 @@ export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao' }:
       {carregandoImagem && <p className="texto-suave" role="status">Ajustando imagem...</p>}
       {erroImagem && <p className="mensagem-erro" role="alert">Não foi possível ajustar a imagem: {erroImagem}</p>}
 
+      {faixaTamanho && arquivo && (
+        <fieldset className="upload-imagem__tamanho">
+          <legend>Tamanho do lado maior: {ladoAlvo} px</legend>
+          <input
+            type="range"
+            min={faixaTamanho.minimo}
+            max={faixaTamanho.maximo}
+            step={1}
+            value={ladoEscolhido}
+            disabled={enviando}
+            onChange={(evento) => setLadoEscolhido(Number(evento.target.value))}
+            aria-label="Tamanho do lado maior em pixels"
+          />
+          <div className="upload-imagem__atalhos">
+            {faixaTamanho.atalhos.map((atalho) => (
+              <button
+                key={atalho}
+                type="button"
+                aria-pressed={ladoEscolhido === atalho}
+                disabled={enviando}
+                onClick={() => setLadoEscolhido(atalho)}
+              >
+                {atalho}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       {urlPrevia && imagem && (
         <figure className={`upload-imagem__previsualizacao${pixelArt ? ' upload-imagem__previsualizacao--pixel-art' : ''}`}>
           <img src={urlPrevia} alt={nome.trim() || 'Pré-visualização da imagem selecionada'} />
-          <figcaption>{imagem.largura} × {imagem.altura} px</figcaption>
+          <figcaption>
+            {imagem.largura} × {imagem.altura} px · ~{formatarBytes(imagem.blob.size)}
+          </figcaption>
         </figure>
       )}
 
-      {ladoAtual !== null && ladoAtual < ladoMaior && (
+      {ladoAtual !== null && ladoAtual < ladoAlvo && (
         <p className="upload-imagem__aviso-resolucao" role="status">
-          A imagem tem {ladoAtual} px no lado maior, abaixo dos {ladoMaior} px escolhidos; ela pode ficar borrada.
+          A imagem tem {ladoAtual} px no lado maior, abaixo dos {ladoAlvo} px escolhidos; ela pode ficar borrada.
         </p>
       )}
 

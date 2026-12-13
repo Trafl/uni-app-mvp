@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatarBytes,
   normalizarEtiquetas,
   prepararDadosImagemParaEnvio,
   TAMANHO_MAXIMO_IMAGEM_ORIGINAL,
@@ -78,5 +79,13 @@ describe('dados do upload de imagem', () => {
         tipo: 'pixel_art',
       },
     });
+  });
+});
+
+describe('formatarBytes', () => {
+  it('formata bytes, KB e MB', () => {
+    expect(formatarBytes(500)).toBe('500 B');
+    expect(formatarBytes(2048)).toBe('2,0 KB');
+    expect(formatarBytes(5 * 1024 * 1024)).toBe('5,0 MB');
   });
 });

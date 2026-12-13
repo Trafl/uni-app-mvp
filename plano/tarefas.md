@@ -174,9 +174,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F3.11** Links temporários de acesso ao Storage, gerados só para imagem visível ao usuário. Suíte de permissão de imagens.
   - *Pronto quando:* imagem oculta de NPC não gera link para o jogador, e o teste confirma o caso.
   - *Situação:* Concluída em 17/10/2026. Os links já eram temporários (`createSignedUrl` com expiração de 900s) e a política `storage_ler` já impedia a leitura de objetos cuja `midia` não é visível ao usuário via `midia_visivel`/RLS de `midias`. Adicionada a suíte `supabase/tests/testes_links_imagens.sql` com fixtures de PC, NPC liberado e NPC não liberado: mestre acessa as 3 imagens; jogador acessa as dos dois primeiros e não acessa a do NPC oculto — confirmando que imagem oculta de NPC não gera link para o jogador.
-- [ ] **F3.12** Imagens da ficha: ícone (até 128 px, exibido em 32 × 32) e retrato (escolha de 128 a 1600 px, padrão 1080, com atalhos 128, 256, 512, 1024, 1080 e 1600). Enviar ou escolher da biblioteca. Trocar mantém a anterior na biblioteca.
+- [x] **F3.12** Imagens da ficha: ícone (até 128 px, exibido em 32 × 32) e retrato (escolha de 128 a 1600 px, padrão 1080, com atalhos 128, 256, 512, 1024, 1080 e 1600). Enviar ou escolher da biblioteca. Trocar mantém a anterior na biblioteca.
   - *Depende de:* F3.4, F3.8.
   - *Pronto quando:* o retrato mostra o seletor de tamanho com a prévia e o peso estimado.
+  - *Situação:* Concluída em 17/10/2026. Seção "Imagens da ficha" na ficha do PC com cartões de ícone (≤128 px, exibido 32×32) e retrato; envio ou escolha da biblioteca via upsert em `imagens_personagem`, mantendo a mídia anterior na biblioteca. `UploadImagem` ganhou `faixaTamanho` com slider 128–1600, atalhos e padrão 1080, prévia com dimensões e peso estimado. Toggle "Visível ao jogador" preparado para NPC/mestre. Validado manualmente pelo usuário.
 - [ ] **F3.13** Imagem padrão no lugar do ícone e do retrato de NPC enquanto a imagem não estiver visível ao jogador.
   - *Depende de:* F3.12.
   - *Pronto quando:* o jogador vê a imagem padrão, e não a imagem oculta.

@@ -99,3 +99,16 @@ export function prepararDadosImagemParaEnvio(
     },
   };
 }
+
+export const FAIXA_TAMANHO_RETRATO = {
+  minimo: 128,
+  maximo: 1600,
+  padrao: 1080,
+  atalhos: [128, 256, 512, 1024, 1080, 1600],
+} as const;
+
+export function formatarBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+}

@@ -896,3 +896,95 @@ button:disabled {
     flex: 1;
   }
 }
+
+.imagens-ficha {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.imagens-ficha__cartao {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 10px;
+  background: var(--superficie, #fff);
+}
+
+.imagens-ficha__atual {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.imagens-ficha__imagem {
+  object-fit: contain;
+  border-radius: 6px;
+  background: #e8edf4;
+}
+
+.imagens-ficha__imagem--icone {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.imagens-ficha__imagem--retrato {
+  width: 96px;
+  height: 96px;
+}
+
+.imagens-ficha__vazio {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px dashed var(--borda, #c9d2e0);
+  border-radius: 6px;
+  font-size: 0.6rem;
+  color: var(--texto-suave, #667);
+  text-align: center;
+}
+
+.imagens-ficha__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.imagens-ficha__editor {
+  display: grid;
+  gap: 10px;
+}
+
+.imagens-ficha__visivel {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.upload-imagem__tamanho {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--borda, #c9d2e0);
+  border-radius: 8px;
+}
+
+.upload-imagem__tamanho legend {
+  padding: 0 6px;
+  font-size: 0.85rem;
+}
+
+.upload-imagem__atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.upload-imagem__atalhos button[aria-pressed='true'] {
+  font-weight: 700;
+}
