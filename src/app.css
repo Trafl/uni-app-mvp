@@ -1646,3 +1646,99 @@ button:disabled {
 .bonus-novo input {
   padding: 4px 8px;
 }
+
+/* Energia, caminhos, maestrias e perícias (F2R.9, spec 5.9 e 5.12) */
+.bloco-energia {
+  margin: 0 0 18px;
+}
+
+.bloco-energia h3 {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+}
+
+.caminhos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.caminho-item {
+  display: grid;
+  grid-template-columns: 110px 70px 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--borda, #dbe3ee);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.caminho-item__nome {
+  font-weight: 600;
+}
+
+.caminho-item input {
+  padding: 4px 8px;
+  min-width: 0;
+}
+
+.editor-maestrias,
+.editor-pericias {
+  margin: 0 0 18px;
+}
+
+.maestria-card,
+.pericia-card {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 14px 16px;
+  background: #fff;
+}
+
+.maestria-card__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.campo--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: end;
+  padding-bottom: 8px;
+}
+
+.campo--checkbox input {
+  width: auto;
+}
+
+.maestria-card textarea,
+.pericia-card textarea {
+  width: 100%;
+  font: inherit;
+}
+
+.texto-antigo {
+  margin-top: 14px;
+  border: 1px dashed var(--borda, #dbe3ee);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+
+.texto-antigo summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #475569;
+}
+
+@media (max-width: 640px) {
+  .caminho-item {
+    grid-template-columns: 1fr;
+  }
+}
