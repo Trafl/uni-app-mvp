@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Papel } from '../auth/papel';
 import { EditorTextoImagem } from '../texto/EditorTextoImagem';
+import { MarkdownTexto } from '../texto/MarkdownTexto';
 import {
   buscarTextosFicha,
   criarTextosFichaVazios,
@@ -86,16 +87,24 @@ export function VisaoEditorTextos({
                     onChange={(texto) => onTextoChange(tipo, texto)}
                   />
                 ) : (
-                  <label className="campo" htmlFor={`texto-${tipo}`}>
-                    <span>Conteúdo em markdown</span>
-                    <textarea
-                      id={`texto-${tipo}`}
-                      value={textos[tipo].texto_md}
-                      rows={8}
-                      disabled={salvando !== null}
-                      onChange={(evento) => onTextoChange(tipo, evento.target.value)}
-                    />
-                  </label>
+                  <>
+                    <label className="campo" htmlFor={`texto-${tipo}`}>
+                      <span>Conteúdo em markdown</span>
+                      <textarea
+                        id={`texto-${tipo}`}
+                        value={textos[tipo].texto_md}
+                        rows={8}
+                        disabled={salvando !== null}
+                        onChange={(evento) => onTextoChange(tipo, evento.target.value)}
+                      />
+                    </label>
+                    {textos[tipo].texto_md.trim() !== '' && (
+                      <div className="editor-texto__previa">
+                        <span className="sobretitulo">Prévia</span>
+                        <MarkdownTexto>{textos[tipo].texto_md}</MarkdownTexto>
+                      </div>
+                    )}
+                  </>
                 )}
                 <div className="bloco-texto__acoes">
                   <button className="botao--primario botao--pequeno" type="submit" disabled={salvando !== null}>

@@ -1060,3 +1060,29 @@ button:disabled {
   background: var(--acento, #3b6fd4);
   transition: width 0.3s ease;
 }
+
+.markdown-texto {
+  line-height: 1.55;
+}
+
+.markdown-texto p {
+  margin: 0 0 0.6em;
+}
+
+.markdown-texto p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-texto__imagem {
+  display: block;
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+.markdown-texto__imagem-carregando {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  background: #e8edf4;
+}
