@@ -4,8 +4,9 @@ import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/Sel
 import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } from '../../shared/espacoStorage';
 import { buscarPendenciasAbertas, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
 import { AbaFichasMestre } from '../fichas/AbaFichasMestre';
+import { AbaNpcsMestre } from '../fichas/AbaNpcsMestre';
 
-type AbaMestre = 'jogadores' | 'fichas';
+type AbaMestre = 'jogadores' | 'fichas' | 'npcs';
 
 type VisaoProps = {
   email: string;
@@ -104,8 +105,17 @@ function VisaoCadastroJogadores({
         >
           Fichas
         </button>
+        <button
+          type="button"
+          className={aba === 'npcs' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
+          onClick={() => onSelecionarAba('npcs')}
+        >
+          NPCs
+        </button>
       </nav>
-      {aba === 'fichas' ? (
+      {aba === 'npcs' ? (
+        <AbaNpcsMestre email={email} />
+      ) : aba === 'fichas' ? (
         <AbaFichasMestre email={email} onAlteracao={onFichasAlteradas} />
       ) : (
       <section className="cadastro-jogadores">
