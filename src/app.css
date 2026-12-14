@@ -207,6 +207,35 @@ button:disabled {
   flex: 1;
 }
 
+.form-item {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0 0 16px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.form-item h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.form-item__equipamento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.item-id {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
 .campo {
   display: grid;
   min-width: 0;

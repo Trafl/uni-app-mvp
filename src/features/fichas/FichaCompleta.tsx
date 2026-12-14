@@ -114,7 +114,13 @@ export function FichaCompleta({
     {
       id: 'itens',
       rotulo: 'Itens',
-      conteudo: <AbaItensFicha key={`itens-${recarga}`} personagemId={personagem.id} />,
+      conteudo: (
+        <AbaItensFicha
+          key={`itens-${recarga}`}
+          personagemId={personagem.id}
+          podeEditar={papel === 'jogador' && tipoPersonagem === 'PC'}
+        />
+      ),
     },
     {
       id: 'conhecimentos',
