@@ -6,6 +6,7 @@ import { buscarPendenciasAbertas, decidirPendenciaItens, rotuloPendencia, type P
 import { AbaFichasMestre } from '../fichas/AbaFichasMestre';
 import { AbaNpcsMestre } from '../fichas/AbaNpcsMestre';
 import { AbaArmazemMestre } from '../itens/AbaArmazemMestre';
+import { AvisosMestre } from '../fichas/AvisosMestre';
 
 type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem';
 
@@ -55,6 +56,7 @@ function VisaoCadastroJogadores({
         </div>
         <button type="button" onClick={onAbrirImagens}>Biblioteca de imagens</button>
       </header>
+      <AvisosMestre />
       {espacoUsado !== null && (
         <section className="espaco-storage" aria-label="Espaço usado do armazenamento">
           <p className="espaco-storage__rotulo">{formatarEspacoUsado(espacoUsado)}</p>

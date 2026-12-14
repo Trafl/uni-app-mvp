@@ -684,6 +684,9 @@ isOneToOne: false
 "entregar_item":
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined
                            },
+"enviar_aviso_realtime":
+{ Args: { "p_evento": string,"p_payload": Json,"p_topico": string }; Returns: undefined
+                           },
 "espaco_usado_storage":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

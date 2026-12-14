@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaPcLiberada } from './FichaPcLiberada';
 import { CorAmeacaChip } from './CorAmeaca';
+import { enviarAviso, fraseAvisoAfinidade } from './avisos';
+import type { Papel } from '../auth/papel';
 import { listarLiberacoesParaMim } from './liberacaoPc';
 import {
   adicionarRelacao,
@@ -17,6 +19,8 @@ type Props = {
   personagemId: string;
   podeEditar: boolean;
   email: string;
+  nomePersonagem: string;
+  papel: Papel;
   referenciaAmeacaId?: string;
 };
 
@@ -35,6 +39,9 @@ function LinhaRelacao({
   podeEditar,
   podeAbrirFicha,
   referenciaAmeacaId,
+  personagemId,
+  nomeDono,
+  avisarAfinidade,
   onAbrirFicha,
   onMudou,
 }: {
@@ -42,6 +49,9 @@ function LinhaRelacao({
   podeEditar: boolean;
   podeAbrirFicha: boolean;
   referenciaAmeacaId?: string;
+  personagemId: string;
+  nomeDono: string;
+  avisarAfinidade: boolean;
   onAbrirFicha: () => void;
   onMudou: () => void;
 }) {
@@ -63,6 +73,15 @@ function LinhaRelacao({
       await atualizarRelacao(relacao.id, { afinidade: novaAfinidade, notaCurta: nota });
       setEditando(false);
       onMudou();
+      // Aviso da spec 5.4: só quando o jogador altera a afinidade da própria
+      // ficha; o mestre não gera aviso das próprias edições.
+      const diferenca = novaAfinidade - relacao.afinidade;
+      if (avisarAfinidade && diferenca !== 0) {
+        void enviarAviso(
+          `afinidade:${personagemId}`,
+          fraseAvisoAfinidade(nomeDono, relacao.alvoNome, diferenca),
+        ).catch(() => {});
+      }
     } catch (falha: unknown) {
       setErro(falha instanceof Error ? falha.message : String(falha));
     } finally {
@@ -160,7 +179,14 @@ function LinhaRelacao({
   );
 }
 
-export function AbaRelacoesFicha({ personagemId, podeEditar, email, referenciaAmeacaId }: Props) {
+export function AbaRelacoesFicha({
+  personagemId,
+  podeEditar,
+  email,
+  nomePersonagem,
+  papel,
+  referenciaAmeacaId,
+}: Props) {
   const [relacoes, setRelacoes] = useState<RelacaoFicha[] | null>(null);
   const [alvos, setAlvos] = useState<AlvoRelacao[]>([]);
   const [pcsLiberados, setPcsLiberados] = useState<Set<string>>(new Set());
@@ -264,6 +290,9 @@ export function AbaRelacoesFicha({ personagemId, podeEditar, email, referenciaAm
             relacao={relacao}
             podeEditar={podeEditar}
             referenciaAmeacaId={referenciaAmeacaId}
+            personagemId={personagemId}
+            nomeDono={nomePersonagem}
+            avisarAfinidade={papel === 'jogador'}
             podeAbrirFicha={
               relacao.alvoTipo === 'PC' &&
               (pcsLiberados.has(relacao.alvoId) || relacao.alvoAtivo === false)
