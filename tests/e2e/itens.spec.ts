@@ -8,8 +8,8 @@ import {
   sessaoLocal,
 } from './supabaseLocal';
 
-// Itens (F4.2/F4.3): o jogador cria na própria ficha e reivindica pelo ID;
-// o mestre cria no armazém. Os itens de teste são apagados via REST no fim.
+// Itens (F4.2–F4.4): jogador cria e reivindica na própria ficha; mestre cria
+// no armazém, entrega a um PC e retira de volta. Limpeza via REST no fim.
 
 const MESTRE = 'pivolluz@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
@@ -32,16 +32,28 @@ async function apagarItensPorNome(token: string, nome: string) {
   });
 }
 
-test('itens: jogador cria e reivindica; mestre cria no armazém', async ({ browser }) => {
+async function pcAtivoDoJogador(token: string): Promise<{ id: string; nome: string }> {
+  const resposta = await fetch(
+    `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id,nome`,
+    { headers: headersRest(token) },
+  );
+  const lista = (await resposta.json()) as { id: string; nome: string }[];
+  return lista[0];
+}
+
+test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
   test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');
 
   const tokenMestre = String((await sessaoLocal(MESTRE)).access_token);
   const nomeJogador = `E2E Item Jogador ${Date.now()}`;
   const nomeMestre = `E2E Equipamento Mestre ${Date.now()}`;
+  const nomeEntrega = `E2E Para Entrega ${Date.now()}`;
   let idArmazem = '';
 
   try {
-    // Mestre: aba Armazém cria equipamento com dado; o ID de 10 caracteres aparece.
+    const pc = await pcAtivoDoJogador(tokenMestre);
+
+    // Mestre: aba Armazém — cria dois itens e entrega um ao PC do jogador.
     const contextoMestre = await browser.newContext();
     await injetarSessao(contextoMestre, MESTRE);
     const paginaMestre = await contextoMestre.newPage();
@@ -54,12 +66,21 @@ test('itens: jogador cria e reivindica; mestre cria no armazém', async ({ brows
     await formMestre.locator('select').first().selectOption('equipamento');
     await formMestre.locator('select').nth(1).selectOption('D6');
     await formMestre.getByRole('button', { name: 'Criar no armazém' }).click();
-
     const itemMestre = paginaMestre.locator('.aba-itens__item', { hasText: nomeMestre });
     await expect(itemMestre).toBeVisible();
     idArmazem = (await itemMestre.locator('.item-id').innerText()).trim();
     expect(idArmazem).toMatch(/^[A-Za-z0-9]{10}$/);
     await expect(itemMestre).toContainText('Dado: D6');
+
+    // Segundo item, entregue direto ao PC do jogador (spec 6.7).
+    await formMestre.locator('input').first().fill(nomeEntrega);
+    await formMestre.getByRole('button', { name: 'Criar no armazém' }).click();
+    const itemEntrega = paginaMestre.locator('.aba-itens__item', { hasText: nomeEntrega });
+    await expect(itemEntrega).toBeVisible();
+    await itemEntrega.getByRole('button', { name: 'Entregar a PC' }).click();
+    await itemEntrega.getByLabel(/PC de destino/).selectOption(pc.id);
+    await itemEntrega.getByRole('button', { name: 'Confirmar entrega' }).click();
+    await expect(paginaMestre.locator('.aba-itens__item', { hasText: nomeEntrega })).toHaveCount(0);
     await contextoMestre.close();
 
     // Jogador: cria item na própria ficha e reivindica o do armazém pelo ID.
@@ -75,15 +96,39 @@ test('itens: jogador cria e reivindica; mestre cria no armazém', async ({ brows
     await form.getByRole('button', { name: 'Criar item' }).click();
     await expect(pagina.locator('.aba-itens__item', { hasText: nomeJogador })).toBeVisible();
 
-    // Reivindicação pelo ID de 10 caracteres (spec 6.3).
     const campoId = pagina.getByLabel('ID do item para reivindicar');
     await campoId.fill(idArmazem);
     await pagina.getByRole('button', { name: 'Reivindicar' }).click();
-    await expect(pagina.locator('.aba-itens__item', { hasText: nomeMestre })).toBeVisible();
-    await expect(pagina.locator('.aba-itens__item', { hasText: nomeMestre })).toContainText('D6');
+    const itemReivindicado = pagina.locator('.aba-itens__item', { hasText: nomeMestre });
+    await expect(itemReivindicado).toBeVisible();
+    await expect(itemReivindicado).toContainText('D6');
+
+    // O item entregue pelo mestre aparece na ficha do jogador.
+    await expect(pagina.locator('.aba-itens__item', { hasText: nomeEntrega })).toBeVisible();
     await contextoJogador.close();
+
+    // Mestre: retira o item entregue de volta ao armazém pela ficha do PC
+    // (o nome do PC se repete entre fixtures; o e-mail do dono é único).
+    const contextoMestre2 = await browser.newContext();
+    await injetarSessao(contextoMestre2, MESTRE);
+    const paginaMestre2 = await contextoMestre2.newPage();
+    await paginaMestre2.goto('/');
+    await paginaMestre2.getByRole('button', { name: 'Fichas' }).click();
+    // A lista de ativas vem primeiro no DOM; a de arquivadas pode ter PCs
+    // com o mesmo nome, então fica só a primeira correspondência.
+    await paginaMestre2
+      .locator('.ficha-item', { hasText: JOGADOR! })
+      .first()
+      .click();
+    await paginaMestre2.getByRole('button', { name: 'Itens' }).click();
+    const itemNaFicha = paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega });
+    await expect(itemNaFicha).toBeVisible();
+    await itemNaFicha.getByRole('button', { name: 'Retirar' }).click();
+    await expect(paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega })).toHaveCount(0);
+    await contextoMestre2.close();
   } finally {
     await apagarItensPorNome(tokenMestre, nomeJogador);
     await apagarItensPorNome(tokenMestre, nomeMestre);
+    await apagarItensPorNome(tokenMestre, nomeEntrega);
   }
 });

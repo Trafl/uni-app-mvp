@@ -119,6 +119,8 @@ export function FichaCompleta({
           key={`itens-${recarga}`}
           personagemId={personagem.id}
           podeEditar={papel === 'jogador' && tipoPersonagem === 'PC'}
+          podeTransferir={papel === 'jogador' && tipoPersonagem === 'PC'}
+          podeRetirar={papel === 'mestre'}
         />
       ),
     },

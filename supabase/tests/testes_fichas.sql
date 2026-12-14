@@ -817,6 +817,97 @@ begin
 end $$;
 select como_postgres();
 
+-- ---------- TRANSFERÊNCIA, RETIRADA E ENTREGA (F4.4) ----------
+select como_postgres();
+-- PC arquivado da morta, para os casos negativos.
+insert into personagens (id, tipo, nome, dono_email, ativo) values
+  ('f2000008-0000-4000-8000-000000000008', 'PC', 'PC Arquivado', 'f2.morto@exemplo.com', false)
+on conflict (id) do nothing;
+insert into itens (id, nome, personagem_id) values
+  ('F4ITM00009', 'Item do PC arquivado', 'f2000008-0000-4000-8000-000000000008'),
+  ('F4ITM00010', 'Item do armazém C', null),
+  ('F4ITM00011', 'Item do NPC', 'f2000004-0000-4000-8000-000000000004')
+on conflict (id) do update set
+  personagem_id = excluded.personagem_id, visivel_ao_jogador = false;
+
+-- Jogador transfere da própria ficha para outro PC ativo.
+-- (a leitura de conferência é como postgres: depois da transferência o item
+-- já não é mais visível para a doadora pelo RLS)
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  perform transferir_item('F4ITM00006', 'f2000007-0000-4000-8000-000000000007');
+  perform check_(t_erro($q$select transferir_item('F4ITM00008',
+    'f2000008-0000-4000-8000-000000000008')$q$),
+    'não transfere para PC arquivado');
+end $$;
+select como_postgres();
+do $$
+declare v uuid;
+begin
+  select personagem_id into v from itens where id = 'F4ITM00006';
+  perform check_(v = 'f2000007-0000-4000-8000-000000000007',
+    'jogadora transfere item da própria ficha para outro PC');
+end $$;
+
+-- Jogador não transfere item que não é dele e não retira nada.
+select as_('f2.outra@exemplo.com');
+do $$
+begin
+  perform check_(t_erro($q$select transferir_item('F4ITM00008',
+    'f2000007-0000-4000-8000-000000000007')$q$),
+    'jogadora não transfere item de PC alheio');
+  perform check_(t_erro($q$select retirar_item('F4ITM00008')$q$),
+    'jogadora não retira item');
+end $$;
+
+-- Mestre retira item de ficha para o armazém.
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v uuid;
+begin
+  perform retirar_item('F4ITM00008');
+  select personagem_id into v from itens where id = 'F4ITM00008';
+  perform check_(v is null, 'mestre retira item para o armazém');
+end $$;
+
+-- Entrega: armazém e NPC vão para PC ativo; PC não entra por entregar_item.
+select como_postgres();
+update itens set visivel_ao_jogador = true where id = 'F4ITM00011';
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v record;
+begin
+  perform entregar_item('F4ITM00010', 'f2000001-0000-4000-8000-000000000001');
+  select personagem_id, visivel_ao_jogador into v from itens where id = 'F4ITM00010';
+  perform check_(v.personagem_id = 'f2000001-0000-4000-8000-000000000001',
+    'mestre entrega item do armazém para PC');
+  perform entregar_item('F4ITM00011', 'f2000007-0000-4000-8000-000000000007');
+  select personagem_id, visivel_ao_jogador into v from itens where id = 'F4ITM00011';
+  perform check_(v.personagem_id = 'f2000007-0000-4000-8000-000000000007'
+    and not v.visivel_ao_jogador,
+    'item de NPC entregue vira item de PC (visibilidade desligada)');
+  perform check_(t_erro($q$select entregar_item('F4ITM00010',
+    'f2000007-0000-4000-8000-000000000007')$q$),
+    'entregar_item recusa item que já está em PC');
+  perform check_(t_erro($q$select entregar_item('F4ITM00009',
+    'f2000001-0000-4000-8000-000000000001')$q$),
+    'entregar_item recusa item de PC arquivado');
+  perform check_(t_erro($q$select entregar_item('F4ITM00008',
+    'f2000008-0000-4000-8000-000000000008')$q$),
+    'entregar_item recusa PC arquivado como destino');
+end $$;
+
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  perform check_(t_erro($q$select entregar_item('F4ITM00008',
+    'f2000001-0000-4000-8000-000000000001')$q$),
+    'jogadora não entrega itens');
+end $$;
+
+select como_postgres();
+
 -- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
 select como_postgres();
 -- Estado conhecido antes de salvar.

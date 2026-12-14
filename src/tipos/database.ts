@@ -681,6 +681,9 @@ isOneToOne: false
 "email_atual":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"entregar_item":
+{ Args: { "p_item": string,"p_pc": string }; Returns: undefined
+                           },
 "espaco_usado_storage":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

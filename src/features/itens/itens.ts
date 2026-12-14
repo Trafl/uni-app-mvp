@@ -58,6 +58,52 @@ export async function reivindicarItem(itemId: string, personagemId: string): Pro
   if (error) throw error;
 }
 
+// Transferência entre PCs (spec 6.4): direta, sem confirmação do recebedor.
+// O banco valida a permissão na origem e exige PC ativo no destino.
+export async function transferirItem(itemId: string, destinoId: string): Promise<void> {
+  const { error } = await supabase.rpc('transferir_item', {
+    p_item: itemId,
+    p_destino: destinoId,
+  });
+  if (error) throw error;
+}
+
+// Retirada (spec 6.5): só o mestre; o item volta ao armazém.
+export async function retirarItem(itemId: string): Promise<void> {
+  const { error } = await supabase.rpc('retirar_item', { p_item: itemId });
+  if (error) throw error;
+}
+
+// Entrega do mestre (spec 6.7): item do armazém ou de NPC vai para um PC
+// ativo e passa a seguir as regras de item de PC.
+export async function entregarItem(itemId: string, pcId: string): Promise<void> {
+  const { error } = await supabase.rpc('entregar_item', {
+    p_item: itemId,
+    p_pc: pcId,
+  });
+  if (error) throw error;
+}
+
+export type PcDestino = {
+  id: string;
+  nome: string;
+};
+
+// PCs ativos que podem receber item: todos os PCs são visíveis pelo nome
+// (RLS de personagens). O app tira o PC de origem da lista.
+export async function listarPcsDestino(excluirId?: string): Promise<PcDestino[]> {
+  let query = supabase
+    .from('personagens')
+    .select('id, nome')
+    .eq('tipo', 'PC')
+    .eq('ativo', true)
+    .order('nome');
+  if (excluirId) query = query.neq('id', excluirId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data ?? [];
+}
+
 export type ItemArmazem = {
   id: string;
   nome: string;
