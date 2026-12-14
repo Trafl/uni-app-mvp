@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../../shared/supabase';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { FormularioItem } from '../itens/FormularioItem';
+import { AcoesItemFicha } from '../itens/AcoesItemFicha';
 import { reivindicarItem } from '../itens/itens';
 
 export type ItemFicha = {
@@ -29,7 +30,15 @@ export async function buscarItensFicha(personagemId: string): Promise<ItemFicha[
   }));
 }
 
-function ListaItens({ itens, rotulo }: { itens: ItemFicha[]; rotulo: string }) {
+function ListaItens({
+  itens,
+  rotulo,
+  acoes,
+}: {
+  itens: ItemFicha[];
+  rotulo: string;
+  acoes?: (item: ItemFicha) => ReactNode;
+}) {
   if (itens.length === 0) return null;
   return (
     <section className="aba-itens__grupo">
@@ -37,7 +46,10 @@ function ListaItens({ itens, rotulo }: { itens: ItemFicha[]; rotulo: string }) {
       <ul className="aba-itens__lista">
         {itens.map((item) => (
           <li key={item.id} className="aba-itens__item">
-            <h4>{item.nome}</h4>
+            <h4>
+              {item.nome}
+              {acoes?.(item)}
+            </h4>
             {item.categoria === 'equipamento' && (item.dado_arma || item.bonus.trim() !== '') && (
               <p className="aba-itens__detalhes">
                 {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
@@ -54,15 +66,23 @@ function ListaItens({ itens, rotulo }: { itens: ItemFicha[]; rotulo: string }) {
   );
 }
 
-function GrupoItens({ titulo, itens }: { titulo: string; itens: ItemFicha[] }) {
+function GrupoItens({
+  titulo,
+  itens,
+  acoes,
+}: {
+  titulo: string;
+  itens: ItemFicha[];
+  acoes?: (item: ItemFicha) => ReactNode;
+}) {
   const ativos = itens.filter((item) => item.ativo);
   const inativos = itens.filter((item) => !item.ativo);
   if (itens.length === 0) return null;
   return (
     <section className="aba-itens__categoria">
       <h3>{titulo}</h3>
-      <ListaItens itens={ativos} rotulo="Ativos" />
-      <ListaItens itens={inativos} rotulo="Inativos" />
+      <ListaItens itens={ativos} rotulo="Ativos" acoes={acoes} />
+      <ListaItens itens={inativos} rotulo="Inativos" acoes={acoes} />
     </section>
   );
 }
@@ -70,10 +90,17 @@ function GrupoItens({ titulo, itens }: { titulo: string; itens: ItemFicha[] }) {
 export function AbaItensFicha({
   personagemId,
   podeEditar = false,
+  podeTransferir = false,
+  podeRetirar = false,
   aoMudar,
 }: {
   personagemId: string;
+  // Criação e reivindicação (jogador na própria ficha).
   podeEditar?: boolean;
+  // Transferência para outro PC (jogador, spec 6.4).
+  podeTransferir?: boolean;
+  // Retirada para o armazém (só o mestre, spec 6.5).
+  podeRetirar?: boolean;
   aoMudar?: () => void;
 }) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
@@ -136,6 +163,25 @@ export function AbaItensFicha({
   const equipamentos = itens.filter((item) => item.categoria === 'equipamento');
   const comuns = itens.filter((item) => item.categoria === 'item');
 
+  function renderizarAcoes(item: ItemFicha): ReactNode {
+    if (!podeTransferir && !podeRetirar) return null;
+    return (
+      <>
+        {podeTransferir && (
+          <AcoesItemFicha
+            itemId={item.id}
+            modo="transferir"
+            excluirPcId={personagemId}
+            aoConcluir={carregar}
+          />
+        )}
+        {podeRetirar && (
+          <AcoesItemFicha itemId={item.id} modo="retirar" aoConcluir={carregar} />
+        )}
+      </>
+    );
+  }
+
   return (
     <section className="aba-itens">
       <h2>Itens</h2>
@@ -182,8 +228,12 @@ export function AbaItensFicha({
         <p className="texto-suave">Nenhum item.</p>
       ) : (
         <>
-          <GrupoItens titulo="Equipamentos" itens={equipamentos} />
-          <GrupoItens titulo="Itens" itens={comuns} />
+          <GrupoItens
+            titulo="Equipamentos"
+            itens={equipamentos}
+            acoes={renderizarAcoes}
+          />
+          <GrupoItens titulo="Itens" itens={comuns} acoes={renderizarAcoes} />
         </>
       )}
     </section>

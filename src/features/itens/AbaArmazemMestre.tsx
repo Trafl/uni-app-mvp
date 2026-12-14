@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { buscarItensArmazem, type ItemArmazem } from './itens';
+import { AcoesItemFicha } from './AcoesItemFicha';
 import { FormularioItem } from './FormularioItem';
 
 // Armazém de itens do mestre (spec 5.5/6): itens sem dono. O jogador não vê
@@ -48,6 +49,7 @@ export function AbaArmazemMestre() {
             <li key={item.id} className="aba-itens__item">
               <h4>
                 {item.nome} <code className="item-id">{item.id}</code>
+                <AcoesItemFicha itemId={item.id} modo="entregar" aoConcluir={carregar} />
               </h4>
               {(item.dado_arma || item.bonus.trim() !== '') && (
                 <p className="aba-itens__detalhes">

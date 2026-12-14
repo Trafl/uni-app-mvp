@@ -1,0 +1,139 @@
+import { useEffect, useState } from 'react';
+import {
+  entregarItem,
+  listarPcsDestino,
+  retirarItem,
+  transferirItem,
+  type PcDestino,
+} from './itens';
+
+type Modo = 'transferir' | 'retirar' | 'entregar';
+
+const ROTULOS: Record<Modo, { acao: string; confirmar: string }> = {
+  transferir: { acao: 'Transferir', confirmar: 'Confirmar transferência' },
+  retirar: { acao: 'Retirar', confirmar: 'Retirar' },
+  entregar: { acao: 'Entregar a PC', confirmar: 'Confirmar entrega' },
+};
+
+// Ações de item por papel (spec 6.4/6.5/6.7):
+// - transferir: jogador passa item da própria ficha para outro PC ativo;
+// - retirar: só o mestre, o item volta ao armazém;
+// - entregar: só o mestre, item do armazém/NPC vai para um PC ativo.
+export function AcoesItemFicha({
+  itemId,
+  modo,
+  excluirPcId,
+  aoConcluir,
+}: {
+  itemId: string;
+  modo: Modo;
+  // PC de origem não aparece como destino (transferência para si mesmo).
+  excluirPcId?: string;
+  aoConcluir: () => void;
+}) {
+  const [aberto, setAberto] = useState(false);
+  const [pcs, setPcs] = useState<PcDestino[] | null>(null);
+  const [destino, setDestino] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    if (!aberto || modo === 'retirar' || pcs !== null) return;
+    let ativo = true;
+    listarPcsDestino(excluirPcId)
+      .then((lista) => {
+        if (ativo) setPcs(lista);
+      })
+      .catch((falha: unknown) => {
+        if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [aberto, modo, pcs, excluirPcId]);
+
+  async function executar() {
+    setErro(null);
+    setEnviando(true);
+    try {
+      if (modo === 'retirar') {
+        await retirarItem(itemId);
+      } else if (modo === 'transferir') {
+        await transferirItem(itemId, destino);
+      } else {
+        await entregarItem(itemId, destino);
+      }
+      aoConcluir();
+    } catch (falha: unknown) {
+      setErro(falha instanceof Error ? falha.message : String(falha));
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  if (modo === 'retirar') {
+    return (
+      <span className="acoes-item">
+        <button
+          type="button"
+          className="botao--secundario botao--pequeno"
+          disabled={enviando}
+          onClick={() => void executar()}
+        >
+          {enviando ? 'Retirando...' : ROTULOS.retirar.acao}
+        </button>
+        {erro && <span role="alert">{erro}</span>}
+      </span>
+    );
+  }
+
+  if (!aberto) {
+    return (
+      <button
+        type="button"
+        className="botao--secundario botao--pequeno"
+        onClick={() => setAberto(true)}
+      >
+        {ROTULOS[modo].acao}
+      </button>
+    );
+  }
+
+  return (
+    <span className="acoes-item acoes-item--aberto">
+      <select
+        aria-label={`PC de destino para ${ROTULOS[modo].acao.toLowerCase()}`}
+        value={destino}
+        onChange={(evento) => setDestino(evento.target.value)}
+      >
+        <option value="">Escolher PC...</option>
+        {(pcs ?? []).map((pc) => (
+          <option key={pc.id} value={pc.id}>
+            {pc.nome}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        className="botao--primario botao--pequeno"
+        disabled={enviando || destino === ''}
+        onClick={() => void executar()}
+      >
+        {enviando ? 'Enviando...' : ROTULOS[modo].confirmar}
+      </button>
+      <button
+        type="button"
+        className="botao--secundario botao--pequeno"
+        disabled={enviando}
+        onClick={() => {
+          setAberto(false);
+          setDestino('');
+          setErro(null);
+        }}
+      >
+        Cancelar
+      </button>
+      {erro && <span role="alert">{erro}</span>}
+    </span>
+  );
+}
