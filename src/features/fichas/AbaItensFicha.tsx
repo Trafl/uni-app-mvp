@@ -3,7 +3,7 @@ import { supabase } from '../../shared/supabase';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { FormularioItem } from '../itens/FormularioItem';
 import { AcoesItemFicha } from '../itens/AcoesItemFicha';
-import { reivindicarItem } from '../itens/itens';
+import { reivindicarItem, definirAtivoItem, definirVisivelItem } from '../itens/itens';
 
 export type ItemFicha = {
   id: string;
@@ -13,12 +13,13 @@ export type ItemFicha = {
   categoria: 'item' | 'equipamento';
   dado_arma: string | null;
   bonus: string;
+  visivel_ao_jogador: boolean;
 };
 
 export async function buscarItensFicha(personagemId: string): Promise<ItemFicha[]> {
   const { data, error } = await supabase
     .from('itens')
-    .select('id, nome, descricao_md, ativo, categoria, dado_arma, bonus')
+    .select('id, nome, descricao_md, ativo, categoria, dado_arma, bonus, visivel_ao_jogador')
     .eq('personagem_id', personagemId)
     .order('nome')
     .order('id');
@@ -87,11 +88,84 @@ function GrupoItens({
   );
 }
 
+// Botões simples de item (spec 6.6/6.7): ativar/desativar para quem pode
+// editar a ficha; flag "visível ao jogador" só para o mestre em NPC.
+function BotoesItem({
+  item,
+  podeAlternarAtivo,
+  podeMarcarVisivel,
+  aoMudar,
+}: {
+  item: ItemFicha;
+  podeAlternarAtivo: boolean;
+  podeMarcarVisivel: boolean;
+  aoMudar: () => void;
+}) {
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  async function alternarVisivel() {
+    setErro(null);
+    setEnviando(true);
+    try {
+      await definirVisivelItem(item.id, !item.visivel_ao_jogador);
+      aoMudar();
+    } catch (falha: unknown) {
+      setErro(falha instanceof Error ? falha.message : String(falha));
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function alternarAtivo() {
+    setErro(null);
+    setEnviando(true);
+    try {
+      await definirAtivoItem(item.id, !item.ativo);
+      aoMudar();
+    } catch (falha: unknown) {
+      setErro(falha instanceof Error ? falha.message : String(falha));
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <span className="acoes-item">
+      {!item.ativo && <span className="item-inativo">(inativo)</span>}
+      {podeAlternarAtivo && (
+        <button
+          type="button"
+          className="botao--secundario botao--pequeno"
+          disabled={enviando}
+          onClick={() => void alternarAtivo()}
+        >
+          {item.ativo ? 'Desativar' : 'Ativar'}
+        </button>
+      )}
+      {podeMarcarVisivel && (
+        <label className="item-visivel">
+          <input
+            type="checkbox"
+            checked={item.visivel_ao_jogador}
+            disabled={enviando}
+            onChange={() => void alternarVisivel()}
+          />
+          Visível ao jogador
+        </label>
+      )}
+      {erro && <span role="alert">{erro}</span>}
+    </span>
+  );
+}
+
 export function AbaItensFicha({
   personagemId,
   podeEditar = false,
   podeTransferir = false,
   podeRetirar = false,
+  podeAlternarAtivo = false,
+  podeMarcarVisivel = false,
   aoMudar,
 }: {
   personagemId: string;
@@ -101,6 +175,10 @@ export function AbaItensFicha({
   podeTransferir?: boolean;
   // Retirada para o armazém (só o mestre, spec 6.5).
   podeRetirar?: boolean;
+  // Ativar/desativar (spec 6.6): dono da ficha ou mestre.
+  podeAlternarAtivo?: boolean;
+  // Flag "visível ao jogador" por item (spec 6.7): só mestre em NPC.
+  podeMarcarVisivel?: boolean;
   aoMudar?: () => void;
 }) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
@@ -164,9 +242,14 @@ export function AbaItensFicha({
   const comuns = itens.filter((item) => item.categoria === 'item');
 
   function renderizarAcoes(item: ItemFicha): ReactNode {
-    if (!podeTransferir && !podeRetirar) return null;
     return (
       <>
+        <BotoesItem
+          item={item}
+          podeAlternarAtivo={podeAlternarAtivo}
+          podeMarcarVisivel={podeMarcarVisivel}
+          aoMudar={carregar}
+        />
         {podeTransferir && (
           <AcoesItemFicha
             itemId={item.id}

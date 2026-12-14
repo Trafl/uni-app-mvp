@@ -121,6 +121,8 @@ export function FichaCompleta({
           podeEditar={papel === 'jogador' && tipoPersonagem === 'PC'}
           podeTransferir={papel === 'jogador' && tipoPersonagem === 'PC'}
           podeRetirar={papel === 'mestre'}
+          podeAlternarAtivo={papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC')}
+          podeMarcarVisivel={papel === 'mestre' && tipoPersonagem === 'NPC'}
         />
       ),
     },
