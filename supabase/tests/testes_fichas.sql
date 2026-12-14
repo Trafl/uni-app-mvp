@@ -43,6 +43,9 @@ insert into textos_personagem (personagem_id, tipo, texto_md, visivel_ao_jogador
   ('f2000006-0000-4000-8000-000000000006', 'anotacoes', 'anotação não liberada', false),
   ('f2000006-0000-4000-8000-000000000006', 'maestrias',  'maestria não liberada', false)
 on conflict (personagem_id, tipo) do nothing;
+-- reexecutável: remove textos de fixture que não fazem parte do cenário atual
+delete from textos_personagem
+where personagem_id = 'f2000001-0000-4000-8000-000000000001' and tipo = 'pericias';
 
 insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao_jogador) values
   ('f2c00001-0000-4000-8000-000000000001', 'f2000001-0000-4000-8000-000000000001', 'Raça',   'Humana', 1, false),
@@ -897,3 +900,161 @@ select check_(
 delete from relacoes
 where personagem_id = 'f2000001-0000-4000-8000-000000000001'
   and alvo_id in ('f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005');
+
+-- ---------- LIBERAÇÃO DE FICHA DE PC (F2.20) ----------
+-- Dona libera partes do próprio PC para outra jogadora, por parte.
+select como_postgres();
+
+-- Fixtures extras do PC da Dona: uma seção com entrada e um item.
+select as_('f2.dona@exemplo.com');
+insert into secoes (id, personagem_id, nome, ordem, visivel_ao_jogador) values
+  ('f2e00002-0000-4000-8000-000000000002', 'f2000001-0000-4000-8000-000000000001', 'Seção do PC', 1, false)
+on conflict (id) do nothing;
+insert into itens (id, nome, personagem_id, ativo) values
+  ('F2PCLIB001', 'Adaga do PC', 'f2000001-0000-4000-8000-000000000001', true)
+on conflict (id) do nothing;
+
+-- Sem liberação: outra jogadora não lê nada da ficha de PC alheio.
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from atributos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'sem liberação, jogadora não lê atributos de PC alheio');
+  select count(*) into v from ficha_sistema
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'sem liberação, jogadora não lê ficha_sistema de PC alheio');
+  select count(*) into v from textos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and tipo = 'anotacoes';
+  perform check_(v = 0, 'sem liberação, jogadora não lê anotações de PC alheio');
+  select count(*) into v from secoes
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'sem liberação, jogadora não lê seções de PC alheio');
+  select count(*) into v from itens where id = 'F2PCLIB001';
+  perform check_(v = 0, 'sem liberação, jogadora não lê itens de PC alheio');
+  perform check_(poder_total('f2000001-0000-4000-8000-000000000001') is null,
+    'sem liberação, poder_total do PC alheio é nulo');
+end $$;
+
+-- Jogadora não cria liberação para ficha alheia nem para si mesma em PC alheio.
+select check_(
+  t_erro($q$insert into liberacoes_pc (personagem_id, jogador_email, anotacoes)
+    values ('f2000001-0000-4000-8000-000000000001', 'f2.outra@exemplo.com', true)$q$),
+  'jogadora não cria liberação na ficha de PC alheio');
+
+-- Dona libera só anotações para outra.
+select as_('f2.dona@exemplo.com');
+insert into liberacoes_pc (personagem_id, jogador_email, anotacoes)
+values ('f2000001-0000-4000-8000-000000000001', 'f2.outra@exemplo.com', true);
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from textos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and tipo = 'anotacoes';
+  perform check_(v = 1, 'com parte anotações, jogadora lê anotações do PC');
+  select count(*) into v from textos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001' and tipo = 'maestrias';
+  perform check_(v = 0, 'parte anotações não libera texto antigo de maestrias');
+  select count(*) into v from atributos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'parte anotações não libera atributos');
+  select count(*) into v from secoes
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'parte anotações não libera seções');
+  perform check_(poder_total('f2000001-0000-4000-8000-000000000001') is null,
+    'sem parte atributos, poder_total continua nulo');
+end $$;
+
+-- Dona adiciona atributos, seções e itens.
+select as_('f2.dona@exemplo.com');
+update liberacoes_pc set atributos = true, secoes = true, itens = true
+where personagem_id = 'f2000001-0000-4000-8000-000000000001'
+  and jogador_email = 'f2.outra@exemplo.com';
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int; t text;
+begin
+  select count(*) into v from atributos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 8, 'com parte atributos, jogadora lê os 8 atributos do PC');
+  select count(*) into v from ficha_sistema
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 1, 'parte atributos libera recursos/passivos (ficha_sistema)');
+  select count(*) into v from bonus_ficha
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v >= 1, 'parte atributos libera bônus');
+  perform check_(poder_total('f2000001-0000-4000-8000-000000000001') is not null,
+    'com parte atributos, poder_total do PC é visível');
+  select count(*) into v from secoes
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 1, 'com parte seções, jogadora lê seções do PC');
+  select count(*) into v from itens where id = 'F2PCLIB001';
+  perform check_(v = 1, 'com parte itens, jogadora lê itens do PC');
+  select count(*) into v from maestrias_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'sem parte maestrias, jogadora não lê maestrias do PC');
+  select count(*) into v from pericias_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'sem parte pericias, jogadora não lê perícias do PC');
+  select count(*) into v from imagens_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'sem parte imagens, jogadora não lê imagens do PC');
+end $$;
+
+-- Jogadora não edita a liberação alheia (update some 0 linhas).
+do $$
+declare v int;
+begin
+  update liberacoes_pc set atributos = false
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001'
+    and jogador_email = 'f2.outra@exemplo.com';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'jogadora não edita liberação alheia');
+  delete from liberacoes_pc
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001'
+    and jogador_email = 'f2.outra@exemplo.com';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'jogadora não revoga liberação alheia');
+end $$;
+
+-- Dona revoga a liberação e a jogadora volta a não ver nada.
+select as_('f2.dona@exemplo.com');
+delete from liberacoes_pc
+where personagem_id = 'f2000001-0000-4000-8000-000000000001'
+  and jogador_email = 'f2.outra@exemplo.com';
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from atributos_personagem
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'após revogar, jogadora não lê mais atributos do PC');
+  select count(*) into v from liberacoes_pc
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 0, 'liberação revogada some até para o próprio jogador');
+end $$;
+
+-- Dono não gerencia liberação de PC arquivado (spec 5.10: só enquanto ativa).
+select as_('f2.mestre@exemplo.com');
+update personagens set ativo = false
+where id = 'f2000003-0000-4000-8000-000000000003';
+select as_('f2.morto@exemplo.com');
+select check_(
+  t_erro($q$insert into liberacoes_pc (personagem_id, jogador_email, nome)
+    values ('f2000003-0000-4000-8000-000000000003', 'f2.dona@exemplo.com', true)$q$),
+  'dono de PC arquivado não cria liberação');
+select as_('f2.mestre@exemplo.com');
+update personagens set ativo = true
+where id = 'f2000003-0000-4000-8000-000000000003';
+delete from liberacoes_pc
+where personagem_id = 'f2000003-0000-4000-8000-000000000003';
+
+-- Limpeza das fixtures desta seção.
+select as_('f2.dona@exemplo.com');
+delete from itens where id = 'F2PCLIB001';
+delete from secoes where id = 'f2e00002-0000-4000-8000-000000000002';
