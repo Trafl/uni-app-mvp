@@ -4,6 +4,9 @@ import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { FormularioItem } from '../itens/FormularioItem';
 import { AcoesItemFicha } from '../itens/AcoesItemFicha';
 import { GradeItens } from '../itens/GradeItens';
+import { ImagemItemEditor } from '../itens/ImagemItemEditor';
+import type { Papel } from '../auth/papel';
+import { buscarImagensItens, type ImagemItem } from '../itens/imagensItem';
 import { reivindicarItem, definirAtivoItem, definirVisivelItem } from '../itens/itens';
 
 export type ItemFicha = {
@@ -15,36 +18,52 @@ export type ItemFicha = {
   dado_arma: string | null;
   bonus: string;
   visivel_ao_jogador: boolean;
+  imagem: ImagemItem | null;
 };
 
 export async function buscarItensFicha(personagemId: string): Promise<ItemFicha[]> {
   const { data, error } = await supabase
     .from('itens')
-    .select('id, nome, descricao_md, ativo, categoria, dado_arma, bonus, visivel_ao_jogador')
+    .select('id, nome, descricao_md, ativo, categoria, dado_arma, bonus, visivel_ao_jogador, midia_id')
     .eq('personagem_id', personagemId)
     .order('nome')
     .order('id');
 
   if (error) throw error;
-  return (data ?? []).map((item) => ({
-    ...item,
-    categoria: item.categoria === 'equipamento' ? 'equipamento' : 'item',
+  const itens = (data ?? []).map((item) => ({
+    id: item.id,
+    nome: item.nome,
+    descricao_md: item.descricao_md,
+    ativo: item.ativo,
+    categoria: (item.categoria === 'equipamento' ? 'equipamento' : 'item') as ItemFicha['categoria'],
+    dado_arma: item.dado_arma,
+    bonus: item.bonus,
+    visivel_ao_jogador: item.visivel_ao_jogador,
+    midia_id: item.midia_id,
   }));
+  const imagens = await buscarImagensItens(itens);
+  return itens.map((item) => ({ ...item, imagem: imagens.get(item.id) ?? null }));
 }
 
 function ConteudoItem({
   item,
   acoes,
+  editandoImagem,
 }: {
   item: ItemFicha;
   acoes?: ReactNode;
+  editandoImagem?: ReactNode;
 }) {
   return (
     <>
       <h4>
+        {item.imagem?.url && (
+          <img className="item-imagem" src={item.imagem.url} alt={item.imagem.nome} />
+        )}
         {item.nome}
         {acoes}
       </h4>
+      {editandoImagem}
       {item.categoria === 'equipamento' && (item.dado_arma || item.bonus.trim() !== '') && (
         <p className="aba-itens__detalhes">
           {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
@@ -136,6 +155,8 @@ export function AbaItensFicha({
   podeRetirar = false,
   podeAlternarAtivo = false,
   podeMarcarVisivel = false,
+  papel,
+  email,
   aoMudar,
 }: {
   personagemId: string;
@@ -149,6 +170,9 @@ export function AbaItensFicha({
   podeAlternarAtivo?: boolean;
   // Flag "visível ao jogador" por item (spec 6.7): só mestre em NPC.
   podeMarcarVisivel?: boolean;
+  // Editor de imagem do item (spec 6.8): quem pode alterar a ficha.
+  papel?: Papel;
+  email?: string;
   aoMudar?: () => void;
 }) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
@@ -280,7 +304,21 @@ export function AbaItensFicha({
         <GradeItens
           itens={itens}
           renderizarItem={(item) => (
-            <ConteudoItem item={item} acoes={renderizarAcoes(item)} />
+            <ConteudoItem
+              item={item}
+              acoes={renderizarAcoes(item)}
+              editandoImagem={
+                podeAlternarAtivo && papel && email ? (
+                  <ImagemItemEditor
+                    itemId={item.id}
+                    temImagem={item.imagem !== null}
+                    papel={papel}
+                    email={email}
+                    aoMudar={carregar}
+                  />
+                ) : undefined
+              }
+            />
           )}
         />
       )}

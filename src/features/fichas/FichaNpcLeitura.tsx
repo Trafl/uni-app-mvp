@@ -109,7 +109,12 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
               <ul className="aba-itens__lista">
                 {itens.map((item) => (
                   <li key={item.id} className="aba-itens__item">
-                    <h4>{item.nome}</h4>
+                    <h4>
+                      {item.imagem?.url && (
+                        <img className="item-imagem" src={item.imagem.url} alt={item.imagem.nome} />
+                      )}
+                      {item.nome}
+                    </h4>
                     {item.categoria === 'equipamento' && (item.dado_arma || item.bonus.trim() !== '') && (
                       <p className="aba-itens__detalhes">
                         {item.dado_arma && <span>Dado: {item.dado_arma}</span>}

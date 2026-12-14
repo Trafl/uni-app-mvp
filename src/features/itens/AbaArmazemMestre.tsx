@@ -3,11 +3,12 @@ import { buscarItensArmazem, type ItemArmazem } from './itens';
 import { AcoesItemFicha } from './AcoesItemFicha';
 import { FormularioItem } from './FormularioItem';
 import { GradeItens } from './GradeItens';
+import { ImagemItemEditor } from './ImagemItemEditor';
 
 // Armazém de itens do mestre (spec 5.5/6): itens sem dono. O jogador não vê
 // esta aba; o mestre cria aqui e entrega o ID ao jogador (entrega na F4.4).
 // A lista usa as mesmas abas Ativos/Inativos, busca e paginação da ficha (F4.9).
-export function AbaArmazemMestre() {
+export function AbaArmazemMestre({ email }: { email: string }) {
   const [itens, setItens] = useState<ItemArmazem[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -50,7 +51,17 @@ export function AbaArmazemMestre() {
           renderizarItem={(item) => (
             <>
               <h4>
+                {item.imagem?.url && (
+                  <img className="item-imagem" src={item.imagem.url} alt={item.imagem.nome} />
+                )}
                 {item.nome} <code className="item-id">{item.id}</code>
+                <ImagemItemEditor
+                  itemId={item.id}
+                  temImagem={item.imagem !== null}
+                  papel="mestre"
+                  email={email}
+                  aoMudar={carregar}
+                />
                 <AcoesItemFicha itemId={item.id} modo="entregar" aoConcluir={carregar} />
               </h4>
               {(item.dado_arma || item.bonus.trim() !== '') && (

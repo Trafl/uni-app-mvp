@@ -38,10 +38,13 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     liberado_ao_jogador: liberado,
     atributos_liberados_ao_jogador: atributos,
   });
+  const sufixo = Date.now().toString(36);
+  const nomeLiberado = `E2E NPC Liberado ${sufixo}`;
+  const nomeOculto = `E2E NPC Oculto ${sufixo}`;
   const criados: { id: string; nome: string }[] = [];
   for (const npc of [
-    corpoNpc('E2E NPC Liberado', true, true),
-    corpoNpc('E2E NPC Oculto', false, false),
+    corpoNpc(nomeLiberado, true, true),
+    corpoNpc(nomeOculto, false, false),
   ]) {
     const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
       method: 'POST',
@@ -51,7 +54,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     if (!resposta.ok) throw new Error(`Falha ao criar NPC: ${await resposta.text()}`);
     criados.push(...((await resposta.json()) as { id: string; nome: string }[]));
   }
-  const liberado = criados.find((n) => n.nome === 'E2E NPC Liberado')!;
+  const liberado = criados.find((n) => n.nome === nomeLiberado)!;
 
   // Item de NPC oculto (F4.6): o jogador não vê até o mestre marcar a flag.
   const idItemNpc = `E2EITM${String(Date.now()).slice(-4)}`;
@@ -82,6 +85,29 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
   });
   expect(maestria.ok, await maestria.text()).toBeTruthy();
 
+  // F4.8: imagem real enviada pela Edge Function (único caminho de upload).
+  const PNG_1X1 = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const formulario = new FormData();
+  formulario.append('file', new Blob([PNG_1X1], { type: 'image/png' }), 'e2e-icone.png');
+  formulario.append('thumbnail', new Blob([PNG_1X1], { type: 'image/png' }), 'e2e-icone-mini.png');
+  formulario.append('nome', 'E2E Ícone Item');
+  formulario.append('etiquetas', JSON.stringify(['e2e']));
+  formulario.append('tipo', 'ilustracao');
+  const envio = await fetch(`${SUPABASE_URL}/functions/v1/validar-upload-imagem`, {
+    method: 'POST',
+    headers: {
+      apikey: CHAVE_PUBLICA!,
+      Authorization: `Bearer ${tokenMestre}`,
+    },
+    body: formulario,
+  });
+  const corpoEnvio = await envio.text();
+  expect(envio.ok, corpoEnvio).toBeTruthy();
+  const midiaId = (JSON.parse(corpoEnvio) as { id: string }).id;
+
   try {
     // Jogador: aba NPCs lista só o liberado.
     const contextoJogador = await browser.newContext();
@@ -90,19 +116,19 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await pagina.goto('/');
     await pagina.getByRole('button', { name: 'NPCs' }).click();
 
-    await expect(pagina.getByRole('button', { name: /E2E NPC Liberado/ })).toBeVisible();
-    await expect(pagina.getByRole('button', { name: /E2E NPC Oculto/ })).toHaveCount(0);
+    await expect(pagina.getByRole('button', { name: new RegExp(nomeLiberado) })).toBeVisible();
+    await expect(pagina.getByRole('button', { name: new RegExp(nomeOculto) })).toHaveCount(0);
 
     // Nem a busca encontra o NPC não liberado (o RLS filtra na query).
     const busca = pagina.getByLabel('Buscar por nome');
-    await busca.fill('E2E NPC Oculto');
-    await expect(pagina.getByRole('button', { name: /E2E NPC Oculto/ })).toHaveCount(0);
-    await busca.fill('E2E NPC Liberado');
-    await expect(pagina.getByRole('button', { name: /E2E NPC Liberado/ })).toBeVisible();
+    await busca.fill(nomeOculto);
+    await expect(pagina.getByRole('button', { name: new RegExp(nomeOculto) })).toHaveCount(0);
+    await busca.fill(nomeLiberado);
+    await expect(pagina.getByRole('button', { name: new RegExp(nomeLiberado) })).toBeVisible();
     await busca.fill('');
 
     // Abre o NPC liberado: recursos, passivos e maestrias aparecem.
-    await pagina.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByRole('heading', { name: 'Recursos' })).toBeVisible();
     await expect(pagina.getByRole('heading', { name: 'Passivos' })).toBeVisible();
     await expect(pagina.getByRole('cell', { name: 'Poder total' })).toBeVisible();
@@ -118,25 +144,51 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     const paginaMestre = await contextoMestre.newPage();
     await paginaMestre.goto('/');
     await paginaMestre.getByRole('button', { name: 'NPCs' }).click();
-    await paginaMestre.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await paginaMestre.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await paginaMestre.getByRole('button', { name: 'Itens' }).click();
     const itemNaFicha = paginaMestre.locator('.aba-itens__item', { hasText: 'E2E Item do NPC' });
     await expect(itemNaFicha).toBeVisible();
+
+    // F4.8: mestre escolhe a imagem do item na biblioteca. O item ainda está
+    // oculto, então o jogador não pode nem ler a mídia.
+    const tokenJogador = String((await sessaoLocal(JOGADOR!)).access_token);
+    await itemNaFicha.getByRole('button', { name: 'Biblioteca' }).click();
+    await paginaMestre.getByLabel('Buscar por nome ou etiqueta').fill('E2E Ícone Item');
+    await paginaMestre
+      .locator('.seletor-imagens__cartao', { hasText: 'E2E Ícone Item' })
+      .getByRole('button', { name: 'Selecionar imagem' })
+      .click();
+    await expect(itemNaFicha.locator('img.item-imagem')).toBeVisible();
+    const refs = await fetch(
+      `${SUPABASE_URL}/rest/v1/midia_referencias?origem_tipo=eq.item&origem_id=eq.${idItemNpc}`,
+      { headers: headersRest(tokenMestre) },
+    );
+    expect(((await refs.json()) as { midia_id: string }[]).map((r) => r.midia_id)).toContain(midiaId);
+    const midiaOculta = await fetch(`${SUPABASE_URL}/rest/v1/midias?id=eq.${midiaId}`, {
+      headers: headersRest(tokenJogador),
+    });
+    expect(((await midiaOculta.json()) as unknown[]).length).toBe(0);
+
     // O checkbox é controlado: o clique dispara o update e a lista recarrega.
     await itemNaFicha.getByLabel('Visível ao jogador').click();
     await expect(itemNaFicha.getByLabel('Visível ao jogador')).toBeChecked();
 
-    // Jogador recarrega e passa a ver o item na ficha do NPC.
+    // Jogador recarrega e passa a ver o item — e a imagem dele — na ficha.
     await pagina.reload();
     await pagina.getByRole('button', { name: 'NPCs' }).click();
-    await pagina.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
+    await expect(pagina.locator('img.item-imagem')).toBeVisible();
+    const midiaVisivel = await fetch(`${SUPABASE_URL}/rest/v1/midias?id=eq.${midiaId}`, {
+      headers: headersRest(tokenJogador),
+    });
+    expect(((await midiaVisivel.json()) as unknown[]).length).toBe(1);
 
     // Mestre desativa o item: ele some para o jogador (só ativos aparecem).
     await itemNaFicha.getByRole('button', { name: 'Desativar' }).click();
     await pagina.reload();
     await pagina.getByRole('button', { name: 'NPCs' }).click();
-    await pagina.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toHaveCount(0);
 
     // Reativa: o item foi para a aba Inativos; volta a aparecer para o jogador.
@@ -144,7 +196,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await itemNaFicha.getByRole('button', { name: 'Ativar' }).click();
     await pagina.reload();
     await pagina.getByRole('button', { name: 'NPCs' }).click();
-    await pagina.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
 
     await paginaMestre.close();
@@ -156,6 +208,28 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
       method: 'DELETE',
       headers: headersRest(tokenMestre),
     });
+    // Mídia e arquivos só depois do item (a FK itens.midia_id apontaria).
+    const midiaLinha = await fetch(
+      `${SUPABASE_URL}/rest/v1/midias?id=eq.${midiaId}&select=bucket_id,caminho_storage,caminho_miniatura`,
+      { headers: headersRest(tokenMestre) },
+    );
+    const { bucket_id, caminho_storage, caminho_miniatura } = (
+      (await midiaLinha.json()) as {
+        bucket_id: string;
+        caminho_storage: string;
+        caminho_miniatura: string | null;
+      }[]
+    )[0];
+    await fetch(`${SUPABASE_URL}/rest/v1/midias?id=eq.${midiaId}`, {
+      method: 'DELETE',
+      headers: headersRest(tokenMestre),
+    });
+    for (const caminho of [caminho_storage, caminho_miniatura].filter(Boolean)) {
+      await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket_id}/${caminho}`, {
+        method: 'DELETE',
+        headers: headersRest(tokenMestre),
+      });
+    }
     // Limpeza: só o mestre apaga NPC; o filtro por nome cobre restos de falhas.
     await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E NPC*`, {
       method: 'DELETE',

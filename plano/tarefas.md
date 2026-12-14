@@ -296,9 +296,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F0.9, F4.6.
   - *Pronto quando:* a busca encontra o item pelo nome, e a lista pagina com mais de 20 itens.
   - *Situação:* Concluída em 14/12/2026. Novo `GradeItens` (`src/features/itens/`) com abas Ativos/Inativos (com contagem), busca por nome (`filtrarPorNome`, sem acento/caixa) e paginação de 20 (`obterPagina`, F0.9); dentro da página os itens seguem agrupados em Equipamentos e Itens. `AbaItensFicha` e `AbaArmazemMestre` passaram a usá-lo — o armazém ganhou `ativo` no tipo/busca. E2E novo em `itens.spec.ts`: 25 itens semeados via API, confere as abas, "Página 1 de 2", busca pelo nome e navegação. O E2E do NPC foi ajustado: item desativado migra para a aba Inativos (o toggle de reativar acontece lá). Build, 122 testes e 9 E2E passam.
-- [ ] **F4.8** Imagem do item: enviar ou escolher da biblioteca, tamanho de ícone. Imagem de item de NPC segue a flag de visibilidade. Trocar mantém a anterior na biblioteca.
+- [x] **F4.8** Imagem do item: enviar ou escolher da biblioteca, tamanho de ícone. Imagem de item de NPC segue a flag de visibilidade. Trocar mantém a anterior na biblioteca.
   - *Depende de:* F3.4, F3.8, F4.6.
   - *Pronto quando:* a imagem de item oculto não aparece, e a troca não apaga o arquivo anterior.
+  - *Situação:* Concluída em 17/12/2026. `itens.midia_id` passa a ser exibido por `ImagemItemEditor` (upload via `UploadImagem` com lado maior 128px ou escolha na biblioteca via `SeletorImagens`), disponível para dono/mestre na ficha e no armazém; `imagensItem.ts` resolve a URL assinada e o trigger `trg_referencia_imagem_item` mantém `midia_referencias` — por isso a imagem de item de NPC oculto fica inacessível ao jogador (RLS de `midias`/storage) e liberada junto com a flag. Trocar de imagem só troca `midia_id`: o arquivo anterior permanece na biblioteca. `FichaNpcLeitura` exibe o ícone 32×32. Suíte SQL cobre permissão, imagem oculta e preservação da mídia na troca; E2E do NPC semeia uma imagem real pela Edge Function, escolhe na biblioteca e confere a mídia invisível→visível junto com a flag. Build, 122 testes e E2E passam.
 
 ## F5. Relações e afinidade
 

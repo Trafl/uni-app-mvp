@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/supabase';
+import { buscarImagensItens, type ImagemItem } from './imagensItem';
 
 // Itens (spec 6): ID aleatório de 10 caracteres, gerado no cliente e
 // validado no banco (itens.id: text check '^[A-Za-z0-9]{10}$', primary key).
@@ -147,6 +148,7 @@ export type ItemArmazem = {
   dado_arma: string | null;
   bonus: string;
   ativo: boolean;
+  imagem: ImagemItem | null;
 };
 
 // Armazém: itens sem dono. A policy de leitura só devolve tudo para o mestre;
@@ -154,13 +156,20 @@ export type ItemArmazem = {
 export async function buscarItensArmazem(): Promise<ItemArmazem[]> {
   const { data, error } = await supabase
     .from('itens')
-    .select('id, nome, categoria, dado_arma, bonus, ativo')
+    .select('id, nome, categoria, dado_arma, bonus, ativo, midia_id')
     .is('personagem_id', null)
     .order('nome')
     .order('id');
   if (error) throw error;
-  return (data ?? []).map((item) => ({
-    ...item,
-    categoria: item.categoria === 'equipamento' ? 'equipamento' : 'item',
+  const itens = (data ?? []).map((item) => ({
+    id: item.id,
+    nome: item.nome,
+    categoria: (item.categoria === 'equipamento' ? 'equipamento' : 'item') as CategoriaItem,
+    dado_arma: item.dado_arma,
+    bonus: item.bonus,
+    ativo: item.ativo,
+    midia_id: item.midia_id,
   }));
+  const imagens = await buscarImagensItens(itens);
+  return itens.map((item) => ({ ...item, imagem: imagens.get(item.id) ?? null }));
 }
