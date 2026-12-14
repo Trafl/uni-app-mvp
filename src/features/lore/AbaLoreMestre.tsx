@@ -2,17 +2,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   apagarPastaLore,
   atualizarNoLore,
+  buscarLiberacoes,
   buscarNosLore,
   caminhoDoNo,
   criarNoLore,
+  liberarNos,
   montarArvoreLore,
   nosDaSubarvoreLore,
   pastasDestino,
   removerNoLore,
+  revogarLiberacao,
   textoDataNo,
+  type LiberacaoLore,
   type NoLore,
   type NoLoreArvore,
 } from './lore';
+import { listarFichasPc, type FichaPcResumo } from '../fichas/fichasMestre';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
 // documentos com criar, renomear, mover, editar conteúdo/data e apagar.
@@ -25,17 +30,24 @@ type Edicao =
   | { tipo: 'data'; no: NoLore }
   | { tipo: 'conteudo'; no: NoLore }
   | { tipo: 'mover'; no: NoLore }
-  | { tipo: 'apagar'; no: NoLore };
+  | { tipo: 'apagar'; no: NoLore }
+  | { tipo: 'liberar'; no: NoLore };
 
 export function AbaLoreMestre() {
   const [nos, setNos] = useState<NoLore[] | null>(null);
+  const [pcs, setPcs] = useState<FichaPcResumo[]>([]);
+  const [liberacoes, setLiberacoes] = useState<LiberacaoLore[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [edicao, setEdicao] = useState<Edicao | null>(null);
   const [novoEm, setNovoEm] = useState<{ paiId: string | null; tipo: 'pasta' | 'documento' } | null>(null);
 
   const carregar = useCallback(() => {
-    buscarNosLore()
-      .then(setNos)
+    Promise.all([buscarNosLore(), listarFichasPc(), buscarLiberacoes()])
+      .then(([listaNos, listaPcs, listaLiberacoes]) => {
+        setNos(listaNos);
+        setPcs(listaPcs);
+        setLiberacoes(listaLiberacoes);
+      })
       .catch((falha: unknown) =>
         setErro(falha instanceof Error ? falha.message : String(falha)),
       );
@@ -102,6 +114,8 @@ export function AbaLoreMestre() {
               no={no}
               nivel={0}
               todos={todos}
+              pcs={pcs}
+              liberacoes={liberacoes}
               edicao={edicao}
               novoEm={novoEm}
               onEditar={setEdicao}
@@ -130,6 +144,8 @@ function NoLoreItem({
   no,
   nivel,
   todos,
+  pcs,
+  liberacoes,
   edicao,
   novoEm,
   onEditar,
@@ -139,6 +155,8 @@ function NoLoreItem({
   no: NoLoreArvore;
   nivel: number;
   todos: NoLore[];
+  pcs: FichaPcResumo[];
+  liberacoes: LiberacaoLore[];
   edicao: Edicao | null;
   novoEm: { paiId: string | null; tipo: 'pasta' | 'documento' } | null;
   onEditar: (edicao: Edicao | null) => void;
@@ -148,6 +166,7 @@ function NoLoreItem({
   const [aberto, setAberto] = useState(true);
   const data = textoDataNo(no);
   const emEdicao = edicao && 'no' in edicao && edicao.no.id === no.id ? edicao : null;
+  const liberadoPara = liberacoes.filter((l) => l.no_id === no.id).length;
 
   return (
     <li className="lore-no">
@@ -176,6 +195,9 @@ function NoLoreItem({
           <span className="lore-no__tipo">{no.tipo === 'pasta' ? 'pasta' : 'doc'}</span>
         </button>
         {data && <span className="lore-no__data">{data}</span>}
+        {liberadoPara > 0 && (
+          <span className="lore-no__liberado">{liberadoPara} ficha(s)</span>
+        )}
         <span className="lore-no__acoes">
           <button
             type="button"
@@ -221,6 +243,13 @@ function NoLoreItem({
           <button
             type="button"
             className="botao--secundario botao--pequeno"
+            onClick={() => onEditar({ tipo: 'liberar', no })}
+          >
+            Liberar
+          </button>
+          <button
+            type="button"
+            className="botao--secundario botao--pequeno"
             onClick={() => onEditar({ tipo: 'apagar', no })}
           >
             Apagar
@@ -251,6 +280,15 @@ function NoLoreItem({
           aoConfirmar={() => onExecutar(() => removerNoLore(no.id))}
         />
       )}
+      {emEdicao?.tipo === 'liberar' && (
+        <PainelLiberacao
+          no={no}
+          pcs={pcs}
+          liberacoes={liberacoes}
+          aoCancelar={() => onEditar(null)}
+          onExecutar={onExecutar}
+        />
+      )}
       {emEdicao?.tipo === 'apagar' && no.tipo === 'pasta' && (
         <ApagarPasta no={no} todos={todos} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
       )}
@@ -279,6 +317,8 @@ function NoLoreItem({
               no={filho}
               nivel={nivel + 1}
               todos={todos}
+              pcs={pcs}
+              liberacoes={liberacoes}
               edicao={edicao}
               novoEm={novoEm}
               onEditar={onEditar}
@@ -648,5 +688,176 @@ function EdicaoDocumento({
         Fechar
       </button>
     </form>
+  );
+}
+
+// ---------- liberação por ficha (spec 7.4, F6.3) ----------
+
+function PainelLiberacao({
+  no,
+  pcs,
+  liberacoes,
+  aoCancelar,
+  onExecutar,
+}: {
+  no: NoLoreArvore;
+  pcs: FichaPcResumo[];
+  liberacoes: LiberacaoLore[];
+  aoCancelar: () => void;
+  onExecutar: (acao: () => Promise<unknown>) => void;
+}) {
+  const [pcId, setPcId] = useState('');
+  const [modo, setModo] = useState<'tudo' | 'selecionar'>('tudo');
+  const [marcados, setMarcados] = useState<ReadonlySet<string>>(new Set());
+
+  const atuais = liberacoes.filter((l) => l.no_id === no.id);
+  const nomePc = (id: string) => pcs.find((p) => p.id === id)?.nome ?? id;
+  const ehPasta = no.tipo === 'pasta';
+  const podeConfirmar =
+    pcId !== '' && (no.tipo === 'documento' || modo === 'tudo' || marcados.size > 0);
+
+  function alternarMarcado(id: string) {
+    setMarcados((atual) => {
+      const novo = new Set(atual);
+      if (novo.has(id)) novo.delete(id);
+      else novo.add(id);
+      return novo;
+    });
+  }
+
+  return (
+    <div className="lore-form lore-liberacao">
+      <p>
+        Liberar <strong>{no.titulo}</strong> para uma ficha de PC.
+        {ehPasta && ' Liberação recursiva cobre tudo que estiver dentro, inclusive o que for criado depois.'}
+      </p>
+
+      {atuais.length > 0 && (
+        <div className="lore-liberacao__atuais">
+          <span>Liberações atuais deste nó:</span>
+          <ul>
+            {atuais.map((l) => (
+              <li key={l.personagem_id}>
+                {nomePc(l.personagem_id)} — {l.modo === 'recursivo' ? 'tudo' : 'só este nó'}
+                <button
+                  type="button"
+                  className="botao--secundario botao--pequeno"
+                  onClick={() => onExecutar(() => revogarLiberacao(no.id, l.personagem_id))}
+                >
+                  Revogar
+                </button>
+              </li>
+            ))}
+          </ul>
+          <small className="texto-suave">
+            Revogar remove só a liberação deste nó; se um ancestral tiver liberação recursiva,
+            o nó continua visível por ela.
+          </small>
+        </div>
+      )}
+
+      <label className="campo">
+        <span>Ficha de PC</span>
+        <select value={pcId} onChange={(evento) => setPcId(evento.target.value)}>
+          <option value="">Escolher ficha...</option>
+          {pcs.map((pc) => (
+            <option key={pc.id} value={pc.id}>
+              {pc.nome}
+              {pc.ativo ? '' : ' (arquivada)'}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {ehPasta && (
+        <>
+          <label className="campo">
+            <span>
+              <input
+                type="radio"
+                name={`liberar-modo-${no.id}`}
+                checked={modo === 'tudo'}
+                onChange={() => setModo('tudo')}
+              />{' '}
+              Liberar tudo (pasta e todo o conteúdo, inclusive o criado depois)
+            </span>
+          </label>
+          <label className="campo">
+            <span>
+              <input
+                type="radio"
+                name={`liberar-modo-${no.id}`}
+                checked={modo === 'selecionar'}
+                onChange={() => setModo('selecionar')}
+              />{' '}
+              Selecionar (só os nós marcados, sem os filhos deles)
+            </span>
+          </label>
+          {modo === 'selecionar' && (
+            <div className="lore-liberacao__selecao">
+              {no.filhos.map((filho) => (
+                <ChecklistNo
+                  key={filho.id}
+                  no={filho}
+                  marcados={marcados}
+                  aoAlternar={alternarMarcado}
+                />
+              ))}
+              {no.filhos.length === 0 && (
+                <p className="texto-suave">Esta pasta não tem conteúdo para selecionar.</p>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      <button
+        type="button"
+        className="botao--primario botao--pequeno"
+        disabled={!podeConfirmar}
+        onClick={() => {
+          if (no.tipo === 'documento') {
+            onExecutar(() => liberarNos([no.id], pcId, 'so_no'));
+          } else if (modo === 'tudo') {
+            onExecutar(() => liberarNos([no.id], pcId, 'recursivo'));
+          } else {
+            onExecutar(() => liberarNos([...marcados], pcId, 'so_no'));
+          }
+        }}
+      >
+        Liberar
+      </button>
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Cancelar
+      </button>
+    </div>
+  );
+}
+
+function ChecklistNo({
+  no,
+  marcados,
+  aoAlternar,
+}: {
+  no: NoLoreArvore;
+  marcados: ReadonlySet<string>;
+  aoAlternar: (id: string) => void;
+}) {
+  return (
+    <div className="lore-check">
+      <label>
+        <input
+          type="checkbox"
+          checked={marcados.has(no.id)}
+          onChange={() => aoAlternar(no.id)}
+        />{' '}
+        {no.titulo} <span className="lore-no__tipo">{no.tipo === 'pasta' ? 'pasta' : 'doc'}</span>
+      </label>
+      {no.filhos.map((filho) => (
+        <div key={filho.id} className="lore-check__filho">
+          <ChecklistNo no={filho} marcados={marcados} aoAlternar={aoAlternar} />
+        </div>
+      ))}
+    </div>
   );
 }

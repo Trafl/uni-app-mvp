@@ -2158,4 +2158,97 @@ end $$;
 -- Limpeza dos fixtures da lore.
 select as_('f2.mestre@exemplo.com');
 delete from nos_lore where id::text like 'f60000%';
+
+-- ---------- LIBERAÇÃO DE LORE POR FICHA (F6.3) ----------
+-- Allowlist em liberacoes_lore: recursivo cobre descendentes (inclusive os
+-- criados depois), so_no vale só para o nó; só PC recebe liberação.
+select como_postgres();
+delete from liberacoes_lore where no_id::text like 'f63000%';
+delete from nos_lore where id::text like 'f63000%';
+
+select as_('f2.mestre@exemplo.com');
+insert into nos_lore (id, tipo, titulo) values
+  ('f6300001-0000-4000-8000-000000000001', 'pasta', 'Mundo F6.3');
+insert into nos_lore (id, tipo, titulo, pai_id) values
+  ('f6300002-0000-4000-8000-000000000002', 'pasta', 'Reino',
+   'f6300001-0000-4000-8000-000000000001');
+insert into nos_lore (id, tipo, titulo, pai_id) values
+  ('f6300003-0000-4000-8000-000000000003', 'documento', 'Crônica',
+   'f6300002-0000-4000-8000-000000000002');
+insert into nos_lore (id, tipo, titulo, pai_id) values
+  ('f6300004-0000-4000-8000-000000000004', 'documento', 'Mapa',
+   'f6300001-0000-4000-8000-000000000001');
+
+-- Liberar pasta inteira (recursivo) para o PC da Dona.
+insert into liberacoes_lore (no_id, personagem_id, modo) values
+  ('f6300001-0000-4000-8000-000000000001',
+   'f2000001-0000-4000-8000-000000000001', 'recursivo');
+select check_(true, 'mestre libera pasta de forma recursiva');
+
+-- Conteúdo criado DEPOIS da liberação também aparece (recursivo cobre o futuro).
+insert into nos_lore (id, tipo, titulo, pai_id) values
+  ('f6300005-0000-4000-8000-000000000005', 'documento', 'Capítulo novo',
+   'f6300002-0000-4000-8000-000000000002');
+
+-- A dona vê a árvore inteira (5 nós), inclusive o criado depois.
+select as_('f2.dona@exemplo.com');
+select check_(
+  (select count(*) from nos_lore
+   where id::text like 'f63000%'
+     and id in ('f6300001-0000-4000-8000-000000000001','f6300002-0000-4000-8000-000000000002',
+                'f6300003-0000-4000-8000-000000000003','f6300004-0000-4000-8000-000000000004',
+                'f6300005-0000-4000-8000-000000000005')) = 5,
+  'liberação recursiva cobre toda a subárvore e o conteúdo futuro');
+
+-- Jogadora não escreve na allowlist.
+select as_('f2.dona@exemplo.com');
+select check_(
+  t_erro($q$insert into liberacoes_lore (no_id, personagem_id, modo) values
+    ('f6300004-0000-4000-8000-000000000004',
+     'f2000001-0000-4000-8000-000000000001', 'so_no')$q$),
+  'jogadora não cria liberação de lore');
+
+-- so_no para o PC do Morto: ele vê só o documento, sem os ancestrais.
+select as_('f2.mestre@exemplo.com');
+insert into liberacoes_lore (no_id, personagem_id, modo) values
+  ('f6300003-0000-4000-8000-000000000003',
+   'f2000003-0000-4000-8000-000000000003', 'so_no');
+select as_('f2.morto@exemplo.com');
+select check_(
+  (select count(*) from nos_lore where id::text like 'f63000%') = 1
+    and exists (select 1 from nos_lore where id = 'f6300003-0000-4000-8000-000000000003'),
+  'liberação so_no mostra só o nó, sem os ancestrais');
+
+-- NPC não recebe liberação (trigger validar_liberacao).
+select as_('f2.mestre@exemplo.com');
+select check_(
+  t_erro($q$insert into liberacoes_lore (no_id, personagem_id, modo) values
+    ('f6300001-0000-4000-8000-000000000001',
+     'f2000004-0000-4000-8000-000000000004', 'recursivo')$q$),
+  'liberação para NPC é recusada');
+
+-- Trocar recursivo por so_no reduz a visão aos nós com liberação própria.
+update liberacoes_lore set modo = 'so_no'
+where no_id = 'f6300001-0000-4000-8000-000000000001'
+  and personagem_id = 'f2000001-0000-4000-8000-000000000001';
+select as_('f2.dona@exemplo.com');
+select check_(
+  (select count(*) from nos_lore where id::text like 'f63000%') = 1
+    and exists (select 1 from nos_lore where id = 'f6300001-0000-4000-8000-000000000001'),
+  'recursivo trocado por so_no esconde os descendentes');
+
+-- Revogar a liberação: o nó some para a ficha.
+select as_('f2.mestre@exemplo.com');
+delete from liberacoes_lore
+where no_id = 'f6300001-0000-4000-8000-000000000001'
+  and personagem_id = 'f2000001-0000-4000-8000-000000000001';
+select as_('f2.dona@exemplo.com');
+select check_(
+  (select count(*) from nos_lore where id::text like 'f63000%') = 0,
+  'revogar liberação esconde o nó da ficha');
+
+-- Limpeza dos fixtures da lore (F6.3).
+select as_('f2.mestre@exemplo.com');
+delete from liberacoes_lore where no_id::text like 'f63000%';
+delete from nos_lore where id::text like 'f63000%';
 select como_postgres();
