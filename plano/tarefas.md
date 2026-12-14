@@ -154,9 +154,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F2.22** Integração visual da cor de ameaça nas fichas, listas e relações (spec 5.8): mestre compara com qualquer PC; jogador usa o PC ativo e vê apenas cores liberadas de NPC. A consulta reflete alterações nos atributos.
   - *Depende de:* F2.5, F2.13, F2.14, F2.15, F2.16, F2.17, F5.2.
   - *Pronto quando:* o seletor do mestre lista PCs como referência; as cores aparecem nos contextos de ficha, listas e relações corretos para cada papel, e os casos sem cor respeitam a F2.4.
-- [ ] **F2.19** Suíte de permissão e fluxos de NPC e de liberação de PC: criação, liberação em partes, visualização do jogador e ficha arquivada.
+- [x] **F2.19** Suíte de permissão e fluxos de NPC e de liberação de PC: criação, liberação em partes, visualização do jogador e ficha arquivada.
   - *Depende de:* F2.15, F2.16, F2R.12.
   - *Pronto quando:* testes de permissão e o fluxo no navegador passam para NPC liberado e não liberado, já com os blocos novos da ficha (spec v1.39).
+  - *Situação:* Concluída em 14/12/2026. `testes_fichas.sql` ganhou a seção "Criação e apagar NPC" (jogadora não cria NPC nem PC alheio, mestre cria NPC que nasce sem liberação, jogadora não apaga, mestre apaga) — 141 verificações, sem FAIL; as permissões de leitura/escrita dos blocos novos já estavam cobertas nas seções F2R.3–F2R.7. E2E novo `tests/e2e/npc.spec.ts`: mestre semeia via REST um NPC totalmente liberado e um não liberado; o jogador vê só o liberado na lista e na busca, e ao abrir encontra Recursos, Passivos com poder total e Maestrias; os NPCs são apagados pelo mestre ao final. Helpers de sessão local extraídos para `tests/e2e/supabaseLocal.ts` (login por senha do GoTrue) e `ficha.spec.ts` passou a usá-los. Build, 121 testes e 3 E2E passam.
 
 ## F2R. Reforma da ficha (spec v1.39)
 

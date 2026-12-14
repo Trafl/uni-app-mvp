@@ -815,3 +815,57 @@ begin
   where personagem_id = p and caminho = 'vitalidade';
   perform check_(v = 9, 'versão antiga não toca nos caminhos atuais');
 end $$;
+
+-- ---------- CRIAÇÃO E APAGAR NPC (F2.19) ----------
+select como_postgres();
+
+-- Jogador não cria NPC nem PC em nome de outra pessoa.
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  perform check_(
+    t_erro($q$insert into personagens (tipo, nome, dono_email)
+      values ('NPC', 'NPC do jogador', null)$q$),
+    'jogadora não cria NPC');
+  perform check_(
+    t_erro($q$insert into personagens (tipo, nome, dono_email, ativo)
+      values ('PC', 'PC alheio', 'f2.outra@exemplo.com', true)$q$),
+    'jogadora não cria PC em nome de outra jogadora');
+end $$;
+
+-- Mestre cria NPC (nasce sem liberação nenhuma).
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v uuid;
+begin
+  insert into personagens (tipo, nome, liberado_ao_jogador, atributos_liberados_ao_jogador)
+  values ('NPC', 'NPC criado pelo mestre E2E', false, false)
+  returning id into v;
+  perform check_(v is not null, 'mestre cria NPC');
+  perform check_(
+    (select not liberado_ao_jogador and not atributos_liberados_ao_jogador
+     from personagens where id = v),
+    'NPC criado pelo mestre nasce sem liberação');
+end $$;
+
+-- Jogador não apaga NPC (delete bloqueado pelo RLS: some 0 linhas).
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  delete from personagens where nome = 'NPC criado pelo mestre E2E';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'jogadora não apaga NPC');
+end $$;
+
+-- Mestre apaga o NPC de teste.
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  delete from personagens where nome = 'NPC criado pelo mestre E2E';
+  get diagnostics v = row_count;
+  perform check_(v = 1, 'mestre apaga NPC');
+end $$;
+
+select como_postgres();

@@ -1,52 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { CHAVE_PUBLICA, SUPABASE_URL, chaveSessao, envLocal, sessaoLocal } from './supabaseLocal';
 
 // Fluxo da ficha (F2R.12): preencher atributos, ver os passivos calculados e
 // restaurar uma versão. Precisa do Supabase local no ar e de um usuário de
 // jogador com senha definida em auth.users (login por e-mail/senha; a tela só
 // oferece Google, então a sessão é injetada direto no localStorage).
 
-function envLocal(nome: string): string | undefined {
-  if (process.env[nome]) return process.env[nome];
-  try {
-    const linha = readFileSync(join(process.cwd(), '.env.local'), 'utf8')
-      .split(/\r?\n/)
-      .find((l) => l.startsWith(`${nome}=`));
-    return linha?.slice(nome.length + 1).trim();
-  } catch {
-    return undefined;
-  }
-}
-
-const SUPABASE_URL = envLocal('VITE_SUPABASE_URL');
-const CHAVE_PUBLICA = envLocal('VITE_SUPABASE_PUBLISHABLE_KEY');
 const EMAIL = envLocal('UNI_EMAIL');
-// Senha local do usuário de teste (definida no banco local; nunca versionada).
-const SENHA = envLocal('UNI_E2E_SENHA') ?? 'uni-e2e-local';
-
-// Mesma chave que o supabase-js usa por padrão para esta URL.
-const CHAVE_SESSAO = SUPABASE_URL
-  ? `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`
-  : '';
-
-test.beforeAll(() => {
-  if (!SUPABASE_URL || !CHAVE_PUBLICA || !EMAIL) {
-    throw new Error('Defina VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY e UNI_EMAIL no .env.local.');
-  }
-});
-
-async function obterSessao() {
-  const resposta = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { apikey: CHAVE_PUBLICA!, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: EMAIL, password: SENHA }),
-  });
-  if (!resposta.ok) {
-    throw new Error(`Login de teste falhou (${resposta.status}). O usuário local precisa de senha em auth.users.`);
-  }
-  return resposta.json() as Promise<Record<string, unknown>>;
-}
 
 function cartaoAtributo(page: import('@playwright/test').Page, codigo: string) {
   return page
@@ -55,23 +15,28 @@ function cartaoAtributo(page: import('@playwright/test').Page, codigo: string) {
 }
 
 test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', async ({ page }) => {
-  const sessao = await obterSessao();
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !EMAIL, 'Supabase local ou UNI_EMAIL não configurado.');
+
+  const sessao = await sessaoLocal(EMAIL!);
   await page.addInitScript(
     ([chave, valor]) => window.localStorage.setItem(chave, valor),
-    [CHAVE_SESSAO, JSON.stringify(sessao)],
+    [chaveSessao(), JSON.stringify(sessao)],
   );
   await page.goto('/');
 
+  // Espera a sessão carregar (as abas do jogador só aparecem logado).
+  await expect(page.getByRole('button', { name: 'NPCs' })).toBeVisible();
+
   // Jogador sem PC cria a ficha pelo formulário; com PC ativo vai direto para ela.
   const formCriacao = page.locator('#nome-personagem');
-  if (await formCriacao.isVisible().catch(() => false)) {
+  if (await formCriacao.isVisible()) {
     await formCriacao.fill('PC de teste E2E');
     await page.getByRole('button', { name: 'Criar ficha' }).click();
   }
 
   // Passivos calculados aparecem na ficha (spec 5.11).
   await expect(page.getByRole('heading', { name: 'Passivos' })).toBeVisible();
-  await expect(page.getByText('Poder total')).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Poder total' })).toBeVisible();
 
   // Preenche um atributo e salva.
   const cartaoFor = cartaoAtributo(page, 'FOR');
@@ -82,8 +47,9 @@ test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', 
   await page.getByRole('button', { name: 'Salvar atributos' }).click();
   await expect(page.getByText('Atributos salvos.')).toBeVisible();
 
-  // Salva uma versão com o atributo alterado.
-  await page.locator('#versao-nome').fill('e2e-antes-da-volta');
+  // Salva uma versão com o atributo alterado (nome único por execução).
+  const nomeVersao = `e2e-antes-da-volta-${Date.now()}`;
+  await page.locator('#versao-nome').fill(nomeVersao);
   await page.getByRole('button', { name: 'Salvar versão' }).click();
   await expect(page.getByText('Versão salva.')).toBeVisible();
 
@@ -94,7 +60,7 @@ test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', 
 
   // Restaura a versão e confirma o diálogo.
   page.once('dialog', (dialogo) => void dialogo.accept());
-  const itemVersao = page.locator('.editor-versoes__item', { hasText: 'e2e-antes-da-volta' });
+  const itemVersao = page.locator('.editor-versoes__item', { hasText: nomeVersao });
   await itemVersao.getByRole('button', { name: 'Restaurar' }).click();
   await expect(page.getByText('Versão restaurada.')).toBeVisible();
 
