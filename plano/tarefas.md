@@ -328,7 +328,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Situação:* Concluída em 18/12/2026. A estrutura já existia no schema v1.26 (`nos_lore` com `pai_id`, `tipo` pasta/documento, `ano_mundo`/`texto_data`/`posicao_ano`, checks de documento-com-pai e consistência ano/posição; `liberacoes_lore` com modo recursivo/so_no; `links`; triggers `validar_no_lore`, `validar_ciclo_lore` e `validar_liberacao`; policies de leitura por liberação e escrita só do mestre) e os tipos já estavam em `database.ts` — nenhuma migração nova foi necessária. `testes_fichas.sql` ganhou a seção "NÓS DA LORE (F6.1)" reexecutável: mestre cria pasta e documento, documento sem pasta recusado, pasta dentro de documento recusada, ciclo (dentro de si e de descendente) recusado pela trigger, mover para a raiz permitido, e jogadora não cria/edita/apaga nó. 280 verificações sem FAIL.
 - [x] **F6.2** Árvore de pastas e documentos, sem limite de profundidade, com criar, renomear, mover e apagar pelo mestre. Pastas podem ter data opcional. Apagar pasta com documentos pede o destino, ou confirmação digitando o nome.
   - *Pronto quando:* a árvore abre, a pasta com data mostra a data, e apagar com documentos exige a escolha.
-- [ ] **F6.3** Liberação por ficha, com allowlist em `liberacoes_lore`. Diálogo ao liberar uma pasta: "Liberar tudo" (recursivo, inclusive o que for criado depois) ou "Selecionar" (árvore com caixas de marcação, só o marcado, sem filhos). Liberar documento isolado e revogar.
+- [x] **F6.3** Liberação por ficha, com allowlist em `liberacoes_lore`. Diálogo ao liberar uma pasta: "Liberar tudo" (recursivo, inclusive o que for criado depois) ou "Selecionar" (árvore com caixas de marcação, só o marcado, sem filhos). Liberar documento isolado e revogar.
   - *Pronto quando:* PC novo não herda liberações, e revogar faz o nó sumir para o jogador.
 - [ ] **F6.4** Links com `/`: busca em índice local, com o caminho de cada nó, que também encontra NPCs, PCs e itens. Gravação como `lore:ID`, de modo que mover o nó não quebra o link. Teclado: setas e Enter. Celular: lista logo abaixo do cursor. Spec v1.39: a origem `maestria` do link aponta para `maestrias_personagem.id`.
   - *Pronto quando:* mover o nó não quebra o link, e o `/` encontra nomes repetidos pelo caminho.
@@ -358,6 +358,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F7.2** Conhecimentos liberados pela lore, como referências vivas: o jogador vê a versão atual do documento, e a revogação faz o item sumir da aba.
   - *Depende de:* F6.3.
   - *Pronto quando:* a revogação remove o item da aba Conhecimentos do jogador.
+  - *Backlog (pedido do usuário em 18/12/2026):* renomear a aba **Conhecimentos → Lore** para todos (hoje o mestre já vê "Lore" na tela inicial e o jogador vê "Conhecimentos" na ficha; padronizar como "Lore").
 
 ## F8. Guia e sistema de jogo
 

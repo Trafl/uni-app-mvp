@@ -8,6 +8,8 @@ import type { Tables, TablesInsert, TablesUpdate } from '../../tipos/database';
 
 export type NoLore = Tables<'nos_lore'>;
 export type TipoNoLore = NoLore['tipo'];
+export type LiberacaoLore = Tables<'liberacoes_lore'>;
+export type ModoLiberacao = LiberacaoLore['modo'];
 
 export type NoLoreComCaminho = NoLore & { caminho: string };
 
@@ -37,6 +39,39 @@ export async function criarNoLore(no: TablesInsert<'nos_lore'>): Promise<NoLore>
 
 export async function atualizarNoLore(id: string, campos: TablesUpdate<'nos_lore'>): Promise<void> {
   const { error } = await supabase.from('nos_lore').update(campos).eq('id', id);
+  if (error) throw error;
+}
+
+// ---------- liberações por ficha (spec 7.4, F6.3) ----------
+// Allowlist em liberacoes_lore: cada linha liga um nó a uma ficha de PC.
+// 'recursivo' cobre os descendentes (inclusive os criados depois);
+// 'so_no' vale só para o nó. A trigger garante que só PC recebe lore.
+
+export async function buscarLiberacoes(): Promise<LiberacaoLore[]> {
+  const { data, error } = await supabase.from('liberacoes_lore').select('*');
+  if (error) throw error;
+  return data ?? [];
+}
+
+// Libera um ou mais nós para uma ficha. Upsert: liberar de novo troca o modo.
+export async function liberarNos(
+  noIds: readonly string[],
+  personagemId: string,
+  modo: ModoLiberacao,
+): Promise<void> {
+  const { error } = await supabase.from('liberacoes_lore').upsert(
+    noIds.map((no_id) => ({ no_id, personagem_id: personagemId, modo })),
+    { onConflict: 'no_id,personagem_id' },
+  );
+  if (error) throw error;
+}
+
+export async function revogarLiberacao(noId: string, personagemId: string): Promise<void> {
+  const { error } = await supabase
+    .from('liberacoes_lore')
+    .delete()
+    .eq('no_id', noId)
+    .eq('personagem_id', personagemId);
   if (error) throw error;
 }
 

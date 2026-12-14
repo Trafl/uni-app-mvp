@@ -2070,3 +2070,42 @@ button:disabled {
   font-family: inherit;
   resize: vertical;
 }
+
+.lore-no__liberado {
+  font-size: 11px;
+  color: #059669;
+}
+
+.lore-liberacao {
+  max-width: 560px;
+}
+
+.lore-liberacao__atuais ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.lore-liberacao__atuais li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lore-liberacao__selecao {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.lore-check label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.lore-check__filho {
+  margin-left: 18px;
+}
