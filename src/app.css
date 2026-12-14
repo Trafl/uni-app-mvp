@@ -1742,3 +1742,29 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+/* Equipamentos ativos e cola de mesa (F2R.11, spec 5.13 e 6.10) */
+.aba-itens__detalhes {
+  display: flex;
+  gap: 12px;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.equipamentos-ativos,
+.cola-mesa {
+  margin: 0 0 18px;
+}
+
+.cola-mesa__grade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.cola-mesa__grade .tabela-passivos {
+  flex: 1;
+  min-width: 260px;
+  margin-bottom: 0;
+}

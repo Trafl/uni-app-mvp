@@ -12,6 +12,8 @@ import { EditorCabecalho } from './EditorCabecalho';
 import { FichaCalculo } from './FichaCalculo';
 import { EditorMaestrias } from './EditorMaestrias';
 import { EditorPericias } from './EditorPericias';
+import { EquipamentosAtivos } from './EquipamentosAtivos';
+import { ColaDeMesa } from './ColaDeMesa';
 import { EditorNotasMestre } from './EditorNotasMestre';
 import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
 import { ResumoAmeaca } from './ResumoAmeaca';
@@ -73,6 +75,8 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
           {podeVerFicha && (
             <EditorPericias personagemId={personagem.id} tipoPersonagem={tipoPersonagem} />
           )}
+          {podeVerFicha && <EquipamentosAtivos personagemId={personagem.id} />}
+          <ColaDeMesa />
           <EditorSecoes key={`secoes-${recarga}`} personagemId={personagem.id} email={email} papel={papel} />
           <EditorVersoes
             personagemId={personagem.id}
