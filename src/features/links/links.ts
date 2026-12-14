@@ -160,3 +160,90 @@ export async function sincronizarLinks(
   );
   if (erroInsert) throw erroInsert;
 }
+
+// --- Exibição dos links (spec 7.8, F6.5) ---
+
+export type StatusLink = 'visivel' | 'oculto' | 'removido';
+
+export interface ResolucaoLink {
+  status: StatusLink;
+  nome: string | null;
+}
+
+// Chama o RPC security definer que aplica as regras de leitura de cada tipo
+// de destino e devolve nome só quando o conteúdo é visível ao usuário atual.
+export async function resolverLink(esquema: EsquemaLink, id: string): Promise<ResolucaoLink> {
+  const tipo = esquema === 'item' ? 'item' : esquema === 'personagem' ? 'personagem' : 'no';
+  const { data, error } = await supabase.rpc('resolver_link', { p_tipo: tipo, p_id: id });
+  if (error) throw error;
+  const resposta = data as { status?: string; nome?: string | null } | null;
+  if (!resposta || !['visivel', 'oculto', 'removido'].includes(resposta.status ?? '')) {
+    return { status: 'removido', nome: null };
+  }
+  return { status: resposta.status as StatusLink, nome: resposta.nome ?? null };
+}
+
+// Origens que referenciam um nó da lore, já filtradas pelo RLS de `links`:
+// só entram textos que o usuário atual pode ver. Devolve nomes legíveis.
+export async function buscarReferencias(noId: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('links')
+    .select('origem_tipo, origem_id')
+    .eq('destino_tipo', 'no')
+    .eq('destino_id', noId);
+  if (error) throw error;
+
+  const nomes = new Set<string>();
+  const porTipo = new Map<string, Set<string>>();
+  for (const link of data ?? []) {
+    const conjunto = porTipo.get(link.origem_tipo) ?? new Set<string>();
+    conjunto.add(link.origem_id);
+    porTipo.set(link.origem_tipo, conjunto);
+  }
+
+  const nosIds = porTipo.get('no');
+  if (nosIds?.size) {
+    const { data: nos } = await supabase.from('nos_lore').select('titulo').in('id', [...nosIds]);
+    for (const no of nos ?? []) nomes.add(`documento "${no.titulo}"`);
+  }
+  const entradasIds = porTipo.get('entrada');
+  if (entradasIds?.size) {
+    const { data: entradas } = await supabase.from('entradas').select('titulo').in('id', [...entradasIds]);
+    for (const entrada of entradas ?? []) nomes.add(`entrada "${entrada.titulo}"`);
+  }
+  const anotacoesIds = porTipo.get('anotacao');
+  if (anotacoesIds?.size) {
+    const { data: fichas } = await supabase.from('personagens').select('nome').in('id', [...anotacoesIds]);
+    for (const ficha of fichas ?? []) nomes.add(`anotação de ${ficha.nome}`);
+  }
+  const maestriasIds = porTipo.get('maestria');
+  if (maestriasIds?.size) {
+    const { data: maestrias } = await supabase
+      .from('maestrias_personagem')
+      .select('nome')
+      .in('id', [...maestriasIds]);
+    for (const maestria of maestrias ?? []) nomes.add(`maestria ${maestria.nome}`);
+  }
+  const guiasIds = porTipo.get('guia');
+  if (guiasIds?.size) {
+    const { data: guias } = await supabase.from('guias_sessao').select('titulo').in('id', [...guiasIds]);
+    for (const guia of guias ?? []) nomes.add(`guia "${guia.titulo}"`);
+  }
+  return [...nomes];
+}
+
+// Documentos da lore que citam um PC (spec 7.8): só os que o usuário vê.
+export async function buscarCitadoEm(personagemId: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('links')
+    .select('origem_id')
+    .eq('destino_tipo', 'personagem')
+    .eq('destino_id', personagemId)
+    .eq('origem_tipo', 'no');
+  if (error) throw error;
+
+  const ids = [...new Set((data ?? []).map((link) => link.origem_id))];
+  if (ids.length === 0) return [];
+  const { data: nos } = await supabase.from('nos_lore').select('titulo').in('id', ids);
+  return (nos ?? []).map((no) => no.titulo);
+}

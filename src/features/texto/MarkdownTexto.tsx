@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
-import rehypeSanitize from 'rehype-sanitize';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
+import { LinkInterno } from '../links/LinkInterno';
 import { buscarMidiasPorIds, criarUrlImagemCompleta } from '../imagens/bibliotecaImagens';
 
 const cacheUrlsMidia = new Map<string, Promise<string | null>>();
@@ -48,15 +49,38 @@ function ImagemMarkdown({ src, alt }: { src?: string; alt?: string }) {
   return <img className="markdown-texto__imagem" src={url} alt={alt ?? ''} />;
 }
 
+// Schemes internos `[Rótulo](esquema:ID)` não são URLs — precisam passar
+// pelo sanitize e pelo urlTransform do react-markdown.
+const esquemaInterno = /^(lore|personagem|item):(.+)$/;
+
+// O sanitize padrão só permite http/https/mailto etc. — os schemes
+// internos precisam entrar na lista de protocolos do href.
+const schemaLinksInternos = {
+  ...defaultSchema,
+  protocols: {
+    ...defaultSchema.protocols,
+    href: [...(defaultSchema.protocols?.href ?? []), 'lore', 'personagem', 'item'],
+  },
+};
+
 export function MarkdownTexto({ children, className }: { children: string; className?: string }) {
   // Escapa < e > para que HTML embutido apareça como texto, sem ser interpretado.
   const fonte = children.replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return (
     <div className={className ? `markdown-texto ${className}` : 'markdown-texto'}>
       <ReactMarkdown
-        rehypePlugins={[rehypeSanitize]}
+        rehypePlugins={[[rehypeSanitize, schemaLinksInternos]]}
+        urlTransform={(url) => (esquemaInterno.test(url) ? url : defaultUrlTransform(url))}
         components={{
           img: (props) => <ImagemMarkdown src={props.src} alt={props.alt} />,
+          a: (props) => {
+            const achado = props.href ? esquemaInterno.exec(props.href) : null;
+            if (!achado) {
+              return <a href={props.href}>{props.children}</a>;
+            }
+            const rotulo = props.children?.toString() ?? achado[2];
+            return <LinkInterno esquema={achado[1] as 'lore' | 'personagem' | 'item'} id={achado[2]} rotulo={rotulo} />;
+          },
         }}
       >
         {fonte}

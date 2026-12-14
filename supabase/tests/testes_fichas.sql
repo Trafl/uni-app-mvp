@@ -2333,3 +2333,63 @@ delete from liberacoes_lore where no_id::text like 'f64000%';
 delete from nos_lore where id::text like 'f64000%';
 delete from itens where id = 'F6LNKITM01';
 select como_postgres();
+
+-- ---------- RESOLUÇÃO DE LINKS PARA EXIBIÇÃO (F6.5) ----------
+-- resolver_link devolve nome só quando o destino é visível ao usuário;
+-- "oculto" nunca traz o título (segredo não vaza) e "removido" cobre
+-- destino apagado.
+select as_('f2.mestre@exemplo.com');
+insert into nos_lore (id, tipo, titulo, pai_id, conteudo_md) values
+  ('f6500000-0000-4000-8000-000000000000', 'pasta', 'Mundo F6.5', null, ''),
+  ('f6500001-0000-4000-8000-000000000001', 'documento', 'Segredo F6.5',
+   'f6500000-0000-4000-8000-000000000000', 'x'),
+  ('f6500002-0000-4000-8000-000000000002', 'documento', 'Revelado F6.5',
+   'f6500000-0000-4000-8000-000000000000', 'x');
+insert into liberacoes_lore (no_id, personagem_id, modo) values
+  ('f6500002-0000-4000-8000-000000000002',
+   'f2000001-0000-4000-8000-000000000001', 'so_no');
+insert into itens (id, nome, personagem_id, visivel_ao_jogador) values
+  ('F6LKITM001', 'Item do PC', 'f2000001-0000-4000-8000-000000000001', false),
+  ('F6LKITM002', 'Item oculto do NPC', 'f2000005-0000-4000-8000-000000000005', false),
+  ('F6LKITM003', 'Item do armazem', null, false);
+
+select as_('f2.dona@exemplo.com');
+select check_(
+  (resolver_link('no', 'f6500001-0000-4000-8000-000000000001')->>'status') = 'oculto'
+    and resolver_link('no', 'f6500001-0000-4000-8000-000000000001')->>'nome' is null,
+  'jogadora: lore oculta vira "conteúdo não liberado" sem vazar o título');
+select check_(
+  (resolver_link('no', 'f6500002-0000-4000-8000-000000000002')->>'status') = 'visivel'
+    and resolver_link('no', 'f6500002-0000-4000-8000-000000000002')->>'nome' = 'Revelado F6.5',
+  'jogadora: lore liberada resolve nome atual');
+select check_(
+  resolver_link('no', 'f65000ff-0000-4000-8000-0000000000ff')->>'status' = 'removido',
+  'jogadora: nó inexistente vira "conteúdo removido"');
+select check_(
+  (resolver_link('personagem', 'f2000005-0000-4000-8000-000000000005')->>'status') = 'oculto'
+    and resolver_link('personagem', 'f2000005-0000-4000-8000-000000000005')->>'nome' is null,
+  'jogadora: NPC não liberado vira "conteúdo não liberado"');
+select check_(
+  (resolver_link('personagem', 'f2000004-0000-4000-8000-000000000004')->>'status') = 'visivel'
+    and resolver_link('personagem', 'f2000003-0000-4000-8000-000000000003')->>'status' = 'visivel',
+  'jogadora: PC e NPC liberado resolvem o nome');
+select check_(
+  (resolver_link('item', 'F6LKITM001')->>'status') = 'visivel'
+    and (resolver_link('item', 'F6LKITM002')->>'status') = 'oculto'
+    and (resolver_link('item', 'F6LKITM003')->>'status') = 'oculto',
+  'jogadora: item próprio visível; item de NPC oculto e armazém viram "não liberado"');
+
+select as_('f2.mestre@exemplo.com');
+select check_(
+  (resolver_link('no', 'f6500001-0000-4000-8000-000000000001')->>'status') = 'visivel'
+    and resolver_link('no', 'f6500001-0000-4000-8000-000000000001')->>'nome' = 'Segredo F6.5'
+    and (resolver_link('item', 'F6LKITM002')->>'status') = 'visivel'
+    and (resolver_link('item', 'F6LKITM003')->>'status') = 'visivel',
+  'mestre resolve nome de tudo, inclusive oculto e armazém');
+
+-- Limpeza (F6.5).
+delete from links where destino_id::text like 'f65000%' or destino_id like 'F6LKITM%';
+delete from liberacoes_lore where no_id::text like 'f65000%';
+delete from nos_lore where id::text like 'f65000%';
+delete from itens where id like 'F6LKITM%';
+select como_postgres();

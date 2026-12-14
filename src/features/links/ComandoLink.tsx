@@ -22,6 +22,8 @@ type Props = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   indice?: AlvoLink[];
 };
 
+const ETIQUETA_ESQUEMA = { lore: 'Lore', personagem: 'Personagem', item: 'Item' } as const;
+
 export function ComandoLink({ value, onChange, indice: indicePronto, ...props }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [indice, setIndice] = useState<AlvoLink[] | null>(indicePronto ?? null);
@@ -180,7 +182,10 @@ export function ComandoLink({ value, onChange, indice: indicePronto, ...props }:
               }}
               onMouseEnter={() => setDestaque(i)}
             >
-              <strong>{alvo.rotulo}</strong>
+              <strong>
+                <span className={`etiqueta-link etiqueta-link--${alvo.esquema}`}>{ETIQUETA_ESQUEMA[alvo.esquema]}</span>
+                {alvo.rotulo}
+              </strong>
               <small>{alvo.detalhe}</small>
             </button>
           ))}

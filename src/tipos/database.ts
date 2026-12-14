@@ -732,6 +732,9 @@ isOneToOne: false
 "restaurar_versao":
 { Args: { "p_versao": string }; Returns: undefined
                            },
+"resolver_link":
+{ Args: { "p_id": string,"p_tipo": string }; Returns: Json
+                           },
 "retirar_item":
 { Args: { "p_item": string }; Returns: undefined
                            },
