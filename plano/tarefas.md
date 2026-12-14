@@ -291,11 +291,13 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F5. Relações e afinidade
 
-- [ ] **F5.1** Migração e tipos de relação, com afinidade de 1 a 10 e nota curta.
+- [x] **F5.1** Migração e tipos de relação, com afinidade de 1 a 10 e nota curta.
   - *Pronto quando:* afinidade fora de 1 a 10 é recusada.
-- [ ] **F5.2** Tela de relações: nome, ícone e afinidade, com edição conforme a permissão. Nota curta editável por quem tem permissão sobre a relação.
+  - *Situação:* Concluída em 14/12/2026. A tabela `relacoes` já existia desde o schema v1.26 com `afinidade smallint check (between 1 and 10)`, `nota_curta`, `unique (personagem_id, alvo_id)` e veto a relação consigo mesmo — nenhuma migração nova foi necessária. `testes_fichas.sql` ganhou a seção "Relações (F5.1)" cobrindo afinidade 0 e 11 recusadas, relação consigo mesmo recusada, duplicada recusada e 10 aceita (146 verificações, sem FAIL).
+- [x] **F5.2** Tela de relações: nome, ícone e afinidade, com edição conforme a permissão. Nota curta editável por quem tem permissão sobre a relação.
   - *Depende de:* F5.1.
   - *Pronto quando:* jogador vê só as próprias relações, e não as de NPC não liberado. Se a relação aponta para outro PC, o jogador vê só o nome.
+  - *Situação:* Concluída em 14/12/2026. `relacoes.ts` novo com CRUD e `listarAlvosRelacao` (o RLS já devolve só alvos visíveis: PCs e NPCs liberados para o jogador, tudo para o mestre). `AbaRelacoesFicha` reescrita: cada relação mostra ícone (`ImagemFichaOuPadrao`), nome, tipo, corações e nota; quem pode editar (mestre ou dono do PC, via `podeEditar` da `FichaCompleta`) altera afinidade 1–10 e nota curta inline e remove; formulário "Adicionar relação" com seletor de alvo, afinidade e nota. Para PC alvo o jogador continua vendo só o nome (a ficha do outro PC nunca é linkada). E2E novo `tests/e2e/relacoes.spec.ts`: NPCs semeados como mestre, jogador adiciona relação ao liberado (o oculto não aparece no seletor), vê corações e nota, edita a afinidade; limpeza via mestre. Build, 121 testes e 4 E2E passam.
 - [ ] **F5.3** Avisos de afinidade pelo canal privado `afinidade:<id>`, sem gravação, com a frase da spec (por exemplo, "Luca aumentou em 1 coração com Icarus.").
   - *Pronto quando:* o aviso chega ao mestre, não chega a outro jogador, e não aparece no chat. Alterações feitas pelo próprio mestre não geram aviso.
 - [ ] **F5.4** Avisos de transferência pelo canal `transferencia:<origem>:<destino>`, sem gravação e sem nomear o item.
