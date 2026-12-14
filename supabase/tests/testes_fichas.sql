@@ -1058,6 +1058,92 @@ end $$;
 
 select como_postgres();
 
+-- ---------- PERMISSÃO DE ITENS (F4.7) ----------
+-- Consolida: armazém invisível ao jogador, ativo/inativo, NPC (flag) e
+-- PC arquivado (só leitura para o dono, decisão só do mestre).
+select como_postgres();
+insert into itens (id, nome, personagem_id, ativo) values
+  ('F4ITM00017', 'Item inativo da dona', 'f2000001-0000-4000-8000-000000000001', false),
+  ('F4ITM00018', 'Item do PC arquivado 2', 'f2000008-0000-4000-8000-000000000008', true),
+  ('F4ITM00019', 'Item do armazém p/ apagar', null, true)
+on conflict (id) do update set personagem_id = excluded.personagem_id,
+  ativo = excluded.ativo, visivel_ao_jogador = false;
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare n int;
+begin
+  -- Armazém: nem leitura, nem update, nem delete.
+  select count(*) into n from itens where personagem_id is null;
+  perform check_(n = 0, 'jogadora não lista itens do armazém');
+  update itens set ativo = false where id = 'F4ITM00019';
+  delete from itens where id = 'F4ITM00019';
+  -- Item inativo próprio aparece e pode ser reativado.
+  update itens set ativo = true where id = 'F4ITM00017';
+end $$;
+
+select como_postgres();
+do $$
+declare v boolean; n int;
+begin
+  select ativo into v from itens where id = 'F4ITM00019';
+  perform check_(v = true, 'jogadora não altera nem apaga item do armazém');
+  select count(*) into n from itens where id = 'F4ITM00019';
+  perform check_(n = 1, 'item do armazém continua existindo');
+end $$;
+
+select as_('f2.morto@exemplo.com');
+do $$
+declare n int;
+begin
+  -- Dono de PC arquivado: lê os itens (ficha arquivada é pública),
+  -- mas não edita nem reivindica para ela.
+  select count(*) into n from itens where id = 'F4ITM00018';
+  perform check_(n = 1, 'dono lê item da própria ficha arquivada');
+  update itens set ativo = false where id = 'F4ITM00018';
+  perform check_(t_erro($q$select reivindicar_item('F4ITM00019',
+    'f2000008-0000-4000-8000-000000000008')$q$),
+    'reivindicação para PC arquivado é recusada');
+  perform check_(t_erro($q$select transferir_item('F4ITM00018',
+    'f2000001-0000-4000-8000-000000000001')$q$),
+    'item de PC arquivado não transfere');
+end $$;
+
+select como_postgres();
+do $$
+declare v boolean;
+begin
+  select ativo into v from itens where id = 'F4ITM00018';
+  perform check_(v = true, 'dono não edita item da ficha arquivada');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v boolean;
+begin
+  -- Mestre gerencia tudo: desativa item próprio de PC ativo, retira o
+  -- inativo e o do PC arquivado (a ficha arquivada segue editável por ele).
+  update itens set ativo = false where id = 'F4ITM00017';
+  select ativo into v from itens where id = 'F4ITM00017';
+  perform check_(v = false, 'mestre desativa item de PC ativo');
+  perform retirar_item('F4ITM00017');
+  perform retirar_item('F4ITM00018');
+end $$;
+
+select como_postgres();
+do $$
+declare v uuid; n int;
+begin
+  select personagem_id into v from itens where id = 'F4ITM00017';
+  perform check_(v is null, 'mestre retira item inativo para o armazém');
+  select personagem_id into v from itens where id = 'F4ITM00018';
+  perform check_(v is null, 'mestre retira item de PC arquivado');
+  select count(*) into n from itens where id = 'F4ITM00018';
+  perform check_(n = 1, 'item retirado não é apagado');
+end $$;
+
+select como_postgres();
+
 -- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
 select como_postgres();
 -- Estado conhecido antes de salvar.
