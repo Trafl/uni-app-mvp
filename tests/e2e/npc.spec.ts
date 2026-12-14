@@ -114,6 +114,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await injetarSessao(contextoJogador, JOGADOR!);
     const pagina = await contextoJogador.newPage();
     await pagina.goto('/');
+    await pagina.getByRole('button', { name: 'Personagens' }).click();
     await pagina.getByRole('button', { name: 'NPCs' }).click();
 
     await expect(pagina.getByRole('button', { name: new RegExp(nomeLiberado) })).toBeVisible();
@@ -175,6 +176,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
 
     // Jogador recarrega e passa a ver o item — e a imagem dele — na ficha.
     await pagina.reload();
+    await pagina.getByRole('button', { name: 'Personagens' }).click();
     await pagina.getByRole('button', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
@@ -187,6 +189,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     // Mestre desativa o item: ele some para o jogador (só ativos aparecem).
     await itemNaFicha.getByRole('button', { name: 'Desativar' }).click();
     await pagina.reload();
+    await pagina.getByRole('button', { name: 'Personagens' }).click();
     await pagina.getByRole('button', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toHaveCount(0);
@@ -195,6 +198,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await paginaMestre.getByRole('tab', { name: /Inativos/ }).click();
     await itemNaFicha.getByRole('button', { name: 'Ativar' }).click();
     await pagina.reload();
+    await pagina.getByRole('button', { name: 'Personagens' }).click();
     await pagina.getByRole('button', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();

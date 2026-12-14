@@ -23,12 +23,13 @@ import { supabase } from '../../shared/supabase';
 type Props = {
   personagem: { id: string; nome: string };
   onVoltar: () => void;
+  emailVisitante?: string;
 };
 
 // Visão de leitura de uma ficha de PC liberada pelo dono (spec 5.10).
 // O RLS só devolve as partes marcadas em liberacoes_pc; o que não foi liberado
 // simplesmente não vem do banco e não é renderizado.
-export function FichaPcLiberada({ personagem, onVoltar }: Props) {
+export function FichaPcLiberada({ personagem, onVoltar, emailVisitante }: Props) {
   const [dados, setDados] = useState<FichaNpcLeitura | null>(null);
   const [itensLiberados, setItensLiberados] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -38,16 +39,20 @@ export function FichaPcLiberada({ personagem, onVoltar }: Props) {
     Promise.all([
       buscarFichaNpcLeitura(personagem.id),
       listarLiberacoesParaMim(),
-      supabase.from('personagens').select('ativo').eq('id', personagem.id).single(),
+      supabase.from('personagens').select('ativo, dono_email').eq('id', personagem.id).single(),
     ])
       .then(([ficha, liberacoes, registro]) => {
         if (!ativo) return;
         setDados(ficha);
-        // Itens aparecem pela parte 'itens' ou quando a ficha está arquivada
-        // (a arquivada é inteira para todos os jogadores).
+        // Itens aparecem pela parte 'itens', quando a ficha está arquivada
+        // (a arquivada é inteira para todos os jogadores) ou para o dono.
         const arquivada = registro.data ? !registro.data.ativo : false;
+        const ehDono =
+          !!registro.data?.dono_email &&
+          registro.data.dono_email === emailVisitante?.toLowerCase();
         setItensLiberados(
           arquivada ||
+            ehDono ||
             liberacoes.some((l) => l.personagemId === personagem.id && l.partes.itens),
         );
       })
@@ -57,7 +62,7 @@ export function FichaPcLiberada({ personagem, onVoltar }: Props) {
     return () => {
       ativo = false;
     };
-  }, [personagem.id]);
+  }, [personagem.id, emailVisitante]);
 
   return (
     <section className="aba-fichas ficha-npc-leitura">
