@@ -123,6 +123,8 @@ export function FichaCompleta({
           podeRetirar={papel === 'mestre'}
           podeAlternarAtivo={papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC')}
           podeMarcarVisivel={papel === 'mestre' && tipoPersonagem === 'NPC'}
+          papel={papel}
+          email={email}
         />
       ),
     },

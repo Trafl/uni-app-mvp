@@ -147,7 +147,7 @@ function VisaoCadastroJogadores({
         </button>
       </nav>
       {aba === 'armazem' ? (
-        <AbaArmazemMestre />
+        <AbaArmazemMestre email={email} />
       ) : aba === 'npcs' ? (
         <AbaNpcsMestre email={email} />
       ) : aba === 'fichas' ? (

@@ -1144,6 +1144,92 @@ end $$;
 
 select como_postgres();
 
+-- ---------- IMAGEM DO ITEM (F4.8) ----------
+select como_postgres();
+insert into midias (id, enviado_por, bucket_id, caminho_storage, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, hash_conteudo) values
+  ('f4a00000-0000-4000-8000-000000000001', 'f2.mestre@exemplo.com', 'midias',
+   'midias/f4-item-a.png', 32, 32, 100, 'Ícone A', array['teste'], 'ilustracao', false, 'hash-f4-item-a'),
+  ('f4a00000-0000-4000-8000-000000000002', 'f2.mestre@exemplo.com', 'midias',
+   'midias/f4-item-b.png', 32, 32, 100, 'Ícone B', array['teste'], 'ilustracao', false, 'hash-f4-item-b')
+on conflict (id) do update set tipo = 'ilustracao', pixel_art_compartilhada = false;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare n int;
+begin
+  -- Imagem em item de NPC oculto: o jogador não acessa a mídia.
+  update itens set midia_id = 'f4a00000-0000-4000-8000-000000000001'
+  where id = 'F4ITM00016';
+  perform check_(exists (select 1 from midia_referencias
+    where origem_tipo = 'item' and origem_id = 'F4ITM00016'
+      and midia_id = 'f4a00000-0000-4000-8000-000000000001'),
+    'trigger registra a imagem do item em midia_referencias');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare n int;
+begin
+  select count(*) into n from midias where id = 'f4a00000-0000-4000-8000-000000000001';
+  perform check_(n = 0, 'imagem de item de NPC oculto não aparece para o jogador');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+begin
+  update itens set visivel_ao_jogador = true where id = 'F4ITM00016';
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare n int;
+begin
+  select count(*) into n from midias where id = 'f4a00000-0000-4000-8000-000000000001';
+  perform check_(n = 1, 'imagem de item de NPC visível aparece para o jogador');
+end $$;
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare n int;
+begin
+  -- Jogadora não troca imagem de item que não é dela.
+  update itens set midia_id = 'f4a00000-0000-4000-8000-000000000002'
+  where id = 'F4ITM00016';
+end $$;
+
+select como_postgres();
+do $$
+declare v uuid;
+begin
+  select midia_id into v from itens where id = 'F4ITM00016';
+  perform check_(v = 'f4a00000-0000-4000-8000-000000000001',
+    'jogadora não troca imagem de item de NPC');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare n int;
+begin
+  -- Troca de imagem: a referência antiga sai, a mídia fica na biblioteca.
+  update itens set midia_id = 'f4a00000-0000-4000-8000-000000000002'
+  where id = 'F4ITM00016';
+  perform check_(not exists (select 1 from midia_referencias
+    where origem_tipo = 'item' and origem_id = 'F4ITM00016'
+      and midia_id = 'f4a00000-0000-4000-8000-000000000001'),
+    'troca de imagem remove a referência antiga');
+  perform check_(exists (select 1 from midias
+    where id = 'f4a00000-0000-4000-8000-000000000001'),
+    'mídia anterior permanece na biblioteca');
+  -- Remover a imagem apaga a referência.
+  update itens set midia_id = null where id = 'F4ITM00016';
+  perform check_(not exists (select 1 from midia_referencias
+    where origem_tipo = 'item' and origem_id = 'F4ITM00016'),
+    'remover imagem limpa a referência do item');
+  update itens set visivel_ao_jogador = false where id = 'F4ITM00016';
+end $$;
+
+select como_postgres();
+
 -- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
 select como_postgres();
 -- Estado conhecido antes de salvar.
