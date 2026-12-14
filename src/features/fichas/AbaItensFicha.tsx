@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../shared/supabase';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { FormularioItem } from '../itens/FormularioItem';
+import { reivindicarItem } from '../itens/itens';
 
 export type ItemFicha = {
   id: string;
@@ -77,6 +78,23 @@ export function AbaItensFicha({
 }) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [idReivindicacao, setIdReivindicacao] = useState('');
+  const [reivindicando, setReivindicando] = useState(false);
+  const [erroReivindicacao, setErroReivindicacao] = useState<string | null>(null);
+
+  async function handleReivindicar() {
+    setErroReivindicacao(null);
+    setReivindicando(true);
+    try {
+      await reivindicarItem(idReivindicacao, personagemId);
+      setIdReivindicacao('');
+      carregar();
+    } catch (falha: unknown) {
+      setErroReivindicacao(falha instanceof Error ? falha.message : String(falha));
+    } finally {
+      setReivindicando(false);
+    }
+  }
 
   const carregar = useCallback(() => {
     buscarItensFicha(personagemId)
@@ -129,6 +147,36 @@ export function AbaItensFicha({
             aoMudar?.();
           }}
         />
+      )}
+      {podeEditar && (
+        <form
+          className="form-reivindicar-item"
+          onSubmit={(evento) => {
+            evento.preventDefault();
+            void handleReivindicar();
+          }}
+        >
+          <label className="campo">
+            <span>ID do item para reivindicar</span>
+            <input
+              type="text"
+              required
+              minLength={10}
+              maxLength={10}
+              placeholder="10 caracteres"
+              value={idReivindicacao}
+              onChange={(evento) => setIdReivindicacao(evento.target.value)}
+            />
+          </label>
+          <button
+            className="botao--secundario"
+            type="submit"
+            disabled={reivindicando || idReivindicacao.trim().length !== 10}
+          >
+            {reivindicando ? 'Reivindicando...' : 'Reivindicar'}
+          </button>
+          {erroReivindicacao && <p role="alert">{erroReivindicacao}</p>}
+        </form>
       )}
       {itens.length === 0 ? (
         <p className="texto-suave">Nenhum item.</p>
