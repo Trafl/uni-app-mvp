@@ -17,6 +17,7 @@ import {
   type FichaNpcLeitura,
 } from './npcsJogador';
 import { listarLiberacoesParaMim } from './liberacaoPc';
+import { CorAmeacaChip } from './CorAmeaca';
 import { supabase } from '../../shared/supabase';
 
 type Props = {
@@ -71,7 +72,9 @@ export function FichaPcLiberada({ personagem, onVoltar }: Props) {
             <ImagemFichaOuPadrao personagemId={personagem.id} papel="retrato" />
             <div>
               <h2>Ficha</h2>
-              <h3>{personagem.nome}</h3>
+              <h3>
+                {personagem.nome} <CorAmeacaChip alvoId={personagem.id} />
+              </h3>
             </div>
           </section>
 

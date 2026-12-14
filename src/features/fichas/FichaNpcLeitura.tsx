@@ -15,6 +15,7 @@ import {
   rotuloTextoFicha,
   type FichaNpcLeitura,
 } from './npcsJogador';
+import { CorAmeacaChip } from './CorAmeaca';
 
 type Props = {
   personagem: { id: string; nome: string };
@@ -52,7 +53,9 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
             <ImagemFichaOuPadrao personagemId={personagem.id} papel="retrato" />
             <div>
               <h2>Ficha</h2>
-              <h3>{personagem.nome}</h3>
+              <h3>
+                {personagem.nome} <CorAmeacaChip alvoId={personagem.id} />
+              </h3>
             </div>
           </section>
 
