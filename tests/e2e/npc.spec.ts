@@ -53,6 +53,21 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
   }
   const liberado = criados.find((n) => n.nome === 'E2E NPC Liberado')!;
 
+  // Item de NPC oculto (F4.6): o jogador não vê até o mestre marcar a flag.
+  const idItemNpc = `E2EITM${String(Date.now()).slice(-4)}`;
+  const itemNpc = await fetch(`${SUPABASE_URL}/rest/v1/itens`, {
+    method: 'POST',
+    headers: headersRest(tokenMestre),
+    body: JSON.stringify({
+      id: idItemNpc,
+      nome: 'E2E Item do NPC',
+      personagem_id: liberado.id,
+      ativo: true,
+      visivel_ao_jogador: false,
+    }),
+  });
+  expect(itemNpc.ok, await itemNpc.text()).toBeTruthy();
+
   // Uma maestria visível no NPC liberado, para cobrir o bloco de maestrias.
   const maestria = await fetch(`${SUPABASE_URL}/rest/v1/maestrias_personagem`, {
     method: 'POST',
@@ -94,8 +109,52 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await expect(pagina.getByRole('heading', { name: 'Maestrias' })).toBeVisible();
     await expect(pagina.getByText('Maestria E2E')).toBeVisible();
 
+    // Item oculto do NPC não aparece (spec 6.7).
+    await expect(pagina.getByText('E2E Item do NPC')).toHaveCount(0);
+
+    // Mestre: abre a ficha do NPC, liga "Visível ao jogador" no item.
+    const contextoMestre = await browser.newContext();
+    await injetarSessao(contextoMestre, MESTRE);
+    const paginaMestre = await contextoMestre.newPage();
+    await paginaMestre.goto('/');
+    await paginaMestre.getByRole('button', { name: 'NPCs' }).click();
+    await paginaMestre.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await paginaMestre.getByRole('button', { name: 'Itens' }).click();
+    const itemNaFicha = paginaMestre.locator('.aba-itens__item', { hasText: 'E2E Item do NPC' });
+    await expect(itemNaFicha).toBeVisible();
+    // O checkbox é controlado: o clique dispara o update e a lista recarrega.
+    await itemNaFicha.getByLabel('Visível ao jogador').click();
+    await expect(itemNaFicha.getByLabel('Visível ao jogador')).toBeChecked();
+
+    // Jogador recarrega e passa a ver o item na ficha do NPC.
+    await pagina.reload();
+    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await pagina.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
+
+    // Mestre desativa o item: ele some para o jogador (só ativos aparecem).
+    await itemNaFicha.getByRole('button', { name: 'Desativar' }).click();
+    await pagina.reload();
+    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await pagina.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await expect(pagina.getByText('E2E Item do NPC')).toHaveCount(0);
+
+    // Reativa: volta a aparecer.
+    await itemNaFicha.getByRole('button', { name: 'Ativar' }).click();
+    await pagina.reload();
+    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await pagina.getByRole('button', { name: /E2E NPC Liberado/ }).click();
+    await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
+
+    await paginaMestre.close();
+    await contextoMestre.close();
     await contextoJogador.close();
   } finally {
+    // Item antes do NPC: o delete de personagem é bloqueado com itens.
+    await fetch(`${SUPABASE_URL}/rest/v1/itens?id=eq.${idItemNpc}`, {
+      method: 'DELETE',
+      headers: headersRest(tokenMestre),
+    });
     // Limpeza: só o mestre apaga NPC; o filtro por nome cobre restos de falhas.
     await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E NPC*`, {
       method: 'DELETE',

@@ -85,6 +85,30 @@ export async function entregarItem(itemId: string, destinoId: string): Promise<v
   if (error) throw error;
 }
 
+// Ativar/desativar (spec 6.6): update direto — o RLS já limita ao dono da
+// ficha ativa e ao mestre. Item inativo continua na ficha, só não atua.
+export async function definirAtivoItem(itemId: string, ativo: boolean): Promise<void> {
+  const { data, error } = await supabase
+    .from('itens')
+    .update({ ativo })
+    .eq('id', itemId)
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Sem permissão para alterar este item.');
+}
+
+// Flag "visível ao jogador" (spec 6.7): só o mestre, e o banco só aceita em
+// item de NPC (trigger validar_visivel_item).
+export async function definirVisivelItem(itemId: string, visivel: boolean): Promise<void> {
+  const { data, error } = await supabase
+    .from('itens')
+    .update({ visivel_ao_jogador: visivel })
+    .eq('id', itemId)
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Sem permissão para alterar este item.');
+}
+
 export type PcDestino = {
   id: string;
   nome: string;

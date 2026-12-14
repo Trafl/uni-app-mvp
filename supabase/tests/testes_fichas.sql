@@ -977,6 +977,87 @@ end $$;
 
 select como_postgres();
 
+-- ---------- ATIVAR/DESATIVAR E VISIBILIDADE DE ITEM (F4.6) ----------
+select como_postgres();
+insert into itens (id, nome, personagem_id) values
+  ('F4ITM00013', 'Item do armazém p/ toggle', null),
+  ('F4ITM00014', 'Item de PC p/ flag', 'f2000007-0000-4000-8000-000000000007'),
+  ('F4ITM00016', 'Item de NPC p/ flag', 'f2000004-0000-4000-8000-000000000004')
+on conflict (id) do update set personagem_id = excluded.personagem_id,
+  ativo = true, visivel_ao_jogador = false;
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare v boolean;
+begin
+  -- Dona ativa/desativa o próprio item.
+  update itens set ativo = false where id = 'F4ITM00001';
+  select ativo into v from itens where id = 'F4ITM00001';
+  perform check_(v = false, 'dona desativa item da própria ficha');
+  update itens set ativo = true where id = 'F4ITM00001';
+  select ativo into v from itens where id = 'F4ITM00001';
+  perform check_(v = true, 'dona reativa item da própria ficha');
+  -- Não mexe no armazém nem em item de NPC (nem enxerga o do NPC).
+  update itens set ativo = false where id = 'F4ITM00013';
+  update itens set ativo = false where id = 'F4ITM00016';
+  -- A flag de visibilidade é recusada em item de PC.
+  perform check_(t_erro($q$update itens set visivel_ao_jogador = true
+    where id = 'F4ITM00001'$q$),
+    'flag visível recusada em item de PC');
+end $$;
+
+select como_postgres();
+do $$
+declare v boolean;
+begin
+  select ativo into v from itens where id = 'F4ITM00013';
+  perform check_(v = true, 'dona não desativa item do armazém');
+  select ativo into v from itens where id = 'F4ITM00016';
+  perform check_(v = true, 'dona não desativa item de NPC');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare n int;
+begin
+  -- Antes da flag, a jogadora não vê o item do NPC livre.
+  select count(*) into n from itens where id = 'F4ITM00016';
+  perform check_(n = 0, 'item de NPC oculto não aparece para o jogador');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare n int; v boolean;
+begin
+  -- Mestre liga a flag no item de NPC e o jogador passa a ver.
+  update itens set visivel_ao_jogador = true where id = 'F4ITM00016';
+  perform check_(t_erro($q$update itens set visivel_ao_jogador = true
+    where id = 'F4ITM00014'$q$),
+    'flag visível recusada em item de PC mesmo para o mestre');
+  perform check_(t_erro($q$insert into itens (id, nome, visivel_ao_jogador)
+    values ('F4ITM00015', 'Flag no armazém', true)$q$),
+    'flag visível recusada em item do armazém');
+  update itens set ativo = false where id = 'F4ITM00013';
+  select ativo into v from itens where id = 'F4ITM00013';
+  perform check_(v = false, 'mestre desativa item do armazém');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare n int;
+begin
+  select count(*) into n from itens where id = 'F4ITM00016';
+  perform check_(n = 1, 'item de NPC visível aparece para o jogador');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+begin
+  update itens set visivel_ao_jogador = false where id = 'F4ITM00016';
+end $$;
+
+select como_postgres();
+
 -- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
 select como_postgres();
 -- Estado conhecido antes de salvar.

@@ -16,6 +16,7 @@ import {
   type FichaNpcLeitura,
 } from './npcsJogador';
 import { CorAmeacaChip } from './CorAmeaca';
+import { buscarItensFicha, type ItemFicha } from './AbaItensFicha';
 
 type Props = {
   personagem: { id: string; nome: string };
@@ -24,6 +25,7 @@ type Props = {
 
 export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
   const [dados, setDados] = useState<FichaNpcLeitura | null>(null);
+  const [itens, setItens] = useState<ItemFicha[]>([]);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,6 +37,12 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
       .catch((falha: unknown) => {
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
       });
+    // O RLS só devolve itens de NPC marcados como visíveis (spec 6.7).
+    buscarItensFicha(personagem.id)
+      .then((lista) => {
+        if (ativo) setItens(lista.filter((item) => item.ativo));
+      })
+      .catch(() => {});
     return () => {
       ativo = false;
     };
@@ -94,6 +102,28 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
           )}
           <MaestriasNpc maestrias={dados.maestrias} />
           <PericiasNpc pericias={dados.pericias} />
+
+          {itens.length > 0 && (
+            <section className="ficha-npc-leitura__secao">
+              <h2>Itens</h2>
+              <ul className="aba-itens__lista">
+                {itens.map((item) => (
+                  <li key={item.id} className="aba-itens__item">
+                    <h4>{item.nome}</h4>
+                    {item.categoria === 'equipamento' && (item.dado_arma || item.bonus.trim() !== '') && (
+                      <p className="aba-itens__detalhes">
+                        {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
+                        {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
+                      </p>
+                    )}
+                    {item.descricao_md.trim() !== '' && (
+                      <MarkdownTexto>{item.descricao_md}</MarkdownTexto>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {dados.cabecalho.length > 0 && (
             <section className="ficha-npc-leitura__secao">

@@ -262,6 +262,18 @@ button:disabled {
   min-width: 140px;
 }
 
+.item-inativo {
+  color: var(--cor-texto-suave, #999);
+  font-style: italic;
+}
+
+.item-visivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
 .botao--pequeno {
   padding: 4px 10px;
   font-size: 0.8rem;
