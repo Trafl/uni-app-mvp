@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { FichaCompleta } from './FichaCompleta';
-import { AbaNpcsJogador } from './AbaNpcsJogador';
+import { AbaPersonagensJogador } from './AbaPersonagensJogador';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
 
@@ -60,11 +60,11 @@ function VisaoInicioJogador({
           className={aba === 'npcs' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
           onClick={() => setAba('npcs')}
         >
-          NPCs
+          Personagens
         </button>
       </nav>
       {aba === 'npcs' ? (
-        <AbaNpcsJogador />
+        <AbaPersonagensJogador email={email} />
       ) : (
       <>
       {imagemSelecionada && (

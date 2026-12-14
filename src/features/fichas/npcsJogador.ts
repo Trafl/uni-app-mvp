@@ -77,6 +77,19 @@ export async function listarNpcsJogador(): Promise<NpcListaItem[]> {
   return data ?? [];
 }
 
+// PCs são visíveis a todos os jogadores (só o nome, spec 5.10); o RLS das
+// demais tabelas decide o que aparece ao abrir a ficha.
+export async function listarPcsJogador(): Promise<NpcListaItem[]> {
+  const { data, error } = await supabase
+    .from('personagens')
+    .select('id, nome')
+    .eq('tipo', 'PC')
+    .order('nome');
+
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function buscarFichaNpcLeitura(personagemId: string): Promise<FichaNpcLeitura> {
   const [atributos, cabecalho, secoes, textos, sistema, bonus, maestrias, pericias, caminhos] =
     await Promise.all([

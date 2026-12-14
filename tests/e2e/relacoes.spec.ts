@@ -44,7 +44,7 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
     );
     const pagina = await contexto.newPage();
     await pagina.goto('/');
-    await expect(pagina.getByRole('button', { name: 'NPCs' })).toBeVisible();
+    await expect(pagina.getByRole('button', { name: 'Personagens' })).toBeVisible();
 
     // Garante um PC ativo: espera o formulário de criação ou a ficha carregar.
     const formCriacao = pagina.locator('#nome-personagem');

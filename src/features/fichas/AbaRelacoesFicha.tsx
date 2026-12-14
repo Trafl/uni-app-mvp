@@ -247,6 +247,7 @@ export function AbaRelacoesFicha({ personagemId, podeEditar, email, referenciaAm
     return (
       <FichaPcLiberada
         personagem={fichaAberta}
+        emailVisitante={email}
         onVoltar={() => setFichaAberta(null)}
       />
     );
