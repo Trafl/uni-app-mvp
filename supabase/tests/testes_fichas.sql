@@ -908,6 +908,69 @@ end $$;
 
 select como_postgres();
 
+-- ---------- PENDÊNCIA DE ITENS DE PC ARQUIVADO (F4.5) ----------
+-- f2000008 está arquivado com F4ITM00009; abre a pendência como na morte.
+insert into pendencias_mestre (tipo, personagem_id) values
+  ('itens_pc_arquivado', 'f2000008-0000-4000-8000-000000000008')
+on conflict do nothing;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v uuid;
+begin
+  select id into v from pendencias_mestre
+  where personagem_id = 'f2000008-0000-4000-8000-000000000008' and resolvido_em is null;
+  perform check_(v is null, 'jogadora não vê a pendência do mestre');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v_pend uuid; v_item uuid; n int;
+begin
+  select id into v_pend from pendencias_mestre
+  where personagem_id = 'f2000008-0000-4000-8000-000000000008' and resolvido_em is null;
+  perform check_(v_pend is not null, 'mestre vê a pendência aberta');
+  -- Fica aberta até a decisão: nada acontece sem decidir_pendencia_itens.
+  perform check_(exists (select 1 from itens where id = 'F4ITM00009'
+    and personagem_id = 'f2000008-0000-4000-8000-000000000008'),
+    'sem decisão, o item continua na ficha arquivada');
+  perform decidir_pendencia_itens(v_pend, 'retirar');
+  select personagem_id into v_item from itens where id = 'F4ITM00009';
+  perform check_(v_item is null, 'decisão retirar devolve o item ao armazém');
+  perform check_(exists (select 1 from pendencias_mestre
+    where id = v_pend and resolvido_em is not null and decisao = 'retirar'),
+    'pendência fica resolvida com a decisão');
+  perform check_(t_erro($q$select decidir_pendencia_itens(
+    '00000000-0000-4000-8000-000000000000', 'deixar')$q$),
+    'decidir pendência inexistente falha');
+end $$;
+
+-- Caso "deixar": outra pendência em PC arquivado com item.
+select como_postgres();
+insert into personagens (id, tipo, nome, dono_email, ativo) values
+  ('f2000009-0000-4000-8000-000000000009', 'PC', 'PC Arquivado 2', 'f2.morto@exemplo.com', false)
+on conflict (id) do nothing;
+insert into itens (id, nome, personagem_id) values
+  ('F4ITM00012', 'Item que fica', 'f2000009-0000-4000-8000-000000000009')
+on conflict (id) do update set personagem_id = excluded.personagem_id;
+insert into pendencias_mestre (tipo, personagem_id) values
+  ('itens_pc_arquivado', 'f2000009-0000-4000-8000-000000000009')
+on conflict do nothing;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v_pend uuid; v_item uuid;
+begin
+  select id into v_pend from pendencias_mestre
+  where personagem_id = 'f2000009-0000-4000-8000-000000000009' and resolvido_em is null;
+  perform decidir_pendencia_itens(v_pend, 'deixar');
+  select personagem_id into v_item from itens where id = 'F4ITM00012';
+  perform check_(v_item = 'f2000009-0000-4000-8000-000000000009',
+    'decisão deixar mantém o item na ficha arquivada');
+end $$;
+
+select como_postgres();
+
 -- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
 select como_postgres();
 -- Estado conhecido antes de salvar.
