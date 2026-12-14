@@ -257,7 +257,10 @@ export function AbaRelacoesFicha({ personagemId, podeEditar, email }: Props) {
             key={relacao.id}
             relacao={relacao}
             podeEditar={podeEditar}
-            podeAbrirFicha={relacao.alvoTipo === 'PC' && pcsLiberados.has(relacao.alvoId)}
+            podeAbrirFicha={
+              relacao.alvoTipo === 'PC' &&
+              (pcsLiberados.has(relacao.alvoId) || relacao.alvoAtivo === false)
+            }
             onAbrirFicha={() =>
               setFichaAberta({ id: relacao.alvoId, nome: relacao.alvoNome })
             }

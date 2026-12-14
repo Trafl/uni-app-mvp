@@ -17,6 +17,7 @@ import {
   type FichaNpcLeitura,
 } from './npcsJogador';
 import { listarLiberacoesParaMim } from './liberacaoPc';
+import { supabase } from '../../shared/supabase';
 
 type Props = {
   personagem: { id: string; nome: string };
@@ -36,12 +37,17 @@ export function FichaPcLiberada({ personagem, onVoltar }: Props) {
     Promise.all([
       buscarFichaNpcLeitura(personagem.id),
       listarLiberacoesParaMim(),
+      supabase.from('personagens').select('ativo').eq('id', personagem.id).single(),
     ])
-      .then(([ficha, liberacoes]) => {
+      .then(([ficha, liberacoes, registro]) => {
         if (!ativo) return;
         setDados(ficha);
+        // Itens aparecem pela parte 'itens' ou quando a ficha está arquivada
+        // (a arquivada é inteira para todos os jogadores).
+        const arquivada = registro.data ? !registro.data.ativo : false;
         setItensLiberados(
-          liberacoes.some((l) => l.personagemId === personagem.id && l.partes.itens),
+          arquivada ||
+            liberacoes.some((l) => l.personagemId === personagem.id && l.partes.itens),
         );
       })
       .catch((falha: unknown) => {

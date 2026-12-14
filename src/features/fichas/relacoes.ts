@@ -5,6 +5,7 @@ export type RelacaoFicha = {
   alvoId: string;
   alvoNome: string;
   alvoTipo: 'PC' | 'NPC';
+  alvoAtivo: boolean;
   afinidade: number;
   notaCurta: string | null;
 };
@@ -40,7 +41,7 @@ export async function buscarRelacoesFicha(personagemId: string): Promise<Relacao
 
   const { data: alvos, error: erroAlvos } = await supabase
     .from('personagens')
-    .select('id, nome, tipo')
+    .select('id, nome, tipo, ativo')
     .in('id', lista.map((relacao) => relacao.alvo_id));
 
   if (erroAlvos) throw erroAlvos;
@@ -55,6 +56,7 @@ export async function buscarRelacoesFicha(personagemId: string): Promise<Relacao
         alvoId: relacao.alvo_id,
         alvoNome: alvo.nome,
         alvoTipo: alvo.tipo as 'PC' | 'NPC',
+        alvoAtivo: alvo.ativo,
         afinidade: relacao.afinidade,
         notaCurta: relacao.nota_curta,
       };

@@ -90,11 +90,12 @@ export async function buscarFichaNpcLeitura(personagemId: string): Promise<Ficha
         .eq('personagem_id', personagemId)
         .order('ordem'),
       buscarSecoes(personagemId),
+      // Sem filtro de tipo: o RLS decide o que volta (anotações liberadas por
+      // parte, tudo na ficha arquivada, linhas visíveis em NPC).
       supabase
         .from('textos_personagem')
         .select('tipo, texto_md')
-        .eq('personagem_id', personagemId)
-        .eq('tipo', 'anotacoes'),
+        .eq('personagem_id', personagemId),
       supabase
         .from('ficha_sistema')
         .select('*')
