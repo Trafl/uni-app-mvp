@@ -17,6 +17,7 @@ import { ColaDeMesa } from './ColaDeMesa';
 import { EditorNotasMestre } from './EditorNotasMestre';
 import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
 import { PainelLiberacaoPc } from './PainelLiberacaoPc';
+import { CitadoEm } from '../links/CitadoEm';
 import { ResumoAmeaca } from './ResumoAmeaca';
 import { SeletorPcReferencia } from './CorAmeaca';
 import type { Papel } from '../auth/papel';
@@ -104,6 +105,9 @@ export function FichaCompleta({
           {podeVerFicha && <EquipamentosAtivos personagemId={personagem.id} />}
           <ColaDeMesa />
           <EditorSecoes key={`secoes-${recarga}`} personagemId={personagem.id} email={email} papel={papel} />
+          {tipoPersonagem === 'PC' && (papel === 'jogador' || papel === 'mestre') && (
+            <CitadoEm personagemId={personagem.id} />
+          )}
           <EditorVersoes
             personagemId={personagem.id}
             onRestaurado={() => setRecarga((valor) => valor + 1)}

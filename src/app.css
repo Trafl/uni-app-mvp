@@ -2161,3 +2161,80 @@ button:disabled {
 .comando-link__item:hover {
   background: #eff6ff;
 }
+
+/* Links internos entre conteúdos (spec 7.8, F6.5) */
+.link-interno {
+  font-weight: 600;
+}
+
+.link-interno--oculto,
+.link-interno--removido {
+  font-style: italic;
+  opacity: 0.75;
+}
+
+.link-interno--carregando {
+  opacity: 0.5;
+}
+
+.link-interno--lore {
+  color: #7c5cbf;
+}
+
+.link-interno--personagem {
+  color: #2f7fd1;
+}
+
+.link-interno--item {
+  color: #3d8a4f;
+}
+
+/* Etiqueta de tipo ao lado do nome do destino (seletor / e exibição) */
+.etiqueta-link {
+  display: inline-block;
+  margin-right: 0.4em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+  background: #e8e4f5;
+  color: #5a4a8a;
+}
+
+.etiqueta-link--personagem {
+  background: #e2eefb;
+  color: #245a94;
+}
+
+.etiqueta-link--item {
+  background: #e4f3e8;
+  color: #2c6b3d;
+}
+
+.referenciado-por {
+  margin-top: 1em;
+  font-size: 0.85em;
+  opacity: 0.8;
+  border-top: 1px solid var(--cor-borda, #ddd);
+  padding-top: 0.5em;
+}
+
+.citado-em {
+  margin-top: 1em;
+  padding: 0.75em 1em;
+  border: 1px solid var(--cor-borda, #ddd);
+  border-radius: 8px;
+}
+
+.citado-em h3 {
+  margin: 0 0 0.4em;
+  font-size: 0.95em;
+}
+
+.citado-em ul {
+  margin: 0;
+  padding-left: 1.2em;
+}

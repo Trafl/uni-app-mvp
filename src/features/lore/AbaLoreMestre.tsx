@@ -19,6 +19,7 @@ import {
 } from './lore';
 import { listarFichasPc, type FichaPcResumo } from '../fichas/fichasMestre';
 import { ComandoLink } from '../links/ComandoLink';
+import { ReferenciadoPor } from '../links/ReferenciadoPor';
 import { sincronizarLinks } from '../links/links';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
@@ -691,6 +692,7 @@ function EdicaoDocumento({
       <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
         Fechar
       </button>
+      <ReferenciadoPor noId={no.id} />
     </form>
   );
 }
