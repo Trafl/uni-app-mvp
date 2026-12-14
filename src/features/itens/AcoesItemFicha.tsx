@@ -1,4 +1,11 @@
 import { useEffect, useState } from 'react';
+import { supabase } from '../../shared/supabase';
+import {
+  enviarAviso,
+  enviarAvisoMestre,
+  fraseAvisoTransferencia,
+  topicoTransferencia,
+} from '../fichas/avisos';
 import {
   entregarItem,
   listarDestinosEntrega,
@@ -63,6 +70,28 @@ export function AcoesItemFicha({
         await retirarItem(itemId);
       } else if (modo === 'transferir') {
         await transferirItem(itemId, destino);
+        // Aviso da spec 6.4: mestre e os dois PCs recebem "X mandou algo
+        // para Y." — sem nomear o item, por canal privado.
+        const nomeDestino = pcs?.find((pc) => pc.id === destino)?.nome;
+        if (excluirPcId && nomeDestino) {
+          const { data: origem } = await supabase
+            .from('personagens')
+            .select('nome')
+            .eq('id', excluirPcId)
+            .single();
+          const mensagem = fraseAvisoTransferencia(
+            origem?.nome ?? 'Alguém',
+            nomeDestino,
+          );
+          // O par recebe no canal privado; o mestre, no canal único
+          // 'avisos:mestre' (um canal por par estouraria o limite do
+          // Realtime conforme a campanha cresce).
+          void enviarAviso(
+            topicoTransferencia(excluirPcId, destino),
+            mensagem,
+          ).catch(() => {});
+          void enviarAvisoMestre(excluirPcId, destino, mensagem).catch(() => {});
+        }
       } else {
         await entregarItem(itemId, destino);
       }

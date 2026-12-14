@@ -1330,6 +1330,203 @@ end $$;
 
 select como_postgres();
 
+-- ---------- AVISOS DE TRANSFERÊNCIA (F5.4) ----------
+-- Canal privado `transferencia:<origem>:<destino>`: o mestre lê todos os
+-- pares e cada jogador lê/publica só nos pares do próprio PC.
+do $$
+begin
+  -- Fixture: garante um item no PC da Dona para a transferência
+  -- (devolve ao PC da Dona em reexecuções, pois a transferência o move).
+  insert into itens (id, nome, personagem_id, ativo) values
+    ('F5AVIS0001', 'Item do aviso F5.4', 'f2000001-0000-4000-8000-000000000001', true)
+  on conflict (id) do update set personagem_id = excluded.personagem_id;
+end $$;
+
+-- Dona transfere para o PC da Outra (f2000007).
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  perform transferir_item('F5AVIS0001', 'f2000007-0000-4000-8000-000000000007');
+  perform check_(true, 'dona transfere item para outro PC');
+end $$;
+
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  perform enviar_aviso_realtime(
+    'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007',
+    'aviso',
+    '{"mensagem":"PC da Dona mandou algo para PC da Outra."}'::jsonb);
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007'
+    and event = 'aviso' and private and extension = 'broadcast';
+  perform check_(v >= 1, 'dona publica aviso de transferência no canal do par');
+end $$;
+
+-- A dona do PC de destino também publica no mesmo canal (é parte do par).
+select as_('f2.outra@exemplo.com');
+do $$
+begin
+  perform enviar_aviso_realtime(
+    'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007',
+    'aviso',
+    '{"mensagem":"PC da Outra mandou algo para PC da Dona."}'::jsonb);
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007'
+    and payload ->> 'mensagem' = 'PC da Outra mandou algo para PC da Dona.';
+  perform check_(v >= 1, 'dona do PC de destino publica no canal do par');
+end $$;
+
+-- Jogadora sem vínculo com o par não publica nele.
+select as_('f2.morto@exemplo.com');
+do $$
+begin
+  perform enviar_aviso_realtime(
+    'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007',
+    'aviso',
+    '{"mensagem":"invasão"}'::jsonb);
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007'
+    and payload ->> 'mensagem' = 'invasão';
+  perform check_(v = 0, 'jogadora sem vínculo com o par não publica no canal');
+end $$;
+
+-- Leitura: o mestre lê qualquer par; a jogadora lê só os pares do próprio PC.
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  perform set_config('realtime.topic',
+    'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007', false);
+  select count(*) into v from realtime.messages
+  where topic = 'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007'
+    and event = 'aviso';
+  perform check_(v >= 1, 'mestre lê avisos de transferência de qualquer par');
+end $$;
+
+-- Canal único do mestre ('avisos:mestre'): a política por par não escala
+-- (N² canais), então o app usa este tópico só para o mestre.
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  -- Dona de um dos PCs do payload publica no canal do mestre.
+  perform enviar_aviso_realtime(
+    'avisos:mestre',
+    'aviso',
+    jsonb_build_object('mensagem', 'PC da Dona mandou algo para PC da Outra.',
+      'origem', 'f2000001-0000-4000-8000-000000000001',
+      'destino', 'f2000007-0000-4000-8000-000000000007'));
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'avisos:mestre' and event = 'aviso'
+    and payload ->> 'mensagem' = 'PC da Dona mandou algo para PC da Outra.';
+  perform check_(v >= 1, 'dona publica aviso de mestre com origem/destino no payload');
+end $$;
+
+-- Jogadora sem vínculo com os PCs do payload não publica no canal do mestre.
+select as_('f2.morto@exemplo.com');
+do $$
+begin
+  perform enviar_aviso_realtime(
+    'avisos:mestre',
+    'aviso',
+    jsonb_build_object('mensagem', 'invasão',
+      'origem', 'f2000001-0000-4000-8000-000000000001',
+      'destino', 'f2000007-0000-4000-8000-000000000007'));
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'avisos:mestre' and payload ->> 'mensagem' = 'invasão';
+  perform check_(v = 0, 'jogadora sem vínculo não publica no canal do mestre');
+  -- Payload sem origem/destino também é recusado para jogador.
+end $$;
+
+select as_('f2.morto@exemplo.com');
+do $$
+begin
+  perform enviar_aviso_realtime(
+    'avisos:mestre',
+    'aviso',
+    '{"mensagem":"sem ids"}'::jsonb);
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'avisos:mestre' and payload ->> 'mensagem' = 'sem ids';
+  perform check_(v = 0, 'payload sem origem/destino não publica no canal do mestre');
+end $$;
+
+-- Leitura do canal do mestre: só o mestre lê; a jogadora não.
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  perform set_config('realtime.topic', 'avisos:mestre', false);
+  select count(*) into v from realtime.messages where topic = 'avisos:mestre';
+  perform check_(v = 0, 'jogadora não lê o canal de avisos do mestre');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  perform set_config('realtime.topic', 'avisos:mestre', false);
+  select count(*) into v from realtime.messages where topic = 'avisos:mestre' and event = 'aviso';
+  perform check_(v >= 1, 'mestre lê o canal único de avisos');
+end $$;
+
+select como_postgres();
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int;
+begin
+  -- Par do próprio PC: lê.
+  perform set_config('realtime.topic',
+    'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007', false);
+  select count(*) into v from realtime.messages
+  where topic = 'transferencia:f2000001-0000-4000-8000-000000000001:f2000007-0000-4000-8000-000000000007';
+  perform check_(v >= 1, 'dona lê canal de transferência do próprio PC');
+  -- Par sem o próprio PC: não lê.
+  perform set_config('realtime.topic',
+    'transferencia:f2000003-0000-4000-8000-000000000003:f2000004-0000-4000-8000-000000000004', false);
+  select count(*) into v from realtime.messages
+  where topic = 'transferencia:f2000003-0000-4000-8000-000000000003:f2000004-0000-4000-8000-000000000004';
+  perform check_(v = 0, 'jogadora não lê canal de transferência de PCs alheios');
+end $$;
+
+select como_postgres();
+
 -- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
 select como_postgres();
 -- Estado conhecido antes de salvar.
