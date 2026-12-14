@@ -98,7 +98,13 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
     {
       id: 'relacoes',
       rotulo: 'Relações',
-      conteudo: <AbaRelacoesFicha key={`relacoes-${recarga}`} personagemId={personagem.id} />,
+      conteudo: (
+        <AbaRelacoesFicha
+          key={`relacoes-${recarga}`}
+          personagemId={personagem.id}
+          podeEditar={papel === 'mestre' || tipoPersonagem === 'PC'}
+        />
+      ),
     },
     {
       id: 'anotacoes',

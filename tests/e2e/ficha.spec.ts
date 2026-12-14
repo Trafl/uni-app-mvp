@@ -29,6 +29,8 @@ test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', 
 
   // Jogador sem PC cria a ficha pelo formulário; com PC ativo vai direto para ela.
   const formCriacao = page.locator('#nome-personagem');
+  const passivos = page.getByRole('heading', { name: 'Passivos' });
+  await expect(formCriacao.or(passivos).first()).toBeVisible();
   if (await formCriacao.isVisible()) {
     await formCriacao.fill('PC de teste E2E');
     await page.getByRole('button', { name: 'Criar ficha' }).click();

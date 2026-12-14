@@ -1,62 +1,163 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '../../shared/supabase';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
+import {
+  adicionarRelacao,
+  atualizarRelacao,
+  buscarRelacoesFicha,
+  listarAlvosRelacao,
+  removerRelacao,
+  type AlvoRelacao,
+  type RelacaoFicha,
+} from './relacoes';
 
-export type RelacaoFicha = {
-  id: string;
-  alvoNome: string;
-  alvoTipo: string;
-  afinidade: number;
-  notaCurta: string | null;
+type Props = {
+  personagemId: string;
+  podeEditar: boolean;
 };
-
-export async function buscarRelacoesFicha(personagemId: string): Promise<RelacaoFicha[]> {
-  const { data: relacoes, error } = await supabase
-    .from('relacoes')
-    .select('id, alvo_id, afinidade, nota_curta')
-    .eq('personagem_id', personagemId)
-    .order('id');
-
-  if (error) throw error;
-  const lista = relacoes ?? [];
-  if (lista.length === 0) return [];
-
-  const { data: alvos, error: erroAlvos } = await supabase
-    .from('personagens')
-    .select('id, nome, tipo')
-    .in('id', lista.map((relacao) => relacao.alvo_id));
-
-  if (erroAlvos) throw erroAlvos;
-  const porId = new Map((alvos ?? []).map((alvo) => [alvo.id, alvo]));
-
-  return lista
-    .map((relacao) => {
-      const alvo = porId.get(relacao.alvo_id);
-      if (!alvo) return null;
-      return {
-        id: relacao.id,
-        alvoNome: alvo.nome,
-        alvoTipo: alvo.tipo as string,
-        afinidade: relacao.afinidade,
-        notaCurta: relacao.nota_curta,
-      };
-    })
-    .filter((relacao): relacao is RelacaoFicha => relacao !== null);
-}
 
 export function coracoes(afinidade: number): string {
   const cheia = Math.max(0, Math.min(10, afinidade));
   return '♥'.repeat(cheia) + '♡'.repeat(10 - cheia);
 }
 
-export function AbaRelacoesFicha({ personagemId }: { personagemId: string }) {
-  const [relacoes, setRelacoes] = useState<RelacaoFicha[] | null>(null);
+function afinidadeValida(texto: string): number | null {
+  const numero = Number.parseInt(texto.trim(), 10);
+  return Number.isInteger(numero) && numero >= 1 && numero <= 10 ? numero : null;
+}
+
+function LinhaRelacao({
+  relacao,
+  podeEditar,
+  onMudou,
+}: {
+  relacao: RelacaoFicha;
+  podeEditar: boolean;
+  onMudou: () => void;
+}) {
+  const [editando, setEditando] = useState(false);
+  const [afinidade, setAfinidade] = useState(String(relacao.afinidade));
+  const [nota, setNota] = useState(relacao.notaCurta ?? '');
   const [erro, setErro] = useState<string | null>(null);
+  const [salvando, setSalvando] = useState(false);
+
+  async function salvar() {
+    const novaAfinidade = afinidadeValida(afinidade);
+    if (novaAfinidade === null) {
+      setErro('Afinidade deve ser um número de 1 a 10.');
+      return;
+    }
+    setErro(null);
+    setSalvando(true);
+    try {
+      await atualizarRelacao(relacao.id, { afinidade: novaAfinidade, notaCurta: nota });
+      setEditando(false);
+      onMudou();
+    } catch (falha: unknown) {
+      setErro(falha instanceof Error ? falha.message : String(falha));
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function remover() {
+    setSalvando(true);
+    try {
+      await removerRelacao(relacao.id);
+      onMudou();
+    } catch (falha: unknown) {
+      setErro(falha instanceof Error ? falha.message : String(falha));
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <li className="aba-relacoes__item">
+      <div className="aba-relacoes__linha">
+        <ImagemFichaOuPadrao personagemId={relacao.alvoId} papel="icone" />
+        <strong>{relacao.alvoNome}</strong>
+        <span className="texto-suave">{relacao.alvoTipo === 'NPC' ? 'NPC' : 'PC'}</span>
+        <span className="aba-relacoes__afinidade" title={`Afinidade ${relacao.afinidade}/10`}>
+          {coracoes(relacao.afinidade)}
+        </span>
+        {podeEditar && !editando && (
+          <button
+            type="button"
+            className="botao--secundario botao--pequeno"
+            onClick={() => {
+              setAfinidade(String(relacao.afinidade));
+              setNota(relacao.notaCurta ?? '');
+              setErro(null);
+              setEditando(true);
+            }}
+          >
+            Editar
+          </button>
+        )}
+      </div>
+      {!editando && relacao.notaCurta && <p className="aba-relacoes__nota">{relacao.notaCurta}</p>}
+      {editando && (
+        <div className="relacao-edicao">
+          <label className="campo">
+            <span>Afinidade (1 a 10)</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={afinidade}
+              onChange={(evento) => setAfinidade(evento.target.value)}
+            />
+          </label>
+          <label className="campo">
+            <span>Nota curta</span>
+            <input
+              type="text"
+              value={nota}
+              onChange={(evento) => setNota(evento.target.value)}
+            />
+          </label>
+          <div className="relacao-edicao__botoes">
+            <button type="button" className="botao--primario botao--pequeno" disabled={salvando} onClick={() => void salvar()}>
+              Salvar
+            </button>
+            <button
+              type="button"
+              className="botao--secundario botao--pequeno"
+              disabled={salvando}
+              onClick={() => void remover()}
+            >
+              Remover
+            </button>
+            <button
+              type="button"
+              className="botao--secundario botao--pequeno"
+              disabled={salvando}
+              onClick={() => setEditando(false)}
+            >
+              Cancelar
+            </button>
+          </div>
+          {erro && <p role="alert">{erro}</p>}
+        </div>
+      )}
+    </li>
+  );
+}
+
+export function AbaRelacoesFicha({ personagemId, podeEditar }: Props) {
+  const [relacoes, setRelacoes] = useState<RelacaoFicha[] | null>(null);
+  const [alvos, setAlvos] = useState<AlvoRelacao[]>([]);
+  const [erro, setErro] = useState<string | null>(null);
+  const [recarga, setRecarga] = useState(0);
+
+  const recarregar = useCallback(() => setRecarga((valor) => valor + 1), []);
 
   useEffect(() => {
     let ativo = true;
-    buscarRelacoesFicha(personagemId)
-      .then((lista) => {
-        if (ativo) setRelacoes(lista);
+    Promise.all([buscarRelacoesFicha(personagemId), listarAlvosRelacao(personagemId)])
+      .then(([lista, listaAlvos]) => {
+        if (!ativo) return;
+        setRelacoes(lista);
+        setAlvos(listaAlvos);
       })
       .catch((falha: unknown) => {
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
@@ -64,7 +165,38 @@ export function AbaRelacoesFicha({ personagemId }: { personagemId: string }) {
     return () => {
       ativo = false;
     };
-  }, [personagemId]);
+  }, [personagemId, recarga]);
+
+  const [alvoNovo, setAlvoNovo] = useState('');
+  const [afinidadeNova, setAfinidadeNova] = useState('5');
+  const [notaNova, setNotaNova] = useState('');
+  const [erroNovo, setErroNovo] = useState<string | null>(null);
+  const [adicionando, setAdicionando] = useState(false);
+
+  const idsRelacionados = new Set((relacoes ?? []).map((relacao) => relacao.alvoId));
+  const alvosDisponiveis = alvos.filter((alvo) => !idsRelacionados.has(alvo.id));
+
+  async function handleAdicionar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const afinidade = afinidadeValida(afinidadeNova);
+    if (!alvoNovo || afinidade === null) {
+      setErroNovo('Escolha um alvo e uma afinidade de 1 a 10.');
+      return;
+    }
+    setErroNovo(null);
+    setAdicionando(true);
+    try {
+      await adicionarRelacao(personagemId, alvoNovo, afinidade, notaNova);
+      setAlvoNovo('');
+      setAfinidadeNova('5');
+      setNotaNova('');
+      recarregar();
+    } catch (falha: unknown) {
+      setErroNovo(falha instanceof Error ? falha.message : String(falha));
+    } finally {
+      setAdicionando(false);
+    }
+  }
 
   if (erro) {
     return (
@@ -87,18 +219,45 @@ export function AbaRelacoesFicha({ personagemId }: { personagemId: string }) {
       {relacoes.length === 0 && <p className="texto-suave">Nenhuma relação.</p>}
       <ul className="aba-relacoes__lista">
         {relacoes.map((relacao) => (
-          <li key={relacao.id} className="aba-relacoes__item">
-            <div className="aba-relacoes__linha">
-              <strong>{relacao.alvoNome}</strong>
-              <span className="texto-suave">{relacao.alvoTipo === 'NPC' ? 'NPC' : 'PC'}</span>
-              <span className="aba-relacoes__afinidade" title={`Afinidade ${relacao.afinidade}/10`}>
-                {coracoes(relacao.afinidade)}
-              </span>
-            </div>
-            {relacao.notaCurta && <p className="aba-relacoes__nota">{relacao.notaCurta}</p>}
-          </li>
+          <LinhaRelacao
+            key={relacao.id}
+            relacao={relacao}
+            podeEditar={podeEditar}
+            onMudou={recarregar}
+          />
         ))}
       </ul>
+      {podeEditar && (
+        <form className="relacao-nova" onSubmit={(evento) => void handleAdicionar(evento)}>
+          <label className="campo">
+            <span>Relacionar com</span>
+            <select value={alvoNovo} onChange={(evento) => setAlvoNovo(evento.target.value)} required>
+              <option value="">Escolher...</option>
+              {alvosDisponiveis.map((alvo) => (
+                <option key={alvo.id} value={alvo.id}>
+                  {alvo.nome} ({alvo.tipo === 'NPC' ? 'NPC' : 'PC'})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="campo">
+            <span>Afinidade</span>
+            <select value={afinidadeNova} onChange={(evento) => setAfinidadeNova(evento.target.value)}>
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <label className="campo">
+            <span>Nota curta</span>
+            <input type="text" value={notaNova} onChange={(evento) => setNotaNova(evento.target.value)} />
+          </label>
+          <button type="submit" className="botao--primario" disabled={adicionando || alvosDisponiveis.length === 0}>
+            Adicionar relação
+          </button>
+          {erroNovo && <p role="alert">{erroNovo}</p>}
+        </form>
+      )}
     </section>
   );
 }

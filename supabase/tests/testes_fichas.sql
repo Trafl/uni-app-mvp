@@ -869,3 +869,31 @@ begin
 end $$;
 
 select como_postgres();
+
+-- ---------- RELAÇÕES (F5.1) ----------
+select como_postgres();
+select check_(
+  t_erro($q$insert into relacoes (personagem_id, alvo_id, afinidade)
+    values ('f2000001-0000-4000-8000-000000000001', 'f2000004-0000-4000-8000-000000000004', 0)$q$),
+  'afinidade 0 é recusada');
+select check_(
+  t_erro($q$insert into relacoes (personagem_id, alvo_id, afinidade)
+    values ('f2000001-0000-4000-8000-000000000001', 'f2000004-0000-4000-8000-000000000004', 11)$q$),
+  'afinidade 11 é recusada');
+select check_(
+  t_erro($q$insert into relacoes (personagem_id, alvo_id, afinidade)
+    values ('f2000001-0000-4000-8000-000000000001', 'f2000001-0000-4000-8000-000000000001', 5)$q$),
+  'relação consigo mesmo é recusada');
+insert into relacoes (personagem_id, alvo_id, afinidade, nota_curta) values
+  ('f2000001-0000-4000-8000-000000000001', 'f2000004-0000-4000-8000-000000000004', 7, 'deve a vida');
+select check_(
+  t_erro($q$insert into relacoes (personagem_id, alvo_id, afinidade)
+    values ('f2000001-0000-4000-8000-000000000001', 'f2000004-0000-4000-8000-000000000004', 3)$q$),
+  'relação duplicada é recusada');
+select check_(
+  not t_erro($q$insert into relacoes (personagem_id, alvo_id, afinidade)
+    values ('f2000001-0000-4000-8000-000000000001', 'f2000005-0000-4000-8000-000000000005', 10)$q$),
+  'afinidade 10 passa');
+delete from relacoes
+where personagem_id = 'f2000001-0000-4000-8000-000000000001'
+  and alvo_id in ('f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005');
