@@ -306,7 +306,7 @@ begin
   select poder_total('f2000001-0000-4000-8000-000000000001') into v;
   perform check_(v is not null, 'dona vê o poder total do próprio PC');
   select poder_total('f2000003-0000-4000-8000-000000000003') into v;
-  perform check_(v is null, 'dona não vê poder total de PC alheio');
+  perform check_(v is not null, 'dona vê poder total de PC arquivado alheio (ficha inteira, F2.21)');
 end $$;
 
 select as_('f2.outra@exemplo.com');
@@ -1058,3 +1058,72 @@ where personagem_id = 'f2000003-0000-4000-8000-000000000003';
 select as_('f2.dona@exemplo.com');
 delete from itens where id = 'F2PCLIB001';
 delete from secoes where id = 'f2e00002-0000-4000-8000-000000000002';
+
+-- ---------- FICHA ARQUIVADA VISÍVEL A TODOS (F2.21) ----------
+-- PC arquivado (ativo = falso) fica inteiro e só leitura para qualquer jogador.
+select como_postgres();
+
+-- Fixtures do PC do Morto: texto, seção e campo de cabeçalho.
+insert into textos_personagem (personagem_id, tipo, texto_md, visivel_ao_jogador) values
+  ('f2000003-0000-4000-8000-000000000003', 'anotacoes', 'anotação do morto', false),
+  ('f2000003-0000-4000-8000-000000000003', 'maestrias',  'texto antigo do morto', false)
+on conflict (personagem_id, tipo) do nothing;
+insert into secoes (id, personagem_id, nome, ordem, visivel_ao_jogador) values
+  ('f2e00003-0000-4000-8000-000000000003', 'f2000003-0000-4000-8000-000000000003', 'Seção do morto', 1, false)
+on conflict (id) do nothing;
+insert into campos_cabecalho (id, personagem_id, chave, valor, ordem, visivel_ao_jogador) values
+  ('f2c00008-0000-4000-8000-000000000008', 'f2000003-0000-4000-8000-000000000003', 'Causa', 'Morte', 1, false)
+on conflict (id) do nothing;
+
+-- Arquiva o PC do Morto como mestre.
+select as_('f2.mestre@exemplo.com');
+update personagens set ativo = false
+where id = 'f2000003-0000-4000-8000-000000000003';
+
+-- Jogadora sem relação e sem liberação lê a ficha arquivada inteira.
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from atributos_personagem
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003';
+  perform check_(v = 8, 'ficha arquivada: jogadora lê os atributos');
+  select count(*) into v from ficha_sistema
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003';
+  perform check_(v = 1, 'ficha arquivada: jogadora lê ficha_sistema');
+  select count(*) into v from textos_personagem
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003';
+  perform check_(v = 2, 'ficha arquivada: jogadora lê todos os textos, inclusive o antigo');
+  select count(*) into v from secoes
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003';
+  perform check_(v = 1, 'ficha arquivada: jogadora lê seções');
+  select count(*) into v from campos_cabecalho
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003';
+  perform check_(v = 1, 'ficha arquivada: jogadora lê cabeçalho');
+  select count(*) into v from itens where id = 'F2MORTO001';
+  perform check_(v = 1, 'ficha arquivada: jogadora lê itens');
+  select count(*) into v from notas_mestre
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003';
+  perform check_(v = 0, 'ficha arquivada: notas do mestre continuam fora');
+  perform check_(poder_total('f2000003-0000-4000-8000-000000000003') is not null,
+    'ficha arquivada: poder_total visível');
+end $$;
+
+-- Só leitura: a jogadora não altera nada da ficha arquivada.
+do $$
+declare v int;
+begin
+  update atributos_personagem set valor = 999
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003' and codigo = 'FOR';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'ficha arquivada: jogadora não edita atributos');
+  update textos_personagem set texto_md = 'invasão'
+  where personagem_id = 'f2000003-0000-4000-8000-000000000003' and tipo = 'anotacoes';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'ficha arquivada: jogadora não edita textos');
+end $$;
+
+-- Reativa o PC do Morto para não quebrar o estado das fixtures.
+select as_('f2.mestre@exemplo.com');
+update personagens set ativo = true
+where id = 'f2000003-0000-4000-8000-000000000003';

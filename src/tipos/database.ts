@@ -699,6 +699,9 @@ isOneToOne: false
 "npc_liberado":
 { Args: { "p_personagem": string }; Returns: boolean
                            },
+"pc_arquivado":
+{ Args: { "p_personagem": string }; Returns: boolean
+                           },
 "pc_ativo":
 { Args: { "p_personagem": string }; Returns: boolean
                            },
