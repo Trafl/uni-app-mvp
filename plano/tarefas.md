@@ -271,8 +271,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F4. Itens
 
-- [ ] **F4.1** Migração e tipos de item, com ID de 10 caracteres gerado no cliente e validado no banco. Categoria, dado da arma e bônus entram na F2R.6.
+- [x] **F4.1** Migração e tipos de item, com ID de 10 caracteres gerado no cliente e validado no banco. Categoria, dado da arma e bônus entram na F2R.6.
   - *Pronto quando:* ID com menos de 10 caracteres é recusado, e ID repetido também.
+  - *Situação:* Concluída em 14/12/2026. O schema já tinha `itens.id text primary key check (^[A-Za-z0-9]{10}$)` desde a v1.26 e os tipos já estavam em `database.ts` — nenhuma migração nova foi necessária. Novo `src/features/itens/itens.ts` com `gerarIdItem()` (10 chars alfanuméricos via `crypto.getRandomValues`, para usar na criação da F4.2) e teste unitário. `testes_fichas.sql` cobre ID curto e ID repetido recusados. De quebra, o setup da suíte ficou determinístico: limpa `bonus_ficha`, `maestrias_personagem`, `pericias_personagem` e `caminhos_personagem` dos fixtures no início e os inserts de maestrias/perícias ganharam `on conflict`/guarda — a suíte agora pode rodar repetidas vezes no mesmo banco sem FAIL. Build, 122 testes e 6 E2E passam.
 - [ ] **F4.2** Criação: jogador cria na própria ficha, mestre cria no armazém. Escolha da categoria (item ou equipamento); equipamento aceita dado da arma e bônus.
   - *Pronto quando:* o teste confirma o destino de cada papel.
 - [ ] **F4.3** Reivindicar item pela função SQL, em uma única operação. Campo para digitar o ID na aba Itens.

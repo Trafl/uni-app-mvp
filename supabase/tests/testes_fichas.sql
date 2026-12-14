@@ -75,6 +75,28 @@ update personagens set ativo = true
 where id in ('f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003');
 delete from pendencias_mestre
 where personagem_id in ('f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003');
+-- bônus de fixtures de execuções anteriores (ex.: F2R.7 deixa linhas no PC da dona)
+delete from bonus_ficha
+where personagem_id in (
+  'f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003',
+  'f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005',
+  'f2000006-0000-4000-8000-000000000006');
+-- maestrias, perícias e caminhos são recriados pelas seções abaixo; limpa sobras
+delete from maestrias_personagem
+where personagem_id in (
+  'f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003',
+  'f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005',
+  'f2000006-0000-4000-8000-000000000006');
+delete from pericias_personagem
+where personagem_id in (
+  'f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003',
+  'f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005',
+  'f2000006-0000-4000-8000-000000000006');
+delete from caminhos_personagem
+where personagem_id in (
+  'f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003',
+  'f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005',
+  'f2000006-0000-4000-8000-000000000006');
 -- restaura as liberações dos NPCs de fixture (podem ter sido alteradas pela UI do painel)
 update personagens set liberado_ao_jogador = true,  atributos_liberados_ao_jogador = true,  nivel_ameaca_liberado = false where id = 'f2000004-0000-4000-8000-000000000004';
 update personagens set liberado_ao_jogador = false, atributos_liberados_ao_jogador = false, nivel_ameaca_liberado = false where id = 'f2000005-0000-4000-8000-000000000005';
@@ -469,15 +491,20 @@ insert into maestrias_personagem (id, personagem_id, nome, atributo, acoes_extra
   ('f2a00005-0000-4000-8000-000000000005', 'f2000001-0000-4000-8000-000000000001', 'M4 FOR', 'FOR', 0, false),
   ('f2a00006-0000-4000-8000-000000000006', 'f2000004-0000-4000-8000-000000000004', 'Maestria visível NPC', 'CON', 0, true),
   ('f2a00007-0000-4000-8000-000000000007', 'f2000004-0000-4000-8000-000000000004', 'Maestria oculta NPC', 'DES', 0, false),
-  ('f2a00008-0000-4000-8000-000000000008', 'f2000006-0000-4000-8000-000000000006', 'Maestria só nome', 'INT', 0, true);
+  ('f2a00008-0000-4000-8000-000000000008', 'f2000006-0000-4000-8000-000000000006', 'Maestria só nome', 'INT', 0, true)
+on conflict (id) do nothing;
 
 insert into pericias_personagem (id, personagem_id, nome, nivel, atributo, visivel_ao_jogador) values
   ('f2b00001-0000-4000-8000-000000000001', 'f2000001-0000-4000-8000-000000000001', 'Furtividade', 2, 'AGI', false),
   ('f2b00002-0000-4000-8000-000000000002', 'f2000004-0000-4000-8000-000000000004', 'Perícia visível NPC', null, null, true),
-  ('f2b00003-0000-4000-8000-000000000003', 'f2000006-0000-4000-8000-000000000006', 'Perícia só nome', 1, 'PER', true);
+  ('f2b00003-0000-4000-8000-000000000003', 'f2000006-0000-4000-8000-000000000006', 'Perícia só nome', 1, 'PER', true)
+on conflict (id) do nothing;
 
 insert into maestrias_personagem (personagem_id, nome, atributo)
-  values ('f2000001-0000-4000-8000-000000000001', 'M5 FOR', 'FOR');
+  select 'f2000001-0000-4000-8000-000000000001', 'M5 FOR', 'FOR'
+  where not exists (
+    select 1 from maestrias_personagem
+    where personagem_id = 'f2000001-0000-4000-8000-000000000001' and nome = 'M5 FOR');
 select check_(
   t_erro($q$insert into maestrias_personagem (personagem_id, nome, atributo)
     values ('f2000001-0000-4000-8000-000000000001', 'M6 FOR', 'FOR')$q$),
@@ -654,6 +681,14 @@ select check_(
   t_erro($q$update itens set categoria = 'item', dado_arma = 'D6'
     where id = 'F2MORTO001'$q$),
   'item existente não pode virar item com dado');
+
+-- ID de item (F4.1): 10 caracteres alfanuméricos, único.
+select check_(
+  t_erro($q$insert into itens (id, nome) values ('CURTO', 'X')$q$),
+  'ID de item com menos de 10 caracteres é recusado');
+select check_(
+  t_erro($q$insert into itens (id, nome) values ('F2MORTO001', 'Repetido')$q$),
+  'ID de item repetido é recusado');
 
 insert into itens (id, nome, categoria, dado_arma, bonus, personagem_id) values
   ('F2ITM00005', 'Espada curta', 'equipamento', 'D6', '+1 dano', 'f2000001-0000-4000-8000-000000000001'),
