@@ -887,6 +887,12 @@ begin
   perform check_(v.personagem_id = 'f2000007-0000-4000-8000-000000000007'
     and not v.visivel_ao_jogador,
     'item de NPC entregue vira item de PC (visibilidade desligada)');
+  -- Entrega também vale para NPC como destino (loot, ajuste do dono).
+  perform entregar_item('F4ITM00004', 'f2000004-0000-4000-8000-000000000004');
+  select personagem_id, visivel_ao_jogador into v from itens where id = 'F4ITM00004';
+  perform check_(v.personagem_id = 'f2000004-0000-4000-8000-000000000004'
+    and not v.visivel_ao_jogador,
+    'mestre entrega item do armazém para NPC (loot)');
   perform check_(t_erro($q$select entregar_item('F4ITM00010',
     'f2000007-0000-4000-8000-000000000007')$q$),
     'entregar_item recusa item que já está em PC');

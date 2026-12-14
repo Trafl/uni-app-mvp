@@ -682,7 +682,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "entregar_item":
-{ Args: { "p_item": string,"p_pc": string }; Returns: undefined
+{ Args: { "p_destino": string,"p_item": string }; Returns: undefined
                            },
 "espaco_usado_storage":
 { Args: Record<PropertyKey, never>; Returns: number

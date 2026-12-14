@@ -48,10 +48,22 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
   const nomeJogador = `E2E Item Jogador ${Date.now()}`;
   const nomeMestre = `E2E Equipamento Mestre ${Date.now()}`;
   const nomeEntrega = `E2E Para Entrega ${Date.now()}`;
+  const nomeLoot = `E2E Para Loot ${Date.now()}`;
+  const nomeNpc = `E2E NPC Loot ${Date.now()}`;
   let idArmazem = '';
+  let idNpc = '';
 
   try {
     const pc = await pcAtivoDoJogador(tokenMestre);
+
+    // NPC de destino para simular loot (o jogador não vê o item na ficha).
+    const respostaNpc = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+      method: 'POST',
+      headers: { ...headersRest(tokenMestre), Prefer: 'return=representation' },
+      body: JSON.stringify({ tipo: 'NPC', nome: nomeNpc, liberado_ao_jogador: true }),
+    });
+    if (!respostaNpc.ok) throw new Error(`Falha ao criar NPC: ${await respostaNpc.text()}`);
+    idNpc = ((await respostaNpc.json()) as { id: string }[])[0].id;
 
     // Mestre: aba Armazém — cria dois itens e entrega um ao PC do jogador.
     const contextoMestre = await browser.newContext();
@@ -77,10 +89,20 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     await formMestre.getByRole('button', { name: 'Criar no armazém' }).click();
     const itemEntrega = paginaMestre.locator('.aba-itens__item', { hasText: nomeEntrega });
     await expect(itemEntrega).toBeVisible();
-    await itemEntrega.getByRole('button', { name: 'Entregar a PC' }).click();
-    await itemEntrega.getByLabel(/PC de destino/).selectOption(pc.id);
+    await itemEntrega.getByRole('button', { name: 'Entregar' }).click();
+    await itemEntrega.getByLabel(/Destino para entrega/).selectOption(pc.id);
     await itemEntrega.getByRole('button', { name: 'Confirmar entrega' }).click();
     await expect(paginaMestre.locator('.aba-itens__item', { hasText: nomeEntrega })).toHaveCount(0);
+
+    // Terceiro item: entregue ao NPC (loot). Sai do armazém e fica com ele.
+    await formMestre.locator('input').first().fill(nomeLoot);
+    await formMestre.getByRole('button', { name: 'Criar no armazém' }).click();
+    const itemLoot = paginaMestre.locator('.aba-itens__item', { hasText: nomeLoot });
+    await expect(itemLoot).toBeVisible();
+    await itemLoot.getByRole('button', { name: 'Entregar' }).click();
+    await itemLoot.getByLabel(/Destino para entrega/).selectOption(idNpc);
+    await itemLoot.getByRole('button', { name: 'Confirmar entrega' }).click();
+    await expect(paginaMestre.locator('.aba-itens__item', { hasText: nomeLoot })).toHaveCount(0);
     await contextoMestre.close();
 
     // Jogador: cria item na própria ficha e reivindica o do armazém pelo ID.
@@ -130,5 +152,12 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     await apagarItensPorNome(tokenMestre, nomeJogador);
     await apagarItensPorNome(tokenMestre, nomeMestre);
     await apagarItensPorNome(tokenMestre, nomeEntrega);
+    await apagarItensPorNome(tokenMestre, nomeLoot);
+    if (idNpc) {
+      await fetch(`${SUPABASE_URL}/rest/v1/personagens?id=eq.${idNpc}`, {
+        method: 'DELETE',
+        headers: headersRest(tokenMestre),
+      });
+    }
   }
 });
