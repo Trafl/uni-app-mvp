@@ -323,6 +323,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"liberacoes_pc": {
+                  Row: {
+                    "anotacoes": boolean,"atributos": boolean,"atualizado_em": string,"criado_em": string,"imagens": boolean,"itens": boolean,"jogador_email": string,"maestrias": boolean,"nivel_ameaca": boolean,"nome": boolean,"pericias": boolean,"personagem_id": string,"secoes": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anotacoes"?: boolean,"atributos"?: boolean,"atualizado_em"?: string,"criado_em"?: string,"imagens"?: boolean,"itens"?: boolean,"jogador_email": string,"maestrias"?: boolean,"nivel_ameaca"?: boolean,"nome"?: boolean,"pericias"?: boolean,"personagem_id": string,"secoes"?: boolean
+                  }
+                  Update: {
+                    "anotacoes"?: boolean,"atributos"?: boolean,"atualizado_em"?: string,"criado_em"?: string,"imagens"?: boolean,"itens"?: boolean,"jogador_email"?: string,"maestrias"?: boolean,"nivel_ameaca"?: boolean,"nome"?: boolean,"pericias"?: boolean,"personagem_id"?: string,"secoes"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "liberacoes_pc_jogador_email_fkey"
+      columns: ["jogador_email"]
+isOneToOne: false
+      referencedRelation: "usuarios_autorizados"
+      referencedColumns: ["email"]
+    },{
+      foreignKeyName: "liberacoes_pc_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"links": {
                   Row: {
                     "destino_id": string,"destino_tipo": string,"origem_id": string,"origem_tipo": string
@@ -629,6 +655,17 @@ isOneToOne: false
 "apagar_pasta":
 { Args: { "p_destino"?: string,"p_pasta": string }; Returns: number
                            },
+"as_":
+{ Args: { "p_email": string }; Returns: undefined
+                           },
+"check_":
+{ Args: { "p_cond": boolean,"p_msg": string }; Returns: undefined
+                           } |
+{ Args: { "p_nome": string,"p_ok": boolean }; Returns: undefined
+                           },
+"como_postgres":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "cor_ameaca":
 { Args: { "p_alvo": string,"p_referencia"?: string }; Returns: number
                            },
@@ -665,6 +702,9 @@ isOneToOne: false
 "pc_ativo":
 { Args: { "p_personagem": string }; Returns: boolean
                            },
+"pc_liberado":
+{ Args: { "p_parte": string,"p_personagem": string }; Returns: boolean
+                           },
 "pode_editar_ficha":
 { Args: { "p_personagem": string }; Returns: boolean
                            },
@@ -691,6 +731,9 @@ isOneToOne: false
                            },
 "sincronizar_referencias_midia":
 { Args: { "p_midia_ids": (string)[],"p_origem_id": string,"p_origem_tipo": string }; Returns: undefined
+                           },
+"t_erro":
+{ Args: { "p_sql": string }; Returns: boolean
                            },
 "transferir_item":
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined

@@ -16,6 +16,7 @@ import { EquipamentosAtivos } from './EquipamentosAtivos';
 import { ColaDeMesa } from './ColaDeMesa';
 import { EditorNotasMestre } from './EditorNotasMestre';
 import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
+import { PainelLiberacaoPc } from './PainelLiberacaoPc';
 import { ResumoAmeaca } from './ResumoAmeaca';
 import type { Papel } from '../auth/papel';
 
@@ -52,6 +53,7 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
           {tipoPersonagem === 'NPC' && papel === 'mestre' && (
             <PainelLiberacaoNpc personagemId={personagem.id} />
           )}
+          {tipoPersonagem === 'PC' && <PainelLiberacaoPc personagemId={personagem.id} />}
           {podeVerFicha && (
             <EditorCabecalho key={`cabecalho-${recarga}`} personagemId={personagem.id} />
           )}
@@ -103,6 +105,7 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
           key={`relacoes-${recarga}`}
           personagemId={personagem.id}
           podeEditar={papel === 'mestre' || tipoPersonagem === 'PC'}
+          email={email}
         />
       ),
     },

@@ -97,7 +97,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await contextoJogador.close();
   } finally {
     // Limpeza: só o mestre apaga NPC; o filtro por nome cobre restos de falhas.
-    await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E*`, {
+    await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E NPC*`, {
       method: 'DELETE',
       headers: headersRest(tokenMestre),
     });

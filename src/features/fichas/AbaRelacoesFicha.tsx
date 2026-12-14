@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
+import { FichaPcLiberada } from './FichaPcLiberada';
+import { listarLiberacoesParaMim } from './liberacaoPc';
 import {
   adicionarRelacao,
   atualizarRelacao,
@@ -13,6 +15,7 @@ import {
 type Props = {
   personagemId: string;
   podeEditar: boolean;
+  email: string;
 };
 
 export function coracoes(afinidade: number): string {
@@ -28,10 +31,14 @@ function afinidadeValida(texto: string): number | null {
 function LinhaRelacao({
   relacao,
   podeEditar,
+  podeAbrirFicha,
+  onAbrirFicha,
   onMudou,
 }: {
   relacao: RelacaoFicha;
   podeEditar: boolean;
+  podeAbrirFicha: boolean;
+  onAbrirFicha: () => void;
   onMudou: () => void;
 }) {
   const [editando, setEditando] = useState(false);
@@ -80,6 +87,11 @@ function LinhaRelacao({
         <span className="aba-relacoes__afinidade" title={`Afinidade ${relacao.afinidade}/10`}>
           {coracoes(relacao.afinidade)}
         </span>
+        {podeAbrirFicha && (
+          <button type="button" className="botao--secundario botao--pequeno" onClick={onAbrirFicha}>
+            Ver ficha
+          </button>
+        )}
         {podeEditar && !editando && (
           <button
             type="button"
@@ -143,9 +155,11 @@ function LinhaRelacao({
   );
 }
 
-export function AbaRelacoesFicha({ personagemId, podeEditar }: Props) {
+export function AbaRelacoesFicha({ personagemId, podeEditar, email }: Props) {
   const [relacoes, setRelacoes] = useState<RelacaoFicha[] | null>(null);
   const [alvos, setAlvos] = useState<AlvoRelacao[]>([]);
+  const [pcsLiberados, setPcsLiberados] = useState<Set<string>>(new Set());
+  const [fichaAberta, setFichaAberta] = useState<{ id: string; nome: string } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
 
@@ -153,11 +167,22 @@ export function AbaRelacoesFicha({ personagemId, podeEditar }: Props) {
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([buscarRelacoesFicha(personagemId), listarAlvosRelacao(personagemId)])
-      .then(([lista, listaAlvos]) => {
+    Promise.all([
+      buscarRelacoesFicha(personagemId),
+      listarAlvosRelacao(personagemId),
+      listarLiberacoesParaMim(),
+    ])
+      .then(([lista, listaAlvos, liberacoes]) => {
         if (!ativo) return;
         setRelacoes(lista);
         setAlvos(listaAlvos);
+        setPcsLiberados(
+          new Set(
+            liberacoes
+              .filter((l) => l.jogadorEmail === email.toLowerCase() && l.partes.nome)
+              .map((l) => l.personagemId),
+          ),
+        );
       })
       .catch((falha: unknown) => {
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
@@ -165,7 +190,7 @@ export function AbaRelacoesFicha({ personagemId, podeEditar }: Props) {
     return () => {
       ativo = false;
     };
-  }, [personagemId, recarga]);
+  }, [personagemId, recarga, email]);
 
   const [alvoNovo, setAlvoNovo] = useState('');
   const [afinidadeNova, setAfinidadeNova] = useState('5');
@@ -213,6 +238,15 @@ export function AbaRelacoesFicha({ personagemId, podeEditar }: Props) {
     );
   }
 
+  if (fichaAberta) {
+    return (
+      <FichaPcLiberada
+        personagem={fichaAberta}
+        onVoltar={() => setFichaAberta(null)}
+      />
+    );
+  }
+
   return (
     <section className="aba-relacoes">
       <h2>Relações</h2>
@@ -223,6 +257,10 @@ export function AbaRelacoesFicha({ personagemId, podeEditar }: Props) {
             key={relacao.id}
             relacao={relacao}
             podeEditar={podeEditar}
+            podeAbrirFicha={relacao.alvoTipo === 'PC' && pcsLiberados.has(relacao.alvoId)}
+            onAbrirFicha={() =>
+              setFichaAberta({ id: relacao.alvoId, nome: relacao.alvoNome })
+            }
             onMudou={recarregar}
           />
         ))}
