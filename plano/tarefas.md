@@ -334,6 +334,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* mover o nó não quebra o link, e o `/` encontra nomes repetidos pelo caminho.
 - [ ] **F6.5** Exibição dos links: nome do destino, "conteúdo não liberado" sem o nome, "conteúdo removido", e a lista "Referenciado por" no fim do documento. Link para PC mostra o nome, e abre a ficha só para o dono e o mestre. Na ficha de PC, a lista "Citado em" para o dono e o mestre. Um link não libera nada.
   - *Pronto quando:* o título de um nó não liberado não aparece para o jogador, e a lista "Referenciado por" só mostra nós visíveis.
+  - *Backlog (pedido do usuário em 18/12/2026):* dar separação/etiqueta visual aos links — no seletor do `/` destacar o tipo do alvo (Lore/PC/NPC/Item) e, na exibição, um marcador de tipo junto ao nome do destino.
 - [ ] **F6.6** Ícone de pasta (pixel art, 32 × 32) e capa de documento (até 1600 px). Capa aparece no topo, com toque para ampliar em tela cheia. Texto com imagens embutidas (`midia:ID`), com o botão "Inserir imagem".
   - *Depende de:* F3.4, F3.9.
   - *Pronto quando:* a capa amplia em tela cheia, e o texto guarda `midia:ID`.
