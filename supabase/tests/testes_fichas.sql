@@ -1729,7 +1729,100 @@ select check_(
   'afinidade 10 passa');
 delete from relacoes
 where personagem_id = 'f2000001-0000-4000-8000-000000000001'
-  and alvo_id in ('f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005');
+and alvo_id in ('f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005');
+
+-- ---------- RELAÇÕES — PERMISSÃO (F5.5) ----------
+-- Fixtures como postgres (ignora RLS): uma relação da Dona para NPC
+-- liberado, uma da Outra para o mesmo NPC e uma da Dona para NPC oculto
+-- (simula alvo que ficou oculto depois de relacionado).
+select como_postgres();
+insert into relacoes (personagem_id, alvo_id, afinidade, nota_curta) values
+  ('f2000001-0000-4000-8000-000000000001', 'f2000004-0000-4000-8000-000000000004', 5, 'r1'),
+  ('f2000007-0000-4000-8000-000000000007', 'f2000004-0000-4000-8000-000000000004', 3, 'r2'),
+  ('f2000001-0000-4000-8000-000000000001', 'f2000005-0000-4000-8000-000000000005', 2, 'r3')
+on conflict (personagem_id, alvo_id) do update
+  set afinidade = excluded.afinidade, nota_curta = excluded.nota_curta;
+
+-- Dona: vê as próprias relações com alvo visível; a do NPC oculto some.
+select as_('f2.dona@exemplo.com');
+do $$
+declare v int; t text;
+begin
+  select count(*) into v from relacoes
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(v = 1, 'dona vê só a relação com alvo visível do próprio PC');
+  select count(*) into v from relacoes;
+  perform check_(v = 1, 'dona não vê relações de PCs alheios');
+  select nota_curta into t from relacoes
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001';
+  perform check_(t = 'r1', 'relação visível é a do NPC liberado');
+end $$;
+
+-- Dona: não cria relação em ficha alheia nem com alvo invisível; cria com PC.
+select check_(
+  t_erro($q$insert into relacoes (personagem_id, alvo_id, afinidade)
+    values ('f2000007-0000-4000-8000-000000000007', 'f2000004-0000-4000-8000-000000000004', 5)$q$),
+  'jogadora não cria relação na ficha de PC alheio');
+select check_(
+  t_erro($q$insert into relacoes (personagem_id, alvo_id, afinidade)
+    values ('f2000001-0000-4000-8000-000000000001', 'f2000005-0000-4000-8000-000000000005', 5)$q$),
+  'jogadora não cria relação com NPC não liberado');
+select check_(
+  not t_erro($q$insert into relacoes (personagem_id, alvo_id, afinidade)
+    values ('f2000001-0000-4000-8000-000000000001', 'f2000007-0000-4000-8000-000000000007', 4)$q$),
+  'jogadora cria relação com outro PC');
+delete from relacoes
+where personagem_id = 'f2000001-0000-4000-8000-000000000001'
+  and alvo_id = 'f2000007-0000-4000-8000-000000000007';
+
+-- Dona: edita a própria relação; update/delete em relação alheia some 0 linhas.
+do $$
+declare v int;
+begin
+  update relacoes set afinidade = 6
+  where personagem_id = 'f2000001-0000-4000-8000-000000000001'
+    and alvo_id = 'f2000004-0000-4000-8000-000000000004';
+  get diagnostics v = row_count;
+  perform check_(v = 1, 'dona edita a própria relação');
+  update relacoes set afinidade = 9
+  where personagem_id = 'f2000007-0000-4000-8000-000000000007';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'dona não edita relação de PC alheio');
+  delete from relacoes
+  where personagem_id = 'f2000007-0000-4000-8000-000000000007';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'dona não apaga relação de PC alheio');
+end $$;
+
+-- Outra jogadora: vê só a própria relação; a da Dona (mesmo com alvo
+-- liberado) continua invisível.
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int; t text;
+begin
+  select count(*) into v from relacoes;
+  perform check_(v = 1, 'outra jogadora vê só as próprias relações');
+  select nota_curta into t from relacoes;
+  perform check_(t = 'r2', 'relação visível para a outra é a do próprio PC');
+end $$;
+
+-- Mestre: vê todas, inclusive a de alvo oculto.
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  select count(*) into v from relacoes
+  where personagem_id in ('f2000001-0000-4000-8000-000000000001',
+                          'f2000007-0000-4000-8000-000000000007');
+  perform check_(v = 3, 'mestre vê todas as relações, inclusive alvo oculto');
+end $$;
+
+select como_postgres();
+delete from relacoes
+where (personagem_id, alvo_id) in (
+  ('f2000001-0000-4000-8000-000000000001', 'f2000004-0000-4000-8000-000000000004'),
+  ('f2000007-0000-4000-8000-000000000007', 'f2000004-0000-4000-8000-000000000004'),
+  ('f2000001-0000-4000-8000-000000000001', 'f2000005-0000-4000-8000-000000000005'));
 
 -- ---------- LIBERAÇÃO DE FICHA DE PC (F2.20) ----------
 -- Dona libera partes do próprio PC para outra jogadora, por parte.
