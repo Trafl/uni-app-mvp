@@ -146,6 +146,7 @@ export type ItemArmazem = {
   categoria: CategoriaItem;
   dado_arma: string | null;
   bonus: string;
+  ativo: boolean;
 };
 
 // Armazém: itens sem dono. A policy de leitura só devolve tudo para o mestre;
@@ -153,7 +154,7 @@ export type ItemArmazem = {
 export async function buscarItensArmazem(): Promise<ItemArmazem[]> {
   const { data, error } = await supabase
     .from('itens')
-    .select('id, nome, categoria, dado_arma, bonus')
+    .select('id, nome, categoria, dado_arma, bonus, ativo')
     .is('personagem_id', null)
     .order('nome')
     .order('id');

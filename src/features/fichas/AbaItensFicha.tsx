@@ -3,6 +3,7 @@ import { supabase } from '../../shared/supabase';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { FormularioItem } from '../itens/FormularioItem';
 import { AcoesItemFicha } from '../itens/AcoesItemFicha';
+import { GradeItens } from '../itens/GradeItens';
 import { reivindicarItem, definirAtivoItem, definirVisivelItem } from '../itens/itens';
 
 export type ItemFicha = {
@@ -31,60 +32,29 @@ export async function buscarItensFicha(personagemId: string): Promise<ItemFicha[
   }));
 }
 
-function ListaItens({
-  itens,
-  rotulo,
+function ConteudoItem({
+  item,
   acoes,
 }: {
-  itens: ItemFicha[];
-  rotulo: string;
-  acoes?: (item: ItemFicha) => ReactNode;
+  item: ItemFicha;
+  acoes?: ReactNode;
 }) {
-  if (itens.length === 0) return null;
   return (
-    <section className="aba-itens__grupo">
-      <h4>{rotulo}</h4>
-      <ul className="aba-itens__lista">
-        {itens.map((item) => (
-          <li key={item.id} className="aba-itens__item">
-            <h4>
-              {item.nome}
-              {acoes?.(item)}
-            </h4>
-            {item.categoria === 'equipamento' && (item.dado_arma || item.bonus.trim() !== '') && (
-              <p className="aba-itens__detalhes">
-                {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
-                {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
-              </p>
-            )}
-            {item.descricao_md.trim() !== '' && (
-              <MarkdownTexto>{item.descricao_md}</MarkdownTexto>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function GrupoItens({
-  titulo,
-  itens,
-  acoes,
-}: {
-  titulo: string;
-  itens: ItemFicha[];
-  acoes?: (item: ItemFicha) => ReactNode;
-}) {
-  const ativos = itens.filter((item) => item.ativo);
-  const inativos = itens.filter((item) => !item.ativo);
-  if (itens.length === 0) return null;
-  return (
-    <section className="aba-itens__categoria">
-      <h3>{titulo}</h3>
-      <ListaItens itens={ativos} rotulo="Ativos" acoes={acoes} />
-      <ListaItens itens={inativos} rotulo="Inativos" acoes={acoes} />
-    </section>
+    <>
+      <h4>
+        {item.nome}
+        {acoes}
+      </h4>
+      {item.categoria === 'equipamento' && (item.dado_arma || item.bonus.trim() !== '') && (
+        <p className="aba-itens__detalhes">
+          {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
+          {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
+        </p>
+      )}
+      {item.descricao_md.trim() !== '' && (
+        <MarkdownTexto>{item.descricao_md}</MarkdownTexto>
+      )}
+    </>
   );
 }
 
@@ -238,9 +208,6 @@ export function AbaItensFicha({
     );
   }
 
-  const equipamentos = itens.filter((item) => item.categoria === 'equipamento');
-  const comuns = itens.filter((item) => item.categoria === 'item');
-
   function renderizarAcoes(item: ItemFicha): ReactNode {
     return (
       <>
@@ -310,14 +277,12 @@ export function AbaItensFicha({
       {itens.length === 0 ? (
         <p className="texto-suave">Nenhum item.</p>
       ) : (
-        <>
-          <GrupoItens
-            titulo="Equipamentos"
-            itens={equipamentos}
-            acoes={renderizarAcoes}
-          />
-          <GrupoItens titulo="Itens" itens={comuns} acoes={renderizarAcoes} />
-        </>
+        <GradeItens
+          itens={itens}
+          renderizarItem={(item) => (
+            <ConteudoItem item={item} acoes={renderizarAcoes(item)} />
+          )}
+        />
       )}
     </section>
   );

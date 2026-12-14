@@ -139,7 +139,8 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await pagina.getByRole('button', { name: /E2E NPC Liberado/ }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toHaveCount(0);
 
-    // Reativa: volta a aparecer.
+    // Reativa: o item foi para a aba Inativos; volta a aparecer para o jogador.
+    await paginaMestre.getByRole('tab', { name: /Inativos/ }).click();
     await itemNaFicha.getByRole('button', { name: 'Ativar' }).click();
     await pagina.reload();
     await pagina.getByRole('button', { name: 'NPCs' }).click();
