@@ -70,7 +70,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     await injetarSessao(contextoMestre, MESTRE);
     const paginaMestre = await contextoMestre.newPage();
     await paginaMestre.goto('/');
-    await paginaMestre.getByRole('button', { name: 'Armazém' }).click();
+    await paginaMestre.getByRole('button', { name: 'Armazém', exact: true }).click();
 
     const formMestre = paginaMestre.locator('.form-item');
     await expect(formMestre).toBeVisible();
