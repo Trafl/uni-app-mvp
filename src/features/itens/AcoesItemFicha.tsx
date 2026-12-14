@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   entregarItem,
+  listarDestinosEntrega,
   listarPcsDestino,
   retirarItem,
   transferirItem,
@@ -12,13 +13,14 @@ type Modo = 'transferir' | 'retirar' | 'entregar';
 const ROTULOS: Record<Modo, { acao: string; confirmar: string }> = {
   transferir: { acao: 'Transferir', confirmar: 'Confirmar transferência' },
   retirar: { acao: 'Retirar', confirmar: 'Retirar' },
-  entregar: { acao: 'Entregar a PC', confirmar: 'Confirmar entrega' },
+  entregar: { acao: 'Entregar', confirmar: 'Confirmar entrega' },
 };
 
 // Ações de item por papel (spec 6.4/6.5/6.7):
 // - transferir: jogador passa item da própria ficha para outro PC ativo;
 // - retirar: só o mestre, o item volta ao armazém;
-// - entregar: só o mestre, item do armazém/NPC vai para um PC ativo.
+// - entregar: só o mestre, item do armazém/NPC vai para PC ativo ou NPC
+//   (simula loot; entrega a PC arquivado continua recusada pela RPC).
 export function AcoesItemFicha({
   itemId,
   modo,
@@ -32,7 +34,7 @@ export function AcoesItemFicha({
   aoConcluir: () => void;
 }) {
   const [aberto, setAberto] = useState(false);
-  const [pcs, setPcs] = useState<PcDestino[] | null>(null);
+  const [pcs, setPcs] = useState<(PcDestino & { tipo?: 'PC' | 'NPC' })[] | null>(null);
   const [destino, setDestino] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -40,7 +42,8 @@ export function AcoesItemFicha({
   useEffect(() => {
     if (!aberto || modo === 'retirar' || pcs !== null) return;
     let ativo = true;
-    listarPcsDestino(excluirPcId)
+    const carregar = modo === 'entregar' ? listarDestinosEntrega : () => listarPcsDestino(excluirPcId);
+    carregar()
       .then((lista) => {
         if (ativo) setPcs(lista);
       })
@@ -102,14 +105,15 @@ export function AcoesItemFicha({
   return (
     <span className="acoes-item acoes-item--aberto">
       <select
-        aria-label={`PC de destino para ${ROTULOS[modo].acao.toLowerCase()}`}
+        aria-label={`Destino para ${ROTULOS[modo].acao.toLowerCase()}`}
         value={destino}
         onChange={(evento) => setDestino(evento.target.value)}
       >
-        <option value="">Escolher PC...</option>
+        <option value="">{modo === 'entregar' ? 'Escolher PC ou NPC...' : 'Escolher PC...'}</option>
         {(pcs ?? []).map((pc) => (
           <option key={pc.id} value={pc.id}>
             {pc.nome}
+            {pc.tipo === 'NPC' ? ' (NPC)' : ''}
           </option>
         ))}
       </select>

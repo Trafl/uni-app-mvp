@@ -74,12 +74,13 @@ export async function retirarItem(itemId: string): Promise<void> {
   if (error) throw error;
 }
 
-// Entrega do mestre (spec 6.7): item do armazém ou de NPC vai para um PC
-// ativo e passa a seguir as regras de item de PC.
-export async function entregarItem(itemId: string, pcId: string): Promise<void> {
+// Entrega do mestre: item do armazém ou de NPC vai para um PC ativo ou para
+// um NPC (loot, spec 6.7) e passa a seguir as regras do destino — em PC ou
+// NPC a flag "visível ao jogador" fica desligada até o mestre ligar.
+export async function entregarItem(itemId: string, destinoId: string): Promise<void> {
   const { error } = await supabase.rpc('entregar_item', {
     p_item: itemId,
-    p_pc: pcId,
+    p_destino: destinoId,
   });
   if (error) throw error;
 }
@@ -102,6 +103,17 @@ export async function listarPcsDestino(excluirId?: string): Promise<PcDestino[]>
   const { data, error } = await query;
   if (error) throw error;
   return data ?? [];
+}
+
+// Destinos da entrega do mestre: PCs ativos e NPCs (todos visíveis para ele).
+export async function listarDestinosEntrega(): Promise<(PcDestino & { tipo: 'PC' | 'NPC' })[]> {
+  const { data, error } = await supabase
+    .from('personagens')
+    .select('id, nome, tipo')
+    .or('and(tipo.eq.PC,ativo.eq.true),tipo.eq.NPC')
+    .order('nome');
+  if (error) throw error;
+  return (data ?? []).map((p) => ({ id: p.id, nome: p.nome, tipo: p.tipo as 'PC' | 'NPC' }));
 }
 
 export type ItemArmazem = {
