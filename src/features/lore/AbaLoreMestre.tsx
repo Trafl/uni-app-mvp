@@ -18,6 +18,8 @@ import {
   type NoLoreArvore,
 } from './lore';
 import { listarFichasPc, type FichaPcResumo } from '../fichas/fichasMestre';
+import { ComandoLink } from '../links/ComandoLink';
+import { sincronizarLinks } from '../links/links';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
 // documentos com criar, renomear, mover, editar conteúdo/data e apagar.
@@ -649,18 +651,20 @@ function EdicaoDocumento({
       className="lore-form lore-documento"
       onSubmit={(evento) => {
         evento.preventDefault();
-        onExecutar(() =>
-          atualizarNoLore(no.id, {
+        onExecutar(async () => {
+          await atualizarNoLore(no.id, {
             conteudo_md: conteudo,
             ano_mundo: ano.trim() === '' ? null : Number.parseInt(ano, 10),
             texto_data: textoData.trim() === '' ? null : textoData.trim(),
-          }),
-        );
+          });
+          // A tabela links é derivada do texto (spec 7.8).
+          await sincronizarLinks('no', no.id, conteudo);
+        });
       }}
     >
       <label className="campo">
-        <span>Conteúdo (markdown)</span>
-        <textarea
+        <span>Conteúdo (markdown — digite / para linkar)</span>
+        <ComandoLink
           rows={10}
           value={conteudo}
           onChange={(evento) => setConteudo(evento.target.value)}

@@ -36,12 +36,12 @@ test('árvore de lore: criar, editar, mover e apagar', async ({ page }) => {
     const linhaDoc = linhaCom(page, nomeDoc);
     await expect(linhaDoc).toBeVisible({ timeout: 15_000 });
     await linhaDoc.getByRole('button', { name: nomeDoc }).click();
-    await page.getByLabel('Conteúdo (markdown)').fill('# Conteúdo de teste');
+    await page.locator('.lore-documento textarea').fill('# Conteúdo de teste');
     await formAberto(page).getByRole('button', { name: 'Salvar' }).click();
     // Salvar fecha o editor; reabre para conferir o conteúdo gravado.
-    await expect(page.getByLabel('Conteúdo (markdown)')).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.locator('.lore-documento textarea')).toHaveCount(0, { timeout: 15_000 });
     await linhaCom(page, nomeDoc).getByRole('button', { name: nomeDoc }).click();
-    await expect(page.getByLabel('Conteúdo (markdown)')).toHaveValue('# Conteúdo de teste');
+    await expect(page.locator('.lore-documento textarea')).toHaveValue('# Conteúdo de teste');
     await formAberto(page).getByRole('button', { name: 'Fechar' }).click();
 
     // Renomeia o documento.

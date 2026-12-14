@@ -2252,3 +2252,84 @@ select as_('f2.mestre@exemplo.com');
 delete from liberacoes_lore where no_id::text like 'f63000%';
 delete from nos_lore where id::text like 'f63000%';
 select como_postgres();
+
+-- ---------- LINKS DO COMANDO / (F6.4) ----------
+-- A tabela links é derivada do markdown; aqui ficam as regras de escrita:
+-- origem 'no' só do mestre, origem 'maestria' aponta para
+-- maestrias_personagem.id, e um link nunca libera o destino.
+select como_postgres();
+delete from links where origem_id::text like 'f64000%'
+  or origem_id = 'f2a00001-0000-4000-8000-000000000001';
+delete from nos_lore where id::text like 'f64000%';
+delete from itens where id = 'F6LNKITM01';
+
+select as_('f2.mestre@exemplo.com');
+insert into nos_lore (id, tipo, titulo) values
+  ('f6400001-0000-4000-8000-000000000001', 'pasta', 'Reino dos Links');
+insert into nos_lore (id, tipo, titulo, pai_id) values
+  ('f6400002-0000-4000-8000-000000000002', 'documento', 'Crônica linkada',
+   'f6400001-0000-4000-8000-000000000001'),
+  ('f6400003-0000-4000-8000-000000000003', 'documento', 'Segredo linkado',
+   'f6400001-0000-4000-8000-000000000001');
+insert into itens (id, nome, personagem_id) values
+  ('F6LNKITM01', 'Pingente', 'f2000001-0000-4000-8000-000000000001');
+
+-- Mestre linka de um documento para pasta, PC e item.
+insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+  ('no', 'f6400002-0000-4000-8000-000000000002', 'no',
+   'f6400001-0000-4000-8000-000000000001'),
+  ('no', 'f6400002-0000-4000-8000-000000000002', 'personagem',
+   'f2000001-0000-4000-8000-000000000001'),
+  ('no', 'f6400002-0000-4000-8000-000000000002', 'item', 'F6LNKITM01');
+select check_(
+  (select count(*) from links where origem_id = 'f6400002-0000-4000-8000-000000000002') = 3,
+  'mestre grava links de lore para nó, personagem e item');
+
+-- Jogadora não escreve link com origem 'no' (só mestre edita lore).
+select as_('f2.dona@exemplo.com');
+select check_(
+  t_erro($q$insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+    ('no', 'f6400002-0000-4000-8000-000000000002', 'no',
+     'f6400001-0000-4000-8000-000000000001')$q$),
+  'jogadora não cria link em documento de lore');
+
+-- Origem 'maestria' resolve a ficha por maestrias_personagem.id: a dona
+-- linka da própria maestria; um id de maestria alheia é recusado.
+insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+  ('maestria', 'f2a00001-0000-4000-8000-000000000001', 'item', 'F6LNKITM01');
+select check_(
+  exists (select 1 from links where origem_tipo = 'maestria'
+          and origem_id = 'f2a00001-0000-4000-8000-000000000001'),
+  'jogadora linka da própria maestria (origem = maestrias_personagem.id)');
+select check_(
+  t_erro($q$insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+    ('maestria', 'f2a00006-0000-4000-8000-000000000006', 'item', 'F6LNKITM01')$q$),
+  'jogadora não linka da maestria de NPC alheio');
+
+-- Um link não libera nada: liberar o documento que cita o segredo não
+-- mostra o segredo para a jogadora.
+select as_('f2.mestre@exemplo.com');
+insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+  ('no', 'f6400002-0000-4000-8000-000000000002', 'no',
+   'f6400003-0000-4000-8000-000000000003');
+insert into liberacoes_lore (no_id, personagem_id, modo) values
+  ('f6400002-0000-4000-8000-000000000002',
+   'f2000001-0000-4000-8000-000000000001', 'so_no');
+select as_('f2.dona@exemplo.com');
+select check_(
+  exists (select 1 from nos_lore where id = 'f6400002-0000-4000-8000-000000000002')
+    and not exists (select 1 from nos_lore where id = 'f6400003-0000-4000-8000-000000000003'),
+  'link não libera o destino: segredo continua oculto');
+select check_(
+  (select count(*) from links
+   where origem_tipo = 'no' and origem_id = 'f6400002-0000-4000-8000-000000000002') >= 1,
+  'jogadora vê os links do documento liberado');
+
+-- Limpeza dos fixtures de links (F6.4).
+select as_('f2.mestre@exemplo.com');
+delete from links where origem_id::text like 'f64000%'
+  or origem_id = 'f2a00001-0000-4000-8000-000000000001';
+delete from liberacoes_lore where no_id::text like 'f64000%';
+delete from nos_lore where id::text like 'f64000%';
+delete from itens where id = 'F6LNKITM01';
+select como_postgres();
