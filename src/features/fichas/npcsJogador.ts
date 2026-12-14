@@ -2,6 +2,20 @@ import { supabase } from '../../shared/supabase';
 import { buscarSecoes, type SecaoComEntradas } from './secoes';
 import { lerCamposEntrada, type CampoEntrada } from './camposEntrada';
 import { CODIGOS_ATRIBUTO, type AtributoFicha } from './atributos';
+import {
+  montarVisaoCalculo,
+  type BonusFicha,
+  type FichaSistema,
+  type VisaoCalculo,
+} from './calculo';
+import {
+  buscarCaminhos,
+  buscarMaestrias,
+  buscarPericias,
+  type CaminhoFicha,
+  type MaestriaFicha,
+  type PericiaFicha,
+} from './maestriasPericias';
 
 export type NpcListaItem = {
   id: string;
@@ -34,6 +48,12 @@ export type FichaNpcLeitura = {
   cabecalho: CampoCabecalhoLeitura[];
   secoes: SecaoLeitura[];
   textos: TextoLeitura[];
+  sistema: FichaSistema | null;
+  visao: VisaoCalculo | null;
+  bonus: BonusFicha[];
+  maestrias: MaestriaFicha[];
+  pericias: PericiaFicha[];
+  caminhos: CaminhoFicha[];
 };
 
 const ROTULOS_TEXTO: Record<string, string> = {
@@ -58,26 +78,44 @@ export async function listarNpcsJogador(): Promise<NpcListaItem[]> {
 }
 
 export async function buscarFichaNpcLeitura(personagemId: string): Promise<FichaNpcLeitura> {
-  const [atributos, cabecalho, secoes, textos] = await Promise.all([
-    supabase
-      .from('atributos_personagem')
-      .select('codigo, valor, dado, principal, sacrificio_percentual')
-      .eq('personagem_id', personagemId),
-    supabase
-      .from('campos_cabecalho')
-      .select('chave, valor')
-      .eq('personagem_id', personagemId)
-      .order('ordem'),
-    buscarSecoes(personagemId),
-    supabase
-      .from('textos_personagem')
-      .select('tipo, texto_md')
-      .eq('personagem_id', personagemId),
-  ]);
+  const [atributos, cabecalho, secoes, textos, sistema, bonus, maestrias, pericias, caminhos] =
+    await Promise.all([
+      supabase
+        .from('atributos_personagem')
+        .select('codigo, valor, dado, principal, sacrificio_percentual')
+        .eq('personagem_id', personagemId),
+      supabase
+        .from('campos_cabecalho')
+        .select('chave, valor')
+        .eq('personagem_id', personagemId)
+        .order('ordem'),
+      buscarSecoes(personagemId),
+      supabase
+        .from('textos_personagem')
+        .select('tipo, texto_md')
+        .eq('personagem_id', personagemId)
+        .eq('tipo', 'anotacoes'),
+      supabase
+        .from('ficha_sistema')
+        .select('*')
+        .eq('personagem_id', personagemId)
+        .maybeSingle(),
+      supabase
+        .from('bonus_ficha')
+        .select('*')
+        .eq('personagem_id', personagemId)
+        .order('ordem')
+        .order('criado_em'),
+      buscarMaestrias(personagemId),
+      buscarPericias(personagemId),
+      buscarCaminhos(personagemId),
+    ]);
 
   if (atributos.error) throw atributos.error;
   if (cabecalho.error) throw cabecalho.error;
   if (textos.error) throw textos.error;
+  if (sistema.error) throw sistema.error;
+  if (bonus.error) throw bonus.error;
 
   const secoesLeitura: SecaoLeitura[] = (secoes as SecaoComEntradas[]).map((secao) => ({
     nome: secao.nome,
@@ -88,21 +126,43 @@ export async function buscarFichaNpcLeitura(personagemId: string): Promise<Ficha
     })),
   }));
 
+  const atributosFicha = (atributos.data ?? [])
+    .map((a) => ({
+      codigo: a.codigo as AtributoFicha['codigo'],
+      valor: a.valor,
+      dado: a.dado,
+      principal: a.principal,
+      sacrificioPercentual: a.sacrificio_percentual ?? 0,
+    }))
+    .sort(
+      (a, b) => CODIGOS_ATRIBUTO.indexOf(a.codigo) - CODIGOS_ATRIBUTO.indexOf(b.codigo),
+    );
+
+  const sistemaFicha = sistema.data;
+  const bonusLista = bonus.data ?? [];
+  const visao =
+    sistemaFicha && atributosFicha.length > 0
+      ? montarVisaoCalculo({
+          sistema: sistemaFicha,
+          atributos: atributosFicha,
+          bonus: bonusLista,
+          maestrias: maestrias.map((m) => ({
+            atributo: m.atributo as AtributoFicha['codigo'],
+            acoesExtras: m.acoes_extras,
+          })),
+        })
+      : null;
+
   return {
-    atributos: (atributos.data ?? [])
-      .map((a) => ({
-        codigo: a.codigo as AtributoFicha['codigo'],
-        valor: a.valor,
-        dado: a.dado,
-        principal: a.principal,
-        sacrificioPercentual: a.sacrificio_percentual ?? 0,
-      }))
-      .sort(
-        (a, b) =>
-          CODIGOS_ATRIBUTO.indexOf(a.codigo) - CODIGOS_ATRIBUTO.indexOf(b.codigo),
-      ),
+    atributos: atributosFicha,
     cabecalho: cabecalho.data ?? [],
     secoes: secoesLeitura,
     textos: (textos.data ?? []).map((t) => ({ tipo: t.tipo, textoMd: t.texto_md })),
+    sistema: sistemaFicha,
+    visao,
+    bonus: bonusLista,
+    maestrias,
+    pericias,
+    caminhos,
   };
 }

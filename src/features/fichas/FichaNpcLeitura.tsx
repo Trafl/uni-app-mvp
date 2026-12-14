@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { formatarInteiro } from './calculo';
+import {
+  BonusNpc,
+  EnergiaNpc,
+  MaestriasNpc,
+  PassivosNpc,
+  PericiasNpc,
+  RecursosNpc,
+} from './BlocosNpcLeitura';
 import {
   buscarFichaNpcLeitura,
   rotuloTextoFicha,
@@ -50,6 +59,11 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
           {dados.atributos.length > 0 && (
             <section className="editor-atributos ficha-npc-leitura__secao">
               <h2>Atributos</h2>
+              {dados.visao && (
+                <p className="texto-suave">
+                  Poder total: <strong>{formatarInteiro(dados.visao.passivos.poderTotal)}</strong>
+                </p>
+              )}
               <div className="atributos-grade">
                 {dados.atributos.map((atributo) => (
                   <div
@@ -66,6 +80,17 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
               </div>
             </section>
           )}
+
+          {dados.sistema && dados.visao && (
+            <>
+              <RecursosNpc sistema={dados.sistema} visao={dados.visao} />
+              <PassivosNpc visao={dados.visao} />
+              <EnergiaNpc sistema={dados.sistema} caminhos={dados.caminhos} />
+              <BonusNpc bonus={dados.bonus} />
+            </>
+          )}
+          <MaestriasNpc maestrias={dados.maestrias} />
+          <PericiasNpc pericias={dados.pericias} />
 
           {dados.cabecalho.length > 0 && (
             <section className="ficha-npc-leitura__secao">

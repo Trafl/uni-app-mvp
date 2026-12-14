@@ -3,10 +3,12 @@ import {
   buscarLiberacaoNpc,
   definirFlagNpc,
   definirVisibilidadeItem,
+  definirVisibilidadeLinha,
   definirVisibilidadeTexto,
   type FlagPersonagemNpc,
   type ItemVisibilidade,
   type LiberacaoNpc,
+  type TabelaLinhaVisivel,
   type TextoVisibilidade,
 } from './liberacaoNpc';
 
@@ -80,6 +82,20 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
       setDados((d) =>
         d
           ? { ...d, textos: d.textos.map((t) => (t.tipo === texto.tipo ? { ...t, visivel: !t.visivel } : t)) }
+          : d,
+      );
+    });
+  }
+
+  function alternarLinha(tabela: TabelaLinhaVisivel, chave: 'maestrias' | 'pericias', item: ItemVisibilidade) {
+    void alternar(`${tabela}-${item.id}`, async () => {
+      await definirVisibilidadeLinha(tabela, item.id, !item.visivel);
+      setDados((d) =>
+        d
+          ? {
+              ...d,
+              [chave]: d[chave].map((i) => (i.id === item.id ? { ...i, visivel: !i.visivel } : i)),
+            }
           : d,
       );
     });
@@ -167,6 +183,39 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
           ))}
         </fieldset>
       )}
+      {dados.maestrias.length > 0 && (
+        <fieldset className="liberacao-npc__grupo">
+          <legend>Maestrias (por item)</legend>
+          {dados.maestrias.map((maestria) => (
+            <label key={maestria.id} className="liberacao-npc__item">
+              <input
+                type="checkbox"
+                checked={maestria.visivel}
+                disabled={ocupado === `maestrias_personagem-${maestria.id}`}
+                onChange={() => alternarLinha('maestrias_personagem', 'maestrias', maestria)}
+              />
+              {maestria.rotulo}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {dados.pericias.length > 0 && (
+        <fieldset className="liberacao-npc__grupo">
+          <legend>Perícias (por item)</legend>
+          {dados.pericias.map((pericia) => (
+            <label key={pericia.id} className="liberacao-npc__item">
+              <input
+                type="checkbox"
+                checked={pericia.visivel}
+                disabled={ocupado === `pericias_personagem-${pericia.id}`}
+                onChange={() => alternarLinha('pericias_personagem', 'pericias', pericia)}
+              />
+              {pericia.rotulo}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <p className="liberacao-npc__dica">Recursos, passivos, energia e bônus seguem a marcação "Atributos". Maestrias e perícias têm marcação própria em cada item.</p>
       <p className="liberacao-npc__dica">Ícone e retrato são liberados individualmente nos cartões de imagem abaixo.</p>
     </section>
   );

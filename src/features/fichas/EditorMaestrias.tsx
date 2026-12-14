@@ -26,11 +26,11 @@ import {
   ROTULO_RARIDADE,
   ROTULO_TIPO_MAESTRIA,
   salvarOrdemMaestrias,
+  textoProximoNivelMaestria,
   TIPOS_MAESTRIA,
   type CamposMaestria,
   type MaestriaFicha,
 } from './maestriasPericias';
-import { proximoNivel } from './regras/maestrias';
 import { MAESTRIAS_POR_ATRIBUTO_MAX, NIVEL_MAESTRIA_MAX } from './regras/tabelas';
 import { TextoAntigo } from './TextoAntigo';
 
@@ -83,19 +83,10 @@ function mensagemErro(erro: unknown): string {
 }
 
 function textoProximoNivel(r: Rascunho): string {
-  const tipo = r.tipo;
   const nivel = Number.parseInt(r.nivel, 10);
   const pontos = Number.parseInt(r.pontos, 10);
   if (!Number.isFinite(nivel) || !Number.isFinite(pontos)) return '';
-  const p = proximoNivel({ tipo, nivel, pontos });
-  if (p.tipoReset) return 'Maestria de reset — sobe no próximo reset.';
-  if (p.travada) {
-    return `Nível máximo (${NIVEL_MAESTRIA_MAX}). Sobe quando o dado do atributo aumentar.`;
-  }
-  if (p.faltaParaProximo === 0) {
-    return `Pontos suficientes para o nível ${p.proximoNivel}.`;
-  }
-  return `Próximo nível ${p.proximoNivel}: faltam ${p.faltaParaProximo} pontos (custo ${p.custoProximo}).`;
+  return textoProximoNivelMaestria({ tipo: r.tipo, nivel, pontos });
 }
 
 function LinhaMaestria({
