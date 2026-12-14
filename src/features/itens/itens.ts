@@ -47,6 +47,17 @@ export async function criarItem(novo: NovoItem): Promise<string> {
   return data.id;
 }
 
+// Reivindicação (spec 6.3): o jogador digita o ID e o item sai do armazém
+// para a ficha em uma única operação no banco — duas reivindicações do mesmo
+// item deixam só uma vencedora.
+export async function reivindicarItem(itemId: string, personagemId: string): Promise<void> {
+  const { error } = await supabase.rpc('reivindicar_item', {
+    p_item: itemId.trim(),
+    p_personagem: personagemId,
+  });
+  if (error) throw error;
+}
+
 export type ItemArmazem = {
   id: string;
   nome: string;

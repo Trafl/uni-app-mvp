@@ -97,6 +97,8 @@ where personagem_id in (
   'f2000001-0000-4000-8000-000000000001', 'f2000003-0000-4000-8000-000000000003',
   'f2000004-0000-4000-8000-000000000004', 'f2000005-0000-4000-8000-000000000005',
   'f2000006-0000-4000-8000-000000000006');
+-- itens de fixture das seções F4.x são recriados; limpa sobras de runs anteriores
+delete from itens where id like 'F4ITM%';
 -- restaura as liberações dos NPCs de fixture (podem ter sido alteradas pela UI do painel)
 update personagens set liberado_ao_jogador = true,  atributos_liberados_ao_jogador = true,  nivel_ameaca_liberado = false where id = 'f2000004-0000-4000-8000-000000000004';
 update personagens set liberado_ao_jogador = false, atributos_liberados_ao_jogador = false, nivel_ameaca_liberado = false where id = 'f2000005-0000-4000-8000-000000000005';
@@ -762,6 +764,57 @@ begin
   perform check_(v is null, 'mestre cria item no armazém');
 end $$;
 
+select como_postgres();
+
+-- ---------- REIVINDICAÇÃO PELO ID (F4.3) ----------
+select como_postgres();
+-- PC da "outra" jogadora, para o teste de disputa do mesmo item.
+insert into personagens (id, tipo, nome, dono_email) values
+  ('f2000007-0000-4000-8000-000000000007', 'PC', 'PC da Outra', 'f2.outra@exemplo.com')
+on conflict (id) do nothing;
+insert into itens (id, nome, personagem_id) values
+  ('F4ITM00006', 'Item do armazém A', null),
+  ('F4ITM00007', 'Item do armazém B', null),
+  ('F4ITM00008', 'Item disputado', null)
+on conflict (id) do update set personagem_id = null;
+
+select as_('f2.dona@exemplo.com');
+do $$
+declare v uuid;
+begin
+  perform reivindicar_item('F4ITM00006', 'f2000001-0000-4000-8000-000000000001');
+  select personagem_id into v from itens where id = 'F4ITM00006';
+  perform check_(v = 'f2000001-0000-4000-8000-000000000001', 'dona reivindica item do armazém');
+  perform check_(t_erro($q$select reivindicar_item('F4ITM00006',
+    'f2000001-0000-4000-8000-000000000001')$q$),
+    'item já na ficha não pode ser reivindicado de novo');
+  perform check_(t_erro($q$select reivindicar_item('F4ITM00007',
+    'f2000003-0000-4000-8000-000000000003')$q$),
+    'dona não reivindica para PC de outro jogador');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v uuid;
+begin
+  perform reivindicar_item('F4ITM00007', 'f2000007-0000-4000-8000-000000000007');
+  select personagem_id into v from itens where id = 'F4ITM00007';
+  perform check_(v = 'f2000007-0000-4000-8000-000000000007', 'outra jogadora reivindica para o próprio PC');
+end $$;
+
+-- Disputa: a segunda reivindicação do mesmo item falha (update atômico).
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  perform reivindicar_item('F4ITM00008', 'f2000001-0000-4000-8000-000000000001');
+end $$;
+select as_('f2.outra@exemplo.com');
+do $$
+begin
+  perform check_(t_erro($q$select reivindicar_item('F4ITM00008',
+    'f2000007-0000-4000-8000-000000000007')$q$),
+    'segunda reivindicação do mesmo item falha');
+end $$;
 select como_postgres();
 
 -- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
