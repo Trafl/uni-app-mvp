@@ -11,6 +11,7 @@ create or replace function como_postgres() returns void language plpgsql as $$
 begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '', false);
+  perform set_config('realtime.topic', '', false);
 end $$;
 
 create or replace function check_(p_cond boolean, p_msg text) returns void language plpgsql as $$
@@ -1226,6 +1227,105 @@ begin
     where origem_tipo = 'item' and origem_id = 'F4ITM00016'),
     'remover imagem limpa a referência do item');
   update itens set visivel_ao_jogador = false where id = 'F4ITM00016';
+end $$;
+
+select como_postgres();
+
+-- ---------- AVISOS DE AFINIDADE (F5.3) ----------
+-- O envio é via realtime.send() (RPC enviar_aviso_realtime); a RLS de
+-- realtime.messages decide quem publica e quem lê cada tópico.
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'afinidade:f2000001-0000-4000-8000-000000000001';
+  perform check_(v >= 0, 'canal afinidade existe para contagem');
+end $$;
+
+select as_('f2.dona@exemplo.com');
+do $$
+begin
+  -- Dona do PC envia aviso no próprio canal de afinidade.
+  perform enviar_aviso_realtime(
+    'afinidade:f2000001-0000-4000-8000-000000000001',
+    'aviso',
+    '{"mensagem":"PC da Dona aumentou em 1 coração com Alvo."}'::jsonb);
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'afinidade:f2000001-0000-4000-8000-000000000001'
+    and event = 'aviso' and private and extension = 'broadcast';
+  perform check_(v >= 1, 'dona publica aviso de afinidade no canal privado');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+begin
+  -- Outra jogadora não é dona do PC: o insert é recusado pela RLS
+  -- (realtime.send engole o erro, então a recusa é silenciosa).
+  perform enviar_aviso_realtime(
+    'afinidade:f2000001-0000-4000-8000-000000000001',
+    'aviso',
+    '{"mensagem":"invasão"}'::jsonb);
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'afinidade:f2000001-0000-4000-8000-000000000001'
+    and payload ->> 'mensagem' = 'invasão';
+  perform check_(v = 0, 'jogadora sem vínculo não publica no canal de afinidade');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+begin
+  -- O mestre também não publica: o canal de afinidade é só do dono do PC.
+  perform enviar_aviso_realtime(
+    'afinidade:f2000001-0000-4000-8000-000000000001',
+    'aviso',
+    '{"mensagem":"aviso do mestre"}'::jsonb);
+end $$;
+
+select como_postgres();
+do $$
+declare v int;
+begin
+  select count(*) into v from realtime.messages
+  where topic = 'afinidade:f2000001-0000-4000-8000-000000000001'
+    and payload ->> 'mensagem' = 'aviso do mestre';
+  perform check_(v = 0, 'mestre não publica no canal de afinidade do PC');
+end $$;
+
+select as_('f2.outra@exemplo.com');
+do $$
+declare v int;
+begin
+  -- Jogador não lê o canal de afinidade (só o mestre lê). O GUC
+  -- realtime.topic simula o que o Realtime define ao autorizar o canal.
+  perform set_config('realtime.topic',
+    'afinidade:f2000001-0000-4000-8000-000000000001', false);
+  select count(*) into v from realtime.messages
+  where topic like 'afinidade:%';
+  perform check_(v = 0, 'jogador não lê mensagens dos canais de afinidade');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  perform set_config('realtime.topic',
+    'afinidade:f2000001-0000-4000-8000-000000000001', false);
+  select count(*) into v from realtime.messages
+  where topic = 'afinidade:f2000001-0000-4000-8000-000000000001'
+    and event = 'aviso';
+  perform check_(v >= 1, 'mestre lê os avisos de afinidade');
 end $$;
 
 select como_postgres();

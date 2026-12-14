@@ -77,12 +77,31 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
     await expect(afinidade).toHaveText('♥'.repeat(7) + '♡'.repeat(3));
     await expect(item.getByText('amigo de farra')).toBeVisible();
 
+    // F5.3: mestre fica ouvindo os canais afinidade:<id> desde antes da
+    // alteração; o aviso deve chegar só a ele, como toast temporário.
+    const contextoMestre = await browser.newContext();
+    const sessaoMestrePagina = await sessaoLocal(MESTRE);
+    await contextoMestre.addInitScript(
+      ([chave, valor]) => window.localStorage.setItem(chave, valor),
+      [chaveSessao(), JSON.stringify(sessaoMestrePagina)],
+    );
+    const paginaMestre = await contextoMestre.newPage();
+    await paginaMestre.goto('/');
+    await expect(paginaMestre.getByRole('button', { name: 'Cadastrar jogador' }).or(paginaMestre.getByRole('button', { name: 'Fichas' })).first()).toBeVisible();
+
     // Edita a afinidade para 3.
     await item.getByRole('button', { name: 'Editar' }).click();
     await item.getByLabel('Afinidade (1 a 10)').fill('3');
     await item.getByRole('button', { name: 'Salvar' }).click();
     await expect(afinidade).toHaveText('♥'.repeat(3) + '♡'.repeat(7));
 
+    // O mestre recebe "<PC> diminuiu em 4 corações com <NPC>." em tempo real.
+    await expect(
+      paginaMestre.getByText(new RegExp(`diminuiu em 4 ${'corações'} com E2E Alvo Liberado ${SUFIXO}`)),
+    ).toBeVisible({ timeout: 20000 });
+
+    await paginaMestre.close();
+    await contextoMestre.close();
     await contexto.close();
   } finally {
     // Limpeza: só o mestre apaga NPC; o filtro por nome cobre restos de falhas.

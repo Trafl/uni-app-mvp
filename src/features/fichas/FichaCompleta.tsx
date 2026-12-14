@@ -142,6 +142,8 @@ export function FichaCompleta({
           personagemId={personagem.id}
           podeEditar={papel === 'mestre' || tipoPersonagem === 'PC'}
           email={email}
+          nomePersonagem={personagem.nome}
+          papel={papel}
           referenciaAmeacaId={referenciaAmeacaId}
         />
       ),
