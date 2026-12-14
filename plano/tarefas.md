@@ -358,6 +358,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F7.2** Conhecimentos liberados pela lore, como referências vivas: o jogador vê a versão atual do documento, e a revogação faz o item sumir da aba.
   - *Depende de:* F6.3.
   - *Pronto quando:* a revogação remove o item da aba Conhecimentos do jogador.
+  - *Backlog (pedido do usuário em 18/12/2026):* renomear a aba **Conhecimentos → Lore** para todos (hoje o mestre já vê "Lore" na tela inicial e o jogador vê "Conhecimentos" na ficha; padronizar como "Lore").
 
 ## F8. Guia e sistema de jogo
 
