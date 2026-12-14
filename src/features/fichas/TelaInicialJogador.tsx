@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { FichaCompleta } from './FichaCompleta';
 import { AbaPersonagensJogador } from './AbaPersonagensJogador';
+import { AvisosJogador } from './AvisosJogador';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
 
@@ -105,12 +106,15 @@ function VisaoInicioJogador({
         </>
       )}
       {estado.status === 'pc_ativo' && (
-        <FichaCompleta
-          personagem={estado.personagem}
-          tipoPersonagem="PC"
-          papel={papel}
-          email={email}
-        />
+        <>
+          <AvisosJogador pcId={estado.personagem.id} />
+          <FichaCompleta
+            personagem={estado.personagem}
+            tipoPersonagem="PC"
+            papel={papel}
+            email={email}
+          />
+        </>
       )}
       </>
       )}
