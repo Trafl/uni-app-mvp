@@ -292,9 +292,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F4.7** Suíte de permissão de itens: armazém, ativo, inativo, NPC e PC arquivado.
   - *Pronto quando:* todos os testes de itens passam.
   - *Situação:* Concluída em 14/12/2026. Seção "PERMISSÃO DE ITENS (F4.7)" nova em `testes_fichas.sql`, consolidando o que as seções F4.2–F4.6 já cobriam e fechando as lacunas: jogadora não lista/altera/apaga item do armazém; dono de PC arquivado lê os itens mas não edita, não reivindica para a ficha morta e não transfere; mestre desativa item de PC ativo, retira item inativo e item de PC arquivado (volta ao armazém sem apagar). Itens de NPC com flag já estavam cobertos na F4.6. Sem código novo — só testes. Suíte limpa junto com login e links/imagens.
-- [ ] **F4.9** Lista de itens (aba Itens da ficha e Armazém do mestre) com busca por nome e paginação (F0.9). Abas de ativos e inativos, com os grupos Itens e Equipamentos.
+- [x] **F4.9** Lista de itens (aba Itens da ficha e Armazém do mestre) com busca por nome e paginação (F0.9). Abas de ativos e inativos, com os grupos Itens e Equipamentos.
   - *Depende de:* F0.9, F4.6.
   - *Pronto quando:* a busca encontra o item pelo nome, e a lista pagina com mais de 20 itens.
+  - *Situação:* Concluída em 14/12/2026. Novo `GradeItens` (`src/features/itens/`) com abas Ativos/Inativos (com contagem), busca por nome (`filtrarPorNome`, sem acento/caixa) e paginação de 20 (`obterPagina`, F0.9); dentro da página os itens seguem agrupados em Equipamentos e Itens. `AbaItensFicha` e `AbaArmazemMestre` passaram a usá-lo — o armazém ganhou `ativo` no tipo/busca. E2E novo em `itens.spec.ts`: 25 itens semeados via API, confere as abas, "Página 1 de 2", busca pelo nome e navegação. O E2E do NPC foi ajustado: item desativado migra para a aba Inativos (o toggle de reativar acontece lá). Build, 122 testes e 9 E2E passam.
 - [ ] **F4.8** Imagem do item: enviar ou escolher da biblioteca, tamanho de ícone. Imagem de item de NPC segue a flag de visibilidade. Trocar mantém a anterior na biblioteca.
   - *Depende de:* F3.4, F3.8, F4.6.
   - *Pronto quando:* a imagem de item oculto não aparece, e a troca não apaga o arquivo anterior.

@@ -161,3 +161,57 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     }
   }
 });
+
+// F4.9: abas Ativos/Inativos, busca por nome e paginação de 20 na aba Itens.
+test('itens: abas, busca e paginação', async ({ browser }) => {
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');
+
+  const tokenJogador = String((await sessaoLocal(JOGADOR!)).access_token);
+  const pc = await pcAtivoDoJogador(tokenJogador);
+  const PREFIXO = 'E2E Pagina';
+
+  // Semeia 25 itens no PC do jogador direto pela API (mais rápido que a UI).
+  const itens = Array.from({ length: 25 }, (_, i) => ({
+    id: `E2EPG${String(i + 1).padStart(5, '0')}`,
+    nome: `${PREFIXO} ${String(i + 1).padStart(2, '0')}`,
+    personagem_id: pc.id,
+    categoria: 'item',
+  }));
+  const semear = await fetch(`${SUPABASE_URL}/rest/v1/itens`, {
+    method: 'POST',
+    headers: { ...headersRest(tokenJogador), Prefer: 'return=minimal' },
+    body: JSON.stringify(itens),
+  });
+  expect(semear.ok, await semear.text()).toBeTruthy();
+
+  try {
+    const contexto = await browser.newContext();
+    await injetarSessao(contexto, JOGADOR!);
+    const pagina = await contexto.newPage();
+    await pagina.goto('/');
+    await pagina.getByRole('button', { name: 'Itens' }).click();
+
+    // Abas Ativos/Inativos com contagem; 25 itens = 2 páginas.
+    await expect(pagina.getByRole('tab', { name: /Ativos/ })).toBeVisible();
+    await expect(pagina.getByRole('tab', { name: /Inativos/ })).toBeVisible();
+    await expect(pagina.getByText('Página 1 de 2')).toBeVisible();
+
+    // O item 25 está na segunda página; a busca o encontra direto.
+    await pagina.getByLabel('Buscar por nome').fill(`${PREFIXO} 25`);
+    await expect(pagina.locator('.aba-itens__item', { hasText: `${PREFIXO} 25` })).toBeVisible();
+    await expect(pagina.getByText('Página 1 de 2')).toHaveCount(0);
+
+    // Limpa a busca e navega para a segunda página.
+    await pagina.getByLabel('Buscar por nome').fill('');
+    await pagina.getByRole('button', { name: 'Próxima' }).click();
+    await expect(pagina.getByText('Página 2 de 2')).toBeVisible();
+    await expect(pagina.locator('.aba-itens__item', { hasText: `${PREFIXO} 25` })).toBeVisible();
+
+    await contexto.close();
+  } finally {
+    await fetch(`${SUPABASE_URL}/rest/v1/itens?nome=like.${encodeURIComponent(PREFIXO)}*`, {
+      method: 'DELETE',
+      headers: headersRest(tokenJogador),
+    });
+  }
+});
