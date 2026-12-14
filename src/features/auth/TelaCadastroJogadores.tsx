@@ -5,8 +5,9 @@ import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } f
 import { buscarPendenciasAbertas, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
 import { AbaFichasMestre } from '../fichas/AbaFichasMestre';
 import { AbaNpcsMestre } from '../fichas/AbaNpcsMestre';
+import { AbaArmazemMestre } from '../itens/AbaArmazemMestre';
 
-type AbaMestre = 'jogadores' | 'fichas' | 'npcs';
+type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem';
 
 type VisaoProps = {
   email: string;
@@ -112,8 +113,17 @@ function VisaoCadastroJogadores({
         >
           NPCs
         </button>
+        <button
+          type="button"
+          className={aba === 'armazem' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
+          onClick={() => onSelecionarAba('armazem')}
+        >
+          Armazém
+        </button>
       </nav>
-      {aba === 'npcs' ? (
+      {aba === 'armazem' ? (
+        <AbaArmazemMestre />
+      ) : aba === 'npcs' ? (
         <AbaNpcsMestre email={email} />
       ) : aba === 'fichas' ? (
         <AbaFichasMestre email={email} onAlteracao={onFichasAlteradas} />

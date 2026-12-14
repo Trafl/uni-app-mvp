@@ -732,6 +732,38 @@ end $$;
 
 select como_postgres();
 
+-- ---------- CRIAÇÃO DE ITENS (F4.2) ----------
+select as_('f2.dona@exemplo.com');
+do $$
+declare v record;
+begin
+  insert into itens (id, nome, personagem_id)
+    values ('F4ITM00001', 'Poção da dona', 'f2000001-0000-4000-8000-000000000001')
+    returning personagem_id, ativo into v;
+  perform check_(v.personagem_id = 'f2000001-0000-4000-8000-000000000001' and v.ativo,
+    'jogadora cria item ativo na própria ficha');
+  perform check_(t_erro($q$insert into itens (id, nome)
+    values ('F4ITM00002', 'Item do armazém')$q$),
+    'jogadora não cria item no armazém');
+  perform check_(t_erro($q$insert into itens (id, nome, personagem_id)
+    values ('F4ITM00003', 'Item alheio', 'f2000003-0000-4000-8000-000000000003')$q$),
+    'jogadora não cria item em PC alheio');
+  perform check_(t_erro($q$insert into itens (id, nome, personagem_id)
+    values ('F4ITM00005', 'Item de NPC', 'f2000004-0000-4000-8000-000000000004')$q$),
+    'jogadora não cria item em NPC');
+end $$;
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v uuid;
+begin
+  insert into itens (id, nome) values ('F4ITM00004', 'Item do mestre')
+    returning personagem_id into v;
+  perform check_(v is null, 'mestre cria item no armazém');
+end $$;
+
+select como_postgres();
+
 -- ---------- VERSÕES COM DADOS NOVOS (F2R.7) ----------
 select como_postgres();
 -- Estado conhecido antes de salvar.

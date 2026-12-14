@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../shared/supabase';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { FormularioItem } from '../itens/FormularioItem';
 
 export type ItemFicha = {
   id: string;
@@ -65,9 +66,25 @@ function GrupoItens({ titulo, itens }: { titulo: string; itens: ItemFicha[] }) {
   );
 }
 
-export function AbaItensFicha({ personagemId }: { personagemId: string }) {
+export function AbaItensFicha({
+  personagemId,
+  podeEditar = false,
+  aoMudar,
+}: {
+  personagemId: string;
+  podeEditar?: boolean;
+  aoMudar?: () => void;
+}) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+
+  const carregar = useCallback(() => {
+    buscarItensFicha(personagemId)
+      .then(setItens)
+      .catch((falha: unknown) =>
+        setErro(falha instanceof Error ? falha.message : String(falha)),
+      );
+  }, [personagemId]);
 
   useEffect(() => {
     let ativo = true;
@@ -104,6 +121,15 @@ export function AbaItensFicha({ personagemId }: { personagemId: string }) {
   return (
     <section className="aba-itens">
       <h2>Itens</h2>
+      {podeEditar && (
+        <FormularioItem
+          personagemId={personagemId}
+          aoCriar={() => {
+            carregar();
+            aoMudar?.();
+          }}
+        />
+      )}
       {itens.length === 0 ? (
         <p className="texto-suave">Nenhum item.</p>
       ) : (
