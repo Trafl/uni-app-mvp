@@ -330,10 +330,11 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* a árvore abre, a pasta com data mostra a data, e apagar com documentos exige a escolha.
 - [x] **F6.3** Liberação por ficha, com allowlist em `liberacoes_lore`. Diálogo ao liberar uma pasta: "Liberar tudo" (recursivo, inclusive o que for criado depois) ou "Selecionar" (árvore com caixas de marcação, só o marcado, sem filhos). Liberar documento isolado e revogar.
   - *Pronto quando:* PC novo não herda liberações, e revogar faz o nó sumir para o jogador.
-- [ ] **F6.4** Links com `/`: busca em índice local, com o caminho de cada nó, que também encontra NPCs, PCs e itens. Gravação como `lore:ID`, de modo que mover o nó não quebra o link. Teclado: setas e Enter. Celular: lista logo abaixo do cursor. Spec v1.39: a origem `maestria` do link aponta para `maestrias_personagem.id`.
+- [x] **F6.4** Links com `/`: busca em índice local, com o caminho de cada nó, que também encontra NPCs, PCs e itens. Gravação como `lore:ID`, de modo que mover o nó não quebra o link. Teclado: setas e Enter. Celular: lista logo abaixo do cursor. Spec v1.39: a origem `maestria` do link aponta para `maestrias_personagem.id`.
   - *Pronto quando:* mover o nó não quebra o link, e o `/` encontra nomes repetidos pelo caminho.
 - [ ] **F6.5** Exibição dos links: nome do destino, "conteúdo não liberado" sem o nome, "conteúdo removido", e a lista "Referenciado por" no fim do documento. Link para PC mostra o nome, e abre a ficha só para o dono e o mestre. Na ficha de PC, a lista "Citado em" para o dono e o mestre. Um link não libera nada.
   - *Pronto quando:* o título de um nó não liberado não aparece para o jogador, e a lista "Referenciado por" só mostra nós visíveis.
+  - *Backlog (pedido do usuário em 18/12/2026):* dar separação/etiqueta visual aos links — no seletor do `/` destacar o tipo do alvo (Lore/PC/NPC/Item) e, na exibição, um marcador de tipo junto ao nome do destino.
 - [ ] **F6.6** Ícone de pasta (pixel art, 32 × 32) e capa de documento (até 1600 px). Capa aparece no topo, com toque para ampliar em tela cheia. Texto com imagens embutidas (`midia:ID`), com o botão "Inserir imagem".
   - *Depende de:* F3.4, F3.9.
   - *Pronto quando:* a capa amplia em tela cheia, e o texto guarda `midia:ID`.
