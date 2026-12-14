@@ -6,9 +6,10 @@ import { buscarPendenciasAbertas, decidirPendenciaItens, rotuloPendencia, type P
 import { AbaFichasMestre } from '../fichas/AbaFichasMestre';
 import { AbaNpcsMestre } from '../fichas/AbaNpcsMestre';
 import { AbaArmazemMestre } from '../itens/AbaArmazemMestre';
+import { AbaLoreMestre } from '../lore/AbaLoreMestre';
 import { AvisosMestre } from '../fichas/AvisosMestre';
 
-type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem';
+type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem' | 'lore';
 
 type VisaoProps = {
   email: string;
@@ -147,9 +148,18 @@ function VisaoCadastroJogadores({
         >
           Armazém
         </button>
+        <button
+          type="button"
+          className={aba === 'lore' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
+          onClick={() => onSelecionarAba('lore')}
+        >
+          Lore
+        </button>
       </nav>
       {aba === 'armazem' ? (
         <AbaArmazemMestre email={email} />
+      ) : aba === 'lore' ? (
+        <AbaLoreMestre />
       ) : aba === 'npcs' ? (
         <AbaNpcsMestre email={email} />
       ) : aba === 'fichas' ? (

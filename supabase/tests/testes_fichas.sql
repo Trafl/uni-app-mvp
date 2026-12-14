@@ -2114,6 +2114,47 @@ begin
   perform check_(v = 0, 'jogadora não apaga nó de lore');
 end $$;
 
+-- ---------- LORE: CRUD E APAGAR PASTA (F6.2) ----------
+-- A árvore e o CRUD são exercitados na interface; aqui ficam as regras do
+-- banco: data opcional em qualquer nó e o apagar_pasta com/sem destino.
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v int;
+begin
+  insert into nos_lore (id, tipo, titulo, ano_mundo, texto_data) values
+    ('f6000010-0000-4000-8000-000000000010', 'pasta', 'Era das Cinzas', -120, 'Inverno eterno');
+  insert into nos_lore (id, tipo, titulo, pai_id) values
+    ('f6000011-0000-4000-8000-000000000011', 'documento', 'Crônica da guerra',
+     'f6000010-0000-4000-8000-000000000010');
+  insert into nos_lore (id, tipo, titulo) values
+    ('f6000012-0000-4000-8000-000000000012', 'pasta', 'Destino F6.2');
+  perform check_(true, 'pasta aceita ano do mundo negativo e texto de data');
+
+  -- Apagar pasta COM destino: documentos mudam de pasta e a subárvore some.
+  v := apagar_pasta('f6000010-0000-4000-8000-000000000010',
+                    'f6000012-0000-4000-8000-000000000012');
+  perform check_(v = 1, 'apagar_pasta com destino devolve 1 documento movido');
+  perform check_(
+    (select pai_id from nos_lore where id = 'f6000011-0000-4000-8000-000000000011')
+      = 'f6000012-0000-4000-8000-000000000012',
+    'documento foi movido para a pasta de destino');
+  perform check_(
+    not exists (select 1 from nos_lore where id = 'f6000010-0000-4000-8000-000000000010'),
+    'pasta apagada some da árvore');
+
+  -- Apagar pasta SEM destino: documentos e subárvore somem juntos.
+  insert into nos_lore (id, tipo, titulo) values
+    ('f6000013-0000-4000-8000-000000000013', 'pasta', 'Pasta solitária');
+  insert into nos_lore (id, tipo, titulo, pai_id) values
+    ('f6000014-0000-4000-8000-000000000014', 'documento', 'Doc solitário',
+     'f6000013-0000-4000-8000-000000000013');
+  v := apagar_pasta('f6000013-0000-4000-8000-000000000013');
+  perform check_(v = 1, 'apagar_pasta sem destino devolve 1 documento apagado');
+  perform check_(
+    not exists (select 1 from nos_lore where id::text like 'f600001%' and id <> 'f6000011-0000-4000-8000-000000000011' and id <> 'f6000012-0000-4000-8000-000000000012'),
+    'árvore apagada por completo');
+end $$;
+
 -- Limpeza dos fixtures da lore.
 select as_('f2.mestre@exemplo.com');
 delete from nos_lore where id::text like 'f60000%';
