@@ -2050,3 +2050,71 @@ end $$;
 select as_('f2.mestre@exemplo.com');
 update personagens set ativo = true
 where id = 'f2000003-0000-4000-8000-000000000003';
+
+-- ---------- NÓS DA LORE (F6.1) ----------
+-- Tipos e estrutura já existiam no schema v1.26; aqui ficam as verificações
+-- reexecutáveis: ciclo bloqueado pela trigger, regras de pasta/documento e
+-- escrita só do mestre.
+select como_postgres();
+delete from liberacoes_lore where no_id::text like 'f60000%';
+delete from nos_lore where id::text like 'f60000%';
+
+select as_('f2.mestre@exemplo.com');
+do $$
+declare v uuid;
+begin
+  insert into nos_lore (id, tipo, titulo) values
+    ('f6000001-0000-4000-8000-000000000001', 'pasta', 'Reino F6.1');
+  insert into nos_lore (id, tipo, titulo, pai_id) values
+    ('f6000002-0000-4000-8000-000000000002', 'pasta', 'Província',
+     'f6000001-0000-4000-8000-000000000001');
+  insert into nos_lore (id, tipo, titulo, pai_id) values
+    ('f6000003-0000-4000-8000-000000000003', 'documento', 'Crônica',
+     'f6000002-0000-4000-8000-000000000002');
+  perform check_(true, 'mestre cria pasta e documento na lore');
+
+  -- Documento sempre dentro de pasta (check do schema).
+  perform check_(
+    t_erro($q$insert into nos_lore (tipo, titulo) values ('documento', 'Solto')$q$),
+    'documento sem pasta é recusado');
+  -- Documento não pode ter filhos (trigger).
+  perform check_(
+    t_erro($q$insert into nos_lore (tipo, titulo, pai_id)
+      values ('pasta', 'Pasta filha de documento', 'f6000003-0000-4000-8000-000000000003')$q$),
+    'pasta dentro de documento é recusada');
+  -- Ciclo: pasta não entra nela mesma nem em descendente (trigger).
+  perform check_(
+    t_erro($q$update nos_lore set pai_id = 'f6000001-0000-4000-8000-000000000001'
+      where id = 'f6000001-0000-4000-8000-000000000001'$q$),
+    'mover pasta para dentro dela mesma é recusado');
+  perform check_(
+    t_erro($q$update nos_lore set pai_id = 'f6000003-0000-4000-8000-000000000003'
+      where id = 'f6000001-0000-4000-8000-000000000001'$q$),
+    'mover pasta para dentro de descendente é recusado');
+  -- Pasta pode mudar de lugar normalmente.
+  update nos_lore set pai_id = null
+  where id = 'f6000002-0000-4000-8000-000000000002';
+  perform check_(true, 'mover pasta para a raiz é permitido');
+end $$;
+
+-- Jogadora não escreve na lore.
+select as_('f2.dona@exemplo.com');
+select check_(
+  t_erro($q$insert into nos_lore (tipo, titulo) values ('pasta', 'Invasão')$q$),
+  'jogadora não cria nó de lore');
+do $$
+declare v int;
+begin
+  update nos_lore set titulo = 'invasão'
+  where id = 'f6000001-0000-4000-8000-000000000001';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'jogadora não edita nó de lore');
+  delete from nos_lore where id = 'f6000001-0000-4000-8000-000000000001';
+  get diagnostics v = row_count;
+  perform check_(v = 0, 'jogadora não apaga nó de lore');
+end $$;
+
+-- Limpeza dos fixtures da lore.
+select as_('f2.mestre@exemplo.com');
+delete from nos_lore where id::text like 'f60000%';
+select como_postgres();
