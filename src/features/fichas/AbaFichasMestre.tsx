@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
+import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
 import {
   criarPcPara,
   dividirFichasPorAtivo,
@@ -26,6 +27,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [recarga, setRecarga] = useState(0);
+  const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
 
   useEffect(() => {
     let ativo = true;
@@ -86,6 +88,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
           Voltar para a lista
         </button>
         {erro && <p role="alert">{erro}</p>}
+        <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
         <FichaCompleta
           key={selecionada.id}
           personagem={{ id: selecionada.id, nome: selecionada.nome }}
@@ -93,6 +96,8 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
           papel="mestre"
           email={email}
           subtitulo={`Dono: ${selecionada.donoEmail}${selecionada.ativo ? '' : ' · arquivada'}`}
+          referenciaAmeacaId={referenciaAmeaca || undefined}
+          onReferenciaAmeacaChange={setReferenciaAmeaca}
           acoes={selecionada.ativo ? (
             <p>
               <button type="button" className="botao--perigo" onClick={handleMorte}>
@@ -116,6 +121,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
       <button type="button" className="ficha-item" onClick={() => setSelecionada(ficha)}>
         <strong>{ficha.nome}</strong>
         <span>{ficha.donoEmail}</span>
+        <CorAmeacaChip alvoId={ficha.id} referenciaId={referenciaAmeaca || undefined} />
       </button>
     );
   }
@@ -159,6 +165,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
         </form>
       )}
       {erro && <p role="alert">{erro}</p>}
+      <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
       <h3>Fichas ativas</h3>
       <ListaPaginada
         itens={ativas}

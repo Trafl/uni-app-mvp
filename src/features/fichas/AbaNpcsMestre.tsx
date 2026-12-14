@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
+import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
 import { apagarNpc, criarNpc, listarNpcs, type NpcResumo } from './npcsMestre';
 
 type Props = {
@@ -16,6 +17,7 @@ export function AbaNpcsMestre({ email }: Props) {
   const [salvando, setSalvando] = useState(false);
   const [apagando, setApagando] = useState(false);
   const [recarga, setRecarga] = useState(0);
+  const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
 
   useEffect(() => {
     let ativo = true;
@@ -76,6 +78,7 @@ export function AbaNpcsMestre({ email }: Props) {
           Voltar para a lista
         </button>
         {erro && <p role="alert">{erro}</p>}
+        <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
         <FichaCompleta
           key={selecionado.id}
           personagem={{ id: selecionado.id, nome: selecionado.nome }}
@@ -83,6 +86,8 @@ export function AbaNpcsMestre({ email }: Props) {
           papel="mestre"
           email={email}
           subtitulo={selecionado.liberadoAoJogador ? 'Liberado ao jogador' : 'Não liberado ao jogador'}
+          referenciaAmeacaId={referenciaAmeaca || undefined}
+          onReferenciaAmeacaChange={setReferenciaAmeaca}
           acoes={
             <p>
               <button type="button" className="botao--perigo" disabled={apagando} onClick={handleApagar}>
@@ -124,6 +129,7 @@ export function AbaNpcsMestre({ email }: Props) {
         </form>
       )}
       {erro && <p role="alert">{erro}</p>}
+      <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
       <ListaPaginada
         itens={npcs}
         chave={(npc) => npc.id}
@@ -131,6 +137,7 @@ export function AbaNpcsMestre({ email }: Props) {
           <button type="button" className="ficha-item" onClick={() => setSelecionado(npc)}>
             <strong>{npc.nome}</strong>
             <span>{npc.liberadoAoJogador ? 'Liberado ao jogador' : 'Não liberado'}</span>
+            <CorAmeacaChip alvoId={npc.id} referenciaId={referenciaAmeaca || undefined} />
           </button>
         )}
       />

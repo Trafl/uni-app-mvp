@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaPcLiberada } from './FichaPcLiberada';
+import { CorAmeacaChip } from './CorAmeaca';
 import { listarLiberacoesParaMim } from './liberacaoPc';
 import {
   adicionarRelacao,
@@ -16,6 +17,7 @@ type Props = {
   personagemId: string;
   podeEditar: boolean;
   email: string;
+  referenciaAmeacaId?: string;
 };
 
 export function coracoes(afinidade: number): string {
@@ -32,12 +34,14 @@ function LinhaRelacao({
   relacao,
   podeEditar,
   podeAbrirFicha,
+  referenciaAmeacaId,
   onAbrirFicha,
   onMudou,
 }: {
   relacao: RelacaoFicha;
   podeEditar: boolean;
   podeAbrirFicha: boolean;
+  referenciaAmeacaId?: string;
   onAbrirFicha: () => void;
   onMudou: () => void;
 }) {
@@ -87,6 +91,7 @@ function LinhaRelacao({
         <span className="aba-relacoes__afinidade" title={`Afinidade ${relacao.afinidade}/10`}>
           {coracoes(relacao.afinidade)}
         </span>
+        <CorAmeacaChip alvoId={relacao.alvoId} referenciaId={referenciaAmeacaId} />
         {podeAbrirFicha && (
           <button type="button" className="botao--secundario botao--pequeno" onClick={onAbrirFicha}>
             Ver ficha
@@ -155,7 +160,7 @@ function LinhaRelacao({
   );
 }
 
-export function AbaRelacoesFicha({ personagemId, podeEditar, email }: Props) {
+export function AbaRelacoesFicha({ personagemId, podeEditar, email, referenciaAmeacaId }: Props) {
   const [relacoes, setRelacoes] = useState<RelacaoFicha[] | null>(null);
   const [alvos, setAlvos] = useState<AlvoRelacao[]>([]);
   const [pcsLiberados, setPcsLiberados] = useState<Set<string>>(new Set());
@@ -257,6 +262,7 @@ export function AbaRelacoesFicha({ personagemId, podeEditar, email }: Props) {
             key={relacao.id}
             relacao={relacao}
             podeEditar={podeEditar}
+            referenciaAmeacaId={referenciaAmeacaId}
             podeAbrirFicha={
               relacao.alvoTipo === 'PC' &&
               (pcsLiberados.has(relacao.alvoId) || relacao.alvoAtivo === false)

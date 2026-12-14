@@ -18,6 +18,7 @@ import { EditorNotasMestre } from './EditorNotasMestre';
 import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
 import { PainelLiberacaoPc } from './PainelLiberacaoPc';
 import { ResumoAmeaca } from './ResumoAmeaca';
+import { SeletorPcReferencia } from './CorAmeaca';
 import type { Papel } from '../auth/papel';
 
 type Props = {
@@ -27,11 +28,23 @@ type Props = {
   email: string;
   subtitulo?: string;
   acoes?: ReactNode;
+  // Referência de cor de ameaça do mestre (spec 5.8); ignorada para jogador.
+  referenciaAmeacaId?: string;
+  onReferenciaAmeacaChange?: (id: string) => void;
 };
 
 const TEXTO_ANOTACOES = ['anotacoes'] as const;
 
-export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtitulo, acoes }: Props) {
+export function FichaCompleta({
+  personagem,
+  tipoPersonagem,
+  papel,
+  email,
+  subtitulo,
+  acoes,
+  referenciaAmeacaId,
+  onReferenciaAmeacaChange,
+}: Props) {
   const [recarga, setRecarga] = useState(0);
   const podeVerFicha = papel === 'mestre' || tipoPersonagem === 'PC';
 
@@ -49,7 +62,18 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
               {subtitulo && <p className="ficha-subtitulo">{subtitulo}</p>}
             </div>
           </section>
-          {podeVerFicha && <ResumoAmeaca key={`ameaca-${recarga}`} personagemId={personagem.id} />}
+          {podeVerFicha && (
+            <>
+              {papel === 'mestre' && onReferenciaAmeacaChange && (
+                <SeletorPcReferencia valor={referenciaAmeacaId ?? ''} onChange={onReferenciaAmeacaChange} />
+              )}
+              <ResumoAmeaca
+                key={`ameaca-${recarga}`}
+                personagemId={personagem.id}
+                referenciaId={referenciaAmeacaId}
+              />
+            </>
+          )}
           {tipoPersonagem === 'NPC' && papel === 'mestre' && (
             <PainelLiberacaoNpc personagemId={personagem.id} />
           )}
@@ -106,6 +130,7 @@ export function FichaCompleta({ personagem, tipoPersonagem, papel, email, subtit
           personagemId={personagem.id}
           podeEditar={papel === 'mestre' || tipoPersonagem === 'PC'}
           email={email}
+          referenciaAmeacaId={referenciaAmeacaId}
         />
       ),
     },

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaNpcLeitura } from './FichaNpcLeitura';
+import { CorAmeacaChip } from './CorAmeaca';
 import { listarNpcsJogador, type NpcListaItem } from './npcsJogador';
 
 export function AbaNpcsJogador() {
@@ -46,6 +47,7 @@ export function AbaNpcsJogador() {
           <button type="button" className="ficha-item ficha-item--npc" onClick={() => setSelecionado(npc)}>
             <ImagemFichaOuPadrao personagemId={npc.id} papel="icone" />
             <strong>{npc.nome}</strong>
+            <CorAmeacaChip alvoId={npc.id} />
           </button>
         )}
       />

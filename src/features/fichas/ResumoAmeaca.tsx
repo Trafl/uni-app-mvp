@@ -4,15 +4,17 @@ import { corParaNivelAmeaca } from './paletaCorAmeaca';
 
 type Props = {
   personagemId: string;
+  // PC de referência do mestre; o jogador deixa vazio (o banco usa o PC ativo).
+  referenciaId?: string | null;
 };
 
-export function ResumoAmeaca({ personagemId }: Props) {
+export function ResumoAmeaca({ personagemId, referenciaId }: Props) {
   const [poder, setPoder] = useState<number | null>(null);
   const [nivel, setNivel] = useState<number | null>(null);
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([buscarPoderTotal(personagemId), buscarCorAmeaca(personagemId)])
+    Promise.all([buscarPoderTotal(personagemId), buscarCorAmeaca(personagemId, referenciaId)])
       .then(([poderTotal, cor]) => {
         if (!ativo) return;
         setPoder(poderTotal);
@@ -27,7 +29,7 @@ export function ResumoAmeaca({ personagemId }: Props) {
     return () => {
       ativo = false;
     };
-  }, [personagemId]);
+  }, [personagemId, referenciaId]);
 
   const cor = nivel === null ? null : corParaNivelAmeaca(nivel);
   if (poder === null && cor === null) return null;
