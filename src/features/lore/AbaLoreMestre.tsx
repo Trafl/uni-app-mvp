@@ -1,0 +1,652 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  apagarPastaLore,
+  atualizarNoLore,
+  buscarNosLore,
+  caminhoDoNo,
+  criarNoLore,
+  montarArvoreLore,
+  nosDaSubarvoreLore,
+  pastasDestino,
+  removerNoLore,
+  textoDataNo,
+  type NoLore,
+  type NoLoreArvore,
+} from './lore';
+
+// Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
+// documentos com criar, renomear, mover, editar conteúdo/data e apagar.
+// Apagar pasta com documentos exige escolher o destino ou digitar o nome
+// da pasta para confirmar a exclusão de tudo — quem executa é a função
+// apagar_pasta, que devolve quantos documentos foram movidos/apagados.
+
+type Edicao =
+  | { tipo: 'renomear'; no: NoLore }
+  | { tipo: 'data'; no: NoLore }
+  | { tipo: 'conteudo'; no: NoLore }
+  | { tipo: 'mover'; no: NoLore }
+  | { tipo: 'apagar'; no: NoLore };
+
+export function AbaLoreMestre() {
+  const [nos, setNos] = useState<NoLore[] | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [edicao, setEdicao] = useState<Edicao | null>(null);
+  const [novoEm, setNovoEm] = useState<{ paiId: string | null; tipo: 'pasta' | 'documento' } | null>(null);
+
+  const carregar = useCallback(() => {
+    buscarNosLore()
+      .then(setNos)
+      .catch((falha: unknown) =>
+        setErro(falha instanceof Error ? falha.message : String(falha)),
+      );
+  }, []);
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  const arvore = useMemo(() => montarArvoreLore(nos ?? []), [nos]);
+  const todos = nos ?? [];
+
+  async function executar(acao: () => Promise<unknown>) {
+    // Só fecha o formulário se ele ainda for o mesmo de quando a ação
+    // começou — uma ação lenta não pode derrubar uma edição aberta depois.
+    const edicaoInicio = edicao;
+    const novoInicio = novoEm;
+    setErro(null);
+    try {
+      await acao();
+      setEdicao((atual) => (atual === edicaoInicio ? null : atual));
+      setNovoEm((atual) => (atual === novoInicio ? null : atual));
+      carregar();
+    } catch (falha: unknown) {
+      setErro(falha instanceof Error ? falha.message : String(falha));
+    }
+  }
+
+  if (erro && !nos) {
+    return (
+      <section className="aba-lore">
+        <p className="mensagem-erro" role="alert">{erro}</p>
+      </section>
+    );
+  }
+  if (!nos) {
+    return (
+      <section className="aba-lore">
+        <p className="texto-suave">Carregando lore...</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="aba-lore">
+      <h2>Lore</h2>
+      {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
+      <div className="aba-lore__acoes-raiz">
+        <button
+          type="button"
+          className="botao--secundario botao--pequeno"
+          onClick={() => setNovoEm({ paiId: null, tipo: 'pasta' })}
+        >
+          Nova pasta
+        </button>
+      </div>
+      {arvore.length === 0 ? (
+        <p className="texto-suave">Nenhum nó de lore ainda.</p>
+      ) : (
+        <ul className="lore-arvore">
+          {arvore.map((no) => (
+            <NoLoreItem
+              key={no.id}
+              no={no}
+              nivel={0}
+              todos={todos}
+              edicao={edicao}
+              novoEm={novoEm}
+              onEditar={setEdicao}
+              onNovo={setNovoEm}
+              onExecutar={(acao) => void executar(acao)}
+            />
+          ))}
+        </ul>
+      )}
+      {novoEm?.paiId === null && (
+        <FormularioNo
+          tipo={novoEm.tipo}
+          aoCancelar={() => setNovoEm(null)}
+          aoCriar={(titulo) =>
+            executar(() =>
+              criarNoLore({ tipo: novoEm.tipo, titulo, pai_id: null }),
+            )
+          }
+        />
+      )}
+    </section>
+  );
+}
+
+function NoLoreItem({
+  no,
+  nivel,
+  todos,
+  edicao,
+  novoEm,
+  onEditar,
+  onNovo,
+  onExecutar,
+}: {
+  no: NoLoreArvore;
+  nivel: number;
+  todos: NoLore[];
+  edicao: Edicao | null;
+  novoEm: { paiId: string | null; tipo: 'pasta' | 'documento' } | null;
+  onEditar: (edicao: Edicao | null) => void;
+  onNovo: (novo: { paiId: string | null; tipo: 'pasta' | 'documento' } | null) => void;
+  onExecutar: (acao: () => Promise<unknown>) => void;
+}) {
+  const [aberto, setAberto] = useState(true);
+  const data = textoDataNo(no);
+  const emEdicao = edicao && 'no' in edicao && edicao.no.id === no.id ? edicao : null;
+
+  return (
+    <li className="lore-no">
+      <div className="lore-no__linha">
+        {no.tipo === 'pasta' ? (
+          <button
+            type="button"
+            className="lore-no__expandir"
+            aria-expanded={aberto}
+            aria-label={aberto ? `Recolher ${no.titulo}` : `Expandir ${no.titulo}`}
+            onClick={() => setAberto((v) => !v)}
+          >
+            {aberto ? '▾' : '▸'}
+          </button>
+        ) : (
+          <span className="lore-no__recuo" aria-hidden="true" />
+        )}
+        <button
+          type="button"
+          className="lore-no__titulo"
+          onClick={() =>
+            no.tipo === 'documento' ? onEditar({ tipo: 'conteudo', no }) : undefined
+          }
+        >
+          {no.titulo}{' '}
+          <span className="lore-no__tipo">{no.tipo === 'pasta' ? 'pasta' : 'doc'}</span>
+        </button>
+        {data && <span className="lore-no__data">{data}</span>}
+        <span className="lore-no__acoes">
+          <button
+            type="button"
+            className="botao--secundario botao--pequeno"
+            onClick={() => onEditar({ tipo: 'renomear', no })}
+          >
+            Renomear
+          </button>
+          {no.tipo === 'pasta' && (
+            <button
+              type="button"
+              className="botao--secundario botao--pequeno"
+              onClick={() => onEditar({ tipo: 'data', no })}
+            >
+              Data
+            </button>
+          )}
+          {no.tipo === 'pasta' && (
+            <>
+              <button
+                type="button"
+                className="botao--secundario botao--pequeno"
+                onClick={() => onNovo({ paiId: no.id, tipo: 'documento' })}
+              >
+                Documento
+              </button>
+              <button
+                type="button"
+                className="botao--secundario botao--pequeno"
+                onClick={() => onNovo({ paiId: no.id, tipo: 'pasta' })}
+              >
+                Pasta
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className="botao--secundario botao--pequeno"
+            onClick={() => onEditar({ tipo: 'mover', no })}
+          >
+            Mover
+          </button>
+          <button
+            type="button"
+            className="botao--secundario botao--pequeno"
+            onClick={() => onEditar({ tipo: 'apagar', no })}
+          >
+            Apagar
+          </button>
+        </span>
+      </div>
+
+      {emEdicao?.tipo === 'renomear' && (
+        <EdicaoSimples
+          rotulo="Novo nome"
+          inicial={no.titulo}
+          aoCancelar={() => onEditar(null)}
+          aoSalvar={(titulo) =>
+            onExecutar(() => atualizarNoLore(no.id, { titulo }))
+          }
+        />
+      )}
+      {emEdicao?.tipo === 'data' && (
+        <EdicaoData no={no} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
+      )}
+      {emEdicao?.tipo === 'mover' && (
+        <EdicaoMover no={no} todos={todos} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
+      )}
+      {emEdicao?.tipo === 'apagar' && no.tipo === 'documento' && (
+        <ApagarSimples
+          descricao={`Apagar o documento "${no.titulo}"?`}
+          aoCancelar={() => onEditar(null)}
+          aoConfirmar={() => onExecutar(() => removerNoLore(no.id))}
+        />
+      )}
+      {emEdicao?.tipo === 'apagar' && no.tipo === 'pasta' && (
+        <ApagarPasta no={no} todos={todos} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
+      )}
+      {emEdicao?.tipo === 'conteudo' && no.tipo === 'documento' && (
+        <EdicaoDocumento no={no} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
+      )}
+
+      {novoEm?.paiId === no.id && (
+        <FormularioNo
+          tipo={novoEm.tipo}
+          nivel={nivel + 1}
+          aoCancelar={() => onNovo(null)}
+          aoCriar={(titulo) =>
+            onExecutar(() =>
+              criarNoLore({ tipo: novoEm.tipo, titulo, pai_id: no.id }),
+            )
+          }
+        />
+      )}
+
+      {no.tipo === 'pasta' && aberto && no.filhos.length > 0 && (
+        <ul className="lore-arvore lore-arvore--filhos">
+          {no.filhos.map((filho) => (
+            <NoLoreItem
+              key={filho.id}
+              no={filho}
+              nivel={nivel + 1}
+              todos={todos}
+              edicao={edicao}
+              novoEm={novoEm}
+              onEditar={onEditar}
+              onNovo={onNovo}
+              onExecutar={onExecutar}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+// ---------- formulários e painéis de edição ----------
+
+function FormularioNo({
+  tipo,
+  nivel = 0,
+  aoCancelar,
+  aoCriar,
+}: {
+  tipo: 'pasta' | 'documento';
+  nivel?: number;
+  aoCancelar: () => void;
+  aoCriar: (titulo: string) => void;
+}) {
+  const [titulo, setTitulo] = useState('');
+  return (
+    <form
+      className="lore-form"
+      style={{ marginLeft: nivel * 16 }}
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        if (titulo.trim()) aoCriar(titulo.trim());
+      }}
+    >
+      <label className="campo">
+        <span>{tipo === 'pasta' ? 'Nome da pasta' : 'Título do documento'}</span>
+        <input
+          type="text"
+          required
+          autoFocus
+          value={titulo}
+          onChange={(evento) => setTitulo(evento.target.value)}
+        />
+      </label>
+      <button type="submit" className="botao--primario botao--pequeno" disabled={!titulo.trim()}>
+        Criar
+      </button>
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Cancelar
+      </button>
+    </form>
+  );
+}
+
+function EdicaoSimples({
+  rotulo,
+  inicial,
+  aoCancelar,
+  aoSalvar,
+}: {
+  rotulo: string;
+  inicial: string;
+  aoCancelar: () => void;
+  aoSalvar: (valor: string) => void;
+}) {
+  const [valor, setValor] = useState(inicial);
+  return (
+    <form
+      className="lore-form"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        if (valor.trim()) aoSalvar(valor.trim());
+      }}
+    >
+      <label className="campo">
+        <span>{rotulo}</span>
+        <input type="text" required value={valor} onChange={(e) => setValor(e.target.value)} />
+      </label>
+      <button type="submit" className="botao--primario botao--pequeno" disabled={!valor.trim()}>
+        Salvar
+      </button>
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Cancelar
+      </button>
+    </form>
+  );
+}
+
+function EdicaoData({
+  no,
+  aoCancelar,
+  onExecutar,
+}: {
+  no: NoLore;
+  aoCancelar: () => void;
+  onExecutar: (acao: () => Promise<unknown>) => void;
+}) {
+  const [ano, setAno] = useState(no.ano_mundo?.toString() ?? '');
+  const [texto, setTexto] = useState(no.texto_data ?? '');
+  return (
+    <form
+      className="lore-form"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        onExecutar(() =>
+          atualizarNoLore(no.id, {
+            ano_mundo: ano.trim() === '' ? null : Number.parseInt(ano, 10),
+            texto_data: texto.trim() === '' ? null : texto.trim(),
+          }),
+        );
+      }}
+    >
+      <label className="campo">
+        <span>Ano do mundo (vazio remove)</span>
+        <input
+          type="number"
+          step="1"
+          value={ano}
+          onChange={(evento) => setAno(evento.target.value)}
+        />
+      </label>
+      <label className="campo">
+        <span>Texto da data</span>
+        <input
+          type="text"
+          value={texto}
+          onChange={(evento) => setTexto(evento.target.value)}
+        />
+      </label>
+      <button type="submit" className="botao--primario botao--pequeno">Salvar</button>
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Cancelar
+      </button>
+    </form>
+  );
+}
+
+function EdicaoMover({
+  no,
+  todos,
+  aoCancelar,
+  onExecutar,
+}: {
+  no: NoLore;
+  todos: NoLore[];
+  aoCancelar: () => void;
+  onExecutar: (acao: () => Promise<unknown>) => void;
+}) {
+  const excluidos =
+    no.tipo === 'pasta' ? nosDaSubarvoreLore(no, todos) : new Set<string>();
+  const destinos = pastasDestino(todos, excluidos).filter((p) => p.id !== no.pai_id);
+  const [destino, setDestino] = useState(no.pai_id ?? '');
+  return (
+    <form
+      className="lore-form"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        if (destino === '') return;
+        onExecutar(() => atualizarNoLore(no.id, { pai_id: destino }));
+      }}
+    >
+      <label className="campo">
+        <span>Mover para a pasta</span>
+        <select value={destino} onChange={(evento) => setDestino(evento.target.value)} required>
+          <option value="">Escolher pasta...</option>
+          {destinos.map((pasta) => (
+            <option key={pasta.id} value={pasta.id}>
+              {caminhoDoNo(pasta, todos)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {no.tipo === 'pasta' && (
+        <button
+          type="button"
+          className="botao--secundario botao--pequeno"
+          onClick={() => onExecutar(() => atualizarNoLore(no.id, { pai_id: null }))}
+        >
+          Mover para a raiz
+        </button>
+      )}
+      <button type="submit" className="botao--primario botao--pequeno" disabled={destino === ''}>
+        Mover
+      </button>
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Cancelar
+      </button>
+    </form>
+  );
+}
+
+function ApagarSimples({
+  descricao,
+  aoCancelar,
+  aoConfirmar,
+}: {
+  descricao: string;
+  aoCancelar: () => void;
+  aoConfirmar: () => void;
+}) {
+  return (
+    <div className="lore-form">
+      <p>{descricao}</p>
+      <button type="button" className="botao--primario botao--pequeno" onClick={aoConfirmar}>
+        Confirmar exclusão
+      </button>
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Cancelar
+      </button>
+    </div>
+  );
+}
+
+function ApagarPasta({
+  no,
+  todos,
+  aoCancelar,
+  onExecutar,
+}: {
+  no: NoLore;
+  todos: NoLore[];
+  aoCancelar: () => void;
+  onExecutar: (acao: () => Promise<unknown>) => void;
+}) {
+  const subarvore = nosDaSubarvoreLore(no, todos);
+  const docs = todos.filter((n) => subarvore.has(n.id) && n.tipo === 'documento');
+  const destinos = pastasDestino(todos, subarvore);
+  const [modo, setModo] = useState<'destino' | 'tudo'>('destino');
+  const [destino, setDestino] = useState('');
+  const [confirmacao, setConfirmacao] = useState('');
+
+  if (docs.length === 0) {
+    return (
+      <ApagarSimples
+        descricao={`Apagar a pasta "${no.titulo}" e as subpastas? Não há documentos dentro.`}
+        aoCancelar={aoCancelar}
+        aoConfirmar={() => onExecutar(() => apagarPastaLore(no.id))}
+      />
+    );
+  }
+
+  const destinoValido = modo === 'destino' ? destino !== '' : confirmacao === no.titulo;
+
+  return (
+    <div className="lore-form lore-apagar">
+      <p>
+        A pasta &quot;{no.titulo}&quot; tem {docs.length === 1 ? '1 documento' : `${docs.length} documentos`}.
+        Escolha a pasta de destino deles ou confirme a exclusão de tudo.
+      </p>
+      <label className="campo">
+        <span>
+          <input
+            type="radio"
+            name={`apagar-${no.id}`}
+            checked={modo === 'destino'}
+            onChange={() => setModo('destino')}
+          />{' '}
+          Mover documentos para outra pasta
+        </span>
+      </label>
+      {modo === 'destino' && (
+        <label className="campo">
+          <span>Pasta de destino</span>
+          <select value={destino} onChange={(evento) => setDestino(evento.target.value)}>
+            <option value="">Escolher pasta...</option>
+            {destinos.map((pasta) => (
+              <option key={pasta.id} value={pasta.id}>
+                {caminhoDoNo(pasta, todos)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className="campo">
+        <span>
+          <input
+            type="radio"
+            name={`apagar-${no.id}`}
+            checked={modo === 'tudo'}
+            onChange={() => setModo('tudo')}
+          />{' '}
+          Apagar tudo (documentos incluídos)
+        </span>
+      </label>
+      {modo === 'tudo' && (
+        <label className="campo">
+          <span>Digite &quot;{no.titulo}&quot; para confirmar</span>
+          <input
+            type="text"
+            value={confirmacao}
+            onChange={(evento) => setConfirmacao(evento.target.value)}
+          />
+        </label>
+      )}
+      <button
+        type="button"
+        className="botao--primario botao--pequeno"
+        disabled={!destinoValido}
+        onClick={() =>
+          onExecutar(() => apagarPastaLore(no.id, modo === 'destino' ? destino : undefined))
+        }
+      >
+        Confirmar
+      </button>
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Cancelar
+      </button>
+    </div>
+  );
+}
+
+function EdicaoDocumento({
+  no,
+  aoCancelar,
+  onExecutar,
+}: {
+  no: NoLore;
+  aoCancelar: () => void;
+  onExecutar: (acao: () => Promise<unknown>) => void;
+}) {
+  const [conteudo, setConteudo] = useState(no.conteudo_md);
+  const [ano, setAno] = useState(no.ano_mundo?.toString() ?? '');
+  const [textoData, setTextoData] = useState(no.texto_data ?? '');
+  return (
+    <form
+      className="lore-form lore-documento"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        onExecutar(() =>
+          atualizarNoLore(no.id, {
+            conteudo_md: conteudo,
+            ano_mundo: ano.trim() === '' ? null : Number.parseInt(ano, 10),
+            texto_data: textoData.trim() === '' ? null : textoData.trim(),
+          }),
+        );
+      }}
+    >
+      <label className="campo">
+        <span>Conteúdo (markdown)</span>
+        <textarea
+          rows={10}
+          value={conteudo}
+          onChange={(evento) => setConteudo(evento.target.value)}
+        />
+      </label>
+      <label className="campo">
+        <span>Ano do mundo</span>
+        <input
+          type="number"
+          step="1"
+          value={ano}
+          onChange={(evento) => setAno(evento.target.value)}
+        />
+      </label>
+      <label className="campo">
+        <span>Texto da data</span>
+        <input
+          type="text"
+          value={textoData}
+          onChange={(evento) => setTextoData(evento.target.value)}
+        />
+      </label>
+      <button type="submit" className="botao--primario botao--pequeno">Salvar</button>
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Fechar
+      </button>
+    </form>
+  );
+}
