@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { cadastrarJogador } from './usuariosAutorizados';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } from '../../shared/espacoStorage';
-import { buscarPendenciasAbertas, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
+import { buscarPendenciasAbertas, decidirPendenciaItens, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
 import { AbaFichasMestre } from '../fichas/AbaFichasMestre';
 import { AbaNpcsMestre } from '../fichas/AbaNpcsMestre';
 import { AbaArmazemMestre } from '../itens/AbaArmazemMestre';
@@ -25,6 +25,7 @@ type VisaoProps = {
   imagemSelecionada: ImagemSelecionada | null;
   espacoUsado: number | null;
   pendencias: PendenciaMestre[];
+  onDecidirPendencia: (pendencia: PendenciaMestre, decisao: 'retirar' | 'deixar') => void;
 };
 
 function VisaoCadastroJogadores({
@@ -43,6 +44,7 @@ function VisaoCadastroJogadores({
   imagemSelecionada,
   espacoUsado,
   pendencias,
+  onDecidirPendencia,
 }: VisaoProps) {
   return (
     <main className="app-shell">
@@ -78,6 +80,29 @@ function VisaoCadastroJogadores({
             {pendencias.map((pendencia) => (
               <li key={pendencia.id}>
                 {rotuloPendencia(pendencia.tipo)}: {pendencia.personagemNome}
+                {pendencia.tipo === 'itens_pc_arquivado' && (
+                  <>
+                    {' — '}
+                    {pendencia.quantidadeItens === 1
+                      ? '1 item'
+                      : `${pendencia.quantidadeItens} itens`}
+                    {' na ficha arquivada. '}
+                    <button
+                      type="button"
+                      className="botao--secundario botao--pequeno"
+                      onClick={() => onDecidirPendencia(pendencia, 'retirar')}
+                    >
+                      Retirar para o armazém
+                    </button>{' '}
+                    <button
+                      type="button"
+                      className="botao--secundario botao--pequeno"
+                      onClick={() => onDecidirPendencia(pendencia, 'deixar')}
+                    >
+                      Deixar com o personagem
+                    </button>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -180,6 +205,19 @@ export function TelaCadastroJogadores({
       .catch(() => setPendencias([]));
   }
 
+  async function handleDecidirPendencia(
+    pendencia: PendenciaMestre,
+    decisao: 'retirar' | 'deixar',
+  ) {
+    try {
+      await decidirPendenciaItens(pendencia.id, decisao);
+    } catch {
+      // A pendência pode ter sido decidida em outra aba; a lista recarrega.
+    } finally {
+      recarregarPendencias();
+    }
+  }
+
   useEffect(() => {
     let ativo = true;
     buscarEspacoUsadoStorage()
@@ -234,6 +272,7 @@ export function TelaCadastroJogadores({
       imagemSelecionada={imagemSelecionada}
       espacoUsado={espacoUsado}
       pendencias={pendencias}
+      onDecidirPendencia={(pendencia, decisao) => void handleDecidirPendencia(pendencia, decisao)}
     />
   );
 }
