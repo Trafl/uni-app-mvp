@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  aplicarPosicionamento,
   apagarPastaLore,
   atualizarNoLore,
   buscarImagensNos,
   buscarLiberacoes,
   buscarNosLore,
+  calcularPosicionamento,
   caminhoDoNo,
   criarNoLore,
+  eventosDaLinhaDoTempo,
+  eventosSemData,
   liberarNos,
   montarArvoreLore,
   nosDaSubarvoreLore,
@@ -19,6 +23,7 @@ import {
   type NoLore,
   type NoLoreArvore,
 } from './lore';
+import { LinhaDoTempo } from './LinhaDoTempo';
 import { listarFichasPc, type FichaPcResumo } from '../fichas/fichasMestre';
 import { ComandoLink, type ComandoLinkHandle } from '../links/ComandoLink';
 import { ReferenciadoPor } from '../links/ReferenciadoPor';
@@ -49,6 +54,7 @@ export function AbaLoreMestre({ email }: { email: string }) {
   const [erro, setErro] = useState<string | null>(null);
   const [edicao, setEdicao] = useState<Edicao | null>(null);
   const [novoEm, setNovoEm] = useState<{ paiId: string | null; tipo: 'pasta' | 'documento' } | null>(null);
+  const [visao, setVisao] = useState<'arvore' | 'tempo'>('arvore');
 
   const carregar = useCallback(() => {
     Promise.all([buscarNosLore(), listarFichasPc(), buscarLiberacoes()])
@@ -69,6 +75,18 @@ export function AbaLoreMestre({ email }: { email: string }) {
 
   const arvore = useMemo(() => montarArvoreLore(nos ?? []), [nos]);
   const todos = nos ?? [];
+  const eventos = useMemo(() => eventosDaLinhaDoTempo(todos), [todos]);
+  const semData = useMemo(() => eventosSemData(todos), [todos]);
+  const arvorePorId = useMemo(() => {
+    const mapa = new Map<string, NoLoreArvore>();
+    const visitar = (lista: NoLoreArvore[]) =>
+      lista.forEach((n) => {
+        mapa.set(n.id, n);
+        visitar(n.filhos);
+      });
+    visitar(arvore);
+    return mapa;
+  }, [arvore]);
 
   async function executar(acao: () => Promise<unknown>) {
     // Só fecha o formulário se ele ainda for o mesmo de quando a ação
@@ -113,8 +131,52 @@ export function AbaLoreMestre({ email }: { email: string }) {
         >
           Nova pasta
         </button>
+        <span className="aba-lore__visoes" role="tablist" aria-label="Visão da lore">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={visao === 'arvore'}
+            className={visao === 'arvore' ? 'botao--pequeno lore-visao--ativa' : 'botao--secundario botao--pequeno'}
+            onClick={() => setVisao('arvore')}
+          >
+            Árvore
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={visao === 'tempo'}
+            className={visao === 'tempo' ? 'botao--pequeno lore-visao--ativa' : 'botao--secundario botao--pequeno'}
+            onClick={() => setVisao('tempo')}
+          >
+            Linha do tempo
+          </button>
+        </span>
       </div>
-      {arvore.length === 0 ? (
+      {visao === 'tempo' ? (
+        <>
+          <LinhaDoTempo
+            eventos={eventos}
+            semData={semData}
+            onData={(no) => setEdicao({ tipo: 'data', no })}
+            onConteudo={(no) => setEdicao({ tipo: 'conteudo', no })}
+            onExecutar={(acao) => void executar(acao)}
+          />
+          {edicao && arvorePorId.has(edicao.no.id) && (
+            <PainelEdicaoNo
+              no={arvorePorId.get(edicao.no.id)!}
+              edicao={edicao}
+              imagem={imagens.get(edicao.no.id)}
+              todos={todos}
+              pcs={pcs}
+              liberacoes={liberacoes}
+              eventos={eventos}
+              email={email}
+              aoCancelar={() => setEdicao(null)}
+              onExecutar={(acao) => void executar(acao)}
+            />
+          )}
+        </>
+      ) : arvore.length === 0 ? (
         <p className="texto-suave">Nenhum nó de lore ainda.</p>
       ) : (
         <ul className="lore-arvore">
@@ -128,6 +190,7 @@ export function AbaLoreMestre({ email }: { email: string }) {
               liberacoes={liberacoes}
               imagens={imagens}
               email={email}
+              eventos={eventos}
               edicao={edicao}
               novoEm={novoEm}
               onEditar={setEdicao}
@@ -160,6 +223,7 @@ function NoLoreItem({
   liberacoes,
   imagens,
   email,
+  eventos,
   edicao,
   novoEm,
   onEditar,
@@ -173,6 +237,7 @@ function NoLoreItem({
   liberacoes: LiberacaoLore[];
   imagens: Map<string, ImagemNo>;
   email: string;
+  eventos: NoLore[];
   edicao: Edicao | null;
   novoEm: { paiId: string | null; tipo: 'pasta' | 'documento' } | null;
   onEditar: (edicao: Edicao | null) => void;
@@ -232,15 +297,13 @@ function NoLoreItem({
           >
             Renomear
           </button>
-          {no.tipo === 'pasta' && (
-            <button
-              type="button"
-              className="botao--secundario botao--pequeno"
-              onClick={() => onEditar({ tipo: 'data', no })}
-            >
-              Data
-            </button>
-          )}
+          <button
+            type="button"
+            className="botao--secundario botao--pequeno"
+            onClick={() => onEditar({ tipo: 'data', no })}
+          >
+            Data
+          </button>
           {no.tipo === 'pasta' && (
             <>
               <button
@@ -290,56 +353,15 @@ function NoLoreItem({
         </span>
       </div>
 
-      {emEdicao?.tipo === 'renomear' && (
-        <EdicaoSimples
-          rotulo="Novo nome"
-          inicial={no.titulo}
-          aoCancelar={() => onEditar(null)}
-          aoSalvar={(titulo) =>
-            onExecutar(() => atualizarNoLore(no.id, { titulo }))
-          }
-        />
-      )}
-      {emEdicao?.tipo === 'data' && (
-        <EdicaoData no={no} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
-      )}
-      {emEdicao?.tipo === 'mover' && (
-        <EdicaoMover no={no} todos={todos} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
-      )}
-      {emEdicao?.tipo === 'apagar' && no.tipo === 'documento' && (
-        <ApagarSimples
-          descricao={`Apagar o documento "${no.titulo}"?`}
-          aoCancelar={() => onEditar(null)}
-          aoConfirmar={() => onExecutar(() => removerNoLore(no.id))}
-        />
-      )}
-      {emEdicao?.tipo === 'liberar' && (
-        <PainelLiberacao
+      {emEdicao && (
+        <PainelEdicaoNo
           no={no}
+          edicao={emEdicao}
+          imagem={imagem}
+          todos={todos}
           pcs={pcs}
           liberacoes={liberacoes}
-          aoCancelar={() => onEditar(null)}
-          onExecutar={onExecutar}
-        />
-      )}
-      {emEdicao?.tipo === 'apagar' && no.tipo === 'pasta' && (
-        <ApagarPasta no={no} todos={todos} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
-      )}
-      {emEdicao?.tipo === 'imagem' && (
-        <EdicaoImagem
-          no={no}
-          temImagem={Boolean(imagem)}
-          papel="mestre"
-          email={email}
-          aoCancelar={() => onEditar(null)}
-          aoMudar={() => onExecutar(async () => undefined)}
-        />
-      )}
-      {emEdicao?.tipo === 'conteudo' && no.tipo === 'documento' && (
-        <EdicaoDocumento
-          no={no}
-          imagem={imagem}
-          papel="mestre"
+          eventos={eventos}
           email={email}
           aoCancelar={() => onEditar(null)}
           onExecutar={onExecutar}
@@ -371,6 +393,7 @@ function NoLoreItem({
               liberacoes={liberacoes}
               imagens={imagens}
               email={email}
+              eventos={eventos}
               edicao={edicao}
               novoEm={novoEm}
               onEditar={onEditar}
@@ -427,6 +450,97 @@ function FormularioNo({
   );
 }
 
+// Painel de edição de um nó — renderizado dentro da árvore e também na
+// visão da linha do tempo (que não monta a árvore).
+function PainelEdicaoNo({
+  no,
+  edicao,
+  imagem,
+  todos,
+  pcs,
+  liberacoes,
+  eventos,
+  email,
+  aoCancelar,
+  onExecutar,
+}: {
+  no: NoLoreArvore;
+  edicao: Edicao;
+  imagem?: ImagemNo;
+  todos: NoLore[];
+  pcs: FichaPcResumo[];
+  liberacoes: LiberacaoLore[];
+  eventos: NoLore[];
+  email: string;
+  aoCancelar: () => void;
+  onExecutar: (acao: () => Promise<unknown>) => void;
+}) {
+  if (edicao.tipo === 'renomear') {
+    return (
+      <EdicaoSimples
+        rotulo="Novo nome"
+        inicial={no.titulo}
+        aoCancelar={aoCancelar}
+        aoSalvar={(titulo) => onExecutar(() => atualizarNoLore(no.id, { titulo }))}
+      />
+    );
+  }
+  if (edicao.tipo === 'data') {
+    return <EdicaoData no={no} eventos={eventos} aoCancelar={aoCancelar} onExecutar={onExecutar} />;
+  }
+  if (edicao.tipo === 'mover') {
+    return <EdicaoMover no={no} todos={todos} aoCancelar={aoCancelar} onExecutar={onExecutar} />;
+  }
+  if (edicao.tipo === 'apagar' && no.tipo === 'documento') {
+    return (
+      <ApagarSimples
+        descricao={`Apagar o documento "${no.titulo}"?`}
+        aoCancelar={aoCancelar}
+        aoConfirmar={() => onExecutar(() => removerNoLore(no.id))}
+      />
+    );
+  }
+  if (edicao.tipo === 'liberar') {
+    return (
+      <PainelLiberacao
+        no={no}
+        pcs={pcs}
+        liberacoes={liberacoes}
+        aoCancelar={aoCancelar}
+        onExecutar={onExecutar}
+      />
+    );
+  }
+  if (edicao.tipo === 'apagar' && no.tipo === 'pasta') {
+    return <ApagarPasta no={no} todos={todos} aoCancelar={aoCancelar} onExecutar={onExecutar} />;
+  }
+  if (edicao.tipo === 'imagem') {
+    return (
+      <EdicaoImagem
+        no={no}
+        temImagem={Boolean(imagem)}
+        papel="mestre"
+        email={email}
+        aoCancelar={aoCancelar}
+        aoMudar={() => onExecutar(async () => undefined)}
+      />
+    );
+  }
+  if (edicao.tipo === 'conteudo' && no.tipo === 'documento') {
+    return (
+      <EdicaoDocumento
+        no={no}
+        imagem={imagem}
+        papel="mestre"
+        email={email}
+        aoCancelar={aoCancelar}
+        onExecutar={onExecutar}
+      />
+    );
+  }
+  return null;
+}
+
 function EdicaoSimples({
   rotulo,
   inicial,
@@ -463,26 +577,52 @@ function EdicaoSimples({
 
 function EdicaoData({
   no,
+  eventos,
   aoCancelar,
   onExecutar,
 }: {
   no: NoLore;
+  eventos: NoLore[];
   aoCancelar: () => void;
   onExecutar: (acao: () => Promise<unknown>) => void;
 }) {
   const [ano, setAno] = useState(no.ano_mundo?.toString() ?? '');
   const [texto, setTexto] = useState(no.texto_data ?? '');
+  const [posicao, setPosicao] = useState('manter');
+  const anoNum = ano.trim() === '' ? null : Number.parseInt(ano, 10);
+  const doAno =
+    no.tipo === 'documento' && anoNum !== null
+      ? eventos.filter((e) => e.ano_mundo === anoNum && e.id !== no.id)
+      : [];
+
   return (
     <form
       className="lore-form"
       onSubmit={(evento) => {
         evento.preventDefault();
-        onExecutar(() =>
-          atualizarNoLore(no.id, {
-            ano_mundo: ano.trim() === '' ? null : Number.parseInt(ano, 10),
+        onExecutar(async () => {
+          await atualizarNoLore(no.id, {
+            ano_mundo: anoNum,
+            // O check exige posição nula quando não há ano.
+            posicao_ano: anoNum === null ? null : no.posicao_ano,
             texto_data: texto.trim() === '' ? null : texto.trim(),
-          }),
-        );
+          });
+          // Posição "antes de"/"depois de" dentro do ano (spec 7.10).
+          if (no.tipo === 'documento' && posicao !== 'manter' && anoNum !== null) {
+            const lista = [...doAno, { ...no, ano_mundo: anoNum }];
+            let referenciaId: string | null = null;
+            let lado: 'antes' | 'depois' = 'depois';
+            if (posicao === 'inicio') {
+              lado = 'antes';
+            } else if (posicao !== 'fim') {
+              const [ladoEscolhido, id] = posicao.split(':');
+              referenciaId = id;
+              lado = ladoEscolhido as 'antes' | 'depois';
+            }
+            const atualizacoes = calcularPosicionamento(no.id, referenciaId, lado, lista);
+            if (atualizacoes.length > 0) await aplicarPosicionamento(atualizacoes);
+          }
+        });
       }}
     >
       <label className="campo">
@@ -502,6 +642,22 @@ function EdicaoData({
           onChange={(evento) => setTexto(evento.target.value)}
         />
       </label>
+      {no.tipo === 'documento' && anoNum !== null && doAno.length > 0 && (
+        <label className="campo">
+          <span>Posição no ano</span>
+          <select value={posicao} onChange={(evento) => setPosicao(evento.target.value)}>
+            <option value="manter">Manter posição atual</option>
+            <option value="inicio">Início do ano</option>
+            {doAno.map((outro) => (
+              <optgroup key={outro.id} label={outro.titulo}>
+                <option value={`antes:${outro.id}`}>Antes de {outro.titulo}</option>
+                <option value={`depois:${outro.id}`}>Depois de {outro.titulo}</option>
+              </optgroup>
+            ))}
+            <option value="fim">Fim do ano</option>
+          </select>
+        </label>
+      )}
       <button type="submit" className="botao--primario botao--pequeno">Salvar</button>
       <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
         Cancelar

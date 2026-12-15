@@ -2443,3 +2443,44 @@ where origem_tipo = 'no_lore' and origem_id::text like 'f66000%';
 delete from nos_lore where id::text like 'f66000%';
 delete from midias where id = 'f6a00000-0000-4000-8000-000000000001';
 select como_postgres();
+
+-- ---------- LINHA DO TEMPO (F6.7/F6.8) ----------
+-- Ano negativo e posição fracionária são válidos; posição sem ano é recusada
+-- pelo check do schema; o mestre define a data de documento "sem data".
+select como_postgres();
+insert into nos_lore (id, tipo, titulo, pai_id, ano_mundo, texto_data, posicao_ano) values
+  ('f6700000-0000-4000-8000-000000000000', 'pasta', 'Mundo F6.7', null, null, null, null),
+  ('f6700001-0000-4000-8000-000000000001', 'documento', 'Evento A F6.7',
+   'f6700000-0000-4000-8000-000000000000', -120, '120 a.C.', 1.5),
+  ('f6700002-0000-4000-8000-000000000002', 'documento', 'Evento B F6.7',
+   'f6700000-0000-4000-8000-000000000000', 300, '300 d.C.', 1),
+  ('f6700003-0000-4000-8000-000000000003', 'documento', 'Sem data F6.7',
+   'f6700000-0000-4000-8000-000000000000', null, null, null);
+select check_(
+  (select count(*) from nos_lore where id::text like 'f67000%') = 4,
+  'ano negativo e posição fracionária são aceitos');
+select check_(
+  t_erro($q$insert into nos_lore (tipo, titulo, pai_id, posicao_ano) values
+    ('documento', 'Pos sem ano', 'f6700000-0000-4000-8000-000000000000', 1)$q$),
+  'posição fracionária sem ano é recusada');
+
+-- O mestre preenche o ano de um documento "sem data" e ele entra na linha.
+update nos_lore set ano_mundo = 300, posicao_ano = 2, texto_data = 'Fim da era'
+where id = 'f6700003-0000-4000-8000-000000000003';
+select check_(
+  exists (select 1 from nos_lore
+    where id = 'f6700003-0000-4000-8000-000000000003'
+      and ano_mundo = 300 and posicao_ano = 2),
+  'mestre preenche ano e posição do documento sem data');
+
+-- Jogadora não edita a linha do tempo.
+select as_('f2.dona@exemplo.com');
+update nos_lore set posicao_ano = 9 where id = 'f6700002-0000-4000-8000-000000000002';
+select como_postgres();
+select check_(
+  (select posicao_ano from nos_lore where id = 'f6700002-0000-4000-8000-000000000002') = 1,
+  'jogadora não move evento na linha do tempo');
+
+-- Limpeza (F6.7).
+delete from nos_lore where id::text like 'f67000%';
+select como_postgres();
