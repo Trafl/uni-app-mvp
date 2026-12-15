@@ -2407,3 +2407,10 @@ button:disabled {
   font-size: 0.8em;
   color: #6b7280;
 }
+
+.paginacao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}

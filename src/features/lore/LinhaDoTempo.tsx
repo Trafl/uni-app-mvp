@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { obterPagina } from '../../shared/paginacaoLista';
+import { Paginacao } from '../../shared/Paginacao';
 import {
   aplicarPosicionamento,
   calcularPosicionamento,
@@ -26,6 +28,8 @@ export function LinhaDoTempo({
 }) {
   const [arrastado, setArrastado] = useState<string | null>(null);
   const [sobre, setSobre] = useState<{ id: string; lado: 'antes' | 'depois' } | null>(null);
+  const [paginaSemData, setPaginaSemData] = useState(1);
+  const paginaSemDataResultado = obterPagina(semData, paginaSemData);
 
   // Agrupa por ano mantendo a ordem já calculada.
   const grupos: { ano: number; itens: NoLore[] }[] = [];
@@ -111,7 +115,7 @@ export function LinhaDoTempo({
             Documentos sem ano do mundo ficam aqui até o mestre preencher a data.
           </p>
           <ul className="linha-tempo__lista">
-            {semData.map((evento) => (
+            {paginaSemDataResultado.itens.map((evento) => (
               <li key={evento.id} className="linha-tempo__evento">
                 <button
                   type="button"
@@ -130,6 +134,11 @@ export function LinhaDoTempo({
               </li>
             ))}
           </ul>
+          <Paginacao
+            pagina={paginaSemDataResultado.pagina}
+            totalPaginas={paginaSemDataResultado.totalPaginas}
+            aoMudar={setPaginaSemData}
+          />
         </section>
       )}
     </div>
