@@ -2484,3 +2484,73 @@ select check_(
 -- Limpeza (F6.7).
 delete from nos_lore where id::text like 'f67000%';
 select como_postgres();
+
+-- ---------- PERMISSÃO DE LORE (F6.9) ----------
+-- Consolida o que as seções F6.1–F6.8 cobrem em separado: leitura de
+-- liberações só da própria ficha, escrita de links por origem/destino,
+-- links de origem oculta invisíveis e escrita de lore/linha do tempo
+-- exclusiva do mestre.
+select como_postgres();
+insert into nos_lore (id, tipo, titulo, pai_id) values
+  ('f6900000-0000-4000-8000-000000000000', 'pasta', 'Mundo F6.9', null),
+  ('f6900001-0000-4000-8000-000000000001', 'documento', 'Doc F6.9',
+   'f6900000-0000-4000-8000-000000000000');
+insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+  ('no', 'f6900001-0000-4000-8000-000000000001', 'no',
+   'f6900001-0000-4000-8000-000000000001');
+insert into itens (id, nome, personagem_id, visivel_ao_jogador) values
+  ('F69ITM0001', 'Item proprio F6.9', 'f2000001-0000-4000-8000-000000000001', false),
+  ('F69ITM0002', 'Item alheio F6.9', 'f2000007-0000-4000-8000-000000000007', false);
+insert into liberacoes_lore (no_id, personagem_id, modo) values
+  ('f6900001-0000-4000-8000-000000000001',
+   'f2000007-0000-4000-8000-000000000007', 'so_no');
+
+select as_('f2.dona@exemplo.com');
+select check_(
+  not exists (select 1 from liberacoes_lore
+    where personagem_id = 'f2000007-0000-4000-8000-000000000007'),
+  'jogadora não lê liberações de lore de ficha alheia');
+select check_(
+  not exists (select 1 from links
+    where origem_id = 'f6900001-0000-4000-8000-000000000001'),
+  'jogadora não vê link cuja origem é nó não liberado');
+select check_(
+  t_erro($q$insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+    ('no', 'f6900001-0000-4000-8000-000000000001', 'item', 'F69ITM0001')$q$),
+  'jogadora não escreve link com origem no (só o mestre)');
+select check_(
+  t_erro($q$insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+    ('anotacao', 'f2000001-0000-4000-8000-000000000001', 'item', 'F69ITM0002')$q$),
+  'jogadora não linka item de ficha alheia');
+insert into links (origem_tipo, origem_id, destino_tipo, destino_id) values
+  ('anotacao', 'f2000001-0000-4000-8000-000000000001', 'item', 'F69ITM0001');
+select check_(
+  exists (select 1 from links
+    where origem_tipo = 'anotacao'
+      and origem_id = 'f2000001-0000-4000-8000-000000000001'
+      and destino_id = 'F69ITM0001'),
+  'jogadora linka item da própria ficha pela anotação');
+delete from links
+where origem_tipo = 'anotacao'
+  and origem_id = 'f2000001-0000-4000-8000-000000000001';
+
+-- Escrita em liberações e nós segue exclusiva do mestre.
+update liberacoes_lore set modo = 'recursivo'
+where no_id = 'f6900001-0000-4000-8000-000000000001';
+delete from nos_lore where id = 'f6900001-0000-4000-8000-000000000001';
+select como_postgres();
+select check_(
+  (select modo from liberacoes_lore
+    where no_id = 'f6900001-0000-4000-8000-000000000001'
+      and personagem_id = 'f2000007-0000-4000-8000-000000000007') = 'so_no',
+  'jogadora não edita liberação de lore');
+select check_(
+  exists (select 1 from nos_lore where id = 'f6900001-0000-4000-8000-000000000001'),
+  'jogadora não apaga nó da lore');
+
+-- Limpeza (F6.9).
+delete from links where origem_id = 'f6900001-0000-4000-8000-000000000001';
+delete from liberacoes_lore where no_id = 'f6900001-0000-4000-8000-000000000001';
+delete from nos_lore where id::text like 'f69000%';
+delete from itens where id in ('F69ITM0001', 'F69ITM0002');
+select como_postgres();
