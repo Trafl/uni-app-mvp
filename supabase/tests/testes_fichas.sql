@@ -2657,3 +2657,83 @@ select check_(not midia_visivel('f7a00000-0000-4000-8000-000000000001'),
 -- Limpeza (F7.1).
 delete from midias where id = 'f7a00000-0000-4000-8000-000000000001';
 select como_postgres();
+
+-- ---------- GUIA DA AVENTURA (F8.1) ----------
+-- Um guia por sessão (título + data) com seções de tipo fixo e checklist
+-- marcável. Só o mestre lê e escreve; o jogador não vê nada.
+select como_postgres();
+insert into guias_sessao (id, titulo, data) values
+  ('f8100000-0000-4000-8000-000000000001', 'Sessão F8.1', '2026-12-22')
+on conflict (id) do nothing;
+insert into guia_secoes (id, guia_id, tipo, conteudo_md, ordem) values
+  ('f8100000-0000-4000-8000-0000000000a1', 'f8100000-0000-4000-8000-000000000001',
+   'sinopse', 'O grupo chega à cidade.', 0),
+  ('f8100000-0000-4000-8000-0000000000a7', 'f8100000-0000-4000-8000-000000000001',
+   'checklist', '', 6)
+on conflict (id) do nothing;
+insert into guia_itens (id, secao_id, texto, feito, ordem) values
+  ('f8100000-0000-4000-8000-0000000000b1', 'f8100000-0000-4000-8000-0000000000a7',
+   'Preparar tokens', false, 0)
+on conflict (id) do nothing;
+
+-- Mestre edita guia, seção e checklist.
+select as_('f2.mestre@exemplo.com');
+update guias_sessao set titulo = 'Sessão F8.1 (editada)'
+where id = 'f8100000-0000-4000-8000-000000000001';
+update guia_secoes set conteudo_md = 'Sinopse revisada.'
+where id = 'f8100000-0000-4000-8000-0000000000a1';
+update guia_itens set feito = true
+where id = 'f8100000-0000-4000-8000-0000000000b1';
+insert into guia_itens (secao_id, texto, ordem) values
+  ('f8100000-0000-4000-8000-0000000000a7', 'Conferir dados', 1);
+select check_(
+  (select titulo from guias_sessao where id = 'f8100000-0000-4000-8000-000000000001')
+    = 'Sessão F8.1 (editada)',
+  'mestre edita o guia');
+select check_(
+  (select conteudo_md from guia_secoes where id = 'f8100000-0000-4000-8000-0000000000a1')
+    = 'Sinopse revisada.',
+  'mestre edita a seção');
+select check_(
+  (select feito from guia_itens where id = 'f8100000-0000-4000-8000-0000000000b1'),
+  'mestre marca item do checklist');
+
+-- Jogadora não lê nem escreve nada do guia.
+select as_('f2.dona@exemplo.com');
+select check_(
+  not exists (select 1 from guias_sessao
+    where id = 'f8100000-0000-4000-8000-000000000001'),
+  'jogadora não lê guia');
+select check_(
+  not exists (select 1 from guia_secoes
+    where guia_id = 'f8100000-0000-4000-8000-000000000001'),
+  'jogadora não lê seções do guia');
+select check_(
+  not exists (select 1 from guia_itens
+    where secao_id = 'f8100000-0000-4000-8000-0000000000a7'),
+  'jogadora não lê itens do checklist');
+update guias_sessao set titulo = 'invadido'
+where id = 'f8100000-0000-4000-8000-000000000001';
+select check_(
+  t_erro($q$insert into guia_secoes (guia_id, tipo, ordem) values
+    ('f8100000-0000-4000-8000-000000000001', 'cenas', 7)$q$),
+  'jogadora não cria seção no guia');
+select como_postgres();
+select check_(
+  (select titulo from guias_sessao where id = 'f8100000-0000-4000-8000-000000000001')
+    <> 'invadido'
+  and (select count(*) from guia_secoes
+    where guia_id = 'f8100000-0000-4000-8000-000000000001') = 2,
+  'jogadora não escreve no guia nem cria seções');
+
+-- Apagar o guia remove seções e itens em cascata.
+select as_('f2.mestre@exemplo.com');
+delete from guias_sessao where id = 'f8100000-0000-4000-8000-000000000001';
+select check_(
+  not exists (select 1 from guia_secoes
+    where guia_id = 'f8100000-0000-4000-8000-000000000001')
+  and not exists (select 1 from guia_itens
+    where secao_id in ('f8100000-0000-4000-8000-0000000000a1',
+                       'f8100000-0000-4000-8000-0000000000a7')),
+  'apagar guia remove seções e itens do checklist');
+select como_postgres();

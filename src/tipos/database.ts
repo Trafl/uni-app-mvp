@@ -211,6 +211,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"guia_itens": {
+                  Row: {
+                    "feito": boolean,"id": string,"ordem": number,"secao_id": string,"texto": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "feito"?: boolean,"id"?: string,"ordem"?: number,"secao_id": string,"texto": string
+                  }
+                  Update: {
+                    "feito"?: boolean,"id"?: string,"ordem"?: number,"secao_id"?: string,"texto"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guia_itens_secao_id_fkey"
+      columns: ["secao_id"]
+isOneToOne: false
+      referencedRelation: "guia_secoes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"guia_secoes": {
+                  Row: {
+                    "conteudo_md": string,"guia_id": string,"id": string,"ordem": number,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conteudo_md"?: string,"guia_id": string,"id"?: string,"ordem"?: number,"tipo": string
+                  }
+                  Update: {
+                    "conteudo_md"?: string,"guia_id"?: string,"id"?: string,"ordem"?: number,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guia_secoes_guia_id_fkey"
+      columns: ["guia_id"]
+isOneToOne: false
+      referencedRelation: "guias_sessao"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"guias_sessao": {
                   Row: {
                     "conteudo_md": string,"criado_em": string,"data": string,"id": string,"titulo": string
