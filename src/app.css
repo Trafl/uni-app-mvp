@@ -2238,3 +2238,59 @@ button:disabled {
   margin: 0;
   padding-left: 1.2em;
 }
+
+/* Ícone de pasta e capa de documento da lore (spec 7.9, F6.6) */
+.lore-no__icone {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+.lore-documento__capa {
+  display: block;
+  margin-bottom: 0.75em;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+.lore-documento__capa img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.lore-capa-ampliada {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: zoom-out;
+}
+
+.lore-capa-ampliada img {
+  max-width: 96vw;
+  max-height: 96vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.imagem-no-editor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.imagem-no-editor__aberto {
+  display: block;
+  width: 100%;
+  margin-top: 0.5em;
+}

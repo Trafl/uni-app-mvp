@@ -132,7 +132,7 @@ async function entrarComoJogador(page: Page) {
 
 async function pcDoJogador() {
   const [pc] = await rest<{ id: string; nome: string }[]>(
-    `personagens?tipo=eq.PC&dono_email=eq.${encodeURIComponent(JOGADOR!)}&select=id,nome&limit=1`,
+    `personagens?tipo=eq.PC&ativo=eq.true&dono_email=eq.${encodeURIComponent(JOGADOR!)}&select=id,nome&limit=1`,
     MESTRE,
   );
   if (!pc) throw new Error(`Jogador ${JOGADOR} não tem PC.`);

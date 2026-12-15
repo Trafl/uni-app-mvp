@@ -1,4 +1,9 @@
 import { supabase } from '../../shared/supabase';
+import {
+  buscarMidiasPorIds,
+  criarUrlImagemCompleta,
+  criarUrlMiniatura,
+} from '../imagens/bibliotecaImagens';
 import type { Tables, TablesInsert, TablesUpdate } from '../../tipos/database';
 
 // Lore (spec seção 7): árvore de pastas e documentos em `nos_lore`.
@@ -172,4 +177,66 @@ export function pastasDestino(
   return todos.filter(
     (no) => no.tipo === 'pasta' && !(excluirIds?.has(no.id) ?? false),
   );
+}
+
+// --- Imagens do nó (spec 7.9, F6.6): ícone de pasta 32×32 e capa de
+// documento até 1600 px. nos_lore.midia_id aponta para a mídia; o trigger
+// sincroniza midia_referencias para que a imagem siga a visibilidade do nó.
+
+export type ImagemNo = {
+  midiaId: string;
+  nome: string;
+  urlMiniatura: string | null;
+  urlCompleta: string | null;
+};
+
+export async function buscarImagensNos(
+  nos: readonly { id: string; midia_id: string | null }[],
+): Promise<Map<string, ImagemNo>> {
+  const idsMidia = [...new Set(nos.map((n) => n.midia_id).filter((id): id is string => Boolean(id)))];
+  const resultado = new Map<string, ImagemNo>();
+  if (idsMidia.length === 0) return resultado;
+
+  const midias = await buscarMidiasPorIds(idsMidia);
+  const porId = new Map(midias.map((midia) => [midia.id, midia]));
+
+  await Promise.all(
+    nos.map(async (no) => {
+      if (!no.midia_id) return;
+      const midia = porId.get(no.midia_id);
+      if (!midia) return;
+      let urlMiniatura: string | null = null;
+      let urlCompleta: string | null = null;
+      try {
+        urlMiniatura = await criarUrlMiniatura(midia);
+      } catch {
+        urlMiniatura = null;
+      }
+      try {
+        urlCompleta = await criarUrlImagemCompleta(midia);
+      } catch {
+        urlCompleta = null;
+      }
+      resultado.set(no.id, {
+        midiaId: midia.id,
+        nome: midia.nome,
+        urlMiniatura: urlMiniatura ?? urlCompleta,
+        urlCompleta: urlCompleta ?? urlMiniatura,
+      });
+    }),
+  );
+  return resultado;
+}
+
+// Troca ou remove a imagem do nó (ícone de pasta ou capa de documento):
+// update direto em nos_lore.midia_id — o RLS limita ao mestre e o trigger
+// sincroniza a referência; a mídia anterior permanece na biblioteca.
+export async function definirImagemNo(noId: string, midiaId: string | null): Promise<void> {
+  const { data, error } = await supabase
+    .from('nos_lore')
+    .update({ midia_id: midiaId })
+    .eq('id', noId)
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Sem permissão para alterar a imagem deste nó.');
 }

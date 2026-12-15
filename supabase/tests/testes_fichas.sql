@@ -2393,3 +2393,53 @@ delete from liberacoes_lore where no_id::text like 'f65000%';
 delete from nos_lore where id::text like 'f65000%';
 delete from itens where id like 'F6LKITM%';
 select como_postgres();
+
+-- ---------- IMAGEM DO NÓ DA LORE (F6.6) ----------
+-- Ícone de pasta e capa de documento usam nos_lore.midia_id; o trigger
+-- registra em midia_referencias (origem 'no_lore') para que a mídia siga a
+-- visibilidade do nó — imagem de documento secreto não vaza.
+select como_postgres();
+insert into midias (id, enviado_por, bucket_id, caminho_storage, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, hash_conteudo) values
+  ('f6a00000-0000-4000-8000-000000000001', 'f2.mestre@exemplo.com', 'midias',
+   'midias/f6-no-a.png', 32, 32, 100, 'Ícone F6', array['teste'], 'pixel_art', true, 'hash-f6-no-a')
+on conflict (id) do nothing;
+
+insert into nos_lore (id, tipo, titulo, pai_id, midia_id) values
+  ('f6600000-0000-4000-8000-000000000000', 'pasta', 'Mundo F6.6', null,
+   'f6a00000-0000-4000-8000-000000000001'),
+  ('f6600001-0000-4000-8000-000000000001', 'documento', 'Doc F6.6',
+   'f6600000-0000-4000-8000-000000000000', null);
+
+select check_(
+  exists (select 1 from midia_referencias
+    where origem_tipo = 'no_lore' and origem_id = 'f6600000-0000-4000-8000-000000000000'
+      and midia_id = 'f6a00000-0000-4000-8000-000000000001'),
+  'trigger registra a imagem do nó em midia_referencias');
+
+-- Trocar a imagem move a referência; remover limpa.
+update nos_lore set midia_id = null where id = 'f6600000-0000-4000-8000-000000000000';
+select check_(
+  not exists (select 1 from midia_referencias
+    where origem_tipo = 'no_lore' and origem_id = 'f6600000-0000-4000-8000-000000000000'),
+  'remover imagem do nó limpa a referência');
+update nos_lore set midia_id = 'f6a00000-0000-4000-8000-000000000001'
+where id = 'f6600000-0000-4000-8000-000000000000';
+
+-- Jogadora não escreve em nos_lore (a imagem segue a regra do mestre).
+select as_('f2.dona@exemplo.com');
+update nos_lore set midia_id = null
+where id = 'f6600000-0000-4000-8000-000000000000';
+select como_postgres();
+select check_(
+  exists (select 1 from nos_lore
+    where id = 'f6600000-0000-4000-8000-000000000000'
+      and midia_id = 'f6a00000-0000-4000-8000-000000000001'),
+  'jogadora não altera a imagem do nó');
+
+-- Limpeza (F6.6).
+select como_postgres();
+delete from midia_referencias
+where origem_tipo = 'no_lore' and origem_id::text like 'f66000%';
+delete from nos_lore where id::text like 'f66000%';
+delete from midias where id = 'f6a00000-0000-4000-8000-000000000001';
+select como_postgres();
