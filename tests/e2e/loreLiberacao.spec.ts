@@ -148,7 +148,7 @@ async function headersDe(email: string) {
 async function pcDoJogador() {
   const headers = await headersDe(MESTRE);
   const resposta = await fetch(
-    `${SUPABASE_URL}/rest/v1/personagens?tipo=eq.PC&dono_email=eq.${encodeURIComponent(JOGADOR!)}&select=id,nome&limit=1`,
+    `${SUPABASE_URL}/rest/v1/personagens?tipo=eq.PC&ativo=eq.true&dono_email=eq.${encodeURIComponent(JOGADOR!)}&select=id,nome&limit=1`,
     { headers },
   );
   const [pc] = (await resposta.json()) as { id: string; nome: string }[];

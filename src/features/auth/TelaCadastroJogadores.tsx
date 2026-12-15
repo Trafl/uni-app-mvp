@@ -159,7 +159,7 @@ function VisaoCadastroJogadores({
       {aba === 'armazem' ? (
         <AbaArmazemMestre email={email} />
       ) : aba === 'lore' ? (
-        <AbaLoreMestre />
+        <AbaLoreMestre email={email} />
       ) : aba === 'npcs' ? (
         <AbaNpcsMestre email={email} />
       ) : aba === 'fichas' ? (

@@ -1,6 +1,8 @@
 import {
+  forwardRef,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
   type TextareaHTMLAttributes,
@@ -24,7 +26,16 @@ type Props = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 
 const ETIQUETA_ESQUEMA = { lore: 'Lore', personagem: 'Personagem', item: 'Item' } as const;
 
-export function ComandoLink({ value, onChange, indice: indicePronto, ...props }: Props) {
+// Handle imperativo: permite inserir markdown (ex.: imagem `midia:ID`) na
+// posição do cursor sem passar pelo fluxo do comando `/`.
+export type ComandoLinkHandle = {
+  inserirMarkdown: (markdown: string) => void;
+};
+
+export const ComandoLink = forwardRef<ComandoLinkHandle, Props>(function ComandoLink(
+  { value, onChange, indice: indicePronto, ...props },
+  refImperativo,
+) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [indice, setIndice] = useState<AlvoLink[] | null>(indicePronto ?? null);
   const [aberto, setAberto] = useState(false);
@@ -148,6 +159,22 @@ export function ComandoLink({ value, onChange, indice: indicePronto, ...props }:
     setTimeout(() => setAberto(false), 150);
   }
 
+  useImperativeHandle(refImperativo, () => ({
+    inserirMarkdown(markdown: string) {
+      const cursor = ref.current?.selectionStart ?? texto.length;
+      const novoTexto = `${texto.slice(0, cursor)}${markdown} ${texto.slice(cursor)}`;
+      const evento = {
+        target: { value: novoTexto },
+      } as React.ChangeEvent<HTMLTextAreaElement>;
+      onChange?.(evento);
+      const novaPosicao = cursor + markdown.length + 1;
+      requestAnimationFrame(() => {
+        ref.current?.focus();
+        ref.current?.setSelectionRange(novaPosicao, novaPosicao);
+      });
+    },
+  }));
+
   useEffect(() => {
     if (indicePronto) setIndice(indicePronto);
   }, [indicePronto]);
@@ -193,4 +220,4 @@ export function ComandoLink({ value, onChange, indice: indicePronto, ...props }:
       )}
     </span>
   );
-}
+});

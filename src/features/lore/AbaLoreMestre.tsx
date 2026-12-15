@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   apagarPastaLore,
   atualizarNoLore,
+  buscarImagensNos,
   buscarLiberacoes,
   buscarNosLore,
   caminhoDoNo,
@@ -13,14 +14,17 @@ import {
   removerNoLore,
   revogarLiberacao,
   textoDataNo,
+  type ImagemNo,
   type LiberacaoLore,
   type NoLore,
   type NoLoreArvore,
 } from './lore';
 import { listarFichasPc, type FichaPcResumo } from '../fichas/fichasMestre';
-import { ComandoLink } from '../links/ComandoLink';
+import { ComandoLink, type ComandoLinkHandle } from '../links/ComandoLink';
 import { ReferenciadoPor } from '../links/ReferenciadoPor';
 import { sincronizarLinks } from '../links/links';
+import { ImagemNoEditor } from './ImagemNoEditor';
+import { SeletorImagens } from '../imagens/SeletorImagens';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
 // documentos com criar, renomear, mover, editar conteúdo/data e apagar.
@@ -34,10 +38,12 @@ type Edicao =
   | { tipo: 'conteudo'; no: NoLore }
   | { tipo: 'mover'; no: NoLore }
   | { tipo: 'apagar'; no: NoLore }
-  | { tipo: 'liberar'; no: NoLore };
+  | { tipo: 'liberar'; no: NoLore }
+  | { tipo: 'imagem'; no: NoLore };
 
-export function AbaLoreMestre() {
+export function AbaLoreMestre({ email }: { email: string }) {
   const [nos, setNos] = useState<NoLore[] | null>(null);
+  const [imagens, setImagens] = useState<Map<string, ImagemNo>>(new Map());
   const [pcs, setPcs] = useState<FichaPcResumo[]>([]);
   const [liberacoes, setLiberacoes] = useState<LiberacaoLore[]>([]);
   const [erro, setErro] = useState<string | null>(null);
@@ -46,10 +52,11 @@ export function AbaLoreMestre() {
 
   const carregar = useCallback(() => {
     Promise.all([buscarNosLore(), listarFichasPc(), buscarLiberacoes()])
-      .then(([listaNos, listaPcs, listaLiberacoes]) => {
+      .then(async ([listaNos, listaPcs, listaLiberacoes]) => {
         setNos(listaNos);
         setPcs(listaPcs);
         setLiberacoes(listaLiberacoes);
+        setImagens(await buscarImagensNos(listaNos));
       })
       .catch((falha: unknown) =>
         setErro(falha instanceof Error ? falha.message : String(falha)),
@@ -119,6 +126,8 @@ export function AbaLoreMestre() {
               todos={todos}
               pcs={pcs}
               liberacoes={liberacoes}
+              imagens={imagens}
+              email={email}
               edicao={edicao}
               novoEm={novoEm}
               onEditar={setEdicao}
@@ -149,6 +158,8 @@ function NoLoreItem({
   todos,
   pcs,
   liberacoes,
+  imagens,
+  email,
   edicao,
   novoEm,
   onEditar,
@@ -160,6 +171,8 @@ function NoLoreItem({
   todos: NoLore[];
   pcs: FichaPcResumo[];
   liberacoes: LiberacaoLore[];
+  imagens: Map<string, ImagemNo>;
+  email: string;
   edicao: Edicao | null;
   novoEm: { paiId: string | null; tipo: 'pasta' | 'documento' } | null;
   onEditar: (edicao: Edicao | null) => void;
@@ -168,6 +181,7 @@ function NoLoreItem({
 }) {
   const [aberto, setAberto] = useState(true);
   const data = textoDataNo(no);
+  const imagem = imagens.get(no.id);
   const emEdicao = edicao && 'no' in edicao && edicao.no.id === no.id ? edicao : null;
   const liberadoPara = liberacoes.filter((l) => l.no_id === no.id).length;
 
@@ -186,6 +200,15 @@ function NoLoreItem({
           </button>
         ) : (
           <span className="lore-no__recuo" aria-hidden="true" />
+        )}
+        {no.tipo === 'pasta' && imagem?.urlMiniatura && (
+          <img
+            className="lore-no__icone"
+            src={imagem.urlMiniatura}
+            alt={`Ícone de ${no.titulo}`}
+            width={32}
+            height={32}
+          />
         )}
         <button
           type="button"
@@ -246,6 +269,13 @@ function NoLoreItem({
           <button
             type="button"
             className="botao--secundario botao--pequeno"
+            onClick={() => onEditar({ tipo: 'imagem', no })}
+          >
+            {no.tipo === 'pasta' ? 'Ícone' : 'Capa'}
+          </button>
+          <button
+            type="button"
+            className="botao--secundario botao--pequeno"
             onClick={() => onEditar({ tipo: 'liberar', no })}
           >
             Liberar
@@ -295,8 +325,25 @@ function NoLoreItem({
       {emEdicao?.tipo === 'apagar' && no.tipo === 'pasta' && (
         <ApagarPasta no={no} todos={todos} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
       )}
+      {emEdicao?.tipo === 'imagem' && (
+        <EdicaoImagem
+          no={no}
+          temImagem={Boolean(imagem)}
+          papel="mestre"
+          email={email}
+          aoCancelar={() => onEditar(null)}
+          aoMudar={() => onExecutar(async () => undefined)}
+        />
+      )}
       {emEdicao?.tipo === 'conteudo' && no.tipo === 'documento' && (
-        <EdicaoDocumento no={no} aoCancelar={() => onEditar(null)} onExecutar={onExecutar} />
+        <EdicaoDocumento
+          no={no}
+          imagem={imagem}
+          papel="mestre"
+          email={email}
+          aoCancelar={() => onEditar(null)}
+          onExecutar={onExecutar}
+        />
       )}
 
       {novoEm?.paiId === no.id && (
@@ -322,6 +369,8 @@ function NoLoreItem({
               todos={todos}
               pcs={pcs}
               liberacoes={liberacoes}
+              imagens={imagens}
+              email={email}
               edicao={edicao}
               novoEm={novoEm}
               onEditar={onEditar}
@@ -635,18 +684,60 @@ function ApagarPasta({
   );
 }
 
+function EdicaoImagem({
+  no,
+  temImagem,
+  papel,
+  email,
+  aoCancelar,
+  aoMudar,
+}: {
+  no: NoLore;
+  temImagem: boolean;
+  papel: 'mestre';
+  email: string;
+  aoCancelar: () => void;
+  aoMudar: () => void;
+}) {
+  return (
+    <div className="lore-form">
+      <ImagemNoEditor
+        noId={no.id}
+        tipo={no.tipo}
+        temImagem={temImagem}
+        papel={papel}
+        email={email}
+        aoMudar={aoMudar}
+      />
+      <button type="button" className="botao--secundario botao--pequeno" onClick={aoCancelar}>
+        Fechar
+      </button>
+    </div>
+  );
+}
+
 function EdicaoDocumento({
   no,
+  imagem,
+  papel,
+  email,
   aoCancelar,
   onExecutar,
 }: {
   no: NoLore;
+  imagem?: ImagemNo;
+  papel: 'mestre';
+  email: string;
   aoCancelar: () => void;
   onExecutar: (acao: () => Promise<unknown>) => void;
 }) {
   const [conteudo, setConteudo] = useState(no.conteudo_md);
   const [ano, setAno] = useState(no.ano_mundo?.toString() ?? '');
   const [textoData, setTextoData] = useState(no.texto_data ?? '');
+  const [seletorImagem, setSeletorImagem] = useState(false);
+  const [capaAmpliada, setCapaAmpliada] = useState(false);
+  const comandoRef = useRef<ComandoLinkHandle>(null);
+  const capaUrl = imagem?.urlCompleta ?? null;
   return (
     <form
       className="lore-form lore-documento"
@@ -663,14 +754,54 @@ function EdicaoDocumento({
         });
       }}
     >
+      {capaUrl && (
+        <button
+          type="button"
+          className="lore-documento__capa"
+          onClick={() => setCapaAmpliada(true)}
+          aria-label={`Ampliar capa de ${no.titulo}`}
+        >
+          <img src={capaUrl} alt={`Capa de ${no.titulo}`} />
+        </button>
+      )}
+      {capaAmpliada && capaUrl && (
+        <div
+          className="lore-capa-ampliada"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Capa de ${no.titulo}`}
+          onClick={() => setCapaAmpliada(false)}
+        >
+          <img src={capaUrl} alt={`Capa de ${no.titulo}`} />
+        </div>
+      )}
       <label className="campo">
         <span>Conteúdo (markdown — digite / para linkar)</span>
         <ComandoLink
+          ref={comandoRef}
           rows={10}
           value={conteudo}
           onChange={(evento) => setConteudo(evento.target.value)}
         />
+        <button
+          type="button"
+          className="botao--secundario botao--pequeno"
+          onClick={() => setSeletorImagem(true)}
+        >
+          Inserir imagem
+        </button>
       </label>
+      {seletorImagem && (
+        <SeletorImagens
+          email={email}
+          papel={papel}
+          onFechar={() => setSeletorImagem(false)}
+          onSelecionar={(imagemSel) => {
+            comandoRef.current?.inserirMarkdown(`![${imagemSel.nome}](midia:${imagemSel.id})`);
+            setSeletorImagem(false);
+          }}
+        />
+      )}
       <label className="campo">
         <span>Ano do mundo</span>
         <input
