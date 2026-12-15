@@ -30,6 +30,8 @@ import { ReferenciadoPor } from '../links/ReferenciadoPor';
 import { sincronizarLinks } from '../links/links';
 import { ImagemNoEditor } from './ImagemNoEditor';
 import { SeletorImagens } from '../imagens/SeletorImagens';
+import { obterPagina } from '../../shared/paginacaoLista';
+import { Paginacao } from '../../shared/Paginacao';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
 // documentos com criar, renomear, mover, editar conteúdo/data e apagar.
@@ -422,28 +424,87 @@ function NoLoreItem({
       )}
 
       {no.tipo === 'pasta' && aberto && no.filhos.length > 0 && (
-        <ul className="lore-arvore lore-arvore--filhos">
-          {no.filhos.map((filho) => (
-            <NoLoreItem
-              key={filho.id}
-              no={filho}
-              nivel={nivel + 1}
-              todos={todos}
-              pcs={pcs}
-              liberacoes={liberacoes}
-              imagens={imagens}
-              email={email}
-              eventos={eventos}
-              edicao={edicao}
-              novoEm={novoEm}
-              onEditar={onEditar}
-              onNovo={onNovo}
-              onExecutar={onExecutar}
-            />
-          ))}
-        </ul>
+        <FilhosDaPasta
+          filhos={no.filhos}
+          nivel={nivel + 1}
+          todos={todos}
+          pcs={pcs}
+          liberacoes={liberacoes}
+          imagens={imagens}
+          email={email}
+          eventos={eventos}
+          edicao={edicao}
+          novoEm={novoEm}
+          onEditar={onEditar}
+          onNovo={onNovo}
+          onExecutar={onExecutar}
+        />
       )}
     </li>
+  );
+}
+
+// Filhos de uma pasta paginados de 20 em 20 (F6.11), mantendo a ordem da
+// árvore — pastas e documentos misturados, como foram criados.
+function FilhosDaPasta({
+  filhos,
+  nivel,
+  todos,
+  pcs,
+  liberacoes,
+  imagens,
+  email,
+  eventos,
+  edicao,
+  novoEm,
+  onEditar,
+  onNovo,
+  onExecutar,
+}: {
+  filhos: NoLoreArvore[];
+  nivel: number;
+  todos: NoLore[];
+  pcs: FichaPcResumo[];
+  liberacoes: LiberacaoLore[];
+  imagens: Map<string, ImagemNo>;
+  email: string;
+  eventos: NoLore[];
+  edicao: Edicao | null;
+  novoEm: { paiId: string | null; tipo: 'pasta' | 'documento' } | null;
+  onEditar: (edicao: Edicao | null) => void;
+  onNovo: (novo: { paiId: string | null; tipo: 'pasta' | 'documento' } | null) => void;
+  onExecutar: (acao: () => Promise<unknown>) => void;
+}) {
+  const [pagina, setPagina] = useState(1);
+  const resultado = obterPagina(filhos, pagina);
+  return (
+    <>
+      <ul className="lore-arvore lore-arvore--filhos">
+        {resultado.itens.map((filho) => (
+          <NoLoreItem
+            key={filho.id}
+            no={filho}
+            nivel={nivel}
+            todos={todos}
+            pcs={pcs}
+            liberacoes={liberacoes}
+            imagens={imagens}
+            email={email}
+            eventos={eventos}
+            edicao={edicao}
+            novoEm={novoEm}
+            onEditar={onEditar}
+            onNovo={onNovo}
+            onExecutar={onExecutar}
+          />
+        ))}
+      </ul>
+      <Paginacao
+        pagina={resultado.pagina}
+        totalPaginas={resultado.totalPaginas}
+        aoMudar={setPagina}
+      />
+    </>
   );
 }
 
