@@ -55,6 +55,7 @@ export function AbaLoreMestre({ email }: { email: string }) {
   const [edicao, setEdicao] = useState<Edicao | null>(null);
   const [novoEm, setNovoEm] = useState<{ paiId: string | null; tipo: 'pasta' | 'documento' } | null>(null);
   const [visao, setVisao] = useState<'arvore' | 'tempo'>('arvore');
+  const [busca, setBusca] = useState('');
 
   const carregar = useCallback(() => {
     Promise.all([buscarNosLore(), listarFichasPc(), buscarLiberacoes()])
@@ -87,6 +88,11 @@ export function AbaLoreMestre({ email }: { email: string }) {
     visitar(arvore);
     return mapa;
   }, [arvore]);
+  const resultadosBusca = useMemo(() => {
+    const termo = busca.trim().toLowerCase();
+    if (!termo) return [];
+    return todos.filter((n) => n.titulo.toLowerCase().includes(termo));
+  }, [busca, todos]);
 
   async function executar(acao: () => Promise<unknown>) {
     // Só fecha o formulário se ele ainda for o mesmo de quando a ação
@@ -152,6 +158,40 @@ export function AbaLoreMestre({ email }: { email: string }) {
           </button>
         </span>
       </div>
+      <label className="campo aba-lore__busca">
+        <span>Buscar na lore</span>
+        <input
+          type="search"
+          value={busca}
+          onChange={(evento) => setBusca(evento.target.value)}
+          placeholder="Título do nó..."
+        />
+      </label>
+      {resultadosBusca.length > 0 && (
+        <ul className="lore-busca">
+          {resultadosBusca.map((no) => (
+            <li key={no.id} className="lore-busca__item">
+              {no.tipo === 'documento' ? (
+                <button
+                  type="button"
+                  className="lore-busca__titulo"
+                  onClick={() => setEdicao({ tipo: 'conteudo', no })}
+                >
+                  {no.titulo}
+                </button>
+              ) : (
+                <span className="lore-busca__titulo">{no.titulo}</span>
+              )}
+              <span className="lore-busca__caminho">
+                {caminhoDoNo(no, todos)} · {no.tipo === 'pasta' ? 'pasta' : 'doc'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {busca.trim() !== '' && resultadosBusca.length === 0 && (
+        <p className="texto-suave">Nenhum nó encontrado.</p>
+      )}
       {visao === 'tempo' ? (
         <>
           <LinhaDoTempo
@@ -529,6 +569,9 @@ function PainelEdicaoNo({
   if (edicao.tipo === 'conteudo' && no.tipo === 'documento') {
     return (
       <EdicaoDocumento
+        // Reabre com o conteúdo novo se a árvore recarregar enquanto o
+        // painel está montado (o estado inicial não acompanha props).
+        key={`${no.conteudo_md}|${no.ano_mundo}|${no.texto_data}`}
         no={no}
         imagem={imagem}
         papel="mestre"

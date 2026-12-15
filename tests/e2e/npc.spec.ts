@@ -207,37 +207,81 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await contextoMestre.close();
     await contextoJogador.close();
   } finally {
-    // Item antes do NPC: o delete de personagem é bloqueado com itens.
-    await fetch(`${SUPABASE_URL}/rest/v1/itens?id=eq.${idItemNpc}`, {
-      method: 'DELETE',
-      headers: headersRest(tokenMestre),
-    });
-    // Mídia e arquivos só depois do item (a FK itens.midia_id apontaria).
+    await limparNpcsE2E(tokenMestre);
+    // Mídia e arquivos do item semeado (a FK itens.midia_id apontaria).
     const midiaLinha = await fetch(
-      `${SUPABASE_URL}/rest/v1/midias?id=eq.${midiaId}&select=bucket_id,caminho_storage,caminho_miniatura`,
+      `${SUPABASE_URL}/rest/v1/midias?nome=eq.E2E Ícone Item&select=id,bucket_id,caminho_storage,caminho_miniatura`,
       { headers: headersRest(tokenMestre) },
     );
-    const { bucket_id, caminho_storage, caminho_miniatura } = (
-      (await midiaLinha.json()) as {
-        bucket_id: string;
-        caminho_storage: string;
-        caminho_miniatura: string | null;
-      }[]
-    )[0];
-    await fetch(`${SUPABASE_URL}/rest/v1/midias?id=eq.${midiaId}`, {
-      method: 'DELETE',
-      headers: headersRest(tokenMestre),
-    });
-    for (const caminho of [caminho_storage, caminho_miniatura].filter(Boolean)) {
-      await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket_id}/${caminho}`, {
+    const midias = (await midiaLinha.json()) as {
+      id: string;
+      bucket_id: string;
+      caminho_storage: string;
+      caminho_miniatura: string | null;
+    }[];
+    for (const midia of midias) {
+      await fetch(`${SUPABASE_URL}/rest/v1/midias?id=eq.${midia.id}`, {
         method: 'DELETE',
         headers: headersRest(tokenMestre),
       });
+      for (const caminho of [midia.caminho_storage, midia.caminho_miniatura].filter(Boolean)) {
+        await fetch(`${SUPABASE_URL}/storage/v1/object/${midia.bucket_id}/${caminho}`, {
+          method: 'DELETE',
+          headers: headersRest(tokenMestre),
+        });
+      }
     }
-    // Limpeza: só o mestre apaga NPC; o filtro por nome cobre restos de falhas.
-    await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E NPC*`, {
-      method: 'DELETE',
-      headers: headersRest(tokenMestre),
-    });
   }
 });
+
+// Apaga todos os NPCs "E2E NPC Liberado/Oculto <sufixo>" — inclusive sobras
+// de runs abortadas, que entupiam a lista paginada do jogador. Várias tabelas
+// referenciam personagens sem cascade, então limpa dependentes em voltas.
+async function limparNpcsE2E(tokenMestre: string) {
+  const headers = headersRest(tokenMestre);
+  const dependentes = [
+    'itens',
+    'maestrias_personagem',
+    'pericias_personagem',
+    'caminhos_personagem',
+    'bonus_ficha',
+    'ficha_sistema',
+    'atributos_personagem',
+    'campos_cabecalho',
+    'conhecimentos',
+    'fichas_versoes',
+    'imagens_personagem',
+    'liberacoes_lore',
+    'notas_mestre',
+    'pendencias_mestre',
+    'textos_personagem',
+    'liberacoes_pc',
+    'secoes',
+  ];
+  for (let volta = 0; volta < 6; volta++) {
+    const lista = await fetch(
+      `${SUPABASE_URL}/rest/v1/personagens?or=(nome.like.E2E%20NPC%20Liberado%20*,nome.like.E2E%20NPC%20Oculto%20*)&select=id`,
+      { headers },
+    );
+    const ids = ((await lista.json()) as { id: string }[]).map((n) => n.id);
+    if (ids.length === 0) return;
+    const filtroIn = `in.(${ids.join(',')})`;
+    for (const tabela of dependentes) {
+      await fetch(`${SUPABASE_URL}/rest/v1/${tabela}?personagem_id=${filtroIn}`, {
+        method: 'DELETE',
+        headers,
+      }).catch(() => undefined);
+    }
+    // relacoes aponta para o NPC como personagem_id ou alvo_id.
+    await fetch(
+      `${SUPABASE_URL}/rest/v1/relacoes?or=(personagem_id.in.(${ids.join(',')}),alvo_id.in.(${ids.join(',')}))`,
+      { method: 'DELETE', headers },
+    ).catch(() => undefined);
+    const apagou = await fetch(
+      `${SUPABASE_URL}/rest/v1/personagens?id=in.(${ids.join(',')})`,
+      { method: 'DELETE', headers },
+    );
+    if (!apagou.ok) return; // FK restante: próxima volta tenta de novo
+    if (volta === 5) return;
+  }
+}

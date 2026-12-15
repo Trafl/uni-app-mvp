@@ -2365,3 +2365,45 @@ button:disabled {
 .linha-tempo__sem-data {
   margin-top: 1.5em;
 }
+
+/* Busca da aba Lore (spec 7.11, F6.10) */
+.aba-lore__busca {
+  max-width: 28em;
+  margin: 0.5em 0;
+}
+
+.lore-busca {
+  list-style: none;
+  margin: 0 0 1em;
+  padding: 0;
+  border: 1px solid var(--cor-borda, #e5e7eb);
+  border-radius: 8px;
+  max-width: 40em;
+}
+
+.lore-busca__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.5em 0.75em;
+  border-bottom: 1px solid var(--cor-borda, #eee);
+}
+
+.lore-busca__item:last-child {
+  border-bottom: none;
+}
+
+.lore-busca__titulo {
+  border: none;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  color: #1f2937;
+}
+
+.lore-busca__caminho {
+  font-size: 0.8em;
+  color: #6b7280;
+}
