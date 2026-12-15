@@ -422,6 +422,8 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Backlog (pedido do usuário em 22/12/2026) — editor de markdown unificado:*
     1. **Cola de comandos** em letras pequenas embaixo da caixa de edição, em todos os editores markdown (documentos da lore, seções do guia, conhecimentos, anotações etc.).
     2. **Unificar edição e visualização**: hoje existem dois momentos — um campo para escrever markdown e outro para ver renderizado. Quer um **mesmo campo** com opção de alternar entre "Visualizar como Markdown" (renderizado) e "Editar em Markdown" (texto), sem trocar de tela.
+  - *Backlog (pedido do usuário em 22/12/2026) — ajuda contextual por aba:*
+    - Toda aba do app (mestre e jogador) deve ter um botão com ícone de **"?"** que abre um guia de como usar as funcionalidades daquela aba.
 
 ## F12. Fechamento
 
