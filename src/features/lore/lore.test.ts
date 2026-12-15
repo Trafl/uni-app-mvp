@@ -81,3 +81,58 @@ describe('pastasDestino', () => {
     expect(pastasDestino(nos, new Set(['a', 'b'])).map((p) => p.id)).toEqual([]);
   });
 });
+
+describe('linha do tempo (F6.7/F6.8)', () => {
+  const doc = (id: string, titulo: string, ano: number | null, pos: number | null) =>
+    no({ id, titulo, tipo: 'documento', pai_id: 'p', ano_mundo: ano, posicao_ano: pos });
+
+  it('separa eventos com data dos sem data e ordena por ano e posição', async () => {
+    const { eventosDaLinhaDoTempo, eventosSemData } = await import('./lore');
+    const nos = [
+      doc('a', 'Depois', 100, 2),
+      doc('b', 'Antes', 100, 1),
+      doc('c', 'Ano neg', -50, 1),
+      doc('d', 'Sem data', null, null),
+      no({ id: 'p', titulo: 'Pasta', tipo: 'pasta' }),
+    ];
+    expect(eventosDaLinhaDoTempo(nos).map((n) => n.id)).toEqual(['c', 'b', 'a']);
+    expect(eventosSemData(nos).map((n) => n.id)).toEqual(['d']);
+  });
+
+  it('calcularPosicionamento: antes/depois calculam o ponto médio', async () => {
+    const { calcularPosicionamento } = await import('./lore');
+    const eventos = [doc('a', 'A', 100, 1), doc('b', 'B', 100, 3), doc('c', 'C', 100, 5)];
+    // C depois de A => entre 1 e 3? não: depois de A => 2 (entre A e B).
+    expect(calcularPosicionamento('c', 'a', 'depois', eventos)).toEqual([
+      { id: 'c', posicao_ano: 2 },
+    ]);
+    // A antes de C => entre B(3) e C(5) => 4? A sai da lista: restantes B,C; antes de C => entre B e C = 4.
+    expect(calcularPosicionamento('a', 'c', 'antes', eventos)).toEqual([
+      { id: 'a', posicao_ano: 4 },
+    ]);
+    // Início do ano: referência nula + antes.
+    expect(calcularPosicionamento('c', null, 'antes', eventos)).toEqual([
+      { id: 'c', posicao_ano: 0.5 },
+    ]);
+    // Fim do ano: referência nula + depois.
+    expect(calcularPosicionamento('a', null, 'depois', eventos)).toEqual([
+      { id: 'a', posicao_ano: 6 },
+    ]);
+  });
+
+  it('posições apertadas redistribuem o ano inteiro', async () => {
+    const { calcularPosicionamento } = await import('./lore');
+    const eventos = [
+      doc('a', 'A', 100, 1),
+      doc('b', 'B', 100, 1.0000001),
+      doc('c', 'C', 100, 3),
+    ];
+    // C antes de B: folga minúscula => redistribui 1..3 na nova ordem A,C,B.
+    const atualizacoes = calcularPosicionamento('c', 'b', 'antes', eventos);
+    expect(atualizacoes).toEqual([
+      { id: 'a', posicao_ano: 1 },
+      { id: 'c', posicao_ano: 2 },
+      { id: 'b', posicao_ano: 3 },
+    ]);
+  });
+});

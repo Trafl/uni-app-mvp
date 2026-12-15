@@ -346,10 +346,12 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F6.11** Paginação nas listas da lore (documentos de uma pasta e lista "sem data").
   - *Depende de:* F0.9.
   - *Pronto quando:* pasta com mais de 20 documentos pagina, sem perder a ordem.
-- [ ] **F6.7** Linha do tempo: ano do mundo (aceita negativo), texto de exibição, posição fracionária, inserção "antes de" e "depois de", redistribuição quando as posições ficam próximas. Lista "sem data" separada, e o mestre preenche o ano para entrar na linha. Evento secreto não aparece para o jogador.
+- [x] **F6.7** Linha do tempo: ano do mundo (aceita negativo), texto de exibição, posição fracionária, inserção "antes de" e "depois de", redistribuição quando as posições ficam próximas. Lista "sem data" separada, e o mestre preenche o ano para entrar na linha. Evento secreto não aparece para o jogador.
   - *Pronto quando:* inserir "antes de" calcula a posição sozinho, e documento sem ano fica só na lista "sem data".
-- [ ] **F6.8** Arrastar um evento na linha do tempo, mudando só a posição dele.
+  - *Situação:* Concluída em 19/12/2026. Nova visão "Linha do tempo" na aba Lore do mestre (toggle Árvore/Tempo): documentos com `ano_mundo` agrupados por ano (negativo vira "a.C."), ordenados por `posicao_ano` fracionária; "sem data" em lista separada com "Definir data". `calcularPosicionamento` em `lore.ts` calcula o ponto médio entre vizinhos (início/fim de ano quando não há referência) e redistribui o ano inteiro quando a folga fica abaixo de 1e-6. O formulário "Data" ganhou o seletor "Posição no ano" (manter/início/antes de/depois de/fim). 3 testes unitários novos; checks SQL cobrem ano negativo, posição sem ano recusada e escrita só do mestre; E2E `loreTempo.spec.ts` cobre grupos, sem data→data e posição. Evento secreto não aparece ao jogador pelo mesmo RLS de `nos_lore` (a visão do jogador entra na F7.2).
+- [x] **F6.8** Arrastar um evento na linha do tempo, mudando só a posição dele.
   - *Pronto quando:* os outros eventos mantêm a posição.
+  - *Situação:* Concluída em 19/12/2026. Linhas da linha do tempo são `draggable`; a metade da linha decide antes/depois e `calcularPosicionamento` grava só o `posicao_ano` do evento arrastado — os demais só mudam quando há redistribuição por posições apertadas (mesma regra da F6.7). E2E confirma a inversão de ordem ao arrastar.
 - [ ] **F6.9** Suíte de permissão de lore: links, liberação, linha do tempo e regra de "um link não libera nada".
   - *Pronto quando:* todos os testes passam.
 

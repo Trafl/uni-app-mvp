@@ -240,3 +240,104 @@ export async function definirImagemNo(noId: string, midiaId: string | null): Pro
   if (error) throw error;
   if (!data?.length) throw new Error('Sem permissão para alterar a imagem deste nó.');
 }
+
+// --- Linha do tempo (spec 7.10, F6.7/F6.8) ---
+// Eventos são documentos com ano_mundo preenchido; a ordem dentro do ano é
+// posicao_ano (fracionária). Documento sem ano fica na lista "sem data".
+
+const EPS_POSICAO = 1e-6;
+
+function compararEventos(a: NoLore, b: NoLore): number {
+  return (
+    (a.ano_mundo ?? 0) - (b.ano_mundo ?? 0) ||
+    (a.posicao_ano ?? Number.POSITIVE_INFINITY) -
+      (b.posicao_ano ?? Number.POSITIVE_INFINITY) ||
+    a.titulo.localeCompare(b.titulo)
+  );
+}
+
+// Documentos com data, ordenados para a linha do tempo.
+export function eventosDaLinhaDoTempo(nos: readonly NoLore[]): NoLore[] {
+  return nos
+    .filter((n) => n.tipo === 'documento' && n.ano_mundo !== null)
+    .sort(compararEventos);
+}
+
+// Documentos sem ano do mundo — lista "sem data" separada.
+export function eventosSemData(nos: readonly NoLore[]): NoLore[] {
+  return nos
+    .filter((n) => n.tipo === 'documento' && n.ano_mundo === null)
+    .sort((a, b) => a.titulo.localeCompare(b.titulo));
+}
+
+function posicaoEntre(anterior: number | null, proximo: number | null): number {
+  if (anterior !== null && proximo !== null) return (anterior + proximo) / 2;
+  if (anterior !== null) return anterior + 1;
+  if (proximo !== null) return proximo / 2;
+  return 1;
+}
+
+// Posiciona `eventoId` antes ou depois de `referenciaId` dentro do mesmo
+// ano. referenciaId null + 'antes' = início do ano; null + 'depois' = fim.
+// Se a folga ficar menor que EPS_POSICAO, redistribui as posições do ano
+// inteiro de forma uniforme (índice + 1), preservando a nova ordem.
+// Devolve as atualizações a gravar — em redistribuição inclui os demais
+// eventos do ano.
+export function calcularPosicionamento(
+  eventoId: string,
+  referenciaId: string | null,
+  lado: 'antes' | 'depois',
+  eventos: readonly NoLore[],
+): { id: string; posicao_ano: number }[] {
+  const ordenados = [...eventos].sort(compararEventos);
+  const evento = ordenados.find((n) => n.id === eventoId);
+  if (!evento) return [];
+
+  const restantes = ordenados.filter((n) => n.id !== eventoId);
+  let indiceRef = -1;
+  if (referenciaId !== null) {
+    indiceRef = restantes.findIndex((n) => n.id === referenciaId);
+    if (indiceRef < 0) return [];
+  }
+  const indice =
+    referenciaId === null
+      ? lado === 'antes'
+        ? 0
+        : restantes.length
+      : lado === 'antes'
+        ? indiceRef
+        : indiceRef + 1;
+
+  const anterior = indice > 0 ? restantes[indice - 1] : null;
+  const proximo = indice < restantes.length ? restantes[indice] : null;
+  const posicao = posicaoEntre(
+    anterior?.posicao_ano ?? null,
+    proximo?.posicao_ano ?? null,
+  );
+
+  const gapAnterior = anterior ? posicao - (anterior.posicao_ano ?? 0) : Infinity;
+  const gapProximo = proximo ? (proximo.posicao_ano ?? 0) - posicao : Infinity;
+  const apertado =
+    (anterior !== null && gapAnterior < EPS_POSICAO) ||
+    (proximo !== null && gapProximo < EPS_POSICAO);
+
+  if (!apertado) {
+    return [{ id: eventoId, posicao_ano: posicao }];
+  }
+
+  // Redistribuição: reespaça todo o ano com o evento na nova posição.
+  const comEvento = [...restantes];
+  comEvento.splice(indice, 0, evento);
+  return comEvento.map((n, i) => ({ id: n.id, posicao_ano: i + 1 }));
+}
+
+// Aplica as atualizações de posicao_ano calculadas por calcularPosicionamento.
+export async function aplicarPosicionamento(
+  atualizacoes: readonly { id: string; posicao_ano: number }[],
+): Promise<void> {
+  await Promise.all(
+    atualizacoes.map((u) =>
+      atualizarNoLore(u.id, { posicao_ano: u.posicao_ano }),
+    ),
+  );
+}
