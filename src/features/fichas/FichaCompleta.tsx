@@ -134,7 +134,7 @@ export function FichaCompleta({
     },
     {
       id: 'conhecimentos',
-      rotulo: 'Conhecimentos',
+      rotulo: 'Lore',
       conteudo: (
         <AbaConhecimentosFicha
           key={`conhecimentos-${recarga}`}

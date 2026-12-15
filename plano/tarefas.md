@@ -363,10 +363,11 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F2.8.
   - *Pronto quando:* o dono edita, e o mestre lê.
   - *Situação:* Concluída em 19/12/2026. `AbaConhecimentosFicha` virou CRUD: "Novo conhecimento" + Editar/Apagar por item, só quando `papel === 'jogador'` (a ficha do jogador é sempre a dele; o mestre só lê). O formulário usa `EditorTextoImagem` (mesmo das anotações: `/imagem`, biblioteca, enviar) e grava `midia:ID` no markdown. Migração `20261221000000`: `sincronizar_referencias_midia` aceita origem `conhecimento` quando `pode_editar_ficha` da ficha dona, e trigger `trg_limpar_referencias_conhecimento` limpa `midia_referencias` no delete — `midia_visivel()` já cobria a origem, então a imagem só aparece para dono e mestre. 8 checks SQL novos; E2E `conhecimentos.spec.ts` cobre criar/editar/apagar.
-- [ ] **F7.2** Conhecimentos liberados pela lore, como referências vivas: o jogador vê a versão atual do documento, e a revogação faz o item sumir da aba.
+- [x] **F7.2** Conhecimentos liberados pela lore, como referências vivas: o jogador vê a versão atual do documento, e a revogação faz o item sumir da aba.
   - *Depende de:* F6.3.
   - *Pronto quando:* a revogação remove o item da aba Conhecimentos do jogador.
-  - *Backlog (pedido do usuário em 18/12/2026):* renomear a aba **Conhecimentos → Lore** para todos (hoje o mestre já vê "Lore" na tela inicial e o jogador vê "Conhecimentos" na ficha; padronizar como "Lore").
+  - *Backlog (pedido do usuário em 18/12/2026):* renomear a aba **Conhecimentos → Lore** para todos (hoje o mestre já vê "Lore" na tela inicial e o jogador vê "Conhecimentos" na ficha; padronizar como "Lore"). **Entregue nesta tarefa:** a aba da ficha virou "Lore" para todos os papéis.
+  - *Situação:* Concluída em 19/12/2026. `buscarLoreLiberada` lista os documentos cobertos pelas `liberacoes_lore` **daquela ficha** — `so_no` só o nó, `recursivo` o nó e descendentes (`idsCobertosPorLiberacoes`, puro e testado; o RLS de `nos_lore`/`liberacoes_lore` já filtrava, mas por qualquer PC do jogador, então a cobertura é refinada por `personagem_id`). Cada item mostra título, caminho (`caminhoDoNo`) e data, com o `conteudo_md` atual renderizado — referência viva de verdade; revogar some com o item no próximo carregamento. Aba renomeada para "Lore" (rótulo, h2 e grupo "Liberados na lore" / "Seus textos"). E2E `loreVivaJogador.spec.ts` cobre liberar→ver→editar→revogar→sumir.
 
 ## F8. Guia e sistema de jogo
 

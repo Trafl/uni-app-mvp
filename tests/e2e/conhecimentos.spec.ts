@@ -8,7 +8,7 @@ import {
   sessaoLocal,
 } from './supabaseLocal';
 
-// F7.1 — conhecimentos criados pelo jogador: CRUD na aba Conhecimentos da
+// F7.1/F7.2 — conhecimentos do jogador e lore liberada: CRUD na aba Lore da
 // própria ficha, com texto e imagens embutidas (o E2E cobre o CRUD; a imagem
 // embutida segue o mesmo EditorTextoImagem das anotações, coberto na F3.x).
 
@@ -27,8 +27,8 @@ test('conhecimento do jogador: criar, editar e apagar', async ({ page }) => {
 
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Conhecimentos' }).click();
-    await expect(page.getByRole('heading', { name: 'Conhecimentos' })).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Lore' }).click();
+    await expect(page.getByRole('heading', { name: 'Lore', exact: true })).toBeVisible({ timeout: 30_000 });
 
     // Cria um conhecimento com texto.
     await page.getByRole('button', { name: 'Novo conhecimento' }).click();
@@ -64,7 +64,7 @@ test('conhecimento do jogador: criar, editar e apagar', async ({ page }) => {
 async function pcAtivoDoJogador(): Promise<string> {
   const sessao = await sessaoLocal(EMAIL!);
   const resposta = await fetch(
-    `${SUPABASE_URL}/rest/v1/personagens?tipo=eq.PC&ativo=eq.true&select=id&limit=1`,
+    `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(EMAIL!)}&tipo=eq.PC&ativo=eq.true&select=id&limit=1`,
     { headers: headersRest(String(sessao.access_token)) },
   );
   const [pc] = (await resposta.json()) as { id: string }[];

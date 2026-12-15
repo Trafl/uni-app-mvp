@@ -3,6 +3,8 @@ import { supabase } from '../../shared/supabase';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { EditorTextoImagem } from '../texto/EditorTextoImagem';
 import { extrairIdsMidia } from '../texto/textoImagem';
+import { buscarNosLore, caminhoDoNo, textoDataNo } from '../lore/lore';
+import { idsCobertosPorLiberacoes } from './loreLiberada';
 import type { Papel } from '../auth/papel';
 
 export type ConhecimentoFicha = {
@@ -10,6 +12,9 @@ export type ConhecimentoFicha = {
   titulo: string;
   conteudo_md: string;
   origem: 'mestre' | 'jogador';
+  // Referência viva da lore (F7.2): caminho e data do nó de origem.
+  caminho?: string;
+  data?: string;
 };
 
 // F7.1: o jogador cria, edita e apaga os próprios conhecimentos (a RLS de
@@ -65,33 +70,45 @@ async function apagarConhecimento(id: string): Promise<void> {
   if (!data) throw new Error('O conhecimento não foi encontrado ou não pode ser apagado.');
 }
 
+// F7.2: os documentos da lore liberados para ESTA ficha, como referência
+// viva — o conteúdo é o do momento da leitura, e a revogação tira o item
+// da lista porque o RLS de nos_lore/liberacoes_lore esconde o nó.
+// A cobertura é por ficha: 'so_no' libera só o nó; 'recursivo' libera o
+// nó e todos os descendentes (o mesmo critério de no_liberado_para_mim).
+async function buscarLoreLiberada(personagemId: string): Promise<ConhecimentoFicha[]> {
+  const [liberacoes, nos] = await Promise.all([
+    supabase.from('liberacoes_lore').select('*').eq('personagem_id', personagemId),
+    buscarNosLore(),
+  ]);
+  if (liberacoes.error) throw liberacoes.error;
+
+  const cobertos = idsCobertosPorLiberacoes(liberacoes.data ?? [], nos);
+
+  return nos
+    .filter((no) => no.tipo === 'documento' && cobertos.has(no.id))
+    .map((no): ConhecimentoFicha => ({
+      id: `lore-${no.id}`,
+      titulo: no.titulo,
+      conteudo_md: no.conteudo_md,
+      origem: 'mestre',
+      caminho: caminhoDoNo(no, nos),
+      data: textoDataNo(no) || undefined,
+    }))
+    .sort((a, b) => (a.caminho ?? a.titulo).localeCompare(b.caminho ?? b.titulo, 'pt-BR'));
+}
+
 export async function buscarConhecimentosFicha(personagemId: string): Promise<ConhecimentoFicha[]> {
-  const [conhecimentos, liberacoes] = await Promise.all([
+  const [conhecimentos, daLore] = await Promise.all([
     supabase
       .from('conhecimentos')
       .select('id, titulo, conteudo_md')
       .eq('personagem_id', personagemId)
       .order('titulo')
       .order('id'),
-    supabase
-      .from('liberacoes_lore')
-      .select('no_id, nos_lore(titulo)')
-      .eq('personagem_id', personagemId)
-      .order('no_id'),
+    buscarLoreLiberada(personagemId),
   ]);
 
   if (conhecimentos.error) throw conhecimentos.error;
-  if (liberacoes.error) throw liberacoes.error;
-
-  const doMestre: ConhecimentoFicha[] = (liberacoes.data ?? [])
-    .map((liberacao): ConhecimentoFicha | null => {
-      const no = liberacao.nos_lore as { titulo: string } | { titulo: string }[] | null;
-      const titulo = Array.isArray(no) ? no[0]?.titulo : no?.titulo;
-      return titulo
-        ? { id: `lore-${liberacao.no_id}`, titulo, conteudo_md: '', origem: 'mestre' }
-        : null;
-    })
-    .filter((item): item is ConhecimentoFicha => item !== null);
 
   const doJogador: ConhecimentoFicha[] = (conhecimentos.data ?? []).map((conhecimento) => ({
     id: conhecimento.id,
@@ -100,7 +117,7 @@ export async function buscarConhecimentosFicha(personagemId: string): Promise<Co
     origem: 'jogador',
   }));
 
-  return [...doMestre, ...doJogador];
+  return [...daLore, ...doJogador];
 }
 
 type EdicaoConhecimento = {
@@ -185,17 +202,24 @@ export function AbaConhecimentosFicha({
 
   return (
     <section className="aba-conhecimentos">
-      <h2>Conhecimentos</h2>
+      <h2>Lore</h2>
       {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
       {conhecimentos.length === 0 && <p className="texto-suave">Nenhum conhecimento.</p>}
       {doMestre.length > 0 && (
         <section className="aba-conhecimentos__grupo">
-          <h3>Liberados pelo mestre</h3>
+          <h3>Liberados na lore</h3>
           <ul className="aba-conhecimentos__lista">
             {doMestre.map((conhecimento) => (
               <li key={conhecimento.id} className="aba-conhecimentos__item">
                 <h4>{conhecimento.titulo}</h4>
-                <p className="texto-suave">Referência da lore — abra o documento na aba Lore.</p>
+                {(conhecimento.caminho || conhecimento.data) && (
+                  <p className="texto-suave">
+                    {[conhecimento.caminho, conhecimento.data].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+                {conhecimento.conteudo_md.trim() !== '' && (
+                  <MarkdownTexto>{conhecimento.conteudo_md}</MarkdownTexto>
+                )}
               </li>
             ))}
           </ul>
@@ -203,7 +227,7 @@ export function AbaConhecimentosFicha({
       )}
       {doJogador.length > 0 && (
         <section className="aba-conhecimentos__grupo">
-          <h3>Criados pelo jogador</h3>
+          <h3>{papel === 'jogador' ? 'Seus textos' : 'Criados pelo jogador'}</h3>
           <ul className="aba-conhecimentos__lista">
             {doJogador.map((conhecimento) =>
               editandoId === conhecimento.id && edicao ? (

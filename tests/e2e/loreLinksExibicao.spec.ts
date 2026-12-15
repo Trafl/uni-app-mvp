@@ -42,7 +42,7 @@ test('link visível mostra o nome; oculto e removido mostram o aviso', async ({ 
   try {
     await page.goto('/');
     await page.getByRole('button', { name: 'Ficha', exact: true }).click();
-    await page.getByRole('button', { name: 'Conhecimentos' }).click();
+    await page.getByRole('button', { name: 'Lore' }).click();
     await expect(page.getByText(`Links ${sufixo}`)).toBeVisible({ timeout: 30_000 });
 
     // Destino visível: nome atual do documento, com etiqueta Lore.
