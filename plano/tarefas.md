@@ -375,9 +375,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F6.4.
   - *Pronto quando:* o jogador não vê nenhum guia.
   - *Situação:* Concluída em 22/12/2026. Migração `20261222000000_guia_secoes.sql` cria `guia_secoes` (tipo fixo, `conteudo_md`, `ordem`, cascade) e `guia_itens` (checklist: `texto`, `feito`, `ordem`), ambas com RLS só do mestre — `guias_sessao` já existia com a mesma regra. `features/guia/guias.ts` faz CRUD de guia/seção/item; `criarGuia` já semeia as sete seções e todo guia novo abre sozinho na lista. `AbaGuiaMestre` (nova aba "Guia" na home do mestre) edita título/data, cada seção em markdown com `ComandoLink` (`/`) e "Inserir imagem", checklist com checkbox/marcar feito/editar/apagar, adicionar seção que falta e apagar guia com confirmação; links sincronizados com origem `guia` (schema `guia:` já previsto em `links`). SQL: 7 checks novos (mestre edita tudo, jogadora não lê/escreve, cascade no delete). E2E `guia.spec.ts`: fluxo completo na interface + jogadora recebe `[]` nas três tabelas via REST.
-- [ ] **F8.2** Lista de guias por data, com o mais recente em destaque, busca e paginação (F0.9), e opção de duplicar.
+- [x] **F8.2** Lista de guias por data, com o mais recente em destaque, busca e paginação (F0.9), e opção de duplicar.
   - *Depende de:* F0.9.
   - *Pronto quando:* duplicar cria uma cópia editável com o mesmo conteúdo.
+  - *Situação:* Concluída em 22/12/2026. `ListaGuias` em `AbaGuiaMestre`: busca por título sem diferenciar acentos, paginação de 20 via `Paginacao`/`obterPagina`, "· mais recente" no guia mais novo (ordem por `data` desc). `duplicarGuia` em `guias.ts` copia título+" (cópia)", data, todas as seções e os itens do checklist, e re-sincroniza os links `/` para a origem do guia novo. E2E `guiaLista.spec.ts`: 21 guias semeados via REST, duas páginas, destaque, busca, duplicar e conteúdo copiado conferido na interface.
 - [ ] **F8.3** Sistema de jogo: PDF de até 15 MB em pasta própria do Storage, e lista de atalhos com nome, link opcional, texto de referência opcional e ordem. Só o mestre envia e edita.
   - *Pronto quando:* só o mestre envia, e o jogador baixa o PDF e vê os atalhos.
 - [ ] **F8.4** Aba Sistema de jogo e ajuda, com o manual do papel de quem usa.
