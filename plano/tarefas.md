@@ -418,6 +418,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* com o navegador sem rede, o app abre e mostra o último estado.
 - [ ] **F11.3** Ajustes de toque (área de 48 × 48) e de layout para celular.
   - *Pronto quando:* a navegação funciona com o dedo em uma tela de 375 px, sem rolagem horizontal.
+  - *Backlog (pedido do usuário em 22/12/2026) — editor de markdown unificado:*
+    1. **Cola de comandos** em letras pequenas embaixo da caixa de edição, em todos os editores markdown (documentos da lore, seções do guia, conhecimentos, anotações etc.).
+    2. **Unificar edição e visualização**: hoje existem dois momentos — um campo para escrever markdown e outro para ver renderizado. Quer um **mesmo campo** com opção de alternar entre "Visualizar como Markdown" (renderizado) e "Editar em Markdown" (texto), sem trocar de tela.
 
 ## F12. Fechamento
 
