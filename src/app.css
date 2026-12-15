@@ -2538,3 +2538,24 @@ button:disabled {
 .guia-adicionar-secao {
   max-width: 320px;
 }
+
+/* F8.2 — lista de guias: busca, destaque e duplicar */
+
+.guia-busca {
+  max-width: 320px;
+}
+
+.guia-lista__linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guia-lista__linha .guia-item {
+  flex: 1;
+}
+
+.guia-destaque {
+  color: var(--acento, #7aa2f7);
+  font-weight: 600;
+}
