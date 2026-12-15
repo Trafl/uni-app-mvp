@@ -135,7 +135,14 @@ export function FichaCompleta({
     {
       id: 'conhecimentos',
       rotulo: 'Conhecimentos',
-      conteudo: <AbaConhecimentosFicha key={`conhecimentos-${recarga}`} personagemId={personagem.id} />,
+      conteudo: (
+        <AbaConhecimentosFicha
+          key={`conhecimentos-${recarga}`}
+          personagemId={personagem.id}
+          papel={papel}
+          email={email}
+        />
+      ),
     },
     {
       id: 'relacoes',

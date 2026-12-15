@@ -2554,3 +2554,106 @@ delete from liberacoes_lore where no_id = 'f6900001-0000-4000-8000-000000000001'
 delete from nos_lore where id::text like 'f69000%';
 delete from itens where id in ('F69ITM0001', 'F69ITM0002');
 select como_postgres();
+
+-- ---------- CONHECIMENTOS DO JOGADOR (F7.1) ----------
+-- O dono cria/edita/apaga os próprios conhecimentos com imagens embutidas
+-- (midia:ID → midia_referencias origem 'conhecimento'); o mestre lê.
+-- A visibilidade da imagem segue a linha de conhecimentos: dona e mestre
+-- veem, outra jogadora não.
+select como_postgres();
+insert into midias (id, enviado_por, bucket_id, caminho_storage, largura, altura, bytes, nome, etiquetas, tipo, pixel_art_compartilhada, hash_conteudo) values
+  ('f7a00000-0000-4000-8000-000000000001', 'f2.dona@exemplo.com', 'midias',
+   'midias/f7-conhecimento.png', 64, 64, 100, 'Imagem Conhecimento', array['teste'], 'ilustracao', false, 'hash-f7-conhecimento')
+on conflict (id) do nothing;
+
+select as_('f2.dona@exemplo.com');
+insert into conhecimentos (id, personagem_id, titulo, conteudo_md) values
+  ('f7100000-0000-4000-8000-000000000001', 'f2000001-0000-4000-8000-000000000001',
+   'Diário F7.1', 'Anotações ![mapa](midia:f7a00000-0000-4000-8000-000000000001)')
+on conflict (id) do update set titulo = excluded.titulo, conteudo_md = excluded.conteudo_md;
+
+-- Dona registra a referência de mídia do próprio conhecimento.
+select sincronizar_referencias_midia('conhecimento',
+  'f7100000-0000-4000-8000-000000000001',
+  array['f7a00000-0000-4000-8000-000000000001']::uuid[]);
+select check_(
+  exists (select 1 from midia_referencias
+    where origem_tipo = 'conhecimento'
+      and origem_id = 'f7100000-0000-4000-8000-000000000001'
+      and midia_id = 'f7a00000-0000-4000-8000-000000000001'),
+  'dona registra imagem do conhecimento em midia_referencias');
+select check_(midia_visivel('f7a00000-0000-4000-8000-000000000001'),
+  'dona vê a imagem do próprio conhecimento');
+
+-- Dona edita e apaga o próprio conhecimento.
+update conhecimentos set titulo = 'Diário F7.1 (editado)'
+where id = 'f7100000-0000-4000-8000-000000000001';
+select check_(
+  (select titulo from conhecimentos where id = 'f7100000-0000-4000-8000-000000000001')
+    = 'Diário F7.1 (editado)',
+  'dona edita o próprio conhecimento');
+
+-- Outra jogadora não lê, não escreve e não registra referência alheia.
+select as_('f2.outra@exemplo.com');
+select check_(
+  not exists (select 1 from conhecimentos
+    where id = 'f7100000-0000-4000-8000-000000000001'),
+  'outra jogadora não lê conhecimento alheio');
+select check_(not midia_visivel('f7a00000-0000-4000-8000-000000000001'),
+  'outra jogadora não vê a imagem do conhecimento alheio');
+-- Escrita alheia falha em silêncio pelo RLS (0 linhas); confere como postgres.
+update conhecimentos set titulo = 'invadido'
+where id = 'f7100000-0000-4000-8000-000000000001';
+delete from conhecimentos
+where id = 'f7100000-0000-4000-8000-000000000001';
+select como_postgres();
+select check_(
+  (select titulo from conhecimentos
+    where id = 'f7100000-0000-4000-8000-000000000001') <> 'invadido',
+  'outra jogadora não edita conhecimento alheio');
+select check_(
+  exists (select 1 from conhecimentos
+    where id = 'f7100000-0000-4000-8000-000000000001'),
+  'outra jogadora não apaga conhecimento alheio');
+select as_('f2.outra@exemplo.com');
+select check_(t_erro($q$select sincronizar_referencias_midia('conhecimento',
+  'f7100000-0000-4000-8000-000000000001', '{}'::uuid[])$q$),
+  'outra jogadora não registra referência em conhecimento alheio');
+select check_(t_erro($q$insert into conhecimentos (personagem_id, titulo)
+  values ('f2000001-0000-4000-8000-000000000001', 'invasão')$q$),
+  'outra jogadora não cria conhecimento na ficha alheia');
+
+-- O mestre lê o conhecimento e a imagem.
+select as_('f2.mestre@exemplo.com');
+select check_(
+  exists (select 1 from conhecimentos
+    where id = 'f7100000-0000-4000-8000-000000000001'),
+  'mestre lê conhecimento do jogador');
+select check_(midia_visivel('f7a00000-0000-4000-8000-000000000001'),
+  'mestre vê a imagem do conhecimento');
+select sincronizar_referencias_midia('conhecimento',
+  'f7100000-0000-4000-8000-000000000001', '{}'::uuid[]);
+select check_(
+  not exists (select 1 from midia_referencias
+    where origem_tipo = 'conhecimento'
+      and origem_id = 'f7100000-0000-4000-8000-000000000001'),
+  'sync sem imagens remove a referência do conhecimento');
+
+-- Apagar o conhecimento limpa as referências de mídia (trigger).
+select como_postgres();
+insert into midia_referencias (midia_id, origem_tipo, origem_id) values
+  ('f7a00000-0000-4000-8000-000000000001', 'conhecimento',
+   'f7100000-0000-4000-8000-000000000001')
+on conflict do nothing;
+delete from conhecimentos where id = 'f7100000-0000-4000-8000-000000000001';
+select check_(
+  not exists (select 1 from midia_referencias
+    where origem_tipo = 'conhecimento'
+      and origem_id = 'f7100000-0000-4000-8000-000000000001'),
+  'apagar conhecimento limpa midia_referencias');
+select check_(not midia_visivel('f7a00000-0000-4000-8000-000000000001'),
+  'imagem sem referência visível some para o jogador');
+
+-- Limpeza (F7.1).
+delete from midias where id = 'f7a00000-0000-4000-8000-000000000001';
+select como_postgres();

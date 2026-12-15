@@ -359,9 +359,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F7. Conhecimentos
 
-- [ ] **F7.1** Conhecimentos criados pelo jogador, com texto e imagens embutidas. Imagens só pelo dono da ficha.
+- [x] **F7.1** Conhecimentos criados pelo jogador, com texto e imagens embutidas. Imagens só pelo dono da ficha.
   - *Depende de:* F2.8.
   - *Pronto quando:* o dono edita, e o mestre lê.
+  - *Situação:* Concluída em 19/12/2026. `AbaConhecimentosFicha` virou CRUD: "Novo conhecimento" + Editar/Apagar por item, só quando `papel === 'jogador'` (a ficha do jogador é sempre a dele; o mestre só lê). O formulário usa `EditorTextoImagem` (mesmo das anotações: `/imagem`, biblioteca, enviar) e grava `midia:ID` no markdown. Migração `20261221000000`: `sincronizar_referencias_midia` aceita origem `conhecimento` quando `pode_editar_ficha` da ficha dona, e trigger `trg_limpar_referencias_conhecimento` limpa `midia_referencias` no delete — `midia_visivel()` já cobria a origem, então a imagem só aparece para dono e mestre. 8 checks SQL novos; E2E `conhecimentos.spec.ts` cobre criar/editar/apagar.
 - [ ] **F7.2** Conhecimentos liberados pela lore, como referências vivas: o jogador vê a versão atual do documento, e a revogação faz o item sumir da aba.
   - *Depende de:* F6.3.
   - *Pronto quando:* a revogação remove o item da aba Conhecimentos do jogador.
