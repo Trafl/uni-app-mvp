@@ -2414,3 +2414,127 @@ button:disabled {
   gap: 10px;
   margin-top: 8px;
 }
+
+/* ---------- guia da aventura (F8.1) ---------- */
+
+.guia-mestre {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guia-novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--borda, #444);
+  border-radius: 8px;
+}
+
+.guia-novo .campo {
+  flex: 1 1 200px;
+}
+
+.guia-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guia-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borda, #444);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.guia-item--ativo {
+  border-color: var(--acento, #7aa2f7);
+  background: rgba(122, 162, 247, 0.08);
+}
+
+.guia-detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid var(--borda, #444);
+  border-radius: 8px;
+}
+
+.guia-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.guia-cabecalho .campo {
+  flex: 1 1 220px;
+}
+
+.guia-cabecalho__acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.guia-secao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--borda, #444);
+  border-radius: 8px;
+}
+
+.guia-secao__cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.guia-secao__cabecalho h3 {
+  margin: 0;
+}
+
+.guia-secao form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guia-checklist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guia-checklist__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guia-checklist__item input[type='text'] {
+  flex: 1;
+}
+
+.guia-adicionar-secao {
+  max-width: 320px;
+}

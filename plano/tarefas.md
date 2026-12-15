@@ -371,9 +371,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F8. Guia e sistema de jogo
 
-- [ ] **F8.1** Guia da aventura: um guia por sessão, com título e data. Modelo de seções (sinopse, objetivos, cenas, NPCs envolvidos, lore relacionada, itens e recompensas, checklist), que o mestre pode editar, apagar e completar. Links com `/`.
+- [x] **F8.1** Guia da aventura: um guia por sessão, com título e data. Modelo de seções (sinopse, objetivos, cenas, NPCs envolvidos, lore relacionada, itens e recompensas, checklist), que o mestre pode editar, apagar e completar. Links com `/`.
   - *Depende de:* F6.4.
   - *Pronto quando:* o jogador não vê nenhum guia.
+  - *Situação:* Concluída em 22/12/2026. Migração `20261222000000_guia_secoes.sql` cria `guia_secoes` (tipo fixo, `conteudo_md`, `ordem`, cascade) e `guia_itens` (checklist: `texto`, `feito`, `ordem`), ambas com RLS só do mestre — `guias_sessao` já existia com a mesma regra. `features/guia/guias.ts` faz CRUD de guia/seção/item; `criarGuia` já semeia as sete seções e todo guia novo abre sozinho na lista. `AbaGuiaMestre` (nova aba "Guia" na home do mestre) edita título/data, cada seção em markdown com `ComandoLink` (`/`) e "Inserir imagem", checklist com checkbox/marcar feito/editar/apagar, adicionar seção que falta e apagar guia com confirmação; links sincronizados com origem `guia` (schema `guia:` já previsto em `links`). SQL: 7 checks novos (mestre edita tudo, jogadora não lê/escreve, cascade no delete). E2E `guia.spec.ts`: fluxo completo na interface + jogadora recebe `[]` nas três tabelas via REST.
 - [ ] **F8.2** Lista de guias por data, com o mais recente em destaque, busca e paginação (F0.9), e opção de duplicar.
   - *Depende de:* F0.9.
   - *Pronto quando:* duplicar cria uma cópia editável com o mesmo conteúdo.
