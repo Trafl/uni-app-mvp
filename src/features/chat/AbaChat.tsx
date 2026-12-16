@@ -3,39 +3,63 @@ import { supabase } from '../../shared/supabase';
 import {
   conectarChat,
   type ConexaoChat,
-  type MensagemChat,
 } from './chat';
+import {
+  carregarHistoricoChat,
+  marcarTudoLido,
+  ouvirMensagensChat,
+  registrarChatAberto,
+  type MensagemChatLocal,
+} from './historico';
 
-// F9.1 — chat da mesa: mensagens ao vivo para todos os conectados,
-// sem histórico no servidor (o Dexie local entra na F9.2).
+// F9.1/F9.2 — chat da mesa: mensagens ao vivo para todos os conectados,
+// histórico local por aparelho (Dexie) que sobrevive a recarregamentos.
+// O envio usa um canal próprio; o recebimento/gravação é do OuvinteChat
+// global, que alimenta esta tela via Dexie.
 
 const MAX_MENSAGENS = 200;
 
 export function AbaChat({ email }: { email: string }) {
-  const [mensagens, setMensagens] = useState<MensagemChat[]>([]);
+  const [mensagens, setMensagens] = useState<MensagemChatLocal[]>([]);
   const [texto, setTexto] = useState('');
   const [erro, setErro] = useState('');
   const [conectado, setConectado] = useState(false);
   const conexao = useRef<ConexaoChat | null>(null);
   const fimRef = useRef<HTMLDivElement>(null);
 
+  // Carrega o histórico local e passa a receber as mensagens novas que o
+  // OuvinteChat grava no Dexie.
+  useEffect(() => {
+    let ativo = true;
+    void carregarHistoricoChat().then((historico) => {
+      if (ativo) setMensagens(historico.slice(-MAX_MENSAGENS));
+    });
+    const desregistrar = registrarChatAberto();
+    const cancelarOuvinte = ouvirMensagensChat((mensagem) => {
+      setMensagens((atuais) => {
+        if (atuais.some((m) => m.id === mensagem.id)) return atuais;
+        return [...atuais, mensagem].slice(-MAX_MENSAGENS);
+      });
+    });
+    void marcarTudoLido(email);
+    return () => {
+      ativo = false;
+      desregistrar();
+      cancelarOuvinte();
+    };
+  }, [email]);
+
+  // Canal próprio só para envio (o recebimento é do OuvinteChat).
   useEffect(() => {
     let ativo = true;
     let c: ConexaoChat | null = null;
     void (async () => {
-      // Canais privados precisam do token do usuário no Realtime (mesmo
-      // ajuste dos avisos da F5.3).
       const { data: sessao } = await supabase.auth.getSession();
       if (sessao.session?.access_token) {
         await supabase.realtime.setAuth(sessao.session.access_token);
       }
       if (!ativo) return;
-      c = conectarChat(
-        (mensagem) => {
-          setMensagens((atuais) => [...atuais, mensagem].slice(-MAX_MENSAGENS));
-        },
-        () => setConectado(true),
-      );
+      c = conectarChat(() => {}, () => setConectado(true));
       conexao.current = c;
     })();
     return () => {
@@ -64,8 +88,8 @@ export function AbaChat({ email }: { email: string }) {
     <section className="aba-chat">
       <h2>Chat da mesa</h2>
       <p className="texto-suave">
-        Mensagens ao vivo para todos na campanha. Nada fica gravado no
-        servidor — o histórico é só deste aparelho.
+        Mensagens ao vivo para todos na campanha. O histórico fica só
+        neste aparelho — nada é gravado no servidor.
       </p>
       {erro && <p role="alert">{erro}</p>}
       <ul className="chat-mensagens" aria-live="polite">

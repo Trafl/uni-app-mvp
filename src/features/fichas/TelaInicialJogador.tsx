@@ -4,6 +4,7 @@ import { FichaCompleta } from './FichaCompleta';
 import { AbaPersonagensJogador } from './AbaPersonagensJogador';
 import { AbaSistema } from '../sistema/AbaSistema';
 import { AbaChat } from '../chat/AbaChat';
+import { OuvinteChat } from '../chat/OuvinteChat';
 import { AvisosJogador } from './AvisosJogador';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
@@ -50,6 +51,7 @@ function VisaoInicioJogador({
         <h1>Campanha RPG</h1>
         <button type="button" onClick={onAbrirImagens}>Biblioteca de imagens</button>
       </header>
+      <OuvinteChat email={email} />
       <nav className="abas-mestre" aria-label="Seções do jogador">
         <button
           type="button"

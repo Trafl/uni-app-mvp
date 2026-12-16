@@ -10,6 +10,7 @@ import { AbaLoreMestre } from '../lore/AbaLoreMestre';
 import { AbaGuiaMestre } from '../guia/AbaGuiaMestre';
 import { AbaSistema } from '../sistema/AbaSistema';
 import { AbaChat } from '../chat/AbaChat';
+import { OuvinteChat } from '../chat/OuvinteChat';
 import { AvisosMestre } from '../fichas/AvisosMestre';
 
 type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem' | 'lore' | 'guia' | 'sistema' | 'chat';
@@ -61,6 +62,7 @@ function VisaoCadastroJogadores({
         <button type="button" onClick={onAbrirImagens}>Biblioteca de imagens</button>
       </header>
       <AvisosMestre />
+      <OuvinteChat email={email} />
       {espacoUsado !== null && (
         <section className="espaco-storage" aria-label="Espaço usado do armazenamento">
           <p className="espaco-storage__rotulo">{formatarEspacoUsado(espacoUsado)}</p>

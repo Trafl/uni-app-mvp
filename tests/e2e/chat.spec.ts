@@ -63,6 +63,17 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
     await expect(
       paginaMestre.locator('.chat-msg', { hasText: 'Resposta do jogador' }),
     ).toBeVisible({ timeout: 20_000 });
+
+    // F9.2 — o histórico é local (Dexie): sobrevive a um recarregamento
+    // sem ir ao servidor.
+    await paginaJogador.reload();
+    await paginaJogador.getByRole('button', { name: 'Chat' }).click();
+    await expect(
+      paginaJogador.locator('.chat-msg', { hasText: texto }),
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(
+      paginaJogador.locator('.chat-msg', { hasText: 'Resposta do jogador' }),
+    ).toBeVisible();
   } finally {
     await contextoJogador.close();
   }
