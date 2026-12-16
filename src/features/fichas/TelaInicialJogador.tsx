@@ -3,6 +3,7 @@ import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { FichaCompleta } from './FichaCompleta';
 import { AbaPersonagensJogador } from './AbaPersonagensJogador';
 import { AbaSistema } from '../sistema/AbaSistema';
+import { AbaChat } from '../chat/AbaChat';
 import { AvisosJogador } from './AvisosJogador';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
@@ -42,7 +43,7 @@ function VisaoInicioJogador({
   onAbrirImagens,
   imagemSelecionada,
 }: VisaoProps) {
-  const [aba, setAba] = useState<'ficha' | 'npcs' | 'sistema'>('ficha');
+  const [aba, setAba] = useState<'ficha' | 'npcs' | 'sistema' | 'chat'>('ficha');
   return (
     <main className="app-shell">
       <header className="app-header app-header--acoes">
@@ -71,8 +72,17 @@ function VisaoInicioJogador({
         >
           Sistema
         </button>
+        <button
+          type="button"
+          className={aba === 'chat' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
+          onClick={() => setAba('chat')}
+        >
+          Chat
+        </button>
       </nav>
-      {aba === 'sistema' ? (
+      {aba === 'chat' ? (
+        <AbaChat email={email} />
+      ) : aba === 'sistema' ? (
         <AbaSistema papel={papel} />
       ) : aba === 'npcs' ? (
         <AbaPersonagensJogador email={email} />
