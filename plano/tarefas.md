@@ -424,10 +424,12 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F11. Offline, acabamento e manuais
 
-- [ ] **F11.1** Manuais do jogador e do mestre no README, cobrindo a seção 11 da spec (inclui recursos, passivos e bônus manuais, maestrias e perícias estruturadas e a categoria de item). Incluir: o chat não entrega mensagem a quem estava offline, o iPhone está fora do escopo, e o projeto do Supabase pausa após 1 semana sem uso (como reativar).
+- [x] **F11.1** Manuais do jogador e do mestre no README, cobrindo a seção 11 da spec (inclui recursos, passivos e bônus manuais, maestrias e perícias estruturadas e a categoria de item). Incluir: o chat não entrega mensagem a quem estava offline, o iPhone está fora do escopo, e o projeto do Supabase pausa após 1 semana sem uso (como reativar).
   - *Pronto quando:* o README tem os dois manuais e os pontos de ênfase da seção 11.
-- [ ] **F11.2** Cache offline do shell e dos dados já carregados. Lore e fichas carregadas sob demanda, para abrir rápido.
+  - *Situação:* Concluída em 22/12/2026. `README.md` tem "Manual do jogador" e "Manual do mestre" cobrindo recursos, passivos/bônus, maestrias/perícias e categoria de item, com as ressalvas pedidas: chat não entrega mensagem offline, iPhone fora do escopo e reativação do Supabase free após pausa.
+- [x] **F11.2** Cache offline do shell e dos dados já carregados. Lore e fichas carregadas sob demanda, para abrir rápido.
   - *Pronto quando:* com o navegador sem rede, o app abre e mostra o último estado.
+  - *Situação:* Concluída em 23/12/2026. `vite-plugin-pwa` migrado de `generateSW` para `injectManifest` com SW próprio em `src/sw.js`: precache do shell + fallback de navegação + cache de runtime manual das respostas GET de `/rest/v1/` (7 dias) e `/storage/v1/` (30 dias), com limpeza de entradas vencidas. Detalhe importante: o `cache.put` do workbox falhava silenciosamente porque o `clone()` da resposta acontecia depois de um `await`, quando a página já consumira o corpo ("Response body is already used") — o handler manual clona antes de devolver a resposta. E2E `offline.spec.ts`: ficha carrega online sob controle do SW, `setOffline(true)` + reload mostra "Passivos"/"Poder total" do cache.
 - [ ] **F11.3** Ajustes de toque (área de 48 × 48) e de layout para celular.
   - *Pronto quando:* a navegação funciona com o dedo em uma tela de 375 px, sem rolagem horizontal.
   - *Backlog (pedido do usuário em 22/12/2026) — editor de markdown unificado:*

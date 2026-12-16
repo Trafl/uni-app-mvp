@@ -8,6 +8,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
+      // F11.2 — SW próprio (src/sw.js): precache + fallback de navegação
+      // + cache de runtime das respostas GET do Supabase (offline).
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
       manifest: {
         name: 'Campanha RPG',
         short_name: 'Campanha',
