@@ -10,6 +10,7 @@ import {
   type ImagemBiblioteca,
 } from '../imagens/bibliotecaImagens';
 import { SeletorImagens } from '../imagens/SeletorImagens';
+import { DicaMarkdown } from './DicaMarkdown';
 import { MarkdownTexto } from './MarkdownTexto';
 import {
   detectarComandoImagem,
@@ -343,6 +344,7 @@ export function EditorTextoImagem({
           onBlur={() => setComando(null)}
         />
       </label>
+      <DicaMarkdown />
 
       {comandoAtivo && (
         <div className="editor-texto__comando" role="listbox" aria-label="Imagens do comando /imagem">

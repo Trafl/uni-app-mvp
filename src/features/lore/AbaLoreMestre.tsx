@@ -26,6 +26,8 @@ import {
 import { LinhaDoTempo } from './LinhaDoTempo';
 import { listarFichasPc, type FichaPcResumo } from '../fichas/fichasMestre';
 import { ComandoLink, type ComandoLinkHandle } from '../links/ComandoLink';
+import { DicaMarkdown } from '../texto/DicaMarkdown';
+import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { ReferenciadoPor } from '../links/ReferenciadoPor';
 import { sincronizarLinks } from '../links/links';
 import { ImagemNoEditor } from './ImagemNoEditor';
@@ -996,6 +998,7 @@ function EdicaoDocumento({
   const [textoData, setTextoData] = useState(no.texto_data ?? '');
   const [seletorImagem, setSeletorImagem] = useState(false);
   const [capaAmpliada, setCapaAmpliada] = useState(false);
+  const [visualizando, setVisualizando] = useState(false);
   const comandoRef = useRef<ComandoLinkHandle>(null);
   const capaUrl = imagem?.urlCompleta ?? null;
   return (
@@ -1035,22 +1038,47 @@ function EdicaoDocumento({
           <img src={capaUrl} alt={`Capa de ${no.titulo}`} />
         </div>
       )}
-      <label className="campo">
-        <span>Conteúdo (markdown — digite / para linkar)</span>
-        <ComandoLink
-          ref={comandoRef}
-          rows={10}
-          value={conteudo}
-          onChange={(evento) => setConteudo(evento.target.value)}
-        />
+      <div className="editor-md__barra">
         <button
           type="button"
-          className="botao--secundario botao--pequeno"
-          onClick={() => setSeletorImagem(true)}
+          className={visualizando ? 'botao--secundario botao--pequeno' : 'botao--primario botao--pequeno'}
+          onClick={() => setVisualizando(false)}
         >
-          Inserir imagem
+          Editar
         </button>
-      </label>
+        <button
+          type="button"
+          className={visualizando ? 'botao--primario botao--pequeno' : 'botao--secundario botao--pequeno'}
+          onClick={() => setVisualizando(true)}
+        >
+          Visualizar
+        </button>
+      </div>
+      {visualizando ? (
+        <div className="editor-md__visualizacao" aria-label="Visualização do documento">
+          <MarkdownTexto>{conteudo}</MarkdownTexto>
+        </div>
+      ) : (
+        <>
+          <label className="campo">
+            <span>Conteúdo (markdown — digite / para linkar)</span>
+            <ComandoLink
+              ref={comandoRef}
+              rows={10}
+              value={conteudo}
+              onChange={(evento) => setConteudo(evento.target.value)}
+            />
+            <button
+              type="button"
+              className="botao--secundario botao--pequeno"
+              onClick={() => setSeletorImagem(true)}
+            >
+              Inserir imagem
+            </button>
+          </label>
+          <DicaMarkdown />
+        </>
+      )}
       {seletorImagem && (
         <SeletorImagens
           email={email}

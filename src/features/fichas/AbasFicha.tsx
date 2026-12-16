@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { BotaoAjudaSubAba } from '../ajuda/BotaoAjuda';
 
 export type AbaFicha = {
   id: string;
@@ -29,7 +30,14 @@ export function AbasFicha({ abas }: Props) {
           </button>
         ))}
       </nav>
-      <div className="abas-ficha__painel">{abaAtual?.conteudo}</div>
+      <div className="abas-ficha__painel">
+        {abaAtual && (
+          <div className="abas-ficha__ajuda">
+            <BotaoAjudaSubAba abaId={abaAtual.id} />
+          </div>
+        )}
+        {abaAtual?.conteudo}
+      </div>
     </div>
   );
 }

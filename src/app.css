@@ -2714,3 +2714,222 @@ button:disabled {
   text-align: center;
   vertical-align: middle;
 }
+
+/* ============================================================
+   F11.3 — toque e layout para celular
+   Alvo de toque de 48×48 (spec F11.3) e navegação usável em
+   telas de ~375 px sem rolagem horizontal.
+   ============================================================ */
+
+/* Em dispositivos de toque, botões e campos têm no mínimo 48px
+   de altura. Inputs de texto/seleção apenas — checkbox e radio
+   ficam no tamanho natural. */
+@media (pointer: coarse) {
+  button {
+    min-height: 48px;
+  }
+
+  .botao--pequeno {
+    min-height: 44px;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+  select {
+    min-height: 48px;
+  }
+}
+
+/* A barra de abas do app quebra linha em vez de estourar a tela. */
+.abas-mestre {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+  .app-header--acoes {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-header--acoes button {
+    width: 100%;
+  }
+
+  /* Formulários de equipamento e caminhos quebram em coluna única. */
+  .form-item__equipamento {
+    grid-template-columns: 1fr;
+  }
+
+  .caminho-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  /* Tabelas rolam dentro do próprio bloco em vez de empurrar a
+     página para o lado. */
+  .tabela-passivos {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  /* Grades com colunas fixas largas viram coluna única. */
+  .seletor-imagens__filtros {
+    grid-template-columns: 1fr;
+  }
+
+  /* Botões de ação agrupados ocupam a largura toda quando faz
+     sentido empilhar. */
+  .abas-ficha__nav {
+    gap: 2px;
+  }
+
+  .abas-ficha__botao {
+    padding: 10px 12px;
+  }
+}
+
+/* Telas bem estreitas (≤420 px): reforço para 375 px. */
+@media (max-width: 420px) {
+  .app-shell {
+    width: calc(100% - 20px);
+    padding-top: 18px;
+  }
+
+  .abas-mestre__botao {
+    flex: 1 1 auto;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  /* Cabeçalhos de seção e grades de ícones não podem forçar
+     largura mínima. */
+  .editor-texto__comando-lista button {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .cabecalho-campo {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* Garantia final: nenhum conteúdo pode criar rolagem horizontal
+   na página — o que exceder a largura rola dentro do próprio bloco. */
+body {
+  overflow-x: hidden;
+}
+
+/* ---------- ajuda contextual por aba (F11.3 backlog) ---------- */
+
+.botao-ajuda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--borda, #cbd5e1);
+  background: var(--superficie, #fff);
+  color: var(--destaque, #2563eb);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+
+@media (pointer: coarse) {
+  .botao-ajuda {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    font-size: 1.2rem;
+  }
+}
+
+.ajuda-aba__wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.ajuda-aba__topo {
+  display: flex;
+  justify-content: flex-end;
+  margin: -8px 0 10px;
+}
+
+.abas-ficha__ajuda {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.ajuda-aba {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(360px, 86vw);
+  padding: 12px 14px;
+  border: 1px solid var(--borda, #cbd5e1);
+  border-radius: 10px;
+  background: var(--superficie, #fff);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.ajuda-aba__texto {
+  margin: 0;
+}
+
+.ajuda-aba__texto p {
+  margin: 0 0 8px;
+}
+
+/* ---------- editor markdown unificado (F11.3 backlog) ---------- */
+
+.editor-md__barra {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.editor-md__visualizacao {
+  border: 1px solid var(--borda, #cbd5e1);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--superficie, #fff);
+  min-height: 80px;
+}
+
+/* ---------- cola de comandos markdown (F11.3 backlog) ---------- */
+
+.dica-markdown {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.dica-markdown summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.dica-markdown ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.dica-markdown li {
+  margin-bottom: 2px;
+}
+
+.dica-markdown code {
+  font-size: 0.95em;
+  background: rgba(100, 116, 139, 0.12);
+  border-radius: 4px;
+  padding: 0 4px;
+}
