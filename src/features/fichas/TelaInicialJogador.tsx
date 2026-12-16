@@ -5,6 +5,7 @@ import { AbaPersonagensJogador } from './AbaPersonagensJogador';
 import { AbaSistema } from '../sistema/AbaSistema';
 import { AbaChat } from '../chat/AbaChat';
 import { OuvinteChat } from '../chat/OuvinteChat';
+import { useNaoLidasChat } from '../chat/useNaoLidasChat';
 import { AvisosJogador } from './AvisosJogador';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
@@ -45,6 +46,7 @@ function VisaoInicioJogador({
   imagemSelecionada,
 }: VisaoProps) {
   const [aba, setAba] = useState<'ficha' | 'npcs' | 'sistema' | 'chat'>('ficha');
+  const naoLidasChat = useNaoLidasChat(email);
   return (
     <main className="app-shell">
       <header className="app-header app-header--acoes">
@@ -78,8 +80,14 @@ function VisaoInicioJogador({
           type="button"
           className={aba === 'chat' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
           onClick={() => setAba('chat')}
+          aria-label="Chat"
         >
           Chat
+          {naoLidasChat > 0 && (
+            <span className="chat-nao-lidas" aria-hidden="true">
+              {naoLidasChat}
+            </span>
+          )}
         </button>
       </nav>
       {aba === 'chat' ? (
