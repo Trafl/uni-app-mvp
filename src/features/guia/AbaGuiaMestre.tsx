@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ComandoLink, type ComandoLinkHandle } from '../links/ComandoLink';
 import { SeletorImagens } from '../imagens/SeletorImagens';
+import { Paginacao } from '../../shared/Paginacao';
+import { obterPagina } from '../../shared/paginacaoLista';
 import {
   ROTULO_SECAO_GUIA,
   TIPOS_SECAO_GUIA,
   adicionarItemChecklist,
   adicionarSecaoGuia,
+  duplicarGuia,
   apagarGuia,
   apagarItemChecklist,
   apagarSecaoGuia,
@@ -36,6 +39,8 @@ export function AbaGuiaMestre({ email }: { email: string }) {
   const [detalhe, setDetalhe] = useState<GuiaDetalhe | null>(null);
   const [carregandoDetalhe, setCarregandoDetalhe] = useState(false);
   const [acaoPendente, setAcaoPendente] = useState(false);
+  const [busca, setBusca] = useState('');
+  const [pagina, setPagina] = useState(1);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -143,20 +148,35 @@ export function AbaGuiaMestre({ email }: { email: string }) {
       ) : guias.length === 0 ? (
         <p className="texto-suave">Nenhum guia ainda. Crie o primeiro acima.</p>
       ) : (
-        <ul className="guia-lista">
-          {guias.map((g) => (
-            <li key={g.id}>
-              <button
-                type="button"
-                className={g.id === guiaId ? 'guia-item guia-item--ativo' : 'guia-item'}
-                onClick={() => setGuiaId(g.id === guiaId ? null : g.id)}
-              >
-                <strong>{g.titulo}</strong>
-                <span className="texto-suave">{formatarData(g.data)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <label className="campo guia-busca">
+            <span>Buscar guia</span>
+            <input
+              type="search"
+              value={busca}
+              onChange={(evento) => {
+                setBusca(evento.target.value);
+                setPagina(1);
+              }}
+              placeholder="Título do guia"
+            />
+          </label>
+          <ListaGuias
+            guias={guias}
+            busca={busca}
+            pagina={pagina}
+            guiaId={guiaId}
+            executando={acaoPendente}
+            onSelecionar={(id) => setGuiaId(id === guiaId ? null : id)}
+            onDuplicar={(id) =>
+              executar(async () => {
+                const copia = await duplicarGuia(id);
+                setGuiaId(copia.id);
+              })
+            }
+            onMudarPagina={setPagina}
+          />
+        </>
       )}
 
       {guia && (
@@ -184,6 +204,83 @@ export function AbaGuiaMestre({ email }: { email: string }) {
       )}
     </section>
   );
+}
+
+// F8.2 — lista por data (mais recente primeiro e em destaque), busca por
+// título sem diferenciar acentos e paginação de 20 (F0.9).
+function ListaGuias({
+  guias,
+  busca,
+  pagina,
+  guiaId,
+  executando,
+  onSelecionar,
+  onDuplicar,
+  onMudarPagina,
+}: {
+  guias: GuiaSessao[];
+  busca: string;
+  pagina: number;
+  guiaId: string | null;
+  executando: boolean;
+  onSelecionar: (id: string) => void;
+  onDuplicar: (id: string) => void;
+  onMudarPagina: (pagina: number) => void;
+}) {
+  const termo = normalizar(busca);
+  const filtrados = termo
+    ? guias.filter((g) => normalizar(g.titulo).includes(termo))
+    : guias;
+  const { itens: paginaItens, pagina: paginaAtual, totalPaginas } = obterPagina(
+    filtrados,
+    pagina,
+  );
+  const maisRecenteId = guias[0]?.id ?? null;
+
+  if (filtrados.length === 0) {
+    return <p className="texto-suave">Nenhum guia encontrado para a busca.</p>;
+  }
+
+  return (
+    <>
+      <ul className="guia-lista">
+        {paginaItens.map((g) => (
+          <li key={g.id} className="guia-lista__linha">
+            <button
+              type="button"
+              className={
+                g.id === guiaId ? 'guia-item guia-item--ativo' : 'guia-item'
+              }
+              onClick={() => onSelecionar(g.id)}
+            >
+              <strong>{g.titulo}</strong>
+              <span className="texto-suave">
+                {formatarData(g.data)}
+                {g.id === maisRecenteId && <span className="guia-destaque"> · mais recente</span>}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="botao--secundario botao--pequeno"
+              disabled={executando}
+              onClick={() => onDuplicar(g.id)}
+            >
+              Duplicar
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Paginacao pagina={paginaAtual} totalPaginas={totalPaginas} aoMudar={onMudarPagina} />
+    </>
+  );
+}
+
+function normalizar(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .trim();
 }
 
 type GuiaDetalhe = {

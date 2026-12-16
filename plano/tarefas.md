@@ -375,9 +375,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F6.4.
   - *Pronto quando:* o jogador não vê nenhum guia.
   - *Situação:* Concluída em 22/12/2026. Migração `20261222000000_guia_secoes.sql` cria `guia_secoes` (tipo fixo, `conteudo_md`, `ordem`, cascade) e `guia_itens` (checklist: `texto`, `feito`, `ordem`), ambas com RLS só do mestre — `guias_sessao` já existia com a mesma regra. `features/guia/guias.ts` faz CRUD de guia/seção/item; `criarGuia` já semeia as sete seções e todo guia novo abre sozinho na lista. `AbaGuiaMestre` (nova aba "Guia" na home do mestre) edita título/data, cada seção em markdown com `ComandoLink` (`/`) e "Inserir imagem", checklist com checkbox/marcar feito/editar/apagar, adicionar seção que falta e apagar guia com confirmação; links sincronizados com origem `guia` (schema `guia:` já previsto em `links`). SQL: 7 checks novos (mestre edita tudo, jogadora não lê/escreve, cascade no delete). E2E `guia.spec.ts`: fluxo completo na interface + jogadora recebe `[]` nas três tabelas via REST.
-- [ ] **F8.2** Lista de guias por data, com o mais recente em destaque, busca e paginação (F0.9), e opção de duplicar.
+- [x] **F8.2** Lista de guias por data, com o mais recente em destaque, busca e paginação (F0.9), e opção de duplicar.
   - *Depende de:* F0.9.
   - *Pronto quando:* duplicar cria uma cópia editável com o mesmo conteúdo.
+  - *Situação:* Concluída em 22/12/2026. `ListaGuias` em `AbaGuiaMestre`: busca por título sem diferenciar acentos, paginação de 20 via `Paginacao`/`obterPagina`, "· mais recente" no guia mais novo (ordem por `data` desc). `duplicarGuia` em `guias.ts` copia título+" (cópia)", data, todas as seções e os itens do checklist, e re-sincroniza os links `/` para a origem do guia novo. E2E `guiaLista.spec.ts`: 21 guias semeados via REST, duas páginas, destaque, busca, duplicar e conteúdo copiado conferido na interface.
 - [x] **F8.3** Sistema de jogo: PDF de até 15 MB em pasta própria do Storage, e lista de atalhos com nome, link opcional, texto de referência opcional e ordem. Só o mestre envia e edita.
   - *Pronto quando:* só o mestre envia, e o jogador baixa o PDF e vê os atalhos.
   - *Situação:* Concluída em 22/12/2026. Sem migração — `pdfs_sistema` e `atalhos_sistema` já existiam com RLS (todos autenticados leem, só mestre escreve) e o bucket `sistema` já limita a PDF de 15 MB com path `sistema/%`. `features/sistema/sistema.ts`: `enviarPdf` valida MIME/tamanho, sobe em `sistema/<uuid>.pdf` com rollback do objeto se o insert falhar, e `urlPdf` gera URL assinada para abrir; `moverAtalho` troca `ordem` com o vizinho (subir/descer). `AbaSistema` virou aba "Sistema" nas duas homes: mestre envia/apaga PDF e gerencia atalhos (criar, editar, apagar, reordenar); jogador só vê e abre. SQL: 6 checks novos. E2E `sistema.spec.ts`: upload real de PDF, CRUD de atalhos, reordenação, jogador sem formulários e RLS bloqueando escrita direta.
@@ -422,6 +423,8 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Backlog (pedido do usuário em 22/12/2026) — editor de markdown unificado:*
     1. **Cola de comandos** em letras pequenas embaixo da caixa de edição, em todos os editores markdown (documentos da lore, seções do guia, conhecimentos, anotações etc.).
     2. **Unificar edição e visualização**: hoje existem dois momentos — um campo para escrever markdown e outro para ver renderizado. Quer um **mesmo campo** com opção de alternar entre "Visualizar como Markdown" (renderizado) e "Editar em Markdown" (texto), sem trocar de tela.
+  - *Backlog (pedido do usuário em 22/12/2026) — ajuda contextual por aba:*
+    - Toda aba do app (mestre e jogador) deve ter um botão com ícone de **"?"** que abre um guia de como usar as funcionalidades daquela aba.
 
 ## F12. Fechamento
 

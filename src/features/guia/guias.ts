@@ -128,6 +128,56 @@ export async function apagarGuia(guiaId: string): Promise<void> {
   if (!data) throw new Error('O guia não foi encontrado.');
 }
 
+// F8.2 — duplicar cria uma cópia editável: novo guia com o mesmo conteúdo
+// das seções e dos itens do checklist (IDs novos, sem links copiados —
+// a origem 'guia' é o guia novo e nasce vazia até o próximo salvamento).
+export async function duplicarGuia(guiaId: string): Promise<GuiaSessao> {
+  const [guias, secoes] = await Promise.all([buscarGuias(), buscarSecoesGuia(guiaId)]);
+  const original = guias.find((g) => g.id === guiaId);
+  if (!original) throw new Error('O guia não foi encontrado.');
+  const itens = await buscarItensChecklist(secoes.map((s) => s.id));
+
+  const { data: copia, error } = await supabase
+    .from('guias_sessao')
+    .insert({ titulo: `${original.titulo} (cópia)`, data: original.data })
+    .select('id, titulo, data, criado_em')
+    .single();
+  if (error) throw error;
+  const novoGuia = copia as GuiaSessao;
+
+  const mapaSecoes = new Map<string, string>();
+  for (const secao of secoes) {
+    const { data: novaSecao, error: erroSecao } = await supabase
+      .from('guia_secoes')
+      .insert({
+        guia_id: novoGuia.id,
+        tipo: secao.tipo,
+        conteudo_md: secao.conteudo_md,
+        ordem: secao.ordem,
+      })
+      .select('id')
+      .single();
+    if (erroSecao) throw erroSecao;
+    mapaSecoes.set(secao.id, novaSecao.id);
+  }
+
+  const itensNovos = itens
+    .map((item) => {
+      const secaoId = mapaSecoes.get(item.secao_id);
+      if (!secaoId) return null;
+      return { secao_id: secaoId, texto: item.texto, feito: item.feito, ordem: item.ordem };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+  if (itensNovos.length) {
+    const { error: erroItens } = await supabase.from('guia_itens').insert(itensNovos);
+    if (erroItens) throw erroItens;
+  }
+
+  // Os links '/' do conteúdo copiado passam a apontar para o guia novo.
+  await sincronizarLinksGuia(novoGuia.id);
+  return novoGuia;
+}
+
 export async function salvarSecaoGuia(secao: SecaoGuia, guiaId: string): Promise<void> {
   const { error } = await supabase
     .from('guia_secoes')
