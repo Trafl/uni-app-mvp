@@ -9,6 +9,15 @@ import { useNaoLidasChat } from '../chat/useNaoLidasChat';
 import { AvisosJogador } from './AvisosJogador';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
+import { BotaoAjudaAba } from '../ajuda/BotaoAjuda';
+import type { ChaveGuiaAba } from '../ajuda/guias';
+
+const GUIA_POR_ABA: Record<string, ChaveGuiaAba> = {
+  ficha: 'ficha-jogador',
+  npcs: 'npcs-jogador',
+  sistema: 'sistema-jogador',
+  chat: 'chat-jogador',
+};
 
 type EstadoTela =
   | { status: 'carregando' }
@@ -90,6 +99,9 @@ function VisaoInicioJogador({
           )}
         </button>
       </nav>
+      <div className="ajuda-aba__topo">
+        <BotaoAjudaAba guia={GUIA_POR_ABA[aba] ?? 'ficha-jogador'} />
+      </div>
       {aba === 'chat' ? (
         <AbaChat email={email} />
       ) : aba === 'sistema' ? (

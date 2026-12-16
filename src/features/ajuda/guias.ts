@@ -1,0 +1,65 @@
+// Guias curtos de "como usar esta aba" (backlog F11.3). Cada chave
+// corresponde a uma aba do app; o conteúdo é markdown renderizado
+// pelo MarkdownTexto dentro do painel do botão "?".
+
+export const GUIA_ABAS = {
+  // ---- mestre ----
+  jogadores:
+    'Cadastre aqui o e-mail Google de cada jogador. Quem não estiver ' +
+    'cadastrado não entra no app. Use "Biblioteca de imagens" no topo ' +
+    'para gerenciar as imagens da campanha.',
+  fichas:
+    'Gerencie as fichas de PC e NPC: crie, arquive e abra cada ficha. ' +
+    'Dentro da ficha você edita atributos, passivos, itens, relações, ' +
+    'anotações e libera partes dela para os jogadores.',
+  npcs:
+    'Cadastre e edite os NPCs da mesa. Use o painel de liberação para ' +
+    'mostrar um NPC (ou partes dele) para um jogador específico.',
+  armazem:
+    'O armazém guarda os itens da campanha. Cadastre itens aqui e ' +
+    'distribua-os para as fichas pela aba Itens de cada personagem.',
+  lore:
+    'A lore é a enciclopedia do mundo: monte a árvore de pastas e ' +
+    'documentos, use a linha do tempo para ordenar por ano, busque ' +
+    'por título e libere documentos para cada ficha de PC. Digite / ' +
+    'no texto para linkar outros documentos, personagens e itens.',
+  guia:
+    'O guia da aventura organiza a próxima sessão: sinopse, objetivos, ' +
+    'cenas, NPCs, lore, itens e checklist. Um guia por sessão; use ' +
+    '"Duplicar" para reaproveitar um modelo.',
+  sistema:
+    'PDFs do sistema de jogo e links de atalhos ficam aqui — o jogador ' +
+    'só lê, quem envia e organiza é o mestre. No fim da página está o ' +
+    'manual completo de uso do app.',
+  chat: 'Conversa em tempo real com os jogadores. As mensagens ficam ' +
+    'salvas só no seu aparelho e não são entregues a quem estava offline. ' +
+    'Ative as notificações para receber aviso de mensagem nova.',
+  // ---- jogador ----
+  'ficha-jogador':
+    'Sua ficha de personagem: atributos, passivos, recursos, itens, ' +
+    'relações e anotações. Use as sub-abas para navegar entre os blocos.',
+  'npcs-jogador':
+    'Personagens que o mestre liberou para você — PCs arquivados e ' +
+    'NPCs visíveis. Abra cada um para ver a ficha.',
+  'sistema-jogador':
+    'PDFs do sistema de jogo e atalhos da campanha. Você só visualiza ' +
+    'e abre — quem organiza é o mestre. No fim da página está o manual ' +
+    'de uso do app.',
+  'chat-jogador':
+    'Conversa em tempo real com o mestre e os outros jogadores. O ' +
+    'histórico fica salvo só neste aparelho. Ative as notificações ' +
+    'para receber aviso de mensagem nova.',
+} as const;
+
+export type ChaveGuiaAba = keyof typeof GUIA_ABAS;
+
+// Sub-abas da ficha (AbasFicha): guias curtos por seção.
+export const GUIA_SUBABAS_FICHA = {
+  ficha: 'Dados principais do personagem: atributos, passivos, recursos e maestrias.',
+  itens: 'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades.',
+  conhecimentos:
+    'Sua aba Lore: conhecimentos que você anotou e os documentos da lore que o mestre liberou para a sua ficha.',
+  relacoes: 'Relações do personagem com NPCs e outros PCs liberados.',
+  anotacoes: 'Anotações livres do jogador sobre o personagem e a aventura.',
+  'notas-mestre': 'Anotações do mestre sobre este personagem. Só leitura para você.',
+} as const;

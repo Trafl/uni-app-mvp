@@ -343,7 +343,7 @@ function FormularioConhecimento({
           onChange={(evento) => aoMudar({ ...edicao, titulo: evento.target.value })}
         />
       </label>
-      <label className="campo">
+      <div className="campo">
         <span>Conteúdo (markdown — /imagem ou a biblioteca para embutir imagem)</span>
         <EditorTextoImagem
           valor={edicao.conteudo_md}
@@ -353,7 +353,7 @@ function FormularioConhecimento({
           rotulo="Conteúdo"
           linhas={10}
         />
-      </label>
+      </div>
       <button type="submit" className="botao--primario botao--pequeno" disabled={salvando || !edicao.titulo.trim()}>
         {salvando ? 'Salvando...' : 'Salvar'}
       </button>

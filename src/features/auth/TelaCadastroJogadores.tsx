@@ -13,6 +13,7 @@ import { AbaChat } from '../chat/AbaChat';
 import { OuvinteChat } from '../chat/OuvinteChat';
 import { useNaoLidasChat } from '../chat/useNaoLidasChat';
 import { AvisosMestre } from '../fichas/AvisosMestre';
+import { BotaoAjudaAba } from '../ajuda/BotaoAjuda';
 
 type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem' | 'lore' | 'guia' | 'sistema' | 'chat';
 
@@ -190,6 +191,9 @@ function VisaoCadastroJogadores({
           )}
         </button>
       </nav>
+      <div className="ajuda-aba__topo">
+        <BotaoAjudaAba guia={aba} />
+      </div>
       {aba === 'armazem' ? (
         <AbaArmazemMestre email={email} />
       ) : aba === 'lore' ? (

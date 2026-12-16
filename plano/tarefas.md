@@ -430,13 +430,15 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F11.2** Cache offline do shell e dos dados já carregados. Lore e fichas carregadas sob demanda, para abrir rápido.
   - *Pronto quando:* com o navegador sem rede, o app abre e mostra o último estado.
   - *Situação:* Concluída em 23/12/2026. `vite-plugin-pwa` migrado de `generateSW` para `injectManifest` com SW próprio em `src/sw.js`: precache do shell + fallback de navegação + cache de runtime manual das respostas GET de `/rest/v1/` (7 dias) e `/storage/v1/` (30 dias), com limpeza de entradas vencidas. Detalhe importante: o `cache.put` do workbox falhava silenciosamente porque o `clone()` da resposta acontecia depois de um `await`, quando a página já consumira o corpo ("Response body is already used") — o handler manual clona antes de devolver a resposta. E2E `offline.spec.ts`: ficha carrega online sob controle do SW, `setOffline(true)` + reload mostra "Passivos"/"Poder total" do cache.
-- [ ] **F11.3** Ajustes de toque (área de 48 × 48) e de layout para celular.
+- [x] **F11.3** Ajustes de toque (área de 48 × 48) e de layout para celular.
   - *Pronto quando:* a navegação funciona com o dedo em uma tela de 375 px, sem rolagem horizontal.
-  - *Backlog (pedido do usuário em 22/12/2026) — editor de markdown unificado:*
-    1. **Cola de comandos** em letras pequenas embaixo da caixa de edição, em todos os editores markdown (documentos da lore, seções do guia, conhecimentos, anotações etc.).
-    2. **Unificar edição e visualização**: hoje existem dois momentos — um campo para escrever markdown e outro para ver renderizado. Quer um **mesmo campo** com opção de alternar entre "Visualizar como Markdown" (renderizado) e "Editar em Markdown" (texto), sem trocar de tela.
-  - *Backlog (pedido do usuário em 22/12/2026) — ajuda contextual por aba:*
-    - Toda aba do app (mestre e jogador) deve ter um botão com ícone de **"?"** que abre um guia de como usar as funcionalidades daquela aba.
+  - *Situação:* Concluída em 23/12/2026. CSS em `app.css`: alvos de toque de 48px em `pointer: coarse`, abas do app e da ficha quebrando linha, tabelas com rolagem interna, grades de coluna única em ≤700px e `overflow-x: hidden` no body como garantia. E2E `mobile.spec.ts` em viewport 375×812 percorre as 8 abas do mestre e as 4 do jogador conferindo `scrollWidth ≤ innerWidth`.
+  - *Backlog (pedido do usuário em 22/12/2026) — editor de markdown unificado:* **entregue junto**
+    1. **Cola de comandos** — `DicaMarkdown` (`<details>` discreto) embaixo dos editores: `EditorTextoImagem` (fichas, conhecimentos, anotações), documento da lore e seções do guia.
+    2. **Editor unificado** — documento da lore e seções do guia ganharam alternância **Editar/Visualizar** no mesmo conteúdo (`MarkdownTexto` renderiza `midia:` e links internos); `EditorTextoImagem` já tinha prévia viva.
+  - *Backlog (pedido do usuário em 22/12/2026) — ajuda contextual por aba:* **entregue junto**
+    - `BotaoAjudaAba` ("?") após a nav das duas homes com guia por aba (`guias.ts`); sub-abas da ficha têm guia próprio via `BotaoAjudaSubAba` no `AbasFicha`.
+    - Bug real pego pelo E2E: `<label>` envolvendo `EditorTextoImagem` em `AbaConhecimentosFicha` associava o botão "Inserir imagem" ao label — a cola com a palavra "Título" fez `getByLabel('Título')` casar com ele. Corrigido trocando o `<label>` externo por `<div>` (o editor já tem label próprio) e reescrevendo a linha de cabeçalhos da cola.
 
 ## F12. Fechamento
 
