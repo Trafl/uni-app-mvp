@@ -2636,3 +2636,58 @@ button:disabled {
   color: var(--acento, #7aa2f7);
   font-weight: 600;
 }
+
+/* ---------- chat da mesa (F9.1) ---------- */
+
+.aba-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-mensagens {
+  list-style: none;
+  margin: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+  border: 1px solid var(--borda, #444);
+  border-radius: 8px;
+}
+
+.chat-msg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.chat-msg--propria {
+  background: rgba(122, 162, 247, 0.12);
+}
+
+.chat-msg__de {
+  font-weight: 600;
+  font-size: 0.85em;
+}
+
+.chat-msg__hora {
+  margin-left: auto;
+  font-size: 0.75em;
+  opacity: 0.6;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-form input {
+  flex: 1;
+}

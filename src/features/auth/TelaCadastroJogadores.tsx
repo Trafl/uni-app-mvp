@@ -9,9 +9,10 @@ import { AbaArmazemMestre } from '../itens/AbaArmazemMestre';
 import { AbaLoreMestre } from '../lore/AbaLoreMestre';
 import { AbaGuiaMestre } from '../guia/AbaGuiaMestre';
 import { AbaSistema } from '../sistema/AbaSistema';
+import { AbaChat } from '../chat/AbaChat';
 import { AvisosMestre } from '../fichas/AvisosMestre';
 
-type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem' | 'lore' | 'guia' | 'sistema';
+type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem' | 'lore' | 'guia' | 'sistema' | 'chat';
 
 type VisaoProps = {
   email: string;
@@ -171,6 +172,13 @@ function VisaoCadastroJogadores({
         >
           Sistema
         </button>
+        <button
+          type="button"
+          className={aba === 'chat' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
+          onClick={() => onSelecionarAba('chat')}
+        >
+          Chat
+        </button>
       </nav>
       {aba === 'armazem' ? (
         <AbaArmazemMestre email={email} />
@@ -180,6 +188,8 @@ function VisaoCadastroJogadores({
         <AbaGuiaMestre email={email} />
       ) : aba === 'sistema' ? (
         <AbaSistema papel="mestre" />
+      ) : aba === 'chat' ? (
+        <AbaChat email={email} />
       ) : aba === 'npcs' ? (
         <AbaNpcsMestre email={email} />
       ) : aba === 'fichas' ? (

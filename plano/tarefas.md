@@ -389,8 +389,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F9. Chat
 
-- [ ] **F9.1** Canal `mesa-chat` com Realtime, sem gravação no servidor. Chat da mesa só, sem conversas privadas.
+- [x] **F9.1** Canal `mesa-chat` com Realtime, sem gravação no servidor. Chat da mesa só, sem conversas privadas.
   - *Pronto quando:* a mensagem chega a todos os usuários conectados, e a tabela de mensagens fica vazia.
+  - *Situação:* Concluída em 22/12/2026. Sem migração — as políticas `rt_chat_*` já liberavam leitura e envio em `mesa-chat` para todo autorizado. `features/chat/`: `conectarChat` abre um canal privado com `broadcast.self` (o remetente vê o próprio eco) e `AbaChat` é a aba "Chat" nas duas homes (mensagens ao vivo, remetente, hora, auto-scroll, envio só após o join). **Dois ajustes reais:** (1) o Realtime precisa de `realtime.setAuth(token)` antes de assinar canal privado — mesmo problema da F5.3, resolvido igual; (2) sem `broadcast.self` a mensagem enviada não voltava nem para o remetente. E2E `chat.spec.ts`: duas páginas (mestre + jogador) conversam em tempo real.
 - [ ] **F9.2** Histórico local em Dexie, por aparelho.
   - *Pronto quando:* o histórico sobrevive a um recarregamento, e não é enviado ao servidor.
 - [ ] **F9.3** Contador de não lidas e aviso visual ou sonoro com o app aberto.
