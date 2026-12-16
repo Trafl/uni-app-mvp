@@ -2692,6 +2692,13 @@ button:disabled {
   flex: 1;
 }
 
+.chat-push {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borda, #d1d5db);
+  font-size: 0.9em;
+}
+
 /* F9.3 — contador de não lidas na aba Chat */
 .chat-nao-lidas {
   display: inline-block;

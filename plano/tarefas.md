@@ -398,13 +398,16 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F9.3** Contador de não lidas e aviso visual ou sonoro com o app aberto.
   - *Pronto quando:* a mensagem chega com a aba em segundo plano e o contador aumenta.
   - *Situação:* Concluída em 22/12/2026. Badge `.chat-nao-lidas` no botão Chat das duas homes (o `OuvinteChat` segue gravando no Dexie com o chat fechado, então a contagem funciona em qualquer aba). `useNaoLidasChat` assina `ouvirMudancaNaoLidas` do `historico.ts`; abrir o chat chama `marcarTudoLido` e zera o badge. Aviso sonoro: bipe curto via WebAudio no `OuvinteChat` quando chega mensagem de outra pessoa com o chat fechado (falha em silêncio sem áudio). **Bug real:** `where('lida').equals(0)` não casava com o booleano no índice do Dexie — contador sempre zero; trocado por filtro em memória (máx. 200 linhas). E2E estendido: jogador sai da aba Chat, mestre envia, badge "1" aparece, abrir o chat zera e a mensagem aparece.
-- [ ] **F9.4** ⚠ Chaves de push (VAPID) geradas e guardadas como variáveis de ambiente da Edge Function.
+- [~] **F9.4** ⚠ Chaves de push (VAPID) geradas e guardadas como variáveis de ambiente da Edge Function.
   - *Pronto quando:* as chaves estão no painel, sem vazar para o repositório.
-- [ ] **F9.5** Edge Function de push: envia "Nova mensagem no chat" sem o conteúdo, e não notifica quem enviou.
+  - *Situação:* Par VAPID gerado com `npx web-push generate-vapid-keys` e guardado no `.env.local` (gitignored): `VITE_VAPID_PUBLICA` para o app e `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` como referência. **Pendente manual:** cadastrar os três secrets no painel do Supabase (Edge Functions > Secrets) e fazer deploy da função — sem isso o push não é enviado.
+- [x] **F9.5** Edge Function de push: envia "Nova mensagem no chat" sem o conteúdo, e não notifica quem enviou.
   - *Depende de:* F9.4.
   - *Pronto quando:* a notificação chega com o app fechado, e o texto não aparece nela.
-- [ ] **F9.6** Preferência de notificação por usuário.
+  - *Situação:* Concluída em 22/12/2026 (código; entrega real depende dos secrets da F9.4). `supabase/functions/notify-chat`: autentica pelo JWT do gateway + `auth.getUser()` (o remetente vem do token, não do corpo — ninguém notifica em nome de outro), lê `inscricoes_push` com service_role excluindo o remetente e envia "Nova mensagem no chat" via `web-push` (payload sem conteúdo). Endpoints 404/410 são removidos. Cliente: `public/push-sw.js` dedicado (escopo `/push/`, sem conflitar com o sw.js do PWA) mostra a notificação e o clique foca/abre o app; `features/chat/push.ts` faz subscribe com a chave pública, grava em `inscricoes_push` (upsert por endpoint) e `AbaChat` chama a função após cada envio.
+- [x] **F9.6** Preferência de notificação por usuário.
   - *Pronto quando:* o usuário que desliga não recebe push.
+  - *Situação:* Concluída em 22/12/2026. Toggle "Receber notificações neste aparelho" na aba Chat: ligar pede permissão, assina o push-sw e grava a inscrição; desligar remove a linha de `inscricoes_push` e cancela a subscription — sem inscrição, a função não tem para onde enviar. Estado `sem_permissao` mostra aviso quando o navegador bloqueou.
 
 ## F10. Backup
 
