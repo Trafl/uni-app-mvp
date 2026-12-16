@@ -452,3 +452,28 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* os fluxos da F12.3 passam em cada um.
 - [ ] **F12.5** Revisão final dos manuais e da spec.
   - *Pronto quando:* a spec e o README batem com o que está rodando.
+
+## F13. Interface (spec de interface v1.0)
+
+**Base:** `spec/spec-interface-v1.0.md` (aprovada pelo dono em 16/12/2026) e os rascunhos aprovados em `design/pixel/`. Regras de produto, permissões e cálculo não mudam. Depende de F2R.11, porque os painéis usam os componentes de cálculo da ficha.
+
+- [ ] **UI.1** Tokens Sol e Lua, tipografia (Cinzel e Inter), moldura pixel, emblemas e ícones aprovados (rascunho v2, com o ajuste do cadeado aberto). Página de amostra em rota de desenvolvimento.
+  - *Pronto quando:* script de contraste passa para os tokens de texto; as duas eras de teste renderizam; ícones e emblemas aparecem em 96, 48 e 24 px.
+- [ ] **UI.2** Shell de navegação: barra lateral no desktop, trilho no tablet, barra inferior com "Mais" no celular, contador de não lidas do chat. Destinos conforme a seção 4.1 da spec.
+  - *Pronto quando:* todas as áreas atuais são alcançáveis em 390 px, e o E2E mobile percorre as abas do mestre e do jogador.
+- [ ] **UI.3** Componentes de seção: `Abas`, `Secao` expansível, `Gaveta` e `Estado` (vazio, carregando, erro), em `src/ui/`.
+  - *Pronto quando:* navegação por teclado, atributos aria e `prefers-reduced-motion` testados.
+- [ ] **UI.4** Registro de painéis e grade da Ficha, sem persistência: sub-abas (Resumo, Habilidades, Itens, Anotações, Versões), cabeçalho fixo com ajuste rápido de Vida, Estamina e PM, e selo de facção.
+  - *Pronto quando:* os painéis renderizam nos três tamanhos de tela; o ajuste rápido não passa do máximo e Vida e PM não ficam abaixo de 0; a Estamina aceita negativo.
+- [ ] **UI.5** Modo cadeado e arrasto por alça (mouse, toque e teclado), com reducer testado. Layout em memória nesta etapa.
+  - *Pronto quando:* testes unitários do reducer passam; E2E arrasta com mouse e teclado; o cadeado volta a travar ao recarregar e após 5 minutos sem interação no modo liberado.
+- [ ] **UI.6** ⚠ Persistência do layout: migração `preferencias_layout` (aprovada), RLS, hook com cache offline no Dexie e fila de escrita.
+  - *Pronto quando:* suíte SQL com os quatro casos de permissão passa (mestre não lê layout de jogador; jogador grava o próprio; jogador não grava layout de ficha que não vê; NPC não liberado não aceita layout); layout persiste entre aparelhos no E2E.
+- [ ] **UI.7** Migração das telas restantes (itens, relações, conhecimentos, anotações, NPCs, lore, guia, armazém, sistema) para `src/ui/`, e remoção do CSS antigo de cada área.
+  - *Pronto quando:* regressão E2E passa em todas as áreas; `app.css` não recebe estilo novo.
+- [ ] **UI.8** Campo `faccao` em `ficha_sistema` (`20261217093000_faccao_ficha.sql`), com lista fechada `solar`/`lunar`, inclusão em `salvar_versao` e `restaurar_versao`, e selo na interface. Temas de era `medieval` e `cosmico`, e modo sóbrio.
+  - *Pronto quando:* suíte SQL cobre os quatro casos de permissão e valor fora da lista; versão antiga restaura sem erro; trocar a era não exige editar componente.
+- [ ] **UI.9** Auditoria final: axe no Playwright, desempenho no celular (LCP até 2,5 s em 4G intermediário), screenshots aprovados pelo dono.
+  - *Pronto quando:* sem violação crítica ou séria nas telas principais; screenshots em 390, 768 e 1280 px aprovados.
+
+**Backlog da F13 (fora desta fase):** modo claro, busca global e atalhos de teclado.

@@ -70,6 +70,7 @@ Depois de cada migração: `npx supabase db reset`, regenerar `src/tipos/databas
 | `excedente_pm` | int | nulo = não informado |
 | `pontos_refinamento` | int | `>= 0`, padrão 0 |
 | `polaridade` | text | padrão `''` |
+| `faccao` | text | nulo = sem facção; `solar` ou `lunar`. Migração `20261217093000_faccao_ficha.sql` (ver `spec/spec-interface-v1.0.md`, seção 6.1) |
 | `atualizado_em` | timestamptz | padrão `now()` |
 
 - Trigger `criar_ficha_sistema` (after insert em `personagens`, `security definer`, como `criar_atributos_base`). Backfill para os personagens existentes na própria migração.
