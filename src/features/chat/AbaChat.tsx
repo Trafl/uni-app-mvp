@@ -11,6 +11,13 @@ import {
   registrarChatAberto,
   type MensagemChatLocal,
 } from './historico';
+import {
+  alternarPush,
+  estadoPush,
+  notificarNovaMensagemChat,
+  pushDisponivel,
+  type EstadoPush,
+} from './push';
 
 // F9.1/F9.2 — chat da mesa: mensagens ao vivo para todos os conectados,
 // histórico local por aparelho (Dexie) que sobrevive a recarregamentos.
@@ -24,6 +31,9 @@ export function AbaChat({ email }: { email: string }) {
   const [texto, setTexto] = useState('');
   const [erro, setErro] = useState('');
   const [conectado, setConectado] = useState(false);
+  const [notificacao, setNotificacao] = useState<EstadoPush | null>(null);
+  const [processandoPush, setProcessandoPush] = useState(false);
+  const [erroPush, setErroPush] = useState('');
   const conexao = useRef<ConexaoChat | null>(null);
   const fimRef = useRef<HTMLDivElement>(null);
 
@@ -69,6 +79,34 @@ export function AbaChat({ email }: { email: string }) {
     };
   }, []);
 
+  // F9.6 — estado inicial do toggle de notificações push.
+  useEffect(() => {
+    if (!pushDisponivel()) return;
+    let ativo = true;
+    void estadoPush().then((estado) => {
+      if (ativo) setNotificacao(estado);
+    });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  const alternarNotificacao = async () => {
+    if (notificacao === null || processandoPush) return;
+    setProcessandoPush(true);
+    setErroPush('');
+    try {
+      const novo = await alternarPush(email, notificacao !== 'ativo');
+      setNotificacao(novo);
+    } catch (e) {
+      setErroPush(
+        e instanceof Error ? e.message : 'Não foi possível alterar as notificações.',
+      );
+    } finally {
+      setProcessandoPush(false);
+    }
+  };
+
   useEffect(() => {
     fimRef.current?.scrollIntoView({ block: 'end' });
   }, [mensagens]);
@@ -79,6 +117,7 @@ export function AbaChat({ email }: { email: string }) {
     setTexto('');
     try {
       await conexao.current.enviar(email, conteudo);
+      void notificarNovaMensagemChat();
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível enviar a mensagem.');
     }
@@ -141,6 +180,26 @@ export function AbaChat({ email }: { email: string }) {
           Enviar
         </button>
       </form>
+      {pushDisponivel() && (
+        <div className="chat-push">
+          <label>
+            <input
+              type="checkbox"
+              checked={notificacao === 'ativo'}
+              disabled={processandoPush || notificacao === 'sem_permissao'}
+              onChange={() => void alternarNotificacao()}
+            />{' '}
+            Receber notificações neste aparelho
+          </label>
+          {notificacao === 'sem_permissao' && (
+            <p className="texto-suave">
+              Notificações bloqueadas pelo navegador — libere nas
+              configurações do site para receber avisos com o app fechado.
+            </p>
+          )}
+          {erroPush && <p role="alert">{erroPush}</p>}
+        </div>
+      )}
     </section>
   );
 }
