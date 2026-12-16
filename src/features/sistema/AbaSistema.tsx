@@ -14,6 +14,8 @@ import {
   type PdfSistema,
 } from './sistema';
 import type { Papel } from '../auth/papel';
+import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { manualDoPapel } from './ajuda';
 
 // F8.3 — aba Sistema de jogo: PDFs do sistema (só o mestre envia/apaga;
 // todos abrem) e atalhos de referência (só o mestre edita; todos leem).
@@ -107,6 +109,7 @@ export function AbaSistema({ papel }: { papel: Papel }) {
               executar(() => moverAtalho(id, direcao, atalhos))
             }
           />
+          <SecaoAjuda papel={papel} />
         </>
       )}
     </section>
@@ -405,5 +408,27 @@ function AtalhoForm({
         )}
       </div>
     </form>
+  );
+}
+
+// F8.4 — manual do papel, ao fim da aba Sistema de jogo e ajuda.
+function SecaoAjuda({ papel }: { papel: Papel }) {
+  const [aberta, setAberta] = useState(false);
+  return (
+    <section className="sistema-secao">
+      <button
+        type="button"
+        className="botao--secundario"
+        onClick={() => setAberta((v) => !v)}
+        aria-expanded={aberta}
+      >
+        {aberta ? 'Ocultar ajuda' : 'Ajuda — manual de uso'}
+      </button>
+      {aberta && (
+        <div className="sistema-ajuda">
+          <MarkdownTexto>{manualDoPapel(papel)}</MarkdownTexto>
+        </div>
+      )}
+    </section>
   );
 }
