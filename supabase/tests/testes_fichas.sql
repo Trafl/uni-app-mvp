@@ -2737,3 +2737,52 @@ select check_(
                        'f8100000-0000-4000-8000-0000000000a7')),
   'apagar guia remove seções e itens do checklist');
 select como_postgres();
+
+-- ---------- SISTEMA DE JOGO (F8.3) ----------
+-- PDFs (bucket 'sistema', caminho 'sistema/...', até 15 MB) e atalhos com
+-- nome/link/texto/ordem. Todos os autenticados leem; só o mestre escreve.
+select como_postgres();
+insert into pdfs_sistema (id, nome, caminho_storage, bytes, bucket_id) values
+  ('f8300000-0000-4000-8000-000000000001', 'Regras F8.3',
+   'sistema/f8-teste.pdf', 1024, 'sistema')
+on conflict (id) do nothing;
+insert into atalhos_sistema (id, nome, link, texto_referencia, ordem) values
+  ('f8300000-0000-4000-8000-0000000000a1', 'Tabela de erros',
+   'https://exemplo.com', 'Consultar em jogo', 0)
+on conflict (id) do nothing;
+
+-- Jogadora lê os dois, mas não escreve.
+select as_('f2.dona@exemplo.com');
+select check_(
+  exists (select 1 from pdfs_sistema where id = 'f8300000-0000-4000-8000-000000000001')
+  and exists (select 1 from atalhos_sistema where id = 'f8300000-0000-4000-8000-0000000000a1'),
+  'jogadora lê PDFs e atalhos do sistema');
+update pdfs_sistema set nome = 'invadido'
+where id = 'f8300000-0000-4000-8000-000000000001';
+delete from atalhos_sistema where id = 'f8300000-0000-4000-8000-0000000000a1';
+select check_(t_erro($q$insert into pdfs_sistema (nome, caminho_storage, bytes)
+  values ('invasão', 'sistema/invasao.pdf', 10)$q$),
+  'jogadora não insere PDF do sistema');
+select check_(t_erro($q$insert into atalhos_sistema (nome) values ('invasão')$q$),
+  'jogadora não insere atalho');
+select como_postgres();
+select check_(
+  (select nome from pdfs_sistema where id = 'f8300000-0000-4000-8000-000000000001') <> 'invadido'
+  and exists (select 1 from atalhos_sistema where id = 'f8300000-0000-4000-8000-0000000000a1'),
+  'jogadora não edita nem apaga PDF/atalho do sistema');
+
+-- Mestre escreve, reordena e apaga.
+select as_('f2.mestre@exemplo.com');
+insert into atalhos_sistema (nome, ordem) values ('Segundo atalho F8.3', 1);
+update atalhos_sistema set ordem = 2 where id = 'f8300000-0000-4000-8000-0000000000a1';
+select check_(
+  (select count(*) from atalhos_sistema where nome like '%F8.3%') >= 2,
+  'mestre cria e reordena atalhos');
+delete from atalhos_sistema where nome = 'Segundo atalho F8.3';
+delete from pdfs_sistema where id = 'f8300000-0000-4000-8000-000000000001';
+delete from atalhos_sistema where id = 'f8300000-0000-4000-8000-0000000000a1';
+select check_(
+  not exists (select 1 from pdfs_sistema where id = 'f8300000-0000-4000-8000-000000000001')
+  and not exists (select 1 from atalhos_sistema where id = 'f8300000-0000-4000-8000-0000000000a1'),
+  'mestre apaga PDF e atalho do sistema');
+select como_postgres();
