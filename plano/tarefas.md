@@ -411,13 +411,16 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F10. Backup
 
-- [ ] **F10.1** Exportação do JSON com o escopo de cada papel (spec 10). Inclui recursos, bônus, maestrias, perícias e caminhos (spec v1.39).
+- [x] **F10.1** Exportação do JSON com o escopo de cada papel (spec 10). Inclui recursos, bônus, maestrias, perícias e caminhos (spec v1.39).
   - *Pronto quando:* o JSON do jogador não contém dados de outros personagens nem de NPC não liberado.
-- [ ] **F10.2** Exportação dos documentos e conhecimentos como `.md`, com as imagens em pasta ao lado, trocando `midia:ID` por caminho relativo.
+  - *Situação:* Concluída em 22/12/2026. `features/backup/dados.ts` — `TABELAS_BACKUP` (30 tabelas: fichas, atributos, recursos, bônus, maestrias, perícias, caminhos, seções, textos, entradas, relações, notas, itens, mídias, lore, liberações, links, guias, versões, conhecimentos, sistema e configurações) e `montarJsonBackup` que faz `select *` em cada uma — **o RLS é o escopo**: o jogador recebe só o que pode ver, o mestre tudo. Ficam de fora `usuarios_autorizados` (login), `inscricoes_push` e `pendencias_mestre` (transitório). Tabelas com erro entram em `tabelas_com_erro` sem abortar o backup.
+- [x] **F10.2** Exportação dos documentos e conhecimentos como `.md`, com as imagens em pasta ao lado, trocando `midia:ID` por caminho relativo.
   - *Depende de:* F3.7.
   - *Pronto quando:* o `.md` abre em um editor e as imagens aparecem.
-- [ ] **F10.3** Montagem do ZIP com a pasta de imagens, incluindo as que o usuário pode ver.
+  - *Situação:* Concluída em 22/12/2026. `features/backup/markdown.ts` — cada documento da lore e cada conhecimento vira `documentos|conhecimentos/<título>-<id8>.md` (nome sanitizado, acentos removidos, `# título` no topo); `midia:UUID` vira `imagens/<id8>.<ext>` (ext derivada do `caminho_storage`); referência sem imagem visível permanece como está.
+- [x] **F10.3** Montagem do ZIP com a pasta de imagens, incluindo as que o usuário pode ver.
   - *Pronto quando:* o ZIP abre e as referências dos `.md` batem com os arquivos.
+  - *Situação:* Concluída em 22/12/2026. `features/backup/zip.ts` — `zipSync` do `fflate`: `dados.json` + `.md` + `imagens/` com download de cada `midias` visível (RLS `midias_ler`/`midia_visivel` já filtra — imagem de segredo não entra). Falha de download de uma imagem não aborta o backup (conta em `imagensComErro`). Botão "Baixar backup (.zip)" na aba Sistema dos dois papéis, com resumo do que entrou. E2E `backup.spec.ts`: jogador exporta o liberado sem o segredo (e o `.md` confere), mestre exporta tudo.
 
 ## F11. Offline, acabamento e manuais
 

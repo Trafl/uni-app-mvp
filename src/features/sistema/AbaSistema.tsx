@@ -16,6 +16,7 @@ import {
 import type { Papel } from '../auth/papel';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { manualDoPapel } from './ajuda';
+import { baixarBackupZip } from '../backup/zip';
 
 // F8.3 — aba Sistema de jogo: PDFs do sistema (só o mestre envia/apaga;
 // todos abrem) e atalhos de referência (só o mestre edita; todos leem).
@@ -109,6 +110,7 @@ export function AbaSistema({ papel }: { papel: Papel }) {
               executar(() => moverAtalho(id, direcao, atalhos))
             }
           />
+          <SecaoBackup papel={papel} />
           <SecaoAjuda papel={papel} />
         </>
       )}
@@ -408,6 +410,55 @@ function AtalhoForm({
         )}
       </div>
     </form>
+  );
+}
+
+// F10 — backup: baixa um ZIP com tudo o que o usuário pode ver
+// (o RLS define o escopo: mestre exporta tudo, jogador o seu).
+function SecaoBackup({ papel }: { papel: Papel }) {
+  const [gerando, setGerando] = useState(false);
+  const [erro, setErro] = useState('');
+  const [resumo, setResumo] = useState('');
+
+  const baixar = async () => {
+    setGerando(true);
+    setErro('');
+    setResumo('');
+    try {
+      const resultado = await baixarBackupZip(papel);
+      const partes = [
+        `${resultado.backup.dados['personagens']?.length ?? 0} ficha(s)`,
+        `${resultado.imagensBaixadas} imagem(ns)`,
+      ];
+      if (resultado.imagensComErro > 0) {
+        partes.push(`${resultado.imagensComErro} imagem(ns) não puderam ser baixadas`);
+      }
+      setResumo(`Backup gerado: ${partes.join(', ')}.`);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível gerar o backup.');
+    } finally {
+      setGerando(false);
+    }
+  };
+
+  return (
+    <section className="sistema-secao">
+      <h3>Backup</h3>
+      <p className="texto-suave">
+        Baixa um arquivo ZIP com tudo o que você pode ver: dados em JSON,
+        documentos e conhecimentos em Markdown e a pasta de imagens.
+      </p>
+      <button
+        type="button"
+        className="botao--primario"
+        disabled={gerando}
+        onClick={() => void baixar()}
+      >
+        {gerando ? 'Gerando backup...' : 'Baixar backup (.zip)'}
+      </button>
+      {resumo && <p className="texto-suave">{resumo}</p>}
+      {erro && <p role="alert">{erro}</p>}
+    </section>
   );
 }
 
