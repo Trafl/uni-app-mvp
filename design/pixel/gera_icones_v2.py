@@ -152,8 +152,8 @@ def icones():
     trinco = uniao(menos(anel(12, 9, 5, 3), rect(0, 11, 24, 24)))
     f["Cadeado fechado"] = (menos(uniao(rect(5, 11, 19, 22), trinco), circ(12, 16, 1.6)), "sol")
     f["Cadeado aberto"] = (menos(uniao(rect(5, 11, 19, 22),
-                                       menos(anel(12, 9, 5, 3), rect(0, 11, 24, 24),
-                                             rect(0, 0, 8, 11))),
+                                       menos(anel(12, 6, 5, 3), rect(0, 9, 24, 24),
+                                             rect(0, 0, 9.5, 9))),
                                  circ(12, 16, 1.6)), "sol")
     f["Alça de arrasto"] = (uniao(circ(9, 6, 1.8), circ(15, 6, 1.8),
                                   circ(9, 12, 1.8), circ(15, 12, 1.8),
@@ -161,6 +161,14 @@ def icones():
     f["Mais (+)"] = (uniao(rect(10, 4, 14, 20), rect(4, 10, 20, 14)), "sol")
     f["Menos (−)"] = (rect(4, 10, 20, 14), "sol")
     return f
+
+
+def caminhos(fn, n):
+    """Mesmo sombreamento de svg_forma, mas devolve só os textos 'd' por camada."""
+    m = mascara(fn, n)
+    grupos = sombrear(m, n)
+    return {classe: "".join(f"M{x} {y}h1v1h-1z" for x, y in grupos.get(classe, []))
+            for classe in ("o", "b", "s", "h")}
 
 
 def pagina():

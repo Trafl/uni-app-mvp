@@ -1,0 +1,41 @@
+/* Tokens da spec de interface v1.0 (seção 3). Os valores são os de tokens.ts.
+   Só tema escuro nesta versão. Nenhuma regra global aqui: a aplicação atual não muda. */
+:root {
+  --sol-500: #F5A623;
+  --sol-300: #FFD27A;
+  --sol-700: #B8560F;
+  --lua-500: #8B6CFF;
+  --lua-300: #C4B5FF;
+  --lua-800: #2A1F55;
+  --noite-950: #0C0A1D;
+  --noite-900: #161233;
+  --noite-800: #211A46;
+  --texto: #F4F0FF;
+  --texto-suave: #B7AED6;
+  --perigo: #FF6B6B;
+  --vida: #E5486B;
+
+  --fonte-titulo: 'Cinzel', Georgia, serif;
+  --fonte-texto: 'Inter', system-ui, sans-serif;
+  --alvo-toque: 44px;
+  --margem-tela: 16px;
+  --transicao: 180ms ease;
+
+  /* Slots de ornamento: a era (UI.8) troca estes valores, sem tocar nos componentes. */
+  --ornamento-moldura: none;
+  --ornamento-cabecalho: none;
+
+  color-scheme: dark;
+}
+
+/* Modo sóbrio (preferência do usuário): tira os ornamentos e mantém paleta e tipografia. */
+:root[data-sobrio='true'] {
+  --ornamento-moldura: none;
+  --ornamento-cabecalho: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicao: 0ms;
+  }
+}

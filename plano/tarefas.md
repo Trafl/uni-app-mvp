@@ -459,6 +459,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 - [ ] **UI.1** Tokens Sol e Lua, tipografia (Cinzel e Inter), moldura pixel, emblemas e ícones aprovados (rascunho v2, com o ajuste do cadeado aberto). Página de amostra em rota de desenvolvimento.
   - *Pronto quando:* script de contraste passa para os tokens de texto; as duas eras de teste renderizam; ícones e emblemas aparecem em 96, 48 e 24 px.
+  - *Situação:* implementada em `feature/f13-1-tokens`. Tokens em `src/ui/tokens.ts` e `src/ui/tokens.css` (teste de contraste e de igualdade entre os dois), arte pixel gerada em `src/ui/pixelArte.ts` por `design/pixel/gera_icones_ts.py` e componente `IconePixel`. Cadeado aberto ajustado no rascunho v2. Fontes Cinzel e Inter carregadas no `index.html`. **Não validada:** o ambiente não tinha acesso ao registro npm, então `npm run build`, `npm test` e `npm run test:e2e` não foram rodados. As eras de teste e a página de amostra ficam para UI.8 e UI.2, porque a rota de desenvolvimento depende do shell.
 - [ ] **UI.2** Shell de navegação: barra lateral no desktop, trilho no tablet, barra inferior com "Mais" no celular, contador de não lidas do chat. Destinos conforme a seção 4.1 da spec.
   - *Pronto quando:* todas as áreas atuais são alcançáveis em 390 px, e o E2E mobile percorre as abas do mestre e do jogador.
 - [ ] **UI.3** Componentes de seção: `Abas`, `Secao` expansível, `Gaveta` e `Estado` (vazio, carregando, erro), em `src/ui/`.
