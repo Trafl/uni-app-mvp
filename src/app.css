@@ -2691,3 +2691,19 @@ button:disabled {
 .chat-form input {
   flex: 1;
 }
+
+/* F9.3 — contador de não lidas na aba Chat */
+.chat-nao-lidas {
+  display: inline-block;
+  min-width: 1.2em;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: middle;
+}

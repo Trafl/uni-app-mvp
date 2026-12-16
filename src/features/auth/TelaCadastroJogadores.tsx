@@ -11,6 +11,7 @@ import { AbaGuiaMestre } from '../guia/AbaGuiaMestre';
 import { AbaSistema } from '../sistema/AbaSistema';
 import { AbaChat } from '../chat/AbaChat';
 import { OuvinteChat } from '../chat/OuvinteChat';
+import { useNaoLidasChat } from '../chat/useNaoLidasChat';
 import { AvisosMestre } from '../fichas/AvisosMestre';
 
 type AbaMestre = 'jogadores' | 'fichas' | 'npcs' | 'armazem' | 'lore' | 'guia' | 'sistema' | 'chat';
@@ -52,6 +53,7 @@ function VisaoCadastroJogadores({
   pendencias,
   onDecidirPendencia,
 }: VisaoProps) {
+  const naoLidasChat = useNaoLidasChat(email);
   return (
     <main className="app-shell">
       <header className="app-header app-header--acoes">
@@ -178,8 +180,14 @@ function VisaoCadastroJogadores({
           type="button"
           className={aba === 'chat' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
           onClick={() => onSelecionarAba('chat')}
+          aria-label="Chat"
         >
           Chat
+          {naoLidasChat > 0 && (
+            <span className="chat-nao-lidas" aria-hidden="true">
+              {naoLidasChat}
+            </span>
+          )}
         </button>
       </nav>
       {aba === 'armazem' ? (

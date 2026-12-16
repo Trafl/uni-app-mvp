@@ -33,6 +33,24 @@ export function registrarChatAberto(): () => void {
   };
 }
 
+export function chatEstaAberto(): boolean {
+  return chatsAbertos > 0;
+}
+
+// F9.3 — avisa quem exibe o contador de não lidas que o número mudou
+// (mensagem nova gravada ou tudo marcado como lido).
+type OuvinteContador = () => void;
+const ouvintesContador = new Set<OuvinteContador>();
+
+export function ouvirMudancaNaoLidas(ouvinte: OuvinteContador): () => void {
+  ouvintesContador.add(ouvinte);
+  return () => ouvintesContador.delete(ouvinte);
+}
+
+function avisarContador(): void {
+  for (const ouvinte of ouvintesContador) ouvinte();
+}
+
 // Ouvintes locais avisados a cada mensagem gravada (a UI aberta no chat
 // acompanha em tempo real sem abrir outro canal).
 type OuvinteMensagem = (mensagem: MensagemChatLocal) => void;
@@ -58,6 +76,7 @@ export async function salvarMensagemChat(
   const local: MensagemChatLocal = { ...mensagem, lida };
   await banco.mensagens.put(local);
   avisar(local);
+  avisarContador();
 }
 
 export async function carregarHistoricoChat(): Promise<MensagemChatLocal[]> {
@@ -66,19 +85,16 @@ export async function carregarHistoricoChat(): Promise<MensagemChatLocal[]> {
 }
 
 // F9.3 — conta mensagens recebidas enquanto o chat estava fechado.
+// Filtra em memória: booleano não é chave válida de índice no Dexie.
 export async function contarNaoLidas(meuEmail: string): Promise<number> {
-  return banco.mensagens
-    .where('lida')
-    .equals(0)
-    .and((m) => m.de !== meuEmail)
-    .count();
+  const todas = await banco.mensagens.toArray();
+  return todas.filter((m) => !m.lida && m.de !== meuEmail).length;
 }
 
 export async function marcarTudoLido(meuEmail: string): Promise<void> {
-  const naoLidas = await banco.mensagens
-    .where('lida')
-    .equals(0)
-    .and((m) => m.de !== meuEmail)
-    .toArray();
+  const naoLidas = (await banco.mensagens.toArray()).filter(
+    (m) => !m.lida && m.de !== meuEmail,
+  );
   await banco.mensagens.bulkPut(naoLidas.map((m) => ({ ...m, lida: true })));
+  avisarContador();
 }

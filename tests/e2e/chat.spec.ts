@@ -64,6 +64,21 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
       paginaMestre.locator('.chat-msg', { hasText: 'Resposta do jogador' }),
     ).toBeVisible({ timeout: 20_000 });
 
+    // F9.3 — com o chat fechado (outro seção da home), mensagem nova
+    // acende o contador na aba Chat.
+    await paginaJogador.getByRole('button', { name: 'Minha ficha' }).click();
+    await paginaMestre.getByLabel('Mensagem do chat').fill('Fora do chat');
+    await paginaMestre.getByRole('button', { name: 'Enviar' }).click();
+    const badgeJogador = paginaJogador.locator('.chat-nao-lidas');
+    await expect(badgeJogador).toHaveText('1', { timeout: 20_000 });
+
+    // Abrir o chat zera o contador e mostra a mensagem nova.
+    await paginaJogador.getByRole('button', { name: 'Chat' }).click();
+    await expect(
+      paginaJogador.locator('.chat-msg', { hasText: 'Fora do chat' }),
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(badgeJogador).toHaveCount(0);
+
     // F9.2 — o histórico é local (Dexie): sobrevive a um recarregamento
     // sem ir ao servidor.
     await paginaJogador.reload();
@@ -73,6 +88,9 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
     ).toBeVisible({ timeout: 20_000 });
     await expect(
       paginaJogador.locator('.chat-msg', { hasText: 'Resposta do jogador' }),
+    ).toBeVisible();
+    await expect(
+      paginaJogador.locator('.chat-msg', { hasText: 'Fora do chat' }),
     ).toBeVisible();
   } finally {
     await contextoJogador.close();
