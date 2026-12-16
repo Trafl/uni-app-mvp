@@ -106,6 +106,13 @@ test('sistema de jogo: mestre envia PDF e atalhos; jogador só lê', async ({
     await expect(
       page.locator('.sistema-item', { hasText: `${nomeAtalho} A2` }),
     ).toBeVisible({ timeout: 15_000 });
+
+    // F8.4 — ajuda mostra o manual do mestre.
+    await page.getByRole('button', { name: 'Ajuda — manual de uso' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Manual do mestre' }),
+    ).toBeVisible();
+    await expect(page.getByText('Só você vê os guias')).toBeVisible();
   } finally {
     for (const id of atalhoIds) {
       await restDel(`atalhos_sistema?id=eq.${id}`, headersMestre);
@@ -180,6 +187,13 @@ test('sistema de jogo: jogador vê PDFs e atalhos, mas não edita', async ({
     await expect(
       page.getByRole('link', { name: 'Atalho do jogador E2E' }),
     ).toBeVisible();
+
+    // F8.4 — ajuda mostra o manual do jogador.
+    await page.getByRole('button', { name: 'Ajuda — manual de uso' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Manual do jogador' }),
+    ).toBeVisible();
+    await expect(page.getByText('Só você vê os guias')).toHaveCount(0);
 
     // E o RLS bloqueia escrita direta do jogador.
     const sessaoJogador = await sessaoLocal(emailJogador!);

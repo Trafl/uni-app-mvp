@@ -1,0 +1,58 @@
+import type { Papel } from '../auth/papel';
+
+// F8.4 — manual do papel dentro da aba Sistema de jogo e ajuda.
+// Os manuais completos ficam no README (F11.1); aqui vai a versão
+// resumida de uso, por papel.
+
+export const MANUAL_MESTRE = `## Manual do mestre
+
+### Jogadores
+Cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
+
+### Fichas
+Crie e gerencie fichas de PC e NPC. Arquivar um PC esconde itens e bloqueia edições do dono, mas a ficha continua visível para você. Itens de PC arquivado geram pendência para você decidir (retirar para o armazém ou deixar).
+
+### NPCs
+Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. A cor de ameaça aparece para todos.
+
+### Armazém
+Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha.
+
+### Lore
+A árvore de documentos do mundo. Crie pastas e documentos, use a linha do tempo, imagens de ícone/capa e o comando \`/\` para linkar nós, fichas e itens. **Liberar** uma pasta ou documento para uma ficha faz o conteúdo aparecer na aba Lore do jogador — revogar remove na hora. Use **Buscar na lore** para achar documentos pelo título.
+
+### Guia
+Um guia por sessão (título + data) com seções prontas: sinopse, objetivos, cenas, NPCs, lore, itens e checklist. **Só você vê os guias** — o jogador nunca tem acesso. Duplicar cria uma cópia editável.
+
+### Sistema
+Envie PDFs do sistema (até 15 MB) e cadastre atalhos de referência com link e ordem. Todo usuário autenticado abre os PDFs e vê os atalhos; só você envia e edita.
+
+### Imagens
+A biblioteca guarda pixel art e ilustrações. Envie ou escolha imagens ao editar fichas, itens, lore, guia e textos.`;
+
+export const MANUAL_JOGADOR = `## Manual do jogador
+
+### Minha ficha
+Sua ficha de PC: atributos, recursos, perícias, maestrias e bônus. Você pode editar os campos liberados, ver passivos calculados e restaurar versões anteriores. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
+
+### Personagens
+Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis. As relações de afinidade que você cria aparecem para o mestre em tempo real.
+
+### Lore
+Documentos do mundo que o mestre liberou para a sua ficha, sempre com o conteúdo atual. Também ficam aqui os seus conhecimentos e anotações com imagens.
+
+### Itens
+Itens ativos e inativos da sua ficha, com busca e abas. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido.
+
+### Sistema
+PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada.
+
+### Biblioteca de imagens
+Suas imagens e as compartilhadas. Use ao editar textos, conhecimentos e anotações.
+
+### Avisos
+Transferências de itens e quedas de afinidade aparecem como avisos em tempo real.`;
+
+export function manualDoPapel(papel: Papel): string {
+  return papel === 'mestre' ? MANUAL_MESTRE : MANUAL_JOGADOR;
+}

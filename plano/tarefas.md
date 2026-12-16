@@ -382,9 +382,10 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F8.3** Sistema de jogo: PDF de até 15 MB em pasta própria do Storage, e lista de atalhos com nome, link opcional, texto de referência opcional e ordem. Só o mestre envia e edita.
   - *Pronto quando:* só o mestre envia, e o jogador baixa o PDF e vê os atalhos.
   - *Situação:* Concluída em 22/12/2026. Sem migração — `pdfs_sistema` e `atalhos_sistema` já existiam com RLS (todos autenticados leem, só mestre escreve) e o bucket `sistema` já limita a PDF de 15 MB com path `sistema/%`. `features/sistema/sistema.ts`: `enviarPdf` valida MIME/tamanho, sobe em `sistema/<uuid>.pdf` com rollback do objeto se o insert falhar, e `urlPdf` gera URL assinada para abrir; `moverAtalho` troca `ordem` com o vizinho (subir/descer). `AbaSistema` virou aba "Sistema" nas duas homes: mestre envia/apaga PDF e gerencia atalhos (criar, editar, apagar, reordenar); jogador só vê e abre. SQL: 6 checks novos. E2E `sistema.spec.ts`: upload real de PDF, CRUD de atalhos, reordenação, jogador sem formulários e RLS bloqueando escrita direta.
-- [ ] **F8.4** Aba Sistema de jogo e ajuda, com o manual do papel de quem usa.
+- [x] **F8.4** Aba Sistema de jogo e ajuda, com o manual do papel de quem usa.
   - *Depende de:* F8.3, F11.1.
   - *Pronto quando:* o jogador vê a aba com os dois conteúdos, e o mestre também.
+  - *Situação:* Concluída em 22/12/2026. `SecaoAjuda` ao fim da `AbaSistema` abre o manual do papel (`ajuda.ts`: `MANUAL_MESTRE`/`MANUAL_JOGADOR` em markdown renderizado por `MarkdownTexto`) — versão resumida de uso por aba; os manuais completos ficam para a F11.1 no README. E2E confere "Manual do mestre" e "Manual do jogador" na aba Sistema de cada papel.
 
 ## F9. Chat
 
