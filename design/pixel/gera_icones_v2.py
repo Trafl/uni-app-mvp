@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+# Rascunho v2 de ícones e emblemas pixel.
+# Formas são desenhadas por primitivas (círculo, retângulo, polígono, anel) e
+# rasterizadas. Depois a máscara ganha contorno escuro, luz no topo e sombra
+# embaixo/à direita, em 4 tons. Nada é copiado das imagens de referência.
+import html
+import math
+import sys
+
+
+# ---------- primitivas (coordenadas em unidades de pixel; pixel p cobre [p, p+1)) ----------
+
+def rect(x0, y0, x1, y1):
+    return lambda x, y: x0 <= x < x1 and y0 <= y < y1
+
+
+def circ(cx, cy, r):
+    return lambda x, y: (x - cx) ** 2 + (y - cy) ** 2 <= r * r
+
+
+def anel(cx, cy, r, w):
+    return lambda x, y: r - w <= math.hypot(x - cx, y - cy) <= r
+
+
+def poli(pts):
+    def dentro(x, y):
+        inside = False
+        j = len(pts) - 1
+        for i in range(len(pts)):
+            xi, yi = pts[i]
+            xj, yj = pts[j]
+            if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+                inside = not inside
+            j = i
+        return inside
+    return dentro
+
+
+def uniao(*fs):
+    return lambda x, y: any(f(x, y) for f in fs)
+
+
+def menos(a, *bs):
+    return lambda x, y: a(x, y) and not any(b(x, y) for b in bs)
+
+
+# ---------- rasterização e sombreamento ----------
+
+def mascara(fn, n):
+    return [[bool(fn(x + 0.5, y + 0.5)) for x in range(n)] for y in range(n)]
+
+
+def sombrear(m, n):
+    def cheio(x, y):
+        return 0 <= x < n and 0 <= y < n and m[y][x]
+
+    def borda(x, y):
+        return cheio(x, y) and not (cheio(x - 1, y) and cheio(x + 1, y)
+                                    and cheio(x, y - 1) and cheio(x, y + 1))
+
+    codigos = {}
+    for y in range(n):
+        for x in range(n):
+            if not m[y][x]:
+                continue
+            if borda(x, y):
+                codigos.setdefault("o", []).append((x, y))
+            elif borda(x, y - 1):
+                codigos.setdefault("h", []).append((x, y))  # luz logo abaixo do contorno de cima
+            elif borda(x, y + 1) or borda(x + 1, y):
+                codigos.setdefault("s", []).append((x, y))  # sombra embaixo e à direita
+            else:
+                codigos.setdefault("b", []).append((x, y))  # cor base
+    return codigos
+
+
+def svg_forma(fn, n, nome_classe=""):
+    m = mascara(fn, n)
+    grupos = sombrear(m, n)
+    caminhos = []
+    for classe in ("o", "b", "s", "h"):
+        pixels = grupos.get(classe, [])
+        if not pixels:
+            continue
+        d = "".join(f"M{x} {y}h1v1h-1z" for x, y in pixels)
+        caminhos.append(f'<path class="{classe}" d="{d}"/>')
+    return (f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges" aria-hidden="true">'
+            + "".join(caminhos) + "</svg>")
+
+
+# ---------- Sol e Lua (emblemas) ----------
+
+def forma_sol(n):
+    c = n / 2
+    r = n * 0.46
+    disco = circ(c, c, r * 0.56)
+    raios = []
+    for i in range(16):
+        ang = i * math.pi / 8
+        longo = i % 2 == 0
+        tip = r if longo else r * 0.82
+        base = r * 0.66
+        meio = 0.13 if longo else 0.09
+        p_tip = (c + tip * math.cos(ang), c + tip * math.sin(ang))
+        p1 = (c + base * math.cos(ang - meio), c + base * math.sin(ang - meio))
+        p2 = (c + base * math.cos(ang + meio), c + base * math.sin(ang + meio))
+        raios.append(poli([p1, p_tip, p2]))
+    sol = uniao(disco, *raios)
+    # anel interno: marca o "rosto" do sol, como nos emblemas de referência
+    return menos(sol, anel(c, c, r * 0.36, max(1.0, n / 24)))
+
+
+def forma_lua(n):
+    c = n / 2
+    R = n * 0.36
+    cx, cy = c - R * 0.12, c
+    crescente = menos(circ(cx, cy, R), circ(cx + R * 0.62, cy - R * 0.38, R * 0.92))
+    crateras = uniao(circ(cx - R * 0.32, cy + R * 0.28, R * 0.16),
+                     circ(cx - R * 0.05, cy - R * 0.42, R * 0.11))
+    estrelas = uniao(circ(n * 0.82, n * 0.22, max(0.9, n / 26)),
+                     circ(n * 0.9, n * 0.46, max(0.7, n / 34)),
+                     circ(n * 0.74, n * 0.12, max(0.6, n / 40)))
+    return uniao(menos(crescente, crateras), estrelas)
+
+
+# ---------- ícones 24 × 24 ----------
+
+def icones():
+    n = 24
+    f = {}
+    f["Ficha"] = (menos(rect(4, 2, 20, 22),
+                        rect(7, 6, 17, 7), rect(7, 10, 17, 11),
+                        rect(7, 14, 17, 15), rect(7, 18, 14, 19)), "lua")
+    f["Itens"] = (uniao(menos(rect(4, 11, 20, 22), rect(11, 15, 13, 17)),
+                        menos(anel(12, 9, 4.5, 2), rect(0, 11, 24, 24))), "sol")
+    f["Conhecimentos"] = (uniao(poli([(3, 5), (11, 7), (11, 21), (3, 19)]),
+                                poli([(13, 7), (21, 5), (21, 19), (13, 21)])), "lua")
+    f["Chat"] = (menos(uniao(rect(3, 4, 21, 17), poli([(7, 16), (7, 22), (13, 16)])),
+                       rect(7, 9, 8, 10), rect(11, 9, 12, 10), rect(15, 9, 16, 10)), "lua")
+    f["Mais"] = (uniao(rect(3, 3, 11, 11), rect(13, 3, 21, 11),
+                       rect(3, 13, 11, 21), rect(13, 13, 21, 21)), "lua")
+    f["Lore"] = (menos(poli([(12, 1), (14, 10), (23, 12), (14, 14), (12, 23),
+                             (10, 14), (1, 12), (10, 10)]), circ(12, 12, 2.2)), "sol")
+    f["Guia"] = (uniao(rect(4, 2, 6, 22),
+                       poli([(6, 3), (20, 3), (16, 8), (20, 13), (6, 13)])), "lua")
+    f["Armazém"] = (menos(uniao(rect(3, 4, 21, 10), rect(3, 10, 21, 21)),
+                          rect(3, 9.5, 21, 10.5), rect(11, 14, 13, 18)), "sol")
+    f["Vida"] = (uniao(circ(8, 9, 5), circ(16, 9, 5),
+                       poli([(3.6, 11), (20.4, 11), (12, 21)])), "vida")
+    f["Estamina"] = (poli([(15, 1), (5, 14), (11, 14), (9, 23), (19, 9), (13, 9), (16, 1)]), "sol")
+    f["PM"] = (uniao(circ(12, 15, 7), poli([(12, 2), (5.5, 13.5), (18.5, 13.5)])), "lua")
+    trinco = uniao(menos(anel(12, 9, 5, 3), rect(0, 11, 24, 24)))
+    f["Cadeado fechado"] = (menos(uniao(rect(5, 11, 19, 22), trinco), circ(12, 16, 1.6)), "sol")
+    f["Cadeado aberto"] = (menos(uniao(rect(5, 11, 19, 22),
+                                       menos(anel(12, 9, 5, 3), rect(0, 11, 24, 24),
+                                             rect(0, 0, 8, 11))),
+                                 circ(12, 16, 1.6)), "sol")
+    f["Alça de arrasto"] = (uniao(circ(9, 6, 1.8), circ(15, 6, 1.8),
+                                  circ(9, 12, 1.8), circ(15, 12, 1.8),
+                                  circ(9, 18, 1.8), circ(15, 18, 1.8)), "lua")
+    f["Mais (+)"] = (uniao(rect(10, 4, 14, 20), rect(4, 10, 20, 14)), "sol")
+    f["Menos (−)"] = (rect(4, 10, 20, 14), "sol")
+    return f
+
+
+def pagina():
+    cartoes = []
+    for nome, (fn, familia) in icones().items():
+        svg = svg_forma(fn, 24)
+        cartoes.append(
+            f'<figure class="cartao {familia}">'
+            f'<div class="g">{svg}</div><div class="m">{svg}</div><div class="p">{svg}</div>'
+            f'<figcaption>{html.escape(nome)}</figcaption></figure>')
+    emblema_sol = svg_forma(forma_sol(48), 48)
+    emblema_lua = svg_forma(forma_lua(48), 48)
+    return f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rascunho v2 de ícones e emblemas</title>
+<style>
+  :root {{ color-scheme: dark; }}
+  body {{ margin: 0; background: #0C0A1D; color: #F4F0FF;
+         font-family: Inter, system-ui, sans-serif; padding: 16px; }}
+  h1 {{ font-family: Cinzel, Georgia, serif; color: #FFD27A; font-size: 22px; margin: 8px 0 4px; }}
+  h2 {{ font-family: Cinzel, Georgia, serif; color: #FFD27A; font-size: 17px; margin: 24px 0 8px; }}
+  p.intro {{ color: #B7AED6; font-size: 14px; line-height: 1.5; max-width: 62ch; }}
+  .emblemas {{ display: flex; flex-wrap: wrap; gap: 16px; }}
+  .emblema {{ background: #161233; border: 1px solid #2A1F55; border-radius: 8px;
+             padding: 16px; display: grid; justify-items: center; gap: 8px; }}
+  .emblema svg {{ width: 192px; height: 192px; }}
+  .grade {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }}
+  .cartao {{ margin: 0; background: #161233; border: 1px solid #2A1F55; border-radius: 8px;
+             padding: 12px; display: grid; gap: 10px; justify-items: center; }}
+  .cartao .g svg {{ width: 96px; height: 96px; }}
+  .cartao .m svg {{ width: 48px; height: 48px; }}
+  .cartao .p svg {{ width: 24px; height: 24px; }}
+  .cartao .g, .cartao .m, .cartao .p {{ display: flex; align-items: flex-end; gap: 0; }}
+  .cartao figcaption {{ font-size: 13px; color: #B7AED6; text-align: center; }}
+  .linha {{ display: flex; align-items: flex-end; gap: 14px; }}
+  /* paletas: contorno (o), base (b), sombra (s), luz (h) */
+  .sol  {{ --o:#4E2606; --b:#F5A623; --s:#B8560F; --h:#FFE7A8; }}
+  .lua  {{ --o:#1C1248; --b:#8B6CFF; --s:#5A3FC2; --h:#E6DDFF; }}
+  .vida {{ --o:#4A0E1E; --b:#E5486B; --s:#A62443; --h:#FFD0DA; }}
+  svg path.o {{ fill: var(--o); }}
+  svg path.b {{ fill: var(--b); }}
+  svg path.s {{ fill: var(--s); }}
+  svg path.h {{ fill: var(--h); }}
+  .emblema.sol  {{ --o:#4E2606; --b:#F5A623; --s:#B8560F; --h:#FFE7A8; }}
+  .emblema.lua  {{ --o:#1C1248; --b:#8B6CFF; --s:#5A3FC2; --h:#E6DDFF; }}
+</style>
+</head>
+<body>
+<h1>Rascunho v2: emblemas e ícones pixel</h1>
+<p class="intro">Ícones em grade de 24 × 24, com contorno escuro, luz no topo e sombra embaixo e à direita.
+Cada ícone aparece em 96, 48 e 24 px. Emblemas de Sol e Lua em grade de 48 × 48. São desenhos
+próprios, no estilo dos emblemas de referência, sem cópia das imagens.</p>
+
+<h2>Emblemas</h2>
+<div class="emblemas">
+  <div class="emblema sol">{emblema_sol}<span>Sol (Solares)</span></div>
+  <div class="emblema lua">{emblema_lua}<span>Lua (Lunares)</span></div>
+</div>
+
+<h2>Ícones de interface</h2>
+<div class="grade">
+{''.join(cartoes)}
+</div>
+</body>
+</html>
+"""
+
+
+if __name__ == "__main__":
+    destino = sys.argv[1]
+    with open(destino, "w", encoding="utf-8") as arquivo:
+        arquivo.write(pagina())
+    print(f"gerado em {destino}")
