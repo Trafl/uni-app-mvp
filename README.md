@@ -1,4 +1,4 @@
-# Campanha RPG
+# UniPolaris
 
 Aplicativo web (PWA) para conduzir uma campanha de RPG de mesa: fichas de
 personagens, lore com linha do tempo, itens, guia da aventura, chat da
