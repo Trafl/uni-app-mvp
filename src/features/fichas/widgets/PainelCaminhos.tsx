@@ -4,8 +4,8 @@ import { IconePixel } from '../../../ui/IconePixel';
 
 /**
  * Painel de Caminhos (placeholder).
- * Dependia de EditorCaminhos e módulo caminhos que não existem.
- * Implementação mínima para satisfazer o registro de 12 painéis.
+ * Placeholder: o registro tem os 12 painéis, mas a listagem e a edição
+ * ainda não foram implementadas. A tabela caminhos_personagem já existe.
  */
 export function PainelCaminhos({ tipoPersonagem, papel, readOnly = false }: PainelProps) {
   const podeEditar = papel === 'mestre' || tipoPersonagem === 'PC';
@@ -19,7 +19,7 @@ export function PainelCaminhos({ tipoPersonagem, papel, readOnly = false }: Pain
     >
       <div className="painel-caminhos">
         <p className="painel-caminhos__aviso">
-          Painel de Caminhos em desenvolvimento.
+          Edição de caminhos ainda não implementada. Os dados vêm da tabela caminhos_personagem (migração 20261216092500).
         </p>
         {podeEditar && !readOnly && (
           <button

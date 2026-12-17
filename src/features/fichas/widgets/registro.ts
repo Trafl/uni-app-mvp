@@ -184,10 +184,10 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
 /** Sub-abas disponíveis */
 export const SUB_ABAS = [
   { id: 'resumo', rotulo: 'Resumo', icone: 'ficha' },
-  { id: 'habilidades', rotulo: 'Habilidades', icone: 'estamina' },
+  { id: 'habilidades', rotulo: 'Habilidades', icone: 'lore' },
   { id: 'itens', rotulo: 'Itens', icone: 'itens' },
-  { id: 'anotacoes', rotulo: 'Anotações', icone: 'lore' },
-  { id: 'versoes', rotulo: 'Versões', icone: 'mais-sinal' },
+  { id: 'anotacoes', rotulo: 'Anotações', icone: 'conhecimentos' },
+  { id: 'versoes', rotulo: 'Versões', icone: 'guia' },
 ] as const;
 
 export type SubAbaId = (typeof SUB_ABAS)[number]['id'];

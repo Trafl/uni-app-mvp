@@ -25,7 +25,7 @@ test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', 
   await page.goto('/');
 
   // Espera a sessão carregar (as abas do jogador só aparecem logado).
-  await expect(page.getByRole('button', { name: 'Personagens' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Conhecimentos', exact: true })).toBeVisible();
 
   // Jogador sem PC cria a ficha pelo formulário; com PC ativo vai direto para ela.
   const formCriacao = page.locator('#nome-personagem');

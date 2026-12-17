@@ -14,8 +14,8 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.js',
       manifest: {
-        name: 'Campanha RPG',
-        short_name: 'Campanha',
+        name: 'UniPolaris',
+        short_name: 'UniPolaris',
         description: 'Informações da campanha de RPG',
         lang: 'pt-BR',
         theme_color: '#1f2937',
