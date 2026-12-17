@@ -306,8 +306,9 @@ Ficam depois de F2R.11, porque os painéis usam os componentes de cálculo que a
 - **UI.5** Modo cadeado e arrasto (mouse, toque e teclado), com reducer testado. *Pronto quando:* E2E arrasta e o layout se mantém até recarregar (em memória, sem banco).
 - **UI.6** Persistência: migração `preferencias_layout`, RLS, testes dos quatro casos e hook com cache offline. *Pronto quando:* suíte SQL passa e layout persiste entre aparelhos. Exige aprovação do dono para a migração.
 - **UI.7** Migração das telas restantes (itens, relações, conhecimentos, anotações, NPCs, lore, guia, armazém, sistema) para `src/ui/`. *Pronto quando:* CSS antigo de cada área removido e regressão E2E passando.
-- **UI.8** Temas de era (`medieval` e `cosmico`), modo sóbrio e ilustrações. *Pronto quando:* trocar a era não exige editar nenhum componente.
-- **UI.9** Auditoria final: axe no Playwright, desempenho no celular, screenshots aprovados pelo dono. *Pronto quando:* sem violação crítica ou séria nas telas principais.
+- **UI.8** Facção Solar ou Lunar: campo `faccao` em `ficha_sistema`, lista fechada, selo no cabeçalho (seção 6.1).
+- **UI.9** Temas de era (`medieval` e `cosmico`), modo sóbrio e ilustrações. *Pronto quando:* trocar a era não exige editar nenhum componente.
+- **UI.10** Auditoria final: axe no Playwright, desempenho no celular, screenshots aprovados pelo dono. *Pronto quando:* sem violação crítica ou séria nas telas principais.
 
 Backlog: busca global, atalhos de teclado, modo claro.
 
