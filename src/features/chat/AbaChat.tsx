@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../shared/supabase';
 import {
   conectarChat,
+  enviarMensagemChat,
   type ConexaoChat,
 } from './chat';
 import {
@@ -118,12 +119,13 @@ export function AbaChat({ email }: { email: string }) {
 
   const enviar = async () => {
     const conteudo = texto.trim();
-    if (!conteudo || !conexao.current) return;
-    setTexto('');
+    if (!conteudo) return;
+    setErro('');
     try {
       // Mostra a própria mensagem na hora. Se o eco do Realtime chegar depois,
       // a lista deduplica pelo id, então não aparece duplicada.
-      const enviada = await conexao.current.enviar(email, conteudo);
+      const enviada = await enviarMensagemChat(email, conteudo);
+      setTexto('');
       await salvarMensagemChat(enviada, email);
       void notificarNovaMensagemChat();
     } catch (e) {

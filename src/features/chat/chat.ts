@@ -62,6 +62,29 @@ function garantirCanal() {
   });
 }
 
+// Envio pelo canal do módulo: não depende de a aba ter guardado a conexão.
+export async function enviarMensagemChat(de: string, texto: string): Promise<MensagemChat> {
+  const conteudo = texto.trim();
+  if (!conteudo) throw new Error('Escreva uma mensagem antes de enviar.');
+  if (!canal || !pronto) throw new Error('Chat desconectado. Aguarde a reconexão e tente de novo.');
+  const mensagem: MensagemChat = {
+    id: crypto.randomUUID(),
+    de,
+    texto: conteudo,
+    em: new Date().toISOString(),
+  };
+  const resultado = await canal.send({
+    type: 'broadcast',
+    event: EVENTO_MENSAGEM_CHAT,
+    payload: mensagem,
+  });
+  // `send` não lança erro: devolve 'ok', 'timed out' ou 'error'.
+  if (resultado !== 'ok') {
+    throw new Error('Mensagem não enviada: a conexão com o chat falhou.');
+  }
+  return mensagem;
+}
+
 // `broadcast.self` faz o remetente receber o próprio eco — sem isso a
 // mensagem enviada não aparece para quem enviou.
 export function conectarChat(
@@ -76,27 +99,7 @@ export function conectarChat(
   if (pronto) aoPronto?.();
 
   return {
-    async enviar(de: string, texto: string): Promise<MensagemChat> {
-      const conteudo = texto.trim();
-      if (!conteudo) throw new Error('Escreva uma mensagem antes de enviar.');
-      if (!canal || !pronto) throw new Error('Sem conexão com o chat. Aguarde a reconexão e tente de novo.');
-      const mensagem: MensagemChat = {
-        id: crypto.randomUUID(),
-        de,
-        texto: conteudo,
-        em: new Date().toISOString(),
-      };
-      const resultado = await canal.send({
-        type: 'broadcast',
-        event: EVENTO_MENSAGEM_CHAT,
-        payload: mensagem,
-      });
-      // `send` não lança erro: devolve 'ok', 'timed out' ou 'error'.
-      if (resultado !== 'ok') {
-        throw new Error('Mensagem não enviada: a conexão com o chat falhou.');
-      }
-      return mensagem;
-    },
+    enviar: enviarMensagemChat,
     desconectar() {
       ouvintes.delete(ouvinte);
       if (ouvintes.size === 0 && canal) {
