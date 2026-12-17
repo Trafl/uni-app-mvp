@@ -22,7 +22,7 @@ export type MensagemChat = {
 };
 
 export type ConexaoChat = {
-  enviar: (de: string, texto: string) => Promise<void>;
+  enviar: (de: string, texto: string) => Promise<MensagemChat>;
   desconectar: () => void;
 };
 
@@ -70,9 +70,9 @@ export function conectarChat(
   if (pronto) aoPronto?.();
 
   return {
-    async enviar(de: string, texto: string) {
+    async enviar(de: string, texto: string): Promise<MensagemChat> {
       const conteudo = texto.trim();
-      if (!conteudo || !canal) return;
+      if (!conteudo || !canal) throw new Error('Chat ainda não conectado.');
       const mensagem: MensagemChat = {
         id: crypto.randomUUID(),
         de,
@@ -84,6 +84,7 @@ export function conectarChat(
         event: EVENTO_MENSAGEM_CHAT,
         payload: mensagem,
       });
+      return mensagem;
     },
     desconectar() {
       ouvintes.delete(ouvinte);

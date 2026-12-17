@@ -9,6 +9,7 @@ import {
   marcarTudoLido,
   ouvirMensagensChat,
   registrarChatAberto,
+  salvarMensagemChat,
   type MensagemChatLocal,
 } from './historico';
 import {
@@ -116,7 +117,10 @@ export function AbaChat({ email }: { email: string }) {
     if (!conteudo || !conexao.current) return;
     setTexto('');
     try {
-      await conexao.current.enviar(email, conteudo);
+      // Mostra a própria mensagem na hora. Se o eco do Realtime chegar depois,
+      // a lista deduplica pelo id, então não aparece duplicada.
+      const enviada = await conexao.current.enviar(email, conteudo);
+      await salvarMensagemChat(enviada, email);
       void notificarNovaMensagemChat();
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível enviar a mensagem.');
