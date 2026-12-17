@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import './Estado.css';
 
 export type TipoEstado =
@@ -66,7 +66,7 @@ export function Estado({
     <div
       id={id}
       className={classes}
-      role={ariaLive !== 'off' ? 'status' : undefined}
+      role={ariaLive !== 'off' ? (tipo === 'erro' ? 'alert' : 'status') : undefined}
       aria-live={ariaLive}
       aria-atomic="true"
     >
@@ -247,21 +247,27 @@ export type PropsToast = {
 export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, acao }: PropsToast) {
   const [visivel, setVisivel] = useState(true);
 
+  // Esconde o aviso e avisa o pai, para que ele remova o item da lista.
+  // (Antes, o retorno null impedia o onAnimationEnd e onFechar nunca era chamado.)
+  const fechar = useCallback(() => {
+    setVisivel(false);
+    onFechar(id);
+  }, [id, onFechar]);
+
   useEffect(() => {
     if (duracao > 0) {
-      const timer = setTimeout(() => setVisivel(false), duracao);
+      const timer = setTimeout(fechar, duracao);
       return () => clearTimeout(timer);
     }
-  }, [duracao]);
+  }, [duracao, fechar]);
 
   if (!visivel) return null;
 
   return (
     <div
       className={`toast toast--${tipo}`}
-      role="alert"
-      aria-live="assertive"
-      onAnimationEnd={() => !visivel && onFechar(id)}
+      role={tipo === 'erro' ? 'alert' : 'status'}
+      aria-live={tipo === 'erro' ? 'assertive' : 'polite'}
     >
       <div className="toast__icone" aria-hidden="true">
         {ICONES[tipo === 'erro' ? 'erro' : tipo === 'sucesso' ? 'sucesso' : tipo === 'aviso' ? 'aviso' : 'info']}
@@ -273,7 +279,7 @@ export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, ac
       <button
         type="button"
         className="toast__botao-fechar"
-        onClick={() => setVisivel(false)}
+        onClick={fechar}
         aria-label="Fechar notificação"
       >
         ×
@@ -282,7 +288,7 @@ export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, ac
         <button
           type="button"
           className={`botao botao--${acao.variante ?? 'fantasma'} toast__acao`}
-          onClick={() => { acao.onClick(); setVisivel(false); }}
+          onClick={() => { acao.onClick(); fechar(); }}
         >
           {acao.rotulo}
         </button>

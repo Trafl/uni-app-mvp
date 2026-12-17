@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import './Secao.css';
 
 export type VarianteSecao =
@@ -43,7 +43,8 @@ export function Secao({
   onAlternar,
 }: PropsSecao) {
   const [recolhida, setRecolhida] = useState(recolhidaPadrao);
-  const secaoId = id ?? `secao-${Math.random().toString(36).slice(2, 9)}`;
+  const gerado = useId();
+  const secaoId = id ?? `secao-${gerado.replace(/:/g, '')}`;
   const tituloId = `${secaoId}-titulo`;
   const conteudoId = `${secaoId}-conteudo`;
   const descricaoId = `${secaoId}-descricao`;
