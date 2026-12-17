@@ -1,5 +1,3 @@
-import { type ReactNode } from 'react';
-
 /** Definição de um painel no registro */
 export interface PainelDef {
   /** ID estável do painel (não muda) */
@@ -8,8 +6,8 @@ export interface PainelDef {
   titulo: string;
   /** Sub-aba à qual pertence */
   subAba: 'resumo' | 'habilidades' | 'itens' | 'anotacoes' | 'versoes';
-  /** Ícone opcional */
-  icone?: ReactNode;
+  /** Nome do ícone pixel (para IconePixel) */
+  icone?: string;
   /** Tamanho padrão no desktop */
   tamanhoPadrao: 'S' | 'M' | 'L';
   /** Componente do painel */
@@ -34,6 +32,8 @@ export interface PainelProps {
   papel: 'jogador' | 'mestre';
   /** Email do usuário */
   email: string;
+  /** Se o painel está em modo somente leitura */
+  readOnly?: boolean;
   /** Callback quando o painel solicita recarregar (ex: após salvar) */
   onRecarregar?: () => void;
   /** Referência de ameaça do mestre (para NPCs) */
@@ -68,7 +68,7 @@ import { PainelAtributos } from './PainelAtributos';
 import { PainelPassivos } from './PainelPassivos';
 import { PainelBonus } from './PainelBonus';
 import { PainelEnergia } from './PainelEnergia';
-// PainelCaminhos removido temporariamente - depende de EditorCaminhos e caminhos que não existem
+import { PainelCaminhos } from './PainelCaminhos';
 import { PainelMaestrias } from './PainelMaestrias';
 import { PainelPericias } from './PainelPericias';
 import { PainelItens } from './PainelItens';
@@ -118,6 +118,14 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
     tamanhoPadrao: 'S',
     ordemPadrao: 5,
     componente: PainelEnergia,
+  },
+  {
+    id: 'caminhos',
+    titulo: 'Caminhos',
+    subAba: 'resumo',
+    tamanhoPadrao: 'M',
+    ordemPadrao: 6,
+    componente: PainelCaminhos,
   },
   // --- SUB-ABA: HABILIDADES ---
   {
@@ -175,11 +183,11 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
 
 /** Sub-abas disponíveis */
 export const SUB_ABAS = [
-  { id: 'resumo', rotulo: 'Resumo', icone: '📋' },
-  { id: 'habilidades', rotulo: 'Habilidades', icone: '⚔️' },
-  { id: 'itens', rotulo: 'Itens', icone: '🎒' },
-  { id: 'anotacoes', rotulo: 'Anotações', icone: '📝' },
-  { id: 'versoes', rotulo: 'Versões', icone: '💾' },
+  { id: 'resumo', rotulo: 'Resumo', icone: 'ficha' },
+  { id: 'habilidades', rotulo: 'Habilidades', icone: 'estamina' },
+  { id: 'itens', rotulo: 'Itens', icone: 'itens' },
+  { id: 'anotacoes', rotulo: 'Anotações', icone: 'lore' },
+  { id: 'versoes', rotulo: 'Versões', icone: 'mais-sinal' },
 ] as const;
 
 export type SubAbaId = (typeof SUB_ABAS)[number]['id'];
