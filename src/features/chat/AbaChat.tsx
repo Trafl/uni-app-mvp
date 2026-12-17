@@ -70,7 +70,11 @@ export function AbaChat({ email }: { email: string }) {
         await supabase.realtime.setAuth(sessao.session.access_token);
       }
       if (!ativo) return;
-      c = conectarChat(() => {}, () => setConectado(true));
+      c = conectarChat(
+        () => {},
+        () => setConectado(true),
+        () => setConectado(false),
+      );
       conexao.current = c;
     })();
     return () => {
@@ -134,6 +138,7 @@ export function AbaChat({ email }: { email: string }) {
         Mensagens ao vivo para todos na campanha. O histórico fica só
         neste aparelho — nada é gravado no servidor.
       </p>
+      {!conectado && <p role="status" className="texto-suave">Chat desconectado. Tentando reconectar...</p>}
       {erro && <p role="alert">{erro}</p>}
       <ul className="chat-mensagens" aria-live="polite">
         {mensagens.length === 0 && (

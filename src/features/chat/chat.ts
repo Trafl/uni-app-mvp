@@ -29,6 +29,7 @@ export type ConexaoChat = {
 type Ouvinte = {
   aoReceber: (mensagem: MensagemChat) => void;
   aoPronto?: () => void;
+  aoCair?: () => void;
 };
 
 let canal: RealtimeChannel | null = null;
@@ -53,6 +54,10 @@ function garantirCanal() {
     if (estado === 'SUBSCRIBED') {
       pronto = true;
       for (const ouvinte of ouvintes) ouvinte.aoPronto?.();
+    } else if (estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT' || estado === 'CLOSED') {
+      // Queda da conexão: a tela precisa saber para não parecer conectada.
+      pronto = false;
+      for (const ouvinte of ouvintes) ouvinte.aoCair?.();
     }
   });
 }
@@ -62,8 +67,9 @@ function garantirCanal() {
 export function conectarChat(
   aoReceber: (mensagem: MensagemChat) => void,
   aoPronto?: () => void,
+  aoCair?: () => void,
 ): ConexaoChat {
-  const ouvinte: Ouvinte = { aoReceber, aoPronto };
+  const ouvinte: Ouvinte = { aoReceber, aoPronto, aoCair };
   ouvintes.add(ouvinte);
   garantirCanal();
   // Se o canal já estava inscrito, avisa na hora.
@@ -72,18 +78,23 @@ export function conectarChat(
   return {
     async enviar(de: string, texto: string): Promise<MensagemChat> {
       const conteudo = texto.trim();
-      if (!conteudo || !canal) throw new Error('Chat ainda não conectado.');
+      if (!conteudo) throw new Error('Escreva uma mensagem antes de enviar.');
+      if (!canal || !pronto) throw new Error('Sem conexão com o chat. Aguarde a reconexão e tente de novo.');
       const mensagem: MensagemChat = {
         id: crypto.randomUUID(),
         de,
         texto: conteudo,
         em: new Date().toISOString(),
       };
-      await canal.send({
+      const resultado = await canal.send({
         type: 'broadcast',
         event: EVENTO_MENSAGEM_CHAT,
         payload: mensagem,
       });
+      // `send` não lança erro: devolve 'ok', 'timed out' ou 'error'.
+      if (resultado !== 'ok') {
+        throw new Error('Mensagem não enviada: a conexão com o chat falhou.');
+      }
       return mensagem;
     },
     desconectar() {
