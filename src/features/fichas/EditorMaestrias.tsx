@@ -38,6 +38,7 @@ type Props = {
   personagemId: string;
   tipoPersonagem: 'PC' | 'NPC';
   onMudou: () => void;
+  readOnly?: boolean;
 };
 
 type Rascunho = {
@@ -212,7 +213,7 @@ function LinhaMaestria({
   );
 }
 
-export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou }: Props) {
+export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnly = false }: Props) {
   const [maestrias, setMaestrias] = useState<MaestriaFicha[] | null>(null);
   const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({});
   const [erro, setErro] = useState<string | null>(null);
@@ -242,6 +243,7 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou }: Props
   }, [personagemId, tentativa]);
 
   async function executar(acao: () => Promise<void>) {
+    if (readOnly) return;
     setErro(null);
     try {
       await acao();
@@ -259,10 +261,12 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou }: Props
   }
 
   function alterar(id: string, mudanca: Partial<Rascunho>) {
+    if (readOnly) return;
     setRascunhos((atuais) => ({ ...atuais, [id]: { ...atuais[id], ...mudanca } }));
   }
 
   async function salvar(maestria: MaestriaFicha) {
+    if (readOnly) return;
     const r = rascunhos[maestria.id];
     if (!r) return;
     const nome = r.nome.trim();
@@ -302,6 +306,7 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou }: Props
   }
 
   async function adicionar() {
+    if (readOnly) return;
     setSalvandoId('nova');
     await executar(async () => {
       await criarMaestria(personagemId, {
@@ -320,6 +325,7 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou }: Props
   }
 
   async function apagar(maestria: MaestriaFicha) {
+    if (readOnly) return;
     if (!window.confirm(`Apagar a maestria ${maestria.nome}?`)) return;
     setSalvandoId(maestria.id);
     await executar(() => apagarMaestria(maestria.id));
@@ -327,6 +333,7 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou }: Props
   }
 
   async function reordenar(evento: DragEndEvent) {
+    if (readOnly) return;
     if (!evento.over || !maestrias) return;
     const novas = moverItem(maestrias, String(evento.active.id), String(evento.over.id));
     if (novas === maestrias) return;
@@ -392,9 +399,11 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou }: Props
           </SortableContext>
         </DndContext>
       )}
-      <button type="button" className="botao--primario" disabled={salvandoId !== null} onClick={() => void adicionar()}>
-        {salvandoId === 'nova' ? 'Adicionando...' : 'Adicionar maestria'}
-      </button>
+      {!readOnly && (
+        <button type="button" className="botao--primario" disabled={salvandoId !== null} onClick={() => void adicionar()}>
+          {salvandoId === 'nova' ? 'Adicionando...' : 'Adicionar maestria'}
+        </button>
+      )}
       <TextoAntigo personagemId={personagemId} tipo="maestrias" />
     </section>
   );

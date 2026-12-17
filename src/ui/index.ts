@@ -1,0 +1,29 @@
+// UI Components - Exportações centralizadas
+
+// Abas
+export { Abas, AbasSimples, type Aba } from './Abas';
+
+// Secao
+export { Secao, SubSecao, DivisorSecao, type PropsSecao, type VarianteSecao, type TamanhoSecao } from './Secao';
+
+// Gaveta
+export { Gaveta, useGaveta, type PropsGaveta, type LadoGaveta, type TamanhoGaveta } from './Gaveta';
+
+// Estado
+export {
+  Estado,
+  EstadoCarregando,
+  EstadoVazioInline,
+  Toast,
+  type PropsEstado,
+  type TipoEstado,
+  type TamanhoEstado,
+  type AcaoEstado,
+  type PropsToast,
+} from './Estado';
+
+// Shell
+export { Shell, type DestinoJogador, type DestinoMestre, type Destino } from './Shell';
+
+// Tokens
+export { TOKENS_COR, PARES_TEXTO, PARES_COMPONENTE, type NomeToken } from './tokens';

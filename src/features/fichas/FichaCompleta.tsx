@@ -1,90 +1,164 @@
-import { useState, type ReactNode } from 'react';
-import { AbasFicha, type AbaFicha } from './AbasFicha';
-import { AbaItensFicha } from './AbaItensFicha';
-import { AbaConhecimentosFicha } from './AbaConhecimentosFicha';
-import { AbaRelacoesFicha } from './AbaRelacoesFicha';
-import { EditorSecoes } from './EditorSecoes';
-import { EditorImagensFicha } from './EditorImagensFicha';
-import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
-import { EditorVersoes } from './EditorVersoes';
-import { EditorTextos } from './EditorTextos';
-import { EditorCabecalho } from './EditorCabecalho';
-import { FichaCalculo } from './FichaCalculo';
-import { EditorMaestrias } from './EditorMaestrias';
-import { EditorPericias } from './EditorPericias';
-import { EquipamentosAtivos } from './EquipamentosAtivos';
-import { ColaDeMesa } from './ColaDeMesa';
-import { EditorNotasMestre } from './EditorNotasMestre';
+import { useState, useCallback } from 'react';
+import { CabecalhoFicha } from './CabecalhoFicha';
+import { SubAbasFicha } from './SubAbasFicha';
+import { GradePainel } from './GradePainel';
 import { PainelLiberacaoNpc } from './PainelLiberacaoNpc';
 import { PainelLiberacaoPc } from './PainelLiberacaoPc';
-import { CitadoEm } from '../links/CitadoEm';
 import { ResumoAmeaca } from './ResumoAmeaca';
-import { SeletorPcReferencia } from './CorAmeaca';
+import { CitadoEm } from '../links/CitadoEm';
+import { EditorSecoes } from './EditorSecoes';
+import { EditorVersoes } from './EditorVersoes';
+import { EditorImagensFicha } from './EditorImagensFicha';
+import {
+  type SubAbaId,
+  type PainelLayout,
+  layoutPadraoSubAba,
+  obterPainelsComLayout,
+} from './widgets/registro';
 import type { Papel } from '../auth/papel';
+import type { PainelProps } from './widgets/registro';
+import './FichaCompleta.css';
 
 type Props = {
   personagem: { id: string; nome: string };
   tipoPersonagem: 'PC' | 'NPC';
   papel: Papel;
   email: string;
-  subtitulo?: string;
-  acoes?: ReactNode;
-  // Referência de cor de ameaça do mestre (spec 5.8); ignorada para jogador.
-  referenciaAmeacaId?: string;
-  onReferenciaAmeacaChange?: (id: string) => void;
 };
 
-const TEXTO_ANOTACOES = ['anotacoes'] as const;
+// Estado de layout por sub-aba (em memória para UI.4; UI.6 adiciona persistência)
+type LayoutEstado = Record<SubAbaId, PainelLayout[]>;
 
 export function FichaCompleta({
   personagem,
   tipoPersonagem,
   papel,
   email,
-  subtitulo,
-  acoes,
-  referenciaAmeacaId,
-  onReferenciaAmeacaChange,
 }: Props) {
+  const [layoutEstado, setLayoutEstado] = useState<LayoutEstado>({
+    resumo: layoutPadraoSubAba('resumo'),
+    habilidades: layoutPadraoSubAba('habilidades'),
+    itens: layoutPadraoSubAba('itens'),
+    anotacoes: layoutPadraoSubAba('anotacoes'),
+    versoes: layoutPadraoSubAba('versoes'),
+  });
+  const [subAbaAtiva, setSubAbaAtiva] = useState<SubAbaId>('resumo');
+  const [layoutLiberado, setLayoutLiberado] = useState(false);
   const [recarga, setRecarga] = useState(0);
-  const podeVerFicha = papel === 'mestre' || tipoPersonagem === 'PC';
+  const [primeiraVezLayout, setPrimeiraVezLayout] = useState(true);
 
-  const abas: AbaFicha[] = [
-    {
-      id: 'ficha',
-      rotulo: 'Ficha',
-      conteudo: (
-        <>
-          <section className="ficha-resumo ficha-resumo--com-imagem">
-            <ImagemFichaOuPadrao personagemId={personagem.id} papel="retrato" />
-            <div>
-              <h2>Ficha</h2>
-              <h3>{personagem.nome}</h3>
-              {subtitulo && <p className="ficha-subtitulo">{subtitulo}</p>}
-            </div>
-          </section>
-          {podeVerFicha && (
-            <>
-              {papel === 'mestre' && onReferenciaAmeacaChange && (
-                <SeletorPcReferencia valor={referenciaAmeacaId ?? ''} onChange={onReferenciaAmeacaChange} />
-              )}
-              <ResumoAmeaca
-                key={`ameaca-${recarga}`}
-                personagemId={personagem.id}
-                referenciaId={referenciaAmeacaId}
-              />
-            </>
-          )}
+  // Recarregar dados (chamado pelos painéis após salvar)
+  const handleRecarregar = useCallback(() => {
+    setRecarga((v) => v + 1);
+  }, []);
+
+  // Toggle de recolhimento de painel
+  const handleToggleRecolher = useCallback((painelId: string) => {
+    setLayoutEstado((prev) => {
+      const subAba = subAbaAtiva;
+      const painis = prev[subAba].map((p) =>
+        p.id === painelId ? { ...p, recolhido: !p.recolhido } : p
+      );
+      return { ...prev, [subAba]: painis };
+    });
+  }, [subAbaAtiva]);
+
+  // Mover painel (cima/baixo)
+  const handleMover = useCallback((painelId: string, direcao: 'cima' | 'baixo') => {
+    setLayoutEstado((prev) => {
+      const subAba = subAbaAtiva;
+      const painis = [...prev[subAba]];
+      const idx = painis.findIndex((p) => p.id === painelId);
+      if (idx === -1) return prev;
+
+      const novoIdx = direcao === 'cima' ? idx - 1 : idx + 1;
+      if (novoIdx < 0 || novoIdx >= painis.length) return prev;
+
+      [painis[idx], painis[novoIdx]] = [painis[novoIdx], painis[idx]];
+      // Reordenar índices
+      painis.forEach((p, i) => { p.ordem = i; });
+
+      return { ...prev, [subAba]: painis };
+    });
+  }, [subAbaAtiva]);
+
+  // Redimensionar painel
+  const handleRedimensionar = useCallback((painelId: string, tamanho: 'S' | 'M' | 'L') => {
+    setLayoutEstado((prev) => {
+      const subAba = subAbaAtiva;
+      const painis = prev[subAba].map((p) =>
+        p.id === painelId ? { ...p, tamanho } : p
+      );
+      return { ...prev, [subAba]: painis };
+    });
+  }, [subAbaAtiva]);
+
+  // Toggle layout liberado/travado
+  const handleToggleLayout = useCallback(() => {
+    setLayoutLiberado((v) => !v);
+    if (primeiraVezLayout) {
+      setPrimeiraVezLayout(false);
+      // Aqui poderia mostrar uma dica (toast) na primeira vez
+    }
+  }, [primeiraVezLayout]);
+
+  // Expandir/recolher tudo
+  const handleExpandirTudo = useCallback(() => {
+    setLayoutEstado((prev) => {
+      const subAba = subAbaAtiva;
+      const painis = prev[subAba].map((p) => ({ ...p, recolhido: false }));
+      return { ...prev, [subAba]: painis };
+    });
+  }, [subAbaAtiva]);
+
+  const handleRecolherTudo = useCallback(() => {
+    setLayoutEstado((prev) => {
+      const subAba = subAbaAtiva;
+      const painis = prev[subAba].map((p) => ({ ...p, recolhido: true }));
+      return { ...prev, [subAba]: painis };
+    });
+  }, [subAbaAtiva]);
+
+  // Obter painéis da sub-aba ativa com layout
+  const filtros = { tipoPersonagem, papel };
+  const painisComLayout = obterPainelsComLayout(subAbaAtiva, layoutEstado[subAbaAtiva], filtros);
+
+  // Preparar props para os painéis
+  const painisRender = painisComLayout.map((p) => ({
+    Componente: p.componente,
+    props: {
+      personagemId: personagem.id,
+      tipoPersonagem,
+      papel,
+      onRecarregar: handleRecarregar,
+    } as PainelProps,
+    layout: p.layout,
+  }));
+
+  return (
+    <div className="ficha-completa">
+
+      {/* Cabeçalho fixo da ficha */}
+      <CabecalhoFicha
+        personagemId={personagem.id}
+        nome={personagem.nome}
+        tipoPersonagem={tipoPersonagem}
+        papel={papel}
+        onRecarregar={handleRecarregar}
+      />
+
+      {/* Conteúdo principal */}
+      <main className="ficha-completa__main">
+        {/* Liberação / ameaça / imagens */}
+        <div className="ficha-completa__topo">
+          <ResumoAmeaca
+            key={`ameaca-${recarga}`}
+            personagemId={personagem.id}
+          />
           {tipoPersonagem === 'NPC' && papel === 'mestre' && (
             <PainelLiberacaoNpc personagemId={personagem.id} />
           )}
           {tipoPersonagem === 'PC' && <PainelLiberacaoPc personagemId={personagem.id} />}
-          {podeVerFicha && (
-            <EditorCabecalho key={`cabecalho-${recarga}`} personagemId={personagem.id} />
-          )}
-          {podeVerFicha && (
-            <FichaCalculo key={`calculo-${recarga}`} personagemId={personagem.id} />
-          )}
           <EditorImagensFicha
             key={`imagens-${recarga}`}
             personagemId={personagem.id}
@@ -92,100 +166,38 @@ export function FichaCompleta({
             papel={papel}
             email={email}
           />
-          {podeVerFicha && (
-            <EditorMaestrias
-              personagemId={personagem.id}
-              tipoPersonagem={tipoPersonagem}
-              onMudou={() => setRecarga((valor) => valor + 1)}
-            />
-          )}
-          {podeVerFicha && (
-            <EditorPericias personagemId={personagem.id} tipoPersonagem={tipoPersonagem} />
-          )}
-          {podeVerFicha && <EquipamentosAtivos personagemId={personagem.id} />}
-          <ColaDeMesa />
+        </div>
+
+        {/* Sub-abas + Grade de painéis */}
+        <SubAbasFicha
+          subAbaAtiva={subAbaAtiva}
+          onMudarSubAba={(id: string) => setSubAbaAtiva(id as SubAbaId)}
+          onExpandirTudo={handleExpandirTudo}
+          onRecolherTudo={handleRecolherTudo}
+          temLayoutLiberado={layoutLiberado}
+          onToggleLayout={handleToggleLayout}
+        >
+          <GradePainel
+            painis={painisRender}
+            layoutLiberado={layoutLiberado}
+            onToggleRecolher={handleToggleRecolher}
+            onMover={handleMover}
+            onRedimensionar={handleRedimensionar}
+          />
+        </SubAbasFicha>
+
+        {/* Secões extras (Cola de mesa, Seções, Versões, Citado em) */}
+        <div className="ficha-completa__extras">
           <EditorSecoes key={`secoes-${recarga}`} personagemId={personagem.id} email={email} papel={papel} />
           {tipoPersonagem === 'PC' && (papel === 'jogador' || papel === 'mestre') && (
             <CitadoEm personagemId={personagem.id} />
           )}
           <EditorVersoes
             personagemId={personagem.id}
-            onRestaurado={() => setRecarga((valor) => valor + 1)}
+            onRestaurado={handleRecarregar}
           />
-        </>
-      ),
-    },
-    {
-      id: 'itens',
-      rotulo: 'Itens',
-      conteudo: (
-        <AbaItensFicha
-          key={`itens-${recarga}`}
-          personagemId={personagem.id}
-          podeEditar={papel === 'jogador' && tipoPersonagem === 'PC'}
-          podeTransferir={papel === 'jogador' && tipoPersonagem === 'PC'}
-          podeRetirar={papel === 'mestre'}
-          podeAlternarAtivo={papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC')}
-          podeMarcarVisivel={papel === 'mestre' && tipoPersonagem === 'NPC'}
-          papel={papel}
-          email={email}
-        />
-      ),
-    },
-    {
-      id: 'conhecimentos',
-      rotulo: 'Lore',
-      conteudo: (
-        <AbaConhecimentosFicha
-          key={`conhecimentos-${recarga}`}
-          personagemId={personagem.id}
-          papel={papel}
-          email={email}
-        />
-      ),
-    },
-    {
-      id: 'relacoes',
-      rotulo: 'Relações',
-      conteudo: (
-        <AbaRelacoesFicha
-          key={`relacoes-${recarga}`}
-          personagemId={personagem.id}
-          podeEditar={papel === 'mestre' || tipoPersonagem === 'PC'}
-          email={email}
-          nomePersonagem={personagem.nome}
-          papel={papel}
-          referenciaAmeacaId={referenciaAmeacaId}
-        />
-      ),
-    },
-    {
-      id: 'anotacoes',
-      rotulo: 'Anotações',
-      conteudo: (
-        <EditorTextos
-          key={`anotacoes-${recarga}`}
-          personagemId={personagem.id}
-          email={email}
-          papel={papel}
-          tipos={TEXTO_ANOTACOES}
-        />
-      ),
-    },
-  ];
-
-  if (papel === 'mestre') {
-    abas.push({
-      id: 'notas-mestre',
-      rotulo: 'Notas do mestre',
-      conteudo: <EditorNotasMestre key={`notas-${recarga}`} personagemId={personagem.id} />,
-    });
-  }
-
-  return (
-    <>
-      {acoes}
-      <AbasFicha abas={abas} />
-    </>
+        </div>
+      </main>
+    </div>
   );
 }

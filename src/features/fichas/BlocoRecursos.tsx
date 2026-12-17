@@ -8,6 +8,7 @@ type Props = {
   sistema: FichaSistema;
   visao: VisaoCalculo;
   onSalvo: (campos: Partial<CamposRecursos>) => void;
+  readOnly?: boolean;
 };
 
 type Rascunho = {
@@ -46,7 +47,7 @@ function paraRascunho(s: FichaSistema): Rascunho {
 
 const CAMPOS_INTEIROS = ['nivel', 'resets', 'hpBase', 'estaminaBase', 'bonusSorte', 'pontosReservados'] as const;
 
-export function BlocoRecursos({ personagemId, sistema, visao, onSalvo }: Props) {
+export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly = false }: Props) {
   const [rascunho, setRascunho] = useState<Rascunho>(() => paraRascunho(sistema));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -60,11 +61,13 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo }: Props) 
   }
 
   function atualizar(campo: keyof Rascunho, valor: string) {
+    if (readOnly) return;
     setSalvo(false);
     setRascunho((atual) => ({ ...atual, [campo]: valor }));
   }
 
   async function handleSalvar() {
+    if (readOnly) return;
     const invalidos = CAMPOS_INTEIROS.filter((c) => !/^-?\d+$/.test(rascunho[c].trim()));
     if (invalidos.length > 0) {
       setErro('Campos numéricos inválidos. Use números inteiros.');
@@ -119,18 +122,18 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo }: Props) 
         <label className="recurso-campo">
           <span>Nível</span>
           <input type="text" inputMode="numeric" value={rascunho.nivel}
-            onChange={(e) => atualizar('nivel', e.target.value)} />
+            onChange={(e) => atualizar('nivel', e.target.value)} disabled={readOnly} />
         </label>
         <div className="recurso-campo">
           <span>Resets</span>
           <EstrelasReset resets={Number.parseInt(rascunho.resets, 10) || 0} />
           <input type="text" inputMode="numeric" value={rascunho.resets}
-            onChange={(e) => atualizar('resets', e.target.value)} />
+            onChange={(e) => atualizar('resets', e.target.value)} disabled={readOnly} />
         </div>
         <label className="recurso-campo">
           <span>Classe</span>
           <select value={rascunho.classeTipo}
-            onChange={(e) => atualizar('classeTipo', e.target.value)}>
+            onChange={(e) => atualizar('classeTipo', e.target.value)} disabled={readOnly}>
             <option value="fisico">Físico</option>
             <option value="magico">Mágico</option>
           </select>
@@ -138,37 +141,37 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo }: Props) 
         <label className="recurso-campo">
           <span>HP base</span>
           <input type="text" inputMode="numeric" value={rascunho.hpBase}
-            onChange={(e) => atualizar('hpBase', e.target.value)} />
+            onChange={(e) => atualizar('hpBase', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>Estamina base</span>
           <input type="text" inputMode="numeric" value={rascunho.estaminaBase}
-            onChange={(e) => atualizar('estaminaBase', e.target.value)} />
+            onChange={(e) => atualizar('estaminaBase', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>HP atual (vazio = máx.)</span>
           <input type="text" inputMode="numeric" value={rascunho.hpAtual}
-            onChange={(e) => atualizar('hpAtual', e.target.value)} />
+            onChange={(e) => atualizar('hpAtual', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>Estamina atual (vazio = máx.)</span>
           <input type="text" inputMode="numeric" value={rascunho.estaminaAtual}
-            onChange={(e) => atualizar('estaminaAtual', e.target.value)} />
+            onChange={(e) => atualizar('estaminaAtual', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>PM atual (vazio = máx.)</span>
           <input type="text" inputMode="numeric" value={rascunho.pmAtual}
-            onChange={(e) => atualizar('pmAtual', e.target.value)} />
+            onChange={(e) => atualizar('pmAtual', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>Bônus de Sorte (0–6)</span>
           <input type="text" inputMode="numeric" value={rascunho.bonusSorte}
-            onChange={(e) => atualizar('bonusSorte', e.target.value)} />
+            onChange={(e) => atualizar('bonusSorte', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>Pontos físicos reservados</span>
           <input type="text" inputMode="numeric" value={rascunho.pontosReservados}
-            onChange={(e) => atualizar('pontosReservados', e.target.value)} />
+            onChange={(e) => atualizar('pontosReservados', e.target.value)} disabled={readOnly} />
         </label>
       </div>
 
@@ -200,9 +203,11 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo }: Props) 
         </div>
       </dl>
 
-      <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>
-        {salvando ? 'Salvando...' : 'Salvar recursos'}
-      </button>
+      {!readOnly && (
+        <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>
+          {salvando ? 'Salvando...' : 'Salvar recursos'}
+        </button>
+      )}
     </section>
   );
 }

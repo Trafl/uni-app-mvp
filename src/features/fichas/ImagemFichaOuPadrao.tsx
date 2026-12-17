@@ -4,6 +4,7 @@ import { buscarImagensFicha, type PapelImagemFicha } from './imagensFicha';
 type Props = {
   personagemId: string;
   papel: PapelImagemFicha;
+  tamanho?: 'pequeno' | 'medio' | 'grande';
 };
 
 function ImagemPadrao({ rotulo }: { rotulo: string }) {
@@ -22,11 +23,14 @@ function ImagemPadrao({ rotulo }: { rotulo: string }) {
   );
 }
 
-export function ImagemFichaVisual({ url, papel }: { url: string | null; papel: PapelImagemFicha }) {
-  const classe =
-    papel === 'icone'
-      ? 'imagem-ficha imagem-ficha--icone'
-      : 'imagem-ficha imagem-ficha--retrato';
+function classeComTamanho(papel: PapelImagemFicha, tamanho: Props['tamanho'] = 'medio') {
+  const base = papel === 'icone' ? 'imagem-ficha imagem-ficha--icone' : 'imagem-ficha imagem-ficha--retrato';
+  if (!tamanho || tamanho === 'medio') return base;
+  return `${base} imagem-ficha--${tamanho}`;
+}
+
+export function ImagemFichaVisual({ url, papel, tamanho }: { url: string | null; papel: PapelImagemFicha; tamanho?: Props['tamanho'] }) {
+  const classe = classeComTamanho(papel, tamanho);
 
   if (url) {
     return <img className={classe} src={url} alt="" />;
@@ -39,7 +43,7 @@ export function ImagemFichaVisual({ url, papel }: { url: string | null; papel: P
   );
 }
 
-export function ImagemFichaOuPadrao({ personagemId, papel }: Props) {
+export function ImagemFichaOuPadrao({ personagemId, papel, tamanho }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
 
@@ -67,5 +71,5 @@ export function ImagemFichaOuPadrao({ personagemId, papel }: Props) {
     return <span className="imagem-ficha imagem-ficha--carregando" aria-hidden="true" />;
   }
 
-  return <ImagemFichaVisual url={url} papel={papel} />;
+  return <ImagemFichaVisual url={url} papel={papel} tamanho={tamanho} />;
 }

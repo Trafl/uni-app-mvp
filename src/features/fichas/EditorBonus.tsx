@@ -12,15 +12,17 @@ type Props = {
   personagemId: string;
   bonus: readonly BonusFicha[];
   onMudou: () => void;
+  readOnly?: boolean;
 };
 
-function LinhaBonus({ item, onMudou }: { item: BonusFicha; onMudou: () => void }) {
+function LinhaBonus({ item, onMudou, readOnly }: { item: BonusFicha; onMudou: () => void; readOnly?: boolean }) {
   const [valor, setValor] = useState(String(item.valor));
   const [nota, setNota] = useState(item.nota);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
 
   async function salvar() {
+    if (readOnly) return;
     const numero = Number.parseFloat(valor.trim().replace(',', '.'));
     if (!Number.isFinite(numero)) {
       setErro('Valor inválido.');
@@ -39,6 +41,7 @@ function LinhaBonus({ item, onMudou }: { item: BonusFicha; onMudou: () => void }
   }
 
   async function remover() {
+    if (readOnly) return;
     setSalvando(true);
     try {
       await apagarBonus(item.id);
@@ -60,6 +63,7 @@ function LinhaBonus({ item, onMudou }: { item: BonusFicha; onMudou: () => void }
         value={valor}
         onChange={(e) => setValor(e.target.value)}
         aria-label="Valor do bônus"
+        disabled={readOnly}
       />
       <input
         className="bonus-item__nota"
@@ -68,15 +72,20 @@ function LinhaBonus({ item, onMudou }: { item: BonusFicha; onMudou: () => void }
         onChange={(e) => setNota(e.target.value)}
         placeholder="Nota (origem)"
         aria-label="Nota do bônus"
+        disabled={readOnly}
       />
-      <button type="button" disabled={salvando} onClick={salvar}>Salvar</button>
-      <button type="button" disabled={salvando} onClick={remover}>Remover</button>
+      {!readOnly && (
+        <>
+          <button type="button" disabled={salvando} onClick={salvar}>Salvar</button>
+          <button type="button" disabled={salvando} onClick={remover}>Remover</button>
+        </>
+      )}
       {erro && <p role="alert">{erro}</p>}
     </li>
   );
 }
 
-export function EditorBonus({ personagemId, bonus, onMudou }: Props) {
+export function EditorBonus({ personagemId, bonus, onMudou, readOnly = false }: Props) {
   const [campo, setCampo] = useState<CampoBonus>('estamina');
   const [valor, setValor] = useState('');
   const [nota, setNota] = useState('');
@@ -84,6 +93,7 @@ export function EditorBonus({ personagemId, bonus, onMudou }: Props) {
   const [salvando, setSalvando] = useState(false);
 
   async function adicionar() {
+    if (readOnly) return;
     const numero = Number.parseFloat(valor.trim().replace(',', '.'));
     if (!Number.isFinite(numero)) {
       setErro('Informe um valor numérico.');
@@ -112,35 +122,37 @@ export function EditorBonus({ personagemId, bonus, onMudou }: Props) {
       ) : (
         <ul className="bonus-lista">
           {bonus.map((item) => (
-            <LinhaBonus key={item.id} item={item} onMudou={onMudou} />
+            <LinhaBonus key={item.id} item={item} onMudou={onMudou} readOnly={readOnly} />
           ))}
         </ul>
       )}
-      <div className="bonus-novo">
-        <select value={campo} onChange={(e) => setCampo(e.target.value as CampoBonus)} aria-label="Campo do bônus">
-          {CAMPOS_BONUS.map((c) => (
-            <option key={c} value={c}>{ROTULOS_BONUS[c]}</option>
-          ))}
-        </select>
-        <input
-          type="text"
-          inputMode="decimal"
-          value={valor}
-          onChange={(e) => setValor(e.target.value)}
-          placeholder="Valor"
-          aria-label="Valor do novo bônus"
-        />
-        <input
-          type="text"
-          value={nota}
-          onChange={(e) => setNota(e.target.value)}
-          placeholder="Nota (origem)"
-          aria-label="Nota do novo bônus"
-        />
-        <button type="button" className="botao--primario" disabled={salvando} onClick={adicionar}>
-          Adicionar
-        </button>
-      </div>
+      {!readOnly && (
+        <div className="bonus-novo">
+          <select value={campo} onChange={(e) => setCampo(e.target.value as CampoBonus)} aria-label="Campo do bônus">
+            {CAMPOS_BONUS.map((c) => (
+              <option key={c} value={c}>{ROTULOS_BONUS[c]}</option>
+            ))}
+          </select>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+            placeholder="Valor"
+            aria-label="Valor do novo bônus"
+          />
+          <input
+            type="text"
+            value={nota}
+            onChange={(e) => setNota(e.target.value)}
+            placeholder="Nota (origem)"
+            aria-label="Nota do novo bônus"
+          />
+          <button type="button" className="botao--primario" disabled={salvando} onClick={adicionar}>
+            Adicionar
+          </button>
+        </div>
+      )}
     </div>
   );
 }

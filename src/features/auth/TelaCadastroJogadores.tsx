@@ -105,7 +105,6 @@ export function TelaCadastroJogadores({
     }
   }
 
-  // Renderiza o conteúdo baseado no destino atual
   function renderConteudo() {
     switch (destinoAtual) {
       case 'chat':
@@ -190,7 +189,6 @@ export function TelaCadastroJogadores({
             ) : destinoAtual === 'npcs' ? (
               <AbaNpcsMestre email={email} />
             ) : (
-              // Tela de cadastro de jogadores (destino 'fichas' com sub-estado)
               <section className="cadastro-jogadores">
                 <p>Informe o e-mail usado na conta Google. O papel será Jogador.</p>
                 <form onSubmit={handleCadastrar}>
@@ -221,7 +219,7 @@ export function TelaCadastroJogadores({
   return (
     <>
       <div className="ajuda-aba__topo">
-        <BotaoAjudaAba guia={GUIA_POR_DESTINO[destinoAtual] ?? 'fichas-mestre'} />
+        <BotaoAjudaAba guia={GUIA_POR_DESTINO[destinoAtual] ?? 'fichas'} />
       </div>
       {renderConteudo()}
       <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>

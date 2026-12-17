@@ -8,6 +8,7 @@ type Props = {
   visao: VisaoCalculo;
   bonus: readonly BonusFicha[];
   onBonusMudou: () => void;
+  readOnly?: boolean;
 };
 
 const DECIMAIS = new Set(['velocidade', 'reducao_fisica', 'reducao_magica']);
@@ -25,7 +26,7 @@ function fmt(campo: string, valor: number | null): string {
 
 // Bloco de passivos calculados (spec 5.11): cada campo mostra calculado,
 // soma dos bônus e total. O poder total não aceita bônus.
-export function BlocoPassivos({ personagemId, visao, bonus, onBonusMudou }: Props) {
+export function BlocoPassivos({ personagemId, visao, bonus, onBonusMudou, readOnly = false }: Props) {
   return (
     <section className="bloco-passivos">
       <h2>Passivos</h2>
@@ -53,7 +54,7 @@ export function BlocoPassivos({ personagemId, visao, bonus, onBonusMudou }: Prop
           ))}
         </tbody>
       </table>
-      <EditorBonus personagemId={personagemId} bonus={bonus} onMudou={onBonusMudou} />
+      <EditorBonus personagemId={personagemId} bonus={bonus} onMudou={onBonusMudou} readOnly={readOnly} />
     </section>
   );
 }
