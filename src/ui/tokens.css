@@ -69,7 +69,7 @@
   --info: var(--lua-300);
   --info-claro: #E6DDFF;
   --info-fraco: rgba(139, 108, 255, 0.18);
-  /* Sucesso não está na paleta da spec (seção 3.1). Valor provisório, pendente de aprovação do dono. */
+  /* Sucesso: cor aprovada pelo dono (fora da lista fechada da seção 3.1 da spec). */
   --sucesso: #7BD389;
   --sucesso-claro: #B8F0C0;
   --sucesso-fraco: rgba(123, 211, 137, 0.15);

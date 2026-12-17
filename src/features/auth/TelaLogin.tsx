@@ -10,7 +10,7 @@ export function TelaLogin({ erro }: { erro?: string }) {
 
   return (
     <main style={{ padding: '16px', fontFamily: 'system-ui, sans-serif' }}>
-      <h1>Campanha RPG</h1>
+      <h1>UniPolaris</h1>
       <p>Entre com a conta Google que o mestre cadastrou.</p>
       <button type="button" onClick={entrar}>Entrar com Google</button>
       {erro && <p role="alert">{erro}</p>}
