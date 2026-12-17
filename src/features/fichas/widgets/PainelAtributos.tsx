@@ -33,14 +33,13 @@ export function PainelAtributos({ personagemId, tipoPersonagem, papel, onRecarre
   }, [personagemId]);
 
   if (!visao || !atributos.length) {
-    return <section className="painel"><h3>Atributos</h3>{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;
+    return <section className="painel">{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;
   }
 
   const podeEditar = papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC');
 
   return (
     <section className="painel">
-      <h3>Atributos</h3>
       <EditorAtributos
         personagemId={personagemId}
         atributos={atributos}

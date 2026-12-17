@@ -6,7 +6,6 @@ export function PainelPericias({ personagemId, tipoPersonagem, papel }: PainelPr
 
   return (
     <section className="painel">
-      <h3>Perícias</h3>
       <EditorPericias
         personagemId={personagemId}
         tipoPersonagem={tipoPersonagem}

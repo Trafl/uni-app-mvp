@@ -18,12 +18,11 @@ export function PainelEnergia({ personagemId, tipoPersonagem, papel, onRecarrega
   const podeEditar = papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC');
 
   if (!sistema) {
-    return <section className="painel"><h3>Energia</h3>{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;
+    return <section className="painel">{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;
   }
 
   return (
     <section className="painel">
-      <h3>Energia</h3>
       <BlocoEnergia
         personagemId={personagemId}
         sistema={sistema}

@@ -99,7 +99,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
     if (!mostraMais || !isMobile) return;
     function handleClickFora(event: MouseEvent) {
       const target = event.target as HTMLElement;
-      if (!target.closest('.shell__mais')) {
+      if (!target.closest('.shell__mais-wrapper')) {
         setMostraMais(false);
       }
     }
