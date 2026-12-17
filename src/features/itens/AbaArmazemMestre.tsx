@@ -1,0 +1,79 @@
+import { useCallback, useEffect, useState } from 'react';
+import { buscarItensArmazem, type ItemArmazem } from './itens';
+import { AcoesItemFicha } from './AcoesItemFicha';
+import { FormularioItem } from './FormularioItem';
+import { GradeItens } from './GradeItens';
+import { ImagemItemEditor } from './ImagemItemEditor';
+
+// Armazém de itens do mestre (spec 5.5/6): itens sem dono. O jogador não vê
+// esta aba; o mestre cria aqui e entrega o ID ao jogador (entrega na F4.4).
+// A lista usa as mesmas abas Ativos/Inativos, busca e paginação da ficha (F4.9).
+export function AbaArmazemMestre({ email }: { email: string }) {
+  const [itens, setItens] = useState<ItemArmazem[] | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const carregar = useCallback(() => {
+    buscarItensArmazem()
+      .then(setItens)
+      .catch((falha: unknown) =>
+        setErro(falha instanceof Error ? falha.message : String(falha)),
+      );
+  }, []);
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  if (erro) {
+    return (
+      <section className="aba-itens">
+        <p className="mensagem-erro" role="alert">Não foi possível carregar o armazém: {erro}</p>
+      </section>
+    );
+  }
+  if (!itens) {
+    return (
+      <section className="aba-itens">
+        <p className="texto-suave">Carregando armazém...</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="aba-itens">
+      <h2>Armazém de itens</h2>
+      <FormularioItem rotuloBotao="Criar no armazém" aoCriar={carregar} />
+      {itens.length === 0 ? (
+        <p className="texto-suave">O armazém está vazio.</p>
+      ) : (
+        <GradeItens
+          itens={itens}
+          renderizarItem={(item) => (
+            <>
+              <h4>
+                {item.imagem?.url && (
+                  <img className="item-imagem" src={item.imagem.url} alt={item.imagem.nome} />
+                )}
+                {item.nome} <code className="item-id">{item.id}</code>
+                <ImagemItemEditor
+                  itemId={item.id}
+                  temImagem={item.imagem !== null}
+                  papel="mestre"
+                  email={email}
+                  aoMudar={carregar}
+                />
+                <AcoesItemFicha itemId={item.id} modo="entregar" aoConcluir={carregar} />
+              </h4>
+              {(item.dado_arma || item.bonus.trim() !== '') && (
+                <p className="aba-itens__detalhes">
+                  {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
+                  {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
+                </p>
+              )}
+            </>
+          )}
+        />
+      )}
+    </section>
+  );
+}

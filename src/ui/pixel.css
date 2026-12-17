@@ -1,0 +1,33 @@
+/* Ícones e emblemas pixel (spec de interface v1.0, seção 3.2).
+   As quatro camadas vêm de pixelArte.ts: contorno, base, sombra e luz. */
+.icone-pixel {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.icone-pixel__contorno { fill: var(--c-contorno); }
+.icone-pixel__base { fill: var(--c-base); }
+.icone-pixel__sombra { fill: var(--c-sombra); }
+.icone-pixel__luz { fill: var(--c-luz); }
+
+.icone-pixel--sol {
+  --c-contorno: #4E2606;
+  --c-base: #F5A623;
+  --c-sombra: #B8560F;
+  --c-luz: #FFE7A8;
+}
+
+.icone-pixel--lua {
+  --c-contorno: #1C1248;
+  --c-base: #8B6CFF;
+  --c-sombra: #5A3FC2;
+  --c-luz: #E6DDFF;
+}
+
+.icone-pixel--vida {
+  --c-contorno: #4A0E1E;
+  --c-base: #E5486B;
+  --c-sombra: #A62443;
+  --c-luz: #FFD0DA;
+}

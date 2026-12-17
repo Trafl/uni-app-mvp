@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+coverage
+playwright-report
+test-results
+
+# Mock local de fichas (não versionar)
+supabase/mock_fichas.sql

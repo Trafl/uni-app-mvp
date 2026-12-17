@@ -1,0 +1,170 @@
+import { useEffect, useState } from 'react';
+import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
+import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { formatarInteiro } from './calculo';
+import {
+  BonusNpc,
+  EnergiaNpc,
+  MaestriasNpc,
+  PassivosNpc,
+  PericiasNpc,
+  RecursosNpc,
+} from './BlocosNpcLeitura';
+import { AbaItensFicha } from './AbaItensFicha';
+import {
+  buscarFichaNpcLeitura,
+  rotuloTextoFicha,
+  type FichaNpcLeitura,
+} from './npcsJogador';
+import { listarLiberacoesParaMim } from './liberacaoPc';
+import { CorAmeacaChip } from './CorAmeaca';
+import { supabase } from '../../shared/supabase';
+
+type Props = {
+  personagem: { id: string; nome: string };
+  onVoltar: () => void;
+  emailVisitante?: string;
+};
+
+// Visão de leitura de uma ficha de PC liberada pelo dono (spec 5.10).
+// O RLS só devolve as partes marcadas em liberacoes_pc; o que não foi liberado
+// simplesmente não vem do banco e não é renderizado.
+export function FichaPcLiberada({ personagem, onVoltar, emailVisitante }: Props) {
+  const [dados, setDados] = useState<FichaNpcLeitura | null>(null);
+  const [itensLiberados, setItensLiberados] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    let ativo = true;
+    Promise.all([
+      buscarFichaNpcLeitura(personagem.id),
+      listarLiberacoesParaMim(),
+      supabase.from('personagens').select('ativo, dono_email').eq('id', personagem.id).single(),
+    ])
+      .then(([ficha, liberacoes, registro]) => {
+        if (!ativo) return;
+        setDados(ficha);
+        // Itens aparecem pela parte 'itens', quando a ficha está arquivada
+        // (a arquivada é inteira para todos os jogadores) ou para o dono.
+        const arquivada = registro.data ? !registro.data.ativo : false;
+        const ehDono =
+          !!registro.data?.dono_email &&
+          registro.data.dono_email === emailVisitante?.toLowerCase();
+        setItensLiberados(
+          arquivada ||
+            ehDono ||
+            liberacoes.some((l) => l.personagemId === personagem.id && l.partes.itens),
+        );
+      })
+      .catch((falha: unknown) => {
+        if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [personagem.id, emailVisitante]);
+
+  return (
+    <section className="aba-fichas ficha-npc-leitura">
+      <button type="button" className="botao--secundario" onClick={onVoltar}>
+        Voltar para as relações
+      </button>
+      {erro && <p role="alert">{erro}</p>}
+      {!dados && !erro && <p>Carregando ficha...</p>}
+      {dados && (
+        <>
+          <section className="ficha-resumo ficha-resumo--com-imagem">
+            <ImagemFichaOuPadrao personagemId={personagem.id} papel="retrato" />
+            <div>
+              <h2>Ficha</h2>
+              <h3>
+                {personagem.nome} <CorAmeacaChip alvoId={personagem.id} />
+              </h3>
+            </div>
+          </section>
+
+          {dados.atributos.length > 0 && (
+            <section className="editor-atributos ficha-npc-leitura__secao">
+              <h2>Atributos</h2>
+              {dados.visao && (
+                <p className="texto-suave">
+                  Poder total: <strong>{formatarInteiro(dados.visao.passivos.poderTotal)}</strong>
+                </p>
+              )}
+              <div className="atributos-grade">
+                {dados.atributos.map((atributo) => (
+                  <div
+                    key={atributo.codigo}
+                    className={`atributo-card${atributo.principal ? ' atributo-card--principal' : ''}`}
+                  >
+                    <span className="atributo-card__codigo">{atributo.codigo}</span>
+                    <p className="atributo-card__valor">
+                      {atributo.valor}
+                      {atributo.dado && <small> {atributo.dado}</small>}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {dados.sistema && dados.visao && (
+            <>
+              <RecursosNpc sistema={dados.sistema} visao={dados.visao} />
+              <PassivosNpc visao={dados.visao} />
+              <EnergiaNpc sistema={dados.sistema} caminhos={dados.caminhos} />
+              <BonusNpc bonus={dados.bonus} />
+            </>
+          )}
+          <MaestriasNpc maestrias={dados.maestrias} />
+          <PericiasNpc pericias={dados.pericias} />
+
+          {dados.cabecalho.length > 0 && (
+            <section className="ficha-npc-leitura__secao">
+              <h2>Cabeçalho</h2>
+              <dl className="ficha-npc-leitura__campos">
+                {dados.cabecalho.map((campo, indice) => (
+                  <div key={`${campo.chave}-${indice}`} className="ficha-npc-leitura__campo">
+                    <dt>{campo.chave}</dt>
+                    <dd>{campo.valor ?? '—'}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          {dados.secoes.map((secao) => (
+            <section key={secao.nome} className="ficha-npc-leitura__secao">
+              <h2>{secao.nome}</h2>
+              {secao.entradas.map((entrada) => (
+                <article key={entrada.titulo} className="entrada-leitura">
+                  <h3>{entrada.titulo}</h3>
+                  {entrada.campos.length > 0 && (
+                    <dl className="ficha-npc-leitura__campos">
+                      {entrada.campos.map((campo, indice) => (
+                        <div key={`${campo.chave}-${indice}`} className="ficha-npc-leitura__campo">
+                          <dt>{campo.chave}</dt>
+                          <dd>{campo.valor}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {entrada.descricaoMd && <MarkdownTexto>{entrada.descricaoMd}</MarkdownTexto>}
+                </article>
+              ))}
+            </section>
+          ))}
+
+          {dados.textos.map((texto) => (
+            <section key={texto.tipo} className="ficha-npc-leitura__secao">
+              <h2>{rotuloTextoFicha(texto.tipo)}</h2>
+              <MarkdownTexto>{texto.textoMd}</MarkdownTexto>
+            </section>
+          ))}
+
+          {itensLiberados && <AbaItensFicha personagemId={personagem.id} />}
+        </>
+      )}
+    </section>
+  );
+}

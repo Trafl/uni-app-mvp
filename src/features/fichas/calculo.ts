@@ -1,0 +1,224 @@
+import { supabase } from '../../shared/supabase';
+import type { Database } from '../../tipos/database';
+import type { AtributoFicha } from './atributos';
+import { aplicarBonus, CAMPOS_BONUS, type BonusItem, type CampoBonus } from './regras/bonus';
+import { calcularPassivos, type Passivos } from './regras/passivos';
+import { calcularRecursos, type Recursos } from './regras/recursos';
+import type { AtributoEntrada, ClasseTipo, MaestriaEntrada } from './regras/tipos';
+import { TETO_PERCENTUAL } from './regras/tabelas';
+
+export type FichaSistema = Database['public']['Tables']['ficha_sistema']['Row'];
+export type BonusFicha = Database['public']['Tables']['bonus_ficha']['Row'];
+
+export type MaestriaResumo = {
+  atributo: AtributoEntrada['codigo'];
+  acoesExtras: number;
+};
+
+// Campos de ficha_sistema editáveis na aba Ficha (energia fica para a F2R.9).
+export type CamposRecursos = Pick<
+  FichaSistema,
+  | 'nivel'
+  | 'resets'
+  | 'classe_tipo'
+  | 'hp_base'
+  | 'estamina_base'
+  | 'hp_atual'
+  | 'estamina_atual'
+  | 'pm_atual'
+  | 'bonus_sorte'
+  | 'pontos_fisicos_reservados'
+>;
+
+// Campos de energia de ficha_sistema (spec 5.12).
+export type CamposEnergia = Pick<
+  FichaSistema,
+  | 'nivel_energetico'
+  | 'categoria_energia'
+  | 'teto_pm'
+  | 'excedente_pm'
+  | 'pontos_refinamento'
+  | 'polaridade'
+>;
+
+export async function buscarFichaSistema(personagemId: string): Promise<FichaSistema | null> {
+  const { data, error } = await supabase
+    .from('ficha_sistema')
+    .select('*')
+    .eq('personagem_id', personagemId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function salvarFichaSistema(
+  personagemId: string,
+  campos: Partial<FichaSistema>,
+): Promise<void> {
+  const { error } = await supabase
+    .from('ficha_sistema')
+    .update(campos)
+    .eq('personagem_id', personagemId);
+  if (error) throw error;
+}
+
+export async function buscarBonus(personagemId: string): Promise<BonusFicha[]> {
+  const { data, error } = await supabase
+    .from('bonus_ficha')
+    .select('*')
+    .eq('personagem_id', personagemId)
+    .order('ordem')
+    .order('criado_em');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function criarBonus(
+  personagemId: string,
+  campo: CampoBonus,
+  valor: number,
+  nota: string,
+): Promise<void> {
+  const { data: max, error: erroMax } = await supabase
+    .from('bonus_ficha')
+    .select('ordem')
+    .eq('personagem_id', personagemId)
+    .order('ordem', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (erroMax) throw erroMax;
+  const { error } = await supabase.from('bonus_ficha').insert({
+    personagem_id: personagemId,
+    campo,
+    valor,
+    nota: nota.trim(),
+    ordem: (max?.ordem ?? -1) + 1,
+  });
+  if (error) throw error;
+}
+
+export async function atualizarBonus(
+  id: string,
+  campos: { valor?: number; nota?: string },
+): Promise<void> {
+  const { error } = await supabase.from('bonus_ficha').update(campos).eq('id', id);
+  if (error) throw error;
+}
+
+export async function apagarBonus(id: string): Promise<void> {
+  const { error } = await supabase.from('bonus_ficha').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function buscarMaestriasResumo(personagemId: string): Promise<MaestriaResumo[]> {
+  const { data, error } = await supabase
+    .from('maestrias_personagem')
+    .select('atributo, acoes_extras')
+    .eq('personagem_id', personagemId);
+  if (error) throw error;
+  return (data ?? []).map((m) => ({
+    atributo: m.atributo as AtributoEntrada['codigo'],
+    acoesExtras: m.acoes_extras ?? 0,
+  }));
+}
+
+export function atributosParaCalculo(atributos: readonly AtributoFicha[]): AtributoEntrada[] {
+  return atributos.map((a) => ({ codigo: a.codigo, valor: a.valor, dado: a.dado }));
+}
+
+// ---------- modelo de exibição ----------
+
+export type LinhaBonus = {
+  campo: CampoBonus;
+  rotulo: string;
+  calculado: number | null;
+  bonus: number;
+  total: number | null;
+  bonusItens: BonusItem[];
+};
+
+export const ROTULOS_BONUS: Record<CampoBonus, string> = {
+  hp: 'HP máximo',
+  estamina: 'Estamina máxima',
+  pm: 'PM máximo',
+  carga: 'Carga',
+  velocidade: 'Velocidade',
+  reducao_fisica: 'Redução física',
+  reducao_magica: 'Redução mágica',
+  acoes_rapidas: 'Ações rápidas',
+  acoes_turno: 'Ações por turno',
+};
+
+export const ORDEM_BONUS = CAMPOS_BONUS;
+
+export type VisaoCalculo = {
+  recursos: Recursos;
+  passivos: Passivos;
+  linhas: LinhaBonus[];
+};
+
+function bonusDoCampo(bonus: readonly BonusFicha[], campo: CampoBonus): BonusItem[] {
+  return bonus.filter((b) => b.campo === campo).map((b) => ({ valor: b.valor, nota: b.nota }));
+}
+
+export function montarVisaoCalculo(entrada: {
+  sistema: FichaSistema;
+  atributos: readonly AtributoFicha[];
+  bonus: readonly BonusFicha[];
+  maestrias: readonly MaestriaEntrada[];
+}): VisaoCalculo {
+  const { sistema, atributos, bonus, maestrias } = entrada;
+  const atributosCalc = atributosParaCalculo(atributos);
+  const classeTipo = sistema.classe_tipo as ClasseTipo;
+
+  const recursos = calcularRecursos({
+    nivel: sistema.nivel,
+    resets: sistema.resets,
+    classeTipo,
+    hpBase: sistema.hp_base,
+    estaminaBase: sistema.estamina_base,
+    atributos: atributosCalc,
+  });
+  const passivos = calcularPassivos({ atributos: atributosCalc, maestrias });
+
+  const calculados: Record<CampoBonus, number | null> = {
+    hp: recursos.hpMaximo,
+    estamina: recursos.estaminaMaxima,
+    pm: recursos.pmMaximo,
+    carga: passivos.carga,
+    velocidade: passivos.velocidade,
+    reducao_fisica: passivos.reducaoFisica,
+    reducao_magica: passivos.reducaoMagica,
+    acoes_rapidas: passivos.acoesRapidas,
+    acoes_turno: passivos.acoesPorTurno,
+  };
+
+  const linhas: LinhaBonus[] = ORDEM_BONUS.map((campo) => {
+    const itens = bonusDoCampo(bonus, campo);
+    const percentual = campo === 'reducao_fisica' || campo === 'reducao_magica';
+    const aplicado = aplicarBonus(campo, calculados[campo], itens, {
+      tetoTotal: percentual ? TETO_PERCENTUAL : undefined,
+    });
+    return {
+      campo,
+      rotulo: ROTULOS_BONUS[campo],
+      calculado: aplicado.calculado,
+      bonus: aplicado.bonus,
+      total: aplicado.total,
+      bonusItens: itens,
+    };
+  });
+
+  return { recursos, passivos, linhas };
+}
+
+export function formatarInteiro(valor: number | null): string {
+  return valor === null ? '—' : valor.toLocaleString('pt-BR');
+}
+
+export function formatarDecimal(valor: number | null, casas = 1): string {
+  return valor === null ? '—' : valor.toLocaleString('pt-BR', {
+    minimumFractionDigits: casas,
+    maximumFractionDigits: casas,
+  });
+}

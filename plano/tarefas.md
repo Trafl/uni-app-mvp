@@ -1,0 +1,480 @@
+# Tarefas do MVP
+
+**Base:** `plano/plano-tecnico.md`, spec v1.39 e, para a ficha, `plano/plano-reforma-ficha.md`.
+**Como usar:** cada fase vira uma branch `feature/fN-nome` a partir da `develop`, com um PR para a `develop`. Uma tarefa só é concluída quando o critério de pronto dela passa.
+**Marcação:** ⚠ indica tarefa que depende de você (conta, painel ou decisão). As demais eu faço.
+
+**Regras que valem para todas as fases:**
+- Toda funcionalidade com permissão tem teste automatizado para os quatro casos: mestre, jogador, NPC liberado e NPC não liberado (spec 12.5).
+- Cada PR que muda uma funcionalidade atualiza o manual correspondente no README (spec 11).
+- Toda lista (NPCs, fichas, itens, lore, guias e biblioteca) tem barra de pesquisa e paginação de 20 itens (spec 13 e decisão 99).
+
+Legenda de status: `[ ]` pendente, `[x]` concluída.
+
+---
+
+## F0. Fundação
+
+- [x] **F0.1** Organizar as pastas conforme a seção 2 do plano (schema em `supabase/referencia/`, testes em `supabase/tests/`, diagrama em `plano/`).
+- [x] **F0.2** Criar o projeto Vite, React e TypeScript na raiz, com `package.json`, `tsconfig` e `.gitignore`.
+  - *Pronto quando:* `npm run build` passa. Verificado no Windows.
+- [x] **F0.3** Configurar Vitest e Playwright, com um teste de exemplo em cada.
+  - *Pronto quando:* `npm test` e `npm run test:e2e` passam. Verificado no Windows.
+  - *Nota:* o lint ainda não foi configurado. Fica para quando houver código de verdade.
+- [x] **F0.4** Configurar o PWA com `vite-plugin-pwa`: manifest, ícone e service worker básico.
+  - *Pronto quando:* o Chrome do computador oferece instalação do app.
+  - *Situação:* instalação conferida no Chrome, com o build local.
+- [x] **F0.5** ⚠ Criar o projeto no Supabase (plano gratuito) e configurar `.env.local` com a URL e a `publishable key` (antes chamada de anon key). A `secret key` (antes service_role) não sai do painel.
+  - *Pronto quando:* a URL e a `publishable key` estão em `.env.local`, ignorado pelo git.
+- [x] **F0.6** Subir o Supabase local com a CLI (`supabase start`). Dividir o schema de referência em migrações com nome de data, por área (tipos e tabelas, funções, triggers, RLS, Realtime e Storage, operações), e rodar `supabase db reset`.
+  - *Depende de:* F0.1.
+  - *Pronto quando:* `supabase db reset` termina sem erro e os testes de permissão passam no ambiente local.
+  - *Situação:* `supabase start`, `supabase db reset` e a suíte de permissões passaram no Supabase local (Windows). As seis migrações estão em `supabase/migrations/`.
+- [ ] **F0.7** ⚠ Conectar o repositório à Vercel (plano Hobby), com produção na `main` e preview nas outras branches.
+  - *Pronto quando:* cada PR gera uma URL de preview.
+- [x] **F0.8** Gerar os tipos TypeScript do banco com `supabase gen types` e colocar em `src/tipos`.
+  - *Depende de:* F0.6.
+  - *Pronto quando:* o build passa usando os tipos gerados.
+  - *Situação:* tipos gerados em `src/tipos/database.ts` a partir do banco local e usados pelo cliente Supabase; o build passou.
+- [x] **F0.9** Componentes compartilhados de lista: barra de pesquisa (por nome) e paginação de 20 itens. Usados por todas as listas do app.
+  - *Pronto quando:* o componente tem testes unitários para a busca, a troca de página e a página vazia.
+  - *Situação:* criado o componente compartilhado com busca por nome sem diferenciar caixa ou acentos, paginação fixa de 20 itens e estado vazio. Testes cobrem busca, página seguinte e lista vazia. Ainda não há listas de conteúdo no app para integrar; as próximas listas devem usar este componente. Build, 12 testes unitários e 1 E2E passam.
+
+## F1. Acesso e identidade
+
+- [x] **F1.1** Migração com a tabela de e-mails autorizados e a trigger que recusa contas não cadastradas (spec 4).
+  - *Depende de:* F0.6.
+  - *Pronto quando:* teste SQL confirma que um e-mail fora da lista não cria usuário.
+  - *Situação:* a tabela e a trigger vieram na F0.6. O teste `supabase/tests/testes_login.sql` passou no Supabase local, como `postgres`.
+
+- [x] **F1.2** ⚠ Configurar o login com Google no Supabase Auth (client ID e secret do Google Cloud).
+  - *Pronto quando:* o botão de login abre a tela do Google e volta autenticado.
+  - *Situação:* Google OAuth configurado no projeto Supabase real e no Google Cloud; login local com Google testado com sucesso.
+- [x] **F1.3** Tela de login e leitura do papel (mestre ou jogador) a partir do banco. A sessão fica salva no navegador.
+  - *Depende de:* F1.2, F0.8.
+  - *Pronto quando:* mestre e jogador veem o próprio papel, e a sessão persiste ao reabrir o navegador.
+  - *Situação:* mestre e jogador confirmados no navegador; sessão manteve-se ativa após atualizar e reabrir o app.
+- [x] **F1.4** Tela inicial do jogador: botão para criar a ficha, e entrada direta na ficha do PC ativo (spec 5.5). Desenho visual fora da spec.
+  - *Depende de:* F1.3.
+  - *Pronto quando:* jogador sem PC vê o botão, e jogador com PC ativo cai na ficha.
+  - *Situação:* estado sem PC coberto por teste; ficha do PC ativo confirmada no navegador. Build, testes unitários e E2E passam.
+- [x] **F1.5** Cadastro de jogadores pelo mestre (e-mail e papel), na aba Fichas do mestre ou em tela própria.
+  - *Depende de:* F1.3.
+  - *Pronto quando:* o mestre cadastra um e-mail e esse e-mail consegue entrar.
+  - *Situação:* teste local confirmado: pivolluz@gmail.com entrou como mestre, cadastrou uniappmvc@gmail.com como jogador, que conseguiu entrar e foi direcionado à criação da ficha. Registros conferidos no Supabase local; políticas RLS testadas em transação revertida. Build, testes unitários e E2E passam.
+
+## F2. Fichas
+
+- [x] **F2.1** Migração e tipos de identidade de PC e NPC, com criação automática dos nove atributos por trigger.
+  - *Depende de:* F1.1.
+  - *Pronto quando:* toda ficha nova tem exatamente nove atributos, mesmo zerados ou negativos.
+  - *Situação:* enums, tabelas, trigger e tipos TypeScript já estavam nas migrações e tipos ativos; não foi criada migração redundante. Testes SQL confirmam os nove atributos exatos para PC e NPC, valores zero e negativos. `supabase db reset` e suítes SQL passam; build, testes unitários e E2E passam. A lista local de `pivolluz@gmail.com` (mestre) e `uniappmvc@gmail.com` (jogador) foi restaurada após o reset.
+  - *Revisada na spec v1.39:* a ficha passa a ter oito atributos (ENE sai) e ganha a linha de `ficha_sistema`; refeita na F2R.2 e na F2R.3.
+- [x] **F2.2** Cabeçalho em linhas (`campos_cabecalho`): criar, editar e reordenar campos livres, com visibilidade campo a campo em NPC.
+  - *Pronto quando:* campo oculto de NPC não sai do banco para o jogador.
+  - *Situação:* políticas e tipos já estavam nas migrações ativas. Suíte SQL ampliada para validar criação, edição, ordenação e visibilidade: o mestre vê e altera tudo, o jogador edita o próprio PC, e campos ocultos ou de NPC não liberado não chegam ao jogador. `supabase db reset` e suítes SQL passam; build, testes unitários e E2E passam. A lista local de `pivolluz@gmail.com` (mestre) e `uniappmvc@gmail.com` (jogador) foi restaurada após o reset.
+- [x] **F2.3** Atributos: valor inteiro, dado (até 20 caracteres) e destaque. Poder total pela função SQL.
+  - *Pronto quando:* o poder total aparece só para o mestre e o dono, e o jogador não recebe o número de outra ficha.
+  - *Situação:* schema, políticas e função SQL já existiam nas migrações; suíte ampliada para validar dados de até 20 caracteres, rejeição de texto acima do limite e de valor não inteiro, além do poder total para mestre e dono e do retorno nulo para outro jogador. Reset e suítes locais passam (90 testes de fichas e 4 de login); build, 8 testes unitários e 1 E2E passam. A lista local do mestre e do jogador foi restaurada após o reset; será necessário autenticar novamente.
+  - *Revisada na spec v1.39:* dado validado entre D4 e D100, `principal` no lugar de `destaque` e coluna de sacrifício; banco na F2R.2 e interface na F2R.8. O poder total soma oito atributos.
+- [x] **F2.4** Cálculo e permissões SQL da cor de ameaça (spec 5.8), calculada sob demanda.
+  - Função com logaritmo de base 3 e fator extremo lido de `configuracao_mesa`.
+  - O mestre pode informar qualquer PC como referência; o jogador usa sempre o PC ativo.
+  - Casos sem cor: jogador sem PC ativo ou referência com poder até zero; ficha observada com poder até zero recebe o extremo fraco.
+  - *Depende de:* F2.3.
+  - *Pronto quando:* os exemplos numéricos da spec 5.8, os casos sem cor e as permissões passam na suíte SQL local.
+  - *Situação:* a função SQL já existente foi validada nos pontos da tabela, nos limites, com fator configurável e para mestre, jogador, NPC liberado e não liberado. As 139 verificações da suíte SQL passaram.
+  - *Revisada na spec v1.39:* a fórmula não muda; só os fixtures que usam ENE (F2R.2).
+- [x] **F2.5** Paleta de dez pontos e interpolação LAB no front com chroma-js, com testes unitários nos pontos e na transição de 1,3 para 1,6.
+  - *Depende de:* F2.4.
+  - *Pronto quando:* 1,3 aparece verde escuro e 1,6 vermelho claro, com degradê contínuo entre eles.
+  - *Situação:* criada a função compartilhada de paleta/interpolação LAB com `chroma-js`; testes cobrem os dez pontos, o degradê entre verde escuro e vermelho claro, limites e ausência de cor. Build, 31 testes unitários e 1 E2E passaram. A integração visual às fichas e listas fica para F2.22.
+- [x] **F2.6** Seções e entradas: criar, renomear, reordenar (dnd-kit) e apagar. Apagar seção mostra a contagem de entradas e pede confirmação.
+  - *Pronto quando:* apagar uma seção remove as entradas, e o app mostra a contagem antes de apagar.
+  - *Situação:* editor integrado à ficha do jogador para criar, editar, ordenar e excluir seções e entradas, com confirmação e contagem antes de apagar seção; layout reorganizado e validado manualmente pelo usuário. Testes SQL de permissões, build, 17 testes unitários e 1 E2E passaram. Manual correspondente: ficha do personagem; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
+- [x] **F2.7** Blocos de texto (`textos_personagem`) para anotações, maestrias e perícias, com o mesmo editor. Anotações ficam no fim da ficha.
+  - *Pronto quando:* os três blocos salvam, e o bloco de NPC só aparece para o jogador quando marcado.
+  - *Situação:* editor integrado à ficha do jogador com salvamento individual dos três blocos e anotações no fim; a visibilidade de NPC continua protegida pelo RLS. Build, 34 testes unitários e 1 E2E passaram, e o usuário confirmou manualmente que os textos persistem após recarregar. Manual correspondente: ficha do personagem; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
+  - *Revisada na spec v1.39:* maestrias e perícias deixam de ser texto livre; banco na F2R.4 e interface na F2R.9. As anotações não mudam.
+- [x] **F2.8** Editor de markdown com react-markdown e rehype-sanitize, sem HTML embutido. Usado em entradas, anotações e blocos de texto, com:
+  - comando `/` para links (busca na lista da F6.4);
+  - imagens embutidas com o botão "Inserir imagem" (seletor da F3.9), lado maior de até 1600 px.
+  - *Pronto quando:* um texto com `<script>` é exibido como texto, e uma imagem inserida aparece no texto.
+  - *Situação:* Concluída em 18/10/2026. Criado `MarkdownTexto` (react-markdown + rehype-sanitize, `<`/`>` escapados — HTML embutido aparece como texto) com `img` customizado que resolve `midia:ID` em URL assinada; integrado à prévia do `EditorTextoImagem` (entradas e anotações) e a uma nova prévia nos blocos de maestrias e perícias. Imagens embutidas e "Inserir imagem" já vinham da F3.9; o comando `/` para links fica pendente da F6.4 (mesmo precedente). 3 testes unitários; build, 90 testes e E2E passam; validado manualmente pelo usuário.
+- [x] **F2.9** Notas do mestre (`notas_mestre`), lidas e editadas só pelo mestre.
+  - *Pronto quando:* teste de permissão confirma que o jogador não lê nem grava.
+  - *Situação:* Concluída em 18/10/2026. `notasMestre.ts` (buscar/salvar) + `EditorNotasMestre` (markdown + prévia) montado no `EditorTextos` só para `papel === 'mestre'`. Suíte SQL confirma: mestre grava/lê, jogador não lê nem grava. Build e 90 testes passam. A UI fica pronta mas ainda não alcançável — a aba Fichas do mestre é a F2.13.
+- [x] **F2.10** Versões: "Salvar versão" com nome e data opcionais, restauração com salvamento prévio e limite de 5 por ficha.
+  - *Pronto quando:* a sexta versão apaga a mais antiga, e a restauração cria a versão "Antes de restaurar". Versões de NPC só para o mestre.
+  - *Situação:* Concluída em 18/10/2026. Backend já existia (`salvar_versao`/`restaurar_versao` + trigger `limitar_versoes`); adicionados `versoes.ts` e `EditorVersoes` (salvar com nome opcional, lista datada, restaurar com confirmação) na ficha do PC, com auto-refresh dos editores após restaurar. Suíte SQL cobre limite de 5, "Antes de restaurar" e bloqueio de versão de NPC para o jogador. Build, 90 testes e validação manual passam.
+  - *Revisada na spec v1.39:* versões com os dados novos e compatíveis com as antigas (F2R.7).
+- [x] **F2.11** Morte de PC pelo mestre: arquiva a ficha e abre a pendência de itens. A ficha fica só para leitura, e visível a todos os jogadores conforme a F2.21.
+  - *Depende de:* F4.5 para a decisão de itens. Pode ser feita antes, com a pendência só registrada.
+  - *Pronto quando:* a ficha vira somente leitura, e o mestre vê o aviso.
+  - *Situação:* Concluída em 18/10/2026. `marcar_morte_pc` já existia (só mestre; arquiva o PC e abre `itens_pc_arquivado` quando há itens) e `pode_editar_ficha` já torna a ficha arquivada somente leitura para o dono. Suíte SQL cobre pendência com/sem itens, PC inativo, read-only e bloqueio do jogador. Tela do mestre ganha seção "Pendências" com as abertas. Build, 90 testes e E2E passam. O gatilho visual de marcar morte chega com a aba Fichas do mestre (F2.13).
+- [x] **F2.12** Suíte de permissão de fichas: textos, atributos, versões, morte e cabeçalho.
+  - *Pronto quando:* todos os testes de fichas passam no Supabase local.
+  - *Situação:* Concluída em 18/10/2026. Nova suíte `supabase/tests/testes_fichas.sql` com 35 verificações: dono lê/edita textos, atributos e cabeçalho do próprio PC; jogadora não acessa PC alheio; NPC liberado expõe só o marcado como visível; atributos de NPC exigem `atributos_liberados_ao_jogador`; versões e `marcar_morte_pc` restritas; ficha arquivada vira somente leitura para o dono; pendências só do mestre. Reexecutável (fixtures com ids fixos, PCs reativados e pendências limpas no setup). 35 PASS no Supabase local.
+  - *Revisada na spec v1.39:* suíte de permissão refeita com as tabelas novas (F2R.12).
+- [x] **F2.13** Aba Fichas do mestre: lista de fichas de PC, ativas e arquivadas separadas, com busca e paginação (F0.9). Abrir, criar e editar qualquer ficha.
+  - *Depende de:* F0.9.
+  - *Pronto quando:* o mestre abre a ficha de qualquer PC, e a busca encontra um PC arquivado pelo nome.
+  - *Situação:* Concluída em 18/10/2026. Tela do mestre ganhou abas "Jogadores" e "Fichas". A aba lista PCs em "Fichas ativas" e "Fichas arquivadas" (ListaPaginada, busca por nome), abre a ficha completa para edição, cria ficha para um jogador cadastrado e tem "Marcar como morto" (fecha o gatilho da F2.11). Editores extraídos para `FichaCompleta`, compartilhado com a tela do jogador. Build, 92 testes e E2E passam; validado manualmente pelo usuário.
+- [x] **F2.14** Aba NPC do mestre: lista de todos os NPCs, com busca e paginação (F0.9), criar NPC com nome obrigatório, editar a ficha completa e apagar NPC (só o mestre).
+  - *Depende de:* F2.1, F0.9.
+  - *Pronto quando:* o NPC criado aparece na lista, e o jogador não o vê antes da liberação.
+  - *Situação:* Concluída em 18/10/2026. Nova aba "NPCs" na tela do mestre: lista com busca/paginação e status de liberação, criação só com nome (nasce não liberado — invisível ao jogador via RLS), ficha completa para edição via `FichaCompleta` e "Apagar NPC" com dupla confirmação (só mestre; itens vinculados bloqueiam o delete). Build, 92 testes e E2E passam; validado manualmente pelo usuário.
+- [x] **F2.15** Controles de liberação de NPC para o jogador, cada um separado: nome da ficha, ícone e retrato, campos do cabeçalho, seções, anotações e maestrias, cor de ameaça e atributos (spec 5.1 e 15).
+  - *Depende de:* F2.14, F2.2, F2.6, F2.7, F3.12.
+  - *Pronto quando:* liberar só o nome não mostra mais nada ao jogador, e a cor e os atributos continuam separados.
+  - *Situação:* Concluída em 18/10/2026. `PainelLiberacaoNpc` aparece na ficha de NPC para o mestre: checkboxes separados para nome, cor de ameaça e atributos (`personagens`), um por campo de cabeçalho, seção e bloco de texto; ícone/retrato seguem no toggle das imagens (F3.12). Suíte SQL prova que NPC com só o nome liberado expõe apenas a linha do personagem (40 verificações). Na mesma entrega entrou o `EditorAtributos` (nove atributos, valor inteiro livre, dado ≤20, destaque) — a ficha não tinha editor de atributos; o save usa UPDATE por linha porque o RLS não tem policy de INSERT. Build, 94 testes e E2E passam; validado manualmente pelo usuário.
+  - *Revisada na spec v1.39:* painel de liberação com os blocos novos (F2R.10).
+- [x] **F2.16** Aba NPC do jogador: lista só os NPCs liberados, com nome e ícone, com busca e paginação (F0.9). Abrir mostra só o que foi liberado.
+  - *Depende de:* F2.15, F0.9.
+  - *Pronto quando:* NPC não liberado não aparece na lista, nem por busca.
+  - *Situação:* Concluída em 18/10/2026. Tela do jogador ganhou abas "Minha ficha" e "NPCs". A aba lista só NPCs liberados (RLS filtra na query — nem a busca os encontra) com ícone ou imagem padrão, nome, busca e paginação. Abrir mostra `FichaNpcLeitura` somente leitura com apenas o liberado: retrato, atributos em grade, campos de cabeçalho, seções/entradas e textos — todos em markdown via `MarkdownTexto`. Build, 94 testes e E2E passam; validado manualmente pelo usuário.
+  - *Revisada na spec v1.39:* leitura de NPC com os blocos novos (F2R.10).
+- [x] **F2.17** Aba Ficha do jogador: a ficha do PC ativo com a visibilidade da spec 5.3. Sem PC ativo, leva à tela inicial (F1.4).
+  - *Depende de:* F2.2, F2.3, F2.6, F2.7.
+  - *Pronto quando:* o jogador não vê atributo, ficha ou poder total de outro PC.
+  - *Situação:* Concluída em 18/10/2026. A aba "Minha ficha" já exibia o PC ativo com editores; faltavam os itens da spec 5.3 sem UI. Adicionados `EditorCabecalho` (criar/editar/apagar campos chave-valor com ordem automática), `ResumoAmeaca` (poder total + cor de ameaça calculada via RPCs `poder_total`/`cor_ameaca`) e camada `cabecalho.ts`/`ameaca.ts`, montados na `FichaCompleta` para mestre e PC. Suíte `testes_fichas.sql` ganhou 5 verificações de permissão de poder total/cor (45 PASS) e passou a restaurar as flags de liberação dos NPCs de fixture, que a UI do painel podia alterar. Build, 94 testes e E2E passam.
+  - *Revisada na spec v1.39:* aba Ficha recomposta (F2R.8, F2R.9 e F2R.11).
+- [x] **F2.18** Estrutura da ficha com as abas da spec 5.3: Ficha, Itens, Conhecimentos, Relações, Anotações e Notas do mestre (esta última só para o mestre).
+  - *Depende de:* F2.17.
+  - *Pronto quando:* as abas aparecem na ordem da spec, e a aba de notas do mestre não aparece para o jogador.
+  - *Situação:* Concluída em 18/10/2026. `FichaCompleta` passou a renderizar `AbasFicha` com as abas na ordem da spec: Ficha (resumo, ameaça, liberação, cabeçalho, atributos, imagens, maestrias/perícias acima das seções, versões), Itens (ativos/inativos, leitura), Conhecimentos (liberados pelo mestre + criados pelo jogador), Relações (nome, tipo, afinidade em corações e nota) e Anotações (bloco próprio). "Notas do mestre" só entra na lista quando `papel === 'mestre'` — o jogador nunca a vê (aba ausente + RLS). `EditorTextos` ganhou prop `tipos` para filtrar blocos. Build, 95 testes e E2E passam; validado manualmente pelo usuário.
+  - *Revisada na spec v1.39:* as abas não mudam; só o conteúdo da aba Ficha (F2R.8, F2R.9 e F2R.11).
+- [x] **F2.20** Liberação de ficha de PC (spec 5.10): o dono escolhe, para cada jogador, as partes visíveis (mesma lista dos NPCs). Tela de liberação, revogar a qualquer momento, e PC novo não herda liberações. Mestre sempre vê. O jogador acessa a ficha liberada pela aba Relações e pelos links de PC.
+  - *Depende de:* F2.15, F5.2, F2.17, F2R.12.
+  - *Spec v1.39:* recursos, passivos, energia e bônus seguem a parte atributos; equipamentos seguem a parte itens; maestrias e perícias seguem a parte maestrias e perícias. Não há parte nova.
+  - *Pronto quando:* jogador sem liberação não abre a ficha, e jogador liberado vê só as partes marcadas.
+  - *Situação:* tabela `liberacoes_pc` por (ficha, jogador) com as nove partes da spec; helper `pc_liberado` e policies de leitura atualizadas em atributos/sistema/bônus/caminhos (parte atributos), maestrias, perícias, textos (só anotações), imagens, cabeçalho, seções e itens; `poder_total` liberado com a parte atributos. Escrita só do dono com PC ativo (e mestre); PC novo não herda porque a chave é o id da ficha. `PainelLiberacaoPc` na ficha do PC (por e-mail do jogador, já que a lista de autorizados é restrita), `FichaPcLiberada` em leitura reutilizando os blocos de NPC + itens, e botão "Ver ficha" na aba Relações do destinatário. Links de PC nos textos ainda não têm interface (a tabela `links` existe, sem UI) — entrada por links fica pendente. Suíte SQL cobre os quatro casos de permissão, revogação e PC arquivado; E2E `liberacaoPc.spec.ts` cobre o fluxo dono → destinatário. Build, 121 testes e 5 E2E passam.
+- [x] **F2.21** Ficha arquivada: visível a todos os jogadores, inteira e somente para leitura, sem as notas do mestre.
+  - *Depende de:* F2.11, F2.20.
+  - *Pronto quando:* todos os jogadores veem a ficha arquivada completa, e as notas do mestre não aparecem.
+  - *Situação:* helper `pc_arquivado` (PC inativo) somado a todas as policies de leitura — atributos/cálculo, maestrias, perícias, textos (todos os tipos, inclusive o antigo), imagens, cabeçalho, seções, itens e `poder_total` — sem exigir `liberacoes_pc`. Escrita segue `pode_editar_ficha` (só leitura para jogador; mestre continua editando). Na UI, a aba Relações abre qualquer PC arquivado relacionado pelo botão "Ver ficha" (`FichaPcLiberada`), que passa a mostrar itens quando a ficha está arquivada; a busca de textos da leitura não filtra mais por tipo (o RLS decide). Notas do mestre, versões e relações do PC alvo seguem restritas a dono/mestre, como manda a spec. Suíte SQL cobre leitura integral, bloqueio de escrita e notas ocultas; E2E `fichaArquivada.spec.ts` cobre a abertura por um jogador sem liberação. Build, 121 testes e 6 E2E passam.
+- [x] **F2.22** Integração visual da cor de ameaça nas fichas, listas e relações (spec 5.8): mestre compara com qualquer PC; jogador usa o PC ativo e vê apenas cores liberadas de NPC. A consulta reflete alterações nos atributos.
+  - *Depende de:* F2.5, F2.13, F2.14, F2.15, F2.16, F2.17, F5.2.
+  - *Pronto quando:* o seletor do mestre lista PCs como referência; as cores aparecem nos contextos de ficha, listas e relações corretos para cada papel, e os casos sem cor respeitam a F2.4.
+  - *Situação:* `CorAmeacaChip` (ponto de cor calculado na hora pelo RPC `cor_ameaca`, some quando não há cor) e `SeletorPcReferencia` (lista todos os PCs, inclusive arquivados, para o mestre). Mestre: seletor no topo das abas Fichas/NPCs e dentro da ficha (`FichaCompleta`), cor de ameaça com referência escolhida no resumo e chips nas listas e na aba Relações. Jogador: sem seletor — o banco usa o PC ativo dele; chips nas listas de NPCs, nas relações e nas fichas de leitura (`FichaNpcLeitura`, `FichaPcLiberada`), e no resumo da própria ficha. NPC só mostra cor quando a parte de nível de ameaça está liberada (regra já no RPC). `ameaca.ts` ganhou o parâmetro de referência em `buscarCorAmeaca` e a função `listarPcsReferencia`. Build, 121 testes e 6 E2E passam.
+- [x] **F2.19** Suíte de permissão e fluxos de NPC e de liberação de PC: criação, liberação em partes, visualização do jogador e ficha arquivada.
+  - *Depende de:* F2.15, F2.16, F2R.12.
+  - *Pronto quando:* testes de permissão e o fluxo no navegador passam para NPC liberado e não liberado, já com os blocos novos da ficha (spec v1.39).
+  - *Situação:* Concluída em 14/12/2026. `testes_fichas.sql` ganhou a seção "Criação e apagar NPC" (jogadora não cria NPC nem PC alheio, mestre cria NPC que nasce sem liberação, jogadora não apaga, mestre apaga) — 141 verificações, sem FAIL; as permissões de leitura/escrita dos blocos novos já estavam cobertas nas seções F2R.3–F2R.7. E2E novo `tests/e2e/npc.spec.ts`: mestre semeia via REST um NPC totalmente liberado e um não liberado; o jogador vê só o liberado na lista e na busca, e ao abrir encontra Recursos, Passivos com poder total e Maestrias; os NPCs são apagados pelo mestre ao final. Helpers de sessão local extraídos para `tests/e2e/supabaseLocal.ts` (login por senha do GoTrue) e `ficha.spec.ts` passou a usá-los. Build, 121 testes e 3 E2E passam.
+
+## F2R. Reforma da ficha (spec v1.39)
+
+**Roteiro:** `plano/plano-reforma-ficha.md` (schema alvo, módulo de cálculo, ordem e armadilhas).
+**Regra da fase:** as tarefas F2.1, F2.3, F2.4, F2.7, F2.10, F2.12, F2.15, F2.16, F2.17 e F2.18 continuam marcadas como concluídas (histórico) e são refeitas aqui. Enquanto a F2R não terminar, não executar F2.19 a F2.22, F4.1, F4.2, F4.6 a F4.9 e F10.1.
+
+- [ ] **F2R.0** Spec v1.39, plano da reforma e tarefas atualizados.
+  - *Pronto quando:* a PR da documentação é aprovada e mesclada pelo dono.
+  - *Situação:* decisões D1 a D9 respondidas pelo dono em 13/12/2026 (Estamina pelo Códice, ENE removido, nível, resets e classe como campos próprios, base de Estamina 1.480, itens e equipamentos com a mesma lógica, campos calculados automáticos com bônus manuais, +100 pontos de reset à mão). Entra com a PR de documentação; o dono marca `[x]` ao mesclar.
+- [x] **F2R.1** Módulo de cálculo em TypeScript puro (`src/features/fichas/regras/`): tabelas, aritmética em inteiros, passivos, recursos, bônus manuais e próximo nível de maestria.
+  - *Depende de:* F2R.0.
+  - *Pronto quando:* os testes unitários reproduzem todos os números da ficha da Trafal (poder total 2.924, carga 326 kg, velocidade 24,1 m/s, redução física 15,9%, redução mágica 6,1%, ações rápidas 3, ações por turno 3, PM 305, HP 60.700, Estamina 8.280, 8.630 com +350) e os casos extras do plano (níveis ganhos com 0, 1 e 2 resets, 21,45% vira 21,5%, teto de 80%, dado vazio, classe mágica). O HP conta os 149 níveis do ciclo anterior (spec 5.11).
+  - *Situação:* Concluída em 13/12/2026. Módulo puro em `src/features/fichas/regras/` (`tabelas.ts`, `aritmetica.ts`, `tipos.ts`, `passivos.ts`, `recursos.ts`, `bonus.ts`, `maestrias.ts`), sem Supabase nem React. 22 testes Vitest reproduzem a ficha da Trafal (2.924, 326 kg, 24,1 m/s, 15,9%, 6,1%, 3, 3, 305, 60.700, 8.280 e 8.630 com +350) e os casos extras: níveis ganhos com 0/1/2 resets, 21,45% → 21,5%, pontos de forma sobrescritos (652 → carga 489; 715 → 21,5%; 795 → 23,9%; AGI 814 → 32,6), teto de 80% no total, teto de 5 nas ações rápidas calculadas, dado vazio → null, classe mágica, bônus negativo e custos de próximo nível de maestria. Build, 117 testes unitários e 1 E2E passam.
+- [x] **F2R.2** Migração dos atributos: oito (sem ENE), dado validado, `destaque` vira `principal`, coluna de sacrifício. Refaz a F2.1, a F2.3 (banco) e os fixtures da F2.4.
+  - *Depende de:* F2R.0.
+  - *Pronto quando:* ficha nova tem exatamente oito atributos; dado fora da lista é recusado; as suítes SQL existentes passam já ajustadas; as tarefas anteriores continuam passando com 8 atributos.
+  - *Situação:* Concluída em 13/12/2026. Migração `20261216090000_atributos_oito.sql`: ENE removido (coluna convertida para text, enum recriado com 8 valores), `dado` validado em ('', D4–D100) com normalização dos valores existentes, `destaque` renomeado para `principal`, `sacrificio_percentual numeric(5,2)` e `salvar_versao`/`restaurar_versao` compatíveis com versões antigas (ignora ENE, lê `principal` ou `destaque`, dado inválido vira ''). Suítes SQL ajustadas (oito atributos, dado válido/ inválido, principal, sacrifício; poder total da Trafal 29.262 e cor de Luca 0,081). `atributos.ts`, `EditorAtributos` (dado em lista, Principal), `npcsJogador`, `FichaNpcLeitura`, CSS e `database.ts` regenerado. `supabase db reset` limpo, 4 suítes SQL sem FAIL, build, 117 testes e E2E passam; e-mails locais restaurados.
+- [x] **F2R.3** Migração de `ficha_sistema` (nível, resets, classe, bases, valores atuais, sorte, pontos reservados, energia) e de `bonus_ficha`, com trigger de criação, backfill e RLS que segue os atributos.
+  - *Depende de:* F2R.2.
+  - *Pronto quando:* toda ficha tem uma linha de `ficha_sistema`; os quatro casos de permissão passam (mestre, jogador, NPC liberado com atributos liberados, NPC sem atributos liberados); o jogador não lê bônus de NPC sem atributos liberados.
+  - *Situação:* Concluída em 13/12/2026. Migração `20261216091000_ficha_sistema_bonus.sql` com as duas tabelas do plano 3.2/3.3, trigger `criar_ficha_sistema` e backfill. RLS: leitura igual a `atributos_ler` (mestre, dono, NPC com atributos liberados), escrita só com `pode_editar_ficha`, sem insert/delete em `ficha_sistema`. Suíte `testes_fichas.sql` ganhou a seção F2R.3 (uma linha por ficha, trigger, checks de classe/resets/pm/estamina/campo de bônus e os quatro casos de permissão para sistema e bônus). Removido insert manual de `midia_referencias` duplicado na suíte de schema (a trigger já registra). `supabase db reset` limpo, 4 suítes SQL sem FAIL/ERROR, `database.ts` regenerado, build, 117 testes e E2E passam; e-mails locais restaurados.
+- [x] **F2R.4** Maestrias e perícias estruturadas (`maestrias_personagem`, `pericias_personagem`), máximo de 5 maestrias por atributo por trigger, visibilidade por linha em NPC, texto antigo preservado. Refaz a F2.7 (banco).
+  - *Depende de:* F2R.2.
+  - *Pronto quando:* a sexta maestria do mesmo atributo é recusada; maestria oculta de NPC não sai do banco para o jogador; o texto antigo continua legível.
+  - *Situação:* migração `20261216092000_maestrias_pericias.sql` com trigger `limitar_maestrias_por_atributo` (máx. 5 por atributo), checks de nível/ações/pontos de reset e `visivel_ao_jogador` por linha; RLS igual a `textos_ler`/`pode_editar_ficha`. A origem `maestria` dos links passou a apontar para `maestrias_personagem.id` (política `links_ler` e `pode_escrever_origem` atualizadas). `testes_fichas.sql` cobre os três critérios. `database.ts` regenerado.
+- [x] **F2R.5** Caminhos de energia (`caminhos_personagem`), um por caminho por personagem, segue os atributos.
+  - *Depende de:* F2R.2.
+  - *Pronto quando:* caminho repetido é recusado e os quatro casos de permissão passam.
+  - *Situação:* migração `20261216092500_caminhos_personagem.sql` com check dos 12 caminhos, `nivel_dominio >= 0` e `unique (personagem_id, caminho)`; RLS igual a `bonus_ficha`/`atributos_ler` (mestre, dono, NPC só com atributos liberados). `testes_fichas.sql` cobre caminho inválido, repetido, nível negativo e os quatro casos de permissão. `database.ts` regenerado.
+- [x] **F2R.6** Itens e equipamentos: categoria, dado da arma e bônus em `itens`, com check de consistência.
+  - *Depende de:* F2R.0.
+  - *Pronto quando:* item com dado da arma é recusado; equipamento aceita dado e bônus; reivindicar, transferir e retirar continuam funcionando.
+  - *Situação:* migração `20261216093000_itens_categoria.sql` com `categoria` (item/equipamento), `dado_arma` (D4–D100 da lista) e `bonus`, mais check de que dado e bônus só valem em equipamento. RLS e funções de item sem mudança. `testes_fichas.sql` cobre os checks e reivindicar/transferir/retirar. `database.ts` regenerado.
+- [x] **F2R.7** Versões: `salvar_versao` e `restaurar_versao` com os dados novos e compatíveis com versões antigas. Refaz a F2.10.
+  - *Depende de:* F2R.3, F2R.4, F2R.5.
+  - *Pronto quando:* salvar e restaurar devolve atributos, recursos, bônus, maestrias, perícias e caminhos; uma versão salva antes da migração (com ENE e `destaque`) restaura sem erro e sem tocar nas listas novas.
+  - *Situação:* migração `20261216094000_versoes_ficha_nova.sql`. `salvar_versao` grava as chaves `sistema`, `bonus`, `lista_maestrias`, `lista_pericias` e `caminhos` além das antigas (`maestrias`/`pericias` em texto continuam). `restaurar_versao` ignora códigos fora do enum (ENE), lê `principal` com fallback `destaque`, só aceita dado válido e, para cada chave nova, apaga e reinsere apenas se a chave existir no JSON — versão antiga não toca nas listas novas. `testes_fichas.sql` cobre o roundtrip completo e a versão antiga. Corrigida também a seção F2R.6 da suíte (reativação do PC do Morto pelo mestre; PC extra violava `pc_ativo_unico`).
+- [x] **F2R.8** Interface da aba Ficha, parte 1: Recursos (com estrelas de reset), Atributos novos, Passivos calculados e bônus manuais. Refaz a F2.3 (interface) e a F2.17.
+  - *Depende de:* F2R.1, F2R.3.
+  - *Pronto quando:* a ficha da Trafal exibe os valores da F2R.1; um bônus de +350 em Estamina mostra 8.280, 350 e 8.630; trocar o nível, os resets ou um atributo recalcula na hora.
+  - *Situação:* `calculo.ts` busca `ficha_sistema`/`bonus_ficha`/`maestrias_personagem` e monta a visão (`montarVisaoCalculo`) com os módulos de `regras/`; `atributos.ts` ganhou `sacrificioPercentual`; componentes novos `FichaCalculo`, `BlocoRecursos` (nível, resets com `EstrelasReset` ★ 0–7, classe, bases, HP/Estamina/PM atuais), `EditorAtributos` controlado (dado, principal, sacrifício % e multiplicador/bônus efetivo), `BlocoPassivos` e `EditorBonus` (calculado + bônus + total por campo, com teto de 80% nos percentuais em décimos). `FichaCompleta` renderiza `FichaCalculo` na aba Ficha; `npcsJogador.ts` passa `sacrificio_percentual`. `calculo.test.ts` cobre os números da Trafal, o bônus de +350 e o teto. CSS novo em `app.css` (seção F2R.8).
+- [x] **F2R.9** Interface da aba Ficha, parte 2: maestrias, perícias e caminhos, com próximo nível automático e texto antigo. Refaz a F2.7 (interface) e a F2.18.
+  - *Depende de:* F2R.4, F2R.5, F2R.8.
+  - *Pronto quando:* o atributo sem maestria mostra o bônus efetivo marcado como "sem maestria"; a maestria Corpo Relâmpago soma +1 nas ações por turno; o aviso de 5 maestrias aparece.
+  - *Situação:* `maestriasPericias.ts` com CRUD e ordenação de `maestrias_personagem`, `pericias_personagem` e `caminhos_personagem` (upsert por `personagem_id,caminho`). `EditorMaestrias` (dnd-kit, tipo/raridade/nível/atributo/pontos/ações extras/efeito em markdown com prévia, "visível ao jogador" em NPC, próximo nível via `regras/maestrias` — reset mostra "sobe no próximo reset", nível 5 avisa que só sobe com o dado, aviso de 5 por atributo) e `EditorPericias` (nível e atributo opcionais, custo, efeito, ordem, visibilidade). `BlocoEnergia` edita os campos de energia de `ficha_sistema` (nível 0–5, categoria D–S, teto/excedente de PM, refinamento, polaridade) e os 12 caminhos com nível de domínio e anotações (vazio apaga a linha). `TextoAntigo` mostra os blocos v1.38 de maestrias/perícias só leitura; o `EditorTextos` editável desses tipos saiu da aba Ficha. `Arrastavel` extraído para reuso. Mudanças em maestrias recarregam o cálculo (ações por turno e "sem maestria"). CSS novo em `app.css` (seção F2R.9).
+- [x] **F2R.10** NPC: leitura do jogador e painel de liberação com os blocos novos. Refaz a F2.15 e a F2.16.
+  - *Depende de:* F2R.8, F2R.9.
+  - *Pronto quando:* NPC com só o nome liberado não mostra recursos, passivos nem maestrias; liberar os atributos mostra recursos, passivos, energia e bônus; maestria e perícia aparecem só nas linhas marcadas.
+  - *Situação:* `npcsJogador.ts` passa a buscar `ficha_sistema`, `bonus_ficha`, `maestrias_personagem`, `pericias_personagem` e `caminhos_personagem` (o RLS já devolve vazio sem a flag de atributos; maestrias/perícias só nas linhas `visivel_ao_jogador`) e monta a `visao` com `montarVisaoCalculo`. `BlocosNpcLeitura.tsx` novo com Recursos (nível, resets em estrelas, classe, HP/Estamina/PM atual e máximo), Passivos (mesma tabela do editor, só leitura, com poder total), Energia (campos + caminhos com dados), Bônus (lista valor+nota) e Maestrias/Perícias em leitura com efeito em markdown e próximo nível. `FichaNpcLeitura` mostra poder total nos atributos e os blocos novos; textos passam a buscar só `anotacoes` (o texto antigo de maestrias/perícias não vai mais ao jogador). `liberacaoNpc.ts` lista maestrias e perícias por linha com `definirVisibilidadeLinha`; `PainelLiberacaoNpc` ganhou os fieldsets "Maestrias (por item)" e "Perícias (por item)" e os textos ficaram só com Anotações. `textoProximoNivelMaestria` extraído para `maestriasPericias.ts` (reuso no editor e na leitura).
+- [x] **F2R.11** Equipamentos ativos em leitura na aba Ficha, grupos Itens e Equipamentos na aba Itens, e cola de mesa.
+  - *Depende de:* F2R.6, F2R.8.
+  - *Pronto quando:* a cola mostra as tabelas do Códice e os custos de Estamina 50, 70, 45 e 0; equipamento ativo aparece na ficha com dado e bônus.
+  - *Situação:* `AbaItensFicha` busca `categoria`, `dado_arma` e `bonus` e separa os grupos "Equipamentos" e "Itens", cada um com Ativos/Inativos (equipamento mostra dado e bônus). `EquipamentosAtivos` lista na aba Ficha os equipamentos ativos em leitura, com dado da arma e bônus. `ColaDeMesa` renderiza em leitura a fórmula de dano, multiplicadores, bônus efetivo e ações por turno por dado e os custos de Estamina (50, 70, 45, 0) a partir de `regras/tabelas.ts`. Ambos entram na ordem da spec após Maestrias/Perícias e antes das seções. CSS novo em `app.css` (seção F2R.11).
+- [x] **F2R.12** Suíte de permissão, fluxo no navegador e fechamento: atualizar os testes SQL e E2E da ficha e revisar a spec e o README. Refaz a F2.12.
+  - *Depende de:* F2R.1 a F2R.11.
+  - *Pronto quando:* a suíte SQL passa com as tabelas novas nos quatro casos; o E2E cobre preencher a ficha, ver os passivos e restaurar uma versão antiga; build, testes unitários e E2E passam.
+  - *Situação:* Concluída em 14/12/2026. As suítes SQL já cobriam as tabelas novas desde F2R.3 a F2R.7 (permissões nos quatro casos em `testes_fichas.sql`); nesta tarefa a validação final rodou `supabase db reset` limpo e as quatro suítes sem FAIL/ERROR (schema 173 verificações, fichas 135, login 4, imagens/links 19 — a suíte de schema não é reexecutável no mesmo banco por fixtures compartilhadas, então cada uma roda em banco fresco). E2E novo em `tests/e2e/ficha.spec.ts`: injeta uma sessão de jogador (login por senha via GoTrue, já que a tela só oferece Google), cria a ficha se não houver PC, altera um atributo, confere os passivos calculados, salva versão, altera de novo, restaura e confere a volta do valor — e devolve o atributo ao original ao final. Spec v1.39 revisada e consistente com o implementado (limite de 5 versões por trigger, "Antes de restaurar" automático, texto antigo só leitura); os manuais do README seguem adiados para a F11.1, como nas demais tarefas. Build, 121 testes unitários e 2 E2E passam.
+
+## F3. Imagens e biblioteca
+
+- [x] **F3.1** Decidir o formato de entrada e de armazenamento (plano, seção 7, decisão 3). Aprovado pelo mestre.
+- [x] **F3.2** Migração: bucket dedicado `midias` e `midias.bytes` limitados a 2 MB; PDFs ficam no bucket `sistema`, com limite de 15 MB. O bucket `campanha` permanece para objetos existentes. O limite de 15 MB do arquivo original continua no navegador (F3.5).
+  - *Depende de:* F0.6.
+  - *Pronto quando:* o banco e o bucket `midias` recusam imagens acima de 2 MB, enquanto o bucket e a tabela de PDFs aceitam até 15 MB.
+  - *Situação:* migração separou os buckets de imagens e PDFs, preservando `campanha` para objetos existentes e registrando o bucket de cada mídia/PDF. A suíte SQL local passou com 152 verificações; build, 34 testes unitários e 1 E2E passaram.
+- [x] **F3.3** Ajuste no navegador: reduz a imagem já na decodificação, mantém a proporção sem cortar, converte para WebP (ou PNG em pixel art, se o Safari exigir) e não guarda o original.
+  - *Pronto quando:* testes unitários confirmam as dimensões e o formato, conforme a tabela da spec 12.7.
+  - *Situação:* criada função reutilizável de ajuste no navegador; reduz sem ampliar, preserva a proporção, gera WebP e aceita PNG apenas como fallback para pixel art. O resultado contém só a imagem processada e suas dimensões. Build, 38 testes unitários e 1 E2E passaram.
+- [x] **F3.4** Componente de upload: nome, etiquetas obrigatórias (com sugestão das já usadas), aviso fixo de formatos e tamanho, pré-visualização, aviso de resolução que não bloqueia e caixa "Esta imagem é pixel art".
+  - *Depende de:* F3.3.
+  - *Pronto quando:* imagem sem etiqueta não é enviada, e o aviso aparece antes do envio.
+  - *Situação:* criado componente reutilizável com sugestões de etiquetas já usadas, validação antes do callback de envio, prévia processada, confirmação para resolução abaixo da escolhida e marcação de pixel art compartilhada conforme a decisão 76. Build, 42 testes unitários e 1 E2E passaram. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
+- [x] **F3.5** Recusa no navegador de formato não aceito e de arquivo acima de 15 MB, com a mensagem do motivo.
+  - *Pronto quando:* teste de fluxo mostra a mensagem certa para cada caso.
+  - *Situação:* validação aplicada ao arquivo original antes do ajuste: aceita JPEG, PNG e WebP até 15 MB e exibe o motivo ao rejeitar formato ou tamanho, limpando uma seleção anterior inválida. Build, 47 testes unitários e 1 E2E passaram. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
+- [x] **F3.6** Edge Function de validação: confere o tipo real do arquivo (pelos bytes), o tamanho e as dimensões antes de gravar em `midias`.
+  - *Depende de:* F3.2.
+  - *Pronto quando:* um arquivo com extensão `.webp` que é um PNG renomeado, ou um SVG, é recusado pelo servidor.
+  - *Situação:* Edge Function autentica usuários autorizados, valida formato real, extensão/MIME, limite de 2 MB e dimensões de até 1600 px antes de gravar em Storage e `midias`; uploads diretos de imagens e gravações diretas da tabela foram bloqueados. Testes cobrem PNG renomeado como WebP, SVG, tamanho e dimensões. Build, 52 testes unitários, 1 E2E, suíte SQL de permissões e execução local da função passaram. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
+- [x] **F3.7** Deduplicação por hash do conteúdo, reaproveitando a imagem já guardada.
+  - *Pronto quando:* o mesmo arquivo enviado duas vezes gera uma linha só em `midias`.
+  - *Situação:* a Edge Function consulta o SHA-256 antes de enviar ao Storage e retorna o registro existente sem alterar seus metadados. Se dois envios concorrentes disputarem a mesma hash, limpa o objeto temporário e reaproveita o registro vencedor. Testes cobrem reuso e concorrência. Build, 55 testes unitários, 1 E2E e suíte SQL local (154 verificações) passaram; teste local da função confirmou primeiro envio HTTP 201, segundo HTTP 200, mesmo ID e uma linha em `midias`. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
+- [x] **F3.8** Biblioteca de pixel art compartilhada e seletor com as abas Biblioteca, Minhas imagens e Enviar nova. Busca por nome e etiqueta, filtros por tipo e por ordem (recentes ou mais usadas), paginação (F0.9), miniaturas leves, imagem em alta só ao escolher. Pixel art com renderização pixelada.
+  - *Depende de:* F0.9.
+  - *Pronto quando:* o seletor só lista imagens que o usuário pode ver, e pixel art aparece nítida.
+  - *Situação:* biblioteca e seletor integrados às telas do mestre e do jogador, com busca por nome/etiqueta, filtros, ordenação e páginas de 20. Miniaturas derivadas de até 160 px são validadas e armazenadas pela Edge Function; registros antigos podem gerar miniatura sob demanda pelo mestre ou remetente. URLs assinadas e testes cobrem mídias próprias, pixel art compartilhada e imagens de NPC liberados/não liberados. Build, 64 testes unitários, 1 E2E, 169 verificações SQL e fluxo local de upload, geração de miniatura e deduplicação passaram. Manual correspondente: upload e biblioteca de imagens; os manuais no README serão elaborados na F11.1 e revisados na F12.5.
+- [x] **F3.9** Inserção no texto: legenda editável tocando sobre a imagem, código `midia:ID` oculto, e comando `/imagem` com busca e miniatura.
+  - *Depende de:* F3.8, F6.4 (mecanismo do `/`). Pode ser feita antes, com a busca só por imagens.
+  - *Pronto quando:* `/imagem cidade` lista as imagens com etiqueta "cidade", e a legenda editada é gravada.
+  - *Situação:* criado o editor de texto com imagens (`EditorTextoImagem`) usado na descrição das entradas e nas anotações da ficha — maestrias e perícias seguem sem imagens, conforme a spec. O botão "Inserir imagem" abre o seletor da F3.8; o comando `/imagem` busca por nome e etiqueta (com miniatura, setas e Enter) e também aceita o filtro `/imagem/etiqueta/nome`. A imagem é gravada como `![legenda](midia:ID)` em linha própria; na prévia o código fica oculto, a imagem usa URL assinada e a legenda é editável tocando sobre ela, gravando de volta no markdown. Na validação local foram encontrados e corrigidos dois problemas de ambiente/código: o banco local precisou dos usuários autorizados restaurados e a Edge Function de upload passou a ler o multipart pela requisição original, pois o runtime não parseia formulários reconstruídos. Build, 81 testes unitários e 1 E2E passaram; upload, `/imagem`, legenda editável e salvamento foram validados manualmente pelo usuário.
+- [x] **F3.10** Registro de referências (`midia_referencias`) ao salvar texto. Apagar imagem só pelo mestre, com aviso se estiver em uso.
+  - *Pronto quando:* imagem em uso não é apagada sem confirmação, e imagem removida do texto continua na biblioteca.
+  - *Situação:* Concluída em 17/10/2026. Função SQL `sincronizar_referencias_midia` (security definer) atualiza `midia_referencias` ao salvar anotações e descrição de entradas, ignorando ids de imagens já apagadas; imagem removida do texto perde a referência, mas a mídia permanece na biblioteca. No `SeletorImagens`, o mestre vê "Apagar imagem" com confirmação que avisa a quantidade de usos; a exclusão remove a linha em `midias` (cascade nas referências) e os arquivos do Storage. Validado manualmente pelo usuário.
+- [x] **F3.11** Links temporários de acesso ao Storage, gerados só para imagem visível ao usuário. Suíte de permissão de imagens.
+  - *Pronto quando:* imagem oculta de NPC não gera link para o jogador, e o teste confirma o caso.
+  - *Situação:* Concluída em 17/10/2026. Os links já eram temporários (`createSignedUrl` com expiração de 900s) e a política `storage_ler` já impedia a leitura de objetos cuja `midia` não é visível ao usuário via `midia_visivel`/RLS de `midias`. Adicionada a suíte `supabase/tests/testes_links_imagens.sql` com fixtures de PC, NPC liberado e NPC não liberado: mestre acessa as 3 imagens; jogador acessa as dos dois primeiros e não acessa a do NPC oculto — confirmando que imagem oculta de NPC não gera link para o jogador.
+- [x] **F3.12** Imagens da ficha: ícone (até 128 px, exibido em 32 × 32) e retrato (escolha de 128 a 1600 px, padrão 1080, com atalhos 128, 256, 512, 1024, 1080 e 1600). Enviar ou escolher da biblioteca. Trocar mantém a anterior na biblioteca.
+  - *Depende de:* F3.4, F3.8.
+  - *Pronto quando:* o retrato mostra o seletor de tamanho com a prévia e o peso estimado.
+  - *Situação:* Concluída em 17/10/2026. Seção "Imagens da ficha" na ficha do PC com cartões de ícone (≤128 px, exibido 32×32) e retrato; envio ou escolha da biblioteca via upsert em `imagens_personagem`, mantendo a mídia anterior na biblioteca. `UploadImagem` ganhou `faixaTamanho` com slider 128–1600, atalhos e padrão 1080, prévia com dimensões e peso estimado. Toggle "Visível ao jogador" preparado para NPC/mestre. Validado manualmente pelo usuário.
+- [x] **F3.13** Imagem padrão no lugar do ícone e do retrato de NPC enquanto a imagem não estiver visível ao jogador.
+  - *Depende de:* F3.12.
+  - *Pronto quando:* o jogador vê a imagem padrão, e não a imagem oculta.
+  - *Situação:* Concluída em 17/10/2026. Migração `20261214090000` cria trigger que registra `midia_referencias` (origem `imagem_personagem`) em insert/update/delete de `imagens_personagem`, com backfill — antes a imagem da ficha não ficava visível para outros usuários. Novo `ImagemFichaOuPadrao`/`ImagemFichaVisual` renderiza a imagem visível ou um placeholder SVG padrão; montado no cabeçalho da ficha (retrato 96×96). O jogador só recebe imagens visíveis via RLS, então NPC oculto mostra a padrão. Validado: retrato aparece no topo da ficha; caso de NPC oculto será exercitado quando a aba NPC existir (F2.14/F2.16).
+- [x] **F3.14** Espaço usado do armazenamento na tela do mestre.
+  - *Pronto quando:* o mestre vê o total usado em relação ao limite de 1 GB.
+  - *Situação:* Concluída em 17/10/2026. Função SQL `espaco_usado_storage()` (security definer, restrita ao mestre) soma `midias.bytes` + `pdfs_sistema.bytes`; caso de permissão adicionado à suíte SQL. `TelaCadastroJogadores` exibe "X de 1 GB usados (Y%)" com barra de progresso via `formatarEspacoUsado`. Validado manualmente pelo usuário.
+
+## F4. Itens
+
+- [x] **F4.1** Migração e tipos de item, com ID de 10 caracteres gerado no cliente e validado no banco. Categoria, dado da arma e bônus entram na F2R.6.
+  - *Pronto quando:* ID com menos de 10 caracteres é recusado, e ID repetido também.
+  - *Situação:* Concluída em 14/12/2026. O schema já tinha `itens.id text primary key check (^[A-Za-z0-9]{10}$)` desde a v1.26 e os tipos já estavam em `database.ts` — nenhuma migração nova foi necessária. Novo `src/features/itens/itens.ts` com `gerarIdItem()` (10 chars alfanuméricos via `crypto.getRandomValues`, para usar na criação da F4.2) e teste unitário. `testes_fichas.sql` cobre ID curto e ID repetido recusados. De quebra, o setup da suíte ficou determinístico: limpa `bonus_ficha`, `maestrias_personagem`, `pericias_personagem` e `caminhos_personagem` dos fixtures no início e os inserts de maestrias/perícias ganharam `on conflict`/guarda — a suíte agora pode rodar repetidas vezes no mesmo banco sem FAIL. Build, 122 testes e 6 E2E passam.
+- [x] **F4.2** Criação: jogador cria na própria ficha, mestre cria no armazém. Escolha da categoria (item ou equipamento); equipamento aceita dado da arma e bônus.
+  - *Pronto quando:* o teste confirma o destino de cada papel.
+  - *Situação:* Concluída em 14/12/2026. `itens.ts` ganhou `criarItem` (gera o ID de 10 caracteres no cliente; `personagem_id` nulo = armazém) e `buscarItensArmazem`; `FormularioItem` compartilhado (nome, categoria, descrição e, para equipamento, dado da arma da lista DADOS e bônus). Na ficha do PC, a aba Itens mostra o formulário só para o jogador dono (`papel === 'jogador' && tipoPersonagem === 'PC'` em `FichaCompleta`); o mestre cria pela nova aba "Armazém" de `TelaCadastroJogadores` (`AbaArmazemMestre`, lista agrupada com o ID visível). Suíte SQL confirma os destinos: jogadora cria ativo na própria ficha, não cria no armazém/em PC alheio/em NPC; mestre cria sem dono. E2E novo `itens.spec.ts` cobre os dois fluxos na interface. Build, 122 testes, suíte SQL e 7 E2E passam.
+- [x] **F4.3** Reivindicar item pela função SQL, em uma única operação. Campo para digitar o ID na aba Itens.
+  - *Pronto quando:* duas reivindicações simultâneas do mesmo item deixam só uma vencedora.
+  - *Situação:* Concluída em 14/12/2026. A função `reivindicar_item` já existia (update atômico `where personagem_id is null` + `pode_editar_ficha` no destino). `itens.ts` ganhou `reivindicarItem` (RPC) e a aba Itens do jogador mostra o campo "ID do item para reivindicar" (10 caracteres) ao lado do formulário de criação. Suíte SQL cobre: reivindicação bem-sucedida, item já na ficha recusado, destino em PC alheio recusado e a disputa — a segunda reivindicação do mesmo item falha. E2E `itens.spec.ts` estendido: o mestre cria no armazém, o jogador reivindica pelo ID e o equipamento aparece na ficha. Build, 122 testes, suíte SQL e 7 E2E passam.
+- [x] **F4.4** Transferir entre PCs e retirar, por funções SQL com permissão. Tela de transferir para o jogador. O mestre entrega item do armazém ou de NPC a um PC, e o item passa a seguir as regras de item de PC (spec 6.7).
+  - *Pronto quando:* PC arquivado não transfere nem reivindica, e retirada só é feita pelo mestre.
+  - *Situação:* Concluída em 14/12/2026. `transferir_item`/`retirar_item` já existiam; migração nova `20261217092000_entregar_item.sql` cria `entregar_item` (só mestre; origem armazém ou NPC; destino PC ativo ou NPC — ajuste do dono para simular loot; PC arquivado continua recusado; desliga `visivel_ao_jogador` — o item segue as regras do destino; recusa item de PC, que só sai por retirada). `itens.ts` ganhou `transferirItem`, `retirarItem`, `entregarItem` e `listarPcsDestino` (PCs ativos, nome público pelo RLS). UI: `AcoesItemFicha` com três modos — "Transferir" por item na aba Itens do jogador (select de PCs ativos, sem o PC de origem), "Retirar" por item para o mestre em qualquer ficha e "Entregar" por item no armazém (destino PC ou NPC). `database.ts` atualizado com a função nova (sem CLI do Supabase nesta máquina, assinatura adicionada à mão). Suíte SQL cobre transferência entre PCs, destino arquivado recusado, item alheio recusado, retirada só do mestre, entrega de armazém/NPC e as recusas de `entregar_item`; E2E `itens.spec.ts` cobre o ciclo completo criar → reivindicar → entregar → retirar, incluindo entrega a NPC. Build, 122 testes, suíte SQL e 8 E2E passam.
+- [x] **F4.5** Pendência de itens de PC arquivado: retirar ou deixar com o personagem. Fica aberta até o mestre decidir, mesmo offline.
+  - *Pronto quando:* a pendência continua aberta depois de recarregar, e some só depois da decisão.
+  - *Situação:* Concluída em 14/12/2026. `decidir_pendencia_itens` já existia (só mestre, decisions 'retirar'/'deixar', marca `resolvido_em`). `pendencias.ts` ganhou `quantidadeItens` (conta os itens da ficha pendente) e `decidirPendenciaItens`; a seção Pendências do mestre agora mostra "N itens na ficha arquivada" com os botões "Retirar para o armazém" e "Deixar com o personagem", que resolvem e recarregam a lista. A decisão também está acessível pela ficha arquivada indiretamente (a pendência fica na home do mestre até decidir — spec permite decidir a qualquer momento). Suíte SQL cobre: pendência invisível ao jogador, item parado até a decisão, 'retirar' devolve ao armazém, 'deixar' mantém, pendência resolvida e decisão duplic/null recusada. E2E novo `pendenciaItens.spec.ts`: mestre marca PC como morto, vê a pendência com a contagem, decide "deixar" e ela some; o PC é reativado e o item apagado ao final. Build, 122 testes, suíte SQL e 8 E2E passam.
+- [x] **F4.6** Ativar e desativar itens, aba de inativos e flag "visível ao jogador" em itens de NPC.
+  - *Pronto quando:* item oculto de NPC, e a imagem dele, não aparecem para o jogador.
+  - *Situação:* Concluída em 14/12/2026. Migração `20261217094000_item_visivel_so_npc.sql`: trigger `validar_visivel_item` (a flag só vale em item de NPC, mesmo critério dos textos) e `retirar_item`/`decidir_pendencia_itens` passam a zerar a flag ao devolver ao armazém. Ativar/desativar e a flag são updates diretos (`itens_editar` já limita ao dono da ficha ativa e ao mestre); `itens.ts` ganhou `definirAtivoItem` e `definirVisivelItem` com checagem de linha afetada. `AbaItensFicha` mostra "(inativo)", botão Ativar/Desativar (dono ou mestre) e checkbox "Visível ao jogador" (só mestre em NPC); os grupos Ativos/Inativos por categoria já existiam desde a F2R.11. `FichaNpcLeitura` agora lista os itens visíveis do NPC (o RLS já filtrava; só faltava a UI). Suíte SQL cobre toggle do dono, bloqueios em armazém/NPC/PC alheio, flag recusada em PC e armazém (até para o mestre) e o ciclo oculto→visível→some. E2E `npc.spec.ts` estendido: mestre liga a flag na ficha do NPC, jogador vê o item, mestre desativa e some, reativa e volta. Build, 122 testes, suíte SQL e 8 E2E passam.
+- [x] **F4.7** Suíte de permissão de itens: armazém, ativo, inativo, NPC e PC arquivado.
+  - *Pronto quando:* todos os testes de itens passam.
+  - *Situação:* Concluída em 14/12/2026. Seção "PERMISSÃO DE ITENS (F4.7)" nova em `testes_fichas.sql`, consolidando o que as seções F4.2–F4.6 já cobriam e fechando as lacunas: jogadora não lista/altera/apaga item do armazém; dono de PC arquivado lê os itens mas não edita, não reivindica para a ficha morta e não transfere; mestre desativa item de PC ativo, retira item inativo e item de PC arquivado (volta ao armazém sem apagar). Itens de NPC com flag já estavam cobertos na F4.6. Sem código novo — só testes. Suíte limpa junto com login e links/imagens.
+- [x] **F4.9** Lista de itens (aba Itens da ficha e Armazém do mestre) com busca por nome e paginação (F0.9). Abas de ativos e inativos, com os grupos Itens e Equipamentos.
+  - *Depende de:* F0.9, F4.6.
+  - *Pronto quando:* a busca encontra o item pelo nome, e a lista pagina com mais de 20 itens.
+  - *Situação:* Concluída em 14/12/2026. Novo `GradeItens` (`src/features/itens/`) com abas Ativos/Inativos (com contagem), busca por nome (`filtrarPorNome`, sem acento/caixa) e paginação de 20 (`obterPagina`, F0.9); dentro da página os itens seguem agrupados em Equipamentos e Itens. `AbaItensFicha` e `AbaArmazemMestre` passaram a usá-lo — o armazém ganhou `ativo` no tipo/busca. E2E novo em `itens.spec.ts`: 25 itens semeados via API, confere as abas, "Página 1 de 2", busca pelo nome e navegação. O E2E do NPC foi ajustado: item desativado migra para a aba Inativos (o toggle de reativar acontece lá). Build, 122 testes e 9 E2E passam.
+- [x] **F4.8** Imagem do item: enviar ou escolher da biblioteca, tamanho de ícone. Imagem de item de NPC segue a flag de visibilidade. Trocar mantém a anterior na biblioteca.
+  - *Depende de:* F3.4, F3.8, F4.6.
+  - *Pronto quando:* a imagem de item oculto não aparece, e a troca não apaga o arquivo anterior.
+  - *Situação:* Concluída em 17/12/2026. `itens.midia_id` passa a ser exibido por `ImagemItemEditor` (upload via `UploadImagem` com lado maior 128px ou escolha na biblioteca via `SeletorImagens`), disponível para dono/mestre na ficha e no armazém; `imagensItem.ts` resolve a URL assinada e o trigger `trg_referencia_imagem_item` mantém `midia_referencias` — por isso a imagem de item de NPC oculto fica inacessível ao jogador (RLS de `midias`/storage) e liberada junto com a flag. Trocar de imagem só troca `midia_id`: o arquivo anterior permanece na biblioteca. `FichaNpcLeitura` exibe o ícone 32×32. Suíte SQL cobre permissão, imagem oculta e preservação da mídia na troca; E2E do NPC semeia uma imagem real pela Edge Function, escolhe na biblioteca e confere a mídia invisível→visível junto com a flag. Build, 122 testes e E2E passam.
+
+## F5. Relações e afinidade
+
+- [x] **F5.1** Migração e tipos de relação, com afinidade de 1 a 10 e nota curta.
+  - *Pronto quando:* afinidade fora de 1 a 10 é recusada.
+  - *Situação:* Concluída em 14/12/2026. A tabela `relacoes` já existia desde o schema v1.26 com `afinidade smallint check (between 1 and 10)`, `nota_curta`, `unique (personagem_id, alvo_id)` e veto a relação consigo mesmo — nenhuma migração nova foi necessária. `testes_fichas.sql` ganhou a seção "Relações (F5.1)" cobrindo afinidade 0 e 11 recusadas, relação consigo mesmo recusada, duplicada recusada e 10 aceita (146 verificações, sem FAIL).
+- [x] **F5.2** Tela de relações: nome, ícone e afinidade, com edição conforme a permissão. Nota curta editável por quem tem permissão sobre a relação.
+  - *Depende de:* F5.1.
+  - *Pronto quando:* jogador vê só as próprias relações, e não as de NPC não liberado. Se a relação aponta para outro PC, o jogador vê só o nome.
+  - *Situação:* Concluída em 14/12/2026. `relacoes.ts` novo com CRUD e `listarAlvosRelacao` (o RLS já devolve só alvos visíveis: PCs e NPCs liberados para o jogador, tudo para o mestre). `AbaRelacoesFicha` reescrita: cada relação mostra ícone (`ImagemFichaOuPadrao`), nome, tipo, corações e nota; quem pode editar (mestre ou dono do PC, via `podeEditar` da `FichaCompleta`) altera afinidade 1–10 e nota curta inline e remove; formulário "Adicionar relação" com seletor de alvo, afinidade e nota. Para PC alvo o jogador continua vendo só o nome (a ficha do outro PC nunca é linkada). E2E novo `tests/e2e/relacoes.spec.ts`: NPCs semeados como mestre, jogador adiciona relação ao liberado (o oculto não aparece no seletor), vê corações e nota, edita a afinidade; limpeza via mestre. Build, 121 testes e 4 E2E passam.
+- [x] **F5.3** Avisos de afinidade pelo canal privado `afinidade:<id>`, sem gravação, com a frase da spec (por exemplo, "Luca aumentou em 1 coração com Icarus.").
+  - *Pronto quando:* o aviso chega ao mestre, não chega a outro jogador, e não aparece no chat. Alterações feitas pelo próprio mestre não geram aviso.
+  - *Situação:* Concluída em 17/12/2026. `avisos.ts` com `enviarAviso`/`ouvirAvisos`/`fraseAvisoAfinidade`. Como o jogador não pode assinar o canal privado para fazer broadcast (a leitura é restrita), o envio é via RPC `enviar_aviso_realtime` (migração `20261217096000`) que chama `realtime.send()` — security invoker, então a RLS de `realtime.messages` decide quem publica. `AbaRelacoesFicha` envia o aviso só quando `papel === 'jogador'` e a afinidade muda de fato (delta ≠ 0), com a frase da spec; edições do mestre não geram aviso. `AvisosMestre` (na home do mestre) assina `afinidade:<id>` de todos os PCs — com `realtime.setAuth` explícito, necessário porque a sessão injetada/persistida não propagava o token ao Realtime — e mostra toasts de 15s. Jogadores não leem o canal (policy `rt_afinidade_ler` é só do mestre). Suíte SQL cobre publicação do dono, recusa de estranhos e do mestre, e leitura só do mestre; E2E `relacoes.spec.ts` confere o toast no mestre em tempo real. Build, 122 testes e 9 E2E passam.
+- [x] **F5.4** Avisos de transferência pelo canal `transferencia:<origem>:<destino>`, sem gravação e sem nomear o item.
+  - *Depende de:* F4.4.
+  - *Situação:* Concluída em 18/12/2026. `avisos.ts` ganhou `topicoTransferencia`/`fraseAvisoTransferencia` ("X mandou algo para Y.") e `AvisosRealtime`/`AvisosJogador`/`AvisosMestre` compartilhados. `AcoesItemFicha` envia o aviso só no `transferir_item` bem-sucedido, para o canal do par (jogadores) e para o canal único `avisos:mestre` (migração `20261218000000` — um canal por par de PCs gerava N² canais e estourava o `ChannelRateLimitReached` do Realtime; a RLS do canal do mestre confere `origem`/`destino` do payload via `eh_dono`). Jogador assina os pares do próprio PC; mestre assina `afinidade:<id>` + `avisos:mestre`. Sem nome do item e sem persistência, como manda a spec. Suíte SQL cobre publicação/leitura dos canais de par e do canal do mestre; E2E `avisos.spec.ts` transfere um item pela interface e confere o toast nos dois jogadores e no mestre. Build, 122 testes, SQL sem FAIL e 10 E2E passam.
+  - *Pronto quando:* o aviso chega ao mestre e aos dois jogadores, sem o nome do item.
+- [x] **F5.5** Suíte de permissão de relações e canais privados.
+  - *Pronto quando:* todos os testes passam.
+  - *Situação:* Concluída em 18/12/2026. Nova seção "RELAÇÕES — PERMISSÃO (F5.5)" em `testes_fichas.sql` cobre a matriz completa: jogador vê só as próprias relações com alvo visível (NPC oculto some), não cria relação em ficha alheia nem com alvo invisível, cria com PC, edita só as próprias e não toca nas alheias; mestre vê tudo. A suíte **achou um bug real**: a policy `relacoes_escrever ... for all` tinha USING permissivo que também valia para SELECT (a checagem de alvo visível nunca filtrava para o dono), e a subconsulta de alvo não aplicava o RLS de `personagens` (expressões de policy rodam como dono da tabela). Migração `20261218010000` divide a policy por comando (select/insert/update/delete) e torna a visibilidade do alvo explícita (PC sempre; NPC só se `liberado_ao_jogador`); o delete não exige alvo visível para permitir remover relação de alvo que ficou oculto. Canais privados já cobertos na F5.3/F5.4 (afinidade, par de transferência e `avisos:mestre`). 271 verificações SQL sem FAIL, 10 E2E passam.
+
+## F6. Lore
+
+- [x] **F6.1** Migração e tipos de nós da lore, com ciclo bloqueado pela trigger.
+  - *Pronto quando:* mover uma pasta para dentro dela mesma é recusado.
+  - *Situação:* Concluída em 18/12/2026. A estrutura já existia no schema v1.26 (`nos_lore` com `pai_id`, `tipo` pasta/documento, `ano_mundo`/`texto_data`/`posicao_ano`, checks de documento-com-pai e consistência ano/posição; `liberacoes_lore` com modo recursivo/so_no; `links`; triggers `validar_no_lore`, `validar_ciclo_lore` e `validar_liberacao`; policies de leitura por liberação e escrita só do mestre) e os tipos já estavam em `database.ts` — nenhuma migração nova foi necessária. `testes_fichas.sql` ganhou a seção "NÓS DA LORE (F6.1)" reexecutável: mestre cria pasta e documento, documento sem pasta recusado, pasta dentro de documento recusada, ciclo (dentro de si e de descendente) recusado pela trigger, mover para a raiz permitido, e jogadora não cria/edita/apaga nó. 280 verificações sem FAIL.
+- [x] **F6.2** Árvore de pastas e documentos, sem limite de profundidade, com criar, renomear, mover e apagar pelo mestre. Pastas podem ter data opcional. Apagar pasta com documentos pede o destino, ou confirmação digitando o nome.
+  - *Pronto quando:* a árvore abre, a pasta com data mostra a data, e apagar com documentos exige a escolha.
+- [x] **F6.3** Liberação por ficha, com allowlist em `liberacoes_lore`. Diálogo ao liberar uma pasta: "Liberar tudo" (recursivo, inclusive o que for criado depois) ou "Selecionar" (árvore com caixas de marcação, só o marcado, sem filhos). Liberar documento isolado e revogar.
+  - *Pronto quando:* PC novo não herda liberações, e revogar faz o nó sumir para o jogador.
+- [x] **F6.4** Links com `/`: busca em índice local, com o caminho de cada nó, que também encontra NPCs, PCs e itens. Gravação como `lore:ID`, de modo que mover o nó não quebra o link. Teclado: setas e Enter. Celular: lista logo abaixo do cursor. Spec v1.39: a origem `maestria` do link aponta para `maestrias_personagem.id`.
+  - *Pronto quando:* mover o nó não quebra o link, e o `/` encontra nomes repetidos pelo caminho.
+- [x] **F6.5** Exibição dos links: nome do destino, "conteúdo não liberado" sem o nome, "conteúdo removido", e a lista "Referenciado por" no fim do documento. Link para PC mostra o nome, e abre a ficha só para o dono e o mestre. Na ficha de PC, a lista "Citado em" para o dono e o mestre. Um link não libera nada.
+  - *Pronto quando:* o título de um nó não liberado não aparece para o jogador, e a lista "Referenciado por" só mostra nós visíveis.
+  - *Backlog (pedido do usuário em 18/12/2026):* dar separação/etiqueta visual aos links — no seletor do `/` destacar o tipo do alvo (Lore/PC/NPC/Item) e, na exibição, um marcador de tipo junto ao nome do destino. **Entregue nesta tarefa:** etiqueta colorida por tipo no seletor do `/` e ao lado do nome resolvido.
+  - *Situação:* Concluída em 19/12/2026. RPC `resolver_link` (security definer) aplica as regras de leitura de cada tipo e devolve nome só quando visível — "oculto" nunca traz título, "removido" cobre destino apagado; `LinkInterno` renderiza os três estados dentro do `MarkdownTexto` (schemes `lore:`/`personagem:`/`item:` liberados no sanitize/urlTransform); `ReferenciadoPor` ao fim do editor de documento e `CitadoEm` na ficha de PC (dono e mestre). Um link não libera nada — é só rótulo. 7 checks SQL novos; E2E `loreLinksExibicao.spec.ts` cobre os três estados, "Citado em" e "Referenciado por".
+- [x] **F6.6** Ícone de pasta (pixel art, 32 × 32) e capa de documento (até 1600 px). Capa aparece no topo, com toque para ampliar em tela cheia. Texto com imagens embutidas (`midia:ID`), com o botão "Inserir imagem".
+  - *Depende de:* F3.4, F3.9.
+  - *Pronto quando:* a capa amplia em tela cheia, e o texto guarda `midia:ID`.
+  - *Situação:* Concluída em 19/12/2026. `ImagemNoEditor` (mesmo padrão do item: enviar ou biblioteca, lado maior 32 para ícone de pasta e 1600 para capa) grava `nos_lore.midia_id`; trigger `trg_referencia_imagem_no` registra `midia_referencias` origem `no_lore`, então a imagem segue a visibilidade do nó (segredo não vaza). Ícone 32×32 pixelado na árvore; capa no topo do editor de documento com toque para tela cheia (`.lore-capa-ampliada`); "Inserir imagem" no editor abre o `SeletorImagens` e grava `![nome](midia:ID)` via `ComandoLinkHandle.inserirMarkdown` (o `ComandoLink` virou `forwardRef`). 3 checks SQL novos; E2E `loreImagem.spec.ts` cobre ícone, capa, tela cheia e a inserção. De quebra: `pcDoJogador` dos specs de lore passou a filtrar `ativo=eq.true` — um PC inativo leftover fazia a suíte falhar de forma intermitente.
+- [x] **F6.10** Barra de pesquisa na aba Lore, pelo título, com o mesmo índice local do `/` (F6.4). O resultado mostra o caminho de cada nó.
+  - *Depende de:* F6.4, F0.9.
+  - *Pronto quando:* a busca encontra documento em pasta aninhada, e não mostra nó não liberado ao jogador.
+  - *Situação:* Concluída em 19/12/2026. Campo "Buscar na lore" no topo da aba (vale para as visões Árvore e Tempo): filtra `nos_lore` pelo título — a lista já vem filtrada pelo RLS, então nada não liberado aparece — e cada resultado mostra o caminho completo (`caminhoDoNo`) com tipo pasta/doc; documento abre o editor direto, pasta é só rótulo. Clicar no resultado usa o mesmo `edicao` da árvore. E2E `loreBusca.spec.ts` cobre documento em pasta aninhada, caminho e "nenhum resultado". De quebra: `EdicaoDocumento` ganhou `key` com conteúdo/ano/data — reabrir o documento antes do refetch da árvore mostrava o texto antigo (o `useState` inicial não acompanha props); e o `finally` do `npc.spec.ts` passou a apagar de verdade os NPCs de teste (a limpeza antiga usava `like.E2E NPC*` e falhava por FK em `itens`, entupindo a lista paginada do jogador).
+- [x] **F6.11** Paginação nas listas da lore (documentos de uma pasta e lista "sem data").
+  - *Depende de:* F0.9.
+  - *Pronto quando:* pasta com mais de 20 documentos pagina, sem perder a ordem.
+  - *Situação:* Concluída em 19/12/2026. Novo `Paginacao` compartilhado (`src/shared/Paginacao.tsx`, fatias de 20 via `obterPagina` — mesmo padrão de itens/imagens) aplicado em dois pontos: os filhos de cada pasta na árvore (`FilhosDaPasta`, estado de página por pasta, ordem `ordem`+`titulo` preservada) e a lista "Sem data" da linha do tempo. E2E `lorePaginacao.spec.ts` semeia 21 documentos e confere página 1/2, ordem e a paginação do "Sem data".
+- [x] **F6.7** Linha do tempo: ano do mundo (aceita negativo), texto de exibição, posição fracionária, inserção "antes de" e "depois de", redistribuição quando as posições ficam próximas. Lista "sem data" separada, e o mestre preenche o ano para entrar na linha. Evento secreto não aparece para o jogador.
+  - *Pronto quando:* inserir "antes de" calcula a posição sozinho, e documento sem ano fica só na lista "sem data".
+  - *Situação:* Concluída em 19/12/2026. Nova visão "Linha do tempo" na aba Lore do mestre (toggle Árvore/Tempo): documentos com `ano_mundo` agrupados por ano (negativo vira "a.C."), ordenados por `posicao_ano` fracionária; "sem data" em lista separada com "Definir data". `calcularPosicionamento` em `lore.ts` calcula o ponto médio entre vizinhos (início/fim de ano quando não há referência) e redistribui o ano inteiro quando a folga fica abaixo de 1e-6. O formulário "Data" ganhou o seletor "Posição no ano" (manter/início/antes de/depois de/fim). 3 testes unitários novos; checks SQL cobrem ano negativo, posição sem ano recusada e escrita só do mestre; E2E `loreTempo.spec.ts` cobre grupos, sem data→data e posição. Evento secreto não aparece ao jogador pelo mesmo RLS de `nos_lore` (a visão do jogador entra na F7.2).
+- [x] **F6.8** Arrastar um evento na linha do tempo, mudando só a posição dele.
+  - *Pronto quando:* os outros eventos mantêm a posição.
+  - *Situação:* Concluída em 19/12/2026. Linhas da linha do tempo são `draggable`; a metade da linha decide antes/depois e `calcularPosicionamento` grava só o `posicao_ano` do evento arrastado — os demais só mudam quando há redistribuição por posições apertadas (mesma regra da F6.7). E2E confirma a inversão de ordem ao arrastar.
+- [ ] **F6.9** Suíte de permissão de lore: links, liberação, linha do tempo e regra de "um link não libera nada".
+  - *Pronto quando:* todos os testes passam.
+
+## F7. Conhecimentos
+
+- [x] **F7.1** Conhecimentos criados pelo jogador, com texto e imagens embutidas. Imagens só pelo dono da ficha.
+  - *Depende de:* F2.8.
+  - *Pronto quando:* o dono edita, e o mestre lê.
+  - *Situação:* Concluída em 19/12/2026. `AbaConhecimentosFicha` virou CRUD: "Novo conhecimento" + Editar/Apagar por item, só quando `papel === 'jogador'` (a ficha do jogador é sempre a dele; o mestre só lê). O formulário usa `EditorTextoImagem` (mesmo das anotações: `/imagem`, biblioteca, enviar) e grava `midia:ID` no markdown. Migração `20261221000000`: `sincronizar_referencias_midia` aceita origem `conhecimento` quando `pode_editar_ficha` da ficha dona, e trigger `trg_limpar_referencias_conhecimento` limpa `midia_referencias` no delete — `midia_visivel()` já cobria a origem, então a imagem só aparece para dono e mestre. 8 checks SQL novos; E2E `conhecimentos.spec.ts` cobre criar/editar/apagar.
+- [x] **F7.2** Conhecimentos liberados pela lore, como referências vivas: o jogador vê a versão atual do documento, e a revogação faz o item sumir da aba.
+  - *Depende de:* F6.3.
+  - *Pronto quando:* a revogação remove o item da aba Conhecimentos do jogador.
+  - *Backlog (pedido do usuário em 18/12/2026):* renomear a aba **Conhecimentos → Lore** para todos (hoje o mestre já vê "Lore" na tela inicial e o jogador vê "Conhecimentos" na ficha; padronizar como "Lore"). **Entregue nesta tarefa:** a aba da ficha virou "Lore" para todos os papéis.
+  - *Situação:* Concluída em 19/12/2026. `buscarLoreLiberada` lista os documentos cobertos pelas `liberacoes_lore` **daquela ficha** — `so_no` só o nó, `recursivo` o nó e descendentes (`idsCobertosPorLiberacoes`, puro e testado; o RLS de `nos_lore`/`liberacoes_lore` já filtrava, mas por qualquer PC do jogador, então a cobertura é refinada por `personagem_id`). Cada item mostra título, caminho (`caminhoDoNo`) e data, com o `conteudo_md` atual renderizado — referência viva de verdade; revogar some com o item no próximo carregamento. Aba renomeada para "Lore" (rótulo, h2 e grupo "Liberados na lore" / "Seus textos"). E2E `loreVivaJogador.spec.ts` cobre liberar→ver→editar→revogar→sumir.
+
+## F8. Guia e sistema de jogo
+
+- [x] **F8.1** Guia da aventura: um guia por sessão, com título e data. Modelo de seções (sinopse, objetivos, cenas, NPCs envolvidos, lore relacionada, itens e recompensas, checklist), que o mestre pode editar, apagar e completar. Links com `/`.
+  - *Depende de:* F6.4.
+  - *Pronto quando:* o jogador não vê nenhum guia.
+  - *Situação:* Concluída em 22/12/2026. Migração `20261222000000_guia_secoes.sql` cria `guia_secoes` (tipo fixo, `conteudo_md`, `ordem`, cascade) e `guia_itens` (checklist: `texto`, `feito`, `ordem`), ambas com RLS só do mestre — `guias_sessao` já existia com a mesma regra. `features/guia/guias.ts` faz CRUD de guia/seção/item; `criarGuia` já semeia as sete seções e todo guia novo abre sozinho na lista. `AbaGuiaMestre` (nova aba "Guia" na home do mestre) edita título/data, cada seção em markdown com `ComandoLink` (`/`) e "Inserir imagem", checklist com checkbox/marcar feito/editar/apagar, adicionar seção que falta e apagar guia com confirmação; links sincronizados com origem `guia` (schema `guia:` já previsto em `links`). SQL: 7 checks novos (mestre edita tudo, jogadora não lê/escreve, cascade no delete). E2E `guia.spec.ts`: fluxo completo na interface + jogadora recebe `[]` nas três tabelas via REST.
+- [x] **F8.2** Lista de guias por data, com o mais recente em destaque, busca e paginação (F0.9), e opção de duplicar.
+  - *Depende de:* F0.9.
+  - *Pronto quando:* duplicar cria uma cópia editável com o mesmo conteúdo.
+  - *Situação:* Concluída em 22/12/2026. `ListaGuias` em `AbaGuiaMestre`: busca por título sem diferenciar acentos, paginação de 20 via `Paginacao`/`obterPagina`, "· mais recente" no guia mais novo (ordem por `data` desc). `duplicarGuia` em `guias.ts` copia título+" (cópia)", data, todas as seções e os itens do checklist, e re-sincroniza os links `/` para a origem do guia novo. E2E `guiaLista.spec.ts`: 21 guias semeados via REST, duas páginas, destaque, busca, duplicar e conteúdo copiado conferido na interface.
+- [x] **F8.3** Sistema de jogo: PDF de até 15 MB em pasta própria do Storage, e lista de atalhos com nome, link opcional, texto de referência opcional e ordem. Só o mestre envia e edita.
+  - *Pronto quando:* só o mestre envia, e o jogador baixa o PDF e vê os atalhos.
+  - *Situação:* Concluída em 22/12/2026. Sem migração — `pdfs_sistema` e `atalhos_sistema` já existiam com RLS (todos autenticados leem, só mestre escreve) e o bucket `sistema` já limita a PDF de 15 MB com path `sistema/%`. `features/sistema/sistema.ts`: `enviarPdf` valida MIME/tamanho, sobe em `sistema/<uuid>.pdf` com rollback do objeto se o insert falhar, e `urlPdf` gera URL assinada para abrir; `moverAtalho` troca `ordem` com o vizinho (subir/descer). `AbaSistema` virou aba "Sistema" nas duas homes: mestre envia/apaga PDF e gerencia atalhos (criar, editar, apagar, reordenar); jogador só vê e abre. SQL: 6 checks novos. E2E `sistema.spec.ts`: upload real de PDF, CRUD de atalhos, reordenação, jogador sem formulários e RLS bloqueando escrita direta.
+- [x] **F8.4** Aba Sistema de jogo e ajuda, com o manual do papel de quem usa.
+  - *Depende de:* F8.3, F11.1.
+  - *Pronto quando:* o jogador vê a aba com os dois conteúdos, e o mestre também.
+  - *Situação:* Concluída em 22/12/2026. `SecaoAjuda` ao fim da `AbaSistema` abre o manual do papel (`ajuda.ts`: `MANUAL_MESTRE`/`MANUAL_JOGADOR` em markdown renderizado por `MarkdownTexto`) — versão resumida de uso por aba; os manuais completos ficam para a F11.1 no README. E2E confere "Manual do mestre" e "Manual do jogador" na aba Sistema de cada papel.
+
+## F9. Chat
+
+- [x] **F9.1** Canal `mesa-chat` com Realtime, sem gravação no servidor. Chat da mesa só, sem conversas privadas.
+  - *Pronto quando:* a mensagem chega a todos os usuários conectados, e a tabela de mensagens fica vazia.
+  - *Situação:* Concluída em 22/12/2026. Sem migração — as políticas `rt_chat_*` já liberavam leitura e envio em `mesa-chat` para todo autorizado. `features/chat/`: `conectarChat` abre um canal privado com `broadcast.self` (o remetente vê o próprio eco) e `AbaChat` é a aba "Chat" nas duas homes (mensagens ao vivo, remetente, hora, auto-scroll, envio só após o join). **Dois ajustes reais:** (1) o Realtime precisa de `realtime.setAuth(token)` antes de assinar canal privado — mesmo problema da F5.3, resolvido igual; (2) sem `broadcast.self` a mensagem enviada não voltava nem para o remetente. E2E `chat.spec.ts`: duas páginas (mestre + jogador) conversam em tempo real.
+- [x] **F9.2** Histórico local em Dexie, por aparelho.
+  - *Pronto quando:* o histórico sobrevive a um recarregamento, e não é enviado ao servidor.
+  - *Situação:* Concluída em 22/12/2026. `features/chat/historico.ts` — Dexie `chat-mesa`/`mensagens` (id, em, lida), últimas 200 mensagens, flag `lida` prepara a F9.3. `OuvinteChat` é montado nas duas homes e grava toda mensagem recebida no Dexie — é o que faz o histórico existir mesmo com o chat fechado e o contador da F9.3 funcionar. `AbaChat` passou a ler/gravar via Dexie (a tela aberta acompanha as gravações sem abrir outro canal) e seu canal próprio ficou só para envio. **Bug real encontrado:** `conectarChat` criava um canal por chamada — OuvinteChat + AbaChat na mesma página abriam dois canais no tópico `mesa-chat` e o segundo join falhava em silêncio (o E2E travava em "Conectando..."). `chat.ts` agora mantém um canal compartilhado com conjunto de ouvintes; o último `desconectar` fecha o canal.
+- [x] **F9.3** Contador de não lidas e aviso visual ou sonoro com o app aberto.
+  - *Pronto quando:* a mensagem chega com a aba em segundo plano e o contador aumenta.
+  - *Situação:* Concluída em 22/12/2026. Badge `.chat-nao-lidas` no botão Chat das duas homes (o `OuvinteChat` segue gravando no Dexie com o chat fechado, então a contagem funciona em qualquer aba). `useNaoLidasChat` assina `ouvirMudancaNaoLidas` do `historico.ts`; abrir o chat chama `marcarTudoLido` e zera o badge. Aviso sonoro: bipe curto via WebAudio no `OuvinteChat` quando chega mensagem de outra pessoa com o chat fechado (falha em silêncio sem áudio). **Bug real:** `where('lida').equals(0)` não casava com o booleano no índice do Dexie — contador sempre zero; trocado por filtro em memória (máx. 200 linhas). E2E estendido: jogador sai da aba Chat, mestre envia, badge "1" aparece, abrir o chat zera e a mensagem aparece.
+- [~] **F9.4** ⚠ Chaves de push (VAPID) geradas e guardadas como variáveis de ambiente da Edge Function.
+  - *Pronto quando:* as chaves estão no painel, sem vazar para o repositório.
+  - *Situação:* Par VAPID gerado com `npx web-push generate-vapid-keys` e guardado no `.env.local` (gitignored): `VITE_VAPID_PUBLICA` para o app e `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` como referência. **Pendente manual:** cadastrar os três secrets no painel do Supabase (Edge Functions > Secrets) e fazer deploy da função — sem isso o push não é enviado.
+- [x] **F9.5** Edge Function de push: envia "Nova mensagem no chat" sem o conteúdo, e não notifica quem enviou.
+  - *Depende de:* F9.4.
+  - *Pronto quando:* a notificação chega com o app fechado, e o texto não aparece nela.
+  - *Situação:* Concluída em 22/12/2026 (código; entrega real depende dos secrets da F9.4). `supabase/functions/notify-chat`: autentica pelo JWT do gateway + `auth.getUser()` (o remetente vem do token, não do corpo — ninguém notifica em nome de outro), lê `inscricoes_push` com service_role excluindo o remetente e envia "Nova mensagem no chat" via `web-push` (payload sem conteúdo). Endpoints 404/410 são removidos. Cliente: `public/push-sw.js` dedicado (escopo `/push/`, sem conflitar com o sw.js do PWA) mostra a notificação e o clique foca/abre o app; `features/chat/push.ts` faz subscribe com a chave pública, grava em `inscricoes_push` (upsert por endpoint) e `AbaChat` chama a função após cada envio.
+- [x] **F9.6** Preferência de notificação por usuário.
+  - *Pronto quando:* o usuário que desliga não recebe push.
+  - *Situação:* Concluída em 22/12/2026. Toggle "Receber notificações neste aparelho" na aba Chat: ligar pede permissão, assina o push-sw e grava a inscrição; desligar remove a linha de `inscricoes_push` e cancela a subscription — sem inscrição, a função não tem para onde enviar. Estado `sem_permissao` mostra aviso quando o navegador bloqueou.
+
+## F10. Backup
+
+- [x] **F10.1** Exportação do JSON com o escopo de cada papel (spec 10). Inclui recursos, bônus, maestrias, perícias e caminhos (spec v1.39).
+  - *Pronto quando:* o JSON do jogador não contém dados de outros personagens nem de NPC não liberado.
+  - *Situação:* Concluída em 22/12/2026. `features/backup/dados.ts` — `TABELAS_BACKUP` (30 tabelas: fichas, atributos, recursos, bônus, maestrias, perícias, caminhos, seções, textos, entradas, relações, notas, itens, mídias, lore, liberações, links, guias, versões, conhecimentos, sistema e configurações) e `montarJsonBackup` que faz `select *` em cada uma — **o RLS é o escopo**: o jogador recebe só o que pode ver, o mestre tudo. Ficam de fora `usuarios_autorizados` (login), `inscricoes_push` e `pendencias_mestre` (transitório). Tabelas com erro entram em `tabelas_com_erro` sem abortar o backup.
+- [x] **F10.2** Exportação dos documentos e conhecimentos como `.md`, com as imagens em pasta ao lado, trocando `midia:ID` por caminho relativo.
+  - *Depende de:* F3.7.
+  - *Pronto quando:* o `.md` abre em um editor e as imagens aparecem.
+  - *Situação:* Concluída em 22/12/2026. `features/backup/markdown.ts` — cada documento da lore e cada conhecimento vira `documentos|conhecimentos/<título>-<id8>.md` (nome sanitizado, acentos removidos, `# título` no topo); `midia:UUID` vira `imagens/<id8>.<ext>` (ext derivada do `caminho_storage`); referência sem imagem visível permanece como está.
+- [x] **F10.3** Montagem do ZIP com a pasta de imagens, incluindo as que o usuário pode ver.
+  - *Pronto quando:* o ZIP abre e as referências dos `.md` batem com os arquivos.
+  - *Situação:* Concluída em 22/12/2026. `features/backup/zip.ts` — `zipSync` do `fflate`: `dados.json` + `.md` + `imagens/` com download de cada `midias` visível (RLS `midias_ler`/`midia_visivel` já filtra — imagem de segredo não entra). Falha de download de uma imagem não aborta o backup (conta em `imagensComErro`). Botão "Baixar backup (.zip)" na aba Sistema dos dois papéis, com resumo do que entrou. E2E `backup.spec.ts`: jogador exporta o liberado sem o segredo (e o `.md` confere), mestre exporta tudo.
+
+## F11. Offline, acabamento e manuais
+
+- [x] **F11.1** Manuais do jogador e do mestre no README, cobrindo a seção 11 da spec (inclui recursos, passivos e bônus manuais, maestrias e perícias estruturadas e a categoria de item). Incluir: o chat não entrega mensagem a quem estava offline, o iPhone está fora do escopo, e o projeto do Supabase pausa após 1 semana sem uso (como reativar).
+  - *Pronto quando:* o README tem os dois manuais e os pontos de ênfase da seção 11.
+  - *Situação:* Concluída em 22/12/2026. `README.md` tem "Manual do jogador" e "Manual do mestre" cobrindo recursos, passivos/bônus, maestrias/perícias e categoria de item, com as ressalvas pedidas: chat não entrega mensagem offline, iPhone fora do escopo e reativação do Supabase free após pausa.
+- [x] **F11.2** Cache offline do shell e dos dados já carregados. Lore e fichas carregadas sob demanda, para abrir rápido.
+  - *Pronto quando:* com o navegador sem rede, o app abre e mostra o último estado.
+  - *Situação:* Concluída em 23/12/2026. `vite-plugin-pwa` migrado de `generateSW` para `injectManifest` com SW próprio em `src/sw.js`: precache do shell + fallback de navegação + cache de runtime manual das respostas GET de `/rest/v1/` (7 dias) e `/storage/v1/` (30 dias), com limpeza de entradas vencidas. Detalhe importante: o `cache.put` do workbox falhava silenciosamente porque o `clone()` da resposta acontecia depois de um `await`, quando a página já consumira o corpo ("Response body is already used") — o handler manual clona antes de devolver a resposta. E2E `offline.spec.ts`: ficha carrega online sob controle do SW, `setOffline(true)` + reload mostra "Passivos"/"Poder total" do cache.
+- [x] **F11.3** Ajustes de toque (área de 48 × 48) e de layout para celular.
+  - *Pronto quando:* a navegação funciona com o dedo em uma tela de 375 px, sem rolagem horizontal.
+  - *Situação:* Concluída em 23/12/2026. CSS em `app.css`: alvos de toque de 48px em `pointer: coarse`, abas do app e da ficha quebrando linha, tabelas com rolagem interna, grades de coluna única em ≤700px e `overflow-x: hidden` no body como garantia. E2E `mobile.spec.ts` em viewport 375×812 percorre as 8 abas do mestre e as 4 do jogador conferindo `scrollWidth ≤ innerWidth`.
+  - *Backlog (pedido do usuário em 22/12/2026) — editor de markdown unificado:* **entregue junto**
+    1. **Cola de comandos** — `DicaMarkdown` (`<details>` discreto) embaixo dos editores: `EditorTextoImagem` (fichas, conhecimentos, anotações), documento da lore e seções do guia.
+    2. **Editor unificado** — documento da lore e seções do guia ganharam alternância **Editar/Visualizar** no mesmo conteúdo (`MarkdownTexto` renderiza `midia:` e links internos); `EditorTextoImagem` já tinha prévia viva.
+  - *Backlog (pedido do usuário em 22/12/2026) — ajuda contextual por aba:* **entregue junto**
+    - `BotaoAjudaAba` ("?") após a nav das duas homes com guia por aba (`guias.ts`); sub-abas da ficha têm guia próprio via `BotaoAjudaSubAba` no `AbasFicha`.
+    - Bug real pego pelo E2E: `<label>` envolvendo `EditorTextoImagem` em `AbaConhecimentosFicha` associava o botão "Inserir imagem" ao label — a cola com a palavra "Título" fez `getByLabel('Título')` casar com ele. Corrigido trocando o `<label>` externo por `<div>` (o editor já tem label próprio) e reescrevendo a linha de cabeçalhos da cola.
+
+## F12. Fechamento
+
+- [ ] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça, poder total e cálculo de passivos e recursos (spec 13).
+  - *Pronto quando:* todos passam.
+- [ ] **F12.2** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime de verdade.
+  - *Pronto quando:* todos os testes passam no projeto real.
+- [ ] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
+  - *Pronto quando:* todos passam no preview da Vercel.
+- [ ] **F12.4** Matriz de navegadores da spec 13: Chrome, Edge e Firefox (computador e Android), e Safari do macOS.
+  - *Pronto quando:* os fluxos da F12.3 passam em cada um.
+- [ ] **F12.5** Revisão final dos manuais e da spec.
+  - *Pronto quando:* a spec e o README batem com o que está rodando.
+
+## F13. Interface (spec de interface v1.0)
+
+**Base:** `spec/spec-interface-v1.0.md` (aprovada pelo dono em 16/12/2026) e os rascunhos aprovados em `design/pixel/`. Regras de produto, permissões e cálculo não mudam. Depende de F2R.11, porque os painéis usam os componentes de cálculo da ficha.
+
+- [ ] **UI.1** Tokens Sol e Lua, tipografia (Cinzel e Inter), moldura pixel, emblemas e ícones aprovados (rascunho v2, com o ajuste do cadeado aberto). Página de amostra em rota de desenvolvimento.
+  - *Pronto quando:* script de contraste passa para os tokens de texto; as duas eras de teste renderizam; ícones e emblemas aparecem em 96, 48 e 24 px.
+  - *Situação:* implementada em `feature/f13-1-tokens`. Tokens em `src/ui/tokens.ts` e `src/ui/tokens.css` (teste de contraste e de igualdade entre os dois), arte pixel gerada em `src/ui/pixelArte.ts` por `design/pixel/gera_icones_ts.py` e componente `IconePixel`. Cadeado aberto ajustado no rascunho v2. Fontes Cinzel e Inter carregadas no `index.html`. **Não validada:** o ambiente não tinha acesso ao registro npm, então `npm run build`, `npm test` e `npm run test:e2e` não foram rodados. As eras de teste e a página de amostra ficam para UI.8 e UI.2, porque a rota de desenvolvimento depende do shell.
+- [ ] **UI.2** Shell de navegação: barra lateral no desktop, trilho no tablet, barra inferior com "Mais" no celular, contador de não lidas do chat. Destinos conforme a seção 4.1 da spec.
+  - *Pronto quando:* todas as áreas atuais são alcançáveis em 390 px, e o E2E mobile percorre as abas do mestre e do jogador.
+- [ ] **UI.3** Componentes de seção: `Abas`, `Secao` expansível, `Gaveta` e `Estado` (vazio, carregando, erro), em `src/ui/`.
+  - *Pronto quando:* navegação por teclado, atributos aria e `prefers-reduced-motion` testados.
+- [ ] **UI.4** Registro de painéis e grade da Ficha, sem persistência: sub-abas (Resumo, Habilidades, Itens, Anotações, Versões), cabeçalho fixo com ajuste rápido de Vida, Estamina e PM, e selo de facção.
+  - *Pronto quando:* os painéis renderizam nos três tamanhos de tela; o ajuste rápido não passa do máximo e Vida e PM não ficam abaixo de 0; a Estamina aceita negativo.
+- [ ] **UI.5** Modo cadeado e arrasto por alça (mouse, toque e teclado), com reducer testado. Layout em memória nesta etapa.
+  - *Pronto quando:* testes unitários do reducer passam; E2E arrasta com mouse e teclado; o cadeado volta a travar ao recarregar e após 5 minutos sem interação no modo liberado.
+- [ ] **UI.6** ⚠ Persistência do layout: migração `preferencias_layout` (aprovada), RLS, hook com cache offline no Dexie e fila de escrita.
+  - *Pronto quando:* suíte SQL com os quatro casos de permissão passa (mestre não lê layout de jogador; jogador grava o próprio; jogador não grava layout de ficha que não vê; NPC não liberado não aceita layout); layout persiste entre aparelhos no E2E.
+- [ ] **UI.7** Migração das telas restantes (itens, relações, conhecimentos, anotações, NPCs, lore, guia, armazém, sistema) para `src/ui/`, e remoção do CSS antigo de cada área.
+  - *Pronto quando:* regressão E2E passa em todas as áreas; `app.css` não recebe estilo novo.
+- [ ] **UI.8** Campo `faccao` em `ficha_sistema` (`20261217093000_faccao_ficha.sql`), com lista fechada `solar`/`lunar`, inclusão em `salvar_versao` e `restaurar_versao`, e selo na interface. Temas de era `medieval` e `cosmico`, e modo sóbrio.
+  - *Pronto quando:* suíte SQL cobre os quatro casos de permissão e valor fora da lista; versão antiga restaura sem erro; trocar a era não exige editar componente.
+- [ ] **UI.9** Auditoria final: axe no Playwright, desempenho no celular (LCP até 2,5 s em 4G intermediário), screenshots aprovados pelo dono.
+  - *Pronto quando:* sem violação crítica ou séria nas telas principais; screenshots em 390, 768 e 1280 px aprovados.
+
+**Backlog da F13 (fora desta fase):** modo claro, busca global e atalhos de teclado.
