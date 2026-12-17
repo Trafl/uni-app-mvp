@@ -14,8 +14,16 @@ vi.mock('./FichaCompleta', () => ({
     createElement('div', { 'data-testid': 'ficha-completa' }, personagem.nome),
 }));
 
-vi.mock('./AbaPersonagensJogador', () => ({
-  AbaPersonagensJogador: () => createElement('div', { 'data-testid': 'aba-personagens' }, 'Conhecimentos'),
+vi.mock('./AbaConhecimentosFicha', () => ({
+  AbaConhecimentosFicha: () => createElement('div', { 'data-testid': 'aba-conhecimentos' }, 'Conhecimentos'),
+}));
+
+vi.mock('./AbaItensFicha', () => ({
+  AbaItensFicha: () => createElement('div', { 'data-testid': 'aba-itens' }, 'Itens'),
+}));
+
+vi.mock('./AbaRelacoesFicha', () => ({
+  AbaRelacoesFicha: () => createElement('div', { 'data-testid': 'aba-relacoes' }, 'Relações'),
 }));
 
 vi.mock('../sistema/AbaSistema', () => ({
@@ -61,12 +69,12 @@ describe('TelaInicialJogador', () => {
     expect(html).toContain('Sair');
   });
 
-  it('navega para a aba de conhecimentos (renderiza componente correto)', () => {
+  it('sem PC carregado, Conhecimentos mostra carregamento (não a lista de personagens)', () => {
     const propsConhecimentos = { ...propsBase, destinoAtual: 'conhecimentos' as const };
     const html = renderToStaticMarkup(createElement(TelaInicialJogador, propsConhecimentos));
 
-    expect(html).toContain('data-testid="aba-personagens"');
-    expect(html).toContain('Conhecimentos');
+    expect(html).not.toContain('aba-personagens');
+    expect(html).toContain('Carregando...');
   });
 
   it('navega para a aba de chat (renderiza componente correto)', () => {
@@ -85,12 +93,12 @@ describe('TelaInicialJogador', () => {
     expect(html).toContain('Sistema');
   });
 
-  it('mostra estado vazio para destinos não implementados', () => {
+  it('sem PC carregado, Itens não renderiza o componente de itens', () => {
     const propsItens = { ...propsBase, destinoAtual: 'itens' as const };
     const html = renderToStaticMarkup(createElement(TelaInicialJogador, propsItens));
 
-    expect(html).toContain('Em construção');
-    expect(html).toContain('Use a aba Ficha para ver seus itens');
+    expect(html).not.toContain('aba-itens');
+    expect(html).toContain('Carregando...');
   });
 
   it('renderiza OuvinteChat e BotaoAjudaAba', () => {
