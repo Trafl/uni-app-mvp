@@ -6,6 +6,7 @@ import { TelaLogin } from '../features/auth/TelaLogin';
 import { TelaCadastroJogadores } from '../features/auth/TelaCadastroJogadores';
 import { TelaInicialJogador } from '../features/fichas/TelaInicialJogador';
 import { SeletorImagens, type ImagemSelecionada } from '../features/imagens/SeletorImagens';
+import { Shell, type DestinoJogador, type DestinoMestre } from '../ui/Shell';
 
 type EstadoPapel =
   | { status: 'carregando' }
@@ -15,6 +16,21 @@ type EstadoPapel =
 
 const estilo = { padding: '16px', fontFamily: 'system-ui, sans-serif' };
 
+// Tipos de destino unificados para o Shell
+type Destino = DestinoJogador | DestinoMestre;
+
+function isDestinoJogador(destino: Destino): destino is DestinoJogador {
+  return ['ficha', 'itens', 'conhecimentos', 'chat', 'relacoes', 'anotacoes', 'sistema'].includes(destino);
+}
+
+function isDestinoMestre(destino: Destino): destino is DestinoMestre {
+  return ['fichas', 'lore', 'chat', 'guia', 'armazem', 'sistema'].includes(destino);
+}
+
+function destinoPadrao(papel: Papel): Destino {
+  return papel === 'jogador' ? 'ficha' : 'fichas';
+}
+
 export function App() {
   const { sessao, carregando } = useSessao();
   const [estado, setEstado] = useState<EstadoPapel>({ status: 'carregando' });
@@ -23,6 +39,7 @@ export function App() {
     email: string;
     imagem: ImagemSelecionada;
   } | null>(null);
+  const [destinoAtual, setDestinoAtual] = useState<Destino>('ficha');
   const email = sessao?.user.email?.toLowerCase() ?? null;
 
   useEffect(() => {
@@ -44,6 +61,7 @@ export function App() {
           return;
         }
         setEstado({ status: 'ok', papel });
+        setDestinoAtual(destinoPadrao(papel));
       })
       .catch((e: unknown) => {
         if (ativo) setEstado({ status: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
@@ -52,6 +70,62 @@ export function App() {
       ativo = false;
     };
   }, [email]);
+
+  // Reinicia navegação quando o papel muda
+  useEffect(() => {
+    if (estado.status === 'ok') {
+      setDestinoAtual(destinoPadrao(estado.papel));
+    }
+  }, [estado]);
+
+  function handleNavegar(destino: Destino) {
+    setDestinoAtual(destino);
+  }
+
+  function renderConteudo() {
+    if (mostrarSeletorImagens) {
+      return (
+        <SeletorImagens
+          email={email!}
+          papel={estado.status === 'ok' ? estado.papel : 'jogador'}
+          onFechar={() => setMostrarSeletorImagens(false)}
+          onSelecionar={(imagem) => {
+            setImagemSelecionada({ email: email!, imagem });
+            setMostrarSeletorImagens(false);
+          }}
+        />
+      );
+    }
+
+    if (estado.status === 'ok' && estado.papel === 'jogador') {
+      return (
+        <TelaInicialJogador
+          email={email!}
+          papel={estado.papel}
+          destinoAtual={isDestinoJogador(destinoAtual) ? destinoAtual : 'ficha'}
+          onNavegar={handleNavegar}
+          onSair={() => void supabase.auth.signOut()}
+          onAbrirImagens={() => setMostrarSeletorImagens(true)}
+          imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
+        />
+      );
+    }
+
+    if (estado.status === 'ok') {
+      return (
+        <TelaCadastroJogadores
+          email={email!}
+          destinoAtual={isDestinoMestre(destinoAtual) ? destinoAtual : 'fichas'}
+          onNavegar={handleNavegar}
+          onSair={() => void supabase.auth.signOut()}
+          onAbrirImagens={() => setMostrarSeletorImagens(true)}
+          imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
+        />
+      );
+    }
+
+    return null;
+  }
 
   if (!configuracaoSupabaseOk) {
     return (
@@ -71,37 +145,15 @@ export function App() {
     return <main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>;
   }
   if (!email) return <main style={estilo}><p role="alert">A conta não possui um e-mail válido.</p></main>;
-  if (mostrarSeletorImagens) {
-    return (
-      <SeletorImagens
-        email={email}
-        papel={estado.papel}
-        onFechar={() => setMostrarSeletorImagens(false)}
-        onSelecionar={(imagem) => {
-          setImagemSelecionada({ email, imagem });
-          setMostrarSeletorImagens(false);
-        }}
-      />
-    );
-  }
-  if (estado.papel === 'jogador') {
-    return (
-      <TelaInicialJogador
-        email={email}
-        papel={estado.papel}
-        onSair={() => void supabase.auth.signOut()}
-        onAbrirImagens={() => setMostrarSeletorImagens(true)}
-        imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
-      />
-    );
-  }
 
   return (
-    <TelaCadastroJogadores
+    <Shell
+      papel={estado.papel}
       email={email}
-      onSair={() => void supabase.auth.signOut()}
-      onAbrirImagens={() => setMostrarSeletorImagens(true)}
-      imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
-    />
+      destinoAtual={destinoAtual}
+      onNavegar={handleNavegar}
+    >
+      {renderConteudo()}
+    </Shell>
   );
 }

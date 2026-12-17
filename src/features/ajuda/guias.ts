@@ -38,6 +38,14 @@ export const GUIA_ABAS = {
   'ficha-jogador':
     'Sua ficha de personagem: atributos, passivos, recursos, itens, ' +
     'relações e anotações. Use as sub-abas para navegar entre os blocos.',
+  'itens-jogador':
+    'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades.',
+  'conhecimentos-jogador':
+    'Sua aba Lore: conhecimentos que você anotou e os documentos da lore que o mestre liberou para a sua ficha.',
+  'relacoes-jogador':
+    'Relações do personagem com NPCs e outros PCs liberados.',
+  'anotacoes-jogador':
+    'Anotações livres do jogador sobre o personagem e a aventura.',
   'npcs-jogador':
     'Personagens que o mestre liberou para você — PCs arquivados e ' +
     'NPCs visíveis. Abra cada um para ver a ficha.',
