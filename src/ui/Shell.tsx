@@ -109,6 +109,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
 
   const renderItem = (destino: Destino, ativo: boolean, classNameExtra = '') => (
     <button
+      key={destino}
       type="button"
       className={`shell__item ${ativo ? 'shell__item--ativo' : ''} ${classNameExtra}`}
       onClick={() => handleNavegar(destino)}
