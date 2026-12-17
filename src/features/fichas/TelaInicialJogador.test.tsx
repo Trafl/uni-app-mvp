@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { TelaInicialJogador } from './TelaInicialJogador';
 
 // Mock dos módulos externos
@@ -30,10 +30,6 @@ vi.mock('../chat/OuvinteChat', () => ({
   OuvinteChat: () => null,
 }));
 
-vi.mock('../chat/useNaoLidasChat', () => ({
-  useNaoLidasChat: () => 0,
-}));
-
 vi.mock('./AvisosJogador', () => ({
   AvisosJogador: () => null,
 }));
@@ -47,9 +43,6 @@ vi.mock('../ajuda/BotaoAjuda', () => ({
 }));
 
 describe('TelaInicialJogador', () => {
-  // Como renderToStaticMarkup não executa useEffect, o componente sempre mostra "Carregando..."
-  // Testamos apenas a renderização inicial e estrutura básica
-
   const propsBase = {
     email: 'jogador@exemplo.com',
     papel: 'jogador' as const,
@@ -104,6 +97,5 @@ describe('TelaInicialJogador', () => {
     const html = renderToStaticMarkup(createElement(TelaInicialJogador, propsBase));
 
     expect(html).toContain('data-testid="botao-ajuda"');
-    // OuvinteChat retorna null, então não aparece no HTML
   });
 });

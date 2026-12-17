@@ -89,7 +89,6 @@ export function TelaInicialJogador({
     }
   }
 
-  // Renderiza o conteúdo baseado no destino atual
   function renderConteudo() {
     const pcAtivo = estado.status === 'pc_ativo' ? estado.personagem : null;
 
@@ -101,7 +100,6 @@ export function TelaInicialJogador({
       case 'conhecimentos':
         return <AbaPersonagensJogador email={email} />;
       case 'itens':
-        // TODO: Implementar aba de itens do jogador
         return (
           <section className="destino-vazio">
             <h2>Itens</h2>
@@ -109,7 +107,6 @@ export function TelaInicialJogador({
           </section>
         );
       case 'relacoes':
-        // TODO: Implementar aba de relações
         return (
           <section className="destino-vazio">
             <h2>Relações</h2>
@@ -117,7 +114,6 @@ export function TelaInicialJogador({
           </section>
         );
       case 'anotacoes':
-        // TODO: Implementar aba de anotações
         return (
           <section className="destino-vazio">
             <h2>Anotações</h2>

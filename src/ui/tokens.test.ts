@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import cssTokens from './tokens.css?raw';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { PARES_COMPONENTE, PARES_TEXTO, TOKENS_COR, type NomeToken } from './tokens';
+
+const cssTokens = readFileSync(resolve(__dirname, 'tokens.css'), 'utf-8');
 
 function luminancia(hex: string): number {
   const v = hex.replace('#', '');

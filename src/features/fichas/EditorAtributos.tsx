@@ -8,6 +8,7 @@ type Props = {
   atributos: readonly AtributoFicha[];
   passivos: Passivos;
   onSalvo: (atributos: AtributoFicha[]) => void;
+  readOnly?: boolean;
 };
 
 type RascunhoAtributo = {
@@ -33,7 +34,7 @@ function formatarMultiplicador(centesimos: number | null): string {
   return `×${(centesimos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 }
 
-export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: Props) {
+export function EditorAtributos({ personagemId, atributos, passivos, onSalvo, readOnly = false }: Props) {
   const [rascunho, setRascunho] = useState<RascunhoAtributo[]>(() => paraRascunho(atributos));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -49,6 +50,7 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: 
   const calculados = new Map(passivos.porAtributo.map((p) => [p.codigo, p]));
 
   function atualizar(codigo: CodigoAtributo, mudanca: Partial<RascunhoAtributo>) {
+    if (readOnly) return;
     setSalvo(false);
     setRascunho((atual) =>
       atual.map((a) => (a.codigo === codigo ? { ...a, ...mudanca } : a)),
@@ -56,6 +58,7 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: 
   }
 
   async function handleSalvar() {
+    if (readOnly) return;
     const invalidos = rascunho.filter((a) => !/^-?\d+$/.test(a.valorTexto.trim()));
     if (invalidos.length > 0) {
       setErro(`Valor inválido em: ${invalidos.map((a) => a.codigo).join(', ')}. Use números inteiros.`);
@@ -104,6 +107,7 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: 
                   inputMode="numeric"
                   value={atributo.valorTexto}
                   onChange={(evento) => atualizar(atributo.codigo, { valorTexto: evento.target.value })}
+                  disabled={readOnly}
                 />
               </label>
               <label className="atributo-card__campo">
@@ -111,6 +115,7 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: 
                 <select
                   value={atributo.dado}
                   onChange={(evento) => atualizar(atributo.codigo, { dado: evento.target.value })}
+                  disabled={readOnly}
                 >
                   <option value="">—</option>
                   {DADOS.map((dado) => (
@@ -127,6 +132,7 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: 
                   inputMode="decimal"
                   value={atributo.sacrificioTexto}
                   onChange={(evento) => atualizar(atributo.codigo, { sacrificioTexto: evento.target.value })}
+                  disabled={readOnly}
                 />
               </label>
               <label className="atributo-card__principal">
@@ -134,6 +140,7 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: 
                   type="checkbox"
                   checked={atributo.principal}
                   onChange={(evento) => atualizar(atributo.codigo, { principal: evento.target.checked })}
+                  disabled={readOnly}
                 />
                 Principal
               </label>
@@ -152,9 +159,11 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo }: 
           );
         })}
       </div>
-      <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>
-        {salvando ? 'Salvando...' : 'Salvar atributos'}
-      </button>
+      {!readOnly && (
+        <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>
+          {salvando ? 'Salvando...' : 'Salvar atributos'}
+        </button>
+      )}
     </section>
   );
 }

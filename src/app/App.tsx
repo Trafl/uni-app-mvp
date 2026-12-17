@@ -16,7 +16,6 @@ type EstadoPapel =
 
 const estilo = { padding: '16px', fontFamily: 'system-ui, sans-serif' };
 
-// Tipos de destino unificados para o Shell
 type Destino = DestinoJogador | DestinoMestre;
 
 function isDestinoJogador(destino: Destino): destino is DestinoJogador {
@@ -54,7 +53,6 @@ export function App() {
     buscarPapel(email)
       .then((papel) => {
         if (!ativo) return;
-        // Conta Google que existe mas não está na lista: sai na hora (seção 4).
         if (!papel) {
           setEstado({ status: 'nao_autorizado' });
           void supabase.auth.signOut();
@@ -71,7 +69,6 @@ export function App() {
     };
   }, [email]);
 
-  // Reinicia navegação quando o papel muda
   useEffect(() => {
     if (estado.status === 'ok') {
       setDestinoAtual(destinoPadrao(estado.papel));

@@ -1,0 +1,105 @@
+/* Sub-abas da Ficha — Navegação entre Resumo, Habilidades, Itens, Anotações, Versões */
+
+.subabas-ficha {
+  display: flex;
+  flex-direction: column;
+}
+
+.subabas-ficha__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3, 12px);
+  flex-wrap: wrap;
+  padding: var(--espaco-3, 12px) 0;
+  border-bottom: 1px solid var(--borda, #ddd);
+}
+
+.subabas-ficha__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2, 8px);
+  flex-shrink: 0;
+}
+
+.subabas-ficha__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1, 4px);
+}
+
+.subabas-ficha__botao--cadeado {
+  position: relative;
+}
+
+.subabas-ficha__cadeado-texto {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .subabas-ficha__cadeado-texto {
+    display: inline;
+  }
+}
+
+.subabas-ficha__conteudo {
+  padding: var(--espaco-4, 16px) 0;
+}
+
+/* Mobile: rolagem horizontal nas abas */
+@media (max-width: 767px) {
+  .subabas-ficha__barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaco-3, 12px);
+  }
+
+  .subabas-ficha__acoes {
+    justify-content: center;
+  }
+
+  /* Garantir que as abas rolêm horizontalmente em mobile */
+  .subabas-ficha .abas--horizontal .abas__nav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: var(--espaco-2, 8px);
+    margin-bottom: calc(var(--espaco-2, 8px) * -1);
+    scrollbar-width: thin;
+    scrollbar-color: var(--borda, #ccc) transparent;
+  }
+
+  .subabas-ficha .abas--horizontal .abas__nav::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .subabas-ficha .abas--horizontal .abas__nav::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .subabas-ficha .abas--horizontal .abas__nav::-webkit-scrollbar-thumb {
+    background-color: var(--borda, #ccc);
+    border-radius: 2px;
+  }
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .subabas-ficha__barra {
+    border-bottom-color: var(--borda, #333);
+  }
+
+  .subabas-ficha .abas--horizontal .abas__nav {
+    scrollbar-color: var(--borda, #444) transparent;
+  }
+
+  .subabas-ficha .abas--horizontal .abas__nav::-webkit-scrollbar-thumb {
+    background-color: var(--borda, #444);
+  }
+}
+
+/* High contrast */
+@media (prefers-contrast: high) {
+  .subabas-ficha__barra {
+    border-bottom-width: 2px;
+  }
+}
