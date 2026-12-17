@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { CHAVE_PUBLICA, SUPABASE_URL, chaveSessao, envLocal, sessaoLocal } from './supabaseLocal';
-import { irPara } from './navegacao';
 
 // Fluxo da ficha (F2R.12): preencher atributos, ver os passivos calculados e
 // restaurar uma versão. Precisa do Supabase local no ar e de um usuário de
