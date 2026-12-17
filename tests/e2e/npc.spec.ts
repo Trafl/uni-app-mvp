@@ -7,6 +7,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Fluxo de NPC (F2.19): o mestre cria e libera partes da ficha; o jogador vê
 // só o liberado, já com os blocos novos da spec v1.39. Os NPCs de teste são
@@ -146,7 +147,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await paginaMestre.goto('/');
     await paginaMestre.getByRole('button', { name: 'NPCs' }).click();
     await paginaMestre.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
-    await paginaMestre.getByRole('button', { name: 'Itens' }).click();
+    await irPara(paginaMestre, 'Itens');
     const itemNaFicha = paginaMestre.locator('.aba-itens__item', { hasText: 'E2E Item do NPC' });
     await expect(itemNaFicha).toBeVisible();
 

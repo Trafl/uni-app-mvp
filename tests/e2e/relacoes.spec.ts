@@ -7,6 +7,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Tela de relações (F5.2): o jogador relaciona a própria ficha a um NPC
 // liberado, vê nome/ícone/afinidade e edita; NPC não liberado não aparece
@@ -44,7 +45,7 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
     );
     const pagina = await contexto.newPage();
     await pagina.goto('/');
-    await expect(pagina.getByRole('button', { name: 'Personagens' })).toBeVisible();
+    await expect(pagina.getByLabel('Ficha', { exact: true }).first()).toBeVisible();
 
     // Garante um PC ativo: espera o formulário de criação ou a ficha carregar.
     const formCriacao = pagina.locator('#nome-personagem');
@@ -56,7 +57,7 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
       await expect(passivos).toBeVisible();
     }
 
-    await pagina.getByRole('button', { name: 'Relações' }).click();
+    await irPara(pagina, 'Relações');
     await expect(pagina.getByRole('heading', { name: 'Relações' })).toBeVisible();
 
     // O seletor de alvo mostra o NPC liberado e esconde o não liberado.

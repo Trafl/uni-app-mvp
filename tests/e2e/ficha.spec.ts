@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { CHAVE_PUBLICA, SUPABASE_URL, chaveSessao, envLocal, sessaoLocal } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Fluxo da ficha (F2R.12): preencher atributos, ver os passivos calculados e
 // restaurar uma versão. Precisa do Supabase local no ar e de um usuário de
@@ -25,7 +26,7 @@ test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', 
   await page.goto('/');
 
   // Espera a sessão carregar (as abas do jogador só aparecem logado).
-  await expect(page.getByRole('button', { name: 'Personagens' })).toBeVisible();
+  await expect(page.getByLabel('Ficha', { exact: true }).first()).toBeVisible();
 
   // Jogador sem PC cria a ficha pelo formulário; com PC ativo vai direto para ela.
   const formCriacao = page.locator('#nome-personagem');

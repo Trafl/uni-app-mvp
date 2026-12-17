@@ -6,6 +6,7 @@ import {
   sessaoLocal,
   SUPABASE_URL,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F8.3 — sistema de jogo: PDF até 15 MB no bucket 'sistema' e atalhos com
 // nome/link/texto/ordem. Só o mestre envia e edita; todos leem/abrem.
@@ -38,7 +39,7 @@ test('sistema de jogo: mestre envia PDF e atalhos; jogador só lê', async ({
 
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Sistema' }).click();
+    await irPara(page, 'Sistema');
     await expect(
       page.getByRole('heading', { name: 'Sistema de jogo' }),
     ).toBeVisible({ timeout: 30_000 });
@@ -168,7 +169,7 @@ test('sistema de jogo: jogador vê PDFs e atalhos, mas não edita', async ({
   try {
     await entrarComo(page, emailJogador!);
     await page.goto('/');
-    await page.getByRole('button', { name: 'Sistema' }).click();
+    await irPara(page, 'Sistema');
     await expect(
       page.getByRole('heading', { name: 'Sistema de jogo' }),
     ).toBeVisible({ timeout: 30_000 });
