@@ -8,7 +8,8 @@ const EM_MAIS = new Set(['Armazém', 'Sistema', 'Relações', 'Anotações']);
 export async function irPara(pagina: Page, destino: string): Promise<void> {
   if (EM_MAIS.has(destino)) {
     await pagina.getByRole('button', { name: 'Mais opções' }).first().click();
-    await pagina.getByRole('button', { name: destino, exact: true }).first().click();
+    // Os itens do menu "Mais" têm role="menuitem" (Shell.tsx).
+    await pagina.getByRole('menuitem', { name: destino, exact: true }).first().click();
     return;
   }
   await pagina.getByLabel(destino, { exact: true }).first().click();
