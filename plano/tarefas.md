@@ -455,26 +455,32 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F13. Interface (spec de interface v1.0)
 
-**Base:** `spec/spec-interface-v1.0.md` (aprovada pelo dono em 16/12/2026) e os rascunhos aprovados em `design/pixel/`. Regras de produto, permissões e cálculo não mudam. Depende de F2R.11, porque os painéis usam os componentes de cálculo da ficha.
+**Base:** `spec/spec-interface-v1.0.md` (aprovada em 16/12/2026), `design/pixel/` e **`plano/contexto-interface.md` (leia antes de cada UI.x)**. Regras de produto, permissões e cálculo não mudam. Depende de F2R.11.
+**Regra da fase:** ícones e emblemas pixel só via `IconePixel` e `src/ui/pixelArte.ts`. Uma branch `feature/f13-<n>-<nome>` por tarefa, a partir da `develop`.
 
-- [ ] **UI.1** Tokens Sol e Lua, tipografia (Cinzel e Inter), moldura pixel, emblemas e ícones aprovados (rascunho v2, com o ajuste do cadeado aberto). Página de amostra em rota de desenvolvimento.
-  - *Pronto quando:* script de contraste passa para os tokens de texto; as duas eras de teste renderizam; ícones e emblemas aparecem em 96, 48 e 24 px.
-  - *Situação:* implementada em `feature/f13-1-tokens`. Tokens em `src/ui/tokens.ts` e `src/ui/tokens.css` (teste de contraste e de igualdade entre os dois), arte pixel gerada em `src/ui/pixelArte.ts` por `design/pixel/gera_icones_ts.py` e componente `IconePixel`. Cadeado aberto ajustado no rascunho v2. Fontes Cinzel e Inter carregadas no `index.html`. **Não validada:** o ambiente não tinha acesso ao registro npm, então `npm run build`, `npm test` e `npm run test:e2e` não foram rodados. As eras de teste e a página de amostra ficam para UI.8 e UI.2, porque a rota de desenvolvimento depende do shell.
+- [ ] **UI.1** Tokens Sol e Lua, tipografia (Cinzel e Inter), moldura pixel, emblemas e ícones aprovados. Arte e componente `IconePixel`.
+  - *Pronto quando:* script de contraste passa para os tokens de texto; ícones e emblemas renderizam em 96, 48 e 24 px.
+  - *Situação:* implementada em PR #106 (`feature/f13-1-tokens`). **Não validada:** `npm` não estava disponível para o agente, então build e testes não foram rodados. Correção pendente: teste de tokens com `fs` (ver contexto, seção 5).
 - [ ] **UI.2** Shell de navegação: barra lateral no desktop, trilho no tablet, barra inferior com "Mais" no celular, contador de não lidas do chat. Destinos conforme a seção 4.1 da spec.
-  - *Pronto quando:* todas as áreas atuais são alcançáveis em 390 px, e o E2E mobile percorre as abas do mestre e do jogador.
+  - *Pronto quando:* todas as áreas atuais são alcançáveis em 390 px; E2E mobile percorre as abas do mestre e do jogador; ícones da barra são `IconePixel`; nome "UniPolaris" no título e no manifesto; página de amostra em rota de desenvolvimento mostra tokens, emblemas e ícones para conferência visual.
+  - *Situação:* mesclada em PR #107. **Não validada.** Pendências: ícones da barra ainda em `icones-nav.svg` e nome ainda "Campanha RPG".
 - [ ] **UI.3** Componentes de seção: `Abas`, `Secao` expansível, `Gaveta` e `Estado` (vazio, carregando, erro), em `src/ui/`.
   - *Pronto quando:* navegação por teclado, atributos aria e `prefers-reduced-motion` testados.
-- [ ] **UI.4** Registro de painéis e grade da Ficha, sem persistência: sub-abas (Resumo, Habilidades, Itens, Anotações, Versões), cabeçalho fixo com ajuste rápido de Vida, Estamina e PM, e selo de facção.
-  - *Pronto quando:* os painéis renderizam nos três tamanhos de tela; o ajuste rápido não passa do máximo e Vida e PM não ficam abaixo de 0; a Estamina aceita negativo.
-- [ ] **UI.5** Modo cadeado e arrasto por alça (mouse, toque e teclado), com reducer testado. Layout em memória nesta etapa.
+  - *Situação:* componentes entregues junto com UI.4 (PR #110). **Não validada** e sem testes próprios de teclado e reduced-motion.
+- [ ] **UI.4** Registro de painéis e grade da Ficha, sem persistência: sub-abas (Resumo, Habilidades, Itens, Anotações, Versões), cabeçalho fixo com ajuste rápido de Vida, Estamina e PM.
+  - *Pronto quando:* os 12 painéis da spec 5.2 renderizam nos três tamanhos de tela (inclui `caminhos`); sub-abas usam `IconePixel`, sem emoji; ajuste rápido não passa do máximo, Vida e PM não ficam abaixo de 0, Estamina aceita negativo.
+  - *Situação:* mesclada em PR #110 com 11 painéis, sem `caminhos`, e sub-abas com emoji. **Não validada.** Correções acima são pendentes.
+- [ ] **UI.5** Modo cadeado e arrasto por alça (mouse, toque e teclado), com reducer testado. Layout em memória nesta etapa. Usa o registro da UI.4.
   - *Pronto quando:* testes unitários do reducer passam; E2E arrasta com mouse e teclado; o cadeado volta a travar ao recarregar e após 5 minutos sem interação no modo liberado.
-- [ ] **UI.6** ⚠ Persistência do layout: migração `preferencias_layout` (aprovada), RLS, hook com cache offline no Dexie e fila de escrita.
-  - *Pronto quando:* suíte SQL com os quatro casos de permissão passa (mestre não lê layout de jogador; jogador grava o próprio; jogador não grava layout de ficha que não vê; NPC não liberado não aceita layout); layout persiste entre aparelhos no E2E.
-- [ ] **UI.7** Migração das telas restantes (itens, relações, conhecimentos, anotações, NPCs, lore, guia, armazém, sistema) para `src/ui/`, e remoção do CSS antigo de cada área.
-  - *Pronto quando:* regressão E2E passa em todas as áreas; `app.css` não recebe estilo novo.
-- [ ] **UI.8** Campo `faccao` em `ficha_sistema` (`20261217093000_faccao_ficha.sql`), com lista fechada `solar`/`lunar`, inclusão em `salvar_versao` e `restaurar_versao`, e selo na interface. Temas de era `medieval` e `cosmico`, e modo sóbrio.
-  - *Pronto quando:* suíte SQL cobre os quatro casos de permissão e valor fora da lista; versão antiga restaura sem erro; trocar a era não exige editar componente.
-- [ ] **UI.9** Auditoria final: axe no Playwright, desempenho no celular (LCP até 2,5 s em 4G intermediário), screenshots aprovados pelo dono.
+- [ ] **UI.6** ⚠ Persistência do layout por personagem e sub-aba: migração `preferencias_layout` (aprovada em 16/12/2026), RLS, hook com cache offline no Dexie e fila de escrita.
+  - *Pronto quando:* suíte SQL com os quatro casos de permissão passa (mestre não lê layout de jogador; jogador grava o próprio; jogador não grava layout de ficha que não vê; NPC não liberado não aceita layout); o layout persiste entre aparelhos no E2E.
+- [ ] **UI.7** Migração das telas restantes (itens, relações, conhecimentos, anotações, NPCs, lore, guia, armazém, sistema) para `src/ui/`, com ícones pixel, e remoção do CSS antigo de cada área.
+  - *Pronto quando:* regressão E2E passa em todas as áreas; `app.css` não recebe estilo novo; nenhum emoji ou `icones-nav.svg` nas telas migradas.
+- [ ] **UI.8** Facção Solar ou Lunar: campo `faccao` em `ficha_sistema` (`20261217093000_faccao_ficha.sql`), com lista fechada `solar` e `lunar`, inclusão em `salvar_versao` e `restaurar_versao`, e selo no cabeçalho da ficha com as cores do Sol e da Lua.
+  - *Pronto quando:* suíte SQL cobre os quatro casos de permissão e recusa valor fora da lista; versão antiga restaura sem erro; o selo só aparece quando há facção.
+- [ ] **UI.9** Temas de era (`medieval` e `cosmico`) e modo sóbrio: troca de era pelos slots de ornamento de `tokens.css`, preferência salva em `preferencias_usuario`.
+  - *Pronto quando:* trocar a era não exige editar nenhum componente; modo sóbrio remove molduras e ilustrações e mantém paleta e tipografia.
+- [ ] **UI.10** Auditoria final: axe no Playwright, desempenho no celular (LCP até 2,5 s em 4G intermediário), screenshots aprovados pelo dono.
   - *Pronto quando:* sem violação crítica ou séria nas telas principais; screenshots em 390, 768 e 1280 px aprovados.
 
 **Backlog da F13 (fora desta fase):** modo claro, busca global e atalhos de teclado.
