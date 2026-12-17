@@ -83,26 +83,20 @@ export function Secao({
         <header className="secao__cabecalho">
           <div className="secao__titulos">
             {temTitulo && (
-              <h2
-                id={tituloId}
-                className="secao__titulo"
-                tabIndex={recolhivel ? 0 : undefined}
-                onClick={recolhivel ? handleAlternar : undefined}
-                onKeyDown={
-                  recolhivel
-                    ? (e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleAlternar();
-                        }
-                      }
-                    : undefined
-                }
-                role={recolhivel ? 'button' : undefined}
-                aria-expanded={recolhivel ? !recolhida : undefined}
-                aria-controls={recolhivel ? conteudoId : undefined}
-              >
-                {titulo}
+              <h2 id={tituloId} className="secao__titulo">
+                {recolhivel ? (
+                  <button
+                    type="button"
+                    className="secao__botao-titulo"
+                    aria-expanded={!recolhida}
+                    aria-controls={conteudoId}
+                    onClick={handleAlternar}
+                  >
+                    {titulo}
+                  </button>
+                ) : (
+                  titulo
+                )}
               </h2>
             )}
             {descricao && (
