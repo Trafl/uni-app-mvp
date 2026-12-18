@@ -183,7 +183,6 @@ export function TelaCadastroJogadores({
               </section>
             )}
             <AvisosMestre />
-            <OuvinteChat email={email} />
             {destinoAtual === 'fichas' ? (
               <AbaFichasMestre email={email} onAlteracao={recarregarPendencias} />
             ) : destinoAtual === 'npcs' ? (
@@ -218,6 +217,7 @@ export function TelaCadastroJogadores({
 
   return (
     <>
+      <OuvinteChat email={email} />
       <div className="ajuda-aba__topo">
         <BotaoAjudaAba guia={GUIA_POR_DESTINO[destinoAtual] ?? 'fichas'} />
       </div>
