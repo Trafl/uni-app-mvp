@@ -46,14 +46,12 @@ function garantirCanal() {
   });
   canal.on('broadcast', { event: EVENTO_MENSAGEM_CHAT }, (bruto) => {
     const payload = bruto.payload as MensagemChat | undefined;
-    console.info('[chat-debug] recebida', payload?.de, payload?.texto); // DEBUG
 
     if (payload?.texto && payload.de) {
       for (const ouvinte of ouvintes) ouvinte.aoReceber(payload);
     }
   });
   canal.subscribe((estado) => {
-    console.info('[chat-debug] estado do canal', estado); // DEBUG
     if (estado === 'SUBSCRIBED') {
       pronto = true;
       for (const ouvinte of ouvintes) ouvinte.aoPronto?.();
