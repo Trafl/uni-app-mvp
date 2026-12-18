@@ -5,6 +5,8 @@ import './GradePainel.css';
 type PainelComponente = React.ComponentType<PainelProps>;
 
 type PainelRenderProps = {
+  id: string;
+  titulo: string;
   Componente: PainelComponente;
   props: PainelProps;
   layout: { tamanho: 'S' | 'M' | 'L'; recolhido: boolean };
@@ -35,9 +37,11 @@ export function GradePainel({
 
   return (
     <div className={`grade-painel ${layoutLiberado ? 'grade-painel--liberado' : ''}`} role="region" aria-label="Painéis da ficha">
-      {painis.map(({ Componente, props, layout }) => (
+      {painis.map(({ id, titulo, Componente, props, layout }) => (
         <PainelWrapper
-          key={props.personagemId + '-' + Componente.name}
+          key={props.personagemId + '-' + id}
+          id={id}
+          titulo={titulo}
           Componente={Componente}
           props={props}
           layout={layout}
@@ -52,6 +56,8 @@ export function GradePainel({
 }
 
 function PainelWrapper({
+  id,
+  titulo,
   Componente,
   props,
   layout,
@@ -60,6 +66,8 @@ function PainelWrapper({
   onMover,
   onRedimensionar,
 }: {
+  id: string;
+  titulo: string;
   Componente: PainelComponente;
   props: PainelProps;
   layout: { tamanho: 'S' | 'M' | 'L'; recolhido: boolean };
@@ -68,8 +76,9 @@ function PainelWrapper({
   onMover?: (id: string, direcao: 'cima' | 'baixo') => void;
   onRedimensionar?: (id: string, tamanho: 'S' | 'M' | 'L') => void;
 }) {
-  const painelId = Componente.name.replace('Painel', '').toLowerCase();
-  const tituloPainel = Componente.displayName || painelId;
+  // Título e id vêm do registro (registro.ts), não do nome do componente.
+  const painelId = id;
+  const tituloPainel = titulo;
 
   return (
     <article

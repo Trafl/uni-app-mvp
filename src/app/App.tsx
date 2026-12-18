@@ -127,7 +127,7 @@ export function App() {
   if (!configuracaoSupabaseOk) {
     return (
       <main style={estilo}>
-        <h1>Campanha RPG</h1>
+        <h1>UniPolaris</h1>
         <p>Configuração ausente. Preencha VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em .env.local.</p>
       </main>
     );

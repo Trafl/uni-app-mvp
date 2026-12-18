@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import './Abas.css';
 
 export type Aba = {
@@ -27,11 +27,35 @@ export function Abas({
   variante = 'linha',
 }: Props) {
   const [ativa, setAtiva] = useState(padraoId ?? abas[0]?.id ?? '');
+  const botoes = useRef<Array<HTMLButtonElement | null>>([]);
 
   function handleMudar(id: string) {
     if (abas.find((a) => a.id === id)?.desabilitada) return;
     setAtiva(id);
     onMudar?.(id);
+  }
+
+  // Padrão ARIA tabs: setas movem o foco e ativam a aba; Home e End vão às pontas.
+  function handleTeclas(e: React.KeyboardEvent<HTMLDivElement>) {
+    const habilitadas = abas
+      .map((a, i) => ({ a, i }))
+      .filter(({ a }) => !a.desabilitada);
+    if (habilitadas.length === 0) return;
+    const atual = habilitadas.findIndex(({ a }) => a.id === ativa);
+    const proxima = (() => {
+      const avanca = orientacao === 'vertical' ? 'ArrowDown' : 'ArrowRight';
+      const volta = orientacao === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
+      if (e.key === avanca) return (atual + 1) % habilitadas.length;
+      if (e.key === volta) return (atual - 1 + habilitadas.length) % habilitadas.length;
+      if (e.key === 'Home') return 0;
+      if (e.key === 'End') return habilitadas.length - 1;
+      return null;
+    })();
+    if (proxima === null) return;
+    e.preventDefault();
+    const destino = habilitadas[proxima].a;
+    handleMudar(destino.id);
+    botoes.current[habilitadas[proxima].i]?.focus();
   }
 
   const abaAtual = abas.find((a) => a.id === ativa) ?? abas[0];
@@ -44,15 +68,21 @@ export function Abas({
   ].join(' ');
 
   return (
-    <div className={classesBase} role="tablist" aria-orientation={orientacao}>
-      <nav className="abas__nav" aria-label="Abas">
-        {abas.map((aba) => (
+    <div className={classesBase}>
+      <div
+        className="abas__nav"
+        role="tablist"
+        aria-orientation={orientacao}
+        onKeyDown={handleTeclas}
+      >
+        {abas.map((aba, i) => (
           <button
             key={aba.id}
+            ref={(el) => { botoes.current[i] = el; }}
             type="button"
             role="tab"
             id={`aba-${aba.id}`}
-            aria-controls={`painel-${aba.id}`}
+            aria-controls={aba.id === ativa ? `painel-${aba.id}` : undefined}
             aria-selected={aba.id === ativa}
             aria-disabled={aba.desabilitada}
             tabIndex={aba.id === ativa ? 0 : -1}
@@ -77,7 +107,7 @@ export function Abas({
             aria-hidden="true"
           />
         )}
-      </nav>
+      </div>
       <div className="abas__painel" role="tabpanel" id={`painel-${ativa}`} aria-labelledby={`aba-${ativa}`}>
         {abaAtual?.conteudo}
       </div>
@@ -87,13 +117,14 @@ export function Abas({
 
 export function AbasSimples({ abas, ativa, onMudar, ...rest }: Omit<Props, 'padraoId'> & { ativa: string }) {
   return (
-    <div className={`abas abas--simples abas--${rest.orientacao ?? 'horizontal'} abas--${rest.tamanho ?? 'medio'} abas--${rest.variante ?? 'linha'}`} role="tablist">
-      <nav className="abas__nav">
+    <div className={`abas abas--simples abas--${rest.orientacao ?? 'horizontal'} abas--${rest.tamanho ?? 'medio'} abas--${rest.variante ?? 'linha'}`}>
+      <nav className="abas__nav" role="tablist" aria-orientation={rest.orientacao ?? 'horizontal'}>
         {abas.map((aba) => (
           <button
             key={aba.id}
             type="button"
             role="tab"
+            id={`aba-${aba.id}`}
             aria-selected={aba.id === ativa}
             aria-disabled={aba.desabilitada}
             tabIndex={aba.id === ativa ? 0 : -1}
@@ -110,7 +141,7 @@ export function AbasSimples({ abas, ativa, onMudar, ...rest }: Omit<Props, 'padr
           </button>
         ))}
       </nav>
-      <div className="abas__painel" role="tabpanel">
+      <div className="abas__painel" role="tabpanel" id={`painel-${ativa}`} aria-labelledby={`aba-${ativa}`}>
         {abas.find((a) => a.id === ativa)?.conteudo}
       </div>
     </div>

@@ -6,7 +6,6 @@ const TEXTO_ANOTACOES = ['anotacoes'] as const;
 export function PainelAnotacoes({ personagemId, papel, email }: PainelProps) {
   return (
     <section className="painel">
-      <h3>Anotações</h3>
       <EditorTextos
         personagemId={personagemId}
         email={email}

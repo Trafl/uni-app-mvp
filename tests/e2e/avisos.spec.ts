@@ -8,6 +8,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Avisos de transferência (F5.4, spec 6.4): quando o jogador passa um item
 // para outro PC, o mestre e os dois jogadores recebem "X mandou algo para
@@ -132,7 +133,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
     await injetarSessao(contexto, JOGADOR!);
     const pagina = await contexto.newPage();
     await pagina.goto('/');
-    await pagina.getByRole('button', { name: 'Itens' }).click();
+    await irPara(pagina, 'Itens');
     const item = pagina.locator('.aba-itens__item', { hasText: `E2E Item Aviso ${SUFIXO}` });
     await expect(item).toBeVisible();
 

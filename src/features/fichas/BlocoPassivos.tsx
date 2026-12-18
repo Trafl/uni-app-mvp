@@ -29,7 +29,6 @@ function fmt(campo: string, valor: number | null): string {
 export function BlocoPassivos({ personagemId, visao, bonus, onBonusMudou, readOnly = false }: Props) {
   return (
     <section className="bloco-passivos">
-      <h2>Passivos</h2>
       <table className="tabela-passivos">
         <thead>
           <tr>

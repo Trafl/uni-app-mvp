@@ -125,6 +125,8 @@ export function FichaCompleta({
 
   // Preparar props para os painéis
   const painisRender = painisComLayout.map((p) => ({
+    id: p.id,
+    titulo: p.titulo,
     Componente: p.componente,
     props: {
       personagemId: personagem.id,

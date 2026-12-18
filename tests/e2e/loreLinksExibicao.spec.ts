@@ -6,6 +6,7 @@ import {
   sessaoLocal,
   SUPABASE_URL,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F6.5 — exibição dos links internos: nome atual do destino quando visível,
 // "conteúdo não liberado" sem vazar o título, "conteúdo removido", e as
@@ -41,14 +42,14 @@ test('link visível mostra o nome; oculto e removido mostram o aviso', async ({ 
   await entrarComoJogador(page);
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Ficha', exact: true }).click();
-    await page.getByRole('button', { name: 'Lore' }).click();
+    await irPara(page, 'Ficha');
+    await irPara(page, 'Lore');
     await expect(page.getByText(`Links ${sufixo}`)).toBeVisible({ timeout: 30_000 });
 
     // Destino visível: nome atual do documento, com etiqueta Lore.
     await expect(page.locator('.link-interno--lore', { hasText: nomeDocOk })).toBeVisible();
     // Oculto: aviso sem o título do segredo em lugar nenhum.
-    await expect(page.getByText('conteúdo não liberado')).toBeVisible();
+    await expect(page.getByText('conteúdo não liberado').first()).toBeVisible();
     await expect(page.getByText(nomeSegredo)).toHaveCount(0);
     // Removido: aviso de conteúdo removido.
     await expect(page.getByText('conteúdo removido')).toBeVisible();

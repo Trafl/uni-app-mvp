@@ -30,14 +30,13 @@ export function PainelPassivos({ personagemId, tipoPersonagem, papel, onRecarreg
   }, [personagemId]);
 
   if (!visao) {
-    return <section className="painel"><h3>Passivos</h3>{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;
+    return <section className="painel">{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;
   }
 
   const podeEditar = papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC');
 
   return (
     <section className="painel">
-      <h3>Passivos</h3>
       <BlocoPassivos
         personagemId={personagemId}
         visao={visao}

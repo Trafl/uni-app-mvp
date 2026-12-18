@@ -35,7 +35,7 @@ export function PainelRecursos({ personagemId, tipoPersonagem, papel, onRecarreg
   const podeEditar = papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC');
 
   if (!sistema || !visao) {
-    return <section className="painel"><h3>Recursos</h3>{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;
+    return <section className="painel">{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;
   }
 
   return (

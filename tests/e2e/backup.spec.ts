@@ -9,6 +9,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F10 — backup em ZIP: o JSON dentro segue o escopo do RLS. O jogador
 // exporta o que foi liberado para ele e não vê o segredo da lore; o
@@ -73,7 +74,7 @@ test('backup: jogador exporta o liberado sem o segredo; mestre exporta tudo', as
     // Jogador baixa o backup na aba Sistema.
     await entrarComo(paginaJogador, JOGADOR!);
     await paginaJogador.goto('/');
-    await paginaJogador.getByRole('button', { name: 'Sistema' }).click();
+    await irPara(paginaJogador, 'Sistema');
     const [downloadJogador] = await Promise.all([
       paginaJogador.waitForEvent('download', { timeout: 120_000 }),
       paginaJogador.getByRole('button', { name: 'Baixar backup (.zip)' }).click(),
@@ -107,7 +108,7 @@ test('backup: jogador exporta o liberado sem o segredo; mestre exporta tudo', as
     // Mestre baixa o backup: os dois documentos aparecem.
     await entrarComo(paginaMestre, MESTRE);
     await paginaMestre.goto('/');
-    await paginaMestre.getByRole('button', { name: 'Sistema' }).click();
+    await irPara(paginaMestre, 'Sistema');
     const [downloadMestre] = await Promise.all([
       paginaMestre.waitForEvent('download', { timeout: 120_000 }),
       paginaMestre.getByRole('button', { name: 'Baixar backup (.zip)' }).click(),

@@ -7,6 +7,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Itens (F4.2–F4.4): jogador cria e reivindica na própria ficha; mestre cria
 // no armazém, entrega a um PC e retira de volta. Limpeza via REST no fim.
@@ -70,7 +71,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     await injetarSessao(contextoMestre, MESTRE);
     const paginaMestre = await contextoMestre.newPage();
     await paginaMestre.goto('/');
-    await paginaMestre.getByRole('button', { name: 'Armazém', exact: true }).click();
+    await irPara(paginaMestre, 'Armazém');
 
     const formMestre = paginaMestre.locator('.form-item');
     await expect(formMestre).toBeVisible();
@@ -110,7 +111,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     await injetarSessao(contextoJogador, JOGADOR!);
     const pagina = await contextoJogador.newPage();
     await pagina.goto('/');
-    await pagina.getByRole('button', { name: 'Itens' }).click();
+    await irPara(pagina, 'Itens');
 
     const form = pagina.locator('.form-item');
     await expect(form).toBeVisible();
@@ -142,7 +143,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
       .locator('.ficha-item', { hasText: JOGADOR! })
       .first()
       .click();
-    await paginaMestre2.getByRole('button', { name: 'Itens' }).click();
+    await irPara(paginaMestre2, 'Itens');
     const itemNaFicha = paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega });
     await expect(itemNaFicha).toBeVisible();
     await itemNaFicha.getByRole('button', { name: 'Retirar' }).click();
@@ -189,7 +190,7 @@ test('itens: abas, busca e paginação', async ({ browser }) => {
     await injetarSessao(contexto, JOGADOR!);
     const pagina = await contexto.newPage();
     await pagina.goto('/');
-    await pagina.getByRole('button', { name: 'Itens' }).click();
+    await irPara(pagina, 'Itens');
 
     // Abas Ativos/Inativos com contagem; 25 itens = 2 páginas.
     await expect(pagina.getByRole('tab', { name: /Ativos/ })).toBeVisible();

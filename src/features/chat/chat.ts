@@ -22,13 +22,14 @@ export type MensagemChat = {
 };
 
 export type ConexaoChat = {
-  enviar: (de: string, texto: string) => Promise<void>;
+  enviar: (de: string, texto: string) => Promise<MensagemChat>;
   desconectar: () => void;
 };
 
 type Ouvinte = {
   aoReceber: (mensagem: MensagemChat) => void;
   aoPronto?: () => void;
+  aoCair?: () => void;
 };
 
 let canal: RealtimeChannel | null = null;
@@ -45,6 +46,7 @@ function garantirCanal() {
   });
   canal.on('broadcast', { event: EVENTO_MENSAGEM_CHAT }, (bruto) => {
     const payload = bruto.payload as MensagemChat | undefined;
+
     if (payload?.texto && payload.de) {
       for (const ouvinte of ouvintes) ouvinte.aoReceber(payload);
     }
@@ -53,8 +55,35 @@ function garantirCanal() {
     if (estado === 'SUBSCRIBED') {
       pronto = true;
       for (const ouvinte of ouvintes) ouvinte.aoPronto?.();
+    } else if (estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT' || estado === 'CLOSED') {
+      // Queda da conexão: a tela precisa saber para não parecer conectada.
+      pronto = false;
+      for (const ouvinte of ouvintes) ouvinte.aoCair?.();
     }
   });
+}
+
+// Envio pelo canal do módulo: não depende de a aba ter guardado a conexão.
+export async function enviarMensagemChat(de: string, texto: string): Promise<MensagemChat> {
+  const conteudo = texto.trim();
+  if (!conteudo) throw new Error('Escreva uma mensagem antes de enviar.');
+  if (!canal || !pronto) throw new Error('Chat desconectado. Aguarde a reconexão e tente de novo.');
+  const mensagem: MensagemChat = {
+    id: crypto.randomUUID(),
+    de,
+    texto: conteudo,
+    em: new Date().toISOString(),
+  };
+  const resultado = await canal.send({
+    type: 'broadcast',
+    event: EVENTO_MENSAGEM_CHAT,
+    payload: mensagem,
+  });
+  // `send` não lança erro: devolve 'ok', 'timed out' ou 'error'.
+  if (resultado !== 'ok') {
+    throw new Error('Mensagem não enviada: a conexão com o chat falhou.');
+  }
+  return mensagem;
 }
 
 // `broadcast.self` faz o remetente receber o próprio eco — sem isso a
@@ -62,29 +91,16 @@ function garantirCanal() {
 export function conectarChat(
   aoReceber: (mensagem: MensagemChat) => void,
   aoPronto?: () => void,
+  aoCair?: () => void,
 ): ConexaoChat {
-  const ouvinte: Ouvinte = { aoReceber, aoPronto };
+  const ouvinte: Ouvinte = { aoReceber, aoPronto, aoCair };
   ouvintes.add(ouvinte);
   garantirCanal();
   // Se o canal já estava inscrito, avisa na hora.
   if (pronto) aoPronto?.();
 
   return {
-    async enviar(de: string, texto: string) {
-      const conteudo = texto.trim();
-      if (!conteudo || !canal) return;
-      const mensagem: MensagemChat = {
-        id: crypto.randomUUID(),
-        de,
-        texto: conteudo,
-        em: new Date().toISOString(),
-      };
-      await canal.send({
-        type: 'broadcast',
-        event: EVENTO_MENSAGEM_CHAT,
-        payload: mensagem,
-      });
-    },
+    enviar: enviarMensagemChat,
     desconectar() {
       ouvintes.delete(ouvinte);
       if (ouvintes.size === 0 && canal) {

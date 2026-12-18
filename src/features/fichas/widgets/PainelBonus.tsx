@@ -19,7 +19,6 @@ export function PainelBonus({ personagemId, tipoPersonagem, papel, onRecarregar 
 
   return (
     <section className="painel">
-      <h3>Bônus manuais</h3>
       {erro && <p role="alert">{erro}</p>}
       <EditorBonus
         personagemId={personagemId}

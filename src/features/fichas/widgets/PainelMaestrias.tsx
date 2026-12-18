@@ -6,7 +6,6 @@ export function PainelMaestrias({ personagemId, tipoPersonagem, papel, onRecarre
 
   return (
     <section className="painel">
-      <h3>Maestrias</h3>
       <EditorMaestrias
         personagemId={personagemId}
         tipoPersonagem={tipoPersonagem}

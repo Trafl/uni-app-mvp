@@ -20,6 +20,69 @@
   --alvo-toque: 44px;
   --margem-tela: 16px;
   --transicao: 180ms ease;
+  --transicao-rapida: 120ms ease;
+  --transicao-normal: 180ms ease;
+  --sidebar-largura: 240px;
+
+  /* Escala de espaçamento (4 px). */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 20px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+  --espaco-10: 40px;
+
+  /* Raios. */
+  --raio-pequeno: 6px;
+  --raio-medio: 10px;
+  --raio-grande: 16px;
+
+  /* Escala tipográfica. */
+  --texto-pequeno: 0.875rem;
+  --texto-base: 1rem;
+  --texto-lg: 1.125rem;
+  --texto-xl: 1.25rem;
+  --texto-2xl: 1.5rem;
+
+  /* Superfícies e texto (apelidos dos tokens de cor). */
+  --fundo: var(--noite-950);
+  --fundo-elevado: var(--noite-900);
+  --fundo-hover: var(--noite-800);
+  --backdrop: rgba(12, 10, 29, 0.7);
+  --texto-primario: var(--texto);
+  --texto-secundario: var(--texto-suave);
+  --borda: rgba(139, 108, 255, 0.35);
+  --foco: var(--sol-300);
+
+  /* Estados: destaque (Sol), erro (perigo), aviso (Sol), info (Lua) e neutro. */
+  --destaque: var(--sol-500);
+  --destaque-claro: var(--sol-300);
+  --destaque-fraco: rgba(245, 166, 35, 0.15);
+  --erro: var(--perigo);
+  --erro-claro: #FFB4B4;
+  --erro-fraco: rgba(255, 107, 107, 0.15);
+  --aviso: var(--sol-500);
+  --aviso-claro: var(--sol-300);
+  --aviso-fraco: rgba(245, 166, 35, 0.15);
+  --info: var(--lua-300);
+  --info-claro: #E6DDFF;
+  --info-fraco: rgba(139, 108, 255, 0.18);
+  /* Sucesso: cor aprovada pelo dono (fora da lista fechada da seção 3.1 da spec). */
+  --sucesso: #7BD389;
+  --sucesso-claro: #B8F0C0;
+  --sucesso-fraco: rgba(123, 211, 137, 0.15);
+  --neutro: var(--texto-suave);
+  --neutro-claro: var(--texto);
+  --neutro-fraco: rgba(183, 174, 214, 0.15);
+
+  --estado-icone-cor: var(--sol-300);
+  --estado-icone-fundo: rgba(245, 166, 35, 0.12);
+
+  --sombra-cartao: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --sombra-gaveta: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --sombra-toast: 0 6px 20px rgba(0, 0, 0, 0.45);
 
   /* Slots de ornamento: a era (UI.8) troca estes valores, sem tocar nos componentes. */
   --ornamento-moldura: none;
@@ -37,5 +100,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --transicao: 0ms;
+    --transicao-rapida: 0ms;
+    --transicao-normal: 0ms;
   }
 }
