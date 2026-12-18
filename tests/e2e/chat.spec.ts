@@ -70,7 +70,7 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
     await irPara(paginaJogador, 'Ficha');
     await paginaMestre.getByLabel('Mensagem do chat').fill('Fora do chat');
     await paginaMestre.getByRole('button', { name: 'Enviar' }).click();
-    const badgeJogador = paginaJogador.locator('.chat-nao-lidas');
+    const badgeJogador = paginaJogador.locator('.shell__badge');
     await expect(badgeJogador).toHaveText('1', { timeout: 20_000 });
 
     // Abrir o chat zera o contador e mostra a mensagem nova.

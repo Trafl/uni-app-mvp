@@ -137,6 +137,8 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
         >
           <nav className="shell__nav" aria-label="Destinos principais">
             {destinosPrincipais.map((destino) => renderItem(destino, destinoAtual === destino))}
+            {/* Desktop: todas as abas ficam na sidebar (sem menu "Mais"). */}
+            {destinosMais.map((destino) => renderItem(destino, destinoAtual === destino))}
           </nav>
           <button
             type="button"
