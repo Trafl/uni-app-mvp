@@ -21,20 +21,18 @@ async function semRolagemHorizontal(page: Page, aba: string) {
     scroll: document.scrollingElement?.scrollWidth ?? 0,
     vista: window.innerWidth,
   }));
-  // DIAGNÓSTICO TEMPORÁRIO: elementos que passam da largura da tela.
-  const largos = await page.evaluate((vista) => {
+  // DIAGNÓSTICO TEMPORÁRIO: cadeia de pais das sub-abas com a largura de cada um.
+  const cadeia = await page.evaluate(() => {
     const saida: string[] = [];
-    for (const el of Array.from(document.querySelectorAll('body *'))) {
+    let el: Element | null = document.getElementById('aba-versoes');
+    for (let i = 0; el && i < 12; i++, el = el.parentElement) {
       const r = el.getBoundingClientRect();
-      if (r.right > vista + 1) {
-        const id = el.id ? '#' + el.id : '';
-        const cls = (el.getAttribute('class') ?? '').split(' ')[0];
-        saida.push(`${el.tagName.toLowerCase()}${id}.${cls} right=${Math.round(r.right)} w=${Math.round(r.width)}`);
-      }
+      const cls = (el.getAttribute('class') ?? '').split(' ')[0];
+      saida.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${cls} left=${Math.round(r.left)} w=${Math.round(r.width)} display=${getComputedStyle(el).display}`);
     }
-    return saida.slice(0, 15);
-  }, medidas.vista);
-  console.log('[diag-largos]', aba, JSON.stringify(largos, null, 1));
+    return saida;
+  });
+  console.log('[diag-cadeia]', aba, JSON.stringify(cadeia, null, 1));
   expect(
     medidas.scroll,
     `rolagem horizontal na aba ${aba}: ${medidas.scroll} > ${medidas.vista}`,
