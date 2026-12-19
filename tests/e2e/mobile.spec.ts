@@ -21,6 +21,20 @@ async function semRolagemHorizontal(page: Page, aba: string) {
     scroll: document.scrollingElement?.scrollWidth ?? 0,
     vista: window.innerWidth,
   }));
+  // DIAGNÓSTICO TEMPORÁRIO: elementos que passam da largura da tela.
+  const largos = await page.evaluate((vista) => {
+    const saida: string[] = [];
+    for (const el of Array.from(document.querySelectorAll('body *'))) {
+      const r = el.getBoundingClientRect();
+      if (r.right > vista + 1) {
+        const id = el.id ? '#' + el.id : '';
+        const cls = (el.getAttribute('class') ?? '').split(' ')[0];
+        saida.push(`${el.tagName.toLowerCase()}${id}.${cls} right=${Math.round(r.right)} w=${Math.round(r.width)}`);
+      }
+    }
+    return saida.slice(0, 15);
+  }, medidas.vista);
+  console.log('[diag-largos]', aba, JSON.stringify(largos, null, 1));
   expect(
     medidas.scroll,
     `rolagem horizontal na aba ${aba}: ${medidas.scroll} > ${medidas.vista}`,
