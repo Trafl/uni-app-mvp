@@ -1,0 +1,35 @@
+/* Base dos elementos nativos no tema escuro (spec de interface v1.0, seção 3).
+   Vale para campos fora de .campo, que antes herdavam o visual claro do navegador.
+   :where() zera a especificidade: as regras das telas continuam valendo. */
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea, select) {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-2) var(--espaco-3);
+  color: var(--texto);
+  background: var(--fundo-elevado);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--sol-500);
+}
+
+a {
+  color: var(--lua-300);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
