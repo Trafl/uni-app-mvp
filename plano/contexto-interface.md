@@ -51,7 +51,7 @@ import { IconePixel } from '../ui/IconePixel';
 
 | Caminho | O que é |
 |---|---|
-| `src/ui/amostra/` | Página de amostra em `/amostra`, só em `npm run dev`: tokens, contraste, emblemas e ícones. |
+| `src/ui/amostra/` | Página de amostra em `/amostra`, em `npm run dev` e no build do E2E (`--mode e2e`), nunca em produção: tokens, contraste, emblemas, ícones e os componentes da UI.3. Testada em `tests/e2e/componentes.spec.ts`. |
 | `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`. Exportados em `src/ui/index.ts`. |
 | `src/ui/tokens.*`, `src/ui/pixel.css`, `src/ui/pixelArte.ts` | Tokens, estilo pixel e arte gerada. |
 | `src/features/fichas/SubAbasFicha.tsx` | Sub-abas da Ficha. |

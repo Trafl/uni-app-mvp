@@ -2,10 +2,12 @@ import { IconePixel } from '../IconePixel';
 import { PIXEL_ARTE, type NomePixelArte } from '../pixelArte';
 import { PARES_COMPONENTE, PARES_TEXTO, TOKENS_COR, type NomeToken } from '../tokens';
 import { contraste } from '../contraste';
+import { AmostraComponentes } from './AmostraComponentes';
 import './PaginaAmostra.css';
 
 // Página de amostra (UI.2): tokens, emblemas e ícones para conferência visual.
-// Só existe no modo de desenvolvimento, em /amostra (ver main.tsx). Não usa dados.
+// Só existe em /amostra no modo de desenvolvimento e no build do E2E (ver main.tsx).
+// Não usa dados.
 
 const FAMILIAS = ['sol', 'lua', 'vida'] as const;
 const TAMANHOS = [96, 48, 24] as const;
@@ -31,8 +33,8 @@ export function PaginaAmostra() {
     <main className="amostra">
       <h1 className="amostra__titulo">UniPolaris · amostra da interface</h1>
       <p className="amostra__texto-suave">
-        Página de desenvolvimento para conferir tokens, emblemas e ícones (spec de interface v1.0,
-        seção 3).
+        Página de desenvolvimento para conferir tokens, emblemas, ícones e componentes (spec de
+        interface v1.0, seções 3 e 4.2).
       </p>
 
       <section aria-labelledby="amostra-cores">
@@ -100,6 +102,8 @@ export function PaginaAmostra() {
           </div>
         ))}
       </section>
+
+      <AmostraComponentes />
     </main>
   );
 }

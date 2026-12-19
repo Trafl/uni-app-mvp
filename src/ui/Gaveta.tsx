@@ -53,16 +53,18 @@ export function Gaveta({
     document.body.style.overflow = 'hidden';
     document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
 
-    setTimeout(() => {
-      const alvo = ref.current;
-      if (alvo) {
-        alvo.focus({ preventScroll: true });
-      }
-    }, 0);
+    // A gaveta só fica visível no quadro em que ganha `gaveta--aberta` (efeito abaixo).
+    // Elemento com visibility: hidden não recebe foco, então espera dois quadros.
+    let quadro = requestAnimationFrame(() => {
+      quadro = requestAnimationFrame(() => {
+        ref.current?.focus({ preventScroll: true });
+      });
+    });
 
     anunciar('aberta');
 
     return () => {
+      cancelAnimationFrame(quadro);
       document.body.style.overflow = '';
       document.body.style.paddingRight = '';
 
