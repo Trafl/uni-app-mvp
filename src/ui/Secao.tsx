@@ -24,6 +24,8 @@ export type PropsSecao = {
   acoes?: ReactNode;
   recolhivel?: boolean;
   recolhidaPadrao?: boolean;
+  /** Controlado: quando informado, manda no estado (e `recolhidaPadrao` é ignorado). */
+  recolhida?: boolean;
   onAlternar?: (recolhida: boolean) => void;
 };
 
@@ -40,9 +42,11 @@ export function Secao({
   acoes,
   recolhivel = false,
   recolhidaPadrao = false,
+  recolhida: recolhidaControlada,
   onAlternar,
 }: PropsSecao) {
-  const [recolhida, setRecolhida] = useState(recolhidaPadrao);
+  const [recolhidaInterna, setRecolhida] = useState(recolhidaPadrao);
+  const recolhida = recolhidaControlada ?? recolhidaInterna;
   const gerado = useId();
   const secaoId = id ?? `secao-${gerado.replace(/:/g, '')}`;
   const tituloId = `${secaoId}-titulo`;

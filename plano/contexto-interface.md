@@ -72,6 +72,7 @@ Estes itens existem no `develop` hoje e não estão de acordo com a spec. Corrij
 4. **Ícones de navegação** usam `icones-nav.svg` (contorno). Trocar por `IconePixel` na barra. Tarefa: UI.2 (correção) ou UI.7.
 5. **Teste de tokens** lê o CSS com `fs` e `path`. O `package.json` não declara `@types/node`. Se o `tsc` reclamar, troque por `import ... from './tokens.css?raw'`, que é tipado pelo `vite/client`. Tarefa: UI.1 (correção).
 6. **Nome do app** ainda é "Campanha RPG" no `index.html` e no manifesto. Tarefa: UI.2.
+7. **`tokens.css` não é importado no app.** Nenhum arquivo importa `src/ui/tokens.css`, então `var(--token)` sem valor reserva fica vazio na tela (a página continua clara, pelo `app.css`). Até isso ser resolvido, CSS novo usa `var(--token, reserva)`, com reserva clara para cor e o valor do token para espaço e tamanho. Importar os tokens muda a cor de todas as telas: decisão do dono. Encontrado na UI.5. Tarefa: UI.1 (correção) ou UI.9.
 
 ## 6. Como executar uma tarefa UI.x
 

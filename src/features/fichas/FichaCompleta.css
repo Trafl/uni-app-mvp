@@ -79,3 +79,26 @@
     padding: 0;
   }
 }
+/* Dica do cadeado: só na primeira vez que o layout é liberado (spec 5.3). */
+.ficha-completa__dica-cadeado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3, 12px);
+  margin-bottom: var(--espaco-3, 12px);
+  padding: var(--espaco-3, 12px);
+  border: 1px solid var(--sol-500, #F5A623);
+  border-radius: var(--raio-medio, 10px);
+  background: var(--destaque-fraco, rgba(245, 166, 35, 0.15));
+  color: var(--texto, #222);
+}
+
+.ficha-completa__dica-cadeado p {
+  margin: 0;
+  font-size: var(--texto-pequeno, 0.875rem);
+}
+
+.ficha-completa__dica-cadeado .botao {
+  min-height: var(--alvo-toque, 44px);
+  flex-shrink: 0;
+}
