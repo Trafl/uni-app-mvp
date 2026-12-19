@@ -11,6 +11,7 @@ export function PainelAnotacoes({ personagemId, papel, email }: PainelProps) {
         email={email}
         papel={papel}
         tipos={TEXTO_ANOTACOES}
+        mostrarTitulo={false}
       />
     </section>
   );
