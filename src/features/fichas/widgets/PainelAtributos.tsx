@@ -1,6 +1,5 @@
 import { type PainelProps } from './registro';
 import { EditorAtributos } from '../EditorAtributos';
-import { BlocoPassivos } from '../BlocoPassivos';
 import { buscarAtributos } from '../atributos';
 import { buscarFichaSistema, buscarBonus, buscarMaestriasResumo, montarVisaoCalculo, type VisaoCalculo } from '../calculo';
 import { useEffect, useState } from 'react';
@@ -48,13 +47,6 @@ export function PainelAtributos({ personagemId, tipoPersonagem, papel, onRecarre
           setAtributos(novosAtributos);
           onRecarregar?.();
         }}
-        readOnly={!podeEditar}
-      />
-      <BlocoPassivos
-        personagemId={personagemId}
-        visao={visao}
-        bonus={[]}
-        onBonusMudou={onRecarregar ?? (() => {})}
         readOnly={!podeEditar}
       />
     </section>
