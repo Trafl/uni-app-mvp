@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   TEMPO_TRAVA_MS,
   criarTravaAutomatica,
+  ehLayoutPadrao,
+  mesclarComRegistro,
   layoutInicial,
   reducerLayout,
   vizinho,
@@ -114,5 +116,50 @@ describe('criarTravaAutomatica', () => {
     trava.parar();
     vi.advanceTimersByTime(TEMPO_TRAVA_MS * 2);
     expect(travar).not.toHaveBeenCalled();
+  });
+});
+
+describe('mesclarComRegistro (UI.6)', () => {
+  it('ignora id desconhecido e põe painel novo no fim com o tamanho padrão', () => {
+    const lista = mesclarComRegistro('resumo', [
+      { id: 'energia', ordem: 0, tamanho: 'S', recolhido: true },
+      { id: 'painel-que-saiu', ordem: 1, tamanho: 'L', recolhido: false },
+      { id: 'recursos', ordem: 2, tamanho: 'M', recolhido: false },
+    ]);
+    expect(lista.map((p) => p.id)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+    expect(lista.map((p) => p.ordem)).toEqual([0, 1, 2, 3, 4]);
+    expect(lista[0]).toMatchObject({ tamanho: 'S', recolhido: true });
+    const padrao = layoutInicial().resumo;
+    expect(lista.slice(2)).toEqual(padrao.filter((p) => !['energia', 'recursos'].includes(p.id)).map((p, i) => ({ ...p, ordem: i + 2 })));
+  });
+
+  it('descarta entrada malformada, repetida ou com tamanho inválido', () => {
+    const lista = mesclarComRegistro('habilidades', [
+      null,
+      'texto',
+      { id: 'caminhos', ordem: 0, tamanho: 'XL', recolhido: 'sim' },
+      { id: 'caminhos', ordem: 1, tamanho: 'S', recolhido: true },
+    ]);
+    expect(lista.map((p) => p.id)).toEqual(['caminhos', 'maestrias', 'pericias']);
+    const caminhosPadrao = layoutInicial().habilidades.find((p) => p.id === 'caminhos')!;
+    expect(lista[0]).toMatchObject({ tamanho: caminhosPadrao.tamanho, recolhido: false });
+  });
+
+  it('não lista vira padrão; padrão é reconhecido', () => {
+    expect(mesclarComRegistro('resumo', { x: 1 })).toEqual(layoutInicial().resumo);
+    expect(ehLayoutPadrao('resumo', layoutInicial().resumo)).toBe(true);
+    const movido = reducerLayout(layoutInicial(), { tipo: 'mover', subAba: 'resumo', ativo: 'bonus', sobre: 'recursos' });
+    expect(ehLayoutPadrao('resumo', movido.resumo)).toBe(false);
+  });
+
+  it('ação carregar troca só a sub-aba informada', () => {
+    const inicial = layoutInicial();
+    const estado = reducerLayout(inicial, {
+      tipo: 'carregar',
+      layouts: { itens: [{ id: inicial.itens.at(-1)!.id, ordem: 0, tamanho: 'S', recolhido: false }] },
+    });
+    expect(estado.resumo).toBe(inicial.resumo);
+    expect(estado.itens[0].id).toBe(inicial.itens.at(-1)!.id);
+    expect(reducerLayout(inicial, { tipo: 'carregar', layouts: { resumo: null } })).toBe(inicial);
   });
 });

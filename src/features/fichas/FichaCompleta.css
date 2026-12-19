@@ -98,6 +98,26 @@
   font-size: var(--texto-pequeno, 0.875rem);
 }
 
+/* Falha ao gravar o layout (spec 5.3): o layout continua na tela. */
+.ficha-completa__erro-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3, 12px);
+  margin-bottom: var(--espaco-3, 12px);
+  padding: var(--espaco-3, 12px);
+  border: 1px solid var(--perigo, #b3261e);
+  border-radius: var(--raio-medio, 10px);
+  background: var(--erro-fraco, rgba(179, 38, 30, 0.1));
+  color: var(--texto, #222);
+}
+
+.ficha-completa__erro-layout p {
+  margin: 0;
+  font-size: var(--texto-pequeno, 0.875rem);
+}
+
+.ficha-completa__erro-layout .botao,
 .ficha-completa__dica-cadeado .botao {
   min-height: var(--alvo-toque, 44px);
   flex-shrink: 0;

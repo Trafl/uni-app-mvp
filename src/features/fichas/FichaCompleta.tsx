@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useLayoutEffect, useReducer, useRef, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CabecalhoFicha } from './CabecalhoFicha';
 import { SubAbasFicha } from './SubAbasFicha';
 import { GradePainel } from './GradePainel';
@@ -10,7 +10,9 @@ import { EditorSecoes } from './EditorSecoes';
 import { EditorVersoes } from './EditorVersoes';
 import { EditorImagensFicha } from './EditorImagensFicha';
 import { type SubAbaId, obterPainelsComLayout } from './widgets/registro';
-import { criarTravaAutomatica, layoutInicial, reducerLayout, type Tamanho } from './layoutFicha';
+import { criarTravaAutomatica, type Tamanho } from './layoutFicha';
+import { useLayoutFicha } from './layout/useLayoutFicha';
+import { sincronizadorLayout } from './layout/armazemLayout';
 import type { Papel } from '../auth/papel';
 import type { PainelProps } from './widgets/registro';
 import './FichaCompleta.css';
@@ -56,10 +58,15 @@ export function FichaCompleta({
   acoes,
   referenciaAmeacaId,
 }: Props) {
-  // Layout em memória (UI.5): some ao recarregar. UI.6 grava em preferencias_layout.
-  const [layoutEstado, despachar] = useReducer(reducerLayout, undefined, layoutInicial);
   const [subAbaAtiva, setSubAbaAtiva] = useState<SubAbaId>('resumo');
   const [layoutLiberado, setLayoutLiberado] = useState(false);
+  // Layout por usuário, ficha e sub-aba (UI.6): grava em preferencias_layout ao travar.
+  const {
+    layout: layoutEstado,
+    despachar,
+    erroGravacao,
+    tentarDeNovo,
+  } = useLayoutFicha(sincronizadorLayout, email, personagem.id, layoutLiberado);
   const [recarga, setRecarga] = useState(0);
   const [mostrarDica, setMostrarDica] = useState(false);
   const fichaRef = useRef<HTMLDivElement>(null);
@@ -265,6 +272,14 @@ export function FichaCompleta({
                 </p>
                 <button type="button" className="botao botao--pequeno" onClick={() => setMostrarDica(false)}>
                   Entendi
+                </button>
+              </div>
+            )}
+            {erroGravacao && (
+              <div className="ficha-completa__erro-layout" role="alert">
+                <p>Layout não salvo.</p>
+                <button type="button" className="botao botao--pequeno" onClick={tentarDeNovo}>
+                  Tentar de novo
                 </button>
               </div>
             )}
