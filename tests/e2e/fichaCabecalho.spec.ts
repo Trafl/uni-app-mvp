@@ -85,3 +85,50 @@ test('ficha: sub-abas trocam pelo teclado (UI.3)', async ({ page }) => {
   await expect(resumo).toBeFocused();
   await expect(resumo).toHaveAttribute('aria-selected', 'true');
 });
+
+test('ficha: selo de facção só aparece com facção (UI.8)', async ({ page }) => {
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !EMAIL, 'Supabase local ou UNI_EMAIL não configurado.');
+  await abrirFichaJogador(page);
+
+  const selo = page.locator('.cabecalho-ficha__faccao');
+  const faccao = page.getByRole('combobox', { name: /^Facção/ });
+  const salvar = page.getByRole('button', { name: 'Salvar recursos' });
+
+  // O layout salvo pode trazer o painel Recursos recolhido (fichaLayout.spec).
+  await page.getByRole('tab', { name: 'Resumo' }).click();
+  const tituloRecursos = page
+    .locator('[data-painel-id="recursos"]')
+    .getByRole('button', { name: 'Recursos', exact: true });
+  if ((await tituloRecursos.getAttribute('aria-expanded')) === 'false') await tituloRecursos.click();
+
+  // Salvar recarrega o cabeçalho e o painel (duas leituras de ficha_sistema), e
+  // o painel refaz o rascunho a partir do banco: espera as duas antes da
+  // próxima escolha, para a recarga não desfazer a escolha seguinte.
+  let leituras = 0;
+  page.on('response', (resposta) => {
+    if (resposta.url().includes('/rest/v1/ficha_sistema') && resposta.request().method() === 'GET') leituras += 1;
+  });
+  async function escolher(valor: '' | 'solar' | 'lunar') {
+    const antes = leituras;
+    await faccao.selectOption(valor);
+    await salvar.click();
+    await expect.poll(() => leituras).toBeGreaterThanOrEqual(antes + 2);
+    await expect(faccao).toHaveValue(valor);
+  }
+
+  // Começa sem facção, para o teste ser reexecutável.
+  await expect(faccao).toBeVisible();
+  if ((await faccao.inputValue()) !== '') await escolher('');
+  await expect(selo).toHaveCount(0);
+
+  await escolher('solar');
+  await expect(selo).toHaveText('Facção Solar');
+  await expect(selo).toHaveClass(/cabecalho-ficha__faccao--solar/);
+
+  await escolher('lunar');
+  await expect(selo).toHaveText('Facção Lunar');
+  await expect(selo).toHaveClass(/cabecalho-ficha__faccao--lunar/);
+
+  await escolher('');
+  await expect(selo).toHaveCount(0);
+});

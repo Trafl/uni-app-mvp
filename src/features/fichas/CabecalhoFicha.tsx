@@ -13,6 +13,7 @@ import { aplicarAjuste, CAMPO_RECURSO, type RecursoAjuste } from './ajusteRapido
 import { IconePixel } from '../../ui/IconePixel';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { EstrelasReset } from './EstrelasReset';
+import { SeloFaccao } from './SeloFaccao';
 import './CabecalhoFicha.css';
 
 type Props = {
@@ -124,6 +125,7 @@ export function CabecalhoFicha({
       <div className="cabecalho-ficha__identidade">
         <div className="cabecalho-ficha__nome-linha">
           <h1 className="cabecalho-ficha__nome">{nome}</h1>
+          <SeloFaccao faccao={sistema.faccao} />
         </div>
         <div className="cabecalho-ficha__detalhes">
           <span className="cabecalho-ficha__classe">

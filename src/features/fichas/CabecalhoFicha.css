@@ -38,27 +38,30 @@
   line-height: 1.2;
 }
 
+/* Selo de facção (UI.8): Solar no tom do Sol, Lunar no tom da Lua.
+   Texto em --sol-300 e --lua-300 (contraste de texto normal); borda no 500. */
 .cabecalho-ficha__faccao {
   display: inline-flex;
   align-items: center;
-  gap: var(--espaco-1, 4px);
-  padding: var(--espaco-1, 4px) var(--espaco-3, 12px);
-  font-size: var(--texto-pequeno, 0.8125rem);
+  align-self: center;
+  gap: var(--espaco-1);
+  padding: 2px var(--espaco-3);
+  font-size: var(--texto-pequeno);
   font-weight: 600;
-  border-radius: var(--raio-grande, 999px);
+  border-radius: var(--raio-grande);
   white-space: nowrap;
 }
 
 .cabecalho-ficha__faccao--solar {
-  background: var(--sol-fraco, rgba(245, 166, 35, 0.15));
-  color: var(--sol-500, #f5a623);
-  border: 1px solid var(--sol-500, #f5a623);
+  background: var(--destaque-fraco);
+  color: var(--sol-300);
+  border: 1px solid var(--sol-500);
 }
 
 .cabecalho-ficha__faccao--lunar {
-  background: var(--lua-fraco, rgba(139, 108, 255, 0.15));
-  color: var(--lua-500, #8b6cff);
-  border: 1px solid var(--lua-500, #8b6cff);
+  background: var(--info-fraco);
+  color: var(--lua-300);
+  border: 1px solid var(--lua-500);
 }
 
 .cabecalho-ficha__detalhes {
