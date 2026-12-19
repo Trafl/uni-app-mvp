@@ -27,6 +27,8 @@ export type PropsSecao = {
   /** Controlado: quando informado, manda no estado (e `recolhidaPadrao` é ignorado). */
   recolhida?: boolean;
   onAlternar?: (recolhida: boolean) => void;
+  /** Nível do título (padrão 2), para seções dentro de outra com título. */
+  nivelTitulo?: 2 | 3 | 4;
 };
 
 export function Secao({
@@ -44,7 +46,9 @@ export function Secao({
   recolhidaPadrao = false,
   recolhida: recolhidaControlada,
   onAlternar,
+  nivelTitulo = 2,
 }: PropsSecao) {
+  const Titulo = `h${nivelTitulo}` as const;
   const [recolhidaInterna, setRecolhida] = useState(recolhidaPadrao);
   const recolhida = recolhidaControlada ?? recolhidaInterna;
   const gerado = useId();
@@ -87,7 +91,7 @@ export function Secao({
         <header className="secao__cabecalho">
           <div className="secao__titulos">
             {temTitulo && (
-              <h2 id={tituloId} className="secao__titulo">
+              <Titulo id={tituloId} className="secao__titulo">
                 {recolhivel ? (
                   <button
                     type="button"
@@ -101,7 +105,7 @@ export function Secao({
                 ) : (
                   titulo
                 )}
-              </h2>
+              </Titulo>
             )}
             {descricao && (
               <p id={descricaoId} className="secao__descricao">

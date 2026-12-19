@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { buscarItensFicha, EVENTO_ITENS_ALTERADOS, type ItemFicha } from './AbaItensFicha';
+import '../itens/Itens.css';
 
 // Equipamentos ativos em leitura na aba Ficha (spec 6.10 e 5.13).
 export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
@@ -35,8 +36,7 @@ export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
   if (!equipamentos || equipamentos.length === 0) return null;
 
   return (
-    <section className="equipamentos-ativos">
-      <h2>Equipamentos</h2>
+    <section className="equipamentos-ativos" aria-label="Equipamentos ativos">
       <ul className="aba-itens__lista">
         {equipamentos.map((item) => (
           <li key={item.id} className="aba-itens__item">

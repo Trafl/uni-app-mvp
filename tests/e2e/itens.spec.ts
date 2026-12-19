@@ -210,6 +210,22 @@ test('itens: abas, busca e paginação', async ({ browser }) => {
     await expect(pagina.getByText('Página 2 de 2')).toBeVisible();
     await expect(pagina.locator('.aba-itens__item', { hasText: `${PREFIXO} 25` })).toBeVisible();
 
+    // UI.7: Ativos/Inativos são abas de verdade (setas trocam) e o vazio usa o
+    // estado com ícone pixel. A lista pode aparecer mais de uma vez: ids únicos.
+    const ativos = pagina.getByRole('tab', { name: /^Ativos/ });
+    await ativos.focus();
+    await pagina.keyboard.press('ArrowRight');
+    const inativos = pagina.getByRole('tab', { name: /^Inativos/ });
+    await expect(inativos).toBeFocused();
+    await expect(inativos).toHaveAttribute('aria-selected', 'true');
+    await pagina.getByLabel('Buscar por nome').fill('nada com este nome');
+    await expect(pagina.getByRole('status').filter({ hasText: 'Nenhum resultado encontrado.' })).toBeVisible();
+    const idsRepetidos = await pagina.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+      return ids.filter((id, i) => ids.indexOf(id) !== i);
+    });
+    expect(idsRepetidos).toEqual([]);
+
     await contexto.close();
   } finally {
     await fetch(`${SUPABASE_URL}/rest/v1/itens?nome=like.${encodeURIComponent(PREFIXO)}*`, {

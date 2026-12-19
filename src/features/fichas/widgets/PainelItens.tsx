@@ -19,6 +19,7 @@ export function PainelItens({ personagemId, tipoPersonagem, papel, email }: Pain
         podeMarcarVisivel={podeMarcarVisivel}
         papel={papel}
         email={email}
+        mostrarTitulo={false}
       />
     </section>
   );
