@@ -3,6 +3,9 @@ import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaPcLiberada } from './FichaPcLiberada';
 import { CorAmeacaChip } from './CorAmeaca';
 import { enviarAviso, fraseAvisoAfinidade } from './avisos';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import './Relacoes.css';
 import type { Papel } from '../auth/papel';
 import { listarLiberacoesParaMim } from './liberacaoPc';
 import {
@@ -24,9 +27,23 @@ type Props = {
   referenciaAmeacaId?: string;
 };
 
-export function coracoes(afinidade: number): string {
-  const cheia = Math.max(0, Math.min(10, afinidade));
-  return '♥'.repeat(cheia) + '♡'.repeat(10 - cheia);
+// Afinidade de 1 a 10 em corações pixel: cheios na cor da vida, vazios só
+// com contorno. Leitor de tela ouve "Afinidade N de 10".
+function Coracoes({ afinidade }: { afinidade: number }) {
+  const cheios = Math.max(0, Math.min(10, afinidade));
+  const rotulo = `Afinidade ${cheios} de 10`;
+  return (
+    <span className="aba-relacoes__afinidade" role="img" aria-label={rotulo} title={rotulo}>
+      {Array.from({ length: 10 }, (_, i) => (
+        <span
+          key={i}
+          className={`aba-relacoes__coracao aba-relacoes__coracao--${i < cheios ? 'cheio' : 'vazio'}`}
+        >
+          <IconePixel nome="vida" familia="vida" tamanho={14} />
+        </span>
+      ))}
+    </span>
+  );
 }
 
 function afinidadeValida(texto: string): number | null {
@@ -107,9 +124,7 @@ function LinhaRelacao({
         <ImagemFichaOuPadrao personagemId={relacao.alvoId} papel="icone" />
         <strong>{relacao.alvoNome}</strong>
         <span className="texto-suave">{relacao.alvoTipo === 'NPC' ? 'NPC' : 'PC'}</span>
-        <span className="aba-relacoes__afinidade" title={`Afinidade ${relacao.afinidade}/10`}>
-          {coracoes(relacao.afinidade)}
-        </span>
+        <Coracoes afinidade={relacao.afinidade} />
         <CorAmeacaChip alvoId={relacao.alvoId} referenciaId={referenciaAmeacaId} />
         {podeAbrirFicha && (
           <button type="button" className="botao--secundario botao--pequeno" onClick={onAbrirFicha}>
@@ -257,14 +272,20 @@ export function AbaRelacoesFicha({
   if (erro) {
     return (
       <section className="aba-relacoes">
-        <p className="mensagem-erro" role="alert">Não foi possível carregar as relações: {erro}</p>
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível carregar as relações: ${erro}`}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); recarregar(); } }]}
+        />
       </section>
     );
   }
   if (!relacoes) {
     return (
       <section className="aba-relacoes">
-        <p className="texto-suave">Carregando relações...</p>
+        <EstadoCarregando mensagem="Carregando relações..." />
       </section>
     );
   }
@@ -281,29 +302,42 @@ export function AbaRelacoesFicha({
 
   return (
     <section className="aba-relacoes">
-      <h2>Relações</h2>
-      {relacoes.length === 0 && <p className="texto-suave">Nenhuma relação.</p>}
-      <ul className="aba-relacoes__lista">
-        {relacoes.map((relacao) => (
-          <LinhaRelacao
-            key={relacao.id}
-            relacao={relacao}
-            podeEditar={podeEditar}
-            referenciaAmeacaId={referenciaAmeacaId}
-            personagemId={personagemId}
-            nomeDono={nomePersonagem}
-            avisarAfinidade={papel === 'jogador'}
-            podeAbrirFicha={
-              relacao.alvoTipo === 'PC' &&
-              (pcsLiberados.has(relacao.alvoId) || relacao.alvoAtivo === false)
-            }
-            onAbrirFicha={() =>
-              setFichaAberta({ id: relacao.alvoId, nome: relacao.alvoNome })
-            }
-            onMudou={recarregar}
-          />
-        ))}
-      </ul>
+      <h2 className="aba-relacoes__titulo">
+        <IconePixel nome="vida" familia="vida" tamanho={24} />
+        Relações
+      </h2>
+      {relacoes.length === 0 && (
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="vida" familia="vida" tamanho={48} />}
+          mensagem={podeEditar ? 'Nenhuma relação. Adicione uma abaixo.' : 'Nenhuma relação.'}
+        />
+      )}
+      {relacoes.length > 0 && (
+        <ul className="aba-relacoes__lista">
+          {relacoes.map((relacao) => (
+            <LinhaRelacao
+              key={relacao.id}
+              relacao={relacao}
+              podeEditar={podeEditar}
+              referenciaAmeacaId={referenciaAmeacaId}
+              personagemId={personagemId}
+              nomeDono={nomePersonagem}
+              avisarAfinidade={papel === 'jogador'}
+              podeAbrirFicha={
+                relacao.alvoTipo === 'PC' &&
+                (pcsLiberados.has(relacao.alvoId) || relacao.alvoAtivo === false)
+              }
+              onAbrirFicha={() =>
+                setFichaAberta({ id: relacao.alvoId, nome: relacao.alvoNome })
+              }
+              onMudou={recarregar}
+            />
+          ))}
+        </ul>
+      )}
       {podeEditar && (
         <form className="relacao-nova" onSubmit={(evento) => void handleAdicionar(evento)}>
           <label className="campo">

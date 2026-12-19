@@ -6,6 +6,10 @@ import { extrairIdsMidia } from '../texto/textoImagem';
 import { buscarNosLore, caminhoDoNo, textoDataNo } from '../lore/lore';
 import { idsCobertosPorLiberacoes } from './loreLiberada';
 import type { Papel } from '../auth/papel';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import { Secao } from '../../ui/Secao';
+import './Conhecimentos.css';
 
 export type ConhecimentoFicha = {
   id: string;
@@ -185,14 +189,20 @@ export function AbaConhecimentosFicha({
   if (erro && !conhecimentos) {
     return (
       <section className="aba-conhecimentos">
-        <p className="mensagem-erro" role="alert">Não foi possível carregar os conhecimentos: {erro}</p>
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível carregar os conhecimentos: ${erro}`}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); carregar(); } }]}
+        />
       </section>
     );
   }
   if (!conhecimentos) {
     return (
       <section className="aba-conhecimentos">
-        <p className="texto-suave">Carregando conhecimentos...</p>
+        <EstadoCarregando mensagem="Carregando conhecimentos..." />
       </section>
     );
   }
@@ -202,12 +212,27 @@ export function AbaConhecimentosFicha({
 
   return (
     <section className="aba-conhecimentos">
-      <h2>Lore</h2>
-      {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
-      {conhecimentos.length === 0 && <p className="texto-suave">Nenhum conhecimento.</p>}
+      <h2 className="aba-conhecimentos__titulo">
+        <IconePixel nome="conhecimentos" tamanho={24} />
+        Lore
+      </h2>
+      {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
+      {conhecimentos.length === 0 && (
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="conhecimentos" tamanho={48} />}
+          mensagem={podeEditar ? 'Nenhum conhecimento. Crie um texto abaixo.' : 'Nenhum conhecimento.'}
+        />
+      )}
       {doMestre.length > 0 && (
-        <section className="aba-conhecimentos__grupo">
-          <h3>Liberados na lore</h3>
+        <Secao
+          titulo="Liberados na lore"
+          nivelTitulo={3}
+          variante="invisivel"
+          className="aba-conhecimentos__grupo"
+        >
           <ul className="aba-conhecimentos__lista">
             {doMestre.map((conhecimento) => (
               <li key={conhecimento.id} className="aba-conhecimentos__item">
@@ -223,11 +248,15 @@ export function AbaConhecimentosFicha({
               </li>
             ))}
           </ul>
-        </section>
+        </Secao>
       )}
       {doJogador.length > 0 && (
-        <section className="aba-conhecimentos__grupo">
-          <h3>{papel === 'jogador' ? 'Seus textos' : 'Criados pelo jogador'}</h3>
+        <Secao
+          titulo={papel === 'jogador' ? 'Seus textos' : 'Criados pelo jogador'}
+          nivelTitulo={3}
+          variante="invisivel"
+          className="aba-conhecimentos__grupo"
+        >
           <ul className="aba-conhecimentos__lista">
             {doJogador.map((conhecimento) =>
               editandoId === conhecimento.id && edicao ? (
@@ -280,12 +309,12 @@ export function AbaConhecimentosFicha({
               ),
             )}
           </ul>
-        </section>
+        </Secao>
       )}
       {podeEditar && edicao === null && (
         <button
           type="button"
-          className="botao--secundario botao--pequeno"
+          className="botao--secundario botao--pequeno aba-conhecimentos__novo"
           onClick={() => {
             setEdicao({ titulo: '', conteudo_md: '' });
             setEditandoId(null);
