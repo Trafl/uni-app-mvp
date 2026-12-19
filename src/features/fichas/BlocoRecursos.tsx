@@ -22,6 +22,7 @@ type Rascunho = {
   pmAtual: string;
   bonusSorte: string;
   pontosReservados: string;
+  faccao: string;
 };
 
 function inteiroOuNulo(texto: string): number | null {
@@ -42,6 +43,7 @@ function paraRascunho(s: FichaSistema): Rascunho {
     pmAtual: s.pm_atual === null ? '' : String(s.pm_atual),
     bonusSorte: String(s.bonus_sorte),
     pontosReservados: String(s.pontos_fisicos_reservados),
+    faccao: s.faccao ?? '',
   };
 }
 
@@ -85,7 +87,8 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
     if (resets < 0 || resets > 7) return setErro('Resets vão de 0 a 7.');
     if (bonusSorte < 0 || bonusSorte > 6) return setErro('Bônus de Sorte vai de 0 a 6.');
 
-    const campos: Partial<CamposRecursos> = {
+    // A facção (UI.8) é salva com os recursos: quem edita um edita o outro.
+    const campos: Partial<CamposRecursos> & Pick<FichaSistema, 'faccao'> = {
       nivel,
       resets,
       classe_tipo: rascunho.classeTipo as FichaSistema['classe_tipo'],
@@ -96,6 +99,7 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
       pm_atual: pmAtual,
       bonus_sorte: bonusSorte,
       pontos_fisicos_reservados: Number.parseInt(rascunho.pontosReservados, 10),
+      faccao: rascunho.faccao === 'solar' || rascunho.faccao === 'lunar' ? rascunho.faccao : null,
     };
     setErro(null);
     setSalvando(true);
@@ -136,6 +140,15 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
             onChange={(e) => atualizar('classeTipo', e.target.value)} disabled={readOnly}>
             <option value="fisico">Físico</option>
             <option value="magico">Mágico</option>
+          </select>
+        </label>
+        <label className="recurso-campo">
+          <span>Facção</span>
+          <select value={rascunho.faccao}
+            onChange={(e) => atualizar('faccao', e.target.value)} disabled={readOnly}>
+            <option value="">Sem facção</option>
+            <option value="solar">Solar</option>
+            <option value="lunar">Lunar</option>
           </select>
         </label>
         <label className="recurso-campo">
