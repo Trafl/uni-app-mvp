@@ -149,6 +149,9 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     const itemNaFicha = paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega }).first();
     await expect(itemNaFicha).toBeVisible();
     await itemNaFicha.getByRole('button', { name: 'Retirar' }).click();
+    // DIAGNÓSTICO TEMPORÁRIO: erros mostrados na tela depois do Retirar.
+    await paginaMestre2.waitForTimeout(1500);
+    console.log('[diag-alert]', await paginaMestre2.locator('[role="alert"]').allTextContents());
     // DIAGNÓSTICO TEMPORÁRIO: mostra em qual seção cada cópia restante aparece.
     const restantes = paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega });
     for (let i = 0; i < (await restantes.count()); i++) {
