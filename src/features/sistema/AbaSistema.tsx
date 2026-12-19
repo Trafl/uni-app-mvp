@@ -17,6 +17,10 @@ import type { Papel } from '../auth/papel';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { manualDoPapel } from './ajuda';
 import { baixarBackupZip } from '../backup/zip';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import { Secao } from '../../ui/Secao';
+import './Sistema.css';
 
 // F8.3 — aba Sistema de jogo: PDFs do sistema (só o mestre envia/apaga;
 // todos abrem) e atalhos de referência (só o mestre edita; todos leem).
@@ -73,10 +77,21 @@ export function AbaSistema({ papel }: { papel: Papel }) {
 
   return (
     <section className="aba-sistema">
-      <h2>Sistema de jogo</h2>
-      {erro && <p role="alert">{erro}</p>}
+      <h2 className="aba-sistema__titulo">
+        <IconePixel nome="mais" tamanho={24} />
+        Sistema de jogo
+      </h2>
+      {erro && (
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={erro}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: () => void carregar() }]}
+        />
+      )}
       {carregando ? (
-        <p>Carregando...</p>
+        <EstadoCarregando mensagem="Carregando sistema de jogo..." />
       ) : (
         <>
           <SecaoPdfs
@@ -141,8 +156,7 @@ function SecaoPdfs({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <section className="sistema-secao">
-      <h3>PDFs do sistema</h3>
+    <Secao titulo="PDFs do sistema" nivelTitulo={3} className="sistema-secao">
       {mestre && (
         <form
           className="sistema-upload"
@@ -185,7 +199,13 @@ function SecaoPdfs({
         </form>
       )}
       {pdfs.length === 0 ? (
-        <p className="texto-suave">Nenhum PDF enviado ainda.</p>
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="mais" tamanho={48} />}
+          mensagem="Nenhum PDF enviado ainda."
+        />
       ) : (
         <ul className="sistema-lista">
           {pdfs.map((pdf) => (
@@ -220,7 +240,7 @@ function SecaoPdfs({
           ))}
         </ul>
       )}
-    </section>
+    </Secao>
   );
 }
 
@@ -244,10 +264,15 @@ function SecaoAtalhos({
   const [editando, setEditando] = useState<string | null>(null);
 
   return (
-    <section className="sistema-secao">
-      <h3>Atalhos de referência</h3>
+    <Secao titulo="Atalhos de referência" nivelTitulo={3} className="sistema-secao">
       {atalhos.length === 0 ? (
-        <p className="texto-suave">Nenhum atalho cadastrado.</p>
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="mais" tamanho={48} />}
+          mensagem="Nenhum atalho cadastrado."
+        />
       ) : (
         <ul className="sistema-lista">
           {atalhos.map((atalho, indice) => (
@@ -333,7 +358,7 @@ function SecaoAtalhos({
           }}
         />
       )}
-    </section>
+    </Secao>
   );
 }
 
@@ -442,8 +467,7 @@ function SecaoBackup({ papel }: { papel: Papel }) {
   };
 
   return (
-    <section className="sistema-secao">
-      <h3>Backup</h3>
+    <Secao titulo="Backup" nivelTitulo={3} className="sistema-secao">
       <p className="texto-suave">
         Baixa um arquivo ZIP com tudo o que você pode ver: dados em JSON,
         documentos e conhecimentos em Markdown e a pasta de imagens.
@@ -456,9 +480,9 @@ function SecaoBackup({ papel }: { papel: Papel }) {
       >
         {gerando ? 'Gerando backup...' : 'Baixar backup (.zip)'}
       </button>
-      {resumo && <p className="texto-suave">{resumo}</p>}
-      {erro && <p role="alert">{erro}</p>}
-    </section>
+      {resumo && <p className="texto-suave" role="status">{resumo}</p>}
+      {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
+    </Secao>
   );
 }
 
@@ -466,7 +490,7 @@ function SecaoBackup({ papel }: { papel: Papel }) {
 function SecaoAjuda({ papel }: { papel: Papel }) {
   const [aberta, setAberta] = useState(false);
   return (
-    <section className="sistema-secao">
+    <Secao ariaLabel="Ajuda" className="sistema-secao">
       <button
         type="button"
         className="botao--secundario"
@@ -480,6 +504,6 @@ function SecaoAjuda({ papel }: { papel: Papel }) {
           <MarkdownTexto>{manualDoPapel(papel)}</MarkdownTexto>
         </div>
       )}
-    </section>
+    </Secao>
   );
 }
