@@ -1475,45 +1475,6 @@ button:disabled {
   background: var(--info-fraco);
 }
 
-.aba-conhecimentos__lista,
-.aba-relacoes__lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.aba-conhecimentos__item,
-.aba-relacoes__item {
-  padding: 10px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-}
-
-.aba-conhecimentos__item h4 {
-  margin: 0 0 6px;
-}
-
-.aba-relacoes__linha {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.aba-relacoes__afinidade {
-  color: var(--perigo);
-  letter-spacing: 1px;
-}
-
-.aba-relacoes__nota {
-  margin: 6px 0 0;
-  font-size: 0.9rem;
-  color: var(--texto-suave);
-}
-
 /* Recursos, passivos e bônus (F2R.8, spec 5.11) */
 .bloco-recursos,
 .bloco-passivos {
@@ -1784,20 +1745,7 @@ button:disabled {
   margin-bottom: 0;
 }
 
-/* Relações editáveis (F5.2) */
-.relacao-edicao {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.relacao-edicao__botoes {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
+/* Formulário de nova relação: também usado em PainelLiberacaoPc, por isso fica aqui. */
 .relacao-nova {
   margin-top: 14px;
   padding: 12px;

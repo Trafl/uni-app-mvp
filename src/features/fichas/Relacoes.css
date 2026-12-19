@@ -1,0 +1,69 @@
+/* Área de relações: aba Relações do jogador (UI.7).
+   Saiu de app.css; cores só por tokens. O formulário .relacao-nova fica em
+   app.css porque PainelLiberacaoPc também usa. */
+
+.aba-relacoes__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.aba-relacoes__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aba-relacoes__item {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-3);
+  background: var(--fundo-elevado);
+}
+
+.aba-relacoes__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.aba-relacoes__afinidade {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+/* Coração vazio: só o contorno, no tom do texto suave. */
+.aba-relacoes__coracao--vazio .icone-pixel {
+  --c-contorno: var(--texto-suave);
+  --c-base: var(--fundo-hover);
+  --c-sombra: var(--fundo-hover);
+  --c-luz: var(--fundo-hover);
+}
+
+.aba-relacoes__coracao {
+  display: inline-flex;
+}
+
+.aba-relacoes__nota {
+  margin: var(--espaco-2) 0 0;
+  font-size: var(--texto-pequeno);
+  color: var(--texto-suave);
+}
+
+.relacao-edicao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+
+.relacao-edicao__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
