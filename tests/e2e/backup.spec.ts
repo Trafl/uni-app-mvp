@@ -6,6 +6,7 @@ import {
   SUPABASE_URL,
   chaveSessao,
   envLocal,
+  garantirPcAtivo,
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
@@ -161,13 +162,7 @@ async function rest<T = unknown>(caminho: string, headers: Record<string, string
 }
 
 async function pcAtivoDoJogador(): Promise<string> {
-  const sessao = await sessaoLocal(JOGADOR!);
-  const [pc] = (await rest(
-    `personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id&limit=1`,
-    headersRest(String(sessao.access_token)),
-  )) as { id: string }[];
-  if (!pc) throw new Error('Jogador de teste sem PC ativo.');
-  return pc.id;
+  return garantirPcAtivo(JOGADOR!, 'PC E2E jogador');
 }
 
 async function entrarComo(page: Page, email: string) {

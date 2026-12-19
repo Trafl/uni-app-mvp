@@ -47,3 +47,29 @@ export function headersRest(token: string): Record<string, string> {
     'Content-Type': 'application/json',
   };
 }
+
+/**
+ * Devolve o PC ativo do dono (e-mail) ou cria um com o nome dado, usando o
+ * próprio token do dono (política: PC próprio ativo). Há no máximo um PC ativo
+ * por dono (índice pc_ativo_unico), então reaproveitar evita colisões.
+ */
+export async function garantirPcAtivo(email: string, nome: string): Promise<string> {
+  const token = String((await sessaoLocal(email)).access_token);
+  const existentes = (await (
+    await fetch(
+      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(email)}&tipo=eq.PC&ativo=eq.true&select=id&limit=1`,
+      { headers: headersRest(token) },
+    )
+  ).json()) as { id: string }[];
+  if (existentes[0]) return existentes[0].id;
+
+  const criacao = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+    method: 'POST',
+    headers: { ...headersRest(token), Prefer: 'return=representation' },
+    body: JSON.stringify({ tipo: 'PC', nome, dono_email: email, ativo: true }),
+  });
+  const corpo = await criacao.text();
+  if (!criacao.ok) throw new Error(`Não foi possível criar PC ativo para ${email}: ${corpo}`);
+  const [criado] = JSON.parse(corpo) as { id: string }[];
+  return criado.id;
+}

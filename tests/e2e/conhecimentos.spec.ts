@@ -4,6 +4,7 @@ import {
   SUPABASE_URL,
   chaveSessao,
   envLocal,
+  garantirPcAtivo,
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
@@ -62,14 +63,7 @@ test('conhecimento do jogador: criar, editar e apagar', async ({ page }) => {
 // ---------- helpers ----------
 
 async function pcAtivoDoJogador(): Promise<string> {
-  const sessao = await sessaoLocal(EMAIL!);
-  const resposta = await fetch(
-    `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(EMAIL!)}&tipo=eq.PC&ativo=eq.true&select=id&limit=1`,
-    { headers: headersRest(String(sessao.access_token)) },
-  );
-  const [pc] = (await resposta.json()) as { id: string }[];
-  if (!pc) throw new Error('Jogador de teste sem PC ativo.');
-  return pc.id;
+  return garantirPcAtivo(EMAIL!, 'PC E2E jogador');
 }
 
 async function entrarComoJogador(page: Page) {

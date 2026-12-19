@@ -5,6 +5,7 @@ import {
   SENHA_E2E,
   chaveSessao,
   envLocal,
+  garantirPcAtivo,
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
@@ -89,15 +90,8 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
   const corpoPc = await pcResposta.text();
   expect(pcResposta.ok, corpoPc).toBeTruthy();
 
-  // PC ativo do jogador e um item semeado pelo mestre.
-  const pcsDono = (await (
-    await fetch(
-      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id`,
-      { headers: headersRest(tokenMestre) },
-    )
-  ).json()) as { id: string }[];
-  const pcDonoId = pcsDono[0]?.id;
-  expect(pcDonoId, 'PC ativo do jogador não encontrado').toBeTruthy();
+  // PC ativo do jogador (criado se faltar) e um item semeado pelo mestre.
+  const pcDonoId = await garantirPcAtivo(JOGADOR!, 'PC E2E jogador');
 
   const idItem = `E2EAVI${String(SUFIXO).slice(-4)}`;
   const itemResposta = await fetch(`${SUPABASE_URL}/rest/v1/itens`, {
