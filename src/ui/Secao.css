@@ -35,7 +35,8 @@
 .secao--cartao {
   background: var(--fundo, #fff);
   border: 1px solid var(--borda, #ddd);
-  border-radius: var(--raio-grande, 12px);
+  border-radius: var(--ornamento-moldura-raio, var(--raio-grande, 12px));
+  border-image: var(--ornamento-moldura); /* moldura da era (UI.9) */
   box-shadow: var(--sombra-cartao, 0 2px 8px rgba(0, 0, 0, 0.06));
 }
 
@@ -77,6 +78,12 @@
   justify-content: space-between;
   gap: var(--espaco-3, 12px);
   margin-bottom: calc(var(--espaco-2, 8px) * -1);
+}
+
+/* Filete da era sob o título (UI.9); seção invisível não ganha ornamento. */
+.secao:not(.secao--invisivel) > .secao__cabecalho:has(.secao__titulo) {
+  padding-bottom: var(--ornamento-cabecalho-espaco);
+  background: var(--ornamento-cabecalho) left bottom / var(--ornamento-cabecalho-tamanho) no-repeat;
 }
 
 .secao__titulos {

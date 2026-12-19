@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { configuracaoSupabaseOk, supabase } from '../shared/supabase';
 import { useSessao } from '../features/auth/useSessao';
 import { buscarPapel, type Papel } from '../features/auth/papel';
+import { aplicarAparencia, buscarAparencia } from '../features/aparencia/aparencia';
 import { TelaLogin } from '../features/auth/TelaLogin';
 import { TelaCadastroJogadores } from '../features/auth/TelaCadastroJogadores';
 import { TelaInicialJogador } from '../features/fichas/TelaInicialJogador';
@@ -50,6 +51,17 @@ export function App() {
   useEffect(() => {
     setImagemSelecionada(null);
     setMostrarSeletorImagens(false);
+  }, [email]);
+
+  // Aparência do usuário (UI.9). Sem preferência no banco, fica o padrão;
+  // se a leitura falhar, vale a cópia local já aplicada em main.tsx.
+  useEffect(() => {
+    if (!email) return;
+    let ativo = true;
+    buscarAparencia(email)
+      .then((aparencia) => { if (ativo) aplicarAparencia(aparencia); })
+      .catch(() => {});
+    return () => { ativo = false; };
   }, [email]);
 
   useEffect(() => {

@@ -27,7 +27,7 @@ Regras de produto (permissões, visibilidade, RLS, cálculo) não mudam nesta fa
 - **Tokens de cor:** fonte única em `src/ui/tokens.ts`. `src/ui/tokens.css` repete os mesmos valores. O teste `src/ui/tokens.test.ts` confere os dois e o contraste. Não escreva hex solto em componente novo: use `var(--token)`.
 - **Fontes:** Cinzel 700 para títulos. Inter 400, 600 e 700 para texto e números. Números com `font-variant-numeric: tabular-nums`.
 - **Contraste:** texto normal 4,5:1. Componentes e ícones 3:1. `--lua-500` não serve para texto normal; use `--lua-300`.
-- **Ornamento:** slots `--ornamento-moldura` e `--ornamento-cabecalho` em `tokens.css`. A era (UI.9) troca esses valores, sem tocar nos componentes. Modo sóbrio: `data-sobrio="true"` no `:root`.
+- **Ornamento:** slots em `tokens.css` (`--ornamento-moldura`, `--ornamento-moldura-raio`, `--ornamento-cabecalho` e afins, `--ilustracao-era`). Os pacotes de era ficam em `src/ui/eras.css`, gerado por `python design/pixel/gera_eras.py css src/ui/eras.css` (rascunho para o dono: `python design/pixel/gera_eras.py pagina design/pixel/eras-rascunho.html`). A era é `data-era` no `<html>`; o modo sóbrio é `data-sobrio="true"` e esvazia os slots. Os dois vêm de `preferencias_usuario` (seção Aparência da aba Sistema, UI.9). Era nova: pacote novo no gerador e valor novo no `check` da coluna `era`, sem editar componente.
 - **Movimento:** respeite `prefers-reduced-motion` (já está em `tokens.css`, pela variável `--transicao`).
 
 ## 3. Ícones e emblemas (obrigatório)

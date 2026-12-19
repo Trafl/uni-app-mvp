@@ -10,6 +10,8 @@
   background: var(--fundo-elevado, #fafafa);
   border-bottom: 1px solid var(--borda, #ddd);
   border-radius: var(--raio-grande, 12px) var(--raio-grande, 12px) 0 0;
+  /* Moldura da era (UI.9): sem era ou no modo sóbrio, fica só a linha de baixo. */
+  border-image: var(--ornamento-moldura);
   /* Fica fixo pelo bloco .ficha-completa__cabecalho (FichaCompleta.css). */
   box-shadow: var(--sombra-cabecalho, 0 2px 8px rgba(0, 0, 0, 0.04));
 }

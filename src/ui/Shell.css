@@ -33,6 +33,27 @@
     --sidebar-largura: 72px;
   }
 
+  /* Ilustração da era (UI.9) na barra lateral: a única da tela.
+     Decorativa (pseudo-elemento, fora da árvore de acessibilidade). */
+  .shell__sidebar .shell__nav::after {
+    content: '';
+    display: var(--ilustracao-exibir);
+    flex: none;
+    width: 96px;
+    height: 96px;
+    /* Logo abaixo dos destinos: a barra acompanha a altura da página, e no
+       pé dela a ilustração ficaria fora da tela. */
+    margin: var(--espaco-6) auto 0;
+    background: var(--ilustracao-era) center / contain no-repeat;
+    image-rendering: pixelated;
+    opacity: 0.85;
+  }
+
+  .shell__sidebar--fechada .shell__nav::after {
+    width: 48px;
+    height: 48px;
+  }
+
   .shell__nav {
     display: flex;
     flex-direction: column;

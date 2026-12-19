@@ -1,0 +1,43 @@
+/* Seção Aparência (UI.9) na aba Sistema. Cores só por tokens. */
+
+.aparencia__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.aparencia__grupo legend {
+  margin-bottom: var(--espaco-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.aparencia__opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  min-height: var(--alvo-toque);
+  cursor: pointer;
+}
+
+.aparencia__opcao input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--destaque);
+}
+
+.aparencia__opcao span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aparencia__opcao small {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
