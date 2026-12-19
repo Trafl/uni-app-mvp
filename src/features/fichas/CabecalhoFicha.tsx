@@ -10,6 +10,8 @@ type Props = {
   tipoPersonagem: 'PC' | 'NPC';
   papel: 'jogador' | 'mestre';
   onRecarregar?: () => void;
+  /** Sobe quando a ficha muda em outro lugar (painel salvo, versão restaurada). */
+  recarga?: number;
 };
 
 type RascunhoRecursos = {
@@ -56,6 +58,7 @@ export function CabecalhoFicha({
   tipoPersonagem,
   papel,
   onRecarregar,
+  recarga,
 }: Props) {
   const [sistema, setSistema] = useState<FichaSistema | null>(null);
   const [recursos, setRecursos] = useState<RascunhoRecursos>({ hpAtual: '', estaminaAtual: '', pmAtual: '' });
@@ -71,7 +74,7 @@ export function CabecalhoFicha({
       if (ativo) setSistema(data);
     });
     return () => { ativo = false; };
-  }, [personagemId]);
+  }, [personagemId, recarga]);
 
   // Inicializar recursos atuais quando sistema carrega
   useEffect(() => {

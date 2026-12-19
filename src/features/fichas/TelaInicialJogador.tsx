@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { FichaCompleta } from './FichaCompleta';
+import { AbaItensFicha } from './AbaItensFicha';
+import { AbaConhecimentosFicha } from './AbaConhecimentosFicha';
+import { AbaRelacoesFicha } from './AbaRelacoesFicha';
 import { AbaPersonagensJogador } from './AbaPersonagensJogador';
 import { AbaSistema } from '../sistema/AbaSistema';
 import { AbaChat } from '../chat/AbaChat';
@@ -19,6 +22,7 @@ const GUIA_POR_DESTINO: Record<DestinoJogador, ChaveGuiaAba> = {
   chat: 'chat-jogador',
   relacoes: 'relacoes-jogador',
   anotacoes: 'anotacoes-jogador',
+  personagens: 'npcs-jogador',
   sistema: 'sistema-jogador',
 } as const satisfies Record<DestinoJogador, ChaveGuiaAba>;
 
@@ -27,6 +31,17 @@ type EstadoTela =
   | { status: 'sem_pc' }
   | { status: 'pc_ativo'; personagem: PcAtivo }
   | { status: 'erro'; mensagem: string };
+
+function SemPcParaAba({ titulo, carregando }: { titulo: string; carregando: boolean }) {
+  return (
+    <section className="destino-vazio">
+      <h2>{titulo}</h2>
+      <p>
+        {carregando ? 'Carregando...' : 'Crie seu personagem na aba Ficha para usar esta área.'}
+      </p>
+    </section>
+  );
+}
 
 type Props = {
   email: string;
@@ -97,21 +112,33 @@ export function TelaInicialJogador({
         return <AbaChat email={email} />;
       case 'sistema':
         return <AbaSistema papel={papel} />;
-      case 'conhecimentos':
+      case 'personagens':
         return <AbaPersonagensJogador email={email} />;
+      case 'conhecimentos':
+        if (!pcAtivo) return <SemPcParaAba titulo="Conhecimentos" carregando={estado.status === 'carregando'} />;
+        return <AbaConhecimentosFicha personagemId={pcAtivo.id} papel={papel} email={email} />;
       case 'itens':
+        if (!pcAtivo) return <SemPcParaAba titulo="Itens" carregando={estado.status === 'carregando'} />;
         return (
-          <section className="destino-vazio">
-            <h2>Itens</h2>
-            <p>Em construção. Use a aba Ficha para ver seus itens.</p>
-          </section>
+          <AbaItensFicha
+            personagemId={pcAtivo.id}
+            podeEditar
+            podeTransferir
+            podeAlternarAtivo
+            papel={papel}
+            email={email}
+          />
         );
       case 'relacoes':
+        if (!pcAtivo) return <SemPcParaAba titulo="Relações" carregando={estado.status === 'carregando'} />;
         return (
-          <section className="destino-vazio">
-            <h2>Relações</h2>
-            <p>Em construção.</p>
-          </section>
+          <AbaRelacoesFicha
+            personagemId={pcAtivo.id}
+            podeEditar
+            email={email}
+            nomePersonagem={pcAtivo.nome}
+            papel={papel}
+          />
         );
       case 'anotacoes':
         return (

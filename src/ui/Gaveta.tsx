@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './Gaveta.css';
 
@@ -41,6 +41,7 @@ export function Gaveta({
   onFechada,
 }: PropsGaveta) {
   const ref = useRef<HTMLDivElement>(null);
+  const tituloId = `gaveta-titulo-${useId().replace(/:/g, '')}`;
   const refAnterior = useRef<HTMLElement | null>(null);
   const animacaoRef = useRef<number>();
 
@@ -177,7 +178,7 @@ export function Gaveta({
       style={estilos}
       role={modal ? 'dialog' : 'complementary'}
       aria-modal={modal ? 'true' : 'false'}
-      aria-labelledby={titulo ? 'gaveta-titulo' : undefined}
+      aria-labelledby={titulo ? tituloId : undefined}
       tabIndex={-1}
       onClick={(e) => e.stopPropagation()}
     >
@@ -192,7 +193,7 @@ export function Gaveta({
       <div className="gaveta__container">
         {titulo && (
           <header className="gaveta__cabecalho">
-            <h2 id="gaveta-titulo" className="gaveta__titulo">
+            <h2 id={tituloId} className="gaveta__titulo">
               {titulo}
             </h2>
             <button

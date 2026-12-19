@@ -6,6 +6,7 @@ import {
   sessaoLocal,
   SUPABASE_URL,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F8.3 — sistema de jogo: PDF até 15 MB no bucket 'sistema' e atalhos com
 // nome/link/texto/ordem. Só o mestre envia e edita; todos leem/abrem.
@@ -38,7 +39,7 @@ test('sistema de jogo: mestre envia PDF e atalhos; jogador só lê', async ({
 
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Sistema' }).click();
+    await irPara(page, 'Sistema');
     await expect(
       page.getByRole('heading', { name: 'Sistema de jogo' }),
     ).toBeVisible({ timeout: 30_000 });
@@ -140,6 +141,11 @@ test('sistema de jogo: jogador vê PDFs e atalhos, mas não edita', async ({
   const emailJogador = envLocal('UNI_EMAIL');
   test.skip(!emailJogador, 'UNI_EMAIL não configurado.');
 
+  // Nomes únicos por execução: evita dados de rodadas anteriores (strict mode).
+  const sufixoJogador = Date.now().toString(36);
+  const nomePdfJogador = `PDF Jogador E2E ${sufixoJogador}`;
+  const nomeAtalhoJogador = `Atalho do jogador E2E ${sufixoJogador}`;
+
   // Semeia um PDF e um atalho como mestre via REST.
   const sessaoMestre = await sessaoLocal(EMAIL_MESTRE);
   const headersMestre = headersRest(String(sessaoMestre.access_token));
@@ -153,7 +159,7 @@ test('sistema de jogo: jogador vê PDFs e atalhos, mas não edita', async ({
     method: 'POST',
     headers: { Prefer: 'return=representation' },
     body: JSON.stringify({
-      nome: `PDF Jogador E2E`,
+      nome: nomePdfJogador,
       caminho_storage: caminho,
       bytes: PDF_MINIMO.length,
       bucket_id: 'sistema',
@@ -162,30 +168,30 @@ test('sistema de jogo: jogador vê PDFs e atalhos, mas não edita', async ({
   const atalho = (await restGet('atalhos_sistema', headersMestre, {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({ nome: 'Atalho do jogador E2E', link: 'https://exemplo.com' }),
+    body: JSON.stringify({ nome: nomeAtalhoJogador, link: 'https://exemplo.com' }),
   })) as { id: string }[];
 
   try {
     await entrarComo(page, emailJogador!);
     await page.goto('/');
-    await page.getByRole('button', { name: 'Sistema' }).click();
+    await irPara(page, 'Sistema');
     await expect(
       page.getByRole('heading', { name: 'Sistema de jogo' }),
     ).toBeVisible({ timeout: 30_000 });
 
     // Jogador vê os dois conteúdos, sem formulários de edição.
     await expect(
-      page.locator('.sistema-item', { hasText: 'PDF Jogador E2E' }),
+      page.locator('.sistema-item', { hasText: nomePdfJogador }),
     ).toBeVisible();
     await expect(
-      page.locator('.sistema-item', { hasText: 'Atalho do jogador E2E' }),
+      page.locator('.sistema-item', { hasText: nomeAtalhoJogador }),
     ).toBeVisible();
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
     await expect(
       page.getByRole('button', { name: 'Adicionar atalho' }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole('link', { name: 'Atalho do jogador E2E' }),
+      page.getByRole('link', { name: nomeAtalhoJogador }),
     ).toBeVisible();
 
     // F8.4 — ajuda mostra o manual do jogador.

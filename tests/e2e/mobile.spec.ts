@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { chaveSessao, envLocal, sessaoLocal } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F11.3 — layout mobile: em 375 px a navegação funciona com o dedo,
 // não há rolagem horizontal e cada aba tem o botão "?" de ajuda.
@@ -34,9 +35,9 @@ test('mobile 375px: mestre navega pelas abas sem rolagem horizontal e com ajuda'
   await entrarComo(page, EMAIL_MESTRE);
   await page.goto('/');
 
-  const abas = ['Jogadores', 'Fichas', 'NPCs', 'Armazém', 'Lore', 'Guia', 'Sistema', 'Chat'];
+  const abas = ['Fichas', 'Lore', 'Chat', 'Guia', 'Armazém', 'Sistema'];
   for (const nomeAba of abas) {
-    await page.getByRole('button', { name: nomeAba, exact: true }).click();
+    await irPara(page, nomeAba);
     await page.waitForTimeout(400);
     await semRolagemHorizontal(page, nomeAba);
 
@@ -57,8 +58,8 @@ test('mobile 375px: jogador navega e a ficha tem ajuda por seção', async ({ pa
   await entrarComo(page, EMAIL_JOGADOR!);
   await page.goto('/');
 
-  for (const nomeAba of ['Minha ficha', 'Personagens', 'Sistema', 'Chat']) {
-    await page.getByRole('button', { name: nomeAba, exact: true }).click();
+  for (const nomeAba of ['Ficha', 'Itens', 'Conhecimentos', 'Chat', 'Personagens', 'Sistema']) {
+    await irPara(page, nomeAba);
     await page.waitForTimeout(400);
     await semRolagemHorizontal(page, nomeAba);
     await expect(page.getByRole('button', { name: 'Ajuda desta aba' })).toBeVisible();

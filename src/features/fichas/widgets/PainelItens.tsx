@@ -10,7 +10,6 @@ export function PainelItens({ personagemId, tipoPersonagem, papel, email }: Pain
 
   return (
     <section className="painel">
-      <h3>Itens</h3>
       <AbaItensFicha
         personagemId={personagemId}
         podeEditar={podeEditar}

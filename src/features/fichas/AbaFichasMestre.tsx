@@ -7,6 +7,7 @@ import {
   dividirFichasPorAtivo,
   listarFichasPc,
   listarJogadores,
+  marcarMortePc,
   type FichaPcResumo,
   type JogadorAutorizado,
 } from './fichasMestre';
@@ -67,6 +68,19 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
     }
   }
 
+  async function handleMorte() {
+    if (!selecionada) return;
+    if (!window.confirm(`Marcar ${selecionada.nome} como morto? A ficha será arquivada e ficará somente leitura.`)) return;
+    setErro(null);
+    try {
+      await marcarMortePc(selecionada.id);
+      setSelecionada(null);
+      recarregar();
+    } catch (falha: unknown) {
+      setErro(falha instanceof Error ? falha.message : String(falha));
+    }
+  }
+
   if (selecionada) {
     return (
       <section className="aba-fichas">
@@ -81,6 +95,15 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
           tipoPersonagem="PC"
           papel="mestre"
           email={email}
+          subtitulo={`Dono: ${selecionada.donoEmail}${selecionada.ativo ? '' : ' · arquivada'}`}
+          referenciaAmeacaId={referenciaAmeaca || undefined}
+          acoes={selecionada.ativo ? (
+            <p>
+              <button type="button" className="botao--perigo" onClick={handleMorte}>
+                Marcar como morto
+              </button>
+            </p>
+          ) : undefined}
         />
       </section>
     );

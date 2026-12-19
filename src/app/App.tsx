@@ -6,7 +6,13 @@ import { TelaLogin } from '../features/auth/TelaLogin';
 import { TelaCadastroJogadores } from '../features/auth/TelaCadastroJogadores';
 import { TelaInicialJogador } from '../features/fichas/TelaInicialJogador';
 import { SeletorImagens, type ImagemSelecionada } from '../features/imagens/SeletorImagens';
-import { Shell, type DestinoJogador, type DestinoMestre } from '../ui/Shell';
+import {
+  Shell,
+  TODOS_DESTINOS_JOGADOR,
+  TODOS_DESTINOS_MESTRE,
+  type DestinoJogador,
+  type DestinoMestre,
+} from '../ui/Shell';
 
 type EstadoPapel =
   | { status: 'carregando' }
@@ -19,11 +25,11 @@ const estilo = { padding: '16px', fontFamily: 'system-ui, sans-serif' };
 type Destino = DestinoJogador | DestinoMestre;
 
 function isDestinoJogador(destino: Destino): destino is DestinoJogador {
-  return ['ficha', 'itens', 'conhecimentos', 'chat', 'relacoes', 'anotacoes', 'sistema'].includes(destino);
+  return (TODOS_DESTINOS_JOGADOR as readonly Destino[]).includes(destino);
 }
 
 function isDestinoMestre(destino: Destino): destino is DestinoMestre {
-  return ['fichas', 'lore', 'chat', 'guia', 'armazem', 'sistema'].includes(destino);
+  return (TODOS_DESTINOS_MESTRE as readonly Destino[]).includes(destino);
 }
 
 function destinoPadrao(papel: Papel): Destino {
@@ -127,7 +133,7 @@ export function App() {
   if (!configuracaoSupabaseOk) {
     return (
       <main style={estilo}>
-        <h1>Campanha RPG</h1>
+        <h1>UniPolaris</h1>
         <p>Configuração ausente. Preencha VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em .env.local.</p>
       </main>
     );

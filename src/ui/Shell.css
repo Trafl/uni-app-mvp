@@ -495,7 +495,8 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(100% + env(safe-area-inset-bottom, 0));
+    /* position: fixed usa a tela como referência: bottom:100% jogaria o painel para fora. */
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
     background: var(--noite-900);
     border-top: 1px solid var(--noite-800);
     border-radius: 12px 12px 0 0;

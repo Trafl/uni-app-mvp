@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { buscarItensFicha, type ItemFicha } from './AbaItensFicha';
+import { buscarItensFicha, EVENTO_ITENS_ALTERADOS, type ItemFicha } from './AbaItensFicha';
 
 // Equipamentos ativos em leitura na aba Ficha (spec 6.10 e 5.13).
 export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
@@ -7,19 +7,28 @@ export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
 
   useEffect(() => {
     let ativo = true;
-    buscarItensFicha(personagemId)
-      .then((itens) => {
-        if (ativo) {
-          setEquipamentos(
-            itens.filter((item) => item.categoria === 'equipamento' && item.ativo),
-          );
-        }
-      })
-      .catch(() => {
-        if (ativo) setEquipamentos([]);
-      });
+    const carregar = () => {
+      buscarItensFicha(personagemId)
+        .then((itens) => {
+          if (ativo) {
+            setEquipamentos(
+              itens.filter((item) => item.categoria === 'equipamento' && item.ativo),
+            );
+          }
+        })
+        .catch(() => {
+          if (ativo) setEquipamentos([]);
+        });
+    };
+    carregar();
+    // A aba Itens avisa quando um item muda (entregar, retirar, criar...).
+    const aoMudar = (evento: Event) => {
+      if ((evento as CustomEvent<string>).detail === personagemId) carregar();
+    };
+    window.addEventListener(EVENTO_ITENS_ALTERADOS, aoMudar);
     return () => {
       ativo = false;
+      window.removeEventListener(EVENTO_ITENS_ALTERADOS, aoMudar);
     };
   }, [personagemId]);
 

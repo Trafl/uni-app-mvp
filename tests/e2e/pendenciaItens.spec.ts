@@ -7,6 +7,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Pendência de itens de PC arquivado (F4.5, spec 6.9): o mestre marca a morte
 // de um PC com itens, decide "retirar" ou "deixar" e a pendência some. O PC
@@ -83,14 +84,14 @@ test('pendência de PC arquivado: mestre decide retirar ou deixar', async ({ bro
     // A pendência aparece com a quantidade de itens e as duas decisões.
     // (o PC de teste já tem itens do mock, então o total não é fixo)
     const pendencia = pagina.locator('.pendencias-mestre li', { hasText: 'Itens de PC arquivado' });
-    await expect(pendencia).toContainText(/\d+ itens? na ficha arquivada/);
+    await expect(pendencia).toContainText(/\d+ ite(m|ns) na ficha arquivada/);
     // Decide "deixar": os itens ficam na ficha (decisão "retirar" é coberta
     // na suíte SQL — aqui ela esvaziaria os itens do mock para o armazém).
     await pendencia.getByRole('button', { name: 'Deixar com o personagem' }).click();
     await expect(pendencia).toHaveCount(0);
 
     // O item continua na ficha arquivada, não no armazém.
-    await pagina.getByRole('button', { name: 'Armazém', exact: true }).click();
+    await irPara(pagina, 'Armazém');
     await expect(pagina.locator('.aba-itens__item', { hasText: 'E2E Item Pendência' })).toHaveCount(0);
     await contexto.close();
   } finally {

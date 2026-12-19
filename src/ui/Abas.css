@@ -70,7 +70,7 @@
 
 .abas--grande .abas__botao {
   padding: var(--espaco-3, 12px) var(--espaco-5, 20px);
-  font-size: var(--texto-grande, 1rem);
+  font-size: var(--texto-base);
   border-radius: var(--raio-grande, 8px);
 }
 

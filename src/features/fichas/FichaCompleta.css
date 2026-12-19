@@ -7,6 +7,14 @@
   background: var(--fundo, #fff);
 }
 
+/* Cabeçalho fixo no topo ao rolar a ficha. FichaCompleta mede a altura dele
+   em --altura-cabecalho-ficha para a barra de sub-abas grudar logo abaixo. */
+.ficha-completa__cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
 .ficha-completa__main {
   flex: 1;
   padding: var(--espaco-4, 16px);
@@ -32,6 +40,17 @@
 
 /* Mobile: padding reduzido */
 @media (max-width: 767px) {
+  /* Cabeçalho compacto ao rolar: o bloco mantém a altura cheia (a página não
+     pula) e deixa os toques passarem pela parte vazia. */
+  .ficha-completa__cabecalho--compacto {
+    min-height: var(--altura-cabecalho-cheio, auto);
+    pointer-events: none;
+  }
+
+  .ficha-completa__cabecalho--compacto > * {
+    pointer-events: auto;
+  }
+
   .ficha-completa__main {
     padding: var(--espaco-3, 12px);
   }

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import './Secao.css';
 
 export type VarianteSecao =
@@ -43,7 +43,8 @@ export function Secao({
   onAlternar,
 }: PropsSecao) {
   const [recolhida, setRecolhida] = useState(recolhidaPadrao);
-  const secaoId = id ?? `secao-${Math.random().toString(36).slice(2, 9)}`;
+  const gerado = useId();
+  const secaoId = id ?? `secao-${gerado.replace(/:/g, '')}`;
   const tituloId = `${secaoId}-titulo`;
   const conteudoId = `${secaoId}-conteudo`;
   const descricaoId = `${secaoId}-descricao`;
@@ -82,26 +83,20 @@ export function Secao({
         <header className="secao__cabecalho">
           <div className="secao__titulos">
             {temTitulo && (
-              <h2
-                id={tituloId}
-                className="secao__titulo"
-                tabIndex={recolhivel ? 0 : undefined}
-                onClick={recolhivel ? handleAlternar : undefined}
-                onKeyDown={
-                  recolhivel
-                    ? (e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleAlternar();
-                        }
-                      }
-                    : undefined
-                }
-                role={recolhivel ? 'button' : undefined}
-                aria-expanded={recolhivel ? !recolhida : undefined}
-                aria-controls={recolhivel ? conteudoId : undefined}
-              >
-                {titulo}
+              <h2 id={tituloId} className="secao__titulo">
+                {recolhivel ? (
+                  <button
+                    type="button"
+                    className="secao__botao-titulo"
+                    aria-expanded={!recolhida}
+                    aria-controls={conteudoId}
+                    onClick={handleAlternar}
+                  >
+                    {titulo}
+                  </button>
+                ) : (
+                  titulo
+                )}
               </h2>
             )}
             {descricao && (

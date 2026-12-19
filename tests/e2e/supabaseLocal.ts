@@ -47,3 +47,71 @@ export function headersRest(token: string): Record<string, string> {
     'Content-Type': 'application/json',
   };
 }
+
+/**
+ * Devolve o PC ativo do dono (e-mail) ou cria um com o nome dado, usando o
+ * próprio token do dono (política: PC próprio ativo). Há no máximo um PC ativo
+ * por dono (índice pc_ativo_unico), então reaproveitar evita colisões.
+ */
+export async function garantirPcAtivo(email: string, nome: string): Promise<string> {
+  const token = String((await sessaoLocal(email)).access_token);
+  const existentes = (await (
+    await fetch(
+      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(email)}&tipo=eq.PC&ativo=eq.true&select=id&limit=1`,
+      { headers: headersRest(token) },
+    )
+  ).json()) as { id: string }[];
+  if (existentes[0]) return existentes[0].id;
+
+  const criacao = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+    method: 'POST',
+    headers: { ...headersRest(token), Prefer: 'return=representation' },
+    body: JSON.stringify({ tipo: 'PC', nome, dono_email: email, ativo: true }),
+  });
+  const corpo = await criacao.text();
+  if (!criacao.ok) throw new Error(`Não foi possível criar PC ativo para ${email}: ${corpo}`);
+  const [criado] = JSON.parse(corpo) as { id: string }[];
+  return criado.id;
+}
+
+// PNG 1×1 usado como imagem e miniatura nos uploads de teste.
+const PNG_1X1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+/**
+ * Envia uma imagem pela Edge Function validar-upload-imagem (único caminho de
+ * upload) e devolve o id da mídia. No Supabase local, o isolate da função às
+ * vezes trava ao subir e só cai no limite do runtime; sem prazo o teste
+ * ficaria parado até o timeout, sem mensagem. Cada tentativa tem 20 s e há
+ * uma nova tentativa antes de falhar.
+ */
+export async function enviarImagemTeste(token: string, nome: string, arquivo: string): Promise<string> {
+  const tentativas = 2;
+  let ultimoErro = '';
+  for (let tentativa = 1; tentativa <= tentativas; tentativa++) {
+    const formulario = new FormData();
+    formulario.append('file', new Blob([PNG_1X1], { type: 'image/png' }), `${arquivo}.png`);
+    formulario.append('thumbnail', new Blob([PNG_1X1], { type: 'image/png' }), `${arquivo}-mini.png`);
+    formulario.append('nome', nome);
+    formulario.append('etiquetas', JSON.stringify(['e2e']));
+    formulario.append('tipo', 'ilustracao');
+    try {
+      const envio = await fetch(`${SUPABASE_URL}/functions/v1/validar-upload-imagem`, {
+        method: 'POST',
+        headers: { apikey: CHAVE_PUBLICA!, Authorization: `Bearer ${token}` },
+        body: formulario,
+        signal: AbortSignal.timeout(20_000),
+      });
+      const corpo = await envio.text();
+      if (envio.ok) return (JSON.parse(corpo) as { id: string }).id;
+      ultimoErro = `${envio.status} ${corpo}`;
+      // Erro de validação não melhora com nova tentativa.
+      if (envio.status < 500) break;
+    } catch (erro) {
+      ultimoErro = erro instanceof Error ? `${erro.name}: ${erro.message}` : String(erro);
+    }
+  }
+  throw new Error(`validar-upload-imagem falhou (${ultimoErro}).`);
+}

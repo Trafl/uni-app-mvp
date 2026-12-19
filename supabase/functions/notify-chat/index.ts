@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLICA, VAPID_PRIVADA);
 
   const payload = JSON.stringify({
-    title: 'Campanha RPG',
+    title: 'UniPolaris',
     body: 'Nova mensagem no chat',
   });
 

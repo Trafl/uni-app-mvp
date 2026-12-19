@@ -1,17 +1,32 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { useNaoLidasChat } from '../features/chat/useNaoLidasChat';
 import type { Papel } from '../features/auth/papel';
+import { IconePixel } from './IconePixel';
+import type { NomePixelArte } from './pixelArte';
 import './Shell.css';
 
-export type DestinoJogador = 'ficha' | 'itens' | 'conhecimentos' | 'chat' | 'relacoes' | 'anotacoes' | 'sistema';
+export type DestinoJogador =
+  | 'ficha'
+  | 'itens'
+  | 'conhecimentos'
+  | 'chat'
+  | 'relacoes'
+  | 'anotacoes'
+  | 'personagens'
+  | 'sistema';
 export type DestinoMestre = 'fichas' | 'lore' | 'chat' | 'guia' | 'armazem' | 'sistema';
 export type Destino = DestinoJogador | DestinoMestre;
 
 const DESTINOS_JOGADOR: readonly DestinoJogador[] = ['ficha', 'itens', 'conhecimentos', 'chat'];
 const DESTINOS_MESTRE: readonly DestinoMestre[] = ['fichas', 'lore', 'chat', 'guia'];
 
-const MAIS_JOGADOR: readonly DestinoJogador[] = ['relacoes', 'anotacoes', 'sistema'];
+// Personagens (PCs e NPCs liberados) fica no "Mais": a spec de produto 5.5
+// exige a aba NPC para o jogador (decisão do dono, 19/12/2026).
+const MAIS_JOGADOR: readonly DestinoJogador[] = ['relacoes', 'anotacoes', 'personagens', 'sistema'];
 const MAIS_MESTRE: readonly DestinoMestre[] = ['armazem', 'sistema'];
+
+export const TODOS_DESTINOS_JOGADOR: readonly DestinoJogador[] = [...DESTINOS_JOGADOR, ...MAIS_JOGADOR];
+export const TODOS_DESTINOS_MESTRE: readonly DestinoMestre[] = [...DESTINOS_MESTRE, ...MAIS_MESTRE];
 
 const ROTULOS: Record<Destino, string> = {
   ficha: 'Ficha',
@@ -20,84 +35,12 @@ const ROTULOS: Record<Destino, string> = {
   chat: 'Chat',
   relacoes: 'Relações',
   anotacoes: 'Anotações',
+  personagens: 'Personagens',
   sistema: 'Sistema',
   fichas: 'Fichas',
   lore: 'Lore',
   guia: 'Guia',
   armazem: 'Armazém',
-};
-
-// Ícones SVG inline (24x24, stroke 1.5)
-const ICONES_SVG: Record<string, React.ReactNode> = {
-  ficha: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="16" y1="13" x2="8" y2="13" />
-      <line x1="16" y1="17" x2="8" y2="17" />
-      <polyline points="10 9 9 9 8 9" />
-    </svg>
-  ),
-  itens: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-      <line x1="12" y1="22.08" x2="12" y2="12" />
-    </svg>
-  ),
-  conhecimentos: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-    </svg>
-  ),
-  chat: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  ),
-  mais: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <line x1="12" y1="5" x2="12" y2="19" />
-      <line x1="5" y1="12" x2="19" y2="12" />
-    </svg>
-  ),
-  fichas: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="3" width="7" height="9" rx="1" />
-      <rect x="14" y="3" width="7" height="9" rx="1" />
-      <rect x="3" y="15" width="7" height="9" rx="1" />
-      <rect x="14" y="15" width="7" height="9" rx="1" />
-    </svg>
-  ),
-  lore: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  ),
-  guia: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="16" y1="13" x2="8" y2="13" />
-      <line x1="16" y1="17" x2="8" y2="17" />
-    </svg>
-  ),
-  armazem: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-      <line x1="3.27" y1="6.96" x2="12" y2="12.01" />
-      <line x1="12" y1="22.08" x2="12" y2="12" />
-    </svg>
-  ),
-  sistema: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-      <line x1="8" y1="21" x2="16" y2="21" />
-      <line x1="12" y1="17" x2="12" y2="21" />
-    </svg>
-  ),
 };
 
 const ICONE_TOGGLE = (
@@ -106,21 +49,25 @@ const ICONE_TOGGLE = (
   </svg>
 );
 
-function getIcone(destino: Destino): React.ReactNode {
-  const mapaIcones: Record<Destino, string> = {
-    ficha: 'ficha',
-    itens: 'itens',
-    conhecimentos: 'conhecimentos',
-    chat: 'chat',
-    relacoes: 'conhecimentos',
-    anotacoes: 'conhecimentos',
-    sistema: 'sistema',
-    fichas: 'fichas',
-    lore: 'lore',
-    guia: 'guia',
-    armazem: 'armazem',
-  };
-  return ICONES_SVG[mapaIcones[destino]] ?? ICONES_SVG.ficha;
+// Ícones pixel (spec 3.2). Relações e Anotações usam o ícone de Conhecimentos;
+// Personagens usa o de Ficha.
+const ICONE_PIXEL_DESTINO: Record<Destino, NomePixelArte> = {
+  ficha: 'ficha',
+  itens: 'itens',
+  conhecimentos: 'conhecimentos',
+  chat: 'chat',
+  relacoes: 'conhecimentos',
+  anotacoes: 'conhecimentos',
+  personagens: 'ficha',
+  sistema: 'mais',
+  fichas: 'ficha',
+  lore: 'lore',
+  guia: 'guia',
+  armazem: 'armazem',
+};
+
+function getIcone(destino: Destino): ReactNode {
+  return <IconePixel nome={ICONE_PIXEL_DESTINO[destino]} tamanho={22} />;
 }
 
 type Props = {
@@ -168,7 +115,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
     if (!mostraMais || !isMobile) return;
     function handleClickFora(event: MouseEvent) {
       const target = event.target as HTMLElement;
-      if (!target.closest('.shell__mais')) {
+      if (!target.closest('.shell__mais-wrapper')) {
         setMostraMais(false);
       }
     }
@@ -178,6 +125,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
 
   const renderItem = (destino: Destino, ativo: boolean, classNameExtra = '') => (
     <button
+      key={destino}
       type="button"
       className={`shell__item ${ativo ? 'shell__item--ativo' : ''} ${classNameExtra}`}
       onClick={() => handleNavegar(destino)}
@@ -205,6 +153,8 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
         >
           <nav className="shell__nav" aria-label="Destinos principais">
             {destinosPrincipais.map((destino) => renderItem(destino, destinoAtual === destino))}
+            {/* Desktop: todas as abas ficam na sidebar (sem menu "Mais"). */}
+            {destinosMais.map((destino) => renderItem(destino, destinoAtual === destino))}
           </nav>
           <button
             type="button"
@@ -239,7 +189,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
               aria-expanded={mostraMais}
               aria-haspopup="true"
             >
-              <span className="shell__icone" aria-hidden="true">{ICONES_SVG.mais}</span>
+              <span className="shell__icone" aria-hidden="true"><IconePixel nome="mais" tamanho={22} /></span>
               <span className="shell__rotulo">Mais</span>
             </button>
             {mostraMais && (
@@ -302,7 +252,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
             aria-expanded={mostraMais}
             aria-haspopup="true"
           >
-            <span className="shell__icone" aria-hidden="true">{ICONES_SVG.mais}</span>
+            <span className="shell__icone" aria-hidden="true"><IconePixel nome="mais" tamanho={22} /></span>
             <span className="shell__rotulo">Mais</span>
           </button>
           {mostraMais && (

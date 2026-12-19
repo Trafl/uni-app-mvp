@@ -1360,7 +1360,7 @@ button:disabled {
 
 .atributos-grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 10px;
   margin: 0 0 12px;
 }
@@ -1827,7 +1827,7 @@ button:disabled {
 
 .maestria-card__grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 10px;
 }
 
@@ -2932,4 +2932,12 @@ body {
   background: rgba(100, 116, 139, 0.12);
   border-radius: 4px;
   padding: 0 4px;
+}
+
+/* Campos dos cards de atributo ocupam a coluna, sem empurrar a página no mobile. */
+.atributo-card__campo input,
+.atributo-card__campo select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
