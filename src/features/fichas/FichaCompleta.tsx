@@ -58,6 +58,15 @@ export function FichaCompleta({
   const fichaRef = useRef<HTMLDivElement>(null);
   const cabecalhoRef = useRef<HTMLDivElement>(null);
   const subAbasRef = useRef<HTMLDivElement>(null);
+  const marcadorRef = useRef<HTMLDivElement>(null);
+  // Página rolada além do cabeçalho: no celular ele vira uma faixa compacta (spec 5.1).
+  const [cabecalhoCompacto, setCabecalhoCompacto] = useState(false);
+
+  // Altura do cabeçalho como aparece na tela (cheio ou compacto).
+  function alturaCabecalhoVisivel(): number {
+    const cabecalho = cabecalhoRef.current?.firstElementChild;
+    return cabecalho instanceof HTMLElement ? cabecalho.offsetHeight : 0;
+  }
 
   // Ao trocar de sub-aba com a barra já grudada, a aba nova começa logo abaixo
   // dela; sem isso a página fica no meio (ou depois) do conteúdo novo.
@@ -65,25 +74,47 @@ export function FichaCompleta({
     setSubAbaAtiva(id as SubAbaId);
     const bloco = subAbasRef.current;
     if (!bloco) return;
-    const alturaCabecalho = cabecalhoRef.current?.offsetHeight ?? 0;
-    const inicio = bloco.getBoundingClientRect().top + window.scrollY - alturaCabecalho;
+    const inicio = bloco.getBoundingClientRect().top + window.scrollY - alturaCabecalhoVisivel();
     if (window.scrollY > inicio) {
       requestAnimationFrame(() => window.scrollTo({ top: inicio }));
     }
   }, []);
 
   // A barra de sub-abas gruda logo abaixo do cabeçalho fixo. A altura do
-  // cabeçalho muda com a largura da tela e o conteúdo, então é medida.
+  // cabeçalho muda com a tela, o conteúdo e o modo compacto, então é medida.
+  // A altura cheia também é guardada: no modo compacto o bloco reserva esse
+  // espaço, para a página não pular quando o cabeçalho encolhe.
   useLayoutEffect(() => {
     const ficha = fichaRef.current;
-    const cabecalho = cabecalhoRef.current;
-    if (!ficha || !cabecalho || typeof ResizeObserver === 'undefined') return;
-    const atualizar = () => {
-      ficha.style.setProperty('--altura-cabecalho-ficha', `${cabecalho.offsetHeight}px`);
-    };
+    const bloco = cabecalhoRef.current;
+    if (!ficha || !bloco || typeof ResizeObserver === 'undefined') return;
+    const observador = new ResizeObserver(() => atualizar());
+    let observado: Element | null = null;
+    function atualizar() {
+      const cabecalho = bloco!.firstElementChild;
+      if (cabecalho && cabecalho !== observado) {
+        observador.observe(cabecalho);
+        observado = cabecalho;
+      }
+      ficha!.style.setProperty('--altura-cabecalho-ficha', `${alturaCabecalhoVisivel()}px`);
+      if (!bloco!.classList.contains('ficha-completa__cabecalho--compacto')) {
+        ficha!.style.setProperty('--altura-cabecalho-cheio', `${bloco!.offsetHeight}px`);
+      }
+    }
     atualizar();
-    const observador = new ResizeObserver(atualizar);
-    observador.observe(cabecalho);
+    observador.observe(bloco);
+    return () => observador.disconnect();
+  }, []);
+
+  // O marcador fica logo acima do cabeçalho: saiu da tela por cima, a página
+  // foi rolada além do cabeçalho.
+  useLayoutEffect(() => {
+    const marcador = marcadorRef.current;
+    if (!marcador || typeof IntersectionObserver === 'undefined') return;
+    const observador = new IntersectionObserver(([entrada]) => {
+      setCabecalhoCompacto(!entrada.isIntersecting && entrada.boundingClientRect.top < 0);
+    });
+    observador.observe(marcador);
     return () => observador.disconnect();
   }, []);
 
@@ -184,7 +215,11 @@ export function FichaCompleta({
     <div className="ficha-completa" ref={fichaRef}>
 
       {/* Cabeçalho fixo da ficha; a altura dele posiciona a barra de sub-abas. */}
-      <div className="ficha-completa__cabecalho" ref={cabecalhoRef}>
+      <div className="ficha-completa__marcador" ref={marcadorRef} aria-hidden="true" />
+      <div
+        className={`ficha-completa__cabecalho${cabecalhoCompacto ? ' ficha-completa__cabecalho--compacto' : ''}`}
+        ref={cabecalhoRef}
+      >
         <CabecalhoFicha
           personagemId={personagem.id}
           nome={personagem.nome}

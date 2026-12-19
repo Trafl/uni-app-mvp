@@ -260,6 +260,50 @@
   .cabecalho-ficha__nome {
     font-size: var(--texto-xl, 1.25rem);
   }
+
+  /* Faixa compacta ao rolar (spec 5.1): nome e as três barras. Retrato,
+     classe/nível e ajuste rápido voltam ao subir até o topo da ficha. */
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    gap: var(--espaco-1, 4px);
+    padding: var(--espaco-2, 8px) var(--espaco-3, 12px);
+    border-radius: 0;
+  }
+
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__retrato,
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__detalhes,
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__ajuste-rapido {
+    display: none;
+  }
+
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__identidade {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__nome {
+    font-size: var(--texto-base, 1rem);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__recursos {
+    grid-column: 1;
+    grid-row: 2;
+    flex-wrap: nowrap;
+    gap: var(--espaco-2, 8px);
+  }
+
+  .ficha-completa__cabecalho--compacto .recurso-barra {
+    min-width: 0;
+  }
+
+  .ficha-completa__cabecalho--compacto .recurso-barra__rotulo {
+    font-size: var(--texto-xs, 0.75rem);
+  }
 }
 
 /* Tablet: ajustes */
