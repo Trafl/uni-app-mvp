@@ -1,8 +1,18 @@
+/// <reference types="node" />
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { PARES_COMPONENTE, PARES_TEXTO, TOKENS_COR, type NomeToken } from './tokens';
 
-// Arquivos CSS lidos como texto pelo Vite (sem fs, sem @types/node).
-const CSS = import.meta.glob('./*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+// Lê todos os CSS de src/ui do disco: no Vitest 2 o ?raw de .css volta vazio,
+// e a checagem de var(--x) precisa ver cada arquivo de fato.
+const DIR = fileURLToPath(new URL('.', import.meta.url));
+const CSS: Record<string, string> = Object.fromEntries(
+  readdirSync(DIR)
+    .filter((arquivo) => arquivo.endsWith('.css'))
+    .map((arquivo) => ['./' + arquivo, readFileSync(join(DIR, arquivo), 'utf8')]),
+);
 
 const cssTokens = CSS['./tokens.css'];
 
