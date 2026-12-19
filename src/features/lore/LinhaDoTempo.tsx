@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { obterPagina } from '../../shared/paginacaoLista';
 import { Paginacao } from '../../shared/Paginacao';
+import { Secao } from '../../ui/Secao';
+import { Estado } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
 import {
   aplicarPosicionamento,
   calcularPosicionamento,
@@ -52,11 +55,28 @@ export function LinhaDoTempo({
     onExecutar(() => aplicarPosicionamento(atualizacoes));
   }
 
+  if (grupos.length === 0 && semData.length === 0) {
+    return (
+      <Estado
+        tipo="vazio"
+        titulo=""
+        tamanho="pequeno"
+        icone={<IconePixel nome="lore" tamanho={48} />}
+        mensagem="Nenhum documento na linha do tempo ainda."
+      />
+    );
+  }
+
   return (
     <div className="linha-tempo">
       {grupos.map((grupo) => (
-        <section key={grupo.ano} className="linha-tempo__ano">
-          <h3>{grupo.ano < 0 ? `${grupo.ano} a.C.` : `${grupo.ano} d.C.`}</h3>
+        <Secao
+          key={grupo.ano}
+          titulo={grupo.ano < 0 ? `${grupo.ano} a.C.` : `${grupo.ano} d.C.`}
+          nivelTitulo={3}
+          variante="invisivel"
+          className="linha-tempo__ano"
+        >
           <ul className="linha-tempo__lista">
             {grupo.itens.map((evento) => (
               <li
@@ -86,7 +106,9 @@ export function LinhaDoTempo({
                   setSobre(null);
                 }}
               >
-                <span className="linha-tempo__alca" aria-hidden="true" title="Arrastar para reordenar">⋮⋮</span>
+                <span className="linha-tempo__alca" title="Arrastar para reordenar">
+                  <IconePixel nome="alca-arrasto" tamanho={20} familia="lua" />
+                </span>
                 <button
                   type="button"
                   className="linha-tempo__titulo"
@@ -105,15 +127,17 @@ export function LinhaDoTempo({
               </li>
             ))}
           </ul>
-        </section>
+        </Secao>
       ))}
 
       {semData.length > 0 && (
-        <section className="linha-tempo__sem-data">
-          <h3>Sem data</h3>
-          <p className="texto-suave">
-            Documentos sem ano do mundo ficam aqui até o mestre preencher a data.
-          </p>
+        <Secao
+          titulo="Sem data"
+          descricao="Documentos sem ano do mundo ficam aqui até o mestre preencher a data."
+          nivelTitulo={3}
+          variante="invisivel"
+          className="linha-tempo__sem-data"
+        >
           <ul className="linha-tempo__lista">
             {paginaSemDataResultado.itens.map((evento) => (
               <li key={evento.id} className="linha-tempo__evento">
@@ -139,7 +163,7 @@ export function LinhaDoTempo({
             totalPaginas={paginaSemDataResultado.totalPaginas}
             aoMudar={setPaginaSemData}
           />
-        </section>
+        </Secao>
       )}
     </div>
   );
