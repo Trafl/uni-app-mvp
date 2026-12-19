@@ -145,7 +145,8 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
       .click();
     // Sub-aba da ficha: é uma aba (role=tab); getByLabel não enxerga o texto.
     await paginaMestre2.getByRole('tab', { name: 'Itens', exact: true }).click();
-    const itemNaFicha = paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega });
+    // O item aparece também em Equipamentos (painel com itens ativos): vale a primeira ocorrência.
+    const itemNaFicha = paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega }).first();
     await expect(itemNaFicha).toBeVisible();
     await itemNaFicha.getByRole('button', { name: 'Retirar' }).click();
     await expect(paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega })).toHaveCount(0);
