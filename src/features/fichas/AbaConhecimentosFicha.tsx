@@ -10,6 +10,8 @@ import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import { Secao } from '../../ui/Secao';
 import './Conhecimentos.css';
+// O formulário usa .lore-form, que mora no CSS da área de lore.
+import '../lore/Lore.css';
 
 export type ConhecimentoFicha = {
   id: string;

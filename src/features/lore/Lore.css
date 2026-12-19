@@ -1,0 +1,370 @@
+/* Área de lore (UI.7): aba Lore do mestre (árvore, busca, linha do tempo,
+   liberação, imagem de nó e editor de documento). Saiu de app.css; cores só
+   por tokens. .lore-form também é usado pelo formulário de Conhecimentos,
+   que importa este arquivo. .editor-md__* fica em app.css porque o Guia
+   também usa. */
+
+.aba-lore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.aba-lore__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.aba-lore__acoes-raiz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.aba-lore__busca {
+  flex: 1 1 16em;
+  max-width: 28em;
+  margin: 0;
+}
+
+/* ---------- busca (spec 7.11, F6.10) ---------- */
+
+.lore-busca {
+  list-style: none;
+  margin: 0 0 var(--espaco-4);
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  max-width: 40em;
+}
+
+.lore-busca__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+
+.lore-busca__item:last-child {
+  border-bottom: none;
+}
+
+.lore-busca__titulo {
+  border: none;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  color: var(--texto);
+}
+
+.lore-busca__caminho {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- árvore (F6.2) ---------- */
+
+.lore-arvore {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lore-arvore--filhos {
+  margin-left: var(--espaco-4);
+  border-left: 1px solid var(--borda);
+  padding-left: var(--espaco-2);
+}
+
+.lore-no {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  padding: var(--espaco-1) 0;
+}
+
+.lore-no__linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lore-no__expandir,
+.lore-no__recuo {
+  width: 20px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.lore-no__titulo {
+  border: 0;
+  background: transparent;
+  padding: 2px var(--espaco-1);
+  font: inherit;
+  color: var(--texto);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.lore-no__titulo:hover {
+  text-decoration: underline;
+}
+
+.lore-no__tipo {
+  font-size: 11px;
+  color: var(--texto-suave);
+  margin-left: var(--espaco-1);
+}
+
+.lore-no__data {
+  font-size: 12px;
+  color: var(--texto-suave);
+  font-style: italic;
+}
+
+.lore-no__liberado {
+  font-size: 11px;
+  color: var(--sucesso);
+}
+
+.lore-no__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  margin-left: auto;
+}
+
+/* Ícone de pasta (spec 7.9, F6.6). */
+.lore-no__icone {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  border-radius: var(--espaco-1);
+}
+
+/* ---------- formulários e painéis de edição ---------- */
+
+.lore-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--fundo-elevado);
+  max-width: 520px;
+}
+
+.lore-form .campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+}
+
+/* Opções de rádio (apagar pasta, modo de liberação): rádio e texto na mesma
+   linha, com a linha inteira clicável na altura do alvo de toque. */
+.lore-form .campo > span:has(> input[type='radio']) {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+}
+
+.lore-form input[type='radio'],
+.lore-form input[type='checkbox'] {
+  width: auto;
+  flex: none;
+  margin: 0;
+}
+
+.lore-form p {
+  margin: 0;
+  font-size: var(--texto-pequeno);
+}
+
+.lore-documento textarea {
+  font-family: inherit;
+  resize: vertical;
+}
+
+/* Capa do documento (spec 7.9, F6.6). */
+.lore-documento__capa {
+  display: block;
+  margin-bottom: var(--espaco-3);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+.lore-documento__capa img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: var(--raio-medio);
+  object-fit: cover;
+}
+
+.lore-capa-ampliada {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--backdrop);
+  cursor: zoom-out;
+}
+
+.lore-capa-ampliada img {
+  max-width: 96vw;
+  max-height: 96vh;
+  object-fit: contain;
+  border-radius: var(--raio-medio);
+}
+
+.imagem-no-editor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.imagem-no-editor__aberto {
+  display: block;
+  width: 100%;
+  margin-top: var(--espaco-2);
+}
+
+/* ---------- liberação por ficha (spec 7.4, F6.3) ---------- */
+
+.lore-liberacao {
+  max-width: 560px;
+}
+
+.lore-liberacao__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.lore-liberacao__atuais ul {
+  margin: var(--espaco-1) 0;
+  padding-left: var(--espaco-4);
+}
+
+.lore-liberacao__atuais li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.lore-liberacao__selecao {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-2);
+}
+
+.lore-check label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.lore-check__filho {
+  margin-left: var(--espaco-4);
+}
+
+/* ---------- linha do tempo (spec 7.10, F6.7/F6.8) ---------- */
+
+.secao.linha-tempo__ano,
+.secao.linha-tempo__sem-data {
+  padding: 0;
+  gap: var(--espaco-2);
+}
+
+.linha-tempo__ano .secao__titulo,
+.linha-tempo__sem-data .secao__titulo {
+  margin: var(--espaco-4) 0 0;
+  font-size: var(--texto-base);
+  color: var(--texto-suave);
+}
+
+.secao.linha-tempo__sem-data {
+  margin-top: var(--espaco-6);
+}
+
+.linha-tempo__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.linha-tempo__evento {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  padding: 6px 10px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  margin-bottom: 6px;
+  background: var(--fundo-elevado);
+}
+
+.linha-tempo__evento[draggable='true'] {
+  cursor: grab;
+}
+
+.linha-tempo__evento--sobre-antes {
+  box-shadow: 0 -3px 0 0 var(--lua-500);
+}
+
+.linha-tempo__evento--sobre-depois {
+  box-shadow: 0 3px 0 0 var(--lua-500);
+}
+
+.linha-tempo__alca {
+  display: inline-flex;
+  user-select: none;
+}
+
+.linha-tempo__titulo {
+  border: none;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+.linha-tempo__data {
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+/* Alvo de toque: o botão de recolher pasta ganha largura de 44 px. */
+@media (pointer: coarse) {
+  .lore-no__expandir {
+    width: var(--alvo-toque);
+  }
+}
