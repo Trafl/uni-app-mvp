@@ -12,6 +12,7 @@ import {
 import { BlocoRecursos } from './BlocoRecursos';
 import { BlocoPassivos } from './BlocoPassivos';
 import { BlocoEnergia } from './BlocoEnergia';
+import { EditorCaminhos } from './EditorCaminhos';
 import { EditorAtributos } from './EditorAtributos';
 
 type Props = {
@@ -109,6 +110,7 @@ export function FichaCalculo({ personagemId }: Props) {
         sistema={dados.sistema}
         onSalvo={mesclarSistema}
       />
+      <EditorCaminhos personagemId={personagemId} />
     </>
   );
 }

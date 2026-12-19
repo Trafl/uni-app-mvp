@@ -93,6 +93,12 @@
   color: var(--texto-primario, #222);
 }
 
+.recurso-barra__nome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1, 4px);
+}
+
 .recurso-barra__valores {
   font-family: var(--fonte-mono, 'Inter', monospace);
   font-variant-numeric: tabular-nums;
@@ -151,6 +157,10 @@
   border-radius: var(--raio-medio, 8px);
   cursor: pointer;
   transition: all var(--transicao-rapida, 150ms) ease;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1, 4px);
+  min-height: 44px;
 }
 
 .ajuste-rapido__opcao:hover {

@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { AbasSimples, type Aba } from '../../ui/Abas';
+import { IconePixel } from '../../ui/IconePixel';
 import { SUB_ABAS, type SubAbaId } from './widgets/registro';
 import './SubAbasFicha.css';
 
@@ -25,7 +26,7 @@ export function SubAbasFicha({
   const abas: Aba[] = SUB_ABAS.map((s) => ({
     id: s.id,
     rotulo: s.rotulo,
-    icone: <span className="subabas__icone" aria-hidden="true">{s.icone}</span>,
+    icone: <IconePixel nome={s.icone} familia={s.familia} tamanho={20} />,
     conteudo: <div className="subabas__painel">{children}</div>,
   }));
 
@@ -71,7 +72,7 @@ export function SubAbasFicha({
               aria-label={temLayoutLiberado ? 'Travar layout' : 'Liberar layout'}
               title={temLayoutLiberado ? 'Layout liberado — clique para travar' : 'Layout travado — clique para liberar'}
             >
-              {temLayoutLiberado ? '🔓' : '🔒'}
+              <IconePixel nome={temLayoutLiberado ? 'cadeado-aberto' : 'cadeado-fechado'} tamanho={20} />
               <span className="subabas-ficha__cadeado-texto">{temLayoutLiberado ? 'Travar' : 'Liberar'}</span>
             </button>
           )}

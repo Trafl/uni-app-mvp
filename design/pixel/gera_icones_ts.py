@@ -25,6 +25,9 @@ IDS = {
     "Alça de arrasto": "alca-arrasto",
     "Mais (+)": "mais-sinal",
     "Menos (−)": "menos-sinal",
+    "Habilidades": "habilidades",
+    "Anotações": "anotacoes",
+    "Versões": "versoes",
 }
 
 

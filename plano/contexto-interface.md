@@ -41,7 +41,7 @@ import { IconePixel } from '../ui/IconePixel';
 <IconePixel nome="vida" familia="vida" tamanho={24} titulo="Vida" />
 ```
 
-- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, e os emblemas `sol` e `lua` (grade 48).
+- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), e os emblemas `sol` e `lua` (grade 48).
 - **Famílias:** `sol`, `lua`, `vida`. A escolha de família por item é uma sugestão. Se o dono quiser outra, ele decide.
 - **Emblemas `sol` e `lua`:** para cabeçalho e estado vazio. No máximo uma ilustração visível por tela.
 - **Proibido em telas novas:** emoji como ícone, e os ícones de contorno de `src/ui/icones-nav.svg`. Eles são legado da barra atual e devem sair à medida que cada tela migrar.
@@ -66,8 +66,8 @@ Estilo: CSS do componente, ao lado dele. Não adicione estilo global novo em `ap
 
 Estes itens existem no `develop` hoje e não estão de acordo com a spec. Corrija na tarefa indicada.
 
-1. **Sub-abas com emoji** (`registro.ts`, `SUB_ABAS`: 📋, ⚔️, 🎒, 📝, 💾). Trocar por `IconePixel`. Tarefa: UI.4 (correção) ou UI.7.
-2. **Registro tem 11 painéis.** Falta o painel `caminhos`, que a spec 5.2 põe na sub-aba Habilidades. Tarefa: UI.4 (correção).
+1. ~~**Sub-abas com emoji**~~ Corrigido na UI.4 (`feature/f13-4-correcoes-ficha`): `IconePixel` nas sub-abas e no cadeado.
+2. ~~**Registro tem 11 painéis.**~~ Corrigido na UI.4: painel `caminhos` na sub-aba Habilidades.
 3. **Selo de facção não existe no markup.** Há só as classes `cabecalho-ficha__faccao` em `CabecalhoFicha.css`. Nem o dado nem o JSX existem. Tarefa: UI.8.
 4. **Ícones de navegação** usam `icones-nav.svg` (contorno). Trocar por `IconePixel` na barra. Tarefa: UI.2 (correção) ou UI.7.
 5. **Teste de tokens** lê o CSS com `fs` e `path`. O `package.json` não declara `@types/node`. Se o `tsc` reclamar, troque por `import ... from './tokens.css?raw'`, que é tipado pelo `vite/client`. Tarefa: UI.1 (correção).

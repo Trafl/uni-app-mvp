@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import type { NomePixelArte } from '../../../ui/pixelArte';
 
 /** Definição de um painel no registro */
 export interface PainelDef {
@@ -73,7 +74,7 @@ import { PainelAtributos } from './PainelAtributos';
 import { PainelPassivos } from './PainelPassivos';
 import { PainelBonus } from './PainelBonus';
 import { PainelEnergia } from './PainelEnergia';
-// PainelCaminhos removido temporariamente - depende de EditorCaminhos e caminhos que não existem
+import { PainelCaminhos } from './PainelCaminhos';
 import { PainelMaestrias } from './PainelMaestrias';
 import { PainelPericias } from './PainelPericias';
 import { PainelItens } from './PainelItens';
@@ -130,7 +131,7 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
     titulo: 'Maestrias',
     subAba: 'habilidades',
     tamanhoPadrao: 'L',
-    ordemPadrao: 2,
+    ordemPadrao: 1,
     componente: PainelMaestrias,
   },
   {
@@ -138,8 +139,16 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
     titulo: 'Perícias',
     subAba: 'habilidades',
     tamanhoPadrao: 'M',
-    ordemPadrao: 3,
+    ordemPadrao: 2,
     componente: PainelPericias,
+  },
+  {
+    id: 'caminhos',
+    titulo: 'Caminhos',
+    subAba: 'habilidades',
+    tamanhoPadrao: 'M',
+    ordemPadrao: 3,
+    componente: PainelCaminhos,
   },
   // --- SUB-ABA: ITENS ---
   {
@@ -180,12 +189,12 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
 
 /** Sub-abas disponíveis */
 export const SUB_ABAS = [
-  { id: 'resumo', rotulo: 'Resumo', icone: '📋' },
-  { id: 'habilidades', rotulo: 'Habilidades', icone: '⚔️' },
-  { id: 'itens', rotulo: 'Itens', icone: '🎒' },
-  { id: 'anotacoes', rotulo: 'Anotações', icone: '📝' },
-  { id: 'versoes', rotulo: 'Versões', icone: '💾' },
-] as const;
+  { id: 'resumo', rotulo: 'Resumo', icone: 'ficha', familia: 'lua' },
+  { id: 'habilidades', rotulo: 'Habilidades', icone: 'habilidades', familia: 'sol' },
+  { id: 'itens', rotulo: 'Itens', icone: 'itens', familia: 'sol' },
+  { id: 'anotacoes', rotulo: 'Anotações', icone: 'anotacoes', familia: 'lua' },
+  { id: 'versoes', rotulo: 'Versões', icone: 'versoes', familia: 'sol' },
+] as const satisfies readonly { id: string; rotulo: string; icone: NomePixelArte; familia: 'sol' | 'lua' }[];
 
 export type SubAbaId = (typeof SUB_ABAS)[number]['id'];
 
