@@ -69,11 +69,11 @@ export function SubAbasFicha({
               className={`botao botao--pequeno subabas-ficha__botao subabas-ficha__botao--cadeado ${temLayoutLiberado ? 'botao--primario' : 'botao--secundario'}`}
               onClick={onToggleLayout}
               aria-pressed={temLayoutLiberado}
-              aria-label={temLayoutLiberado ? 'Travar layout' : 'Liberar layout'}
-              title={temLayoutLiberado ? 'Layout liberado — clique para travar' : 'Layout travado — clique para liberar'}
+              aria-label={temLayoutLiberado ? 'Layout liberado' : 'Layout travado'}
+              title={temLayoutLiberado ? 'Layout liberado: toque para travar' : 'Layout travado: toque para liberar'}
             >
               <IconePixel nome={temLayoutLiberado ? 'cadeado-aberto' : 'cadeado-fechado'} tamanho={20} />
-              <span className="subabas-ficha__cadeado-texto">{temLayoutLiberado ? 'Travar' : 'Liberar'}</span>
+              <span className="subabas-ficha__cadeado-texto">{temLayoutLiberado ? 'Layout liberado' : 'Layout travado'}</span>
             </button>
           )}
         </div>

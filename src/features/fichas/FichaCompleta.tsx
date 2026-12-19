@@ -1,4 +1,4 @@
-import { useState, useCallback, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, useLayoutEffect, useReducer, useRef, type ReactNode } from 'react';
 import { CabecalhoFicha } from './CabecalhoFicha';
 import { SubAbasFicha } from './SubAbasFicha';
 import { GradePainel } from './GradePainel';
@@ -9,12 +9,8 @@ import { CitadoEm } from '../links/CitadoEm';
 import { EditorSecoes } from './EditorSecoes';
 import { EditorVersoes } from './EditorVersoes';
 import { EditorImagensFicha } from './EditorImagensFicha';
-import {
-  type SubAbaId,
-  type PainelLayout,
-  layoutPadraoSubAba,
-  obterPainelsComLayout,
-} from './widgets/registro';
+import { type SubAbaId, obterPainelsComLayout } from './widgets/registro';
+import { criarTravaAutomatica, layoutInicial, reducerLayout, type Tamanho } from './layoutFicha';
 import type { Papel } from '../auth/papel';
 import type { PainelProps } from './widgets/registro';
 import './FichaCompleta.css';
@@ -32,8 +28,24 @@ type Props = {
   referenciaAmeacaId?: string;
 };
 
-// Estado de layout por sub-aba (em memória para UI.4; UI.6 adiciona persistência)
-type LayoutEstado = Record<SubAbaId, PainelLayout[]>;
+// Dica do cadeado: aparece na primeira vez que o layout é liberado (spec 5.3).
+const CHAVE_DICA_CADEADO = 'unipolaris:dica-cadeado-vista';
+
+function dicaCadeadoJaVista(): boolean {
+  try {
+    return window.localStorage.getItem(CHAVE_DICA_CADEADO) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function marcarDicaCadeadoVista() {
+  try {
+    window.localStorage.setItem(CHAVE_DICA_CADEADO, '1');
+  } catch {
+    // Sem armazenamento: a dica pode reaparecer, sem prejuízo.
+  }
+}
 
 export function FichaCompleta({
   personagem,
@@ -44,17 +56,12 @@ export function FichaCompleta({
   acoes,
   referenciaAmeacaId,
 }: Props) {
-  const [layoutEstado, setLayoutEstado] = useState<LayoutEstado>({
-    resumo: layoutPadraoSubAba('resumo'),
-    habilidades: layoutPadraoSubAba('habilidades'),
-    itens: layoutPadraoSubAba('itens'),
-    anotacoes: layoutPadraoSubAba('anotacoes'),
-    versoes: layoutPadraoSubAba('versoes'),
-  });
+  // Layout em memória (UI.5): some ao recarregar. UI.6 grava em preferencias_layout.
+  const [layoutEstado, despachar] = useReducer(reducerLayout, undefined, layoutInicial);
   const [subAbaAtiva, setSubAbaAtiva] = useState<SubAbaId>('resumo');
   const [layoutLiberado, setLayoutLiberado] = useState(false);
   const [recarga, setRecarga] = useState(0);
-  const [primeiraVezLayout, setPrimeiraVezLayout] = useState(true);
+  const [mostrarDica, setMostrarDica] = useState(false);
   const fichaRef = useRef<HTMLDivElement>(null);
   const cabecalhoRef = useRef<HTMLDivElement>(null);
   const subAbasRef = useRef<HTMLDivElement>(null);
@@ -123,72 +130,58 @@ export function FichaCompleta({
     setRecarga((v) => v + 1);
   }, []);
 
-  // Toggle de recolhimento de painel
-  const handleToggleRecolher = useCallback((painelId: string) => {
-    setLayoutEstado((prev) => {
-      const subAba = subAbaAtiva;
-      const painis = prev[subAba].map((p) =>
-        p.id === painelId ? { ...p, recolhido: !p.recolhido } : p
-      );
-      return { ...prev, [subAba]: painis };
-    });
-  }, [subAbaAtiva]);
+  // Cadeado: começa travado (inclusive ao recarregar) e volta a travar após
+  // 5 minutos sem interação no modo liberado.
+  const travar = useCallback(() => setLayoutLiberado(false), []);
 
-  // Mover painel (cima/baixo)
-  const handleMover = useCallback((painelId: string, direcao: 'cima' | 'baixo') => {
-    setLayoutEstado((prev) => {
-      const subAba = subAbaAtiva;
-      const painis = [...prev[subAba]];
-      const idx = painis.findIndex((p) => p.id === painelId);
-      if (idx === -1) return prev;
+  useEffect(() => {
+    if (!layoutLiberado) return;
+    const trava = criarTravaAutomatica(travar);
+    const eventos = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'scroll'] as const;
+    eventos.forEach((e) => window.addEventListener(e, trava.interagiu, { passive: true, capture: true }));
+    trava.interagiu();
+    return () => {
+      trava.parar();
+      eventos.forEach((e) => window.removeEventListener(e, trava.interagiu, { capture: true }));
+    };
+  }, [layoutLiberado, travar]);
 
-      const novoIdx = direcao === 'cima' ? idx - 1 : idx + 1;
-      if (novoIdx < 0 || novoIdx >= painis.length) return prev;
-
-      [painis[idx], painis[novoIdx]] = [painis[novoIdx], painis[idx]];
-      // Reordenar índices
-      painis.forEach((p, i) => { p.ordem = i; });
-
-      return { ...prev, [subAba]: painis };
-    });
-  }, [subAbaAtiva]);
-
-  // Redimensionar painel
-  const handleRedimensionar = useCallback((painelId: string, tamanho: 'S' | 'M' | 'L') => {
-    setLayoutEstado((prev) => {
-      const subAba = subAbaAtiva;
-      const painis = prev[subAba].map((p) =>
-        p.id === painelId ? { ...p, tamanho } : p
-      );
-      return { ...prev, [subAba]: painis };
-    });
-  }, [subAbaAtiva]);
-
-  // Toggle layout liberado/travado
   const handleToggleLayout = useCallback(() => {
-    setLayoutLiberado((v) => !v);
-    if (primeiraVezLayout) {
-      setPrimeiraVezLayout(false);
-      // Aqui poderia mostrar uma dica (toast) na primeira vez
+    if (!layoutLiberado && !dicaCadeadoJaVista()) {
+      setMostrarDica(true);
+      marcarDicaCadeadoVista();
     }
-  }, [primeiraVezLayout]);
+    setLayoutLiberado(!layoutLiberado);
+  }, [layoutLiberado]);
 
-  // Expandir/recolher tudo
-  const handleExpandirTudo = useCallback(() => {
-    setLayoutEstado((prev) => {
-      const subAba = subAbaAtiva;
-      const painis = prev[subAba].map((p) => ({ ...p, recolhido: false }));
-      return { ...prev, [subAba]: painis };
-    });
-  }, [subAbaAtiva]);
+  useEffect(() => {
+    if (!layoutLiberado) setMostrarDica(false);
+  }, [layoutLiberado]);
 
-  const handleRecolherTudo = useCallback(() => {
-    setLayoutEstado((prev) => {
-      const subAba = subAbaAtiva;
-      const painis = prev[subAba].map((p) => ({ ...p, recolhido: true }));
-      return { ...prev, [subAba]: painis };
-    });
-  }, [subAbaAtiva]);
+  const handleMover = useCallback(
+    (ativo: string, sobre: string) => despachar({ tipo: 'mover', subAba: subAbaAtiva, ativo, sobre }),
+    [subAbaAtiva],
+  );
+  const handleRedimensionar = useCallback(
+    (id: string, tamanho: Tamanho) => despachar({ tipo: 'redimensionar', subAba: subAbaAtiva, id, tamanho }),
+    [subAbaAtiva],
+  );
+  const handleDefinirRecolhido = useCallback(
+    (id: string, recolhido: boolean) => despachar({ tipo: 'definirRecolhido', subAba: subAbaAtiva, id, recolhido }),
+    [subAbaAtiva],
+  );
+  const handleRestaurarPadrao = useCallback(
+    () => despachar({ tipo: 'restaurarPadrao', subAba: subAbaAtiva }),
+    [subAbaAtiva],
+  );
+  const handleExpandirTudo = useCallback(
+    () => despachar({ tipo: 'definirTodosRecolhidos', subAba: subAbaAtiva, recolhido: false }),
+    [subAbaAtiva],
+  );
+  const handleRecolherTudo = useCallback(
+    () => despachar({ tipo: 'definirTodosRecolhidos', subAba: subAbaAtiva, recolhido: true }),
+    [subAbaAtiva],
+  );
 
   // Obter painéis da sub-aba ativa com layout
   const filtros = { tipoPersonagem, papel };
@@ -264,12 +257,25 @@ export function FichaCompleta({
             temLayoutLiberado={layoutLiberado}
             onToggleLayout={handleToggleLayout}
           >
+            {mostrarDica && (
+              <div className="ficha-completa__dica-cadeado" role="note">
+                <p>
+                  Layout liberado. Arraste cada painel pela alça à esquerda (ou use Espaço e as setas). Toque em
+                  Concluir ou no cadeado para travar.
+                </p>
+                <button type="button" className="botao botao--pequeno" onClick={() => setMostrarDica(false)}>
+                  Entendi
+                </button>
+              </div>
+            )}
             <GradePainel
               painis={painisRender}
               layoutLiberado={layoutLiberado}
-              onToggleRecolher={handleToggleRecolher}
               onMover={handleMover}
               onRedimensionar={handleRedimensionar}
+              onDefinirRecolhido={handleDefinirRecolhido}
+              onRestaurarPadrao={handleRestaurarPadrao}
+              onConcluir={travar}
             />
           </SubAbasFicha>
         </div>
