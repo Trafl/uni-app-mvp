@@ -77,9 +77,6 @@ export function SubAbasFicha({
           )}
         </div>
       </div>
-      <div className="subabas-ficha__conteudo" role="tabpanel">
-        {children}
-      </div>
     </div>
   );
 }
