@@ -136,7 +136,8 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     // F4.8: mestre escolhe a imagem do item na biblioteca. O item ainda está
     // oculto, então o jogador não pode nem ler a mídia.
     const tokenJogador = String((await sessaoLocal(JOGADOR!)).access_token);
-    await itemNaFicha.getByRole('button', { name: 'Biblioteca' }).click();
+    await itemNaFicha.getByRole('button', { name: /^Ações de / }).click();
+    await paginaMestre.getByRole('menuitem', { name: 'Escolher da biblioteca' }).click();
     await paginaMestre.getByLabel('Buscar por nome ou etiqueta').fill('E2E Ícone Item');
     await paginaMestre
       .locator('.seletor-imagens__cartao', { hasText: 'E2E Ícone Item' })

@@ -10,6 +10,7 @@ export function PainelPericias({ personagemId, tipoPersonagem, papel }: PainelPr
         personagemId={personagemId}
         tipoPersonagem={tipoPersonagem}
         readOnly={!podeEditar}
+        mostrarTitulo={false}
       />
     </section>
   );

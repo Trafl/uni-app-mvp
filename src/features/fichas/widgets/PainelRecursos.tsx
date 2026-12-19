@@ -45,6 +45,7 @@ export function PainelRecursos({ personagemId, tipoPersonagem, papel, onRecarreg
       visao={visao}
       onSalvo={onRecarregar ?? (() => {})}
       readOnly={!podeEditar}
+      mostrarTitulo={false}
     />
   );
 }

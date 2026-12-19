@@ -43,6 +43,7 @@ export function PainelPassivos({ personagemId, tipoPersonagem, papel, onRecarreg
         bonus={[]}
         onBonusMudou={onRecarregar ?? (() => {})}
         readOnly={!podeEditar}
+        comBonus={false}
       />
     </section>
   );

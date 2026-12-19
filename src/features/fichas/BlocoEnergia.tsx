@@ -6,6 +6,8 @@ type Props = {
   sistema: FichaSistema;
   onSalvo: (campos: Partial<CamposEnergia>) => void;
   readOnly?: boolean;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
 };
 
 type Rascunho = {
@@ -41,7 +43,7 @@ function mensagemErro(erro: unknown): string {
 }
 
 
-export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false }: Props) {
+export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false, mostrarTitulo = true }: Props) {
   const [rascunho, setRascunho] = useState<Rascunho>(() => paraRascunho(sistema));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -103,7 +105,7 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false 
 
   return (
     <section className="bloco-energia">
-      <h2>Energia</h2>
+      {mostrarTitulo && <h2>Energia</h2>}
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Energia salva.</p>}
       <div className="recursos-grade">

@@ -70,7 +70,8 @@ describe('TelaInicialJogador', () => {
 
     expect(html).toContain('Carregando sua ficha...');
     expect(html).toContain('data-testid="botao-ajuda"');
-    expect(html).toContain('Sair');
+    // Sair fica só no fim da aba Sistema (Mais > Sistema).
+    expect(html).not.toContain('>Sair<');
   });
 
   it('sem PC carregado, Conhecimentos mostra carregamento (não a lista de personagens)', () => {

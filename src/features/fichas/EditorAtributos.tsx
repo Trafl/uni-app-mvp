@@ -9,6 +9,8 @@ type Props = {
   passivos: Passivos;
   onSalvo: (atributos: AtributoFicha[]) => void;
   readOnly?: boolean;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
 };
 
 type RascunhoAtributo = {
@@ -34,7 +36,7 @@ function formatarMultiplicador(centesimos: number | null): string {
   return `×${(centesimos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 }
 
-export function EditorAtributos({ personagemId, atributos, passivos, onSalvo, readOnly = false }: Props) {
+export function EditorAtributos({ personagemId, atributos, passivos, onSalvo, readOnly = false, mostrarTitulo = true }: Props) {
   const [rascunho, setRascunho] = useState<RascunhoAtributo[]>(() => paraRascunho(atributos));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -91,7 +93,7 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo, re
 
   return (
     <section className="editor-atributos">
-      <h2>Atributos</h2>
+      {mostrarTitulo && <h2>Atributos</h2>}
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Atributos salvos.</p>}
       <div className="atributos-grade">

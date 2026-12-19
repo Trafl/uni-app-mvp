@@ -48,6 +48,7 @@ export function PainelAtributos({ personagemId, tipoPersonagem, papel, onRecarre
           onRecarregar?.();
         }}
         readOnly={!podeEditar}
+        mostrarTitulo={false}
       />
     </section>
   );

@@ -28,18 +28,20 @@ test('comando / insere link lore:ID e sincroniza a tabela links', async ({ page 
 
     await criarPasta(page, nomePasta);
     // Documento de destino do link.
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Documento' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Novo documento aqui', exact: true }).click();
     await page.getByLabel('Título do documento').fill(nomeAlvo);
     await formAberto(page).getByRole('button', { name: 'Criar' }).click();
     await expect(linhaCom(page, nomeAlvo)).toBeVisible({ timeout: 15_000 });
     // Documento de origem (onde o link será digitado).
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Documento' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Novo documento aqui', exact: true }).click();
     await page.getByLabel('Título do documento').fill(nomeOrigem);
     await formAberto(page).getByRole('button', { name: 'Criar' }).click();
     await expect(linhaCom(page, nomeOrigem)).toBeVisible({ timeout: 15_000 });
 
     // Abre o editor do documento de origem e digita / para buscar.
-    await linhaCom(page, nomeOrigem).getByRole('button', { name: nomeOrigem }).click();
+    await linhaCom(page, nomeOrigem).locator('.lore-no__titulo', { hasText: nomeOrigem }).click();
     const editor = page.locator('.lore-documento textarea');
     await editor.pressSequentially(`Antes do link. /${nomeAlvo.slice(0, 8)}`);
 

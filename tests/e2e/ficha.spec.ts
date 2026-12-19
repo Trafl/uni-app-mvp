@@ -38,6 +38,8 @@ test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', 
 
   // Passivos calculados aparecem na ficha (spec 5.11).
   await expect(page.getByRole('heading', { name: 'Passivos' })).toBeVisible();
+  // O layout salvo (fichaLayout.spec) pode trazer os painéis recolhidos.
+  await page.getByRole('button', { name: /Expandir tudo/ }).click();
   await expect(page.getByRole('cell', { name: 'Poder total' })).toBeVisible();
 
   // Preenche um atributo e salva.
@@ -49,24 +51,32 @@ test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', 
   await page.getByRole('button', { name: 'Salvar atributos' }).click();
   await expect(page.getByText('Atributos salvos.')).toBeVisible();
 
+  // Versões ficam na sub-aba própria; atributos, no Resumo.
+  const resumo = page.getByRole('tab', { name: 'Resumo' });
+  const versoes = page.getByRole('tab', { name: 'Versões' });
+
   // Salva uma versão com o atributo alterado (nome único por execução).
   const nomeVersao = `e2e-antes-da-volta-${Date.now()}`;
+  await versoes.click();
   await page.locator('#versao-nome').fill(nomeVersao);
   await page.getByRole('button', { name: 'Salvar versão' }).click();
   await expect(page.getByText('Versão salva.')).toBeVisible();
 
   // Muda o atributo de novo para a restauração ter o que desfazer.
+  await resumo.click();
   await campoValor.fill(String(Number.parseInt(valorNovo, 10) + 50));
   await page.getByRole('button', { name: 'Salvar atributos' }).click();
   await expect(page.getByText('Atributos salvos.')).toBeVisible();
 
   // Restaura a versão e confirma o diálogo.
+  await versoes.click();
   page.once('dialog', (dialogo) => void dialogo.accept());
   const itemVersao = page.locator('.editor-versoes__item', { hasText: nomeVersao });
   await itemVersao.getByRole('button', { name: 'Restaurar' }).click();
   await expect(page.getByText('Versão restaurada.')).toBeVisible();
 
   // O atributo volta ao valor da versão restaurada.
+  await resumo.click();
   await expect(campoValor).toHaveValue(valorNovo);
 
   // Devolve o atributo ao valor original para não sujar a ficha de teste.

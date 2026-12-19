@@ -24,6 +24,8 @@ type Props = {
   onRecarregar?: () => void;
   /** Sobe quando a ficha muda em outro lugar (painel salvo, versão restaurada). */
   recarga?: number;
+  // Abre o pop-up de ícone e retrato (botão pequeno ao lado do nome).
+  onEditarImagens?: () => void;
 };
 
 type Maximos = Record<RecursoAjuste, number>;
@@ -40,6 +42,7 @@ export function CabecalhoFicha({
   papel,
   onRecarregar,
   recarga,
+  onEditarImagens,
 }: Props) {
   const [sistema, setSistema] = useState<FichaSistema | null>(null);
   const [maximos, setMaximos] = useState<Maximos | null>(null);
@@ -125,6 +128,21 @@ export function CabecalhoFicha({
       <div className="cabecalho-ficha__identidade">
         <div className="cabecalho-ficha__nome-linha">
           <h1 className="cabecalho-ficha__nome">{nome}</h1>
+          {onEditarImagens && (
+            <button
+              type="button"
+              className="cabecalho-ficha__imagens"
+              aria-label="Trocar ícone e retrato"
+              title="Trocar ícone e retrato"
+              onClick={onEditarImagens}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <circle cx="9" cy="10" r="1.6" />
+                <path d="M21 16l-5-5-8 8" />
+              </svg>
+            </button>
+          )}
           <SeloFaccao faccao={sistema.faccao} />
         </div>
         <div className="cabecalho-ficha__detalhes">

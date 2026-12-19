@@ -66,10 +66,10 @@ function ConteudoItem({
         {item.imagem?.url && (
           <img className="item-imagem" src={item.imagem.url} alt={item.imagem.nome} />
         )}
-        {item.nome}
+        <span className="aba-itens__nome">{item.nome}</span>
         {acoes}
+        {editandoImagem}
       </h4>
-      {editandoImagem}
       {item.categoria === 'equipamento' && (item.dado_arma || item.bonus.trim() !== '') && (
         <p className="aba-itens__detalhes">
           {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
@@ -165,6 +165,7 @@ export function AbaItensFicha({
   email,
   aoMudar,
   mostrarTitulo = true,
+  semEquipamentosAtivos = false,
 }: {
   personagemId: string;
   // Criação e reivindicação (jogador na própria ficha).
@@ -183,6 +184,9 @@ export function AbaItensFicha({
   aoMudar?: () => void;
   // Falso dentro de um painel da grade, que já mostra o título "Itens".
   mostrarTitulo?: boolean;
+  // Verdadeiro na sub-aba Itens da ficha: os equipamentos ativos ficam no
+  // painel Equipamentos, logo acima, e não se repetem aqui.
+  semEquipamentosAtivos?: boolean;
 }) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -263,6 +267,10 @@ export function AbaItensFicha({
     );
   }
 
+  const lista = semEquipamentosAtivos
+    ? itens.filter((item) => !(item.categoria === 'equipamento' && item.ativo))
+    : itens;
+
   function renderizarAcoes(item: ItemFicha): ReactNode {
     return (
       <>
@@ -334,7 +342,7 @@ export function AbaItensFicha({
           {erroReivindicacao && <p role="alert">{erroReivindicacao}</p>}
         </form>
       )}
-      {itens.length === 0 ? (
+      {lista.length === 0 ? (
         <Estado
           tipo="vazio"
           titulo=""
@@ -344,7 +352,7 @@ export function AbaItensFicha({
         />
       ) : (
         <GradeItens
-          itens={itens}
+          itens={lista}
           renderizarItem={(item) => (
             <ConteudoItem
               item={item}
@@ -353,6 +361,7 @@ export function AbaItensFicha({
                 podeAlternarAtivo && papel && email ? (
                   <ImagemItemEditor
                     itemId={item.id}
+                    nomeItem={item.nome}
                     temImagem={item.imagem !== null}
                     papel={papel}
                     email={email}

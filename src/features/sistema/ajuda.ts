@@ -6,8 +6,8 @@ import type { Papel } from '../auth/papel';
 
 export const MANUAL_MESTRE = `## Manual do mestre
 
-### Jogadores
-Cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
+### Contas
+Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
 
 ### Fichas
 Crie e gerencie fichas de PC e NPC. Arquivar um PC esconde itens e bloqueia edições do dono, mas a ficha continua visível para você. Itens de PC arquivado geram pendência para você decidir (retirar para o armazém ou deixar).

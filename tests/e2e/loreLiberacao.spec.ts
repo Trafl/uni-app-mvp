@@ -33,13 +33,15 @@ test('liberar tudo: pasta recursiva aparece para o jogador, inclusive conteúdo 
     await expect(page.getByRole('heading', { name: 'Lore' })).toBeVisible({ timeout: 30_000 });
 
     await criarPasta(page, nomePasta);
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Documento' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Novo documento aqui', exact: true }).click();
     await page.getByLabel('Título do documento').fill(nomeDoc);
     await formAberto(page).getByRole('button', { name: 'Criar' }).click();
     await expect(linhaCom(page, nomeDoc)).toBeVisible({ timeout: 15_000 });
 
     // Libera a pasta inteira (recursivo) para o PC do jogador.
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Liberar' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Liberar', exact: true }).click();
     await page.getByLabel('Ficha de PC').selectOption({ label: pc.nome });
     await expect(page.getByText(/Liberar tudo/)).toBeVisible();
     await formAberto(page).getByRole('button', { name: 'Liberar', exact: true }).click();
@@ -74,14 +76,16 @@ test('selecionar e revogar: só o marcado aparece; revogar esconde', async ({ pa
 
     await criarPasta(page, nomePasta);
     for (const nomeDoc of [nomeDocA, nomeDocB]) {
-      await linhaCom(page, nomePasta).getByRole('button', { name: 'Documento' }).click();
+      await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+      await page.getByRole('menuitem', { name: 'Novo documento aqui', exact: true }).click();
       await page.getByLabel('Título do documento').fill(nomeDoc);
       await formAberto(page).getByRole('button', { name: 'Criar' }).click();
       await expect(linhaCom(page, nomeDoc)).toBeVisible({ timeout: 15_000 });
     }
 
     // Selecionar: marca só o DocSelA — a pasta e o DocSelB ficam ocultos.
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Liberar' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Liberar', exact: true }).click();
     await page.getByLabel('Ficha de PC').selectOption({ label: pc.nome });
     await page.locator('.lore-form label', { hasText: 'Selecionar' }).click();
     await page
@@ -101,7 +105,8 @@ test('selecionar e revogar: só o marcado aparece; revogar esconde', async ({ pa
     expect(visiveis.map((id) => tituloPorId[id]).sort()).toEqual([nomeDocA]);
 
     // Revogar a liberação do documento: o selo some após recarregar.
-    await linhaCom(page, nomeDocA).getByRole('button', { name: 'Liberar' }).click();
+    await linhaCom(page, nomeDocA).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Liberar', exact: true }).click();
     await formAberto(page).getByRole('button', { name: 'Revogar' }).click();
     await expect(linhaCom(page, nomeDocA).locator('.lore-no__liberado')).toHaveCount(0, {
       timeout: 15_000,

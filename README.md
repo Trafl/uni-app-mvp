@@ -33,7 +33,8 @@ Login com a conta Google autorizada pelo mestre (ou as contas de teste
 ## Login
 
 Entre com sua conta Google. O mestre cadastra o seu e-mail na aba
-**Jogadores**; sem cadastro, o acesso é negado.
+**Fichas > Contas**; sem cadastro, o acesso é negado. O botão **Sair** fica
+no fim de **Mais > Sistema**.
 
 ## Minha ficha
 
@@ -118,7 +119,7 @@ Tudo do manual do jogador, mais:
 
 ## Cadastrar jogadores
 
-Aba **Jogadores**: cadastre pelo e-mail Google. Gerencie pendências de
+Aba **Fichas > Contas**: cadastre pelo e-mail Google. Gerencie pendências de
 itens de PCs arquivados (retirar para o armazém ou deixar).
 
 ## Fichas de PC e NPC

@@ -132,3 +132,34 @@ test('ficha: selo de facção só aparece com facção (UI.8)', async ({ page })
   await escolher('');
   await expect(selo).toHaveCount(0);
 });
+
+test('ficha: sub-aba Itens do jogador só mostra, com Equipamentos primeiro', async ({ page }) => {
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !EMAIL, 'Supabase local ou UNI_EMAIL não configurado.');
+  await abrirFichaJogador(page);
+
+  await page.getByRole('tab', { name: 'Itens', exact: true }).click();
+  const paineis = page.locator('[data-painel-id]');
+  await expect(paineis.first()).toHaveAttribute('data-painel-id', 'equipamentos');
+  await expect(paineis.nth(1)).toHaveAttribute('data-painel-id', 'itens');
+  // Criar e reivindicar ficam na aba Itens da navegação.
+  await expect(page.getByRole('button', { name: 'Criar item' })).toHaveCount(0);
+  await expect(page.getByLabel('ID do item para reivindicar')).toHaveCount(0);
+  // Seções e Versões não aparecem no fim de outra sub-aba.
+  await expect(page.locator('.editor-secoes')).toHaveCount(0);
+  await expect(page.locator('.editor-versoes')).toHaveCount(0);
+});
+
+test('ficha: ícone e retrato abrem em pop-up pelo botão ao lado do nome', async ({ page }) => {
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !EMAIL, 'Supabase local ou UNI_EMAIL não configurado.');
+  await abrirFichaJogador(page);
+
+  // O seletor não fica mais no meio da ficha.
+  await expect(page.locator('.imagens-ficha')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Trocar ícone e retrato' }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Imagens da ficha' });
+  await expect(dialogo).toBeVisible();
+  await expect(dialogo.getByText('Ícone', { exact: true })).toBeVisible();
+  await expect(dialogo.getByText('Retrato', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialogo).toBeHidden();
+});

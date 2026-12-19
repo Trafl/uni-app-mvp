@@ -93,13 +93,22 @@
 .lore-no__linha {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 6px;
+  min-height: var(--alvo-toque);
+  padding-inline-start: var(--espaco-1);
+  border-radius: var(--raio-medio);
+  transition: background-color var(--transicao);
+}
+
+.lore-no__linha:hover,
+.lore-no__linha:focus-within {
+  background: var(--fundo-hover);
 }
 
 .lore-no__expandir,
 .lore-no__recuo {
-  width: 20px;
+  width: 28px;
+  min-height: var(--alvo-toque);
   flex: none;
   border: 0;
   background: transparent;
@@ -109,6 +118,9 @@
 }
 
 .lore-no__titulo {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--alvo-toque);
   border: 0;
   background: transparent;
   padding: 2px var(--espaco-1);
@@ -136,14 +148,17 @@
 }
 
 .lore-no__liberado {
+  flex: none;
+  padding: 2px var(--espaco-2);
+  border-radius: 999px;
+  background: var(--sucesso-fraco);
   font-size: 11px;
+  font-weight: 600;
   color: var(--sucesso);
+  white-space: nowrap;
 }
 
-.lore-no__acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-1);
+.lore-no__menu {
   margin-left: auto;
 }
 

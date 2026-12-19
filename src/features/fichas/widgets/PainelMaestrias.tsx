@@ -11,6 +11,7 @@ export function PainelMaestrias({ personagemId, tipoPersonagem, papel, onRecarre
         tipoPersonagem={tipoPersonagem}
         onMudou={onRecarregar ?? (() => {})}
         readOnly={!podeEditar}
+        mostrarTitulo={false}
       />
     </section>
   );

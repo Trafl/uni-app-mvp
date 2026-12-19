@@ -7,7 +7,6 @@ import { PainelLiberacaoPc } from './PainelLiberacaoPc';
 import { ResumoAmeaca } from './ResumoAmeaca';
 import { CitadoEm } from '../links/CitadoEm';
 import { EditorSecoes } from './EditorSecoes';
-import { EditorVersoes } from './EditorVersoes';
 import { EditorImagensFicha } from './EditorImagensFicha';
 import { type SubAbaId, obterPainelsComLayout } from './widgets/registro';
 import { criarTravaAutomatica, type Tamanho } from './layoutFicha';
@@ -15,6 +14,7 @@ import { useLayoutFicha } from './layout/useLayoutFicha';
 import { sincronizadorLayout } from './layout/armazemLayout';
 import type { Papel } from '../auth/papel';
 import type { PainelProps } from './widgets/registro';
+import { Gaveta } from '../../ui/Gaveta';
 import './FichaCompleta.css';
 
 type Props = {
@@ -68,6 +68,8 @@ export function FichaCompleta({
     tentarDeNovo,
   } = useLayoutFicha(sincronizadorLayout, email, personagem.id, layoutLiberado);
   const [recarga, setRecarga] = useState(0);
+  // Pop-up "Imagens da ficha", aberto pelo botão ao lado do nome.
+  const [imagensAbertas, setImagensAbertas] = useState(false);
   const [mostrarDica, setMostrarDica] = useState(false);
   const fichaRef = useRef<HTMLDivElement>(null);
   const cabecalhoRef = useRef<HTMLDivElement>(null);
@@ -77,8 +79,13 @@ export function FichaCompleta({
   const [cabecalhoCompacto, setCabecalhoCompacto] = useState(false);
 
   // Altura do cabeçalho como aparece na tela (cheio ou compacto).
+  // No celular o cabeçalho cheio rola com a página (só a faixa compacta fica
+  // fixa), então nesse caso a barra de sub-abas gruda no topo.
   function alturaCabecalhoVisivel(): number {
-    const cabecalho = cabecalhoRef.current?.firstElementChild;
+    const bloco = cabecalhoRef.current;
+    const celular = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
+    if (celular && !bloco?.classList.contains('ficha-completa__cabecalho--compacto')) return 0;
+    const cabecalho = bloco?.firstElementChild;
     return cabecalho instanceof HTMLElement ? cabecalho.offsetHeight : 0;
   }
 
@@ -120,8 +127,8 @@ export function FichaCompleta({
     return () => observador.disconnect();
   }, []);
 
-  // O marcador fica logo acima do cabeçalho: saiu da tela por cima, a página
-  // foi rolada além do cabeçalho.
+  // O marcador fica logo abaixo do cabeçalho: saiu da tela por cima, o
+  // cabeçalho cheio já saiu inteiro e a faixa compacta entra sem deixar vão.
   useLayoutEffect(() => {
     const marcador = marcadorRef.current;
     if (!marcador || typeof IntersectionObserver === 'undefined') return;
@@ -215,7 +222,6 @@ export function FichaCompleta({
     <div className="ficha-completa" ref={fichaRef}>
 
       {/* Cabeçalho fixo da ficha; a altura dele posiciona a barra de sub-abas. */}
-      <div className="ficha-completa__marcador" ref={marcadorRef} aria-hidden="true" />
       <div
         className={`ficha-completa__cabecalho${cabecalhoCompacto ? ' ficha-completa__cabecalho--compacto' : ''}`}
         ref={cabecalhoRef}
@@ -227,8 +233,10 @@ export function FichaCompleta({
           papel={papel}
           onRecarregar={handleRecarregar}
           recarga={recarga}
+          onEditarImagens={() => setImagensAbertas(true)}
         />
       </div>
+      <div className="ficha-completa__marcador" ref={marcadorRef} aria-hidden="true" />
 
       {/* Conteúdo principal */}
       <main className="ficha-completa__main">
@@ -241,18 +249,29 @@ export function FichaCompleta({
             personagemId={personagem.id}
             referenciaId={referenciaAmeacaId}
           />
-          {tipoPersonagem === 'NPC' && papel === 'mestre' && (
-            <PainelLiberacaoNpc personagemId={personagem.id} />
-          )}
-          {tipoPersonagem === 'PC' && <PainelLiberacaoPc personagemId={personagem.id} />}
-          <EditorImagensFicha
-            key={`imagens-${recarga}`}
-            personagemId={personagem.id}
-            tipoPersonagem={tipoPersonagem}
-            papel={papel}
-            email={email}
-          />
         </div>
+
+        <Gaveta
+          aberta={imagensAbertas}
+          onFechar={() => {
+            setImagensAbertas(false);
+            // Recarrega para o retrato novo aparecer no cabeçalho.
+            handleRecarregar();
+          }}
+          titulo="Imagens da ficha"
+          lado="direita"
+          tamanho="medio"
+        >
+          {imagensAbertas && (
+            <EditorImagensFicha
+              personagemId={personagem.id}
+              tipoPersonagem={tipoPersonagem}
+              papel={papel}
+              email={email}
+              mostrarTitulo={false}
+            />
+          )}
+        </Gaveta>
 
         {/* Sub-abas + Grade de painéis */}
         <div ref={subAbasRef}>
@@ -295,16 +314,23 @@ export function FichaCompleta({
           </SubAbasFicha>
         </div>
 
-        {/* Secões extras (Cola de mesa, Seções, Versões, Citado em) */}
-        <div className="ficha-completa__extras">
-          <EditorSecoes key={`secoes-${recarga}`} personagemId={personagem.id} email={email} papel={papel} />
-          {tipoPersonagem === 'PC' && (papel === 'jogador' || papel === 'mestre') && (
-            <CitadoEm personagemId={personagem.id} />
+        {/* Seções da ficha e "Citado em": só na sub-aba Anotações. Versões tem
+            sub-aba própria e não se repete aqui. */}
+        {subAbaAtiva === 'anotacoes' && (
+          <div className="ficha-completa__extras">
+            <EditorSecoes key={`secoes-${recarga}`} personagemId={personagem.id} email={email} papel={papel} />
+            {tipoPersonagem === 'PC' && (papel === 'jogador' || papel === 'mestre') && (
+              <CitadoEm personagemId={personagem.id} />
+            )}
+          </div>
+        )}
+
+        {/* Liberação da ficha no fim, depois das sub-abas (pedido do dono, 19/12/2026). */}
+        <div className="ficha-completa__liberacao">
+          {tipoPersonagem === 'NPC' && papel === 'mestre' && (
+            <PainelLiberacaoNpc personagemId={personagem.id} />
           )}
-          <EditorVersoes
-            personagemId={personagem.id}
-            onRestaurado={handleRecarregar}
-          />
+          {tipoPersonagem === 'PC' && <PainelLiberacaoPc personagemId={personagem.id} />}
         </div>
       </main>
     </div>
