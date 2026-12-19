@@ -43,7 +43,7 @@ test('link visível mostra o nome; oculto e removido mostram o aviso', async ({ 
   try {
     await page.goto('/');
     await irPara(page, 'Ficha');
-    await irPara(page, 'Lore');
+    await irPara(page, 'Conhecimentos');
     await expect(page.getByText(`Links ${sufixo}`)).toBeVisible({ timeout: 30_000 });
 
     // Destino visível: nome atual do documento, com etiqueta Lore.
