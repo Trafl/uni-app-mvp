@@ -18,25 +18,17 @@ type Props = {
   variante?: 'linha' | 'pills' | 'cartas';
 };
 
-export function Abas({
-  abas,
-  onMudar,
-  padraoId,
-  orientacao = 'horizontal',
-  tamanho = 'medio',
-  variante = 'linha',
-}: Props) {
-  const [ativa, setAtiva] = useState(padraoId ?? abas[0]?.id ?? '');
+// Padrão ARIA tabs: setas movem o foco e ativam a aba; Home e End vão às pontas.
+// Abas desabilitadas são puladas. Compartilhado por Abas e AbasSimples.
+function useTeclasAbas(
+  abas: Aba[],
+  ativa: string,
+  orientacao: 'horizontal' | 'vertical',
+  mudar: (id: string) => void,
+) {
   const botoes = useRef<Array<HTMLButtonElement | null>>([]);
 
-  function handleMudar(id: string) {
-    if (abas.find((a) => a.id === id)?.desabilitada) return;
-    setAtiva(id);
-    onMudar?.(id);
-  }
-
-  // Padrão ARIA tabs: setas movem o foco e ativam a aba; Home e End vão às pontas.
-  function handleTeclas(e: React.KeyboardEvent<HTMLDivElement>) {
+  function handleTeclas(e: React.KeyboardEvent<HTMLElement>) {
     const habilitadas = abas
       .map((a, i) => ({ a, i }))
       .filter(({ a }) => !a.desabilitada);
@@ -53,11 +45,31 @@ export function Abas({
     })();
     if (proxima === null) return;
     e.preventDefault();
-    const destino = habilitadas[proxima].a;
-    handleMudar(destino.id);
-    botoes.current[habilitadas[proxima].i]?.focus();
+    const destino = habilitadas[proxima];
+    mudar(destino.a.id);
+    botoes.current[destino.i]?.focus();
   }
 
+  return { botoes, handleTeclas };
+}
+
+export function Abas({
+  abas,
+  onMudar,
+  padraoId,
+  orientacao = 'horizontal',
+  tamanho = 'medio',
+  variante = 'linha',
+}: Props) {
+  const [ativa, setAtiva] = useState(padraoId ?? abas[0]?.id ?? '');
+
+  function handleMudar(id: string) {
+    if (abas.find((a) => a.id === id)?.desabilitada) return;
+    setAtiva(id);
+    onMudar?.(id);
+  }
+
+  const { botoes, handleTeclas } = useTeclasAbas(abas, ativa, orientacao, handleMudar);
   const abaAtual = abas.find((a) => a.id === ativa) ?? abas[0];
 
   const classesBase = [
@@ -116,15 +128,24 @@ export function Abas({
 }
 
 export function AbasSimples({ abas, ativa, onMudar, ...rest }: Omit<Props, 'padraoId'> & { ativa: string }) {
+  const { botoes, handleTeclas } = useTeclasAbas(abas, ativa, rest.orientacao ?? 'horizontal', (id) => onMudar?.(id));
+
   return (
     <div className={`abas abas--simples abas--${rest.orientacao ?? 'horizontal'} abas--${rest.tamanho ?? 'medio'} abas--${rest.variante ?? 'linha'}`}>
-      <nav className="abas__nav" role="tablist" aria-orientation={rest.orientacao ?? 'horizontal'}>
-        {abas.map((aba) => (
+      <nav
+        className="abas__nav"
+        role="tablist"
+        aria-orientation={rest.orientacao ?? 'horizontal'}
+        onKeyDown={handleTeclas}
+      >
+        {abas.map((aba, i) => (
           <button
             key={aba.id}
+            ref={(el) => { botoes.current[i] = el; }}
             type="button"
             role="tab"
             id={`aba-${aba.id}`}
+            aria-controls={aba.id === ativa ? `painel-${aba.id}` : undefined}
             aria-selected={aba.id === ativa}
             aria-disabled={aba.desabilitada}
             tabIndex={aba.id === ativa ? 0 : -1}

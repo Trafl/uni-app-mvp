@@ -20,8 +20,8 @@
   --alvo-toque: 44px;
   --margem-tela: 16px;
   --transicao: 180ms ease;
-  --transicao-rapida: 120ms ease;
-  --transicao-normal: 180ms ease;
+  --transicao-rapida: 120ms; /* só a duração: os componentes escolhem a curva */
+  --transicao-normal: 180ms;
   --sidebar-largura: 240px;
 
   /* Escala de espaçamento (4 px). */

@@ -66,3 +66,22 @@ test('ficha: ajuste rápido respeita 0 e o máximo; Estamina fica negativa', asy
   await ajustar(page, 'Estamina', '+', MUITO);
   await expect(barra(page, 'Estamina')).toHaveAttribute('aria-valuenow', String(maxEstamina));
 });
+
+test('ficha: sub-abas trocam pelo teclado (UI.3)', async ({ page }) => {
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !EMAIL, 'Supabase local ou UNI_EMAIL não configurado.');
+  await abrirFichaJogador(page);
+
+  const resumo = page.getByRole('tab', { name: 'Resumo' });
+  const habilidades = page.getByRole('tab', { name: 'Habilidades' });
+  await resumo.click();
+  await expect(resumo).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowRight');
+  await expect(habilidades).toBeFocused();
+  await expect(habilidades).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByLabel(/^Nível de domínio de /).first()).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tab', { name: 'Versões' })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(resumo).toBeFocused();
+  await expect(resumo).toHaveAttribute('aria-selected', 'true');
+});

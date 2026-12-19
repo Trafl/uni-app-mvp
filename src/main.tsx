@@ -5,9 +5,10 @@ import './ui/tokens.css';
 import './app.css';
 import './ui/base.css';
 
-// Página de amostra da interface (UI.2): só no modo de desenvolvimento, em /amostra.
-// Em produção, import.meta.env.DEV é falso e o código da amostra sai do pacote.
-const PaginaAmostra = import.meta.env.DEV
+// Página de amostra da interface (UI.2 e UI.3), em /amostra: só no modo de desenvolvimento
+// e no build do E2E (`vite build --mode e2e`). No build de produção a condição é falsa e o
+// código da amostra sai do pacote.
+const PaginaAmostra = import.meta.env.DEV || import.meta.env.MODE === 'e2e'
   ? lazy(() => import('./ui/amostra/PaginaAmostra').then((m) => ({ default: m.PaginaAmostra })))
   : null;
 const naAmostra = PaginaAmostra !== null && window.location.pathname === '/amostra';
