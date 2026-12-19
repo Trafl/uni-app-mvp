@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
 import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import './Personagens.css';
 import { apagarNpc, criarNpc, listarNpcs, type NpcResumo } from './npcsMestre';
 
 type Props = {
@@ -77,7 +79,7 @@ export function AbaNpcsMestre({ email }: Props) {
         <button type="button" className="botao--secundario" onClick={() => setSelecionado(null)}>
           Voltar para a lista
         </button>
-        {erro && <p role="alert">{erro}</p>}
+        {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
         <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
         <FichaCompleta
           key={selecionado.id}
@@ -100,7 +102,21 @@ export function AbaNpcsMestre({ email }: Props) {
   }
 
   if (npcs === null) {
-    return <section className="aba-fichas"><p>Carregando NPCs...</p>{erro && <p role="alert">{erro}</p>}</section>;
+    return (
+      <section className="aba-fichas">
+        {erro ? (
+          <Estado
+            tipo="erro"
+            titulo=""
+            tamanho="pequeno"
+            mensagem={`Não foi possível carregar os NPCs: ${erro}`}
+            acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); recarregar(); } }]}
+          />
+        ) : (
+          <EstadoCarregando mensagem="Carregando NPCs..." />
+        )}
+      </section>
+    );
   }
 
   return (
@@ -127,7 +143,7 @@ export function AbaNpcsMestre({ email }: Props) {
           </button>
         </form>
       )}
-      {erro && <p role="alert">{erro}</p>}
+      {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
       <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
       <ListaPaginada
         itens={npcs}

@@ -2,6 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
 import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { Secao } from '../../ui/Secao';
+import './Personagens.css';
 import {
   criarPcPara,
   dividirFichasPorAtivo,
@@ -87,7 +90,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
         <button type="button" className="botao--secundario" onClick={() => setSelecionada(null)}>
           Voltar para a lista
         </button>
-        {erro && <p role="alert">{erro}</p>}
+        {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
         <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
         <FichaCompleta
           key={selecionada.id}
@@ -110,7 +113,21 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
   }
 
   if (fichas === null) {
-    return <section className="aba-fichas"><p>Carregando fichas...</p>{erro && <p role="alert">{erro}</p>}</section>;
+    return (
+      <section className="aba-fichas">
+        {erro ? (
+          <Estado
+            tipo="erro"
+            titulo=""
+            tamanho="pequeno"
+            mensagem={`Não foi possível carregar as fichas: ${erro}`}
+            acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); setRecarga((valor) => valor + 1); } }]}
+          />
+        ) : (
+          <EstadoCarregando mensagem="Carregando fichas..." />
+        )}
+      </section>
+    );
   }
 
   const { ativas, arquivadas } = dividirFichasPorAtivo(fichas);
@@ -163,20 +180,22 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
           {jogadores.length === 0 && <p>Nenhum jogador cadastrado ainda.</p>}
         </form>
       )}
-      {erro && <p role="alert">{erro}</p>}
+      {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
       <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
-      <h3>Fichas ativas</h3>
-      <ListaPaginada
-        itens={ativas}
-        chave={(ficha) => ficha.id}
-        renderizarItem={renderizarFicha}
-      />
-      <h3>Fichas arquivadas</h3>
-      <ListaPaginada
-        itens={arquivadas}
-        chave={(ficha) => ficha.id}
-        renderizarItem={renderizarFicha}
-      />
+      <Secao titulo="Fichas ativas" nivelTitulo={3} variante="invisivel" className="aba-fichas__grupo">
+        <ListaPaginada
+          itens={ativas}
+          chave={(ficha) => ficha.id}
+          renderizarItem={renderizarFicha}
+        />
+      </Secao>
+      <Secao titulo="Fichas arquivadas" nivelTitulo={3} variante="invisivel" className="aba-fichas__grupo">
+        <ListaPaginada
+          itens={arquivadas}
+          chave={(ficha) => ficha.id}
+          renderizarItem={renderizarFicha}
+        />
+      </Secao>
     </section>
   );
 }
