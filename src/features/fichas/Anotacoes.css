@@ -1,0 +1,42 @@
+/* Área de anotações: editor de textos do painel Anotações e destino Anotações do jogador (UI.7).
+   Saiu de app.css; cores só por tokens. .bloco-texto e .editor-texto__previa
+   continuam em app.css porque as notas do mestre e outros editores usam. */
+
+.editor-textos {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.editor-textos__cabecalho {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espaco-6);
+}
+
+.editor-textos__cabecalho h3 {
+  margin: 2px 0 0;
+  font-size: 1.35rem;
+}
+
+.editor-textos__cabecalho p {
+  margin: 0;
+}
+
+.lista-textos {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+@media (max-width: 700px) {
+  .editor-textos__cabecalho {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+.destino-vazio__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}

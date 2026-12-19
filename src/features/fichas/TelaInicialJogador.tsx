@@ -14,6 +14,9 @@ import type { Papel } from '../auth/papel';
 import { BotaoAjudaAba } from '../ajuda/BotaoAjuda';
 import type { ChaveGuiaAba } from '../ajuda/guias';
 import type { DestinoJogador } from '../../ui/Shell';
+import { Estado } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import './Anotacoes.css';
 
 const GUIA_POR_DESTINO: Record<DestinoJogador, ChaveGuiaAba> = {
   ficha: 'ficha-jogador',
@@ -143,8 +146,17 @@ export function TelaInicialJogador({
       case 'anotacoes':
         return (
           <section className="destino-vazio">
-            <h2>Anotações</h2>
-            <p>Em construção. Use a aba Ficha para ver suas anotações.</p>
+            <h2 className="destino-vazio__titulo">
+              <IconePixel nome="anotacoes" tamanho={24} />
+              Anotações
+            </h2>
+            <Estado
+              tipo="info"
+              titulo=""
+              tamanho="pequeno"
+              icone={<IconePixel nome="anotacoes" tamanho={48} />}
+              mensagem="Em construção. Use a aba Ficha para ver suas anotações."
+            />
           </section>
         );
       case 'ficha':
