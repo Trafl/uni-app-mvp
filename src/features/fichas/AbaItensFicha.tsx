@@ -9,6 +9,9 @@ import type { Papel } from '../auth/papel';
 import { buscarImagensItens, type ImagemItem } from '../itens/imagensItem';
 import { reivindicarItem, definirAtivoItem, definirVisivelItem } from '../itens/itens';
 
+// Evento disparado quando os itens de um PC mudam (detail: personagemId).
+export const EVENTO_ITENS_ALTERADOS = 'uni:itens-alterados';
+
 export type ItemFicha = {
   id: string;
   nome: string;
@@ -201,6 +204,8 @@ export function AbaItensFicha({
       .catch((falha: unknown) =>
         setErro(falha instanceof Error ? falha.message : String(falha)),
       );
+    // Avisa os outros painéis de itens da mesma ficha (ex.: Equipamentos).
+    window.dispatchEvent(new CustomEvent(EVENTO_ITENS_ALTERADOS, { detail: personagemId }));
   }, [personagemId]);
 
   useEffect(() => {
