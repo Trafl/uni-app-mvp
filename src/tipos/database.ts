@@ -611,14 +611,14 @@ isOneToOne: false
                   ]
                 },"preferencias_usuario": {
                   Row: {
-                    "email": string,"notificacoes_chat": boolean
+                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": string,"notificacoes_chat"?: boolean
+                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean
                   }
                   Update: {
-                    "email"?: string,"notificacoes_chat"?: boolean
+                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean
                   }
                   Relationships: [
                     {

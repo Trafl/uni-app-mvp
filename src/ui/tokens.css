@@ -84,17 +84,33 @@
   --sombra-gaveta: 0 8px 32px rgba(0, 0, 0, 0.5);
   --sombra-toast: 0 6px 20px rgba(0, 0, 0, 0.45);
 
-  /* Slots de ornamento: a era (UI.8) troca estes valores, sem tocar nos componentes. */
+  /* Slots de ornamento (UI.9). Os pacotes de era em eras.css (gerado por
+     design/pixel/gera_eras.py) trocam estes valores por [data-era], sem tocar
+     nos componentes. Sem era, não há ornamento.
+     - moldura: valor de border-image (9 fatias); raio: border-radius com moldura.
+     - cabecalho: filete sob o título da seção (imagem, tamanho e espaço).
+     - ilustracao-era: ilustração pixel da era; exibir: display dela. */
   --ornamento-moldura: none;
   --ornamento-cabecalho: none;
+  --ornamento-cabecalho-tamanho: auto;
+  --ornamento-cabecalho-espaco: 0px;
+  --ilustracao-era: none;
+  --ilustracao-exibir: none;
 
   color-scheme: dark;
 }
 
 /* Modo sóbrio (preferência do usuário): tira os ornamentos e mantém paleta e tipografia. */
-:root[data-sobrio='true'] {
+/* html:root é mais específico que :root[data-era] de eras.css (importado
+   depois): o modo sóbrio sempre ganha da era. Raio "initial" faz cada
+   componente voltar ao raio próprio (o fallback do var()). */
+html:root[data-sobrio='true'] {
   --ornamento-moldura: none;
+  --ornamento-moldura-raio: initial;
   --ornamento-cabecalho: none;
+  --ornamento-cabecalho-espaco: 0px;
+  --ilustracao-era: none;
+  --ilustracao-exibir: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

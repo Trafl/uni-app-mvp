@@ -20,6 +20,7 @@ import { baixarBackupZip } from '../backup/zip';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import { Secao } from '../../ui/Secao';
+import { SecaoAparencia } from '../aparencia/SecaoAparencia';
 import './Sistema.css';
 
 // F8.3 — aba Sistema de jogo: PDFs do sistema (só o mestre envia/apaga;
@@ -126,6 +127,7 @@ export function AbaSistema({ papel }: { papel: Papel }) {
             }
           />
           <SecaoBackup papel={papel} />
+          <SecaoAparencia />
           <SecaoAjuda papel={papel} />
         </>
       )}

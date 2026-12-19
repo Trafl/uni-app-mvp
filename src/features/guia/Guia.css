@@ -122,9 +122,10 @@
 
 .secao.guia-secao {
   gap: var(--espaco-2);
-  padding: 10px;
+  padding: var(--espaco-3);
   border: 1px solid var(--borda);
-  border-radius: var(--raio-medio);
+  border-radius: var(--ornamento-moldura-raio, var(--raio-medio));
+  border-image: var(--ornamento-moldura); /* moldura da era (UI.9) */
 }
 
 .guia-secao .secao__cabecalho {
