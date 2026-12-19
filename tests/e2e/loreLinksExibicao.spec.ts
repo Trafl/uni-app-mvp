@@ -52,7 +52,7 @@ test('link visível mostra o nome; oculto e removido mostram o aviso', async ({ 
     await expect(page.getByText('conteúdo não liberado').first()).toBeVisible();
     await expect(page.getByText(nomeSegredo)).toHaveCount(0);
     // Removido: aviso de conteúdo removido.
-    await expect(page.getByText('conteúdo removido')).toBeVisible();
+    await expect(page.getByText('conteúdo removido').first()).toBeVisible();
   } finally {
     await limparFixtures([docOkId, docSegredoId, pastaId], conhecimentoId);
   }
