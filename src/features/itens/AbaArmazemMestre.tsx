@@ -4,6 +4,9 @@ import { AcoesItemFicha } from './AcoesItemFicha';
 import { FormularioItem } from './FormularioItem';
 import { GradeItens } from './GradeItens';
 import { ImagemItemEditor } from './ImagemItemEditor';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import './Itens.css';
 
 // Armazém de itens do mestre (spec 5.5/6): itens sem dono. O jogador não vê
 // esta aba; o mestre cria aqui e entrega o ID ao jogador (entrega na F4.4).
@@ -27,24 +30,39 @@ export function AbaArmazemMestre({ email }: { email: string }) {
   if (erro) {
     return (
       <section className="aba-itens">
-        <p className="mensagem-erro" role="alert">Não foi possível carregar o armazém: {erro}</p>
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível carregar o armazém: ${erro}`}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); carregar(); } }]}
+        />
       </section>
     );
   }
   if (!itens) {
     return (
       <section className="aba-itens">
-        <p className="texto-suave">Carregando armazém...</p>
+        <EstadoCarregando mensagem="Carregando armazém..." />
       </section>
     );
   }
 
   return (
     <section className="aba-itens">
-      <h2>Armazém de itens</h2>
+      <h2 className="aba-itens__titulo">
+        <IconePixel nome="armazem" tamanho={24} />
+        Armazém de itens
+      </h2>
       <FormularioItem rotuloBotao="Criar no armazém" aoCriar={carregar} />
       {itens.length === 0 ? (
-        <p className="texto-suave">O armazém está vazio.</p>
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="armazem" tamanho={48} />}
+          mensagem="O armazém está vazio. Crie o primeiro item acima."
+        />
       ) : (
         <GradeItens
           itens={itens}

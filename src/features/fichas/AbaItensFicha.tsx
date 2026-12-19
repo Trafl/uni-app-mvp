@@ -8,6 +8,9 @@ import { ImagemItemEditor } from '../itens/ImagemItemEditor';
 import type { Papel } from '../auth/papel';
 import { buscarImagensItens, type ImagemItem } from '../itens/imagensItem';
 import { reivindicarItem, definirAtivoItem, definirVisivelItem } from '../itens/itens';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import '../itens/Itens.css';
 
 // Evento disparado quando os itens de um PC mudam (detail: personagemId).
 export const EVENTO_ITENS_ALTERADOS = 'uni:itens-alterados';
@@ -161,6 +164,7 @@ export function AbaItensFicha({
   papel,
   email,
   aoMudar,
+  mostrarTitulo = true,
 }: {
   personagemId: string;
   // Criação e reivindicação (jogador na própria ficha).
@@ -177,6 +181,8 @@ export function AbaItensFicha({
   papel?: Papel;
   email?: string;
   aoMudar?: () => void;
+  // Falso dentro de um painel da grade, que já mostra o título "Itens".
+  mostrarTitulo?: boolean;
 }) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -239,14 +245,20 @@ export function AbaItensFicha({
   if (erro) {
     return (
       <section className="aba-itens">
-        <p className="mensagem-erro" role="alert">Não foi possível carregar os itens: {erro}</p>
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível carregar os itens: ${erro}`}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); buscar(); } }]}
+        />
       </section>
     );
   }
   if (!itens) {
     return (
       <section className="aba-itens">
-        <p className="texto-suave">Carregando itens...</p>
+        <EstadoCarregando mensagem="Carregando itens..." />
       </section>
     );
   }
@@ -277,7 +289,12 @@ export function AbaItensFicha({
 
   return (
     <section className="aba-itens">
-      <h2>Itens</h2>
+      {mostrarTitulo && (
+        <h2 className="aba-itens__titulo">
+          <IconePixel nome="itens" tamanho={24} />
+          Itens
+        </h2>
+      )}
       {podeEditar && (
         <FormularioItem
           personagemId={personagemId}
@@ -318,7 +335,13 @@ export function AbaItensFicha({
         </form>
       )}
       {itens.length === 0 ? (
-        <p className="texto-suave">Nenhum item.</p>
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="itens" tamanho={48} />}
+          mensagem={podeEditar ? 'Nenhum item. Crie um acima ou reivindique pelo ID.' : 'Nenhum item.'}
+        />
       ) : (
         <GradeItens
           itens={itens}
