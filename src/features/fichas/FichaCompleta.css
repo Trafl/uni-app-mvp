@@ -7,6 +7,14 @@
   background: var(--fundo, #fff);
 }
 
+/* Cabeçalho fixo no topo ao rolar a ficha. FichaCompleta mede a altura dele
+   em --altura-cabecalho-ficha para a barra de sub-abas grudar logo abaixo. */
+.ficha-completa__cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
 .ficha-completa__main {
   flex: 1;
   padding: var(--espaco-4, 16px);

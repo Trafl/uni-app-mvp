@@ -1,4 +1,4 @@
-import { useState, useCallback, type ReactNode } from 'react';
+import { useState, useCallback, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CabecalhoFicha } from './CabecalhoFicha';
 import { SubAbasFicha } from './SubAbasFicha';
 import { GradePainel } from './GradePainel';
@@ -55,6 +55,37 @@ export function FichaCompleta({
   const [layoutLiberado, setLayoutLiberado] = useState(false);
   const [recarga, setRecarga] = useState(0);
   const [primeiraVezLayout, setPrimeiraVezLayout] = useState(true);
+  const fichaRef = useRef<HTMLDivElement>(null);
+  const cabecalhoRef = useRef<HTMLDivElement>(null);
+  const subAbasRef = useRef<HTMLDivElement>(null);
+
+  // Ao trocar de sub-aba com a barra já grudada, a aba nova começa logo abaixo
+  // dela; sem isso a página fica no meio (ou depois) do conteúdo novo.
+  const handleMudarSubAba = useCallback((id: string) => {
+    setSubAbaAtiva(id as SubAbaId);
+    const bloco = subAbasRef.current;
+    if (!bloco) return;
+    const alturaCabecalho = cabecalhoRef.current?.offsetHeight ?? 0;
+    const inicio = bloco.getBoundingClientRect().top + window.scrollY - alturaCabecalho;
+    if (window.scrollY > inicio) {
+      requestAnimationFrame(() => window.scrollTo({ top: inicio }));
+    }
+  }, []);
+
+  // A barra de sub-abas gruda logo abaixo do cabeçalho fixo. A altura do
+  // cabeçalho muda com a largura da tela e o conteúdo, então é medida.
+  useLayoutEffect(() => {
+    const ficha = fichaRef.current;
+    const cabecalho = cabecalhoRef.current;
+    if (!ficha || !cabecalho || typeof ResizeObserver === 'undefined') return;
+    const atualizar = () => {
+      ficha.style.setProperty('--altura-cabecalho-ficha', `${cabecalho.offsetHeight}px`);
+    };
+    atualizar();
+    const observador = new ResizeObserver(atualizar);
+    observador.observe(cabecalho);
+    return () => observador.disconnect();
+  }, []);
 
   // Recarregar dados (chamado pelos painéis após salvar)
   const handleRecarregar = useCallback(() => {
@@ -150,17 +181,19 @@ export function FichaCompleta({
   }));
 
   return (
-    <div className="ficha-completa">
+    <div className="ficha-completa" ref={fichaRef}>
 
-      {/* Cabeçalho fixo da ficha */}
-      <CabecalhoFicha
-        personagemId={personagem.id}
-        nome={personagem.nome}
-        tipoPersonagem={tipoPersonagem}
-        papel={papel}
-        onRecarregar={handleRecarregar}
-        recarga={recarga}
-      />
+      {/* Cabeçalho fixo da ficha; a altura dele posiciona a barra de sub-abas. */}
+      <div className="ficha-completa__cabecalho" ref={cabecalhoRef}>
+        <CabecalhoFicha
+          personagemId={personagem.id}
+          nome={personagem.nome}
+          tipoPersonagem={tipoPersonagem}
+          papel={papel}
+          onRecarregar={handleRecarregar}
+          recarga={recarga}
+        />
+      </div>
 
       {/* Conteúdo principal */}
       <main className="ficha-completa__main">
@@ -187,22 +220,24 @@ export function FichaCompleta({
         </div>
 
         {/* Sub-abas + Grade de painéis */}
-        <SubAbasFicha
-          subAbaAtiva={subAbaAtiva}
-          onMudarSubAba={(id: string) => setSubAbaAtiva(id as SubAbaId)}
-          onExpandirTudo={handleExpandirTudo}
-          onRecolherTudo={handleRecolherTudo}
-          temLayoutLiberado={layoutLiberado}
-          onToggleLayout={handleToggleLayout}
-        >
-          <GradePainel
-            painis={painisRender}
-            layoutLiberado={layoutLiberado}
-            onToggleRecolher={handleToggleRecolher}
-            onMover={handleMover}
-            onRedimensionar={handleRedimensionar}
-          />
-        </SubAbasFicha>
+        <div ref={subAbasRef}>
+          <SubAbasFicha
+            subAbaAtiva={subAbaAtiva}
+            onMudarSubAba={handleMudarSubAba}
+            onExpandirTudo={handleExpandirTudo}
+            onRecolherTudo={handleRecolherTudo}
+            temLayoutLiberado={layoutLiberado}
+            onToggleLayout={handleToggleLayout}
+          >
+            <GradePainel
+              painis={painisRender}
+              layoutLiberado={layoutLiberado}
+              onToggleRecolher={handleToggleRecolher}
+              onMover={handleMover}
+              onRedimensionar={handleRedimensionar}
+            />
+          </SubAbasFicha>
+        </div>
 
         {/* Secões extras (Cola de mesa, Seções, Versões, Citado em) */}
         <div className="ficha-completa__extras">
