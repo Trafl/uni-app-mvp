@@ -15,6 +15,7 @@ import { AvisosMestre } from '../fichas/AvisosMestre';
 import { BotaoAjudaAba } from '../ajuda/BotaoAjuda';
 import type { ChaveGuiaAba } from '../ajuda/guias';
 import type { DestinoMestre } from '../../ui/Shell';
+import { AbasSimples, type Aba } from '../../ui/Abas';
 
 const GUIA_POR_DESTINO: Record<DestinoMestre, ChaveGuiaAba> = {
   fichas: 'fichas',
@@ -24,6 +25,16 @@ const GUIA_POR_DESTINO: Record<DestinoMestre, ChaveGuiaAba> = {
   armazem: 'armazem',
   sistema: 'sistema',
 } as const satisfies Record<DestinoMestre, ChaveGuiaAba>;
+
+// Sub-abas de Fichas (spec de interface 4.1: "Fichas, com NPCs dentro").
+// O cadastro de jogadores também fica aqui (decisão do dono, 19/12/2026).
+type SubAbaFichas = 'fichas-pcs' | 'fichas-npcs' | 'fichas-jogadores';
+
+const GUIA_POR_SUBABA: Record<SubAbaFichas, ChaveGuiaAba> = {
+  'fichas-pcs': 'fichas',
+  'fichas-npcs': 'npcs',
+  'fichas-jogadores': 'jogadores',
+};
 
 type Props = {
   email: string;
@@ -48,6 +59,7 @@ export function TelaCadastroJogadores({
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [espacoUsado, setEspacoUsado] = useState<number | null>(null);
   const [pendencias, setPendencias] = useState<PendenciaMestre[]>([]);
+  const [subAbaFichas, setSubAbaFichas] = useState<SubAbaFichas>('fichas-pcs');
 
   function recarregarPendencias() {
     buscarPendenciasAbertas()
@@ -183,43 +195,65 @@ export function TelaCadastroJogadores({
               </section>
             )}
             <AvisosMestre />
-            {destinoAtual === 'fichas' ? (
-              <AbaFichasMestre email={email} onAlteracao={recarregarPendencias} />
-            ) : destinoAtual === 'npcs' ? (
-              <AbaNpcsMestre email={email} />
-            ) : (
-              <section className="cadastro-jogadores">
-                <p>Informe o e-mail usado na conta Google. O papel será Jogador.</p>
-                <form onSubmit={handleCadastrar}>
-                  <label className="campo" htmlFor="email-jogador">
-                    <span>E-mail do jogador</span>
-                    <input
-                      id="email-jogador"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={emailCampo}
-                      onChange={(evento) => setEmailCampo(evento.target.value)}
-                    />
-                  </label>
-                  <button className="botao--primario" type="submit" disabled={cadastrando}>
-                    {cadastrando ? 'Cadastrando...' : 'Cadastrar jogador'}
-                  </button>
-                  {erro && <p role="alert">{erro}</p>}
-                  {sucesso && <p role="status">{sucesso}</p>}
-                </form>
-              </section>
-            )}
+            <AbasSimples
+              abas={abasFichas}
+              ativa={subAbaFichas}
+              onMudar={(id) => setSubAbaFichas(id as SubAbaFichas)}
+              variante="pills"
+            />
           </>
         );
     }
   }
 
+  const abasFichas: Aba[] = [
+    {
+      id: 'fichas-pcs',
+      rotulo: 'PCs',
+      conteudo: <AbaFichasMestre email={email} onAlteracao={recarregarPendencias} />,
+    },
+    {
+      id: 'fichas-npcs',
+      rotulo: 'NPCs',
+      conteudo: <AbaNpcsMestre email={email} />,
+    },
+    {
+      id: 'fichas-jogadores',
+      rotulo: 'Jogadores',
+      conteudo: (
+        <section className="cadastro-jogadores">
+          <p>Informe o e-mail usado na conta Google. O papel será Jogador.</p>
+          <form onSubmit={handleCadastrar}>
+            <label className="campo" htmlFor="email-jogador">
+              <span>E-mail do jogador</span>
+              <input
+                id="email-jogador"
+                type="email"
+                autoComplete="email"
+                required
+                value={emailCampo}
+                onChange={(evento) => setEmailCampo(evento.target.value)}
+              />
+            </label>
+            <button className="botao--primario" type="submit" disabled={cadastrando}>
+              {cadastrando ? 'Cadastrando...' : 'Cadastrar jogador'}
+            </button>
+            {erro && <p role="alert">{erro}</p>}
+            {sucesso && <p role="status">{sucesso}</p>}
+          </form>
+        </section>
+      ),
+    },
+  ];
+
+  const guiaAtual =
+    destinoAtual === 'fichas' ? GUIA_POR_SUBABA[subAbaFichas] : GUIA_POR_DESTINO[destinoAtual];
+
   return (
     <>
       <OuvinteChat email={email} />
       <div className="ajuda-aba__topo">
-        <BotaoAjudaAba guia={GUIA_POR_DESTINO[destinoAtual] ?? 'fichas'} />
+        <BotaoAjudaAba guia={guiaAtual ?? 'fichas'} />
       </div>
       {renderConteudo()}
       <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>

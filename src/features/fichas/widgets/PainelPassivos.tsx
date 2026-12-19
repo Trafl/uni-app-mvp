@@ -4,7 +4,7 @@ import { buscarAtributos } from '../atributos';
 import { buscarFichaSistema, buscarBonus, buscarMaestriasResumo, montarVisaoCalculo, type VisaoCalculo } from '../calculo';
 import { useEffect, useState } from 'react';
 
-export function PainelPassivos({ personagemId, tipoPersonagem, papel, onRecarregar }: PainelProps) {
+export function PainelPassivos({ personagemId, tipoPersonagem, papel, onRecarregar, recarga }: PainelProps) {
   const [visao, setVisao] = useState<VisaoCalculo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -27,7 +27,7 @@ export function PainelPassivos({ personagemId, tipoPersonagem, papel, onRecarreg
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
       });
     return () => { ativo = false; };
-  }, [personagemId]);
+  }, [personagemId, recarga]);
 
   if (!visao) {
     return <section className="painel">{erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}</section>;

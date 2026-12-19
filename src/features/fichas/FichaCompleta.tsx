@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, type ReactNode } from 'react';
 import { CabecalhoFicha } from './CabecalhoFicha';
 import { SubAbasFicha } from './SubAbasFicha';
 import { GradePainel } from './GradePainel';
@@ -24,6 +24,12 @@ type Props = {
   tipoPersonagem: 'PC' | 'NPC';
   papel: Papel;
   email: string;
+  /** Linha abaixo do cabeçalho (ex.: dono do PC, se o NPC está liberado). */
+  subtitulo?: string;
+  /** Ações do mestre sobre a ficha (marcar morte do PC, apagar NPC). */
+  acoes?: ReactNode;
+  /** PC de referência da cor de ameaça (spec 5.8); escolhido fora da ficha. */
+  referenciaAmeacaId?: string;
 };
 
 // Estado de layout por sub-aba (em memória para UI.4; UI.6 adiciona persistência)
@@ -34,6 +40,9 @@ export function FichaCompleta({
   tipoPersonagem,
   papel,
   email,
+  subtitulo,
+  acoes,
+  referenciaAmeacaId,
 }: Props) {
   const [layoutEstado, setLayoutEstado] = useState<LayoutEstado>({
     resumo: layoutPadraoSubAba('resumo'),
@@ -132,7 +141,10 @@ export function FichaCompleta({
       personagemId: personagem.id,
       tipoPersonagem,
       papel,
+      email,
       onRecarregar: handleRecarregar,
+      recarga,
+      referenciaAmeacaId,
     } as PainelProps,
     layout: p.layout,
   }));
@@ -147,15 +159,19 @@ export function FichaCompleta({
         tipoPersonagem={tipoPersonagem}
         papel={papel}
         onRecarregar={handleRecarregar}
+        recarga={recarga}
       />
 
       {/* Conteúdo principal */}
       <main className="ficha-completa__main">
         {/* Liberação / ameaça / imagens */}
         <div className="ficha-completa__topo">
+          {subtitulo && <p className="ficha-subtitulo">{subtitulo}</p>}
+          {acoes}
           <ResumoAmeaca
             key={`ameaca-${recarga}`}
             personagemId={personagem.id}
+            referenciaId={referenciaAmeacaId}
           />
           {tipoPersonagem === 'NPC' && papel === 'mestre' && (
             <PainelLiberacaoNpc personagemId={personagem.id} />

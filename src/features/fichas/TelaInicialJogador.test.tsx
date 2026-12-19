@@ -26,6 +26,10 @@ vi.mock('./AbaRelacoesFicha', () => ({
   AbaRelacoesFicha: () => createElement('div', { 'data-testid': 'aba-relacoes' }, 'Relações'),
 }));
 
+vi.mock('./AbaPersonagensJogador', () => ({
+  AbaPersonagensJogador: () => createElement('div', { 'data-testid': 'aba-personagens' }, 'Personagens'),
+}));
+
 vi.mock('../sistema/AbaSistema', () => ({
   AbaSistema: () => createElement('div', { 'data-testid': 'aba-sistema' }, 'Sistema'),
 }));
@@ -91,6 +95,13 @@ describe('TelaInicialJogador', () => {
 
     expect(html).toContain('data-testid="aba-sistema"');
     expect(html).toContain('Sistema');
+  });
+
+  it('Personagens mostra a lista de PCs e NPCs liberados, mesmo sem PC carregado', () => {
+    const propsPersonagens = { ...propsBase, destinoAtual: 'personagens' as const };
+    const html = renderToStaticMarkup(createElement(TelaInicialJogador, propsPersonagens));
+
+    expect(html).toContain('data-testid="aba-personagens"');
   });
 
   it('sem PC carregado, Itens não renderiza o componente de itens', () => {

@@ -58,7 +58,7 @@ test('mobile 375px: jogador navega e a ficha tem ajuda por seção', async ({ pa
   await entrarComo(page, EMAIL_JOGADOR!);
   await page.goto('/');
 
-  for (const nomeAba of ['Ficha', 'Itens', 'Conhecimentos', 'Chat', 'Sistema']) {
+  for (const nomeAba of ['Ficha', 'Itens', 'Conhecimentos', 'Chat', 'Personagens', 'Sistema']) {
     await irPara(page, nomeAba);
     await page.waitForTimeout(400);
     await semRolagemHorizontal(page, nomeAba);

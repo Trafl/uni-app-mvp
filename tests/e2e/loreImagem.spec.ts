@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   CHAVE_PUBLICA,
   chaveSessao,
+  enviarImagemTeste,
   headersRest,
   sessaoLocal,
   SUPABASE_URL,
@@ -26,24 +27,7 @@ test('ícone na árvore, capa com tela cheia e inserir imagem no texto', async (
   const headers = headersRest(token);
 
   // Mídia real via Edge Function (único caminho de upload).
-  const png = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-    'base64',
-  );
-  const formulario = new FormData();
-  formulario.append('file', new Blob([png], { type: 'image/png' }), 'e2e-capa.png');
-  formulario.append('thumbnail', new Blob([png], { type: 'image/png' }), 'e2e-capa-mini.png');
-  formulario.append('nome', nomeImagem);
-  formulario.append('etiquetas', JSON.stringify(['e2e']));
-  formulario.append('tipo', 'ilustracao');
-  const envio = await fetch(`${SUPABASE_URL}/functions/v1/validar-upload-imagem`, {
-    method: 'POST',
-    headers: { apikey: CHAVE_PUBLICA!, Authorization: `Bearer ${token}` },
-    body: formulario,
-  });
-  const corpoEnvio = await envio.text();
-  expect(envio.ok, corpoEnvio).toBeTruthy();
-  const midiaId = (JSON.parse(corpoEnvio) as { id: string }).id;
+  const midiaId = await enviarImagemTeste(token, nomeImagem, 'e2e-capa');
 
   // Pasta com ícone e documento com capa (midia_id direto, como a UI faria).
   const [pasta] = await rest<{ id: string }[]>('nos_lore', headers, {

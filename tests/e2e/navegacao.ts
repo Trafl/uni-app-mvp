@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 // Destinos que ficam dentro do menu "Mais" (spec de interface v1.0, seção 4.1).
-const EM_MAIS = new Set(['Armazém', 'Sistema', 'Relações', 'Anotações']);
+const EM_MAIS = new Set(['Armazém', 'Sistema', 'Relações', 'Anotações', 'Personagens']);
 
 // Abre um destino da navegação. No tablet/mobile, destinos do "Mais" são abertos
 // pelo menu; no desktop todas as abas ficam na sidebar (sem botão "Mais").

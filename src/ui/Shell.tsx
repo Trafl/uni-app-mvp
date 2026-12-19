@@ -5,15 +5,28 @@ import { IconePixel } from './IconePixel';
 import type { NomePixelArte } from './pixelArte';
 import './Shell.css';
 
-export type DestinoJogador = 'ficha' | 'itens' | 'conhecimentos' | 'chat' | 'relacoes' | 'anotacoes' | 'sistema';
+export type DestinoJogador =
+  | 'ficha'
+  | 'itens'
+  | 'conhecimentos'
+  | 'chat'
+  | 'relacoes'
+  | 'anotacoes'
+  | 'personagens'
+  | 'sistema';
 export type DestinoMestre = 'fichas' | 'lore' | 'chat' | 'guia' | 'armazem' | 'sistema';
 export type Destino = DestinoJogador | DestinoMestre;
 
 const DESTINOS_JOGADOR: readonly DestinoJogador[] = ['ficha', 'itens', 'conhecimentos', 'chat'];
 const DESTINOS_MESTRE: readonly DestinoMestre[] = ['fichas', 'lore', 'chat', 'guia'];
 
-const MAIS_JOGADOR: readonly DestinoJogador[] = ['relacoes', 'anotacoes', 'sistema'];
+// Personagens (PCs e NPCs liberados) fica no "Mais": a spec de produto 5.5
+// exige a aba NPC para o jogador (decisão do dono, 19/12/2026).
+const MAIS_JOGADOR: readonly DestinoJogador[] = ['relacoes', 'anotacoes', 'personagens', 'sistema'];
 const MAIS_MESTRE: readonly DestinoMestre[] = ['armazem', 'sistema'];
+
+export const TODOS_DESTINOS_JOGADOR: readonly DestinoJogador[] = [...DESTINOS_JOGADOR, ...MAIS_JOGADOR];
+export const TODOS_DESTINOS_MESTRE: readonly DestinoMestre[] = [...DESTINOS_MESTRE, ...MAIS_MESTRE];
 
 const ROTULOS: Record<Destino, string> = {
   ficha: 'Ficha',
@@ -22,6 +35,7 @@ const ROTULOS: Record<Destino, string> = {
   chat: 'Chat',
   relacoes: 'Relações',
   anotacoes: 'Anotações',
+  personagens: 'Personagens',
   sistema: 'Sistema',
   fichas: 'Fichas',
   lore: 'Lore',
@@ -35,7 +49,8 @@ const ICONE_TOGGLE = (
   </svg>
 );
 
-// Ícones pixel (spec 3.2). Relações e Anotações usam os ícones de Conhecimentos.
+// Ícones pixel (spec 3.2). Relações e Anotações usam o ícone de Conhecimentos;
+// Personagens usa o de Ficha.
 const ICONE_PIXEL_DESTINO: Record<Destino, NomePixelArte> = {
   ficha: 'ficha',
   itens: 'itens',
@@ -43,6 +58,7 @@ const ICONE_PIXEL_DESTINO: Record<Destino, NomePixelArte> = {
   chat: 'chat',
   relacoes: 'conhecimentos',
   anotacoes: 'conhecimentos',
+  personagens: 'ficha',
   sistema: 'mais',
   fichas: 'ficha',
   lore: 'lore',

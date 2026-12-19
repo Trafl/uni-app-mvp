@@ -6,7 +6,7 @@ import { buscarBonus } from '../calculo';
 import { buscarMaestriasResumo, montarVisaoCalculo, type VisaoCalculo } from '../calculo';
 import { useEffect, useState } from 'react';
 
-export function PainelRecursos({ personagemId, tipoPersonagem, papel, onRecarregar }: PainelProps) {
+export function PainelRecursos({ personagemId, tipoPersonagem, papel, onRecarregar, recarga }: PainelProps) {
   const [sistema, setSistema] = useState<any>(null);
   const [visao, setVisao] = useState<VisaoCalculo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -30,7 +30,7 @@ export function PainelRecursos({ personagemId, tipoPersonagem, papel, onRecarreg
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
       });
     return () => { ativo = false; };
-  }, [personagemId]);
+  }, [personagemId, recarga]);
 
   const podeEditar = papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC');
 

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
 import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
-import { criarNpc, listarNpcs, type NpcResumo } from './npcsMestre';
+import { apagarNpc, criarNpc, listarNpcs, type NpcResumo } from './npcsMestre';
 
 type Props = {
   email: string;
@@ -15,6 +15,7 @@ export function AbaNpcsMestre({ email }: Props) {
   const [nomeNovo, setNomeNovo] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const [apagando, setApagando] = useState(false);
   const [recarga, setRecarga] = useState(0);
   const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
 
@@ -53,6 +54,23 @@ export function AbaNpcsMestre({ email }: Props) {
     }
   }
 
+  async function handleApagar() {
+    if (!selecionado) return;
+    if (!window.confirm(`Apagar o NPC "${selecionado.nome}"? A ficha inteira será removida.`)) return;
+    if (!window.confirm('Tem certeza? Esta ação não pode ser desfeita.')) return;
+    setErro(null);
+    setApagando(true);
+    try {
+      await apagarNpc(selecionado.id);
+      setSelecionado(null);
+      recarregar();
+    } catch (falha: unknown) {
+      setErro(falha instanceof Error ? falha.message : String(falha));
+    } finally {
+      setApagando(false);
+    }
+  }
+
   if (selecionado) {
     return (
       <section className="aba-fichas">
@@ -67,6 +85,15 @@ export function AbaNpcsMestre({ email }: Props) {
           tipoPersonagem="NPC"
           papel="mestre"
           email={email}
+          subtitulo={selecionado.liberadoAoJogador ? 'Liberado ao jogador' : 'Não liberado ao jogador'}
+          referenciaAmeacaId={referenciaAmeaca || undefined}
+          acoes={
+            <p>
+              <button type="button" className="botao--perigo" disabled={apagando} onClick={handleApagar}>
+                {apagando ? 'Apagando...' : 'Apagar NPC'}
+              </button>
+            </p>
+          }
         />
       </section>
     );

@@ -84,7 +84,7 @@ test('pendência de PC arquivado: mestre decide retirar ou deixar', async ({ bro
     // A pendência aparece com a quantidade de itens e as duas decisões.
     // (o PC de teste já tem itens do mock, então o total não é fixo)
     const pendencia = pagina.locator('.pendencias-mestre li', { hasText: 'Itens de PC arquivado' });
-    await expect(pendencia).toContainText(/\d+ itens? na ficha arquivada/);
+    await expect(pendencia).toContainText(/\d+ ite(m|ns) na ficha arquivada/);
     // Decide "deixar": os itens ficam na ficha (decisão "retirar" é coberta
     // na suíte SQL — aqui ela esvaziaria os itens do mock para o armazém).
     await pendencia.getByRole('button', { name: 'Deixar com o personagem' }).click();

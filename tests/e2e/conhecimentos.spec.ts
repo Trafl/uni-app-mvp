@@ -8,6 +8,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F7.1/F7.2 — conhecimentos do jogador e lore liberada: CRUD na aba Lore da
 // própria ficha, com texto e imagens embutidas (o E2E cobre o CRUD; a imagem
@@ -28,7 +29,8 @@ test('conhecimento do jogador: criar, editar e apagar', async ({ page }) => {
 
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Lore' }).click();
+    // O jogador acessa conhecimentos e lore liberada pela aba Conhecimentos.
+    await irPara(page, 'Conhecimentos');
     await expect(page.getByRole('heading', { name: 'Lore', exact: true })).toBeVisible({ timeout: 30_000 });
 
     // Cria um conhecimento com texto.

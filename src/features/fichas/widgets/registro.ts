@@ -36,6 +36,11 @@ export interface PainelProps {
   email: string;
   /** Callback quando o painel solicita recarregar (ex: após salvar) */
   onRecarregar?: () => void;
+  /**
+   * Contador que sobe a cada onRecarregar (salvar em outro painel, restaurar
+   * versão). Painéis que buscam dados usam como dependência para buscar de novo.
+   */
+  recarga?: number;
   /** Referência de ameaça do mestre (para NPCs) */
   referenciaAmeacaId?: string;
   /** Callback para mudar a referência de ameaça */
