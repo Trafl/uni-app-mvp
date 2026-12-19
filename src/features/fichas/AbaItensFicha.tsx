@@ -198,15 +198,29 @@ export function AbaItensFicha({
     }
   }
 
-  const carregar = useCallback(() => {
+  // Só busca: usado também pelos avisos de outras instâncias do mesmo PC.
+  const buscar = useCallback(() => {
     buscarItensFicha(personagemId)
       .then(setItens)
       .catch((falha: unknown) =>
         setErro(falha instanceof Error ? falha.message : String(falha)),
       );
-    // Avisa os outros painéis de itens da mesma ficha (ex.: Equipamentos).
-    window.dispatchEvent(new CustomEvent(EVENTO_ITENS_ALTERADOS, { detail: personagemId }));
   }, [personagemId]);
+
+  // Após uma ação: busca e avisa as outras instâncias (ex.: Equipamentos, outra aba Itens).
+  const carregar = useCallback(() => {
+    buscar();
+    window.dispatchEvent(new CustomEvent(EVENTO_ITENS_ALTERADOS, { detail: personagemId }));
+  }, [buscar, personagemId]);
+
+  // Recebe o aviso de outra instância do mesmo PC e atualiza a própria lista.
+  useEffect(() => {
+    const aoMudar = (evento: Event) => {
+      if ((evento as CustomEvent<string>).detail === personagemId) buscar();
+    };
+    window.addEventListener(EVENTO_ITENS_ALTERADOS, aoMudar);
+    return () => window.removeEventListener(EVENTO_ITENS_ALTERADOS, aoMudar);
+  }, [buscar, personagemId]);
 
   useEffect(() => {
     let ativo = true;
