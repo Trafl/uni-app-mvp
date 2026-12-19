@@ -1,4 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import './Personagens.css';
 import {
   concederLiberacaoPc,
   definirParteLiberacaoPc,
@@ -30,6 +33,7 @@ export function PainelLiberacaoPc({ personagemId }: Props) {
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [emailNovo, setEmailNovo] = useState('');
   const [adicionando, setAdicionando] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     let ativo = true;
@@ -43,7 +47,7 @@ export function PainelLiberacaoPc({ personagemId }: Props) {
     return () => {
       ativo = false;
     };
-  }, [personagemId]);
+  }, [personagemId, tentativa]);
 
   async function alternar(liberacao: LiberacaoPcJogador, parte: ParteFichaPc) {
     const chave = `${liberacao.jogadorEmail}-${parte}`;
@@ -100,20 +104,44 @@ export function PainelLiberacaoPc({ personagemId }: Props) {
   if (!liberacoes) {
     return (
       <section className="liberacao-npc">
-        <h2>Liberação da ficha</h2>
-        {erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}
+        <h2>
+          <IconePixel nome="cadeado-aberto" tamanho={20} />
+          Liberação da ficha
+        </h2>
+        {erro ? (
+          <Estado
+            tipo="erro"
+            titulo=""
+            tamanho="pequeno"
+            mensagem={`Não foi possível carregar a liberação: ${erro}`}
+            acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); setTentativa((valor) => valor + 1); } }]}
+          />
+        ) : (
+          <EstadoCarregando mensagem="Carregando..." />
+        )}
       </section>
     );
   }
 
   return (
     <section className="liberacao-npc">
-      <h2>Liberação da ficha</h2>
+      <h2>
+          <IconePixel nome="cadeado-aberto" tamanho={20} />
+          Liberação da ficha
+        </h2>
       <p className="liberacao-npc__dica">
         Escolha, por jogador, quais partes desta ficha ele pode ver. A revogação é imediata.
       </p>
-      {erro && <p role="alert">{erro}</p>}
-      {liberacoes.length === 0 && <p className="texto-suave">Nenhum jogador com acesso.</p>}
+      {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
+      {liberacoes.length === 0 && (
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="cadeado-fechado" tamanho={48} />}
+          mensagem="Nenhum jogador com acesso."
+        />
+      )}
       {liberacoes.map((liberacao) => (
         <fieldset key={liberacao.jogadorEmail} className="liberacao-npc__grupo">
           <legend>{liberacao.jogadorEmail}</legend>

@@ -1,0 +1,32 @@
+/* Lista com busca e paginação das fichas (mestre) e da tela Personagens (UI.7).
+   Cores só por tokens. */
+
+.lista-paginada {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.lista-paginada__busca {
+  max-width: 420px;
+}
+
+.lista-paginada__lista {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-paginada__item {
+  min-width: 0;
+}
+
+.lista-paginada__paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}

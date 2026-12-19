@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import './Personagens.css';
 import {
   buscarLiberacaoNpc,
   definirFlagNpc,
@@ -20,6 +23,7 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
   const [dados, setDados] = useState<LiberacaoNpc | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     let ativo = true;
@@ -33,7 +37,7 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
     return () => {
       ativo = false;
     };
-  }, [personagemId]);
+  }, [personagemId, tentativa]);
 
   async function alternar(chave: string, acao: () => Promise<void>) {
     setErro(null);
@@ -104,8 +108,21 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
   if (!dados) {
     return (
       <section className="liberacao-npc">
-        <h2>Liberação ao jogador</h2>
-        {erro ? <p role="alert">{erro}</p> : <p>Carregando...</p>}
+        <h2>
+          <IconePixel nome="cadeado-aberto" tamanho={20} />
+          Liberação ao jogador
+        </h2>
+        {erro ? (
+          <Estado
+            tipo="erro"
+            titulo=""
+            tamanho="pequeno"
+            mensagem={`Não foi possível carregar a liberação: ${erro}`}
+            acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); setTentativa((valor) => valor + 1); } }]}
+          />
+        ) : (
+          <EstadoCarregando mensagem="Carregando..." />
+        )}
       </section>
     );
   }
@@ -118,9 +135,12 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
 
   return (
     <section className="liberacao-npc">
-      <h2>Liberação ao jogador</h2>
+      <h2>
+          <IconePixel nome="cadeado-aberto" tamanho={20} />
+          Liberação ao jogador
+        </h2>
       <p className="liberacao-npc__dica">Marque o que o jogador pode ver deste NPC.</p>
-      {erro && <p role="alert">{erro}</p>}
+      {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
       <fieldset className="liberacao-npc__grupo">
         <legend>Ficha</legend>
         {flags.map((flag) => (

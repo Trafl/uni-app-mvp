@@ -16,6 +16,8 @@ import {
   type FichaNpcLeitura,
 } from './npcsJogador';
 import { CorAmeacaChip } from './CorAmeaca';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import './Personagens.css';
 import { buscarItensFicha, type ItemFicha } from './AbaItensFicha';
 
 type Props = {
@@ -27,6 +29,7 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
   const [dados, setDados] = useState<FichaNpcLeitura | null>(null);
   const [itens, setItens] = useState<ItemFicha[]>([]);
   const [erro, setErro] = useState<string | null>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     let ativo = true;
@@ -46,15 +49,23 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
     return () => {
       ativo = false;
     };
-  }, [personagem.id]);
+  }, [personagem.id, tentativa]);
 
   return (
     <section className="aba-fichas ficha-npc-leitura">
       <button type="button" className="botao--secundario" onClick={onVoltar}>
         Voltar para a lista
       </button>
-      {erro && <p role="alert">{erro}</p>}
-      {!dados && !erro && <p>Carregando ficha...</p>}
+      {erro && (
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível carregar a ficha: ${erro}`}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); setTentativa((valor) => valor + 1); } }]}
+        />
+      )}
+      {!dados && !erro && <EstadoCarregando mensagem="Carregando ficha..." />}
       {dados && (
         <>
           <section className="ficha-resumo ficha-resumo--com-imagem">

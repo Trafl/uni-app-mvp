@@ -97,7 +97,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     const pagina = await contextoJogador.newPage();
     await pagina.goto('/');
     await irPara(pagina, 'Personagens');
-    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await pagina.getByRole('tab', { name: 'NPCs' }).click();
 
     await expect(pagina.getByRole('button', { name: new RegExp(nomeLiberado) })).toBeVisible();
     await expect(pagina.getByRole('button', { name: new RegExp(nomeOculto) })).toHaveCount(0);
@@ -160,7 +160,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     // Jogador recarrega e passa a ver o item — e a imagem dele — na ficha.
     await pagina.reload();
     await irPara(pagina, 'Personagens');
-    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await pagina.getByRole('tab', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
     await expect(pagina.locator('img.item-imagem')).toBeVisible();
@@ -173,7 +173,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await itemNaFicha.getByRole('button', { name: 'Desativar' }).click();
     await pagina.reload();
     await irPara(pagina, 'Personagens');
-    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await pagina.getByRole('tab', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toHaveCount(0);
 
@@ -182,7 +182,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await itemNaFicha.getByRole('button', { name: 'Ativar' }).click();
     await pagina.reload();
     await irPara(pagina, 'Personagens');
-    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await pagina.getByRole('tab', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
 

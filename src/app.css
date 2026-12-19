@@ -1121,105 +1121,10 @@ button:disabled {
   padding-left: 20px;
 }
 
-.abas-mestre {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 16px;
-}
-
-.abas-mestre__botao {
-  padding: 8px 16px;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  background: var(--fundo-elevado);
-  cursor: pointer;
-}
-
-.abas-mestre__botao--ativa {
-  background: var(--destaque);
-  border-color: var(--destaque);
-  color: var(--noite-950);
-}
-
-.aba-fichas__acoes {
-  margin: 0 0 12px;
-}
-
-.aba-fichas__criar {
-  display: grid;
-  gap: 12px;
-  max-width: 420px;
-  margin: 0 0 18px;
-  padding: 14px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-}
-
-.aba-fichas h3 {
-  margin: 18px 0 8px;
-}
-
-.ficha-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  background: var(--fundo-elevado);
-  cursor: pointer;
-  text-align: left;
-}
-
-.ficha-item span {
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
-
 .ficha-subtitulo {
   margin: 2px 0 0;
   font-size: 0.85rem;
   opacity: 0.75;
-}
-
-.liberacao-npc {
-  margin: 0 0 18px;
-  padding: 14px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-}
-
-.liberacao-npc h2 {
-  margin: 0 0 4px;
-  font-size: 1.05rem;
-}
-
-.liberacao-npc__dica {
-  margin: 0 0 10px;
-  font-size: 0.85rem;
-  opacity: 0.75;
-}
-
-.liberacao-npc__grupo {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-}
-
-.liberacao-npc__grupo legend {
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 0 6px;
-}
-
-.liberacao-npc__item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 0;
 }
 
 .editor-atributos {
@@ -1273,51 +1178,6 @@ button:disabled {
   font-size: 0.8rem;
 }
 
-.ficha-item--npc {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-}
-
-.ficha-npc-leitura__secao {
-  margin: 0 0 18px;
-}
-
-.ficha-npc-leitura__secao h2 {
-  margin: 0 0 8px;
-  font-size: 1.05rem;
-}
-
-.ficha-npc-leitura__campos {
-  display: grid;
-  gap: 6px;
-  margin: 0 0 12px;
-}
-
-.ficha-npc-leitura__campo {
-  display: flex;
-  gap: 10px;
-}
-
-.ficha-npc-leitura__campo dt {
-  font-weight: 600;
-  min-width: 120px;
-}
-
-.ficha-npc-leitura__campo dd {
-  margin: 0;
-}
-
-.entrada-leitura {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-}
-
-.entrada-leitura h3 {
-  margin: 0 0 6px;
-}
 
 .atributo-card__valor {
   margin: 0;
@@ -2549,11 +2409,6 @@ button:disabled {
   }
 }
 
-/* A barra de abas do app quebra linha em vez de estourar a tela. */
-.abas-mestre {
-  flex-wrap: wrap;
-}
-
 @media (max-width: 700px) {
   .app-header--acoes {
     flex-direction: column;
@@ -2600,12 +2455,6 @@ button:disabled {
   .app-shell {
     width: calc(100% - 20px);
     padding-top: 18px;
-  }
-
-  .abas-mestre__botao {
-    flex: 1 1 auto;
-    padding: 10px 8px;
-    text-align: center;
   }
 
   /* Cabeçalhos de seção e grades de ícones não podem forçar

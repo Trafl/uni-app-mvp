@@ -12,6 +12,7 @@ import {
   type PericiaFicha,
 } from './maestriasPericias';
 import { CAMINHOS_ENERGETICOS } from './maestriasPericias';
+import './Personagens.css';
 
 const DECIMAIS = new Set(['velocidade', 'reducao_fisica', 'reducao_magica']);
 const SUFIXOS: Record<string, string> = {
