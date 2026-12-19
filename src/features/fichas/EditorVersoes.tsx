@@ -4,6 +4,8 @@ import { listarVersoes, restaurarVersao, salvarVersao, type VersaoFicha } from '
 type Props = {
   personagemId: string;
   onRestaurado?: () => void;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
 };
 
 function formatarData(iso: string): string {
@@ -16,7 +18,7 @@ function formatarData(iso: string): string {
   });
 }
 
-export function EditorVersoes({ personagemId, onRestaurado }: Props) {
+export function EditorVersoes({ personagemId, onRestaurado, mostrarTitulo = true }: Props) {
   const [versoes, setVersoes] = useState<VersaoFicha[]>([]);
   const [nome, setNome] = useState('');
   const [carregando, setCarregando] = useState(true);
@@ -79,7 +81,7 @@ export function EditorVersoes({ personagemId, onRestaurado }: Props) {
 
   return (
     <section className="editor-versoes" aria-label="Versões da ficha">
-      <h3>Versões</h3>
+      {mostrarTitulo && <h3>Versões</h3>}
       <form className="editor-versoes__salvar" onSubmit={(evento) => void handleSalvar(evento)}>
         <label className="campo" htmlFor="versao-nome">
           <span>Nome da versão (opcional)</span>

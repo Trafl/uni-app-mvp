@@ -12,6 +12,8 @@ type Props = {
   personagemId: string;
   bonus: readonly BonusFicha[];
   onMudou: () => void;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
   readOnly?: boolean;
 };
 
@@ -85,7 +87,7 @@ function LinhaBonus({ item, onMudou, readOnly }: { item: BonusFicha; onMudou: ()
   );
 }
 
-export function EditorBonus({ personagemId, bonus, onMudou, readOnly = false }: Props) {
+export function EditorBonus({ personagemId, bonus, onMudou, readOnly = false, mostrarTitulo = true }: Props) {
   const [campo, setCampo] = useState<CampoBonus>('estamina');
   const [valor, setValor] = useState('');
   const [nota, setNota] = useState('');
@@ -115,7 +117,7 @@ export function EditorBonus({ personagemId, bonus, onMudou, readOnly = false }: 
 
   return (
     <div className="editor-bonus">
-      <h3>Bônus manuais</h3>
+      {mostrarTitulo && <h3>Bônus manuais</h3>}
       {erro && <p role="alert">{erro}</p>}
       {bonus.length === 0 ? (
         <p className="texto-secundario">Nenhum bônus cadastrado.</p>

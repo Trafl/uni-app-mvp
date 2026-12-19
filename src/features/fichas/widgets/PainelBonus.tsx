@@ -25,6 +25,7 @@ export function PainelBonus({ personagemId, tipoPersonagem, papel, onRecarregar,
         bonus={bonus}
         onMudou={onRecarregar ?? (() => {})}
         readOnly={!podeEditar}
+        mostrarTitulo={false}
       />
     </section>
   );

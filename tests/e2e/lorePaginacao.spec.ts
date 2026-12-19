@@ -50,14 +50,14 @@ test('pasta com mais de 20 documentos pagina sem perder a ordem', async ({ page 
     const ultimo = `${prefixo} 21`;
 
     // Página 1: os 20 primeiros na ordem; o 21 fica na página 2.
-    await expect(bloco.getByRole('button', { name: primeiro })).toBeVisible({ timeout: 15_000 });
-    await expect(bloco.getByRole('button', { name: ultimo })).toHaveCount(0);
+    await expect(bloco.locator('.lore-no__titulo', { hasText: primeiro })).toBeVisible({ timeout: 15_000 });
+    await expect(bloco.locator('.lore-no__titulo', { hasText: ultimo })).toHaveCount(0);
     const paginacao = bloco.locator('nav.paginacao');
     await expect(paginacao.getByText('Página 1 de 2')).toBeVisible();
 
     await paginacao.getByRole('button', { name: 'Próxima' }).click();
-    await expect(bloco.getByRole('button', { name: ultimo })).toBeVisible();
-    await expect(bloco.getByRole('button', { name: primeiro })).toHaveCount(0);
+    await expect(bloco.locator('.lore-no__titulo', { hasText: ultimo })).toBeVisible();
+    await expect(bloco.locator('.lore-no__titulo', { hasText: primeiro })).toHaveCount(0);
     await expect(paginacao.getByText('Página 2 de 2')).toBeVisible();
 
     // A lista "Sem data" da linha do tempo também pagina.

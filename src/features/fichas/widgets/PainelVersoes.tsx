@@ -7,6 +7,7 @@ export function PainelVersoes({ personagemId, onRecarregar }: PainelProps) {
       <EditorVersoes
         personagemId={personagemId}
         onRestaurado={onRecarregar ?? (() => {})}
+        mostrarTitulo={false}
       />
     </section>
   );

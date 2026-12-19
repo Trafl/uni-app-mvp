@@ -122,7 +122,7 @@ export function TelaCadastroJogadores({
       case 'chat':
         return <AbaChat email={email} />;
       case 'sistema':
-        return <AbaSistema papel="mestre" />;
+        return <AbaSistema papel="mestre" onSair={onSair} />;
       case 'lore':
         return <AbaLoreMestre email={email} />;
       case 'guia':
@@ -219,7 +219,8 @@ export function TelaCadastroJogadores({
     },
     {
       id: 'fichas-jogadores',
-      rotulo: 'Jogadores',
+      // "Contas": cadastro dos e-mails dos jogadores (não confundir com a aba PCs).
+      rotulo: 'Contas',
       conteudo: (
         <section className="cadastro-jogadores">
           <p>Informe o e-mail usado na conta Google. O papel será Jogador.</p>
@@ -256,7 +257,6 @@ export function TelaCadastroJogadores({
         <BotaoAjudaAba guia={guiaAtual ?? 'fichas'} />
       </div>
       {renderConteudo()}
-      <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>
     </>
   );
 }

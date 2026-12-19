@@ -81,6 +81,8 @@ test('"Citado em" na ficha do PC e "Referenciado por" no documento', async ({ pa
   try {
     await page.goto('/');
     await page.getByRole('button', { name: 'Ficha', exact: true }).click();
+    // "Citado em" fica na sub-aba Anotações.
+    await page.getByRole('tab', { name: 'Anotações' }).click({ timeout: 30_000 });
     await expect(page.getByRole('heading', { name: 'Citado em' })).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.citado-em')).toContainText(nomeDocA);
   } finally {

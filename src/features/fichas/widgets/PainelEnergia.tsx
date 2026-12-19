@@ -28,6 +28,7 @@ export function PainelEnergia({ personagemId, tipoPersonagem, papel, onRecarrega
         sistema={sistema}
         onSalvo={() => { onRecarregar?.(); }}
         readOnly={!podeEditar}
+        mostrarTitulo={false}
       />
     </section>
   );

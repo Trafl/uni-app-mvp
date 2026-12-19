@@ -33,6 +33,8 @@ type Props = {
   personagemId: string;
   tipoPersonagem: 'PC' | 'NPC';
   readOnly?: boolean;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
 };
 
 type Rascunho = {
@@ -155,7 +157,7 @@ function LinhaPericia({
   );
 }
 
-export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false }: Props) {
+export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false, mostrarTitulo = true }: Props) {
   const [pericias, setPericias] = useState<PericiaFicha[] | null>(null);
   const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({});
   const [erro, setErro] = useState<string | null>(null);
@@ -264,7 +266,7 @@ export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false 
 
   return (
     <section className="editor-pericias">
-      <h2>Perícias</h2>
+      {mostrarTitulo && <h2>Perícias</h2>}
       <p className="texto-suave">Arraste para mudar a ordem.</p>
       {erro && (
         <div className="mensagem-erro" role="alert">

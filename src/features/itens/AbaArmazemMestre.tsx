@@ -72,15 +72,30 @@ export function AbaArmazemMestre({ email }: { email: string }) {
                 {item.imagem?.url && (
                   <img className="item-imagem" src={item.imagem.url} alt={item.imagem.nome} />
                 )}
-                {item.nome} <code className="item-id">{item.id}</code>
+                <span className="aba-itens__nome">
+                  {item.nome} <code className="item-id">{item.id}</code>
+                </span>
+                {/* Entregar fica à vista; o resto, no menu "⋯". */}
+                <AcoesItemFicha itemId={item.id} modo="entregar" aoConcluir={carregar} />
                 <ImagemItemEditor
                   itemId={item.id}
+                  nomeItem={item.nome}
                   temImagem={item.imagem !== null}
                   papel="mestre"
                   email={email}
                   aoMudar={carregar}
+                  gruposExtras={[
+                    {
+                      titulo: 'Item',
+                      itens: [
+                        {
+                          rotulo: 'Copiar código',
+                          aoEscolher: () => void navigator.clipboard?.writeText(item.id).catch(() => {}),
+                        },
+                      ],
+                    },
+                  ]}
                 />
-                <AcoesItemFicha itemId={item.id} modo="entregar" aoConcluir={carregar} />
               </h4>
               {(item.dado_arma || item.bonus.trim() !== '') && (
                 <p className="aba-itens__detalhes">

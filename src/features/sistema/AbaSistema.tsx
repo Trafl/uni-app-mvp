@@ -26,7 +26,8 @@ import './Sistema.css';
 // F8.3 — aba Sistema de jogo: PDFs do sistema (só o mestre envia/apaga;
 // todos abrem) e atalhos de referência (só o mestre edita; todos leem).
 
-export function AbaSistema({ papel }: { papel: Papel }) {
+// onSair: o botão Sair fica só aqui, no fim da aba Sistema (Mais > Sistema).
+export function AbaSistema({ papel, onSair }: { papel: Papel; onSair?: () => void }) {
   const [pdfs, setPdfs] = useState<PdfSistema[]>([]);
   const [atalhos, setAtalhos] = useState<AtalhoSistema[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -130,6 +131,9 @@ export function AbaSistema({ papel }: { papel: Papel }) {
           <SecaoAparencia />
           <SecaoAjuda papel={papel} />
         </>
+      )}
+      {onSair && (
+        <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>
       )}
     </section>
   );

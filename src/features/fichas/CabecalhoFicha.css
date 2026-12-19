@@ -18,6 +18,15 @@
 
 .cabecalho-ficha__retrato {
   grid-row: 1 / 3;
+  min-width: 0;
+}
+
+/* O retrato acompanha a largura da coluna (96 px; 72 px no celular) e não
+   invade o nome. */
+.cabecalho-ficha__retrato .imagem-ficha {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .cabecalho-ficha__identidade {
@@ -29,6 +38,37 @@
   align-items: baseline;
   gap: var(--espaco-3, 12px);
   flex-wrap: wrap;
+}
+
+/* Botão pequeno de ícone e retrato, ao lado do nome. */
+.cabecalho-ficha__imagens {
+  align-self: center;
+  inline-size: var(--alvo-toque);
+  block-size: var(--alvo-toque);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--raio-medio);
+  background: transparent;
+  color: var(--lua-300);
+  cursor: pointer;
+  transition: background-color var(--transicao), border-color var(--transicao);
+}
+
+.cabecalho-ficha__imagens:hover {
+  background: var(--fundo-hover);
+  border-color: var(--borda);
+}
+
+.cabecalho-ficha__imagens:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.ficha-completa__cabecalho--compacto .cabecalho-ficha__imagens {
+  display: none;
 }
 
 .cabecalho-ficha__nome {
@@ -66,6 +106,12 @@
   border: 1px solid var(--lua-500);
 }
 
+.cabecalho-ficha__nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+
 .cabecalho-ficha__detalhes {
   display: flex;
   flex-wrap: wrap;
@@ -91,6 +137,8 @@
 
 .recurso-barra__rotulo {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espaco-2);
   justify-content: space-between;
   align-items: baseline;
   font-size: var(--texto-pequeno, 0.8125rem);
@@ -105,6 +153,8 @@
 }
 
 .recurso-barra__valores {
+  margin-left: auto;
+  white-space: nowrap;
   font-family: var(--fonte-mono, 'Inter', monospace);
   font-variant-numeric: tabular-nums;
   font-size: var(--texto-base, 0.875rem);
@@ -254,17 +304,17 @@
     grid-row: 1;
   }
 
+  /* Uma barra por linha: rótulo à esquerda, valor à direita, sem se encostarem. */
   .cabecalho-ficha__recursos {
     grid-column: 1 / -1;
     grid-row: 2;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: var(--espaco-2);
     max-width: none;
   }
 
   .recurso-barra {
-    flex: 1;
-    min-width: 100px;
+    min-width: 0;
   }
 
   .cabecalho-ficha__ajuste-rapido {
@@ -308,11 +358,13 @@
   .ficha-completa__cabecalho--compacto .cabecalho-ficha__recursos {
     grid-column: 1;
     grid-row: 2;
+    flex-direction: row;
     flex-wrap: nowrap;
     gap: var(--espaco-2, 8px);
   }
 
   .ficha-completa__cabecalho--compacto .recurso-barra {
+    flex: 1;
     min-width: 0;
   }
 

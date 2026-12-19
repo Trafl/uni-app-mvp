@@ -31,6 +31,7 @@
   margin-bottom: var(--espaco-4, 16px);
 }
 
+.ficha-completa__liberacao:not(:empty),
 .ficha-completa__extras {
   margin-top: var(--espaco-6, 24px);
   display: flex;
@@ -40,15 +41,23 @@
 
 /* Mobile: padding reduzido */
 @media (max-width: 767px) {
-  /* Cabeçalho compacto ao rolar: o bloco mantém a altura cheia (a página não
-     pula) e deixa os toques passarem pela parte vazia. */
+  /* No celular o cabeçalho cheio rola com a página. Depois que ele sai inteiro
+     da tela, vira uma faixa compacta fixa no topo; o bloco mantém a altura
+     cheia no fluxo (a página não pula) e não sobra vão embaixo da faixa. */
+  .ficha-completa__cabecalho {
+    position: static;
+  }
+
   .ficha-completa__cabecalho--compacto {
     min-height: var(--altura-cabecalho-cheio, auto);
-    pointer-events: none;
   }
 
   .ficha-completa__cabecalho--compacto > * {
-    pointer-events: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
   }
 
   .ficha-completa__main {

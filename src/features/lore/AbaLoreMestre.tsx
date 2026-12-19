@@ -38,6 +38,7 @@ import { AbasSimples, type Aba as AbaUi } from '../../ui/Abas';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import './Lore.css';
+import { MenuAcoes } from '../../ui/MenuAcoes';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
 // documentos com criar, renomear, mover, editar conteúdo/data e apagar.
@@ -357,68 +358,49 @@ function NoLoreItem({
         {liberadoPara > 0 && (
           <span className="lore-no__liberado">{liberadoPara} ficha(s)</span>
         )}
-        <span className="lore-no__acoes">
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'renomear', no })}
-          >
-            Renomear
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'data', no })}
-          >
-            Data
-          </button>
-          {no.tipo === 'pasta' && (
-            <>
-              <button
-                type="button"
-                className="botao--secundario botao--pequeno"
-                onClick={() => onNovo({ paiId: no.id, tipo: 'documento' })}
-              >
-                Documento
-              </button>
-              <button
-                type="button"
-                className="botao--secundario botao--pequeno"
-                onClick={() => onNovo({ paiId: no.id, tipo: 'pasta' })}
-              >
-                Pasta
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'mover', no })}
-          >
-            Mover
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'imagem', no })}
-          >
-            {no.tipo === 'pasta' ? 'Ícone' : 'Capa'}
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'liberar', no })}
-          >
-            Liberar
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'apagar', no })}
-          >
-            Apagar
-          </button>
-        </span>
+        {/* Ações da linha no menu "⋯", em grupos (design aprovado em 19/12/2026). */}
+        <MenuAcoes
+          className="lore-no__menu"
+          rotulo={`Ações de ${no.titulo}`}
+          titulo={no.titulo}
+          subtitulo={no.tipo === 'pasta' ? 'Pasta' : 'Documento'}
+          grupos={[
+            {
+              titulo: 'Editar',
+              itens: [
+                { rotulo: 'Renomear', aoEscolher: () => onEditar({ tipo: 'renomear', no }) },
+                { rotulo: 'Data', aoEscolher: () => onEditar({ tipo: 'data', no }) },
+                {
+                  rotulo: no.tipo === 'pasta' ? 'Ícone' : 'Capa',
+                  aoEscolher: () => onEditar({ tipo: 'imagem', no }),
+                },
+              ],
+            },
+            {
+              titulo: 'Organizar',
+              itens: [
+                no.tipo === 'pasta' && {
+                  rotulo: 'Novo documento aqui',
+                  aoEscolher: () => onNovo({ paiId: no.id, tipo: 'documento' }),
+                },
+                no.tipo === 'pasta' && {
+                  rotulo: 'Nova pasta aqui',
+                  aoEscolher: () => onNovo({ paiId: no.id, tipo: 'pasta' }),
+                },
+                { rotulo: 'Mover', aoEscolher: () => onEditar({ tipo: 'mover', no }) },
+              ],
+            },
+            {
+              titulo: 'Acesso',
+              itens: [{ rotulo: 'Liberar', aoEscolher: () => onEditar({ tipo: 'liberar', no }) }],
+            },
+            {
+              itens: [
+                { rotulo: 'Apagar', perigo: true, aoEscolher: () => onEditar({ tipo: 'apagar', no }) },
+              ],
+            },
+          ]}
+        />
       </div>
 
       {emEdicao && (

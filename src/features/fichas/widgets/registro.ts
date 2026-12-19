@@ -156,7 +156,7 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
     titulo: 'Itens',
     subAba: 'itens',
     tamanhoPadrao: 'L',
-    ordemPadrao: 1,
+    ordemPadrao: 2,
     componente: PainelItens,
   },
   {
@@ -164,7 +164,7 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
     titulo: 'Equipamentos',
     subAba: 'itens',
     tamanhoPadrao: 'L',
-    ordemPadrao: 2,
+    ordemPadrao: 1,
     componente: PainelEquipamentos,
   },
   // --- SUB-ABA: ANOTACOES ---

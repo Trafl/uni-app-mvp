@@ -39,6 +39,8 @@ type Props = {
   tipoPersonagem: 'PC' | 'NPC';
   onMudou: () => void;
   readOnly?: boolean;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
 };
 
 type Rascunho = {
@@ -213,7 +215,7 @@ function LinhaMaestria({
   );
 }
 
-export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnly = false }: Props) {
+export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnly = false, mostrarTitulo = true }: Props) {
   const [maestrias, setMaestrias] = useState<MaestriaFicha[] | null>(null);
   const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({});
   const [erro, setErro] = useState<string | null>(null);
@@ -352,7 +354,7 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnl
 
   return (
     <section className="editor-maestrias">
-      <h2>Maestrias</h2>
+      {mostrarTitulo && <h2>Maestrias</h2>}
       <p className="texto-suave">Arraste para mudar a ordem. Máximo de {MAESTRIAS_POR_ATRIBUTO_MAX} maestrias por atributo.</p>
       {erro && (
         <div className="mensagem-erro" role="alert">

@@ -114,7 +114,7 @@ export function TelaInicialJogador({
       case 'chat':
         return <AbaChat email={email} />;
       case 'sistema':
-        return <AbaSistema papel={papel} />;
+        return <AbaSistema papel={papel} onSair={onSair} />;
       case 'personagens':
         return <AbaPersonagensJogador email={email} />;
       case 'conhecimentos':
@@ -223,7 +223,6 @@ export function TelaInicialJogador({
         <BotaoAjudaAba guia={GUIA_POR_DESTINO[destinoAtual] ?? 'ficha-jogador'} />
       </div>
       {renderConteudo()}
-      <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>
     </>
   );
 }

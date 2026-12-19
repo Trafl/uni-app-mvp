@@ -133,6 +133,17 @@
   margin: 0 0 var(--espaco-2);
 }
 
+/* Ações do item à direita do nome; o menu "⋯" fecha a linha. */
+.aba-itens__nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aba-itens__item h4 .acoes-item--imagem {
+  margin-left: 0;
+}
+
 .aba-itens__categoria + .aba-itens__categoria {
   margin-top: var(--espaco-4);
 }

@@ -9,6 +9,8 @@ type Props = {
   visao: VisaoCalculo;
   onSalvo: (campos: Partial<CamposRecursos>) => void;
   readOnly?: boolean;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
 };
 
 type Rascunho = {
@@ -49,7 +51,7 @@ function paraRascunho(s: FichaSistema): Rascunho {
 
 const CAMPOS_INTEIROS = ['nivel', 'resets', 'hpBase', 'estaminaBase', 'bonusSorte', 'pontosReservados'] as const;
 
-export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly = false }: Props) {
+export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly = false, mostrarTitulo = true }: Props) {
   const [rascunho, setRascunho] = useState<Rascunho>(() => paraRascunho(sistema));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -118,7 +120,7 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
 
   return (
     <section className="bloco-recursos">
-      <h2>Recursos</h2>
+      {mostrarTitulo && <h2>Recursos</h2>}
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Recursos salvos.</p>}
 

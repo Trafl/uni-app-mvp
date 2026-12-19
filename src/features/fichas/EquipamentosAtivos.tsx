@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { buscarItensFicha, EVENTO_ITENS_ALTERADOS, type ItemFicha } from './AbaItensFicha';
+import { Estado } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
 import '../itens/Itens.css';
 
 // Equipamentos ativos em leitura na aba Ficha (spec 6.10 e 5.13).
@@ -33,7 +35,18 @@ export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
     };
   }, [personagemId]);
 
-  if (!equipamentos || equipamentos.length === 0) return null;
+  if (!equipamentos) return null;
+  if (equipamentos.length === 0) {
+    return (
+      <Estado
+        tipo="vazio"
+        titulo=""
+        tamanho="pequeno"
+        icone={<IconePixel nome="itens" tamanho={48} />}
+        mensagem="Nenhum equipamento ativo."
+      />
+    );
+  }
 
   return (
     <section className="equipamentos-ativos" aria-label="Equipamentos ativos">

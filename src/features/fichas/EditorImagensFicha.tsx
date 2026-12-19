@@ -18,6 +18,8 @@ type Props = {
   tipoPersonagem: 'PC' | 'NPC';
   papel: Papel;
   email: string;
+  // Falso dentro do pop-up "Imagens da ficha", que já mostra o título.
+  mostrarTitulo?: boolean;
 };
 
 type ModoEdicao = 'nenhum' | 'upload' | 'biblioteca';
@@ -27,7 +29,7 @@ const ROTULOS: Record<PapelImagemFicha, { titulo: string; descricao: string }> =
   retrato: { titulo: 'Retrato', descricao: 'Lado maior de 128 a 1600 px, padrão 1080 px.' },
 };
 
-export function EditorImagensFicha({ personagemId, tipoPersonagem, papel, email }: Props) {
+export function EditorImagensFicha({ personagemId, tipoPersonagem, papel, email, mostrarTitulo = true }: Props) {
   const [imagens, setImagens] = useState<ImagemFicha[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -108,7 +110,7 @@ export function EditorImagensFicha({ personagemId, tipoPersonagem, papel, email 
 
   return (
     <section className="imagens-ficha" aria-label="Imagens da ficha">
-      <h3>Imagens da ficha</h3>
+      {mostrarTitulo && <h3>Imagens da ficha</h3>}
       {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
       {carregando && <p className="texto-suave" role="status">Carregando imagens...</p>}
 
