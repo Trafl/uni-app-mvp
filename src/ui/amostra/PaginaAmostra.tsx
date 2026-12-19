@@ -2,7 +2,6 @@ import { IconePixel } from '../IconePixel';
 import { PIXEL_ARTE, type NomePixelArte } from '../pixelArte';
 import { PARES_COMPONENTE, PARES_TEXTO, TOKENS_COR, type NomeToken } from '../tokens';
 import { contraste } from '../contraste';
-import '../tokens.css';
 import './PaginaAmostra.css';
 
 // Página de amostra (UI.2): tokens, emblemas e ícones para conferência visual.
