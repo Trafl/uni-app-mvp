@@ -26,6 +26,10 @@ import {
   type SecaoGuia,
   type TipoSecaoGuia,
 } from './guias';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import { Secao } from '../../ui/Secao';
+import './Guia.css';
 
 // F8.1 — guia da aventura (só mestre): um guia por sessão, seções editáveis
 // com links '/' e checklist marcável. Jogador não vê nada (RLS).
@@ -102,12 +106,32 @@ export function AbaGuiaMestre({ email }: { email: string }) {
 
   return (
     <section className="guia-mestre">
-      <h2>Guia da aventura</h2>
-      <p className="texto-suave">
+      <h2 className="guia-mestre__titulo">
+        <IconePixel nome="guia" tamanho={24} />
+        Guia da aventura
+      </h2>
+      <p className="texto-suave guia-mestre__descricao">
         Um guia por sessão: sinopse, objetivos, cenas, NPCs, lore, itens e
         checklist. O jogador não vê os guias.
       </p>
-      {erro && <p role="alert">{erro}</p>}
+      {erro && (
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={erro}
+          acoes={[
+            {
+              rotulo: 'Tentar de novo',
+              onClick: () => {
+                setErro('');
+                void carregar();
+                if (guiaId) void carregarDetalhe(guiaId);
+              },
+            },
+          ]}
+        />
+      )}
 
       <form
         className="guia-novo"
@@ -146,9 +170,15 @@ export function AbaGuiaMestre({ email }: { email: string }) {
       </form>
 
       {carregando ? (
-        <p>Carregando guias...</p>
+        <EstadoCarregando mensagem="Carregando guias..." />
       ) : guias.length === 0 ? (
-        <p className="texto-suave">Nenhum guia ainda. Crie o primeiro acima.</p>
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="guia" tamanho={48} />}
+          mensagem="Nenhum guia ainda. Crie o primeiro acima."
+        />
       ) : (
         <>
           <label className="campo guia-busca">
@@ -240,7 +270,15 @@ function ListaGuias({
   const maisRecenteId = guias[0]?.id ?? null;
 
   if (filtrados.length === 0) {
-    return <p className="texto-suave">Nenhum guia encontrado para a busca.</p>;
+    return (
+      <Estado
+        tipo="vazio"
+        titulo=""
+        tamanho="pequeno"
+        icone={<IconePixel nome="guia" tamanho={48} />}
+        mensagem="Nenhum guia encontrado para a busca."
+      />
+    );
   }
 
   return (
@@ -316,7 +354,7 @@ function DetalheGuia({
   const tiposPresentes = new Set(secoes.map((s) => s.tipo));
   const tiposFaltando = TIPOS_SECAO_GUIA.filter((t) => !tiposPresentes.has(t));
 
-  if (carregando || !detalhe) return <p>Carregando guia...</p>;
+  if (carregando || !detalhe) return <EstadoCarregando mensagem="Carregando guia..." />;
 
   return (
     <article className="guia-detalhe">
@@ -415,9 +453,11 @@ function SecaoGuiaEditor({
   const comandoRef = useRef<ComandoLinkHandle>(null);
 
   return (
-    <section className="guia-secao">
-      <header className="guia-secao__cabecalho">
-        <h3>{ROTULO_SECAO_GUIA[secao.tipo]}</h3>
+    <Secao
+      titulo={ROTULO_SECAO_GUIA[secao.tipo]}
+      nivelTitulo={3}
+      className="guia-secao"
+      acoes={
         <button
           type="button"
           className="botao--secundario botao--pequeno"
@@ -426,7 +466,8 @@ function SecaoGuiaEditor({
         >
           Apagar seção
         </button>
-      </header>
+      }
+    >
 
       {secao.tipo === 'checklist' ? (
         <ChecklistEditor
@@ -501,7 +542,7 @@ function SecaoGuiaEditor({
           </button>
         </form>
       )}
-    </section>
+    </Secao>
   );
 }
 
