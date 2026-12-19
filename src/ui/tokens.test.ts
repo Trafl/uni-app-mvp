@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { contraste } from './contraste';
 import { PARES_COMPONENTE, PARES_TEXTO, TOKENS_COR, type NomeToken } from './tokens';
 
 // Lê todos os CSS de src/ui do disco: no Vitest 2 o ?raw de .css volta vazio,
@@ -18,18 +19,6 @@ const cssTokens = CSS['./tokens.css'];
 
 // Variáveis definidas pela própria aplicação em JS (style inline), não em CSS.
 const DEFINIDAS_EM_JS = new Set(['--aba-ativa-index', '--gaveta-lado']);
-
-function luminancia(hex: string): number {
-  const v = hex.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255);
-  const canal = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
-}
-
-function contraste(a: string, b: string): number {
-  const [claro, escuro] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
-  return (claro + 0.05) / (escuro + 0.05);
-}
 
 describe('tokens de cor (spec de interface v1.0, seção 3.1)', () => {
   it('texto normal atinge 4,5:1 sobre os fundos', () => {

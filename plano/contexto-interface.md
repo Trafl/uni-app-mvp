@@ -16,7 +16,7 @@ Regras de produto (permissões, visibilidade, RLS, cálculo) não mudam nesta fa
 | Trava do layout | Volta sozinha após 5 minutos sem interação no modo liberado, e ao recarregar a página. |
 | Era visual | Escolhida por usuário, guardada em `preferencias_usuario`. Padrão: medieval. |
 | Modo claro | Fora desta versão (backlog). |
-| Nome do app | UniPolaris. (`index.html` e o manifesto ainda dizem "Campanha RPG": pendente.) |
+| Nome do app | UniPolaris. |
 | Barra do jogador | Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Sistema). |
 | Barra do mestre | Fichas (NPCs dentro) · Lore · Chat · Guia · Mais (Armazém, Sistema). Interpretação a confirmar pelo dono. |
 | Estilo | Pixel suave, aprovado. Ícones e emblemas em `design/pixel/icones-pixel-rascunho-v2.html`. |
@@ -50,6 +50,7 @@ import { IconePixel } from '../ui/IconePixel';
 
 | Caminho | O que é |
 |---|---|
+| `src/ui/amostra/` | Página de amostra em `/amostra`, só em `npm run dev`: tokens, contraste, emblemas e ícones. |
 | `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`. Exportados em `src/ui/index.ts`. |
 | `src/ui/tokens.*`, `src/ui/pixel.css`, `src/ui/pixelArte.ts` | Tokens, estilo pixel e arte gerada. |
 | `src/features/fichas/SubAbasFicha.tsx` | Sub-abas da Ficha. |
@@ -71,9 +72,9 @@ Estes itens existem no `develop` hoje e não estão de acordo com a spec. Corrij
 1. ~~**Sub-abas com emoji**~~ Corrigido na UI.4 (`feature/f13-4-correcoes-ficha`): `IconePixel` nas sub-abas e no cadeado.
 2. ~~**Registro tem 11 painéis.**~~ Corrigido na UI.4: painel `caminhos` na sub-aba Habilidades.
 3. **Selo de facção não existe no markup.** Há só as classes `cabecalho-ficha__faccao` em `CabecalhoFicha.css`. Nem o dado nem o JSX existem. Tarefa: UI.8.
-4. **Ícones de navegação** usam `icones-nav.svg` (contorno). Trocar por `IconePixel` na barra. Tarefa: UI.2 (correção) ou UI.7.
+4. ~~**Ícones de navegação** usam `icones-nav.svg`.~~ A barra já usa `IconePixel`; o arquivo saiu na UI.2 (`feature/f13-2-amostra`). Resta o botão de recolher a barra lateral, com SVG de contorno, sem ícone pixel equivalente.
 5. **Teste de tokens** lê o CSS com `fs` e `path`. O `package.json` não declara `@types/node`. Se o `tsc` reclamar, troque por `import ... from './tokens.css?raw'`, que é tipado pelo `vite/client`. Tarefa: UI.1 (correção).
-6. **Nome do app** ainda é "Campanha RPG" no `index.html` e no manifesto. Tarefa: UI.2.
+6. ~~**Nome do app** ainda é "Campanha RPG".~~ Já é UniPolaris no `index.html` e no manifesto.
 7. **`tokens.css` não é importado no app.** Nenhum arquivo importa `src/ui/tokens.css`, então `var(--token)` sem valor reserva fica vazio na tela (a página continua clara, pelo `app.css`). Até isso ser resolvido, CSS novo usa `var(--token, reserva)`, com reserva clara para cor e o valor do token para espaço e tamanho. Importar os tokens muda a cor de todas as telas: decisão do dono. Encontrado na UI.5. Tarefa: UI.1 (correção) ou UI.9.
 
 ## 6. Como executar uma tarefa UI.x
