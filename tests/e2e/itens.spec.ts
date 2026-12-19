@@ -143,8 +143,8 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
       .locator('.ficha-item', { hasText: JOGADOR! })
       .first()
       .click();
-    // Sub-aba da ficha: o rótulo tem o ícone ("🎒Itens"), então casa pelo fim.
-    await paginaMestre2.getByLabel(/Itens$/).first().click();
+    // Sub-aba da ficha: é uma aba (role=tab); getByLabel não enxerga o texto.
+    await paginaMestre2.getByRole('tab', { name: 'Itens', exact: true }).click();
     const itemNaFicha = paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega });
     await expect(itemNaFicha).toBeVisible();
     await itemNaFicha.getByRole('button', { name: 'Retirar' }).click();
