@@ -16,9 +16,9 @@ function ImagemPadrao({ rotulo }: { rotulo: string }) {
       aria-label={rotulo}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect width="32" height="32" rx="4" fill="#dfe6f0" />
-      <circle cx="16" cy="12" r="6" fill="#9fb0c6" />
-      <path d="M6 30c1-8 5-12 10-12s9 4 10 12z" fill="#9fb0c6" />
+      <rect width="32" height="32" rx="4" style={{ fill: 'var(--fundo-hover)' }} />
+      <circle cx="16" cy="12" r="6" style={{ fill: 'var(--texto-suave)' }} />
+      <path d="M6 30c1-8 5-12 10-12s9 4 10 12z" style={{ fill: 'var(--texto-suave)' }} />
     </svg>
   );
 }

@@ -15,6 +15,7 @@ Regras de produto (permissões, visibilidade, RLS, cálculo) não mudam nesta fa
 | Layout da Ficha | Por personagem e por sub-aba. Guardado em `preferencias_layout` (aprovada). |
 | Trava do layout | Volta sozinha após 5 minutos sem interação no modo liberado, e ao recarregar a página. |
 | Era visual | Escolhida por usuário, guardada em `preferencias_usuario`. Padrão: medieval. |
+| Tema | Escuro Sol e Lua em todas as telas, desde a correção da UI.1 (19/12/2026). |
 | Modo claro | Fora desta versão (backlog). |
 | Nome do app | UniPolaris. (`index.html` e o manifesto ainda dizem "Campanha RPG": pendente.) |
 | Barra do jogador | Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Sistema). |
@@ -72,9 +73,9 @@ Estes itens existem no `develop` hoje e não estão de acordo com a spec. Corrij
 2. ~~**Registro tem 11 painéis.**~~ Corrigido na UI.4: painel `caminhos` na sub-aba Habilidades.
 3. **Selo de facção não existe no markup.** Há só as classes `cabecalho-ficha__faccao` em `CabecalhoFicha.css`. Nem o dado nem o JSX existem. Tarefa: UI.8.
 4. **Ícones de navegação** usam `icones-nav.svg` (contorno). Trocar por `IconePixel` na barra. Tarefa: UI.2 (correção) ou UI.7.
-5. **Teste de tokens** lê o CSS com `fs` e `path`. O `package.json` não declara `@types/node`. Se o `tsc` reclamar, troque por `import ... from './tokens.css?raw'`, que é tipado pelo `vite/client`. Tarefa: UI.1 (correção).
+5. ~~**Teste de tokens** lê o CSS com `fs`.~~ Conferido na UI.1 (`feature/f13-1-correcoes-tokens`): o `tsc` não reclama, porque `@types/node` vem pelas dependências. Fica como está.
 6. **Nome do app** ainda é "Campanha RPG" no `index.html` e no manifesto. Tarefa: UI.2.
-7. **`tokens.css` não é importado no app.** Nenhum arquivo importa `src/ui/tokens.css`, então `var(--token)` sem valor reserva fica vazio na tela (a página continua clara, pelo `app.css`). Até isso ser resolvido, CSS novo usa `var(--token, reserva)`, com reserva clara para cor e o valor do token para espaço e tamanho. Importar os tokens muda a cor de todas as telas: decisão do dono. Encontrado na UI.5. Tarefa: UI.1 (correção) ou UI.9.
+7. ~~**`tokens.css` não é importado no app.**~~ Corrigido na UI.1 (`feature/f13-1-correcoes-tokens`), por decisão do dono em 19/12/2026: `main.tsx` importa `tokens.css`, `app.css` usa só tokens e `src/ui/base.css` cuida dos campos nativos. CSS novo pode usar `var(--token)` sem reserva.
 
 ## 6. Como executar uma tarefa UI.x
 
