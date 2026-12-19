@@ -103,3 +103,10 @@
     border-bottom-width: 2px;
   }
 }
+/* Em telas estreitas a fileira de sub-abas quebra linha em vez de empurrar a página. */
+.subabas-ficha,
+.subabas-ficha__barra,
+.subabas-ficha .abas {
+  min-width: 0;
+  max-width: 100%;
+}

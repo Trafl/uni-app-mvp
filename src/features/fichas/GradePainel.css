@@ -2,7 +2,7 @@
 
 .grade-painel {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--espaco-4, 16px);
   width: 100%;
 }
@@ -137,7 +137,7 @@
 /* Mobile: coluna única */
 @media (max-width: 767px) {
   .grade-painel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--espaco-3, 12px);
   }
 
@@ -155,7 +155,7 @@
 /* Tablet: 6 colunas */
 @media (min-width: 768px) and (max-width: 1023px) {
   .grade-painel {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .painel-grid--S {
@@ -171,7 +171,7 @@
 /* Desktop: 12 colunas (padrão) */
 @media (min-width: 1024px) {
   .grade-painel {
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
   .painel-grid--S {
