@@ -17,7 +17,7 @@ Regras de produto (permissões, visibilidade, RLS, cálculo) não mudam nesta fa
 | Era visual | Escolhida por usuário, guardada em `preferencias_usuario`. Padrão: medieval. |
 | Tema | Escuro Sol e Lua em todas as telas, desde a correção da UI.1 (19/12/2026). |
 | Modo claro | Fora desta versão (backlog). |
-| Nome do app | UniPolaris. (`index.html` e o manifesto ainda dizem "Campanha RPG": pendente.) |
+| Nome do app | UniPolaris. |
 | Barra do jogador | Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Sistema). |
 | Barra do mestre | Fichas (NPCs dentro) · Lore · Chat · Guia · Mais (Armazém, Sistema). Interpretação a confirmar pelo dono. |
 | Estilo | Pixel suave, aprovado. Ícones e emblemas em `design/pixel/icones-pixel-rascunho-v2.html`. |
@@ -51,6 +51,7 @@ import { IconePixel } from '../ui/IconePixel';
 
 | Caminho | O que é |
 |---|---|
+| `src/ui/amostra/` | Página de amostra em `/amostra`, só em `npm run dev`: tokens, contraste, emblemas e ícones. |
 | `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`. Exportados em `src/ui/index.ts`. |
 | `src/ui/tokens.*`, `src/ui/pixel.css`, `src/ui/pixelArte.ts` | Tokens, estilo pixel e arte gerada. |
 | `src/features/fichas/SubAbasFicha.tsx` | Sub-abas da Ficha. |
@@ -72,9 +73,9 @@ Estes itens existem no `develop` hoje e não estão de acordo com a spec. Corrij
 1. ~~**Sub-abas com emoji**~~ Corrigido na UI.4 (`feature/f13-4-correcoes-ficha`): `IconePixel` nas sub-abas e no cadeado.
 2. ~~**Registro tem 11 painéis.**~~ Corrigido na UI.4: painel `caminhos` na sub-aba Habilidades.
 3. **Selo de facção não existe no markup.** Há só as classes `cabecalho-ficha__faccao` em `CabecalhoFicha.css`. Nem o dado nem o JSX existem. Tarefa: UI.8.
-4. **Ícones de navegação** usam `icones-nav.svg` (contorno). Trocar por `IconePixel` na barra. Tarefa: UI.2 (correção) ou UI.7.
+4. ~~**Ícones de navegação** usam `icones-nav.svg`.~~ A barra já usa `IconePixel`; o arquivo saiu na UI.2 (`feature/f13-2-amostra`). Resta o botão de recolher a barra lateral, com SVG de contorno, sem ícone pixel equivalente.
 5. ~~**Teste de tokens** lê o CSS com `fs`.~~ Conferido na UI.1 (`feature/f13-1-correcoes-tokens`): o `tsc` não reclama, porque `@types/node` vem pelas dependências. Fica como está.
-6. **Nome do app** ainda é "Campanha RPG" no `index.html` e no manifesto. Tarefa: UI.2.
+6. ~~**Nome do app** ainda é "Campanha RPG".~~ Já é UniPolaris no `index.html` e no manifesto.
 7. ~~**`tokens.css` não é importado no app.**~~ Corrigido na UI.1 (`feature/f13-1-correcoes-tokens`), por decisão do dono em 19/12/2026: `main.tsx` importa `tokens.css`, `app.css` usa só tokens e `src/ui/base.css` cuida dos campos nativos. CSS novo pode usar `var(--token)` sem reserva.
 
 ## 6. Como executar uma tarefa UI.x
