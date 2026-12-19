@@ -1,11 +1,31 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CHAVE_PUBLICA, SUPABASE_URL, chaveSessao, envLocal, sessaoLocal } from './supabaseLocal';
+import { CHAVE_PUBLICA, SUPABASE_URL, chaveSessao, envLocal, headersRest, sessaoLocal } from './supabaseLocal';
 
 // UI.5: cadeado do layout e arrasto dos painéis da Ficha pela alça (mouse e
-// teclado). Layout em memória: volta ao padrão e trava ao recarregar; trava
-// sozinho após 5 minutos sem interação.
+// teclado); trava ao recarregar e após 5 minutos sem interação.
+// UI.6: o layout é gravado em preferencias_layout ao travar e vale em todos
+// os aparelhos do usuário.
 
 const EMAIL = envLocal('UNI_EMAIL');
+
+// Começa e termina cada teste sem layout gravado (o PC de teste é compartilhado).
+async function apagarLayoutsGravados() {
+  const token = String((await sessaoLocal(EMAIL!)).access_token);
+  const resposta = await fetch(
+    `${SUPABASE_URL}/rest/v1/preferencias_layout?usuario_email=eq.${encodeURIComponent(EMAIL!)}`,
+    { method: 'DELETE', headers: headersRest(token) },
+  );
+  if (!resposta.ok) throw new Error(`Não foi possível limpar o layout (${resposta.status}).`);
+}
+
+async function layoutsGravados(): Promise<{ aba: string; layout: { id: string }[] }[]> {
+  const token = String((await sessaoLocal(EMAIL!)).access_token);
+  const resposta = await fetch(
+    `${SUPABASE_URL}/rest/v1/preferencias_layout?usuario_email=eq.${encodeURIComponent(EMAIL!)}&select=aba,layout`,
+    { headers: headersRest(token) },
+  );
+  return resposta.json();
+}
 
 async function abrirFichaJogador(page: Page) {
   const sessao = await sessaoLocal(EMAIL!);
@@ -40,7 +60,12 @@ async function liberar(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !EMAIL, 'Supabase local ou UNI_EMAIL não configurado.');
+  await apagarLayoutsGravados();
   await page.setViewportSize({ width: 1280, height: 900 });
+});
+
+test.afterEach(async () => {
+  if (SUPABASE_URL && CHAVE_PUBLICA && EMAIL) await apagarLayoutsGravados();
 });
 
 test('layout: travado por padrão; liberado mostra alças, dica e barra', async ({ page }) => {
@@ -65,7 +90,7 @@ test('layout: travado por padrão; liberado mostra alças, dica e barra', async 
   await expect(page.getByRole('note').filter({ hasText: 'Layout liberado' })).toHaveCount(0);
 });
 
-test('layout: arrasta com o mouse pela alça e mantém até recarregar', async ({ page }) => {
+test('layout: arrasta com o mouse pela alça e mantém ao recarregar', async ({ page }) => {
   await abrirFichaJogador(page);
   await liberar(page);
   // Painéis recolhidos cabem na tela: origem e destino ficam visíveis.
@@ -85,14 +110,67 @@ test('layout: arrasta com o mouse pela alça e mantém até recarregar', async (
 
   await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
 
-  // Concluir mantém o layout em memória.
+  // Concluir trava e grava o layout no banco.
   await page.getByRole('button', { name: 'Concluir' }).click();
   await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+  await expect
+    .poll(async () => (await layoutsGravados()).find((l) => l.aba === 'resumo')?.layout.map((p) => p.id))
+    .toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
 
-  // Recarregar: layout volta ao padrão (sem banco na UI.5) e o cadeado trava.
+  // Recarregar: o cadeado volta a travar e o layout continua.
   await page.reload();
   await expect(page.getByRole('button', { name: 'Layout travado' })).toBeVisible();
+  await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+});
+
+test('layout: persiste entre aparelhos; restaurar padrão apaga a linha', async ({ browser, page }) => {
+  // Aparelho 1 (celular): desce Recursos e conclui.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirFichaJogador(page);
+  await liberar(page);
+  await page.getByRole('button', { name: 'Descer painel Recursos' }).click();
+  await page.getByRole('button', { name: 'Concluir' }).click();
+  const movido = ['atributos', 'recursos', 'passivos', 'bonus', 'energia'];
+  await expect.poll(async () => (await layoutsGravados()).length).toBe(1);
+
+  // Aparelho 2 (outro navegador, sem cache): abre com o mesmo layout.
+  const outro = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const desktop = await outro.newPage();
+  await abrirFichaJogador(desktop);
+  await expect.poll(() => ordem(desktop)).toEqual(movido);
+
+  // Aparelho 2 restaura o padrão: a linha some do banco.
+  await liberar(desktop);
+  await desktop.getByRole('button', { name: 'Restaurar padrão' }).click();
+  await desktop.getByRole('button', { name: 'Concluir' }).click();
+  await expect.poll(async () => (await layoutsGravados()).length).toBe(0);
+  await outro.close();
+
+  // Aparelho 1, ao reabrir, volta ao padrão.
+  await page.reload();
   await expect.poll(() => ordem(page)).toEqual(PADRAO_RESUMO);
+});
+
+test('layout: falha ao gravar mostra aviso e "Tentar de novo" envia', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirFichaJogador(page);
+  await page.route('**/rest/v1/preferencias_layout**', (rota) =>
+    rota.request().method() === 'GET' ? rota.continue() : rota.abort(),
+  );
+  await liberar(page);
+  await page.getByRole('button', { name: 'Descer painel Recursos' }).click();
+  await page.getByRole('button', { name: 'Concluir' }).click();
+
+  const aviso = page.getByRole('alert').filter({ hasText: 'Layout não salvo.' });
+  await expect(aviso).toBeVisible();
+  // O layout continua na tela.
+  await expect.poll(() => ordem(page)).toEqual(['atributos', 'recursos', 'passivos', 'bonus', 'energia']);
+  expect(await layoutsGravados()).toEqual([]);
+
+  await page.unroute('**/rest/v1/preferencias_layout**');
+  await aviso.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(aviso).toHaveCount(0);
+  await expect.poll(async () => (await layoutsGravados()).length).toBe(1);
 });
 
 test('layout: teclado move com Espaço e setas; Esc cancela', async ({ page }) => {

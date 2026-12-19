@@ -54,6 +54,8 @@ import { IconePixel } from '../ui/IconePixel';
 | `src/ui/tokens.*`, `src/ui/pixel.css`, `src/ui/pixelArte.ts` | Tokens, estilo pixel e arte gerada. |
 | `src/features/fichas/SubAbasFicha.tsx` | Sub-abas da Ficha. |
 | `src/features/fichas/GradePainel.tsx` | Grade de painéis, com recolher, mover e tamanho S, M e L. |
+| `src/features/fichas/layoutFicha.ts` | Reducer do layout, mescla com o registro e trava automática. |
+| `src/features/fichas/layout/` | Persistência do layout (UI.6): `useLayoutFicha`, sincronizador com cache Dexie e fila, acesso a `preferencias_layout`. |
 | `src/features/fichas/widgets/registro.ts` | Registro dos painéis e das sub-abas. Fonte única de ids e tamanhos padrão. |
 | `src/features/fichas/widgets/Painel*.tsx` | Um componente por painel. Recebem dados por props. |
 | `src/features/fichas/CabecalhoFicha.tsx` | Cabeçalho fixo, barras de recursos e ajuste rápido. |

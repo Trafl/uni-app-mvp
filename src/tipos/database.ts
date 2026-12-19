@@ -583,6 +583,32 @@ isOneToOne: false
       referencedColumns: ["email"]
     }
                   ]
+                },"preferencias_layout": {
+                  Row: {
+                    "aba": string,"atualizado_em": string,"layout": NonNullable<Json>,"personagem_id": string,"usuario_email": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aba": string,"atualizado_em"?: string,"layout"?: NonNullable<Json>,"personagem_id": string,"usuario_email": string
+                  }
+                  Update: {
+                    "aba"?: string,"atualizado_em"?: string,"layout"?: NonNullable<Json>,"personagem_id"?: string,"usuario_email"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "preferencias_layout_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "preferencias_layout_usuario_email_fkey"
+      columns: ["usuario_email"]
+isOneToOne: false
+      referencedRelation: "usuarios_autorizados"
+      referencedColumns: ["email"]
+    }
+                  ]
                 },"preferencias_usuario": {
                   Row: {
                     "email": string,"notificacoes_chat": boolean
@@ -700,8 +726,6 @@ isOneToOne: false
                            },
 "check_":
 { Args: { "p_cond": boolean,"p_msg": string }; Returns: undefined
-                           } |
-{ Args: { "p_nome": string,"p_ok": boolean }; Returns: undefined
                            },
 "como_postgres":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -769,11 +793,11 @@ isOneToOne: false
 "reivindicar_item":
 { Args: { "p_item": string,"p_personagem": string }; Returns: undefined
                            },
-"restaurar_versao":
-{ Args: { "p_versao": string }; Returns: undefined
-                           },
 "resolver_link":
 { Args: { "p_id": string,"p_tipo": string }; Returns: Json
+                           },
+"restaurar_versao":
+{ Args: { "p_versao": string }; Returns: undefined
                            },
 "retirar_item":
 { Args: { "p_item": string }; Returns: undefined
