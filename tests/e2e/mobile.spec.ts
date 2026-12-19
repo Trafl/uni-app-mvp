@@ -21,18 +21,6 @@ async function semRolagemHorizontal(page: Page, aba: string) {
     scroll: document.scrollingElement?.scrollWidth ?? 0,
     vista: window.innerWidth,
   }));
-  // DIAGNÓSTICO TEMPORÁRIO: cadeia de pais das sub-abas com a largura de cada um.
-  const cadeia = await page.evaluate(() => {
-    const saida: string[] = [];
-    let el: Element | null = document.getElementById('aba-versoes');
-    for (let i = 0; el && i < 12; i++, el = el.parentElement) {
-      const r = el.getBoundingClientRect();
-      const cls = (el.getAttribute('class') ?? '').split(' ')[0];
-      saida.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${cls} left=${Math.round(r.left)} w=${Math.round(r.width)} display=${getComputedStyle(el).display}`);
-    }
-    return saida;
-  });
-  console.log('[diag-cadeia]', aba, JSON.stringify(cadeia, null, 1));
   expect(
     medidas.scroll,
     `rolagem horizontal na aba ${aba}: ${medidas.scroll} > ${medidas.vista}`,
