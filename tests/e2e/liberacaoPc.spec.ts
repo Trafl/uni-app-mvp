@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { irPara } from './navegacao';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
@@ -103,7 +104,8 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
     await expect(campoAtributos).toBeChecked();
 
     // Relaciona a própria ficha ao PC do destinatário.
-    await paginaDono.getByRole('button', { name: 'Relações' }).click();
+    // No celular e no tablet, Relações fica no menu Mais.
+    await irPara(paginaDono, 'Relações');
     const formulario = paginaDono.locator('.relacao-nova');
     await formulario.getByLabel('Relacionar com').selectOption({
       label: `E2E PC Destino ${SUFIXO} (PC)`,
@@ -148,7 +150,7 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
     await expect(
       paginaDestino.getByRole('heading', { name: 'Passivos' }),
     ).toBeVisible({ timeout: 15000 });
-    await paginaDestino.getByRole('button', { name: 'Relações' }).click();
+    await irPara(paginaDestino, 'Relações');
 
     const itemDestino = paginaDestino.locator('.aba-relacoes__item').first();
     await expect(itemDestino).toBeVisible();

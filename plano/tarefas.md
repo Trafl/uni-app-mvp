@@ -491,6 +491,15 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
     - **Contas de teste:** `f123.novo` e `f123.descadastrado` ficam em `auth.users`, reaproveitadas a cada execução. A limpeza apaga o PC e os cadastros em `usuarios_autorizados`.
 - [ ] **F12.4** Matriz de navegadores da spec 13: Chrome, Edge e Firefox (computador e Android), e Safari do macOS.
   - *Pronto quando:* os fluxos da F12.3 passam em cada um.
+  - *Situação:* parte automatizável feita em 19/12/2026. **Validada pelo dono em 19/12/2026.**
+    - **Como roda:** `npm run test:e2e:navegadores` roda os fluxos da F12.3 em quatro projetos do Playwright (`playwright.config.ts`):
+      - **Edge** do Windows, o navegador instalado de verdade;
+      - **Firefox** do computador;
+      - **WebKit**, o motor do Safari;
+      - **Android**: Chrome com tela, toque e user agent do Pixel 7, emulado.
+    - Os fluxos são login, criação de ficha, upload inválido, texto com imagem na lore, liberação de lore e de PC, versões e chat. `npm run test:e2e` continua só no Chromium, com a suíte inteira.
+    - **Resultado:** 52/52 nos quatro. A única falha da primeira rodada era do teste: no celular, "Relações" fica no menu Mais, e o `liberacaoPc.spec` passou a usar `irPara`.
+    - **Pendente manual (⚠):** Firefox no Android, um Android real e o Safari no macOS. O WebKit aproxima o Safari, mas não o substitui.
 - [ ] **F12.5** Revisão final dos manuais e da spec.
   - *Pronto quando:* a spec e o README batem com o que está rodando.
 
