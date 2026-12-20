@@ -1,7 +1,7 @@
 import { supabase } from '../../shared/supabase';
 import type { Database } from '../../tipos/database';
 import type { AtributoFicha } from './atributos';
-import { aplicarBonus, CAMPOS_BONUS, type BonusItem, type CampoBonus } from './regras/bonus';
+import { aplicarBonus, CAMPOS_BONUS, escalaDoCampo, type BonusItem, type CampoBonus } from './regras/bonus';
 import { calcularPassivos, type Passivos } from './regras/passivos';
 import { calcularRecursos, type Recursos } from './regras/recursos';
 import type { AtributoEntrada, ClasseTipo, MaestriaEntrada } from './regras/tipos';
@@ -168,8 +168,13 @@ export type VisaoCalculo = {
   linhas: LinhaBonus[];
 };
 
+// O bônus manual é guardado na unidade da tela (2 = 2%); o cálculo usa a
+// unidade interna do campo (décimos em velocidade e reduções).
 function bonusDoCampo(bonus: readonly BonusFicha[], campo: CampoBonus): BonusItem[] {
-  return bonus.filter((b) => b.campo === campo).map((b) => ({ valor: b.valor, nota: b.nota }));
+  const escala = escalaDoCampo(campo);
+  return bonus
+    .filter((b) => b.campo === campo)
+    .map((b) => ({ valor: Math.round(b.valor * escala), nota: b.nota }));
 }
 
 export function montarVisaoCalculo(entrada: {
@@ -225,6 +230,26 @@ export function montarVisaoCalculo(entrada: {
 
 export function formatarInteiro(valor: number | null): string {
   return valor === null ? '—' : valor.toLocaleString('pt-BR');
+}
+
+const SUFIXOS_PASSIVO: Record<string, string> = {
+  carga: ' kg',
+  velocidade: ' m/s',
+  reducao_fisica: '%',
+  reducao_magica: '%',
+};
+
+// Valor de passivo vindo do cálculo (unidade interna) formatado para a tela.
+export function formatarPassivo(campo: string, valor: number | null): string {
+  if (valor === null) return '—';
+  const escala = escalaDoCampo(campo);
+  const texto = escala === 1 ? formatarInteiro(valor) : formatarDecimal(valor / escala, 1);
+  return `${texto}${SUFIXOS_PASSIVO[campo] ?? ''}`;
+}
+
+// Percentual de 0 a 100 de uma redução (unidade interna em décimos), para barras.
+export function percentualReducao(valor: number): number {
+  return Math.min(100, Math.max(0, valor / escalaDoCampo('reducao_fisica')));
 }
 
 export function formatarDecimal(valor: number | null, casas = 1): string {

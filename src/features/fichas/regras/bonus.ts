@@ -12,6 +12,15 @@ export const CAMPOS_BONUS = [
 
 export type CampoBonus = (typeof CAMPOS_BONUS)[number];
 
+// Velocidade e reduções são calculadas em décimos (24,1 m/s = 241; 15,9% = 159).
+// Na tela e no que a pessoa digita (bônus manual, efeito), valem em unidades.
+export const CAMPOS_EM_DECIMOS: ReadonlySet<string> = new Set(['velocidade', 'reducao_fisica', 'reducao_magica']);
+
+// Fator entre a unidade da tela e a do cálculo.
+export function escalaDoCampo(campo: string): number {
+  return CAMPOS_EM_DECIMOS.has(campo) ? 10 : 1;
+}
+
 export type BonusItem = {
   valor: number;
   nota?: string;

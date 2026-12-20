@@ -1,5 +1,5 @@
 import { MarkdownTexto } from '../texto/MarkdownTexto';
-import { formatarDecimal, formatarInteiro, ROTULOS_BONUS, type VisaoCalculo } from './calculo';
+import { formatarInteiro, formatarPassivo, ROTULOS_BONUS, type VisaoCalculo } from './calculo';
 import type { BonusFicha, FichaSistema } from './calculo';
 import { EstrelasReset } from './EstrelasReset';
 import {
@@ -14,18 +14,7 @@ import {
 import { CAMINHOS_ENERGETICOS } from './maestriasPericias';
 import './Personagens.css';
 
-const DECIMAIS = new Set(['velocidade', 'reducao_fisica', 'reducao_magica']);
-const SUFIXOS: Record<string, string> = {
-  carga: ' kg',
-  velocidade: ' m/s',
-  reducao_fisica: '%',
-  reducao_magica: '%',
-};
-
-function fmt(campo: string, valor: number | null): string {
-  const base = DECIMAIS.has(campo) ? formatarDecimal(valor, 1) : formatarInteiro(valor);
-  return valor === null ? base : `${base}${SUFIXOS[campo] ?? ''}`;
-}
+const fmt = formatarPassivo;
 
 function atualOuMaximo(atual: number | null, maximo: number | null): string {
   return formatarInteiro(atual ?? maximo);

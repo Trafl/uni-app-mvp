@@ -92,7 +92,7 @@ describe('montarVisaoCalculo', () => {
     const v = montarVisaoCalculo({
       sistema: sistemaTrafal,
       atributos: trafal,
-      bonus: [bonusFake('reducao_fisica', 700)],
+      bonus: [bonusFake('reducao_fisica', 70)], // 70% na unidade da tela
       maestrias: maestriasTrafal,
     });
     const red = v.linhas.find((l) => l.campo === 'reducao_fisica')!;
