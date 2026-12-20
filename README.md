@@ -76,7 +76,7 @@ Cada painel pode ser recolhido; **Expandir tudo** e **Recolher tudo**
 valem para a sub-aba. Abra o cadeado (**Layout travado**) para arrastar
 e redimensionar os painéis; o layout fica salvo para você.
 
-No fim da ficha, **Liberação da ficha** escolhe, por jogador, quais
+Na sub-aba **Versões** da ficha, **Liberação da ficha** escolhe, por jogador, quais
 partes ele vê: nome, cor de ameaça, atributos e cálculo, imagens,
 seções, anotações, maestrias, perícias e itens. Revogar vale na hora.
 

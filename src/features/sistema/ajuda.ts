@@ -42,7 +42,7 @@ export const MANUAL_JOGADOR = `## Manual do jogador
 A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Ficha
-Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). No fim, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
+Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
 
 ### Importar sua ficha
 Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o playbook pelo link, mande para uma IA com sua ficha e cole o JSON que ela devolver. Você importa só o seu próprio PC, nunca NPC.

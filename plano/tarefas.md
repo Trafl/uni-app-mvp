@@ -651,3 +651,9 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
     - **Resumo da ficha:** quadro "Nível de ameaça" com o brasão grande, o nome da faixa e o poder total.
     - Fórmula, permissões e liberação não mudaram.
     - **Checks:** build; 291 testes unitários (3 novos de faixas); E2E `nivelAmeaca.spec` (NPC Letal na lista com a aura e no resumo); capturas em 390 px e desktop com uma NPC em cada faixa; E2E completo 75/75.
+
+- [ ] **F14.4** Liberação da ficha do PC junto de Versões, em vez de embaixo de todas as sub-abas (pedido do dono, 20/12/2026).
+  - *Pronto quando:* o painel Liberação da ficha do PC aparece só na sub-aba Versões, depois das versões.
+  - *Feito:* `FichaCompleta` mostra `PainelLiberacaoPc` só com a sub-aba Versões ativa. A liberação do NPC (mestre) continua no fim de todas as sub-abas. Ajuda do jogador e README atualizados.
+  - *Checks:* build; 297 testes unitários; E2E completo 75/75 (`liberacaoPc.spec` confere que o painel não aparece no Resumo e abre em Versões); 390 px sem rolagem horizontal. Versões de teste deixadas pelo E2E apagadas do banco local.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
