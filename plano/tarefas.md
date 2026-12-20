@@ -356,6 +356,12 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Situação:* Concluída em 19/12/2026. Linhas da linha do tempo são `draggable`; a metade da linha decide antes/depois e `calcularPosicionamento` grava só o `posicao_ano` do evento arrastado — os demais só mudam quando há redistribuição por posições apertadas (mesma regra da F6.7). E2E confirma a inversão de ordem ao arrastar.
 - [ ] **F6.9** Suíte de permissão de lore: links, liberação, linha do tempo e regra de "um link não libera nada".
   - *Pronto quando:* todos os testes passam.
+  - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Nova suíte `supabase/tests/testes_lore.sql`, com 34 verificações, todas passando no Supabase local. É reexecutável e limpa as próprias fixtures (prefixo `f69`) no início e no fim. Só testes: nenhuma regra mudou.
+    - **Liberação:** a recursiva cobre filhos, netos e documentos criados depois. "Só o nó" mostra a pasta sem os filhos. Outra jogadora não vê a lore nem as liberações da dona. Revogar tira a subárvore na hora. Lore não é liberada para NPC.
+    - **Escrita:** só o mestre. A jogadora não cria liberação nem documento, e não renomeia, reposiciona ou apaga documento liberado.
+    - **Linha do tempo:** o evento secreto do mesmo ano não aparece para a jogadora, e o ano negativo aparece. O mestre vê os dois eventos.
+    - **Links:** a jogadora lê o link que parte de um documento liberado, mas o destino secreto continua oculto. `resolver_link` devolve "oculto" sem título e "removido" para nó apagado. NPC não liberado fica oculto e PC mostra o nome. "Referenciado por" não mostra links que partem de um segredo. A jogadora não cria link com origem na lore nem linka um nó na própria anotação.
+    - **Imagens:** a capa do documento secreto não vaza, e a capa liberada deixa de ser visível depois da revogação.
 
 ## F7. Conhecimentos
 
@@ -493,7 +499,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **UI.9** Temas de era (`medieval` e `cosmico`) e modo sóbrio: troca de era pelos slots de ornamento de `tokens.css`, preferência salva em `preferencias_usuario`.
   - *Pronto quando:* trocar a era não exige editar nenhum componente; modo sóbrio remove molduras e ilustrações e mantém paleta e tipografia.
   - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Decisões do dono: escolha na seção "Aparência" da aba Sistema; arte pelo gerador em Python (instalado nesta tarefa); moldura nas seções e no cabeçalho da ficha. Migration `20261225000000_aparencia_usuario.sql` (colunas `era`, lista fechada `medieval`/`cosmico`, padrão medieval, e `modo_sobrio` em `preferencias_usuario`; a RLS existente já cobre). Gerador `design/pixel/gera_eras.py` (moldura de 9 fatias, filete de título e ilustração: castelo na medieval, planeta com anel na cósmica) escreve `src/ui/eras.css` e o rascunho `design/pixel/eras-rascunho.html`. Componentes leem só os slots: `Secao` cartão, seções do Sistema e do Guia, cabeçalho da ficha e a ilustração na barra lateral (desktop, uma por tela). Checks: `testes_aparencia.sql` 11/11, build, 233 testes unitários, E2E 54/54 (com o teste novo da aparência), conferência visual nas duas eras e no modo sóbrio, em desktop e 390 px.
-- [ ] **UI.10** Auditoria final: axe no Playwright, desempenho no celular (LCP até 2,5 s em 4G intermediário), screenshots aprovados pelo dono.
+- [x] **UI.10** Auditoria final: axe no Playwright, desempenho no celular (LCP até 2,5 s em 4G intermediário), screenshots aprovados pelo dono.
   - *Pronto quando:* sem violação crítica ou séria nas telas principais; screenshots em 390, 768 e 1280 px aprovados.
   - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.**
     - **Acessibilidade:** `tests/e2e/acessibilidade.spec.ts` roda o axe (WCAG 2.1 A e AA) no login, em 6 destinos do mestre (com uma ficha aberta) e em 8 do jogador, no desktop e em 390 px. Falha em violação crítica ou séria. Corrigidas 6:
