@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/supabase';
+import { compartilharLeitura, descartarLeiturasFicha } from './leiturasFicha';
 
 export const CODIGOS_ATRIBUTO = ['FOR', 'CON', 'DES', 'AGI', 'INT', 'VON', 'PER', 'CAR'] as const;
 
@@ -34,20 +35,23 @@ export function completarAtributos(linhas: readonly LinhaAtributo[]): AtributoFi
   });
 }
 
-export async function buscarAtributos(personagemId: string): Promise<AtributoFicha[]> {
-  const { data, error } = await supabase
-    .from('atributos_personagem')
-    .select('codigo, valor, dado, principal, sacrificio_percentual')
-    .eq('personagem_id', personagemId);
+export function buscarAtributos(personagemId: string): Promise<AtributoFicha[]> {
+  return compartilharLeitura(`atributos:${personagemId}`, async () => {
+    const { data, error } = await supabase
+      .from('atributos_personagem')
+      .select('codigo, valor, dado, principal, sacrificio_percentual')
+      .eq('personagem_id', personagemId);
 
-  if (error) throw error;
-  return completarAtributos(data ?? []);
+    if (error) throw error;
+    return completarAtributos(data ?? []);
+  });
 }
 
 export async function salvarAtributos(
   personagemId: string,
   atributos: readonly AtributoFicha[],
 ): Promise<void> {
+  descartarLeiturasFicha();
   // As oito linhas já existem (trigger); só UPDATE é permitido pelo RLS.
   const resultados = await Promise.all(
     atributos.map((a) =>

@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/supabase';
+import { descartarLeiturasFicha } from './leiturasFicha';
 import type { Database } from '../../tipos/database';
 import type { CodigoAtributo } from './atributos';
 import { proximoNivel, type TipoMaestria } from './regras/maestrias';
@@ -101,6 +102,7 @@ export async function criarMaestria(
   personagemId: string,
   campos: CamposMaestria,
 ): Promise<MaestriaFicha> {
+  descartarLeiturasFicha();
   const { data: max, error: erroMax } = await supabase
     .from('maestrias_personagem')
     .select('ordem')
@@ -119,11 +121,13 @@ export async function criarMaestria(
 }
 
 export async function atualizarMaestria(id: string, campos: Partial<CamposMaestria>): Promise<void> {
+  descartarLeiturasFicha();
   const { error } = await supabase.from('maestrias_personagem').update(campos).eq('id', id);
   if (error) throw error;
 }
 
 export async function apagarMaestria(id: string): Promise<void> {
+  descartarLeiturasFicha();
   const { error } = await supabase.from('maestrias_personagem').delete().eq('id', id);
   if (error) throw error;
 }

@@ -104,9 +104,10 @@ test('ficha: selo de facção só aparece com facção (UI.8)', async ({ page })
     .getByRole('button', { name: 'Recursos', exact: true });
   if ((await tituloRecursos.getAttribute('aria-expanded')) === 'false') await tituloRecursos.click();
 
-  // Salvar recarrega o cabeçalho e o painel (duas leituras de ficha_sistema), e
-  // o painel refaz o rascunho a partir do banco: espera as duas antes da
-  // próxima escolha, para a recarga não desfazer a escolha seguinte.
+  // Salvar recarrega o cabeçalho e o painel, que dividem uma leitura de
+  // ficha_sistema feita depois da gravação (leiturasFicha.ts), e o painel refaz
+  // o rascunho a partir do banco: espera essa leitura antes da próxima escolha,
+  // para a recarga não desfazer a escolha seguinte.
   let leituras = 0;
   page.on('response', (resposta) => {
     if (resposta.url().includes('/rest/v1/ficha_sistema') && resposta.request().method() === 'GET') leituras += 1;
@@ -115,7 +116,7 @@ test('ficha: selo de facção só aparece com facção (UI.8)', async ({ page })
     const antes = leituras;
     await faccao.selectOption(valor);
     await salvar.click();
-    await expect.poll(() => leituras).toBeGreaterThanOrEqual(antes + 2);
+    await expect.poll(() => leituras).toBeGreaterThanOrEqual(antes + 1);
     await expect(faccao).toHaveValue(valor);
   }
 
