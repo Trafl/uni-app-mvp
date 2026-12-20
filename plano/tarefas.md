@@ -450,6 +450,19 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 - [ ] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça, poder total e cálculo de passivos e recursos (spec 13).
   - *Pronto quando:* todos passam.
+  - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.**
+    - **Já cobertos antes desta tarefa:**
+      - cálculo de passivos, recursos, bônus e poder total (`regras.test`, `calculo.test`);
+      - cor de ameaça (`paletaCorAmeaca.test`);
+      - imagens (validação, ajuste, upload e biblioteca);
+      - papel, cadastro e lore liberada.
+    - **Nesta tarefa:** testes da camada que conversa com o banco, com um cliente Supabase falso (`src/shared/testes/supabaseFalso.ts`) que registra as consultas e as RPCs:
+      - **itens:** criação no armazém ou na ficha; item comum sem dado nem bônus; reivindicar, transferir, retirar e entregar pelas RPCs; "sem permissão" quando o RLS filtra; destinos de transferência; armazém com imagem;
+      - **ameaça:** poder total e cor pelas RPCs, com e sem PC de referência; nulo repassado; lista de PCs de referência;
+      - **liberação de PC:** leitura por ficha; "para mim" sem filtro no app; conceder (upsert do par), mudar uma parte só e revogar só aquele jogador;
+      - **liberação de NPC:** flags e visibilidade de cada parte; erro em qualquer leitura derruba a busca; cada flag e cada visibilidade vai para a coluna e a tabela certas.
+    - A permissão de fato fica no banco e é coberta pelas suítes SQL (`testes_schema_v1.26`, `testes_fichas`, `testes_lore`, entre outras). Os testes do app conferem que ele pede ao banco o que deve.
+    - **Checks:** 261 testes unitários (eram 234, são 27 novos), `tsc` e build.
 - [ ] **F12.2** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime de verdade.
   - *Pronto quando:* todos os testes passam no projeto real.
 - [ ] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
