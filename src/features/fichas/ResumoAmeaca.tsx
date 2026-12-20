@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { buscarCorAmeaca, buscarPoderTotal } from './ameaca';
-import { corParaNivelAmeaca } from './paletaCorAmeaca';
+import { BrasaoAmeaca } from './CorAmeaca';
+import { faixaParaNivelAmeaca } from './faixaAmeaca';
 
 type Props = {
   personagemId: string;
@@ -31,21 +32,18 @@ export function ResumoAmeaca({ personagemId, referenciaId }: Props) {
     };
   }, [personagemId, referenciaId]);
 
-  const cor = nivel === null ? null : corParaNivelAmeaca(nivel);
-  if (poder === null && cor === null) return null;
+  const faixa = faixaParaNivelAmeaca(nivel);
+  if (poder === null && faixa === null) return null;
 
   return (
-    <p className="ficha-ameaca">
-      {poder !== null && <span>Poder total: {poder}</span>}
-      {cor && (
-        <span
-          className="ficha-ameaca__cor"
-          role="img"
-          style={{ backgroundColor: cor }}
-          title={`Cor de ameaça: ${nivel}`}
-          aria-label="Cor de ameaça"
-        />
+    <div className="ficha-ameaca" data-faixa={faixa?.chave}>
+      {faixa && nivel !== null && (
+        <span className="ficha-ameaca__rotulo">
+          <small>Nível de ameaça</small>
+          <BrasaoAmeaca nivel={nivel} tamanho="grande" />
+        </span>
       )}
-    </p>
+      {poder !== null && <span>Poder total: {poder}</span>}
+    </div>
   );
 }

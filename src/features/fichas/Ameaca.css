@@ -1,0 +1,163 @@
+/* Nível de ameaça (F14.3): brasão de caveiras e aura no cartão. Só tokens.
+   A aura usa :has() para pintar o cartão (lista de fichas, Personagens,
+   Relações) que contém o brasão, sem cada lista precisar saber a faixa. */
+
+[data-faixa='inofensivo'],
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='inofensivo']) {
+  --faixa: var(--ameaca-inofensivo);
+  --faixa-claro: var(--ameaca-inofensivo-claro);
+}
+[data-faixa='fraco'],
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='fraco']) {
+  --faixa: var(--ameaca-fraco);
+  --faixa-claro: var(--ameaca-fraco-claro);
+}
+[data-faixa='equilibrado'],
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='equilibrado']) {
+  --faixa: var(--ameaca-equilibrado);
+  --faixa-claro: var(--ameaca-equilibrado-claro);
+}
+[data-faixa='perigoso'],
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='perigoso']) {
+  --faixa: var(--ameaca-perigoso);
+  --faixa-claro: var(--ameaca-perigoso-claro);
+}
+[data-faixa='letal'],
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='letal']) {
+  --faixa: var(--ameaca-letal);
+  --faixa-claro: var(--ameaca-letal-claro);
+}
+
+/* Brasão: escudo com 1 a 5 caveiras e o nome da faixa. */
+.brasao-ameaca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.brasao-ameaca svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.brasao-ameaca .brasao-ameaca__nome {
+  color: var(--faixa-claro);
+  font-size: var(--texto-pequeno);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.brasao-ameaca--grande .brasao-ameaca__nome {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-2xl);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* Aura no cartão: borda e fundo na cor da faixa. */
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa]) {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--faixa);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--faixa) 18%, var(--fundo-elevado)),
+    var(--fundo-elevado) 65%
+  );
+}
+
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa]) .imagem-ficha {
+  outline: 2px solid var(--faixa);
+  outline-offset: 1px;
+}
+
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='perigoso']),
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='letal']) {
+  border-width: 2px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--faixa) 55%, transparent);
+}
+
+/* Letal: fita no canto e borda que pulsa. */
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='letal']) {
+  animation: aura-letal 1.4s ease-in-out infinite alternate;
+}
+
+:is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='letal'])::after {
+  content: 'Letal';
+  position: absolute;
+  top: 10px;
+  right: -34px;
+  width: 120px;
+  padding: 2px 0;
+  transform: rotate(35deg);
+  background: var(--faixa);
+  color: var(--texto);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+@keyframes aura-letal {
+  from {
+    box-shadow: 0 0 6px color-mix(in srgb, var(--faixa) 40%, transparent);
+  }
+  to {
+    box-shadow: 0 0 20px color-mix(in srgb, var(--faixa) 85%, transparent);
+  }
+}
+
+/* Resumo da ficha: o brasão grande num quadro com a aura. */
+.ficha-ameaca[data-faixa] {
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 2px solid var(--faixa);
+  border-radius: var(--raio-grande);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--faixa) 20%, var(--fundo-elevado)),
+    var(--fundo-elevado) 70%
+  );
+}
+
+.ficha-ameaca[data-faixa='perigoso'] {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--faixa) 55%, transparent);
+}
+
+.ficha-ameaca[data-faixa='letal'] {
+  animation: aura-letal 1.4s ease-in-out infinite alternate;
+}
+
+.ficha-ameaca__rotulo {
+  display: grid;
+  gap: 2px;
+}
+
+.ficha-ameaca__rotulo small {
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='letal']),
+  .ficha-ameaca[data-faixa='letal'] {
+    animation: none;
+  }
+}
+
+/* Modo sóbrio: fica a borda na cor da faixa; saem brilho, pulso e fita. */
+html[data-sobrio='true'] :is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa]),
+html[data-sobrio='true'] .ficha-ameaca[data-faixa] {
+  animation: none;
+  box-shadow: none;
+}
+
+html[data-sobrio='true'] :is(.ficha-item, .aba-relacoes__item):has(.brasao-ameaca[data-faixa='letal'])::after {
+  content: none;
+}

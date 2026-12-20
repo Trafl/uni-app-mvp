@@ -173,8 +173,10 @@ arquivadas, com busca; o topo mostra o espaço usado no armazenamento.
 Crie, edite, arquive e restaure fichas. Na ficha, a **facção** (Solar
 ou Lunar) aparece como selo no cabeçalho. Em NPCs, controle a
 visibilidade de nome, cor de ameaça, atributos, cada seção, anotação,
-imagem e item. A **cor de ameaça** é calculada por ficha contra a
-**Referência de ameaça** (um PC que você escolhe) e pode ser liberada.
+imagem e item. O **nível de ameaça** é calculado por ficha contra a
+**Referência de ameaça** (um PC que você escolhe) e pode ser liberado. Ele
+aparece como um brasão com 1 a 5 caveiras (Inofensivo, Fraco, Equilibrado,
+Perigoso e Letal), e o cartão da ficha ganha a cor da faixa.
 
 ## Importar ficha por JSON
 
