@@ -32,6 +32,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Situação:* `supabase start`, `supabase db reset` e a suíte de permissões passaram no Supabase local (Windows). As seis migrações estão em `supabase/migrations/`.
 - [ ] **F0.7** ⚠ Conectar o repositório à Vercel (plano Hobby), com produção na `main` e preview nas outras branches.
   - *Pronto quando:* cada PR gera uma URL de preview.
+  - *Situação:* deploy feito pelo dono em 20/12/2026, na conta da Vercel pivolluz@gmail.com: produção em https://uni-app-mvp.vercel.app, a partir do `main` (tag `v1.0.0`). unipolaris@gmail.com entrou como mestre depois da F12.6. Falta conferir a URL de preview de um PR.
 - [x] **F0.8** Gerar os tipos TypeScript do banco com `supabase gen types` e colocar em `src/tipos`.
   - *Depende de:* F0.6.
   - *Pronto quando:* o build passa usando os tipos gerados.
@@ -471,6 +472,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
     - **Checks:** 261 testes unitários (eram 234, são 27 novos), `tsc` e build.
 - [ ] **F12.2** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime de verdade.
   - *Pronto quando:* todos os testes passam no projeto real.
+  - *Situação:* banco real montado em 20/12/2026 (projeto `uni-app-mvp`): 38 migrações e a da F12.6, as Edge Functions `validar-upload-imagem` (sem JWT) e `notify-chat`, os secrets do Web Push e as contas unipolaris@gmail.com (mestre) e pivolluz@gmail.com (jogadora). Falta rodar a suíte de permissão no projeto real.
 - [x] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
   - *Pronto quando:* todos passam no preview da Vercel.
   - *Situação:* fluxos completos no Supabase local em 19/12/2026. **Validada pelo dono em 19/12/2026.** **Falta rodar no preview da Vercel**, que depende da F0.7 (⚠).
@@ -531,6 +533,11 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
     - **Spec do produto v1.39:** sem mudança. A lista do que os manuais cobrem continua valendo.
     - **Pendente:** quando a F0.7 estiver feita, conferir o README contra o deploy da Vercel.
 
+- [ ] **F12.6** Permissões dos papéis da API no banco real (pedido do dono, 20/12/2026).
+  - *Pronto quando:* o app lê e grava no banco real como no local; a unipolaris@gmail.com entra como mestre em produção.
+  - *Feito:* o login em produção parava em "Não foi possível verificar o acesso: [object Object]". Causa: projetos novos do Supabase não dão aos papéis da API acesso automático às tabelas do `public` (no real, o `authenticated` lia 1 de 35 tabelas). A migração `20261229000000_permissoes_papeis_api.sql` dá a `anon`, `authenticated` e `service_role` o mesmo acesso do local (tabelas, sequências e funções, também para as futuras) e mantém o `anon` sem `importar_ficha` e `gerar_id_item`. Quem filtra continua sendo a RLS, ligada nas 35 tabelas. O `App.tsx` mostra a mensagem do erro do Supabase em vez de "[object Object]".
+  - *Checks:* no local, a migração não muda nada (35 de 35 tabelas, `anon` sem `importar_ficha`); suítes SQL passando (aparência 11, efeitos 23, facção 23, fichas 349, importação 41, layout 15, links e imagens 19, login 4, lore 34; a `testes_schema_v1.26`, do schema antigo de referência, já não batia); `tsc` e 337 testes unitários. No banco real, aplicada com a aprovação do dono: 35 de 35 tabelas para `authenticated`, `anon` sem `importar_ficha`, banco em dia. O dono entrou com unipolaris@gmail.com em https://uni-app-mvp.vercel.app e caiu como mestre.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
 ## F13. Interface (spec de interface v1.0)
 
 **Base:** `spec/spec-interface-v1.0.md` (aprovada em 16/12/2026), `design/pixel/` e **`plano/contexto-interface.md` (leia antes de cada UI.x)**. Regras de produto, permissões e cálculo não mudam. Depende de F2R.11.
