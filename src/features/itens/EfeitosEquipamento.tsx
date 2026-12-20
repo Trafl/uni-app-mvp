@@ -10,12 +10,15 @@ import {
   rotuloAlvo,
   type EfeitoItem,
 } from './efeitosItem';
+import { jaTemEfeito, lerBonus, type EfeitoSugerido } from './leituraBonus';
 
 type Props = {
   itemId: string;
   nomeItem: string;
   atributoDano: string | null;
   efeitos: readonly EfeitoItem[];
+  // Texto livre do bônus: o editor sugere efeitos a partir dele (F15.4).
+  textoBonus?: string;
   // Só o mestre edita (plano F15, 20/12/2026); os demais só leem.
   podeEditar: boolean;
   aoMudar: () => void;
@@ -24,7 +27,15 @@ type Props = {
 // Efeitos de um equipamento (F15.2): leitura para todos e, para o mestre, o
 // editor com adicionar e remover, além do atributo do dano da arma. Todo
 // efeito entra em cima da base; os de dano só valem na ação com a arma.
-export function EfeitosEquipamento({ itemId, nomeItem, atributoDano, efeitos, podeEditar, aoMudar }: Props) {
+export function EfeitosEquipamento({
+  itemId,
+  nomeItem,
+  atributoDano,
+  efeitos,
+  textoBonus = '',
+  podeEditar,
+  aoMudar,
+}: Props) {
   const [editando, setEditando] = useState(false);
   const [alvo, setAlvo] = useState<AlvoEfeito>('FOR');
   const [tipo, setTipo] = useState<TipoEfeito>('fixo');
@@ -49,6 +60,14 @@ export function EfeitosEquipamento({ itemId, nomeItem, atributoDano, efeitos, po
     }
   }
 
+  const proximaOrdem = () => efeitos.reduce((maior, e) => Math.max(maior, e.ordem), -1) + 1;
+  const leitura = lerBonus(textoBonus);
+  const sugestoes = leitura.efeitos.filter((s) => !jaTemEfeito(efeitos, s));
+
+  function aceitar(sugerido: EfeitoSugerido) {
+    void executar(() => criarEfeito(itemId, sugerido, proximaOrdem()));
+  }
+
   function adicionar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const numero = Number.parseFloat(valor.trim().replace(',', '.'));
@@ -56,9 +75,8 @@ export function EfeitosEquipamento({ itemId, nomeItem, atributoDano, efeitos, po
       setErro('Informe um valor diferente de zero.');
       return;
     }
-    const ordem = efeitos.reduce((maior, e) => Math.max(maior, e.ordem), -1) + 1;
     void executar(async () => {
-      await criarEfeito(itemId, { alvo, tipo, valor: numero }, ordem);
+      await criarEfeito(itemId, { alvo, tipo, valor: numero }, proximaOrdem());
       setValor('');
     });
   }
@@ -122,6 +140,38 @@ export function EfeitosEquipamento({ itemId, nomeItem, atributoDano, efeitos, po
               ))}
             </select>
           </label>
+          {textoBonus.trim() !== '' && (
+            <div className="efeitos-equipamento__leitura">
+              <p className="efeitos-equipamento__leitura-titulo">
+                Lido do bônus: <q>{textoBonus.trim()}</q>
+              </p>
+              {sugestoes.length > 0 ? (
+                <ul className="efeitos-equipamento__sugestoes">
+                  {sugestoes.map((s) => (
+                    <li key={`${s.alvo}-${s.tipo}-${s.valor}`}>
+                      <span>{descreverEfeito(s)}</span>
+                      <button
+                        type="button"
+                        className="botao--secundario botao--pequeno"
+                        disabled={salvando}
+                        aria-label={`Adicionar ${descreverEfeito(s)}`}
+                        onClick={() => aceitar(s)}
+                      >
+                        Adicionar
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                leitura.efeitos.length > 0 && <p className="efeitos-equipamento__ajuda">Tudo o que foi lido já está nos efeitos.</p>
+              )}
+              {leitura.naoLidos.length > 0 && (
+                <p className="efeitos-equipamento__nao-lido">
+                  Não lido (adicione à mão, se for o caso): {leitura.naoLidos.join(' · ')}
+                </p>
+              )}
+            </div>
+          )}
           <form className="efeitos-equipamento__novo" onSubmit={adicionar}>
             <label className="campo">
               <span>Alvo</span>

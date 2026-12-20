@@ -23,6 +23,7 @@ export const TABELAS_BACKUP = [
   'relacoes',
   'notas_mestre',
   'itens',
+  'efeitos_item',
   'midias',
   'midia_referencias',
   'nos_lore',

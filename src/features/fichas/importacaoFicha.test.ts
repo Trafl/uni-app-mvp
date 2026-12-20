@@ -119,6 +119,48 @@ describe('validarFichaImportada', () => {
     expect(erros(texto({ duvidas: ['Qual o dado de AGI?'] }))[0]).toMatch(/"duvidas" sem resposta/);
     expect(validarFichaImportada(texto({ duvidas: [] })).ok).toBe(true);
   });
+
+  it('equipamento leva atributo do dano e efeitos (F15.4)', () => {
+    const r = validarFichaImportada(
+      texto({
+        itens: [
+          {
+            nome: 'Anel',
+            categoria: 'equipamento',
+            atributo_dano: 'DES',
+            efeitos: [
+              { alvo: 'CON', tipo: 'fixo', valor: 300 },
+              { alvo: 'hp', tipo: 'percentual', valor: 10 },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.resumo.contagens).toContainEqual({ rotulo: 'Efeitos de equipamento', quantidade: 2 });
+  });
+
+  it('recusa efeito em item comum e efeito mal formado (F15.4)', () => {
+    expect(erros(texto({ itens: [{ nome: 'Pedra', efeitos: [{ alvo: 'CON', tipo: 'fixo', valor: 1 }] }] }))).toEqual([
+      'itens[1]: só equipamento tem "atributo_dano" e "efeitos". Use "categoria": "equipamento" ou tire os dois.',
+    ]);
+    const lista = erros(
+      texto({
+        itens: [
+          {
+            nome: 'Anel',
+            categoria: 'equipamento',
+            atributo_dano: 'SOR',
+            efeitos: [{ alvo: 'sorte', tipo: 'bonus', valor: 0 }],
+          },
+        ],
+      }),
+    );
+    expect(lista).toHaveLength(4);
+    expect(lista[0]).toMatch(/"atributo_dano"/);
+    expect(lista[1]).toMatch(/efeitos\[1\]: "alvo"/);
+  });
 });
 
 describe('validarFichaImportada pelo jogador', () => {

@@ -105,6 +105,16 @@ busca e transferência para outro PC seu ou para um NPC, quando
 permitido. Transferências geram aviso para o destinatário e para o
 mestre, sem expor o nome do item.
 
+**Efeitos de equipamento:** o mestre cadastra os bônus de cada
+equipamento ("+300 CON", "+10% de HP", "+2% Redução física"). Eles
+aparecem em pílulas no item e entram sozinhos na ficha enquanto o
+equipamento estiver ativo: o atributo mostra "Equipado" e o passivo
+mostra quanto veio de equipamento. A porcentagem é sobre a base, sem
+nenhum equipamento. Efeitos de dano e o atributo do dano da arma são só
+informação: o dano e as rolagens são feitos fora do app. O texto do
+**Bônus** que você escreve no item fica como está; o mestre usa esse
+texto para cadastrar os efeitos.
+
 ## Conhecimentos (lore)
 
 Documentos do mundo que o mestre **liberou para a sua ficha**, sempre
@@ -198,6 +208,8 @@ notas do mestre.
 
 Se o JSON tiver problemas, o app lista todos e não grava nada. Imagens,
 relações, conhecimentos e liberações não entram: ajuste na ficha depois.
+Equipamentos podem vir com o atributo do dano e os efeitos
+(`atributo_dano` e `efeitos`, ver o playbook).
 
 ## Estrutura da lore
 
@@ -257,6 +269,16 @@ links `/` ressincronizados.
 O armazém guarda itens sem dono. Entregue itens do armazém para fichas,
 retire itens de PCs arquivados quando decidir a pendência, e transfira
 entre fichas. Transferências avisam os envolvidos sem nomear o item.
+
+Em cada equipamento (no armazém ou na aba Itens da ficha), **Editar
+efeitos** abre o editor: atributo do dano, alvo (atributo, passivo ou
+dano), tipo (**Fixo** ou **% da base**) e valor. Se o item tiver texto
+no **Bônus**, o editor mostra o que conseguiu ler dele ("+300 CON, +10%
+de HP") com um botão **Adicionar** para cada efeito; confirme um a um.
+O que não foi lido ("+25%" sem alvo, "+3 defesa") fica listado para você
+cadastrar à mão. O texto do bônus nunca é apagado. Os efeitos vão junto
+no backup e na importação por JSON e seguem a permissão do item
+(liberação de NPC e de PC incluída).
 
 ## Sistema de jogo
 

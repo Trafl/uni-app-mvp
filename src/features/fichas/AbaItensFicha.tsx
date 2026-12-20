@@ -98,6 +98,7 @@ function ConteudoItem({
           nomeItem={item.nome}
           atributoDano={item.atributo_dano}
           efeitos={item.efeitos}
+          textoBonus={item.bonus}
           podeEditar={podeEditarEfeitos}
           aoMudar={aoMudar ?? (() => {})}
         />
