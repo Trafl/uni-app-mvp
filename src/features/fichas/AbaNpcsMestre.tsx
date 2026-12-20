@@ -5,6 +5,7 @@ import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import './Personagens.css';
 import { apagarNpc, criarNpc, listarNpcs, type NpcResumo } from './npcsMestre';
+import { ImportarFicha } from './ImportarFicha';
 
 type Props = {
   email: string;
@@ -20,6 +21,7 @@ export function AbaNpcsMestre({ email }: Props) {
   const [apagando, setApagando] = useState(false);
   const [recarga, setRecarga] = useState(0);
   const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
+  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -125,7 +127,18 @@ export function AbaNpcsMestre({ email }: Props) {
         <button type="button" className="botao--primario" onClick={() => setCriando((valor) => !valor)}>
           {criando ? 'Cancelar' : 'Novo NPC'}
         </button>
+        <ImportarFicha
+          onImportada={({ tipo, nome }) => {
+            setAviso(tipo === 'NPC' ? `NPC "${nome}" importado.` : `PC "${nome}" importado: veja na aba PCs.`);
+            recarregar();
+          }}
+        />
       </div>
+      {aviso && (
+        <p className="aba-fichas__aviso" role="status">
+          {aviso}
+        </p>
+      )}
       {criando && (
         <form className="aba-fichas__criar" onSubmit={handleCriar}>
           <label className="campo" htmlFor="npc-nome">

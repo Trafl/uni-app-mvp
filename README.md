@@ -176,6 +176,27 @@ visibilidade de nome, cor de ameaça, atributos, cada seção, anotação,
 imagem e item. A **cor de ameaça** é calculada por ficha contra a
 **Referência de ameaça** (um PC que você escolhe) e pode ser liberada.
 
+## Importar ficha por JSON
+
+Em **Fichas > PCs** ou **NPCs**, o botão **Importar JSON** cria uma ficha
+nova a partir de um JSON. Nunca substitui uma ficha existente. PC sempre
+vai atrelado ao e-mail de um jogador; quando ele entra, já cai nessa ficha.
+
+O jogador sem PC ativo também importa: na aba **Ficha**, **Importar ficha
+pronta (JSON)**. Ele importa só o próprio PC (o dono é ele), nunca NPC nem
+notas do mestre.
+
+1. Baixe o **playbook de importação** pelo link da gaveta e envie para uma
+   IA junto com a ficha do personagem, em qualquer formato.
+2. Responda às perguntas da IA. Ela não preenche o que não tiver certeza.
+3. Cole o JSON que ela mandar no chat (ou abra o arquivo `.json`), toque
+   em **Conferir** e revise o resumo. Em PC, confira o e-mail do jogador
+   dono: ele precisa estar cadastrado em Contas e não ter PC ativo.
+4. Toque em **Importar ficha**.
+
+Se o JSON tiver problemas, o app lista todos e não grava nada. Imagens,
+relações, conhecimentos e liberações não entram: ajuste na ficha depois.
+
 ## Estrutura da lore
 
 Aba **Lore** — o coração da campanha:

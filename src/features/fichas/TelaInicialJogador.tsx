@@ -10,6 +10,7 @@ import type { ChaveGuiaAba } from '../ajuda/guias';
 import type { DestinoJogador } from '../../ui/Shell';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
+import { ImportarFicha } from './ImportarFicha';
 import './Anotacoes.css';
 
 // Abas fora da Ficha carregam sob demanda (spec de interface: aba inativa não
@@ -201,6 +202,10 @@ export function TelaInicialJogador({
                   </button>
                   {erroCriacao && <p role="alert">{erroCriacao}</p>}
                 </form>
+                <section className="ficha-importar-jogador" aria-label="Importar ficha pronta">
+                  <p>Já tem a ficha em outro lugar? Importe pelo JSON do playbook.</p>
+                  <ImportarFicha emailJogador={email} onImportada={() => setTentativa((v) => v + 1)} />
+                </section>
               </>
             )}
             {pcAtivo && (

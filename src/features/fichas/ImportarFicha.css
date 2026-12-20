@@ -1,0 +1,168 @@
+/* Importação de ficha por JSON: conteúdo da gaveta. Só tokens. */
+
+.importar-ficha {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.importar-ficha__passos {
+  margin: 0;
+  padding-left: var(--espaco-5);
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.importar-ficha__passos a {
+  color: var(--destaque-claro);
+}
+
+.importar-ficha__texto {
+  width: 100%;
+  min-height: 12rem;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: var(--texto-pequeno);
+  resize: vertical;
+}
+
+.importar-ficha__arquivo {
+  justify-self: start;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--fundo-elevado);
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color var(--transicao);
+}
+
+.importar-ficha__arquivo:hover {
+  border-color: var(--lua-300);
+}
+
+.importar-ficha__arquivo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.importar-ficha__arquivo:focus-within {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.importar-ficha__acoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.importar-ficha__acoes button,
+.importar-ficha__resumo > button {
+  min-height: var(--alvo-toque);
+}
+
+.importar-ficha__erros {
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--erro);
+  border-radius: var(--raio-medio);
+  background: var(--fundo-elevado);
+  color: var(--erro-claro);
+  font-size: var(--texto-pequeno);
+}
+
+.importar-ficha__erros p {
+  margin: 0 0 var(--espaco-2);
+  font-weight: 600;
+}
+
+.importar-ficha__erros ul {
+  margin: 0;
+  padding-left: var(--espaco-5);
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.importar-ficha__resumo {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--fundo-elevado);
+}
+
+.importar-ficha__nome {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-lg);
+}
+
+.importar-ficha__nome span {
+  font-size: var(--texto-pequeno);
+  color: var(--destaque-claro);
+}
+
+.importar-ficha__contagens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.importar-ficha__contagens div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-pequeno);
+  background: var(--fundo-hover);
+  font-size: var(--texto-pequeno);
+}
+
+.importar-ficha__contagens dt {
+  color: var(--texto-suave);
+}
+
+.importar-ficha__contagens dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.importar-ficha__nota {
+  margin: 0;
+  font-size: var(--texto-pequeno);
+  color: var(--texto-suave);
+}
+
+.importar-ficha__erro-servidor {
+  margin: 0;
+  color: var(--erro-claro);
+  font-size: var(--texto-pequeno);
+}
+
+/* Jogador sem PC: alternativa a "Criar ficha". */
+.ficha-importar-jogador {
+  margin-top: var(--espaco-5);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--borda);
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+}
+
+.ficha-importar-jogador p {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.ficha-importar-jogador .botao {
+  min-height: 44px;
+}

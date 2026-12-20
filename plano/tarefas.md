@@ -599,3 +599,28 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
       - dados de teste da lore apagados (67 nós).
 
 **Backlog da F13 (fora desta fase):** modo claro, busca global e atalhos de teclado.
+
+## F14. Pedidos do dono antes do deploy
+
+- [ ] **F14.1** Importar ficha de PC ou NPC por JSON, com um playbook `.md` para a IA montar o JSON a partir de fichas em qualquer formato (pedido do dono, 20/12/2026).
+  - *Decisões do dono:* a importação sempre cria uma ficha nova e nunca substitui. O mestre importa PC (sempre atrelado ao e-mail de um jogador; ao entrar, o jogador já cai nessa ficha e não cria outra) ou NPC. Revisão de 20/12/2026: o jogador sem PC ativo também importa o próprio PC, mas nunca NPC.
+  - *Pronto quando:* o mestre baixa o playbook, cola o JSON que a IA mandou no chat, confere o resumo e importa; JSON inválido mostra todos os problemas e não grava nada.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+    - **Banco:** a migração `20261226000000_importar_ficha.sql` cria `importar_ficha(jsonb)` (security invoker, só o mestre, numa transação só) e `gerar_id_item()`.
+      - Ela cria a ficha e preenche sistema, atributos, bônus, maestrias, perícias, caminhos, cabeçalho, seções com entradas, anotações, notas do mestre e itens.
+      - PC exige um jogador cadastrado em Contas e sem PC ativo; nada é substituído.
+      - Jogador: só PC, o dono é ele (e-mail em branco vira o dele; outro e-mail é recusado) e sem notas do mestre. O resto segue o RLS que já deixa o dono editar o próprio PC ativo.
+    - **App:** `importacaoFicha.ts` confere o JSON antes de enviar e lista todos os problemas em português. Ele aceita o bloco com a cerca ` ```json ` da IA e recusa JSON com `duvidas` pendentes.
+    - **Tela:** botão "Importar JSON" em Fichas > PCs e em Fichas > NPCs; para o jogador sem PC, "Importar ficha pronta (JSON)" na aba Ficha, abaixo de "Criar ficha", mostrando "A ficha será sua" no resumo. A gaveta tem o link do playbook, o campo para colar ou abrir `.json`, "Conferir" (resumo com contagens e o e-mail do dono, editável em PC) e "Importar ficha".
+    - **Playbook:** `public/playbook-importacao-ficha.md`, servido pelo app.
+      - Regras de ouro: não inventar, perguntar na dúvida, não importar valores calculados, não perder informação.
+      - Passo a passo, referência de cada campo do sistema e dicionário de nomes comuns.
+      - Exemplos de perguntas, o que fica fora do JSON, checklist, formato completo e um exemplo de ponta a ponta.
+      - Um teste unitário garante que os JSONs do playbook passam no validador.
+    - **Fora do JSON:** imagens, relações, conhecimentos, liberações e versões.
+    - **Checks:**
+      - suíte SQL `testes_importacao.sql`, 37 casos, reexecutável (inclui o jogador: NPC, PC alheio, notas do mestre e segundo PC recusados);
+      - 14 testes unitários novos;
+      - E2E `importacaoFicha.spec`: NPC pelo mestre, PC pelo jogador sem PC (NPC recusado), erro listado e playbook servido;
+      - build, 280 testes unitários e E2E completo 74/74;
+      - 390 px com alvos de 44 px.

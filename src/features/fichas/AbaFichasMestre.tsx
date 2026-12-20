@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { ImportarFicha } from './ImportarFicha';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
 import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
@@ -31,6 +32,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
   const [salvando, setSalvando] = useState(false);
   const [recarga, setRecarga] = useState(0);
   const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
+  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -148,7 +150,18 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
         <button type="button" className="botao--primario" onClick={() => setCriando((valor) => !valor)}>
           {criando ? 'Cancelar' : 'Nova ficha'}
         </button>
+        <ImportarFicha
+          onImportada={({ tipo, nome }) => {
+            setAviso(tipo === 'PC' ? `PC "${nome}" importado.` : `NPC "${nome}" importado: veja na aba NPCs.`);
+            recarregar();
+          }}
+        />
       </div>
+      {aviso && (
+        <p className="aba-fichas__aviso" role="status">
+          {aviso}
+        </p>
+      )}
       {criando && (
         <form className="aba-fichas__criar" onSubmit={handleCriar}>
           <label className="campo" htmlFor="ficha-dono">
