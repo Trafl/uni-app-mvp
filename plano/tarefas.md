@@ -695,6 +695,12 @@ Pedido do dono em 20/12/2026. Hoje o bônus do equipamento é texto livre ("+300
   - *Checks:* `tsc`; `npm run build`; 334 testes unitários (5 novos em `leituraBonus.test.ts`, 2 novos em `importacaoFicha.test.ts`, playbook validado); suíte SQL `testes_importacao.sql` 41/41 (4 novas: atributo do dano, efeitos na ordem, efeito em item comum e alvo desconhecido recusados); `testes_efeitos.sql` 23/23; E2E novo em `efeitosEquipamento.spec.ts` (sugestões do texto a 390 px, aceitar uma a uma, "Não lido", texto do bônus intacto); E2E completo 77/78, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa, como na F16.1; foto do editor a 390 px sem rolagem. `testes_fichas.sql` para em "mestre cria e reordena atalhos" (347 passam): falha antiga da F8.3, sem relação com esta tarefa (o teste espera 2 atalhos com "F8.3" no nome e só cria 1). Dados de teste apagados.
   - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
 
+- [ ] **F15.5** O dono do PC edita os efeitos do próprio equipamento (decisão do dono, 20/12/2026).
+  - *Pronto quando:* o jogador abre "Editar efeitos" nos equipamentos do PC ativo, adiciona e remove efeitos, e a ficha recalcula; quem só vê a ficha (liberada, arquivada) continua só lendo.
+  - *Feito:* `AbaItensFicha` libera o editor para quem pode ativar e desativar o item (o mestre e o dono do PC ativo), em vez de só o mestre. O banco já permitia (RLS do item, F15.1). Equipamentos ativos no Resumo, ficha liberada e NPC seguem só leitura. README, ajuda da aba Itens e spec v1.39 (6.10) atualizados.
+  - *Checks:* `tsc`; 336 testes unitários; E2E `efeitosEquipamento.spec.ts` (o jogador adiciona e remove um efeito do próprio equipamento) e `liberacaoPc.spec.ts`; E2E completo 77/78, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa, como na F16.1.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
 ## F16. Perfumaria da interface
 
 Pedido do dono em 20/12/2026.

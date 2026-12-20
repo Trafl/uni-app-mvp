@@ -42,7 +42,8 @@ export const GUIA_ABAS = {
     'relações e anotações. Use as sub-abas para navegar entre os blocos.',
   'itens-jogador':
     'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades. ' +
-    'Os efeitos de um equipamento ativo (pílulas no item) entram sozinhos na ficha.',
+    'Os efeitos de um equipamento ativo (pílulas no item) entram sozinhos na ficha; ' +
+    'use "Editar efeitos" no equipamento para cadastrá-los.',
   'conhecimentos-jogador':
     'Sua aba Lore: conhecimentos que você anotou e os documentos da lore que o mestre liberou para a sua ficha.',
   'relacoes-jogador':

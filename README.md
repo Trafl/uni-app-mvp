@@ -105,15 +105,15 @@ busca e transferência para outro PC seu ou para um NPC, quando
 permitido. Transferências geram aviso para o destinatário e para o
 mestre, sem expor o nome do item.
 
-**Efeitos de equipamento:** o mestre cadastra os bônus de cada
-equipamento ("+300 CON", "+10% de HP", "+2% Redução física"). Eles
+**Efeitos de equipamento:** você (na aba Itens, com **Editar efeitos**)
+e o mestre cadastram os bônus de cada equipamento ("+300 CON", "+10% de HP", "+2% Redução física"). Eles
 aparecem em pílulas no item e entram sozinhos na ficha enquanto o
 equipamento estiver ativo: o atributo mostra "Equipado" e o passivo
 mostra quanto veio de equipamento. A porcentagem é sobre a base, sem
 nenhum equipamento. Efeitos de dano e o atributo do dano da arma são só
 informação: o dano e as rolagens são feitos fora do app. O texto do
-**Bônus** que você escreve no item fica como está; o mestre usa esse
-texto para cadastrar os efeitos.
+**Bônus** fica como está; o editor sugere efeitos lidos dele, para você
+confirmar um a um.
 
 ## Conhecimentos (lore)
 

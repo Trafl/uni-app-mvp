@@ -384,8 +384,9 @@ export function AbaItensFicha({
             <ConteudoItem
               item={item}
               acoes={renderizarAcoes(item)}
-              // Efeitos: só o mestre edita (plano F15); os demais só leem.
-              podeEditarEfeitos={papel === 'mestre' && podeAlternarAtivo}
+              // Efeitos: o mestre e o dono do PC ativo editam (dono, 20/12/2026);
+              // quem só vê a ficha (liberada, arquivada) só lê.
+              podeEditarEfeitos={podeAlternarAtivo}
               aoMudar={carregar}
               editandoImagem={
                 podeAlternarAtivo && papel && email ? (

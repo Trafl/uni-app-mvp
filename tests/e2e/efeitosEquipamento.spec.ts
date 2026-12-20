@@ -12,7 +12,8 @@ import { irPara } from './navegacao';
 // Efeitos de equipamento (F15.2): o mestre cria um equipamento no armazém,
 // adiciona efeitos (+300 CON e +10% de HP) e entrega ao PC do jogador. Na
 // ficha, o atributo e o passivo mostram o equipamento como origem; ao
-// desativar o item, os efeitos saem do cálculo. O jogador não edita efeitos.
+// desativar o item, os efeitos saem do cálculo. O jogador também edita os
+// efeitos do próprio equipamento (dono, 20/12/2026).
 
 const MESTRE = 'pivolluz@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
@@ -100,11 +101,20 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
       .filter({ has: jogador.locator('.atributo-card__codigo', { hasText: /^CON$/ }) });
     await expect(con).toContainText(`+300 ${nome}`);
 
-    // Na aba Itens, o jogador lê os efeitos, mas não edita.
+    // Na aba Itens, o jogador lê e edita os efeitos do próprio equipamento.
     await irPara(jogador, 'Itens');
     const itemJogador = jogador.locator('.aba-itens__item', { hasText: nome });
     await expect(itemJogador.getByText('+300 CON')).toBeVisible();
-    await expect(itemJogador.getByRole('button', { name: 'Editar efeitos' })).toHaveCount(0);
+    const efeitosJogador = itemJogador.getByRole('group', { name: `Efeitos de ${nome}` });
+    await efeitosJogador.getByRole('button', { name: 'Editar efeitos' }).click();
+    await efeitosJogador.getByLabel('Alvo').selectOption('carga');
+    await efeitosJogador.getByLabel('Tipo').selectOption('fixo');
+    await efeitosJogador.getByLabel('Valor').fill('7');
+    await efeitosJogador.getByRole('button', { name: 'Adicionar efeito' }).click();
+    await expect(efeitosJogador.getByText('+7 kg Carga')).toBeVisible();
+    await efeitosJogador.getByRole('button', { name: 'Remover +7 kg Carga' }).click();
+    await expect(efeitosJogador.getByText('+7 kg Carga')).toHaveCount(0);
+    await efeitosJogador.getByRole('button', { name: 'Fechar efeitos' }).click();
 
     // Desativar o equipamento tira os efeitos do cálculo.
     await itemJogador.getByRole('button', { name: 'Desativar' }).click();
