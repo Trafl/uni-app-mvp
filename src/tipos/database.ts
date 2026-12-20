@@ -754,6 +754,9 @@ isOneToOne: false
 "espaco_usado_storage":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"importar_ficha":
+{ Args: { "p_ficha": Json }; Returns: string
+                           },
 "marcar_morte_pc":
 { Args: { "p_personagem": string }; Returns: string
                            },

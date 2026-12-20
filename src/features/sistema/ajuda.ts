@@ -15,6 +15,9 @@ Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles pas
 ### Fichas
 Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas ativas e arquivadas. Crie e gerencie fichas de PC e NPC. A cor de ameaça é calculada contra a **Referência de ameaça**, um PC que você escolhe. Arquivar um PC esconde itens e bloqueia edições do dono, mas a ficha continua visível para você. Itens de PC arquivado geram pendência para você decidir (retirar para o armazém ou deixar).
 
+### Importar ficha
+Em **Fichas > PCs** ou **NPCs**, **Importar JSON** cria uma ficha nova a partir do JSON que uma IA monta com o playbook (link na gaveta). PC sempre vai no e-mail de um jogador cadastrado e sem PC ativo; ao entrar, ele já cai nessa ficha. Toque em **Conferir** antes de importar; nada é substituído.
+
 ### NPCs
 Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. A cor de ameaça aparece para todos.
 
@@ -40,6 +43,9 @@ A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** fica
 
 ### Ficha
 Sua ficha de PC, com Vida, Estamina e PM no topo e as sub-abas **Resumo** (recursos, atributos, passivos calculados, bônus e energia), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). No fim, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
+
+### Importar sua ficha
+Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o playbook pelo link, mande para uma IA com sua ficha e cole o JSON que ela devolver. Você importa só o seu próprio PC, nunca NPC.
 
 ### Personagens
 Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis.

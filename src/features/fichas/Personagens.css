@@ -9,7 +9,20 @@
 }
 
 .aba-fichas__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
   margin: 0 0 var(--espaco-3);
+}
+
+.aba-fichas__acoes > button {
+  min-height: var(--alvo-toque);
+}
+
+.aba-fichas__aviso {
+  margin: 0 0 var(--espaco-3);
+  color: var(--destaque-claro);
+  font-size: var(--texto-pequeno);
 }
 
 .aba-fichas__criar {
