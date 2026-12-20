@@ -12,11 +12,42 @@
   flex: none;
   width: 150px;
   height: 150px;
+  overflow: visible;
+  /* Cores da galáxia (F16.1). Sem polaridade: Sol no centro, Lua nas pontas. */
+  --galaxia-centro: var(--sol-300);
+  --galaxia-meio: var(--sol-500);
+  --galaxia-borda: var(--lua-500);
+  --galaxia-ponta: var(--lua-300);
+  --galaxia-halo: var(--lua-300);
+  --galaxia-estrela-b: var(--sol-300);
+  --galaxia-estrela-c: var(--lua-300);
+}
+
+/* Polaridade positiva: galáxia toda do Sol. */
+.orbitas-energia__grafico--positiva {
+  --galaxia-centro: var(--texto);
+  --galaxia-meio: var(--sol-300);
+  --galaxia-borda: var(--sol-500);
+  --galaxia-ponta: var(--sol-700);
+  --galaxia-halo: var(--sol-300);
+  --galaxia-estrela-b: var(--sol-300);
+  --galaxia-estrela-c: var(--sol-500);
+}
+
+/* Polaridade negativa: galáxia toda da Lua. */
+.orbitas-energia__grafico--negativa {
+  --galaxia-centro: var(--lua-300);
+  --galaxia-meio: var(--lua-500);
+  --galaxia-borda: var(--lua-800);
+  --galaxia-ponta: var(--lua-500);
+  --galaxia-halo: var(--lua-500);
+  --galaxia-estrela-b: var(--lua-300);
+  --galaxia-estrela-c: var(--texto);
 }
 
 .orbitas-energia__orbita {
   fill: none;
-  stroke: #3A3570;
+  stroke: var(--borda);
   stroke-dasharray: 2 5;
 }
 
@@ -52,3 +83,71 @@
   font-weight: 700;
   color: var(--sol-300);
 }
+
+/* ---------- Galáxia da categoria (F16.1) ---------- */
+
+.galaxia__cor-centro { stop-color: var(--galaxia-centro); }
+.galaxia__cor-meio { stop-color: var(--galaxia-meio); }
+.galaxia__cor-borda { stop-color: var(--galaxia-borda); }
+.galaxia__cor-ponta { stop-color: var(--galaxia-ponta); }
+.galaxia__cor-halo { stop-color: var(--galaxia-halo); }
+.galaxia__cor-texto { stop-color: var(--texto); }
+
+.galaxia__brilho--1 { opacity: 0.55; }
+.galaxia__brilho--2 { opacity: 0.7; }
+.galaxia__brilho--3 { opacity: 0.85; }
+
+.galaxia__coracao { fill: var(--texto); }
+.galaxia__coracao--1 { opacity: 0.55; }
+.galaxia__coracao--2 { opacity: 0.7; }
+.galaxia__coracao--3 { opacity: 0.85; }
+
+.galaxia__disco--2 { opacity: 0.5; }
+.galaxia__disco--3 { opacity: 0.8; }
+
+.galaxia__braco { opacity: 0.55; }
+.galaxia__braco--fino { opacity: 0.4; }
+.galaxia__braco--sec { opacity: 0.3; }
+.galaxia__braco--pleno { opacity: 0.75; }
+
+.galaxia__espinha {
+  fill: none;
+  stroke: var(--texto);
+  stroke-opacity: 0.35;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+
+.galaxia__estrela--a { fill: var(--texto); opacity: 0.85; }
+.galaxia__estrela--b { fill: var(--galaxia-estrela-b); opacity: 0.9; }
+.galaxia__estrela--c { fill: var(--galaxia-estrela-c); opacity: 0.8; }
+
+.galaxia__halo-anel {
+  fill: none;
+  stroke: var(--galaxia-halo);
+  stroke-opacity: 0.25;
+  stroke-width: 0.5;
+  stroke-dasharray: 1 3;
+}
+
+.galaxia__faisca { fill: var(--texto); opacity: 0.8; }
+
+/* Giro lento só dos braços e da poeira; parado com "reduzir movimento". */
+.galaxia__giro {
+  transform-box: view-box;
+  transform-origin: 85px 85px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .galaxia__giro { animation: galaxia-girar 240s linear infinite; }
+  .orbitas-energia__grafico--positiva .galaxia__giro { animation-name: galaxia-girar-horario; }
+  .galaxia__faisca { animation: galaxia-pulsar 6s ease-in-out infinite; }
+  .galaxia__faisca:nth-child(2n) { animation-delay: -3s; }
+}
+
+@keyframes galaxia-girar { to { transform: rotate(-360deg); } }
+@keyframes galaxia-girar-horario { to { transform: rotate(360deg); } }
+@keyframes galaxia-pulsar { 50% { opacity: 0.3; } }
+
+/* Modo sóbrio: a galáxia some e fica o desenho de antes. */
+html:root[data-sobrio='true'] .orbitas-energia__galaxia { display: none; }

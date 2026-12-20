@@ -694,3 +694,14 @@ Pedido do dono em 20/12/2026. Hoje o bônus do equipamento é texto livre ("+300
   - *Escopo:* sugerir efeitos a partir dos textos que existem ("+300 CON", "+25%"), com confirmação do mestre item a item; o que não for lido fica como texto. Versões, importação por JSON (e o playbook), backup e liberação levam os efeitos. Ajuda, manuais e spec.
   - *Pronto quando:* nenhum dado some e os textos não lidos ficam listados.
   - *Situação:* depende da F15.1 e da F15.2.
+
+## F16. Perfumaria da interface
+
+Pedido do dono em 20/12/2026.
+
+- [ ] **F16.1** Galáxia da energia: a categoria e a polaridade no desenho das órbitas.
+  - *Escopo:* por trás das órbitas da sub-aba Energia, uma galáxia que cresce com a categoria: D, só as órbitas, como antes; C, núcleo aceso; B, dois braços em espiral e um disco de luz; A, braços cheios, braços menores e poeira de estrelas; S, galáxia inteira com halo além da última órbita. A polaridade muda as cores e o giro: positiva, toda do Sol, girando no sentido horário; negativa, toda da Lua, girando no anti-horário; sem polaridade, Sol no centro e Lua nas pontas. O nível continua acendendo órbitas e planetas. Sem nomes de estágio na tela (pedido do dono). Campo Polaridade continua texto livre.
+  - *Pronto quando:* as cinco categorias e as três polaridades aparecem certas na ficha; some no modo sóbrio; não gira com "reduzir movimento"; texto acessível igual ao de antes; 390 px sem rolagem.
+  - *Feito:* `galaxia.ts` (categoria → estágio 0 a 4; polaridade lida do texto: começa com "posit" ou "+" é positiva, "negat", "-" ou "−" é negativa, o resto fica sem polaridade) e `galaxiaArte.ts` (formas fixas, geradas por `design/energia/gera_galaxia.py` no modo `ts`, com semente fixa: o desenho é sempre igual). `OrbitasEnergia` recebe `polaridade` e desenha a galáxia num grupo `aria-hidden`, com degradês de id único (`useId`) que herdam as cores da polaridade do próprio desenho; `data-estagio` e `data-polaridade` no SVG. CSS só com tokens em `Energia.css` (a cor fixa antiga da órbita apagada virou `var(--borda)`): giro lento de 240 s só com `prefers-reduced-motion: no-preference`, e o modo sóbrio esconde a galáxia.
+  - *Checks:* `tsc`; `npm run build`; 327 testes unitários (10 novos em `galaxia.test.tsx`: categorias, leitura da polaridade, desenho por estágio, texto acessível, planetas pelo nível, ids sem repetir); E2E novo `energiaGalaxia.spec.ts` (S positiva com halo, parada com "reduzir movimento", some no sóbrio, D negativa sem galáxia, 390 px sem rolagem; devolve categoria e polaridade originais); E2E completo 76/77, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa e passando sozinho (2,1 s, limite 2,5 s); fotos da ficha a 390 px nas três polaridades. Dados de teste devolvidos ao original.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
