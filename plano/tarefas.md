@@ -467,6 +467,28 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Pronto quando:* todos os testes passam no projeto real.
 - [ ] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
   - *Pronto quando:* todos passam no preview da Vercel.
+  - *Situação:* fluxos completos no Supabase local em 19/12/2026. **Validada pelo dono em 19/12/2026.** **Falta rodar no preview da Vercel**, que depende da F0.7 (⚠).
+    - **Já cobertos por E2E antes desta tarefa:**
+      - texto com imagem na lore (`loreImagem.spec`: "Inserir imagem" grava `midia:ID`);
+      - liberação (`loreLiberacao`, `loreVivaJogador`, `liberacaoPc`, `npc`);
+      - versões (`ficha.spec`: salvar e restaurar);
+      - chat em tempo real (`chat.spec`).
+    - **Novos:**
+      - `login.spec`:
+        - sem sessão, o botão leva ao Google, com `provider=google` e retorno ao app;
+        - e-mail que o mestre nunca cadastrou nem cria conta (a trigger da F1.1 recusa);
+        - conta descadastrada pelo mestre é recusada, desconectada e não volta ao recarregar;
+        - "Sair" em Mais > Sistema volta à tela de login.
+      - `criacaoFicha.spec`: o mestre cadastra o e-mail em Fichas > Contas; a pessoa entra sem PC, vê "Crie seu personagem" e cria a ficha. O PC nasce ativo, é dela e continua ao recarregar.
+      - `uploadInvalido.spec`:
+        - o navegador recusa GIF e SVG com a mensagem do motivo, limpa o campo e não envia nada;
+        - o servidor recusa GIF com nome `.png` e texto com nome de imagem (415), sem gravar mídia.
+    - **Bug corrigido:** ao recusar uma conta descadastrada, o app desconecta. A tela de login voltava sem o aviso "Esta conta Google não foi cadastrada pelo mestre.", que só piscava. Agora o aviso continua depois de desconectar (`App.tsx`).
+    - **Checks:**
+      - E2E 70/71 na rodada completa; a falha era esse bug, e `login.spec` passou 12/12 depois da correção (3 repetições);
+      - 261 testes unitários e build;
+      - 2 nós de lore de teste apagados.
+    - **Contas de teste:** `f123.novo` e `f123.descadastrado` ficam em `auth.users`, reaproveitadas a cada execução. A limpeza apaga o PC e os cadastros em `usuarios_autorizados`.
 - [ ] **F12.4** Matriz de navegadores da spec 13: Chrome, Edge e Firefox (computador e Android), e Safari do macOS.
   - *Pronto quando:* os fluxos da F12.3 passam em cada um.
 - [ ] **F12.5** Revisão final dos manuais e da spec.

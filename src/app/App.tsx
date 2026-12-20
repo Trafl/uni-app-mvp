@@ -57,6 +57,8 @@ type EstadoPapel =
   | { status: 'nao_autorizado' }
   | { status: 'erro'; mensagem: string };
 
+const MENSAGEM_NAO_CADASTRADA = 'Esta conta Google não foi cadastrada pelo mestre.';
+
 const estilo = { padding: '16px', fontFamily: 'system-ui, sans-serif' };
 
 type Destino = DestinoJogador | DestinoMestre;
@@ -189,10 +191,11 @@ export function App() {
     );
   }
   if (carregando) return <main style={estilo}><p>Carregando...</p></main>;
-  if (!sessao) return <TelaLogin />;
+  // Conta recusada: o app desconecta, e o aviso continua na tela de login.
+  if (!sessao) return <TelaLogin erro={estado.status === 'nao_autorizado' ? MENSAGEM_NAO_CADASTRADA : undefined} />;
   if (estado.status === 'carregando') return <main style={estilo}><p>Verificando acesso...</p></main>;
   if (estado.status === 'nao_autorizado') {
-    return <TelaLogin erro="Esta conta Google não foi cadastrada pelo mestre." />;
+    return <TelaLogin erro={MENSAGEM_NAO_CADASTRADA} />;
   }
   if (estado.status === 'erro') {
     return <main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>;
