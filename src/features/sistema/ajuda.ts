@@ -42,7 +42,7 @@ export const MANUAL_JOGADOR = `## Manual do jogador
 A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Ficha
-Sua ficha de PC, com Vida, Estamina e PM no topo e as sub-abas **Resumo** (recursos, atributos, passivos calculados, bônus e energia), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). No fim, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
+Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). No fim, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
 
 ### Importar sua ficha
 Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o playbook pelo link, mande para uma IA com sua ficha e cole o JSON que ela devolver. Você importa só o seu próprio PC, nunca NPC.
@@ -60,7 +60,7 @@ Documentos da lore que o mestre liberou para a sua ficha, sempre com o conteúdo
 Crie itens, reivindique um item pelo código e veja os ativos e inativos, com busca. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido.
 
 ### Sistema
-PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Aparência**, escolha a era Medieval ou Cósmica e o modo sóbrio.
+PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Aparência**, escolha a era Medieval (castelo) ou Cósmica (planeta) e o modo sóbrio, que tira o céu, as ilustrações e os brilhos.
 
 ### Biblioteca de imagens
 Suas imagens e as compartilhadas. Use ao editar textos, conhecimentos e anotações.

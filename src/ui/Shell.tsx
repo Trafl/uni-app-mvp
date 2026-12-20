@@ -139,11 +139,20 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
           className={`shell__sidebar ${sidebarAberta ? 'shell__sidebar--aberta' : 'shell__sidebar--fechada'}`}
           aria-label="Navegação principal"
         >
+          {/* Lunares no alto e Solares no pé (F14.2): decorativos. */}
+          <div className="shell__emblema shell__emblema--lua" aria-hidden="true">
+            <IconePixel nome="lua" familia="lua" tamanho={sidebarAberta ? 56 : 36} />
+            <span className="shell__emblema-nome">Lunares</span>
+          </div>
           <nav className="shell__nav" aria-label="Destinos principais">
             {destinosPrincipais.map((destino) => renderItem(destino, destinoAtual === destino))}
             {/* Desktop: todas as abas ficam na sidebar (sem menu "Mais"). */}
             {destinosMais.map((destino) => renderItem(destino, destinoAtual === destino))}
           </nav>
+          <div className="shell__emblema shell__emblema--sol" aria-hidden="true">
+            <IconePixel nome="sol" familia="sol" tamanho={sidebarAberta ? 56 : 36} />
+            <span className="shell__emblema-nome">Solares</span>
+          </div>
           <button
             type="button"
             className="shell__toggle"

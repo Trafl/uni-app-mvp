@@ -3,7 +3,6 @@ import {
   buscarBonus,
   buscarFichaSistema,
   buscarMaestriasResumo,
-  formatarInteiro,
   montarVisaoCalculo,
   salvarFichaSistema,
   type FichaSistema,
@@ -14,6 +13,7 @@ import { IconePixel } from '../../ui/IconePixel';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { EstrelasReset } from './EstrelasReset';
 import { SeloFaccao } from './SeloFaccao';
+import { AnelRecurso } from './AnelRecurso';
 import './CabecalhoFicha.css';
 
 type Props = {
@@ -147,7 +147,7 @@ export function CabecalhoFicha({
         </div>
         <div className="cabecalho-ficha__detalhes">
           <span className="cabecalho-ficha__classe">
-            {sistema.classe_tipo === 'fisico' ? '⚔ Físico' : '✨ Mágico'}
+            {sistema.classe_tipo === 'fisico' ? 'Físico' : 'Mágico'}
           </span>
           <span className="cabecalho-ficha__nivel">
             Nível {sistema.nivel}
@@ -157,37 +157,15 @@ export function CabecalhoFicha({
       </div>
 
       <div className="cabecalho-ficha__recursos">
-        {RECURSOS.map((recurso) => {
-          const atual = atuais[recurso];
-          const maximo = maximos[recurso];
-          const pct = maximo > 0 ? Math.min(100, Math.max(0, (atual / maximo) * 100)) : 0;
-          return (
-            <div key={recurso} className="recurso-barra">
-              <div className="recurso-barra__rotulo">
-                <span className="recurso-barra__nome">
-                  <IconePixel nome={NOME_ICONE[recurso]} familia={FAMILIA_RECURSO[recurso]} tamanho={16} />
-                  {ROTULO_RECURSO[recurso]}
-                </span>
-                <span className="recurso-barra__valores">
-                  {formatarInteiro(atual)} / {formatarInteiro(maximo)}
-                </span>
-              </div>
-              <div
-                className="recurso-barra__progresso"
-                role="progressbar"
-                aria-valuenow={atual}
-                aria-valuemin={Math.min(0, atual)}
-                aria-valuemax={maximo}
-                aria-label={`${ROTULO_RECURSO[recurso]} atual`}
-              >
-                <div
-                  className={`recurso-barra__preenchimento recurso-barra__preenchimento--${recurso}`}
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-            </div>
-          );
-        })}
+        {RECURSOS.map((recurso) => (
+          <AnelRecurso
+            key={recurso}
+            recurso={recurso}
+            rotulo={ROTULO_RECURSO[recurso]}
+            atual={atuais[recurso]}
+            maximo={maximos[recurso]}
+          />
+        ))}
       </div>
 
       {podeEditar && (

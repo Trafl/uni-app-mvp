@@ -74,7 +74,7 @@ Regras:
 
 - **Molduras:** cantos recortados em degraus de 2 a 4 px, borda de 1 a 2 px em `--sol-700` ou `--lua-800`, sombra interna suave. Implementação com SVG de 9 fatias ou `clip-path`.
 - **Ícones:** grade de 16 ou 24 px, pixel-perfect, para navegação e recursos. Em tamanhos maiores aceita-se vetor com contorno pixelado.
-- **Ilustrações pixel:** cabeçalhos de seção, estados vazios, avatar padrão. No máximo uma ilustração visível por tela.
+- **Ilustrações pixel:** cabeçalhos de seção, estados vazios, avatar padrão. ~~No máximo uma ilustração visível por tela.~~ Revisto na F14.2 (dono, 20/12/2026): céu estrelado, cabeçalho ilustrado da ficha e os emblemas Lunares e Solares na barra lateral convivem; o modo sóbrio tira todos.
 - **Emblemas de Sol e Lua:** desenhos próprios, no estilo dos emblemas de referência. O Sol tem raios alternados e anel central. A Lua é um crescente com crateras e estrelas. Estilo aprovado no rascunho v2 (`icones-pixel-rascunho-v2.html`).
 - **Ícones:** grade de 24 × 24, com contorno escuro, luz no topo e sombra embaixo e à direita, em quatro tons da mesma família de cor.
 - **Fundo:** céu noturno com sol e lua em baixa densidade de detalhe.

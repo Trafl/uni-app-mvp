@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { salvarFichaSistema, type CamposEnergia, type FichaSistema } from './calculo';
+import { OrbitasEnergia } from './OrbitasEnergia';
 
 type Props = {
   personagemId: string;
@@ -106,6 +107,7 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false,
   return (
     <section className="bloco-energia">
       {mostrarTitulo && <h2>Energia</h2>}
+      <OrbitasEnergia nivel={sistema.nivel_energetico} categoria={sistema.categoria_energia} tetoPm={sistema.teto_pm} />
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Energia salva.</p>}
       <div className="recursos-grade">

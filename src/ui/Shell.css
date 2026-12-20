@@ -4,8 +4,20 @@
 .shell {
   display: grid;
   min-height: 100vh;
-  background: var(--noite-950);
+  /* Céu estrelado da proposta D (F14.2); liso no modo sóbrio. */
+  background-color: var(--noite-950);
+  background-image: var(--ceu-estrelas), var(--ceu-nebulosa);
+  background-size: var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho),
+    var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho), 100% 100%, 100% 100%;
   color: var(--texto);
+}
+
+/* Pílula do destino ativo (F14.2): contorno claro da Lua, sem mudar o tamanho. */
+.shell__item--ativo,
+.shell__barra-item--ativo,
+.shell__mais-item--ativo,
+.shell__mais-trigger--ativo {
+  box-shadow: inset 0 0 0 1px var(--lua-300);
 }
 
 /* ===== Desktop (>= 1024px) ===== */
@@ -18,11 +30,52 @@
   .shell__sidebar {
     display: flex;
     flex-direction: column;
-    background: var(--noite-900);
-    border-right: 1px solid var(--noite-800);
+    /* Da Lua (alto) ao Sol (pé), como Lunares e Solares (F14.2). */
+    background: linear-gradient(180deg, rgba(42, 31, 85, 0.85), rgba(12, 10, 29, 0.6) 45%, rgba(60, 36, 10, 0.55));
+    border-right: 1px solid var(--moldura-borda);
     transition: width 180ms ease;
     overflow: hidden;
     z-index: 10;
+    /* Presa à altura da janela: Lunares no alto e Solares no pé sempre à
+       vista; só os destinos rolam se não couberem. */
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    align-self: start;
+  }
+
+  .shell__sidebar .shell__nav {
+    overflow-y: auto;
+  }
+
+  .shell__emblema {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espaco-1);
+    padding: var(--espaco-5) var(--espaco-2) var(--espaco-3);
+    font-family: var(--fonte-titulo);
+    font-size: var(--texto-xl);
+    font-weight: 700;
+  }
+
+  .shell__emblema--lua {
+    color: var(--lua-300);
+    border-bottom: 1px solid rgba(196, 181, 255, 0.25);
+  }
+
+  .shell__emblema--sol {
+    color: var(--sol-300);
+    border-top: 1px solid rgba(245, 166, 35, 0.3);
+    padding: var(--espaco-3) var(--espaco-2) var(--espaco-5);
+  }
+
+  .shell__sidebar--fechada .shell__emblema-nome {
+    display: none;
+  }
+
+  html[data-sobrio='true'] .shell__emblema {
+    display: none;
   }
 
   .shell__sidebar--aberta {
@@ -31,27 +84,6 @@
 
   .shell__sidebar--fechada {
     --sidebar-largura: 72px;
-  }
-
-  /* Ilustração da era (UI.9) na barra lateral: a única da tela.
-     Decorativa (pseudo-elemento, fora da árvore de acessibilidade). */
-  .shell__sidebar .shell__nav::after {
-    content: '';
-    display: var(--ilustracao-exibir);
-    flex: none;
-    width: 96px;
-    height: 96px;
-    /* Logo abaixo dos destinos: a barra acompanha a altura da página, e no
-       pé dela a ilustração ficaria fora da tela. */
-    margin: var(--espaco-6) auto 0;
-    background: var(--ilustracao-era) center / contain no-repeat;
-    image-rendering: pixelated;
-    opacity: 0.85;
-  }
-
-  .shell__sidebar--fechada .shell__nav::after {
-    width: 48px;
-    height: 48px;
   }
 
   .shell__nav {
@@ -66,9 +98,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: 10px 14px;
     border: none;
-    border-radius: 8px;
+    border-radius: 24px;
     background: transparent;
     color: var(--texto-suave);
     font-family: var(--fonte-texto);
@@ -91,8 +123,9 @@
   }
 
   .shell__item--ativo {
-    background: var(--lua-800);
-    color: var(--lua-300);
+    background: linear-gradient(90deg, rgba(139, 108, 255, 0.45), rgba(139, 108, 255, 0.12));
+    color: var(--texto);
+    font-weight: 600;
   }
 
   .shell__icone {
@@ -227,8 +260,9 @@
   }
 
   .shell__item--ativo {
-    background: var(--lua-800);
-    color: var(--lua-300);
+    background: linear-gradient(90deg, rgba(139, 108, 255, 0.45), rgba(139, 108, 255, 0.12));
+    color: var(--texto);
+    font-weight: 600;
   }
 
   .shell__icone {
@@ -391,8 +425,8 @@
     grid-template-columns: repeat(5, 1fr);
     position: sticky;
     bottom: 0;
-    background: var(--noite-900);
-    border-top: 1px solid var(--noite-800);
+    background: linear-gradient(180deg, var(--noite-900), var(--noite-950));
+    border-top: 1px solid var(--moldura-borda);
     padding: 4px 4px env(safe-area-inset-bottom, 4px);
     z-index: 100;
     box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
@@ -430,11 +464,13 @@
   }
 
   .shell__barra-item--ativo {
-    color: var(--lua-300);
+    background: linear-gradient(180deg, rgba(139, 108, 255, 0.4), rgba(139, 108, 255, 0.12));
+    color: var(--texto);
+    border-radius: 16px;
   }
 
   .shell__barra-item--ativo .shell__icone {
-    color: var(--lua-500);
+    color: var(--lua-300);
   }
 
   .shell__icone {

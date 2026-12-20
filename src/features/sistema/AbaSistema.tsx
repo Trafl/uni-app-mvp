@@ -162,7 +162,7 @@ function SecaoPdfs({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <Secao titulo="PDFs do sistema" nivelTitulo={3} className="sistema-secao">
+    <Secao titulo="PDFs do sistema" nivelTitulo={3} className="moldura-joias sistema-secao">
       {mestre && (
         <form
           className="sistema-upload"
@@ -270,7 +270,7 @@ function SecaoAtalhos({
   const [editando, setEditando] = useState<string | null>(null);
 
   return (
-    <Secao titulo="Atalhos de referência" nivelTitulo={3} className="sistema-secao">
+    <Secao titulo="Atalhos de referência" nivelTitulo={3} className="moldura-joias sistema-secao">
       {atalhos.length === 0 ? (
         <Estado
           tipo="vazio"
@@ -473,7 +473,7 @@ function SecaoBackup({ papel }: { papel: Papel }) {
   };
 
   return (
-    <Secao titulo="Backup" nivelTitulo={3} className="sistema-secao">
+    <Secao titulo="Backup" nivelTitulo={3} className="moldura-joias sistema-secao">
       <p className="texto-suave">
         Baixa um arquivo ZIP com tudo o que você pode ver: dados em JSON,
         documentos e conhecimentos em Markdown e a pasta de imagens.
@@ -496,7 +496,7 @@ function SecaoBackup({ papel }: { papel: Papel }) {
 function SecaoAjuda({ papel }: { papel: Papel }) {
   const [aberta, setAberta] = useState(false);
   return (
-    <Secao ariaLabel="Ajuda" className="sistema-secao">
+    <Secao ariaLabel="Ajuda" className="moldura-joias sistema-secao">
       <button
         type="button"
         className="botao--secundario"

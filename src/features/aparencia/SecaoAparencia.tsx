@@ -15,8 +15,8 @@ import {
 import './Aparencia.css';
 
 const DESCRICAO_ERA: Record<Era, string> = {
-  medieval: 'Molduras douradas em degrau e filete com losango.',
-  cosmico: 'Linha fina metálica e filete com órbita.',
+  medieval: 'Castelo no cabeçalho da ficha, filete e joias em losango.',
+  cosmico: 'Planeta no cabeçalho da ficha, filete com órbita e joias em estrela.',
 };
 
 // Aparência (UI.9) na aba Sistema: era visual e modo sóbrio do próprio
@@ -62,7 +62,7 @@ export function SecaoAparencia() {
   }
 
   return (
-    <Secao titulo="Aparência" nivelTitulo={3} className="sistema-secao aparencia">
+    <Secao titulo="Aparência" nivelTitulo={3} className="moldura-joias sistema-secao aparencia">
       <fieldset className="aparencia__grupo">
         <legend>Era visual</legend>
         {ERAS.map((era) => (
@@ -89,7 +89,7 @@ export function SecaoAparencia() {
         />
         <span>
           <strong>Modo sóbrio</strong>
-          <small>Tira molduras e ilustrações; mantém cores e letras.</small>
+          <small>Tira o céu, as ilustrações e os brilhos; mantém cores, letras e molduras simples.</small>
         </span>
       </label>
       {salvo && <p className="texto-suave" role="status">Aparência salva.</p>}

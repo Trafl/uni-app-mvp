@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
 import { DADOS } from './regras/tabelas';
 import type { Passivos } from './regras/passivos';
+import { RadarAtributos } from './RadarAtributos';
+import './Atributos.css';
 
 type Props = {
   personagemId: string;
@@ -96,13 +98,24 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo, re
       {mostrarTitulo && <h2>Atributos</h2>}
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Atributos salvos.</p>}
+      <div className="editor-atributos__corpo">
+      <RadarAtributos
+        pontos={rascunho.map((a) => ({
+          codigo: a.codigo,
+          valor: /^-?\d+$/.test(a.valorTexto.trim()) ? Number.parseInt(a.valorTexto.trim(), 10) : 0,
+          principal: a.principal,
+        }))}
+      />
       <div className="atributos-grade">
         {rascunho.map((atributo) => {
           const calc = calculados.get(atributo.codigo);
           return (
             <div key={atributo.codigo} className={`atributo-card${atributo.principal ? ' atributo-card--principal' : ''}`}>
-              <span className="atributo-card__codigo">{atributo.codigo}</span>
-              <label className="atributo-card__campo">
+              <span className="atributo-card__topo">
+                <span className="atributo-card__codigo">{atributo.codigo}</span>
+                {atributo.principal && <span className="atributo-card__estrela" aria-hidden="true">✦</span>}
+              </span>
+              <label className="atributo-card__campo atributo-card__campo--valor">
                 <span>Valor</span>
                 <input
                   type="text"
@@ -160,6 +173,7 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo, re
             </div>
           );
         })}
+      </div>
       </div>
       {!readOnly && (
         <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>

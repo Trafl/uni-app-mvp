@@ -12,7 +12,6 @@
   gap: var(--espaco-3, 12px);
   flex-wrap: wrap;
   padding: var(--espaco-3, 12px) 0;
-  border-bottom: 1px solid var(--borda, #ddd);
 }
 
 /* Fileira de sub-abas fixa logo abaixo do cabeçalho da ficha ao rolar, para
@@ -22,9 +21,12 @@
   position: sticky;
   top: var(--altura-cabecalho-ficha, 0px);
   z-index: 90;
-  background: var(--fundo, #fff);
-  padding-block: var(--espaco-2, 8px);
-  box-shadow: 0 1px 0 var(--borda, #ddd);
+  /* Barra de pílulas na moldura dourada (F14.2). Opaca: gruda ao rolar. */
+  padding: var(--espaco-2);
+  background: var(--noite-900);
+  border: 1px solid var(--moldura-borda);
+  border-radius: 40px;
+  box-shadow: var(--moldura-sombra);
 }
 
 .subabas-ficha__acoes {
@@ -74,8 +76,6 @@
   .subabas-ficha .abas--horizontal .abas__nav {
     overflow-x: auto;
     flex-wrap: nowrap;
-    padding-bottom: var(--espaco-2, 8px);
-    margin-bottom: calc(var(--espaco-2, 8px) * -1);
     scrollbar-width: thin;
     scrollbar-color: var(--borda, #ccc) transparent;
   }

@@ -40,7 +40,7 @@ test('ficha do jogador: preencher atributos, ver passivos e restaurar versão', 
   await expect(page.getByRole('heading', { name: 'Passivos' })).toBeVisible();
   // O layout salvo (fichaLayout.spec) pode trazer os painéis recolhidos.
   await page.getByRole('button', { name: /Expandir tudo/ }).click();
-  await expect(page.getByRole('cell', { name: 'Poder total' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Passivos' }).getByText('Poder total')).toBeVisible();
 
   // Preenche um atributo e salva.
   const cartaoFor = cartaoAtributo(page, 'FOR');
