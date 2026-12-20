@@ -120,7 +120,14 @@ export function App() {
         setDestinoAtual(destinoPadrao(papel));
       })
       .catch((e: unknown) => {
-        if (ativo) setEstado({ status: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
+        // O erro do Supabase (PostgrestError) não é um Error, mas tem message.
+        const mensagem =
+          e instanceof Error
+            ? e.message
+            : typeof e === 'object' && e !== null && 'message' in e && typeof e.message === 'string'
+              ? e.message
+              : String(e);
+        if (ativo) setEstado({ status: 'erro', mensagem });
       });
     return () => {
       ativo = false;
