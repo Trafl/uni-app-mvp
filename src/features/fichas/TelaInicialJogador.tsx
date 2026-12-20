@@ -1,12 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { FichaCompleta } from './FichaCompleta';
-import { AbaItensFicha } from './AbaItensFicha';
-import { AbaConhecimentosFicha } from './AbaConhecimentosFicha';
-import { AbaRelacoesFicha } from './AbaRelacoesFicha';
-import { AbaPersonagensJogador } from './AbaPersonagensJogador';
-import { AbaSistema } from '../sistema/AbaSistema';
-import { AbaChat } from '../chat/AbaChat';
 import { OuvinteChat } from '../chat/OuvinteChat';
 import { AvisosJogador } from './AvisosJogador';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
@@ -14,9 +8,18 @@ import type { Papel } from '../auth/papel';
 import { BotaoAjudaAba } from '../ajuda/BotaoAjuda';
 import type { ChaveGuiaAba } from '../ajuda/guias';
 import type { DestinoJogador } from '../../ui/Shell';
-import { Estado } from '../../ui/Estado';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import './Anotacoes.css';
+
+// Abas fora da Ficha carregam sob demanda (spec de interface: aba inativa não
+// monta; UI.10: a ficha abre sem baixar chat, backup, lore etc.).
+const AbaItensFicha = lazy(() => import('./AbaItensFicha').then((m) => ({ default: m.AbaItensFicha })));
+const AbaConhecimentosFicha = lazy(() => import('./AbaConhecimentosFicha').then((m) => ({ default: m.AbaConhecimentosFicha })));
+const AbaRelacoesFicha = lazy(() => import('./AbaRelacoesFicha').then((m) => ({ default: m.AbaRelacoesFicha })));
+const AbaPersonagensJogador = lazy(() => import('./AbaPersonagensJogador').then((m) => ({ default: m.AbaPersonagensJogador })));
+const AbaSistema = lazy(() => import('../sistema/AbaSistema').then((m) => ({ default: m.AbaSistema })));
+const AbaChat = lazy(() => import('../chat/AbaChat').then((m) => ({ default: m.AbaChat })));
 
 const GUIA_POR_DESTINO: Record<DestinoJogador, ChaveGuiaAba> = {
   ficha: 'ficha-jogador',
@@ -222,7 +225,7 @@ export function TelaInicialJogador({
       <div className="ajuda-aba__topo">
         <BotaoAjudaAba guia={GUIA_POR_DESTINO[destinoAtual] ?? 'ficha-jogador'} />
       </div>
-      {renderConteudo()}
+      <Suspense fallback={<EstadoCarregando mensagem="Carregando..." />}>{renderConteudo()}</Suspense>
     </>
   );
 }

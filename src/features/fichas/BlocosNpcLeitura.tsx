@@ -85,7 +85,7 @@ export function PassivosNpc({ visao }: { visao: VisaoCalculo }) {
   return (
     <section className="ficha-npc-leitura__secao">
       <h2>Passivos</h2>
-      <table className="tabela-passivos">
+      <table className="tabela-passivos" tabIndex={0} aria-label="Passivos">
         <thead>
           <tr>
             <th>Campo</th>

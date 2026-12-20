@@ -31,7 +31,7 @@ function fmt(campo: string, valor: number | null): string {
 export function BlocoPassivos({ personagemId, visao, bonus, onBonusMudou, readOnly = false, comBonus = true }: Props) {
   return (
     <section className="bloco-passivos">
-      <table className="tabela-passivos">
+      <table className="tabela-passivos" tabIndex={0} aria-label="Passivos">
         <thead>
           <tr>
             <th>Campo</th>

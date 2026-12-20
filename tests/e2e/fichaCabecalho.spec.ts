@@ -42,6 +42,8 @@ test('ficha: painel Caminhos em Habilidades', async ({ page }) => {
   await abrirFichaJogador(page);
 
   await page.getByRole('tab', { name: 'Habilidades' }).click();
+  // O layout salvo (fichaLayout.spec) pode trazer os painéis recolhidos.
+  await page.getByRole('button', { name: /Expandir tudo/ }).click();
   await expect(page.getByLabel(/^Nível de domínio de /).first()).toBeVisible();
   await expect(page.getByLabel(/^Nível de domínio de /)).toHaveCount(12);
 });
@@ -78,7 +80,8 @@ test('ficha: sub-abas trocam pelo teclado (UI.3)', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await expect(habilidades).toBeFocused();
   await expect(habilidades).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByLabel(/^Nível de domínio de /).first()).toBeVisible();
+  // O painel pode vir recolhido do layout salvo: basta estar na sub-aba.
+  await expect(page.getByLabel(/^Nível de domínio de /).first()).toBeAttached();
   await page.keyboard.press('End');
   await expect(page.getByRole('tab', { name: 'Versões' })).toBeFocused();
   await page.keyboard.press('Home');

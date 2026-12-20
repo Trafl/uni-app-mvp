@@ -37,7 +37,7 @@ export function ColaDeMesa() {
         ataque, usa FOR.
       </p>
       <div className="cola-mesa__grade">
-        <table className="tabela-passivos">
+        <table className="tabela-passivos" tabIndex={0} aria-label="Dados de ataque">
           <thead>
             <tr>
               <th>Dado</th>
@@ -57,7 +57,7 @@ export function ColaDeMesa() {
             ))}
           </tbody>
         </table>
-        <table className="tabela-passivos">
+        <table className="tabela-passivos" tabIndex={0} aria-label="Tipos de ação">
           <thead>
             <tr>
               <th>Tipo de ação</th>
