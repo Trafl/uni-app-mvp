@@ -85,13 +85,18 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
     await paginaDono.goto('/');
 
     const formCriacao = paginaDono.locator('#nome-personagem');
-    const painelLiberacao = paginaDono.getByRole('heading', { name: 'Liberação da ficha' });
-    await expect(formCriacao.or(painelLiberacao).first()).toBeVisible();
+    const nomeFicha = paginaDono.locator('.cabecalho-ficha__nome');
+    await expect(formCriacao.or(nomeFicha).first()).toBeVisible();
     if (await formCriacao.isVisible()) {
       await formCriacao.fill('PC de teste liberação');
       await paginaDono.getByRole('button', { name: 'Criar ficha' }).click();
-      await expect(painelLiberacao).toBeVisible();
     }
+    // A liberação do PC fica na sub-aba Versões (pedido do dono, 20/12/2026).
+    await expect(nomeFicha).toBeVisible();
+    const painelLiberacao = paginaDono.getByRole('heading', { name: 'Liberação da ficha' });
+    await expect(painelLiberacao).toHaveCount(0);
+    await paginaDono.getByRole('tab', { name: 'Versões' }).click();
+    await expect(painelLiberacao).toBeVisible();
 
     // Painel de liberação: adiciona o destinatário pelo e-mail.
     await paginaDono.getByLabel('E-mail do jogador').fill(DESTINATARIO);

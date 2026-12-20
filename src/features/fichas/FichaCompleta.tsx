@@ -325,12 +325,16 @@ export function FichaCompleta({
           </div>
         )}
 
-        {/* Liberação da ficha no fim, depois das sub-abas (pedido do dono, 19/12/2026). */}
+        {/* Liberação da ficha: a do NPC no fim, depois das sub-abas (pedido do
+            dono, 19/12/2026); a do PC só na sub-aba Versões, junto das
+            versões (pedido do dono, 20/12/2026). */}
         <div className="ficha-completa__liberacao">
           {tipoPersonagem === 'NPC' && papel === 'mestre' && (
             <PainelLiberacaoNpc personagemId={personagem.id} />
           )}
-          {tipoPersonagem === 'PC' && <PainelLiberacaoPc personagemId={personagem.id} />}
+          {tipoPersonagem === 'PC' && subAbaAtiva === 'versoes' && (
+            <PainelLiberacaoPc personagemId={personagem.id} />
+          )}
         </div>
       </main>
     </div>
