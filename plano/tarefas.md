@@ -354,7 +354,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F6.8** Arrastar um evento na linha do tempo, mudando só a posição dele.
   - *Pronto quando:* os outros eventos mantêm a posição.
   - *Situação:* Concluída em 19/12/2026. Linhas da linha do tempo são `draggable`; a metade da linha decide antes/depois e `calcularPosicionamento` grava só o `posicao_ano` do evento arrastado — os demais só mudam quando há redistribuição por posições apertadas (mesma regra da F6.7). E2E confirma a inversão de ordem ao arrastar.
-- [ ] **F6.9** Suíte de permissão de lore: links, liberação, linha do tempo e regra de "um link não libera nada".
+- [x] **F6.9** Suíte de permissão de lore: links, liberação, linha do tempo e regra de "um link não libera nada".
   - *Pronto quando:* todos os testes passam.
   - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Nova suíte `supabase/tests/testes_lore.sql`, com 34 verificações, todas passando no Supabase local. É reexecutável e limpa as próprias fixtures (prefixo `f69`) no início e no fim. Só testes: nenhuma regra mudou.
     - **Liberação:** a recursiva cobre filhos, netos e documentos criados depois. "Só o nó" mostra a pasta sem os filhos. Outra jogadora não vê a lore nem as liberações da dona. Revogar tira a subárvore na hora. Lore não é liberada para NPC.
@@ -448,7 +448,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F12. Fechamento
 
-- [ ] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça, poder total e cálculo de passivos e recursos (spec 13).
+- [x] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça, poder total e cálculo de passivos e recursos (spec 13).
   - *Pronto quando:* todos passam.
   - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.**
     - **Já cobertos antes desta tarefa:**
@@ -465,7 +465,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
     - **Checks:** 261 testes unitários (eram 234, são 27 novos), `tsc` e build.
 - [ ] **F12.2** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime de verdade.
   - *Pronto quando:* todos os testes passam no projeto real.
-- [ ] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
+- [x] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
   - *Pronto quando:* todos passam no preview da Vercel.
   - *Situação:* fluxos completos no Supabase local em 19/12/2026. **Validada pelo dono em 19/12/2026.** **Falta rodar no preview da Vercel**, que depende da F0.7 (⚠).
     - **Já cobertos por E2E antes desta tarefa:**
@@ -500,7 +500,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
     - Os fluxos são login, criação de ficha, upload inválido, texto com imagem na lore, liberação de lore e de PC, versões e chat. `npm run test:e2e` continua só no Chromium, com a suíte inteira.
     - **Resultado:** 52/52 nos quatro. A única falha da primeira rodada era do teste: no celular, "Relações" fica no menu Mais, e o `liberacaoPc.spec` passou a usar `irPara`.
     - **Pendente manual (⚠):** Firefox no Android, um Android real e o Safari no macOS. O WebKit aproxima o Safari, mas não o substitui.
-- [ ] **F12.5** Revisão final dos manuais e da spec.
+- [x] **F12.5** Revisão final dos manuais e da spec.
   - *Pronto quando:* a spec e o README batem com o que está rodando.
   - *Situação:* revisão feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Conferido contra o código e as telas da UI.10.
     - **README:**
@@ -602,7 +602,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F14. Pedidos do dono antes do deploy
 
-- [ ] **F14.1** Importar ficha de PC ou NPC por JSON, com um playbook `.md` para a IA montar o JSON a partir de fichas em qualquer formato (pedido do dono, 20/12/2026).
+- [x] **F14.1** Importar ficha de PC ou NPC por JSON, com um playbook `.md` para a IA montar o JSON a partir de fichas em qualquer formato (pedido do dono, 20/12/2026).
   - *Decisões do dono:* a importação sempre cria uma ficha nova e nunca substitui. O mestre importa PC (sempre atrelado ao e-mail de um jogador; ao entrar, o jogador já cai nessa ficha e não cria outra) ou NPC. Revisão de 20/12/2026: o jogador sem PC ativo também importa o próprio PC, mas nunca NPC.
   - *Pronto quando:* o mestre baixa o playbook, cola o JSON que a IA mandou no chat, confere o resumo e importa; JSON inválido mostra todos os problemas e não grava nada.
   - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
@@ -624,7 +624,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
       - E2E `importacaoFicha.spec`: NPC pelo mestre, PC pelo jogador sem PC (NPC recusado), erro listado e playbook servido;
       - build, 280 testes unitários e E2E completo 74/74;
       - 390 px com alvos de 44 px.
-- [ ] **F14.2** Propostas de design mais próximas das referências do dono: fundo estrelado, molduras ornamentadas, cabeçalho ilustrado com Sol e Lua, abas com ícones e cartões com cantos decorados (pedido do dono, 20/12/2026).
+- [x] **F14.2** Propostas de design mais próximas das referências do dono: fundo estrelado, molduras ornamentadas, cabeçalho ilustrado com Sol e Lua, abas com ícones e cartões com cantos decorados (pedido do dono, 20/12/2026).
   - *Pronto quando:* o dono escolhe uma das propostas para implementar.
   - *Escolha do dono (20/12/2026):* mistura. Do A, o acabamento dos componentes (molduras, abas, barra Lunari/Solari) e os quadros de atributo; do B, o radar dos atributos, as órbitas da energia e Vida/Estamina/PM em anéis com porcentagem; do C, os cartões redondos de itens e conhecimentos. Passivos do B ficaram simples demais: viram cartões com ícone, valor e origem.
   - *Aprovação (20/12/2026):* proposta D aprovada. Ilustrações liberadas (céu, cabeçalho ilustrado e Lunares/Solares na barra lateral), com os nomes corrigidos para **Lunares** e **Solares**. A D vira a base de todas as eras: a era troca só a ilustração do cabeçalho (castelo ou planeta) e a joia dos cantos (losango ou estrela).
@@ -640,7 +640,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Textos:* descrições das eras em Aparência, ajuda do jogador (anéis, radar, órbitas; modo sóbrio), spec e contexto de interface (a regra de uma ilustração por tela caiu).
   - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
 
-- [ ] **F14.3** Nível de ameaça mais expressivo: em vez da bolinha de cor, uma leitura que represente o perigo (pedido do dono, 20/12/2026).
+- [x] **F14.3** Nível de ameaça mais expressivo: em vez da bolinha de cor, uma leitura que represente o perigo (pedido do dono, 20/12/2026).
   - *Limite:* a fórmula da cor de ameaça não muda; o valor de −1 a 1 do banco vira faixas com nome, cor e caveiras.
   - *Pronto quando:* o dono escolhe entre brasão de caveiras, medidor e aura de perigo (ou uma combinação), aprova os nomes e limites das faixas, e o indicador aparece nas listas, nas relações e no cabeçalho da ficha.
   - *Escolha do dono (20/12/2026):* brasão de caveiras + aura no cartão, com as faixas sugeridas.
