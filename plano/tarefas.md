@@ -502,6 +502,28 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
     - **Pendente manual (⚠):** Firefox no Android, um Android real e o Safari no macOS. O WebKit aproxima o Safari, mas não o substitui.
 - [ ] **F12.5** Revisão final dos manuais e da spec.
   - *Pronto quando:* a spec e o README batem com o que está rodando.
+  - *Situação:* revisão feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Conferido contra o código e as telas da UI.10.
+    - **README:**
+      - **Manual do jogador:**
+        - navegação nova (barra e Mais);
+        - a Ficha com cabeçalho (Vida, Estamina e PM) e as sub-abas Resumo, Habilidades, Itens, Anotações e Versões;
+        - painéis, cadeado do layout e Liberação da ficha no fim;
+        - Personagens e Relações em Mais;
+        - criar e reivindicar itens;
+        - Conhecimentos no lugar de "Lore";
+        - Sistema com Aparência (eras e modo sóbrio, salva na conta) e Sair.
+      - **Versões:** o texto dizia que só o mestre salvava. Na verdade o dono salva e restaura enquanto o PC está ativo, e ficam as 5 mais recentes.
+      - **Manual do mestre:** navegação, abas PCs/NPCs/Contas, Referência de ameaça e selo de facção.
+      - **Nova seção Testes:** unitários, E2E e a matriz de navegadores.
+    - **Ajuda na tela (`ajuda.ts`):** o mesmo ajuste, em versão curta. Ficam os títulos e o texto que o `sistema.spec` confere.
+    - **Spec de interface:**
+      - Personagens entra no Mais do jogador;
+      - Contas entra em Fichas do mestre;
+      - Sair fica só em Sistema;
+      - a sub-aba Anotações também mostra seções e "Citado em";
+      - a Liberação fica no fim da ficha.
+    - **Spec do produto v1.39:** sem mudança. A lista do que os manuais cobrem continua valendo.
+    - **Pendente:** quando a F0.7 estiver feita, conferir o README contra o deploy da Vercel.
 
 ## F13. Interface (spec de interface v1.0)
 
