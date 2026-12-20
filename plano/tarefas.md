@@ -664,7 +664,7 @@ Pedido do dono em 20/12/2026. Hoje o bônus do equipamento é texto livre ("+300
 
 **Decisões do dono (20/12/2026):**
 - **Base:** todo efeito de equipamento entra em cima da base. Fixo soma na base; porcentagem é sobre a base, sem nenhum equipamento: atributo base, e passivo calculado com os atributos base, sem bônus (o +CON de outro equipamento não aumenta a base de um +10% de HP).
-- **Dano:** o dado e os efeitos de dano da arma só valem na ação em que a arma é usada. Não somam na ficha: cada arma mostra o próprio dano.
+- **Dano:** o dado e os efeitos de dano da arma só valem na ação em que a arma é usada. Não somam na ficha. O dano e as rolagens são feitos fora do app: o app só mostra o dado, o atributo do dano e os efeitos de dano como informação da arma (dono, 20/12/2026).
 - **Limites:** sem limite de equipamentos ativos, por enquanto.
 - **Itens comuns:** não têm efeito. Item com efeito é equipamento.
 - **Defesa:** vira efeito sobre a redução de dano (física ou mágica).
@@ -685,10 +685,8 @@ Pedido do dono em 20/12/2026. Hoje o bônus do equipamento é texto livre ("+300
   - *Checks:* `tsc`; `npm run build`; 317 testes unitários (3 novos em `efeitosItem.test.ts`); E2E novo `efeitosEquipamento.spec.ts` (mestre cria no armazém, adiciona e remove efeitos, entrega; jogador vê a origem no HP e na CON, não edita, e ao desativar os efeitos saem). E2E completo 76/76. Visual a 390 px sem rolagem lateral (editor do mestre no Armazém; HP 43.200 + 4.170 de equipamento; redução física 18,9% + 2,0%; CON equipada 630).
   - *Situação:* feita em 20/12/2026, **Validada pelo dono em 20/12/2026.**
 
-- [ ] **F15.3** Dano por arma.
-  - *Escopo:* cartão por arma ativa com o dano máximo pela fórmula do Códice (cap. 3): (rolagem do ataque + rolagem da arma) × multiplicador do atributo da arma, mais os efeitos de dano da arma. Vale só para a ação com aquela arma; nada soma na ficha.
-  - *Pronto quando:* o dano bate com exemplos do Códice conferidos pelo dono.
-  - *Situação:* depende da F15.1. Exemplos de conferência a pedir ao dono.
+- [x] ~~**F15.3** Dano por arma.~~ **Fora do app.**
+  - *Situação:* descartada pelo dono em 20/12/2026: o dano da arma e as rolagens de dados são feitos fora do app e não mudam a ficha, então o app não calcula o dano. Continua como está: a arma mostra o dado, o atributo do dano e os efeitos de dano como informação (F15.2).
 
 - [ ] **F15.4** Migração dos textos de bônus e ajustes em volta.
   - *Escopo:* sugerir efeitos a partir dos textos que existem ("+300 CON", "+25%"), com confirmação do mestre item a item; o que não for lido fica como texto. Versões, importação por JSON (e o playbook), backup e liberação levam os efeitos. Ajuda, manuais e spec.
