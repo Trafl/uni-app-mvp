@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/supabase';
+import { descartarLeiturasFicha } from './leiturasFicha';
 
 export type VersaoFicha = {
   id: string;
@@ -29,6 +30,7 @@ export async function salvarVersao(personagemId: string, nome: string): Promise<
 }
 
 export async function restaurarVersao(versaoId: string): Promise<void> {
+  descartarLeiturasFicha();
   const { error } = await supabase.rpc('restaurar_versao', { p_versao: versaoId });
   if (error) throw error;
 }

@@ -582,6 +582,15 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
       - o pacote inicial caiu de 945 kB para 271 kB;
       - com sessão, o código da tela começa a baixar junto com a consulta do papel, usando o papel da última visita só como dica.
     - **Ficha a frio:** com sessão mas sem cache, ainda leva cerca de 3,5 a 4 s no Supabase local (HTTP/1.1, 6 conexões). A ficha dispara cerca de 20 consultas, com `ficha_sistema`, atributos, bônus e maestrias repetidos por painel. Deduplicar fica como melhoria futura.
+      - **Melhoria feita em 19/12/2026. Validada pelo dono em 19/12/2026.**
+        - **O que mudou:** as leituras em andamento da ficha passaram a ser compartilhadas (`leiturasFicha.ts`). Ao abrir, a ficha faz 13 requisições em vez de 27, sem nenhuma repetida. Não há cache: quem recarrega depois de salvar busca de novo, e toda gravação nessas tabelas (e a restauração de versão) descarta as leituras em andamento.
+        - **Resultado no LCP:** sem cache, em 4G e com CPU 4×, a ficha continua em cerca de 3,6 s, com ou sem a mudança. As repetições não eram o gargalo.
+        - **Para onde vai o tempo:** baixar e executar cerca de 200 kB de JavaScript comprimido em cadeia (`index`, `Shell`, tela do jogador e o bloco da ficha). Inclui o Dexie do chat, cerca de 32 kB comprimido, que carrega no início por causa do contador de não lidas e do ouvinte do chat.
+        - **Antes de mexer no código:** medir no deploy da Vercel (F0.7). Com HTTP/2 e CDN, o número real deve ser outro.
+        - **Checks:**
+          - 266 testes unitários, 5 deles novos (`leiturasFicha.test.ts`);
+          - E2E 70/71: o `fichaCabecalho.spec` (facção) contava duas leituras depois de salvar e agora espera uma. Depois do ajuste, 18/18 em 3 repetições;
+          - build.
     - **Bug corrigido no tablet (768 px):** o menu "Mais" ficava embaixo do cabeçalho fixo da ficha e não fechava ao escolher um destino.
     - **Screenshots:** 14 telas em 390, 768 e 1280 px, em `plano/ui10-capturas/`, sem versionar.
     - **Checks:**

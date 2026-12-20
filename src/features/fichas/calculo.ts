@@ -6,6 +6,7 @@ import { calcularPassivos, type Passivos } from './regras/passivos';
 import { calcularRecursos, type Recursos } from './regras/recursos';
 import type { AtributoEntrada, ClasseTipo, MaestriaEntrada } from './regras/tipos';
 import { TETO_PERCENTUAL } from './regras/tabelas';
+import { compartilharLeitura, descartarLeiturasFicha } from './leiturasFicha';
 
 export type FichaSistema = Database['public']['Tables']['ficha_sistema']['Row'];
 export type BonusFicha = Database['public']['Tables']['bonus_ficha']['Row'];
@@ -41,20 +42,23 @@ export type CamposEnergia = Pick<
   | 'polaridade'
 >;
 
-export async function buscarFichaSistema(personagemId: string): Promise<FichaSistema | null> {
-  const { data, error } = await supabase
-    .from('ficha_sistema')
-    .select('*')
-    .eq('personagem_id', personagemId)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
+export function buscarFichaSistema(personagemId: string): Promise<FichaSistema | null> {
+  return compartilharLeitura(`ficha_sistema:${personagemId}`, async () => {
+    const { data, error } = await supabase
+      .from('ficha_sistema')
+      .select('*')
+      .eq('personagem_id', personagemId)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  });
 }
 
 export async function salvarFichaSistema(
   personagemId: string,
   campos: Partial<FichaSistema>,
 ): Promise<void> {
+  descartarLeiturasFicha();
   const { error } = await supabase
     .from('ficha_sistema')
     .update(campos)
@@ -62,15 +66,17 @@ export async function salvarFichaSistema(
   if (error) throw error;
 }
 
-export async function buscarBonus(personagemId: string): Promise<BonusFicha[]> {
-  const { data, error } = await supabase
-    .from('bonus_ficha')
-    .select('*')
-    .eq('personagem_id', personagemId)
-    .order('ordem')
-    .order('criado_em');
-  if (error) throw error;
-  return data ?? [];
+export function buscarBonus(personagemId: string): Promise<BonusFicha[]> {
+  return compartilharLeitura(`bonus_ficha:${personagemId}`, async () => {
+    const { data, error } = await supabase
+      .from('bonus_ficha')
+      .select('*')
+      .eq('personagem_id', personagemId)
+      .order('ordem')
+      .order('criado_em');
+    if (error) throw error;
+    return data ?? [];
+  });
 }
 
 export async function criarBonus(
@@ -79,6 +85,7 @@ export async function criarBonus(
   valor: number,
   nota: string,
 ): Promise<void> {
+  descartarLeiturasFicha();
   const { data: max, error: erroMax } = await supabase
     .from('bonus_ficha')
     .select('ordem')
@@ -101,25 +108,29 @@ export async function atualizarBonus(
   id: string,
   campos: { valor?: number; nota?: string },
 ): Promise<void> {
+  descartarLeiturasFicha();
   const { error } = await supabase.from('bonus_ficha').update(campos).eq('id', id);
   if (error) throw error;
 }
 
 export async function apagarBonus(id: string): Promise<void> {
+  descartarLeiturasFicha();
   const { error } = await supabase.from('bonus_ficha').delete().eq('id', id);
   if (error) throw error;
 }
 
-export async function buscarMaestriasResumo(personagemId: string): Promise<MaestriaResumo[]> {
-  const { data, error } = await supabase
-    .from('maestrias_personagem')
-    .select('atributo, acoes_extras')
-    .eq('personagem_id', personagemId);
-  if (error) throw error;
-  return (data ?? []).map((m) => ({
-    atributo: m.atributo as AtributoEntrada['codigo'],
-    acoesExtras: m.acoes_extras ?? 0,
-  }));
+export function buscarMaestriasResumo(personagemId: string): Promise<MaestriaResumo[]> {
+  return compartilharLeitura(`maestrias_resumo:${personagemId}`, async () => {
+    const { data, error } = await supabase
+      .from('maestrias_personagem')
+      .select('atributo, acoes_extras')
+      .eq('personagem_id', personagemId);
+    if (error) throw error;
+    return (data ?? []).map((m) => ({
+      atributo: m.atributo as AtributoEntrada['codigo'],
+      acoesExtras: m.acoes_extras ?? 0,
+    }));
+  });
 }
 
 export function atributosParaCalculo(atributos: readonly AtributoFicha[]): AtributoEntrada[] {
