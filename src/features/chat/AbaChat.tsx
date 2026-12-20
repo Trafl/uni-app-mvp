@@ -37,7 +37,7 @@ export function AbaChat({ email }: { email: string }) {
   const [processandoPush, setProcessandoPush] = useState(false);
   const [erroPush, setErroPush] = useState('');
   const conexao = useRef<ConexaoChat | null>(null);
-  const fimRef = useRef<HTMLDivElement>(null);
+  const fimRef = useRef<HTMLLIElement>(null);
 
   // Carrega o histórico local e passa a receber as mensagens novas que o
   // OuvinteChat grava no Dexie.
@@ -163,7 +163,8 @@ export function AbaChat({ email }: { email: string }) {
             </span>
           </li>
         ))}
-        <div ref={fimRef} />
+        {/* Âncora de rolagem: um <li> vazio, para a lista só ter itens (axe "list"). */}
+        <li ref={fimRef} className="chat-mensagens__fim" aria-hidden="true" />
       </ul>
       <form
         className="chat-form"

@@ -1043,6 +1043,11 @@ button:disabled {
   line-height: 1.55;
 }
 
+/* Texto cru enquanto o renderizador de markdown carrega (UI.10). */
+.markdown-texto__cru {
+  white-space: pre-wrap;
+}
+
 .markdown-texto p {
   margin: 0 0 0.6em;
 }
@@ -1380,6 +1385,7 @@ button:disabled {
 
 .recursos-maximos small {
   display: block;
+  font-weight: 400;
   font-size: 0.72rem;
   opacity: 0.7;
 }

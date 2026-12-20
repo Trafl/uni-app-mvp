@@ -40,6 +40,7 @@ export function ResumoAmeaca({ personagemId, referenciaId }: Props) {
       {cor && (
         <span
           className="ficha-ameaca__cor"
+          role="img"
           style={{ backgroundColor: cor }}
           title={`Cor de ameaça: ${nivel}`}
           aria-label="Cor de ameaça"

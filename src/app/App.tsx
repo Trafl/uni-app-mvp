@@ -1,19 +1,55 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { configuracaoSupabaseOk, supabase } from '../shared/supabase';
 import { useSessao } from '../features/auth/useSessao';
 import { buscarPapel, type Papel } from '../features/auth/papel';
 import { aplicarAparencia, buscarAparencia } from '../features/aparencia/aparencia';
 import { TelaLogin } from '../features/auth/TelaLogin';
-import { TelaCadastroJogadores } from '../features/auth/TelaCadastroJogadores';
-import { TelaInicialJogador } from '../features/fichas/TelaInicialJogador';
-import { SeletorImagens, type ImagemSelecionada } from '../features/imagens/SeletorImagens';
+import type { ImagemSelecionada } from '../features/imagens/SeletorImagens';
+import { EstadoCarregando } from '../ui/Estado';
 import {
-  Shell,
   TODOS_DESTINOS_JOGADOR,
   TODOS_DESTINOS_MESTRE,
   type DestinoJogador,
   type DestinoMestre,
-} from '../ui/Shell';
+} from '../ui/destinos';
+
+// Telas carregadas sob demanda (UI.10, LCP no celular): o login não baixa o
+// app inteiro, e cada papel só baixa as próprias telas.
+const carregarTelaMestre = () => import('../features/auth/TelaCadastroJogadores');
+const carregarTelaJogador = () => import('../features/fichas/TelaInicialJogador');
+const carregarShell = () => import('../ui/Shell');
+const TelaCadastroJogadores = lazy(() => carregarTelaMestre().then((m) => ({ default: m.TelaCadastroJogadores })));
+const TelaInicialJogador = lazy(() => carregarTelaJogador().then((m) => ({ default: m.TelaInicialJogador })));
+const Shell = lazy(() => carregarShell().then((m) => ({ default: m.Shell })));
+
+// Com sessão, o código das telas começa a baixar junto com a consulta do papel,
+// e não depois dela. O papel da última visita (só uma dica de pré-carga; quem
+// decide o acesso é o banco) diz qual tela adiantar.
+const CHAVE_PAPEL = 'uni:papel';
+
+function preCarregarTelas(email: string) {
+  void carregarShell().catch(() => {});
+  let papel: string | null = null;
+  try {
+    papel = window.localStorage.getItem(`${CHAVE_PAPEL}:${email}`);
+  } catch {
+    papel = null;
+  }
+  if (papel === 'jogador') void carregarTelaJogador().catch(() => {});
+  else if (papel) void carregarTelaMestre().catch(() => {});
+}
+
+function lembrarPapel(email: string, papel: Papel) {
+  try {
+    window.localStorage.setItem(`${CHAVE_PAPEL}:${email}`, papel);
+  } catch {
+    // Sem armazenamento local: só perde a pré-carga.
+  }
+}
+
+const SeletorImagens = lazy(() =>
+  import('../features/imagens/SeletorImagens').then((m) => ({ default: m.SeletorImagens })),
+);
 
 type EstadoPapel =
   | { status: 'carregando' }
@@ -68,6 +104,7 @@ export function App() {
     if (!email) return;
     let ativo = true;
     setEstado({ status: 'carregando' });
+    preCarregarTelas(email);
     buscarPapel(email)
       .then((papel) => {
         if (!ativo) return;
@@ -76,6 +113,7 @@ export function App() {
           void supabase.auth.signOut();
           return;
         }
+        lembrarPapel(email, papel);
         setEstado({ status: 'ok', papel });
         setDestinoAtual(destinoPadrao(papel));
       })
@@ -162,13 +200,17 @@ export function App() {
   if (!email) return <main style={estilo}><p role="alert">A conta não possui um e-mail válido.</p></main>;
 
   return (
-    <Shell
-      papel={estado.papel}
-      email={email}
-      destinoAtual={destinoAtual}
-      onNavegar={handleNavegar}
-    >
-      {renderConteudo()}
-    </Shell>
+    <Suspense fallback={<main style={estilo}><p>Carregando...</p></main>}>
+      <Shell
+        papel={estado.papel}
+        email={email}
+        destinoAtual={destinoAtual}
+        onNavegar={handleNavegar}
+      >
+        <Suspense fallback={<EstadoCarregando mensagem="Carregando..." />}>
+          {renderConteudo()}
+        </Suspense>
+      </Shell>
+    </Suspense>
   );
 }

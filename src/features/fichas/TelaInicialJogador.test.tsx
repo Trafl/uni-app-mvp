@@ -1,4 +1,5 @@
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToPipeableStream, renderToStaticMarkup } from 'react-dom/server';
+import { Writable } from 'node:stream';
 import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TelaInicialJogador } from './TelaInicialJogador';
@@ -54,6 +55,24 @@ vi.mock('../ajuda/BotaoAjuda', () => ({
   BotaoAjudaAba: () => createElement('button', { 'data-testid': 'botao-ajuda' }, '?'),
 }));
 
+// As abas carregam sob demanda (lazy): espera todas as partes antes de ler o HTML.
+function renderCompleto(elemento: Parameters<typeof renderToPipeableStream>[0]): Promise<string> {
+  return new Promise((resolver, rejeitar) => {
+    const partes: Buffer[] = [];
+    const saida = new Writable({
+      write(parte, _codificacao, pronto) {
+        partes.push(Buffer.from(parte));
+        pronto();
+      },
+      final(pronto) {
+        resolver(Buffer.concat(partes).toString('utf8'));
+        pronto();
+      },
+    });
+    const { pipe } = renderToPipeableStream(elemento, { onAllReady: () => pipe(saida), onError: rejeitar });
+  });
+}
+
 describe('TelaInicialJogador', () => {
   const propsBase = {
     email: 'jogador@exemplo.com',
@@ -82,25 +101,25 @@ describe('TelaInicialJogador', () => {
     expect(html).toContain('Carregando...');
   });
 
-  it('navega para a aba de chat (renderiza componente correto)', () => {
+  it('navega para a aba de chat (renderiza componente correto)', async () => {
     const propsChat = { ...propsBase, destinoAtual: 'chat' as const };
-    const html = renderToStaticMarkup(createElement(TelaInicialJogador, propsChat));
+    const html = await renderCompleto(createElement(TelaInicialJogador, propsChat));
 
     expect(html).toContain('data-testid="aba-chat"');
     expect(html).toContain('Chat');
   });
 
-  it('navega para a aba de sistema (renderiza componente correto)', () => {
+  it('navega para a aba de sistema (renderiza componente correto)', async () => {
     const propsSistema = { ...propsBase, destinoAtual: 'sistema' as const };
-    const html = renderToStaticMarkup(createElement(TelaInicialJogador, propsSistema));
+    const html = await renderCompleto(createElement(TelaInicialJogador, propsSistema));
 
     expect(html).toContain('data-testid="aba-sistema"');
     expect(html).toContain('Sistema');
   });
 
-  it('Personagens mostra a lista de PCs e NPCs liberados, mesmo sem PC carregado', () => {
+  it('Personagens mostra a lista de PCs e NPCs liberados, mesmo sem PC carregado', async () => {
     const propsPersonagens = { ...propsBase, destinoAtual: 'personagens' as const };
-    const html = renderToStaticMarkup(createElement(TelaInicialJogador, propsPersonagens));
+    const html = await renderCompleto(createElement(TelaInicialJogador, propsPersonagens));
 
     expect(html).toContain('data-testid="aba-personagens"');
   });

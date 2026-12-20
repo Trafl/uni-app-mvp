@@ -133,7 +133,7 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
         <div className="recurso-campo">
           <span>Resets</span>
           <EstrelasReset resets={Number.parseInt(rascunho.resets, 10) || 0} />
-          <input type="text" inputMode="numeric" value={rascunho.resets}
+          <input type="text" inputMode="numeric" aria-label="Resets" value={rascunho.resets}
             onChange={(e) => atualizar('resets', e.target.value)} disabled={readOnly} />
         </div>
         <label className="recurso-campo">
@@ -193,28 +193,31 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
       <dl className="recursos-maximos">
         <div>
           <dt>HP máximo</dt>
-          <dd>{formatarInteiro(visao.linhas.find((l) => l.campo === 'hp')?.total ?? null)}</dd>
-          <small>
-            base {formatarInteiro(recursos.hp.base)} + nível {formatarInteiro(recursos.hp.porNivel)}
-            {' + '}CON {formatarInteiro(recursos.hp.porConstituicao)}
-            {' + '}reset {formatarInteiro(recursos.hp.porReset)}
-          </small>
+          <dd>{formatarInteiro(visao.linhas.find((l) => l.campo === 'hp')?.total ?? null)}
+            <small>
+              base {formatarInteiro(recursos.hp.base)} + nível {formatarInteiro(recursos.hp.porNivel)}
+              {' + '}CON {formatarInteiro(recursos.hp.porConstituicao)}
+              {' + '}reset {formatarInteiro(recursos.hp.porReset)}
+            </small>
+          </dd>
         </div>
         <div>
           <dt>Estamina máxima</dt>
-          <dd>{formatarInteiro(visao.linhas.find((l) => l.campo === 'estamina')?.total ?? null)}</dd>
-          <small>
-            base {formatarInteiro(recursos.estamina.base)} + nível {formatarInteiro(recursos.estamina.porNivel)}
-            {' + '}reset {formatarInteiro(recursos.estamina.porReset)}
-          </small>
+          <dd>{formatarInteiro(visao.linhas.find((l) => l.campo === 'estamina')?.total ?? null)}
+            <small>
+              base {formatarInteiro(recursos.estamina.base)} + nível {formatarInteiro(recursos.estamina.porNivel)}
+              {' + '}reset {formatarInteiro(recursos.estamina.porReset)}
+            </small>
+          </dd>
         </div>
         <div>
           <dt>PM máximo</dt>
-          <dd>{formatarInteiro(visao.linhas.find((l) => l.campo === 'pm')?.total ?? null)}</dd>
-          <small>
-            atributos {formatarInteiro(recursos.pm.atributos)}
-            {recursos.pm.porNivelMagico > 0 && ` + nível ${formatarInteiro(recursos.pm.porNivelMagico)}`}
-          </small>
+          <dd>{formatarInteiro(visao.linhas.find((l) => l.campo === 'pm')?.total ?? null)}
+            <small>
+              atributos {formatarInteiro(recursos.pm.atributos)}
+              {recursos.pm.porNivelMagico > 0 && ` + nível ${formatarInteiro(recursos.pm.porNivelMagico)}`}
+            </small>
+          </dd>
         </div>
       </dl>
 

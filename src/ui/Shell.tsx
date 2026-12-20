@@ -5,28 +5,16 @@ import { IconePixel } from './IconePixel';
 import type { NomePixelArte } from './pixelArte';
 import './Shell.css';
 
-export type DestinoJogador =
-  | 'ficha'
-  | 'itens'
-  | 'conhecimentos'
-  | 'chat'
-  | 'relacoes'
-  | 'anotacoes'
-  | 'personagens'
-  | 'sistema';
-export type DestinoMestre = 'fichas' | 'lore' | 'chat' | 'guia' | 'armazem' | 'sistema';
-export type Destino = DestinoJogador | DestinoMestre;
+import {
+  DESTINOS_JOGADOR,
+  DESTINOS_MESTRE,
+  MAIS_JOGADOR,
+  MAIS_MESTRE,
+  type Destino,
+} from './destinos';
 
-const DESTINOS_JOGADOR: readonly DestinoJogador[] = ['ficha', 'itens', 'conhecimentos', 'chat'];
-const DESTINOS_MESTRE: readonly DestinoMestre[] = ['fichas', 'lore', 'chat', 'guia'];
-
-// Personagens (PCs e NPCs liberados) fica no "Mais": a spec de produto 5.5
-// exige a aba NPC para o jogador (decisão do dono, 19/12/2026).
-const MAIS_JOGADOR: readonly DestinoJogador[] = ['relacoes', 'anotacoes', 'personagens', 'sistema'];
-const MAIS_MESTRE: readonly DestinoMestre[] = ['armazem', 'sistema'];
-
-export const TODOS_DESTINOS_JOGADOR: readonly DestinoJogador[] = [...DESTINOS_JOGADOR, ...MAIS_JOGADOR];
-export const TODOS_DESTINOS_MESTRE: readonly DestinoMestre[] = [...DESTINOS_MESTRE, ...MAIS_MESTRE];
+export { TODOS_DESTINOS_JOGADOR, TODOS_DESTINOS_MESTRE } from './destinos';
+export type { Destino, DestinoJogador, DestinoMestre } from './destinos';
 
 const ROTULOS: Record<Destino, string> = {
   ficha: 'Ficha',
@@ -92,14 +80,14 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
 
   const isDesktop = larguraTela >= 1024;
   const isTablet = larguraTela >= 768 && larguraTela < 1024;
-  const isMobile = larguraTela < 768;
 
   const destinosPrincipais = papel === 'jogador' ? DESTINOS_JOGADOR : DESTINOS_MESTRE;
   const destinosMais = papel === 'jogador' ? MAIS_JOGADOR : MAIS_MESTRE;
 
   function handleNavegar(destino: Destino) {
     onNavegar(destino);
-    if (isMobile) setMostraMais(false);
+    // O menu "Mais" (tablet e celular) fecha ao escolher um destino.
+    if (!isDesktop) setMostraMais(false);
   }
 
   function handleToggleSidebar() {
@@ -110,9 +98,9 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
     setMostraMais(!mostraMais);
   }
 
-  // Fecha o menu "Mais" ao clicar fora (mobile)
+  // Fecha o menu "Mais" ao clicar fora (tablet e celular)
   useEffect(() => {
-    if (!mostraMais || !isMobile) return;
+    if (!mostraMais || isDesktop) return;
     function handleClickFora(event: MouseEvent) {
       const target = event.target as HTMLElement;
       if (!target.closest('.shell__mais-wrapper')) {
@@ -121,7 +109,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
     }
     document.addEventListener('click', handleClickFora);
     return () => document.removeEventListener('click', handleClickFora);
-  }, [mostraMais, isMobile]);
+  }, [mostraMais, isDesktop]);
 
   const renderItem = (destino: Destino, ativo: boolean, classNameExtra = '') => (
     <button

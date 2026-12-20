@@ -1,21 +1,24 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { cadastrarJogador } from './usuariosAutorizados';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } from '../../shared/espacoStorage';
 import { buscarPendenciasAbertas, decidirPendenciaItens, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
 import { AbaFichasMestre } from '../fichas/AbaFichasMestre';
-import { AbaNpcsMestre } from '../fichas/AbaNpcsMestre';
-import { AbaArmazemMestre } from '../itens/AbaArmazemMestre';
-import { AbaLoreMestre } from '../lore/AbaLoreMestre';
-import { AbaGuiaMestre } from '../guia/AbaGuiaMestre';
-import { AbaSistema } from '../sistema/AbaSistema';
-import { AbaChat } from '../chat/AbaChat';
 import { OuvinteChat } from '../chat/OuvinteChat';
 import { AvisosMestre } from '../fichas/AvisosMestre';
 import { BotaoAjudaAba } from '../ajuda/BotaoAjuda';
 import type { ChaveGuiaAba } from '../ajuda/guias';
 import type { DestinoMestre } from '../../ui/Shell';
 import { AbasSimples, type Aba } from '../../ui/Abas';
+import { EstadoCarregando } from '../../ui/Estado';
+
+// Destinos fora de Fichas > PCs carregam sob demanda (aba inativa não monta; UI.10).
+const AbaNpcsMestre = lazy(() => import('../fichas/AbaNpcsMestre').then((m) => ({ default: m.AbaNpcsMestre })));
+const AbaArmazemMestre = lazy(() => import('../itens/AbaArmazemMestre').then((m) => ({ default: m.AbaArmazemMestre })));
+const AbaLoreMestre = lazy(() => import('../lore/AbaLoreMestre').then((m) => ({ default: m.AbaLoreMestre })));
+const AbaGuiaMestre = lazy(() => import('../guia/AbaGuiaMestre').then((m) => ({ default: m.AbaGuiaMestre })));
+const AbaSistema = lazy(() => import('../sistema/AbaSistema').then((m) => ({ default: m.AbaSistema })));
+const AbaChat = lazy(() => import('../chat/AbaChat').then((m) => ({ default: m.AbaChat })));
 
 const GUIA_POR_DESTINO: Record<DestinoMestre, ChaveGuiaAba> = {
   fichas: 'fichas',
@@ -215,7 +218,11 @@ export function TelaCadastroJogadores({
     {
       id: 'fichas-npcs',
       rotulo: 'NPCs',
-      conteudo: <AbaNpcsMestre email={email} />,
+      conteudo: (
+        <Suspense fallback={<EstadoCarregando mensagem="Carregando..." />}>
+          <AbaNpcsMestre email={email} />
+        </Suspense>
+      ),
     },
     {
       id: 'fichas-jogadores',
@@ -256,7 +263,7 @@ export function TelaCadastroJogadores({
       <div className="ajuda-aba__topo">
         <BotaoAjudaAba guia={guiaAtual ?? 'fichas'} />
       </div>
-      {renderConteudo()}
+      <Suspense fallback={<EstadoCarregando mensagem="Carregando..." />}>{renderConteudo()}</Suspense>
     </>
   );
 }
