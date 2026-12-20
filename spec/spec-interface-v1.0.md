@@ -105,19 +105,21 @@ Mecanismo: atributo `data-era` no `<html>`. Componentes usam apenas tokens e slo
 
 | Área | Jogador | Mestre |
 |---|---|---|
-| Ficha | sim (PC ativo) | sim (PCs e NPCs, dentro de Fichas) |
+| Ficha | sim (PC ativo) | sim (PCs, NPCs e Contas, dentro de Fichas) |
 | Itens | sim | Armazém (dentro de Mais) |
 | Conhecimentos | sim | Lore |
 | Relações | sim (dentro de Mais) | — |
 | Anotações | sim (dentro de Mais) | — |
+| Personagens (PCs e NPCs liberados) | sim (dentro de Mais) | — |
 | Chat | sim | sim |
 | Guia | — | sim |
 | Sistema | sim (dentro de Mais) | sim (dentro de Mais) |
 
 **Celular (abaixo de 768 px):** barra inferior com quatro destinos fixos e um botão "Mais".
 
-- Jogador: Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Sistema).
-- Mestre: Fichas (com NPCs dentro) · Lore · Chat · Guia · Mais (Armazém, Sistema).
+- Jogador: Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Personagens, Sistema).
+- Mestre: Fichas (abas PCs, NPCs e Contas) · Lore · Chat · Guia · Mais (Armazém, Sistema).
+- O botão "Sair" fica só no fim de Sistema, para os dois papéis (decisão do dono, 19/12/2026).
 - Chat mostra contador de não lidas (o hook `useNaoLidasChat` já existe).
 
 **Tablet (768 a 1023 px):** trilho de ícones com rótulo ao toque.
@@ -163,8 +165,10 @@ A aba Ficha tem sub-abas. Cada uma tem seu próprio grid de painéis, com layout
 | Resumo | recursos, atributos, passivos, energia, bônus | recursos e atributos no topo |
 | Habilidades | caminhos, maestrias, perícias | maestrias primeiro |
 | Itens | itens e equipamentos (duas seções) | equipamentos primeiro |
-| Anotações | anotações em markdown | único painel |
+| Anotações | anotações em markdown; abaixo do grid, seções com entradas e "Citado em" | único painel |
 | Versões | salvar e restaurar | único painel |
+
+A **Liberação da ficha** fica no fim da aba Ficha, depois das sub-abas, fora do grid (decisão do dono, 19/12/2026).
 
 Painéis da v1.0, com id estável e tamanho padrão no desktop:
 
