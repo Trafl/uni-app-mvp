@@ -151,6 +151,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"efeitos_item": {
+                  Row: {
+                    "alvo": string,"criado_em": string,"id": string,"item_id": string,"ordem": number,"tipo": string,"valor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alvo": string,"criado_em"?: string,"id"?: string,"item_id": string,"ordem"?: number,"tipo": string,"valor": number
+                  }
+                  Update: {
+                    "alvo"?: string,"criado_em"?: string,"id"?: string,"item_id"?: string,"ordem"?: number,"tipo"?: string,"valor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "efeitos_item_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "itens"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"entradas": {
                   Row: {
                     "campos": NonNullable<Json>,"descricao_md": string,"id": string,"ordem": number,"secao_id": string,"titulo": string
@@ -313,14 +333,14 @@ isOneToOne: false
                   ]
                 },"itens": {
                   Row: {
-                    "ativo": boolean,"bonus": string,"categoria": string,"criado_em": string,"dado_arma": string | null,"descricao_md": string,"id": string,"midia_id": string | null,"nome": string,"personagem_id": string | null,"visivel_ao_jogador": boolean
+                    "ativo": boolean,"atributo_dano": string | null,"bonus": string,"categoria": string,"criado_em": string,"dado_arma": string | null,"descricao_md": string,"id": string,"midia_id": string | null,"nome": string,"personagem_id": string | null,"visivel_ao_jogador": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"bonus"?: string,"categoria"?: string,"criado_em"?: string,"dado_arma"?: string | null,"descricao_md"?: string,"id": string,"midia_id"?: string | null,"nome": string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
+                    "ativo"?: boolean,"atributo_dano"?: string | null,"bonus"?: string,"categoria"?: string,"criado_em"?: string,"dado_arma"?: string | null,"descricao_md"?: string,"id": string,"midia_id"?: string | null,"nome": string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
                   }
                   Update: {
-                    "ativo"?: boolean,"bonus"?: string,"categoria"?: string,"criado_em"?: string,"dado_arma"?: string | null,"descricao_md"?: string,"id"?: string,"midia_id"?: string | null,"nome"?: string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
+                    "ativo"?: boolean,"atributo_dano"?: string | null,"bonus"?: string,"categoria"?: string,"criado_em"?: string,"dado_arma"?: string | null,"descricao_md"?: string,"id"?: string,"midia_id"?: string | null,"nome"?: string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
                   }
                   Relationships: [
                     {
