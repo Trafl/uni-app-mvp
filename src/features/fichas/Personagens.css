@@ -52,9 +52,10 @@
   width: 100%;
   min-height: var(--alvo-toque);
   padding: var(--espaco-3);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pequeno);
-  background: var(--fundo-elevado);
+  /* Cartão redondo (proposta D, estilo C, F14.2); a aura da ameaça pinta a borda. */
+  border: 1px solid var(--redondo-borda);
+  border-radius: var(--redondo-raio);
+  background: var(--redondo-fundo);
   color: var(--texto);
   cursor: pointer;
   text-align: left;

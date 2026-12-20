@@ -32,13 +32,43 @@
   border-radius: var(--raio-medio, 8px);
 }
 
+/* Moldura dourada da proposta D (F14.2), em todas as eras. */
 .secao--cartao {
-  background: var(--fundo, #fff);
-  border: 1px solid var(--borda, #ddd);
-  border-radius: var(--ornamento-moldura-raio, var(--raio-grande, 12px));
-  border-image: var(--ornamento-moldura); /* moldura da era (UI.9) */
-  box-shadow: var(--sombra-cartao, 0 2px 8px rgba(0, 0, 0, 0.06));
+  position: relative;
+  background: var(--moldura-fundo);
+  border: 1px solid var(--moldura-borda);
+  border-radius: var(--moldura-raio);
+  box-shadow: var(--moldura-sombra);
 }
+
+/* Joias da moldura (F14.2): canto de cima à esquerda e de baixo à direita.
+   O desenho vem da era (--ornamento-canto); sem era ou no modo sóbrio, nada. */
+.moldura-joias::before,
+.moldura-joias::after,
+.secao--cartao::before,
+.secao--cartao::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  background: var(--ornamento-canto) center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.moldura-joias::before,
+.secao--cartao::before {
+  top: -7px;
+  left: 22px;
+}
+
+.moldura-joias::after,
+.secao--cartao::after {
+  bottom: -7px;
+  right: 22px;
+}
+
 
 .secao--invisivel {
   background: transparent;
@@ -98,6 +128,7 @@
   margin: 0;
   font-size: var(--texto-xl, 1.25rem);
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   color: var(--texto-primario, #222);
   line-height: 1.3;
   word-break: break-word;
@@ -228,12 +259,6 @@
 
   .secao--borda {
     border-color: var(--borda, #444);
-  }
-
-  .secao--cartao {
-    background: var(--fundo-elevado, #1e1e1e);
-    border-color: var(--borda, #333);
-    box-shadow: var(--sombra-cartao, 0 2px 8px rgba(0, 0, 0, 0.3));
   }
 
   .secao__titulo {

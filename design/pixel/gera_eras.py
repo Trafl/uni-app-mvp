@@ -113,6 +113,44 @@ MOLDURA_COSMICA = moldura(
 )
 
 
+# ---------- canto da moldura (F14.2, 7 × 7) ----------
+# Joia nos cantos da moldura dourada da proposta D: a moldura é a mesma em
+# todas as eras; a era troca só este desenho.
+
+def canto(linhas, cores):
+    pixels = {}
+    for y, linha in enumerate(linhas):
+        for x, letra in enumerate(linha):
+            if letra != ".":
+                pixels[(x, y)] = cores[letra]
+    return svg_pixels(len(linhas[0]), len(linhas), pixels)
+
+
+# Medieval: losango de ouro com brilho.
+CANTO_MEDIEVAL = canto(
+    ["...o...",
+     "..ooo..",
+     ".oohoo.",
+     "oohhhoo",
+     ".oohoo.",
+     "..ooo..",
+     "...o..."],
+    {"o": COR["sol-500"], "h": COR["sol-300"]},
+)
+
+# Cósmica: estrela de quatro pontas da Lua.
+CANTO_COSMICO = canto(
+    ["...o...",
+     "...o...",
+     "..oho..",
+     "oohhhoo",
+     "..oho..",
+     "...o...",
+     "...o..."],
+    {"o": COR["lua-300"], "h": "#FFFFFF"},
+)
+
+
 # ---------- filete de título (48 × 5) ----------
 
 def filete_medieval():
@@ -212,6 +250,7 @@ ERAS = {
         "nome": "Medieval",
         "moldura": MOLDURA_MEDIEVAL,
         "filete": filete_medieval(),
+        "canto": CANTO_MEDIEVAL,
         "ilustracao": ilustracao(forma_castelo, "sol"),
         "legenda": "Castelo (família Sol)",
     },
@@ -219,6 +258,7 @@ ERAS = {
         "nome": "Cósmica",
         "moldura": MOLDURA_COSMICA,
         "filete": filete_cosmico(),
+        "canto": CANTO_COSMICO,
         "ilustracao": ilustracao(forma_planeta, "lua"),
         "legenda": "Planeta com anel (família Lua)",
     },
@@ -243,6 +283,7 @@ def css():
             f"  --ornamento-cabecalho-espaco: {5 * ESCALA + 6}px;",
             f"  --ilustracao-era: {url_svg(pacote['ilustracao'])};",
             "  --ilustracao-exibir: block;",
+            f"  --ornamento-canto: {url_svg(pacote['canto'])};",
             "}",
             "",
         ]
@@ -259,6 +300,7 @@ def pagina():
   <div class="linha">
     <figure><div class="moldura-grande">{pacote['moldura']}</div><figcaption>Moldura (9 fatias, 12 × 12)</figcaption></figure>
     <figure><div class="filete">{pacote['filete']}</div><figcaption>Filete de título (48 × 5)</figcaption></figure>
+    <figure><div class="canto">{pacote['canto']}</div><figcaption>Canto da moldura (7 × 7)</figcaption></figure>
     <figure><div class="ilustracao">{pacote['ilustracao']}</div><figcaption>{html.escape(pacote['legenda'])}</figcaption></figure>
   </div>
   <div class="cartao" style="border-image: {moldura_css} {FATIA} / {FATIA * ESCALA}px / 0 stretch;">
@@ -286,6 +328,7 @@ def pagina():
   figcaption {{ font-size: 13px; color: #B7AED6; }}
   .moldura-grande svg {{ width: 96px; height: 96px; }}
   .filete svg {{ width: 192px; height: 20px; }}
+  .canto svg {{ width: 56px; height: 56px; }}
   .ilustracao svg {{ width: 192px; height: 192px; }}
   .cartao {{ margin-top: 16px; max-width: 360px; background: #161233; padding: 16px 20px;
             border: 8px solid transparent; }}

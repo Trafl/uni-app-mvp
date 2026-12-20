@@ -109,6 +109,29 @@
   --ornamento-cabecalho-espaco: 0px;
   --ilustracao-era: none;
   --ilustracao-exibir: none;
+  /* Joia dos cantos da moldura (F14.2): imagem pequena; sem era, nenhuma. */
+  --ornamento-canto: none;
+
+  /* Acabamento da proposta D (F14.2): moldura dourada com filete interno e
+     céu estrelado de fundo. Valem em todas as eras; a era troca o canto. */
+  --moldura-borda: rgba(245, 166, 35, 0.55);
+  --moldura-raio: 14px;
+  --moldura-fundo: linear-gradient(180deg, rgba(33, 26, 70, 0.92), rgba(22, 18, 51, 0.94));
+  --moldura-sombra: inset 0 0 0 3px rgba(12, 10, 29, 0.9), inset 0 0 0 4px rgba(245, 166, 35, 0.22),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+  --redondo-borda: rgba(245, 166, 35, 0.45);
+  --redondo-fundo: rgba(18, 13, 46, 0.75);
+  --redondo-raio: 16px;
+  --ceu-estrelas:
+    radial-gradient(1.5px 1.5px at 30px 40px, var(--texto) 50%, transparent 51%),
+    radial-gradient(1px 1px at 120px 90px, var(--lua-300) 50%, transparent 51%),
+    radial-gradient(1px 1px at 200px 20px, var(--texto) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 260px 150px, var(--sol-300) 50%, transparent 51%),
+    radial-gradient(1px 1px at 80px 190px, var(--texto) 50%, transparent 51%);
+  --ceu-estrelas-tamanho: 300px 220px;
+  --ceu-nebulosa:
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(139, 108, 255, 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 90% 5%, rgba(245, 166, 35, 0.16), transparent 70%);
 
   color-scheme: dark;
 }
@@ -124,6 +147,11 @@ html:root[data-sobrio='true'] {
   --ornamento-cabecalho-espaco: 0px;
   --ilustracao-era: none;
   --ilustracao-exibir: none;
+  --ornamento-canto: none;
+  /* Céu liso e moldura sem filete nem brilho. */
+  --ceu-estrelas: none;
+  --ceu-nebulosa: none;
+  --moldura-sombra: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

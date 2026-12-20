@@ -44,6 +44,7 @@ export function PainelPassivos({ personagemId, tipoPersonagem, papel, onRecarreg
         onBonusMudou={onRecarregar ?? (() => {})}
         readOnly={!podeEditar}
         comBonus={false}
+        variante="cartoes"
       />
     </section>
   );

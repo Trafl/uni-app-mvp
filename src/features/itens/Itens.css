@@ -62,12 +62,17 @@
   cursor: pointer;
 }
 
+/* Imagem do item num quadro redondo dourado (proposta D, estilo C, F14.2). */
 .item-imagem {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
   object-fit: contain;
   vertical-align: middle;
   margin-right: 6px;
+  border: 1px solid var(--sol-500);
+  border-radius: 12px;
+  background: #1E1645;
   image-rendering: pixelated;
 }
 
@@ -118,11 +123,12 @@
   list-style: none;
 }
 
+/* Cartão redondo e amigável (proposta D, estilo C, F14.2). */
 .aba-itens__item {
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pequeno);
-  padding: var(--espaco-3);
-  background: var(--fundo-elevado);
+  border: 1px solid var(--redondo-borda);
+  border-radius: var(--redondo-raio);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--redondo-fundo);
 }
 
 .aba-itens__item h4 {

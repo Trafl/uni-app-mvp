@@ -19,8 +19,9 @@ async function abrirSistema(page: Page) {
   await expect(page.getByRole('heading', { name: 'Aparência' })).toBeVisible({ timeout: 30_000 });
 }
 
+// Joia do canto da moldura (F14.2): vem da era e some no modo sóbrio.
 function moldura(page: Page) {
-  return page.locator('.sistema-secao').first().evaluate((el) => getComputedStyle(el).borderImageSource);
+  return page.locator('.sistema-secao').first().evaluate((el) => getComputedStyle(el, '::before').backgroundImage);
 }
 
 test('aparência: troca a era, liga o modo sóbrio e mantém depois de recarregar', async ({ page }) => {

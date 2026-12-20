@@ -42,6 +42,6 @@ test('offline: app abre sem rede e mostra o último estado', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Passivos' })).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.getByRole('cell', { name: 'Poder total' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Passivos' }).getByText('Poder total')).toBeVisible();
   await page.context().setOffline(false);
 });

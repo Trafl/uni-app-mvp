@@ -1,24 +1,39 @@
 /* Cabeçalho da Ficha — Identidade, recursos e ajuste rápido */
 
+/* Cabeçalho ilustrado da proposta D (F14.2): céu do crepúsculo, a ilustração
+   da era no canto direito (castelo ou planeta; some no modo sóbrio) e a
+   moldura dourada. Fica fixo pelo bloco .ficha-completa__cabecalho. */
 .cabecalho-ficha {
+  position: relative;
   display: grid;
-  grid-template-columns: 96px 1fr auto;
+  grid-template-columns: 120px 1fr auto;
   grid-template-rows: auto auto;
-  gap: var(--espaco-4, 16px);
-  align-items: start;
-  padding: var(--espaco-4, 16px);
-  background: var(--fundo-elevado, #fafafa);
-  border-bottom: 1px solid var(--borda, #ddd);
-  border-radius: var(--raio-grande, 12px) var(--raio-grande, 12px) 0 0;
-  /* Moldura da era (UI.9): sem era ou no modo sóbrio, fica só a linha de baixo. */
-  border-image: var(--ornamento-moldura);
-  /* Fica fixo pelo bloco .ficha-completa__cabecalho (FichaCompleta.css). */
-  box-shadow: var(--sombra-cabecalho, 0 2px 8px rgba(0, 0, 0, 0.04));
+  gap: var(--espaco-4, 16px) var(--espaco-5);
+  align-items: center;
+  padding: var(--espaco-5) var(--espaco-6);
+  background-color: var(--lua-800);
+  background-image: var(--ilustracao-era), linear-gradient(180deg, #140F33, var(--lua-800)), var(--ceu-estrelas);
+  background-position: right 24px bottom 0, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 120px 120px, 100% 100%, var(--ceu-estrelas-tamanho);
+  border: 1px solid var(--moldura-borda);
+  border-radius: 18px;
+  box-shadow: var(--moldura-sombra);
 }
 
 .cabecalho-ficha__retrato {
   grid-row: 1 / 3;
   min-width: 0;
+  padding: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--sol-500);
+  box-shadow: 0 0 0 4px var(--noite-950), 0 0 0 5px var(--lua-300);
+  background: radial-gradient(circle at 50% 35%, #5B44C9, #1E1645 70%);
+}
+
+.cabecalho-ficha__retrato .imagem-ficha {
+  border-radius: 50%;
+  overflow: hidden;
 }
 
 /* O retrato acompanha a largura da coluna (96 px; 72 px no celular) e não
@@ -74,10 +89,10 @@
 .cabecalho-ficha__nome {
   margin: 0;
   font-family: var(--fonte-titulo, 'Cinzel', serif);
-  font-size: var(--texto-2xl, 1.5rem);
-  font-weight: 600;
-  color: var(--texto-primario, #222);
-  line-height: 1.2;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #FFE7AE;
+  line-height: 1.1;
 }
 
 /* Selo de facção (UI.8): Solar no tom do Sol, Lunar no tom da Lua.
@@ -106,84 +121,119 @@
   border: 1px solid var(--lua-500);
 }
 
+/* Pílulas de classe e nível (F14.2). */
+.cabecalho-ficha__classe,
 .cabecalho-ficha__nivel {
   display: inline-flex;
   align-items: center;
-  gap: var(--espaco-1);
+  gap: var(--espaco-2);
+  min-height: 34px;
+  padding: 0 var(--espaco-3);
+  border-radius: 17px;
+  font-weight: 600;
+}
+
+.cabecalho-ficha__classe {
+  border: 1px solid var(--lua-300);
+  background: rgba(139, 108, 255, 0.2);
+  color: var(--info-claro);
+}
+
+.cabecalho-ficha__nivel {
+  border: 1px solid var(--sol-500);
+  background: var(--destaque-fraco);
+  color: #FFE7AE;
 }
 
 .cabecalho-ficha__detalhes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espaco-3, 12px);
-  margin-top: var(--espaco-1, 4px);
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
   font-size: var(--texto-base, 0.875rem);
-  color: var(--texto-secundario, #666);
 }
 
+/* Anéis de Vida, Estamina e PM com a porcentagem (F14.2). */
 .cabecalho-ficha__recursos {
   display: flex;
-  flex-direction: column;
-  gap: var(--espaco-3, 12px);
-  width: 100%;
-  max-width: 280px;
-}
-
-.recurso-barra {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-1, 4px);
-}
-
-.recurso-barra__rotulo {
-  display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--espaco-2);
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: var(--texto-pequeno, 0.8125rem);
-  font-weight: 500;
-  color: var(--texto-primario, #222);
+  gap: var(--espaco-3);
 }
 
-.recurso-barra__nome {
-  display: inline-flex;
+.anel-recurso {
+  --anel-cor: var(--vida);
+  --anel-texto: #FF9FB3;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--espaco-1, 4px);
+  gap: 2px;
+  min-width: 104px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--redondo-raio);
+  border: 1px solid color-mix(in srgb, var(--anel-cor) 45%, transparent);
+  background: rgba(12, 10, 29, 0.6);
 }
 
-.recurso-barra__valores {
-  margin-left: auto;
-  white-space: nowrap;
-  font-family: var(--fonte-mono, 'Inter', monospace);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--texto-base, 0.875rem);
+.anel-recurso--estamina {
+  --anel-cor: var(--sol-500);
+  --anel-texto: var(--sol-300);
 }
 
-.recurso-barra__progresso {
-  height: 8px;
-  background: var(--fundo, #fff);
-  border: 1px solid var(--borda, #ddd);
-  border-radius: var(--raio-grande, 999px);
-  overflow: hidden;
+.anel-recurso--pm {
+  --anel-cor: #74A8FF;
+  --anel-texto: #9EC3FF;
 }
 
-.recurso-barra__preenchimento {
+.anel-recurso__grafico {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.anel-recurso__grafico svg {
+  display: block;
+  width: 100%;
   height: 100%;
-  border-radius: var(--raio-grande, 999px);
-  transition: width var(--transicao-normal, 200ms) ease;
 }
 
-.recurso-barra__preenchimento--hp {
-  background: linear-gradient(90deg, var(--perigo, #ff6b6b), var(--perigo-escuro, #cc4444));
+.anel-recurso__trilho,
+.anel-recurso__arco {
+  fill: none;
+  stroke-width: 8;
 }
 
-.recurso-barra__preenchimento--estamina {
-  background: linear-gradient(90deg, var(--sol-500, #f5a623), var(--sol-700, #b8560f));
+.anel-recurso__trilho {
+  stroke: #2A2552;
 }
 
-.recurso-barra__preenchimento--pm {
-  background: linear-gradient(90deg, var(--lua-500, #8b6cff), var(--lua-800, #2a1f55));
+.anel-recurso__arco {
+  stroke: var(--anel-cor);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--transicao-normal) ease;
+}
+
+.anel-recurso__pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+.anel-recurso__nome {
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  color: var(--anel-texto);
+}
+
+.anel-recurso__valores {
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Ajuste rápido */
@@ -286,13 +336,16 @@
   border: 0;
 }
 
-/* Mobile: coluna única, retrato pequeno */
+/* Celular: retrato e nome em cima, anéis em linha, ajuste rápido embaixo. */
 @media (max-width: 767px) {
   .cabecalho-ficha {
-    grid-template-columns: 72px 1fr;
+    grid-template-columns: 84px 1fr;
     grid-template-rows: auto auto auto;
     gap: var(--espaco-3, 12px);
-    padding: var(--espaco-3, 12px);
+    padding: var(--espaco-4) var(--espaco-3);
+    /* Ilustração no canto de baixo, ao lado do ajuste rápido. */
+    background-size: 72px 72px, 100% 100%, var(--ceu-estrelas-tamanho);
+    background-position: right 12px bottom 12px, 0 0;
   }
 
   .cabecalho-ficha__retrato {
@@ -304,17 +357,30 @@
     grid-row: 1;
   }
 
-  /* Uma barra por linha: rótulo à esquerda, valor à direita, sem se encostarem. */
   .cabecalho-ficha__recursos {
     grid-column: 1 / -1;
     grid-row: 2;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--espaco-2);
-    max-width: none;
   }
 
-  .recurso-barra {
+  .anel-recurso {
     min-width: 0;
+    padding: var(--espaco-2) var(--espaco-1);
+  }
+
+  .anel-recurso__grafico {
+    width: 64px;
+    height: 64px;
+  }
+
+  .anel-recurso__pct {
+    font-size: 0.9375rem;
+  }
+
+  .anel-recurso__valores {
+    font-size: 0.75rem;
   }
 
   .cabecalho-ficha__ajuste-rapido {
@@ -326,19 +392,24 @@
     font-size: var(--texto-xl, 1.25rem);
   }
 
-  /* Faixa compacta ao rolar (spec 5.1): nome e as três barras. Retrato,
-     classe/nível e ajuste rápido voltam ao subir até o topo da ficha. */
+  /* Faixa compacta ao rolar (spec 5.1): nome e os três anéis pequenos, cada
+     um com a porcentagem. Retrato, classe/nível e ajuste rápido voltam ao
+     subir até o topo da ficha. */
   .ficha-completa__cabecalho--compacto .cabecalho-ficha {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    gap: var(--espaco-1, 4px);
-    padding: var(--espaco-2, 8px) var(--espaco-3, 12px);
-    border-radius: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    gap: var(--espaco-2);
+    padding: var(--espaco-2) var(--espaco-3);
+    border-radius: 0 0 var(--raio-grande) var(--raio-grande);
+    background-image: linear-gradient(180deg, #140F33, var(--lua-800));
+    background-size: auto;
   }
 
   .ficha-completa__cabecalho--compacto .cabecalho-ficha__retrato,
   .ficha-completa__cabecalho--compacto .cabecalho-ficha__detalhes,
-  .ficha-completa__cabecalho--compacto .cabecalho-ficha__ajuste-rapido {
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__ajuste-rapido,
+  .ficha-completa__cabecalho--compacto .anel-recurso__nome,
+  .ficha-completa__cabecalho--compacto .anel-recurso__valores {
     display: none;
   }
 
@@ -356,88 +427,100 @@
   }
 
   .ficha-completa__cabecalho--compacto .cabecalho-ficha__recursos {
-    grid-column: 1;
-    grid-row: 2;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: var(--espaco-2, 8px);
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    gap: var(--espaco-1);
   }
 
-  .ficha-completa__cabecalho--compacto .recurso-barra {
-    flex: 1;
-    min-width: 0;
+  .ficha-completa__cabecalho--compacto .anel-recurso {
+    padding: 0;
+    border: 0;
+    background: none;
   }
 
-  .ficha-completa__cabecalho--compacto .recurso-barra__rotulo {
-    font-size: var(--texto-xs, 0.75rem);
+  .ficha-completa__cabecalho--compacto .anel-recurso__grafico {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ficha-completa__cabecalho--compacto .anel-recurso__pct {
+    font-size: 0.6875rem;
   }
 }
 
-/* Tablet: ajustes */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* Desktop: anéis ao lado do nome e o ajuste rápido numa linha só embaixo;
+   assim o cabeçalho fixo não toma metade da tela. */
+@media (min-width: 1024px) {
   .cabecalho-ficha {
-    grid-template-columns: 80px 1fr auto;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    row-gap: var(--espaco-3);
+    padding: var(--espaco-4) var(--espaco-6);
+    background-size: 72px 72px, 100% 100%, var(--ceu-estrelas-tamanho);
   }
 
   .cabecalho-ficha__recursos {
-    max-width: 240px;
-  }
-}
-
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  .cabecalho-ficha {
-    background: var(--fundo-elevado, #1e1e1e);
-    border-bottom-color: var(--borda, #333);
-    box-shadow: var(--sombra-cabecalho, 0 2px 8px rgba(0, 0, 0, 0.3));
-  }
-
-  .cabecalho-ficha__nome {
-    color: var(--texto-primario, #eee);
-  }
-
-  .cabecalho-ficha__detalhes {
-    color: var(--texto-secundario, #aaa);
-  }
-
-  .recurso-barra__rotulo {
-    color: var(--texto-primario, #eee);
-  }
-
-  .recurso-barra__progresso {
-    background: var(--fundo, #0c0a1d);
-    border-color: var(--borda, #333);
-  }
-
-  .ajuste-rapido__opcao {
-    background: var(--fundo-elevado, #1e1e1e);
-    border-color: var(--borda, #444);
-    color: var(--texto-secundario, #aaa);
-  }
-
-  .ajuste-rapido__opcao:hover {
-    border-color: var(--destaque-claro, #e8c56d);
-    color: var(--texto-primario, #eee);
-  }
-
-  .ajuste-rapido__form input {
-    background: var(--fundo, #0c0a1d);
-    border-color: var(--borda, #444);
-    color: var(--texto-primario, #eee);
+    flex-wrap: nowrap;
   }
 
   .cabecalho-ficha__ajuste-rapido {
-    border-top-color: var(--borda, #333);
+    grid-column: 2 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
+
+  .cabecalho-ficha__ajuste-rapido .ajuste-rapido__seletor {
+    margin: 0;
+  }
+}
+
+/* Tablet: retrato menor; anéis embaixo, ocupando a largura. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cabecalho-ficha {
+    grid-template-columns: 96px 1fr;
+  }
+
+  .cabecalho-ficha__recursos {
+    grid-column: 1 / -1;
+  }
+}
+
+.ajuste-rapido__opcao {
+  background: var(--noite-900);
+  border-color: var(--moldura-borda);
+  color: var(--texto);
+  border-radius: 22px;
+}
+
+.ajuste-rapido__opcao:hover {
+  border-color: var(--sol-300);
+}
+
+.ajuste-rapido__opcao.ajuste-rapido__opcao--ativa {
+  border-color: var(--lua-300);
+  background: linear-gradient(180deg, #5B44C9, #3A2A8A);
+  color: var(--texto);
+}
+
+.ajuste-rapido__form input {
+  background: var(--noite-950);
+  border-color: var(--borda);
+  color: var(--texto);
+}
+
+.cabecalho-ficha__ajuste-rapido {
+  border-top-color: rgba(245, 166, 35, 0.3);
 }
 
 /* High contrast */
 @media (prefers-contrast: high) {
   .cabecalho-ficha {
-    border-width: 2px;
-  }
-
-  .recurso-barra__progresso {
     border-width: 2px;
   }
 
@@ -453,7 +536,7 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .recurso-barra__preenchimento,
+  .anel-recurso__arco,
   .ajuste-rapido__opcao {
     transition: none !important;
   }

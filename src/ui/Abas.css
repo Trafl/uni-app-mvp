@@ -115,9 +115,21 @@
   border-right-color: var(--destaque, #d4a843);
 }
 
+/* Pílulas da proposta D (F14.2): redondas; a ativa em Lua com contorno claro. */
+.abas--pills .abas__botao {
+  min-height: var(--alvo-toque);
+  border-radius: 22px;
+  color: var(--texto);
+}
+
 .abas--pills .abas__botao--ativa {
-  background-color: var(--destaque-fraco, rgba(212, 168, 67, 0.15));
-  color: var(--destaque, #d4a843);
+  background: linear-gradient(180deg, #5B44C9, #3A2A8A);
+  box-shadow: inset 0 0 0 1px var(--lua-300);
+  color: var(--texto);
+}
+
+.abas--pills .abas__botao--ativa:hover:not(.abas__botao--desabilitada) {
+  background: linear-gradient(180deg, #6A52DA, #3A2A8A);
 }
 
 .abas--cartas .abas__botao {

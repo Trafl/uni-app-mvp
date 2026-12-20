@@ -17,11 +17,12 @@
   list-style: none;
 }
 
+/* Cartão redondo (proposta D, estilo C, F14.2). */
 .aba-relacoes__item {
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pequeno);
-  padding: var(--espaco-3);
-  background: var(--fundo-elevado);
+  border: 1px solid var(--redondo-borda);
+  border-radius: var(--redondo-raio);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--redondo-fundo);
 }
 
 .aba-relacoes__linha {

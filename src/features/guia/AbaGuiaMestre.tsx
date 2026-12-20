@@ -456,7 +456,7 @@ function SecaoGuiaEditor({
     <Secao
       titulo={ROTULO_SECAO_GUIA[secao.tipo]}
       nivelTitulo={3}
-      className="guia-secao"
+      className="moldura-joias guia-secao"
       acoes={
         <button
           type="button"

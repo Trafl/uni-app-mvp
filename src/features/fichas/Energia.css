@@ -1,0 +1,54 @@
+/* Órbitas da energia (proposta D, F14.2). */
+
+.orbitas-energia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-4);
+}
+
+.orbitas-energia__grafico {
+  flex: none;
+  width: 150px;
+  height: 150px;
+}
+
+.orbitas-energia__orbita {
+  fill: none;
+  stroke: #3A3570;
+  stroke-dasharray: 2 5;
+}
+
+.orbitas-energia__orbita--acesa {
+  stroke: var(--sol-500);
+  stroke-opacity: 0.85;
+  stroke-dasharray: none;
+}
+
+.orbitas-energia__nucleo,
+.orbitas-energia__planeta {
+  fill: var(--sol-300);
+}
+
+.orbitas-energia__dados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  color: var(--texto-suave);
+}
+
+.orbitas-energia__dados p {
+  margin: 0;
+}
+
+.orbitas-energia__dados strong {
+  color: var(--texto);
+}
+
+.orbitas-energia__nivel {
+  font-family: var(--fonte-titulo);
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--sol-300);
+}
