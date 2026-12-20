@@ -1,7 +1,14 @@
 import { supabase } from '../../shared/supabase';
 import type { Database } from '../../tipos/database';
 import type { AtributoFicha } from './atributos';
-import { aplicarBonus, CAMPOS_BONUS, type BonusItem, type CampoBonus } from './regras/bonus';
+import { aplicarBonus, CAMPOS_BONUS, escalaDoCampo, type BonusItem, type CampoBonus } from './regras/bonus';
+import {
+  aplicarEfeitosAtributos,
+  parcelasDoPassivo,
+  type AtributoComEfeitos,
+  type EfeitoEquipamento,
+  type ParcelaEfeito,
+} from './regras/efeitos';
 import { calcularPassivos, type Passivos } from './regras/passivos';
 import { calcularRecursos, type Recursos } from './regras/recursos';
 import type { AtributoEntrada, ClasseTipo, MaestriaEntrada } from './regras/tipos';
@@ -146,6 +153,9 @@ export type LinhaBonus = {
   bonus: number;
   total: number | null;
   bonusItens: BonusItem[];
+  // Soma dos efeitos de equipamento ativos (F15.1) e o detalhe por origem.
+  efeitos: number;
+  efeitosItens: ParcelaEfeito[];
 };
 
 export const ROTULOS_BONUS: Record<CampoBonus, string> = {
@@ -166,10 +176,17 @@ export type VisaoCalculo = {
   recursos: Recursos;
   passivos: Passivos;
   linhas: LinhaBonus[];
+  // Atributos com os efeitos de equipamento (base, efeitos e total).
+  atributos: AtributoComEfeitos[];
 };
 
+// O bônus manual é guardado na unidade da tela (2 = 2%); o cálculo usa a
+// unidade interna do campo (décimos em velocidade e reduções).
 function bonusDoCampo(bonus: readonly BonusFicha[], campo: CampoBonus): BonusItem[] {
-  return bonus.filter((b) => b.campo === campo).map((b) => ({ valor: b.valor, nota: b.nota }));
+  const escala = escalaDoCampo(campo);
+  return bonus
+    .filter((b) => b.campo === campo)
+    .map((b) => ({ valor: Math.round(b.valor * escala), nota: b.nota }));
 }
 
 export function montarVisaoCalculo(entrada: {
@@ -177,54 +194,97 @@ export function montarVisaoCalculo(entrada: {
   atributos: readonly AtributoFicha[];
   bonus: readonly BonusFicha[];
   maestrias: readonly MaestriaEntrada[];
+  // Efeitos dos equipamentos ativos na ficha (F15.1). Sem eles, nada muda.
+  efeitos?: readonly EfeitoEquipamento[];
 }): VisaoCalculo {
-  const { sistema, atributos, bonus, maestrias } = entrada;
-  const atributosCalc = atributosParaCalculo(atributos);
+  const { sistema, atributos, bonus, maestrias, efeitos = [] } = entrada;
+  const atributosBase = atributosParaCalculo(atributos);
   const classeTipo = sistema.classe_tipo as ClasseTipo;
 
-  const recursos = calcularRecursos({
-    nivel: sistema.nivel,
-    resets: sistema.resets,
-    classeTipo,
-    hpBase: sistema.hp_base,
-    estaminaBase: sistema.estamina_base,
-    atributos: atributosCalc,
-  });
-  const passivos = calcularPassivos({ atributos: atributosCalc, maestrias });
-
-  const calculados: Record<CampoBonus, number | null> = {
-    hp: recursos.hpMaximo,
-    estamina: recursos.estaminaMaxima,
-    pm: recursos.pmMaximo,
-    carga: passivos.carga,
-    velocidade: passivos.velocidade,
-    reducao_fisica: passivos.reducaoFisica,
-    reducao_magica: passivos.reducaoMagica,
-    acoes_rapidas: passivos.acoesRapidas,
-    acoes_turno: passivos.acoesPorTurno,
+  // Ordem (F15.1): atributo base + efeitos de atributo → passivos → efeitos de
+  // passivo → bônus manuais → tetos.
+  const comEquipamento = aplicarEfeitosAtributos(atributosBase, efeitos);
+  const camposDe = (atributosCalc: AtributoEntrada[]) => {
+    const recursos = calcularRecursos({
+      nivel: sistema.nivel,
+      resets: sistema.resets,
+      classeTipo,
+      hpBase: sistema.hp_base,
+      estaminaBase: sistema.estamina_base,
+      atributos: atributosCalc,
+    });
+    const passivos = calcularPassivos({ atributos: atributosCalc, maestrias });
+    const calculados: Record<CampoBonus, number | null> = {
+      hp: recursos.hpMaximo,
+      estamina: recursos.estaminaMaxima,
+      pm: recursos.pmMaximo,
+      carga: passivos.carga,
+      velocidade: passivos.velocidade,
+      reducao_fisica: passivos.reducaoFisica,
+      reducao_magica: passivos.reducaoMagica,
+      acoes_rapidas: passivos.acoesRapidas,
+      acoes_turno: passivos.acoesPorTurno,
+    };
+    return { recursos, passivos, calculados };
   };
+  const { recursos, passivos, calculados } = camposDe(comEquipamento.atributos);
+  // Base do percentual de passivo: calculado com os atributos base, sem bônus.
+  const semEquipamento = efeitos.length > 0 ? camposDe(atributosBase) : null;
+  const baseDoPercentual = semEquipamento?.calculados ?? calculados;
+  // O poder total é do personagem: conta os atributos base, sem equipamento.
+  const passivosVisao: Passivos = semEquipamento
+    ? { ...passivos, poderTotal: semEquipamento.passivos.poderTotal }
+    : passivos;
 
   const linhas: LinhaBonus[] = ORDEM_BONUS.map((campo) => {
     const itens = bonusDoCampo(bonus, campo);
+    const parcelas = parcelasDoPassivo(campo, baseDoPercentual[campo], efeitos);
+    const somaEfeitos = parcelas.reduce((t, p) => t + p.quantia, 0);
     const percentual = campo === 'reducao_fisica' || campo === 'reducao_magica';
-    const aplicado = aplicarBonus(campo, calculados[campo], itens, {
-      tetoTotal: percentual ? TETO_PERCENTUAL : undefined,
-    });
+    // Efeitos e bônus manuais somam juntos antes do teto.
+    const aplicado = aplicarBonus(
+      campo,
+      calculados[campo],
+      [...parcelas.map((p) => ({ valor: p.quantia, nota: p.origem })), ...itens],
+      { tetoTotal: percentual ? TETO_PERCENTUAL : undefined },
+    );
     return {
       campo,
       rotulo: ROTULOS_BONUS[campo],
       calculado: aplicado.calculado,
-      bonus: aplicado.bonus,
+      bonus: aplicado.bonus - somaEfeitos,
       total: aplicado.total,
       bonusItens: itens,
+      efeitos: somaEfeitos,
+      efeitosItens: parcelas,
     };
   });
 
-  return { recursos, passivos, linhas };
+  return { recursos, passivos: passivosVisao, linhas, atributos: comEquipamento.detalhe };
 }
 
 export function formatarInteiro(valor: number | null): string {
   return valor === null ? '—' : valor.toLocaleString('pt-BR');
+}
+
+const SUFIXOS_PASSIVO: Record<string, string> = {
+  carga: ' kg',
+  velocidade: ' m/s',
+  reducao_fisica: '%',
+  reducao_magica: '%',
+};
+
+// Valor de passivo vindo do cálculo (unidade interna) formatado para a tela.
+export function formatarPassivo(campo: string, valor: number | null): string {
+  if (valor === null) return '—';
+  const escala = escalaDoCampo(campo);
+  const texto = escala === 1 ? formatarInteiro(valor) : formatarDecimal(valor / escala, 1);
+  return `${texto}${SUFIXOS_PASSIVO[campo] ?? ''}`;
+}
+
+// Percentual de 0 a 100 de uma redução (unidade interna em décimos), para barras.
+export function percentualReducao(valor: number): number {
+  return Math.min(100, Math.max(0, valor / escalaDoCampo('reducao_fisica')));
 }
 
 export function formatarDecimal(valor: number | null, casas = 1): string {

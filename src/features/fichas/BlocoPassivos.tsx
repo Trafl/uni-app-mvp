@@ -1,5 +1,5 @@
 import type { VisaoCalculo } from './calculo';
-import { formatarDecimal, formatarInteiro } from './calculo';
+import { formatarInteiro, formatarPassivo, percentualReducao } from './calculo';
 import { EditorBonus } from './EditorBonus';
 import type { BonusFicha } from './calculo';
 import { IconePixel } from '../../ui/IconePixel';
@@ -31,18 +31,7 @@ const ICONE: Record<string, { nome: NomePixelArte; familia: 'sol' | 'lua' | 'vid
 };
 const REDUCOES = new Set(['reducao_fisica', 'reducao_magica']);
 
-const DECIMAIS = new Set(['velocidade', 'reducao_fisica', 'reducao_magica']);
-const SUFIXOS: Record<string, string> = {
-  carga: ' kg',
-  velocidade: ' m/s',
-  reducao_fisica: '%',
-  reducao_magica: '%',
-};
-
-function fmt(campo: string, valor: number | null): string {
-  const base = DECIMAIS.has(campo) ? formatarDecimal(valor, 1) : formatarInteiro(valor);
-  return valor === null ? base : `${base}${SUFIXOS[campo] ?? ''}`;
-}
+const fmt = formatarPassivo;
 
 // Bloco de passivos calculados (spec 5.11): cada campo mostra calculado,
 // soma dos bônus e total. O poder total não aceita bônus.
@@ -88,7 +77,7 @@ export function BlocoPassivos({
                   </span>
                   {reducao && linha.total !== null && (
                     <span className="passivo-cartao__barra" aria-hidden="true">
-                      <span style={{ width: `${Math.min(100, Math.max(0, linha.total))}%` }} />
+                      <span style={{ width: `${percentualReducao(linha.total)}%` }} />
                     </span>
                   )}
                 </span>
