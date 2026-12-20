@@ -7,11 +7,12 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Itens (F4.2–F4.4): jogador cria e reivindica na própria ficha; mestre cria
 // no armazém, entrega a um PC e retira de volta. Limpeza via REST no fim.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 async function injetarSessao(
@@ -70,7 +71,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     await injetarSessao(contextoMestre, MESTRE);
     const paginaMestre = await contextoMestre.newPage();
     await paginaMestre.goto('/');
-    await paginaMestre.getByRole('button', { name: 'Armazém', exact: true }).click();
+    await irPara(paginaMestre, 'Armazém');
 
     const formMestre = paginaMestre.locator('.form-item');
     await expect(formMestre).toBeVisible();
@@ -110,7 +111,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     await injetarSessao(contextoJogador, JOGADOR!);
     const pagina = await contextoJogador.newPage();
     await pagina.goto('/');
-    await pagina.getByRole('button', { name: 'Itens' }).click();
+    await irPara(pagina, 'Itens');
 
     const form = pagina.locator('.form-item');
     await expect(form).toBeVisible();
@@ -142,8 +143,12 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
       .locator('.ficha-item', { hasText: JOGADOR! })
       .first()
       .click();
-    await paginaMestre2.getByRole('button', { name: 'Itens' }).click();
-    const itemNaFicha = paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega });
+    // Sub-aba da ficha: é uma aba (role=tab); getByLabel não enxerga o texto.
+    await paginaMestre2.getByRole('tab', { name: 'Itens', exact: true }).click();
+    // O item aparece também em Equipamentos (painel de cima, só leitura): o
+    // mestre retira pelo painel Itens.
+    const itemNaFicha = paginaMestre2
+      .locator('[data-painel-id="itens"] .aba-itens__item', { hasText: nomeEntrega });
     await expect(itemNaFicha).toBeVisible();
     await itemNaFicha.getByRole('button', { name: 'Retirar' }).click();
     await expect(paginaMestre2.locator('.aba-itens__item', { hasText: nomeEntrega })).toHaveCount(0);
@@ -189,7 +194,7 @@ test('itens: abas, busca e paginação', async ({ browser }) => {
     await injetarSessao(contexto, JOGADOR!);
     const pagina = await contexto.newPage();
     await pagina.goto('/');
-    await pagina.getByRole('button', { name: 'Itens' }).click();
+    await irPara(pagina, 'Itens');
 
     // Abas Ativos/Inativos com contagem; 25 itens = 2 páginas.
     await expect(pagina.getByRole('tab', { name: /Ativos/ })).toBeVisible();
@@ -206,6 +211,22 @@ test('itens: abas, busca e paginação', async ({ browser }) => {
     await pagina.getByRole('button', { name: 'Próxima' }).click();
     await expect(pagina.getByText('Página 2 de 2')).toBeVisible();
     await expect(pagina.locator('.aba-itens__item', { hasText: `${PREFIXO} 25` })).toBeVisible();
+
+    // UI.7: Ativos/Inativos são abas de verdade (setas trocam) e o vazio usa o
+    // estado com ícone pixel. A lista pode aparecer mais de uma vez: ids únicos.
+    const ativos = pagina.getByRole('tab', { name: /^Ativos/ });
+    await ativos.focus();
+    await pagina.keyboard.press('ArrowRight');
+    const inativos = pagina.getByRole('tab', { name: /^Inativos/ });
+    await expect(inativos).toBeFocused();
+    await expect(inativos).toHaveAttribute('aria-selected', 'true');
+    await pagina.getByLabel('Buscar por nome').fill('nada com este nome');
+    await expect(pagina.getByRole('status').filter({ hasText: 'Nenhum resultado encontrado.' })).toBeVisible();
+    const idsRepetidos = await pagina.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+      return ids.filter((id, i) => ids.indexOf(id) !== i);
+    });
+    expect(idsRepetidos).toEqual([]);
 
     await contexto.close();
   } finally {

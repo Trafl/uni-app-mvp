@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   aplicarPosicionamento,
   apagarPastaLore,
@@ -34,6 +34,11 @@ import { ImagemNoEditor } from './ImagemNoEditor';
 import { SeletorImagens } from '../imagens/SeletorImagens';
 import { obterPagina } from '../../shared/paginacaoLista';
 import { Paginacao } from '../../shared/Paginacao';
+import { AbasSimples, type Aba as AbaUi } from '../../ui/Abas';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import './Lore.css';
+import { MenuAcoes } from '../../ui/MenuAcoes';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
 // documentos com criar, renomear, mover, editar conteúdo/data e apagar.
@@ -60,6 +65,7 @@ export function AbaLoreMestre({ email }: { email: string }) {
   const [novoEm, setNovoEm] = useState<{ paiId: string | null; tipo: 'pasta' | 'documento' } | null>(null);
   const [visao, setVisao] = useState<'arvore' | 'tempo'>('arvore');
   const [busca, setBusca] = useState('');
+  const prefixo = `lore-visao-${useId().replace(/:/g, '')}`;
 
   const carregar = useCallback(() => {
     Promise.all([buscarNosLore(), listarFichasPc(), buscarLiberacoes()])
@@ -117,23 +123,106 @@ export function AbaLoreMestre({ email }: { email: string }) {
   if (erro && !nos) {
     return (
       <section className="aba-lore">
-        <p className="mensagem-erro" role="alert">{erro}</p>
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível carregar a lore: ${erro}`}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); carregar(); } }]}
+        />
       </section>
     );
   }
   if (!nos) {
     return (
       <section className="aba-lore">
-        <p className="texto-suave">Carregando lore...</p>
+        <EstadoCarregando mensagem="Carregando lore..." />
       </section>
     );
   }
 
+  const conteudoArvore =
+    arvore.length === 0 ? (
+      <Estado
+        tipo="vazio"
+        titulo=""
+        tamanho="pequeno"
+        icone={<IconePixel nome="lore" tamanho={48} />}
+        mensagem="Nenhum nó de lore ainda. Crie a primeira pasta acima."
+      />
+    ) : (
+      <ul className="lore-arvore">
+        {arvore.map((no) => (
+          <NoLoreItem
+            key={no.id}
+            no={no}
+            nivel={0}
+            todos={todos}
+            pcs={pcs}
+            liberacoes={liberacoes}
+            imagens={imagens}
+            email={email}
+            eventos={eventos}
+            edicao={edicao}
+            novoEm={novoEm}
+            onEditar={setEdicao}
+            onNovo={setNovoEm}
+            onExecutar={(acao) => void executar(acao)}
+          />
+        ))}
+      </ul>
+    );
+
+  const conteudoTempo = (
+    <>
+      <LinhaDoTempo
+        eventos={eventos}
+        semData={semData}
+        onData={(no) => setEdicao({ tipo: 'data', no })}
+        onConteudo={(no) => setEdicao({ tipo: 'conteudo', no })}
+        onExecutar={(acao) => void executar(acao)}
+      />
+      {edicao && arvorePorId.has(edicao.no.id) && (
+        <PainelEdicaoNo
+          no={arvorePorId.get(edicao.no.id)!}
+          edicao={edicao}
+          imagem={imagens.get(edicao.no.id)}
+          todos={todos}
+          pcs={pcs}
+          liberacoes={liberacoes}
+          eventos={eventos}
+          email={email}
+          aoCancelar={() => setEdicao(null)}
+          onExecutar={(acao) => void executar(acao)}
+        />
+      )}
+    </>
+  );
+
+  const abas: AbaUi[] = [
+    { id: `${prefixo}-arvore`, rotulo: 'Árvore', conteudo: conteudoArvore },
+    { id: `${prefixo}-tempo`, rotulo: 'Linha do tempo', conteudo: conteudoTempo },
+  ];
+
   return (
     <section className="aba-lore">
-      <h2>Lore</h2>
-      {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
+      <h2 className="aba-lore__titulo">
+        <IconePixel nome="lore" tamanho={24} />
+        Lore
+      </h2>
+      {erro && (
+        <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />
+      )}
       <div className="aba-lore__acoes-raiz">
+        <label className="campo aba-lore__busca">
+          <span>Buscar na lore</span>
+          <input
+            type="search"
+            value={busca}
+            onChange={(evento) => setBusca(evento.target.value)}
+            placeholder="Título do nó..."
+          />
+        </label>
         <button
           type="button"
           className="botao--secundario botao--pequeno"
@@ -141,36 +230,18 @@ export function AbaLoreMestre({ email }: { email: string }) {
         >
           Nova pasta
         </button>
-        <span className="aba-lore__visoes" role="tablist" aria-label="Visão da lore">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={visao === 'arvore'}
-            className={visao === 'arvore' ? 'botao--pequeno lore-visao--ativa' : 'botao--secundario botao--pequeno'}
-            onClick={() => setVisao('arvore')}
-          >
-            Árvore
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={visao === 'tempo'}
-            className={visao === 'tempo' ? 'botao--pequeno lore-visao--ativa' : 'botao--secundario botao--pequeno'}
-            onClick={() => setVisao('tempo')}
-          >
-            Linha do tempo
-          </button>
-        </span>
       </div>
-      <label className="campo aba-lore__busca">
-        <span>Buscar na lore</span>
-        <input
-          type="search"
-          value={busca}
-          onChange={(evento) => setBusca(evento.target.value)}
-          placeholder="Título do nó..."
+      {novoEm?.paiId === null && (
+        <FormularioNo
+          tipo={novoEm.tipo}
+          aoCancelar={() => setNovoEm(null)}
+          aoCriar={(titulo) =>
+            executar(() =>
+              criarNoLore({ tipo: novoEm.tipo, titulo, pai_id: null }),
+            )
+          }
         />
-      </label>
+      )}
       {resultadosBusca.length > 0 && (
         <ul className="lore-busca">
           {resultadosBusca.map((no) => (
@@ -194,67 +265,21 @@ export function AbaLoreMestre({ email }: { email: string }) {
         </ul>
       )}
       {busca.trim() !== '' && resultadosBusca.length === 0 && (
-        <p className="texto-suave">Nenhum nó encontrado.</p>
-      )}
-      {visao === 'tempo' ? (
-        <>
-          <LinhaDoTempo
-            eventos={eventos}
-            semData={semData}
-            onData={(no) => setEdicao({ tipo: 'data', no })}
-            onConteudo={(no) => setEdicao({ tipo: 'conteudo', no })}
-            onExecutar={(acao) => void executar(acao)}
-          />
-          {edicao && arvorePorId.has(edicao.no.id) && (
-            <PainelEdicaoNo
-              no={arvorePorId.get(edicao.no.id)!}
-              edicao={edicao}
-              imagem={imagens.get(edicao.no.id)}
-              todos={todos}
-              pcs={pcs}
-              liberacoes={liberacoes}
-              eventos={eventos}
-              email={email}
-              aoCancelar={() => setEdicao(null)}
-              onExecutar={(acao) => void executar(acao)}
-            />
-          )}
-        </>
-      ) : arvore.length === 0 ? (
-        <p className="texto-suave">Nenhum nó de lore ainda.</p>
-      ) : (
-        <ul className="lore-arvore">
-          {arvore.map((no) => (
-            <NoLoreItem
-              key={no.id}
-              no={no}
-              nivel={0}
-              todos={todos}
-              pcs={pcs}
-              liberacoes={liberacoes}
-              imagens={imagens}
-              email={email}
-              eventos={eventos}
-              edicao={edicao}
-              novoEm={novoEm}
-              onEditar={setEdicao}
-              onNovo={setNovoEm}
-              onExecutar={(acao) => void executar(acao)}
-            />
-          ))}
-        </ul>
-      )}
-      {novoEm?.paiId === null && (
-        <FormularioNo
-          tipo={novoEm.tipo}
-          aoCancelar={() => setNovoEm(null)}
-          aoCriar={(titulo) =>
-            executar(() =>
-              criarNoLore({ tipo: novoEm.tipo, titulo, pai_id: null }),
-            )
-          }
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="lore" tamanho={48} />}
+          mensagem="Nenhum nó encontrado."
         />
       )}
+      <AbasSimples
+        abas={abas}
+        ativa={`${prefixo}-${visao}`}
+        onMudar={(id) => setVisao(id.endsWith('-tempo') ? 'tempo' : 'arvore')}
+        variante="pills"
+        tamanho="pequeno"
+      />
     </section>
   );
 }
@@ -333,68 +358,49 @@ function NoLoreItem({
         {liberadoPara > 0 && (
           <span className="lore-no__liberado">{liberadoPara} ficha(s)</span>
         )}
-        <span className="lore-no__acoes">
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'renomear', no })}
-          >
-            Renomear
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'data', no })}
-          >
-            Data
-          </button>
-          {no.tipo === 'pasta' && (
-            <>
-              <button
-                type="button"
-                className="botao--secundario botao--pequeno"
-                onClick={() => onNovo({ paiId: no.id, tipo: 'documento' })}
-              >
-                Documento
-              </button>
-              <button
-                type="button"
-                className="botao--secundario botao--pequeno"
-                onClick={() => onNovo({ paiId: no.id, tipo: 'pasta' })}
-              >
-                Pasta
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'mover', no })}
-          >
-            Mover
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'imagem', no })}
-          >
-            {no.tipo === 'pasta' ? 'Ícone' : 'Capa'}
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'liberar', no })}
-          >
-            Liberar
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={() => onEditar({ tipo: 'apagar', no })}
-          >
-            Apagar
-          </button>
-        </span>
+        {/* Ações da linha no menu "⋯", em grupos (design aprovado em 19/12/2026). */}
+        <MenuAcoes
+          className="lore-no__menu"
+          rotulo={`Ações de ${no.titulo}`}
+          titulo={no.titulo}
+          subtitulo={no.tipo === 'pasta' ? 'Pasta' : 'Documento'}
+          grupos={[
+            {
+              titulo: 'Editar',
+              itens: [
+                { rotulo: 'Renomear', aoEscolher: () => onEditar({ tipo: 'renomear', no }) },
+                { rotulo: 'Data', aoEscolher: () => onEditar({ tipo: 'data', no }) },
+                {
+                  rotulo: no.tipo === 'pasta' ? 'Ícone' : 'Capa',
+                  aoEscolher: () => onEditar({ tipo: 'imagem', no }),
+                },
+              ],
+            },
+            {
+              titulo: 'Organizar',
+              itens: [
+                no.tipo === 'pasta' && {
+                  rotulo: 'Novo documento aqui',
+                  aoEscolher: () => onNovo({ paiId: no.id, tipo: 'documento' }),
+                },
+                no.tipo === 'pasta' && {
+                  rotulo: 'Nova pasta aqui',
+                  aoEscolher: () => onNovo({ paiId: no.id, tipo: 'pasta' }),
+                },
+                { rotulo: 'Mover', aoEscolher: () => onEditar({ tipo: 'mover', no }) },
+              ],
+            },
+            {
+              titulo: 'Acesso',
+              itens: [{ rotulo: 'Liberar', aoEscolher: () => onEditar({ tipo: 'liberar', no }) }],
+            },
+            {
+              itens: [
+                { rotulo: 'Apagar', perigo: true, aoEscolher: () => onEditar({ tipo: 'apagar', no }) },
+              ],
+            },
+          ]}
+        />
       </div>
 
       {emEdicao && (
@@ -1152,9 +1158,12 @@ function PainelLiberacao({
 
   return (
     <div className="lore-form lore-liberacao">
-      <p>
-        Liberar <strong>{no.titulo}</strong> para uma ficha de PC.
-        {ehPasta && ' Liberação recursiva cobre tudo que estiver dentro, inclusive o que for criado depois.'}
+      <p className="lore-liberacao__titulo">
+        <IconePixel nome="cadeado-aberto" tamanho={20} />
+        <span>
+          Liberar <strong>{no.titulo}</strong> para uma ficha de PC.
+          {ehPasta && ' Liberação recursiva cobre tudo que estiver dentro, inclusive o que for criado depois.'}
+        </span>
       </p>
 
       {atuais.length > 0 && (

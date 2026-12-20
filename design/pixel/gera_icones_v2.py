@@ -160,7 +160,30 @@ def icones():
                                   circ(9, 18, 1.8), circ(15, 18, 1.8)), "lua")
     f["Mais (+)"] = (uniao(rect(10, 4, 14, 20), rect(4, 10, 20, 14)), "sol")
     f["Menos (−)"] = (rect(4, 10, 20, 14), "sol")
+    # Sub-abas da Ficha (UI.4): Habilidades, Anotações e Versões.
+    def espada(espelho):
+        def p(x, y):
+            return (24 - x, y) if espelho else (x, y)
+        return uniao(barra(*p(2.5, 2.5), *p(15, 15), 3.6),
+                     barra(*p(10.5, 19.5), *p(19.5, 10.5), 2.8),
+                     barra(*p(15, 15), *p(19, 19), 2.8),
+                     circ(*p(20, 20), 2.3))
+    f["Habilidades"] = (uniao(espada(False), espada(True)), "sol")
+    f["Anotações"] = (menos(uniao(barra(7, 17, 19.5, 4.5, 6.4),
+                                  poli([(3.6, 14.4), (9.6, 20.4), (2, 22)])),
+                            barra(13.6, 5.4, 18.6, 10.4, 1.0)), "lua")
+    f["Versões"] = (menos(uniao(rect(4, 2, 20, 5), rect(4, 19, 20, 22),
+                                poli([(6, 5), (18, 5), (13.2, 12), (18, 19), (6, 19), (10.8, 12)])),
+                          poli([(10, 7), (14, 7), (12, 9.5)])), "sol")
     return f
+
+
+def barra(x0, y0, x1, y1, largura):
+    """Faixa reta de (x0, y0) a (x1, y1), com a largura dada (lâminas, lápis)."""
+    dx, dy = x1 - x0, y1 - y0
+    comp = math.hypot(dx, dy)
+    nx, ny = -dy / comp * largura / 2, dx / comp * largura / 2
+    return poli([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)])
 
 
 def caminhos(fn, n):

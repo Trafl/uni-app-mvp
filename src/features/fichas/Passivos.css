@@ -1,0 +1,104 @@
+/* Passivos em cartões redondos (proposta D, F14.2): ícone num círculo,
+   total grande e a conta embaixo; as reduções ganham uma barra. */
+
+.passivos-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passivo-cartao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--redondo-borda);
+  border-radius: var(--redondo-raio);
+  background: var(--redondo-fundo);
+}
+
+.passivo-cartao--poder {
+  grid-column: 1 / -1;
+  border-color: var(--sol-500);
+  background: linear-gradient(90deg, rgba(245, 166, 35, 0.18), var(--redondo-fundo));
+}
+
+.passivo-cartao__icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--sol-500);
+  background: rgba(245, 166, 35, 0.18);
+}
+
+.passivo-cartao--reducao_magica .passivo-cartao__icone,
+.passivo-cartao--pm .passivo-cartao__icone,
+.passivo-cartao--acoes_rapidas .passivo-cartao__icone {
+  border-color: var(--lua-300);
+  background: rgba(139, 108, 255, 0.18);
+}
+
+.passivo-cartao__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.passivo-cartao__rotulo {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-suave);
+}
+
+.passivo-cartao__total {
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.passivo-cartao--poder .passivo-cartao__total {
+  font-size: 1.75rem;
+  color: var(--sol-300);
+}
+
+.passivo-cartao__conta {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+/* Origem dos efeitos de equipamento (F15.2). */
+.passivo-cartao__origens {
+  font-size: 0.75rem;
+  color: var(--destaque);
+  overflow-wrap: anywhere;
+}
+
+.passivo-cartao__barra {
+  display: block;
+  height: 8px;
+  margin-top: var(--espaco-1);
+  border-radius: 4px;
+  background: var(--lua-800);
+  overflow: hidden;
+}
+
+.passivo-cartao__barra > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--sol-700), var(--sol-500));
+}
+
+.passivo-cartao--reducao_magica .passivo-cartao__barra > span {
+  background: linear-gradient(90deg, #5B44C9, var(--lua-300));
+}

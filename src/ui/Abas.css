@@ -17,7 +17,6 @@
   flex-direction: row;
 }
 
-/* Navegação das abas */
 .abas__nav {
   display: flex;
   flex-wrap: wrap;
@@ -42,7 +41,6 @@
   gap: var(--espaco-2, 8px);
 }
 
-/* Botões das abas */
 .abas__botao {
   display: inline-flex;
   align-items: center;
@@ -72,7 +70,7 @@
 
 .abas--grande .abas__botao {
   padding: var(--espaco-3, 12px) var(--espaco-5, 20px);
-  font-size: var(--texto-grande, 1rem);
+  font-size: var(--texto-base);
   border-radius: var(--raio-grande, 8px);
 }
 
@@ -117,9 +115,21 @@
   border-right-color: var(--destaque, #d4a843);
 }
 
+/* Pílulas da proposta D (F14.2): redondas; a ativa em Lua com contorno claro. */
+.abas--pills .abas__botao {
+  min-height: var(--alvo-toque);
+  border-radius: 22px;
+  color: var(--texto);
+}
+
 .abas--pills .abas__botao--ativa {
-  background-color: var(--destaque-fraco, rgba(212, 168, 67, 0.15));
-  color: var(--destaque, #d4a843);
+  background: linear-gradient(180deg, #5B44C9, #3A2A8A);
+  box-shadow: inset 0 0 0 1px var(--lua-300);
+  color: var(--texto);
+}
+
+.abas--pills .abas__botao--ativa:hover:not(.abas__botao--desabilitada) {
+  background: linear-gradient(180deg, #6A52DA, #3A2A8A);
 }
 
 .abas--cartas .abas__botao {
@@ -142,7 +152,6 @@
   font-weight: inherit;
 }
 
-/* Indicador animado (variante linha) */
 .abas__indicador {
   position: absolute;
   bottom: -2px;
@@ -165,7 +174,6 @@
   border-radius: 0 2px 2px 0;
 }
 
-/* Painel de conteúdo */
 .abas__painel {
   padding: var(--espaco-4, 16px) 0;
   animation: abas-entrada var(--transicao-normal, 200ms) ease;
@@ -188,7 +196,6 @@
   min-width: 0;
 }
 
-/* Variante simples (para uso com estado externo) */
 .abas--simples .abas__nav {
   border-bottom: 2px solid var(--borda, #ccc);
 }
@@ -198,7 +205,6 @@
   border: none;
 }
 
-/* Modo escuro */
 @media (prefers-color-scheme: dark) {
   .abas__botao {
     color: var(--texto-secundario, #aaa);
@@ -241,7 +247,6 @@
   }
 }
 
-/* Alto contraste */
 @media (prefers-contrast: high) {
   .abas__botao--ativa {
     outline: 2px solid currentColor;
@@ -257,7 +262,6 @@
   }
 }
 
-/* Redução de movimento */
 @media (prefers-reduced-motion: reduce) {
   .abas__indicador,
   .abas__painel,

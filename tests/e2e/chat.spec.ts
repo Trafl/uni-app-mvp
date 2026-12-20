@@ -4,11 +4,12 @@ import {
   envLocal,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F9.1 — chat da mesa: broadcast Realtime no canal 'mesa-chat', sem
 // gravação no servidor. A mensagem chega a todos os conectados.
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 
 test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
   browser,
@@ -66,10 +67,10 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
 
     // F9.3 — com o chat fechado (outro seção da home), mensagem nova
     // acende o contador na aba Chat.
-    await paginaJogador.getByRole('button', { name: 'Minha ficha' }).click();
+    await irPara(paginaJogador, 'Ficha');
     await paginaMestre.getByLabel('Mensagem do chat').fill('Fora do chat');
     await paginaMestre.getByRole('button', { name: 'Enviar' }).click();
-    const badgeJogador = paginaJogador.locator('.chat-nao-lidas');
+    const badgeJogador = paginaJogador.locator('.shell__badge');
     await expect(badgeJogador).toHaveText('1', { timeout: 20_000 });
 
     // Abrir o chat zera o contador e mostra a mensagem nova.

@@ -4,6 +4,10 @@ import { AcoesItemFicha } from './AcoesItemFicha';
 import { FormularioItem } from './FormularioItem';
 import { GradeItens } from './GradeItens';
 import { ImagemItemEditor } from './ImagemItemEditor';
+import { EfeitosEquipamento } from './EfeitosEquipamento';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
+import './Itens.css';
 
 // Armazém de itens do mestre (spec 5.5/6): itens sem dono. O jogador não vê
 // esta aba; o mestre cria aqui e entrega o ID ao jogador (entrega na F4.4).
@@ -27,24 +31,39 @@ export function AbaArmazemMestre({ email }: { email: string }) {
   if (erro) {
     return (
       <section className="aba-itens">
-        <p className="mensagem-erro" role="alert">Não foi possível carregar o armazém: {erro}</p>
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível carregar o armazém: ${erro}`}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); carregar(); } }]}
+        />
       </section>
     );
   }
   if (!itens) {
     return (
       <section className="aba-itens">
-        <p className="texto-suave">Carregando armazém...</p>
+        <EstadoCarregando mensagem="Carregando armazém..." />
       </section>
     );
   }
 
   return (
     <section className="aba-itens">
-      <h2>Armazém de itens</h2>
+      <h2 className="aba-itens__titulo">
+        <IconePixel nome="armazem" tamanho={24} />
+        Armazém de itens
+      </h2>
       <FormularioItem rotuloBotao="Criar no armazém" aoCriar={carregar} />
       {itens.length === 0 ? (
-        <p className="texto-suave">O armazém está vazio.</p>
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="armazem" tamanho={48} />}
+          mensagem="O armazém está vazio. Crie o primeiro item acima."
+        />
       ) : (
         <GradeItens
           itens={itens}
@@ -54,21 +73,47 @@ export function AbaArmazemMestre({ email }: { email: string }) {
                 {item.imagem?.url && (
                   <img className="item-imagem" src={item.imagem.url} alt={item.imagem.nome} />
                 )}
-                {item.nome} <code className="item-id">{item.id}</code>
+                <span className="aba-itens__nome">
+                  {item.nome} <code className="item-id">{item.id}</code>
+                </span>
+                {/* Entregar fica à vista; o resto, no menu "⋯". */}
+                <AcoesItemFicha itemId={item.id} modo="entregar" aoConcluir={carregar} />
                 <ImagemItemEditor
                   itemId={item.id}
+                  nomeItem={item.nome}
                   temImagem={item.imagem !== null}
                   papel="mestre"
                   email={email}
                   aoMudar={carregar}
+                  gruposExtras={[
+                    {
+                      titulo: 'Item',
+                      itens: [
+                        {
+                          rotulo: 'Copiar código',
+                          aoEscolher: () => void navigator.clipboard?.writeText(item.id).catch(() => {}),
+                        },
+                      ],
+                    },
+                  ]}
                 />
-                <AcoesItemFicha itemId={item.id} modo="entregar" aoConcluir={carregar} />
               </h4>
               {(item.dado_arma || item.bonus.trim() !== '') && (
                 <p className="aba-itens__detalhes">
                   {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
                   {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
                 </p>
+              )}
+              {item.categoria === 'equipamento' && (
+                <EfeitosEquipamento
+                  itemId={item.id}
+                  nomeItem={item.nome}
+                  atributoDano={item.atributo_dano}
+                  efeitos={item.efeitos}
+                  textoBonus={item.bonus}
+                  podeEditar
+                  aoMudar={carregar}
+                />
               )}
             </>
           )}

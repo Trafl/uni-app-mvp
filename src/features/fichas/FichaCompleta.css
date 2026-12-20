@@ -1,0 +1,133 @@
+/* FichaCompleta — Layout principal da ficha com cabeçalho fixo, sub-abas e grade */
+
+.ficha-completa {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: transparent; /* céu do Shell (F14.2) */
+}
+
+/* Cabeçalho fixo no topo ao rolar a ficha. FichaCompleta mede a altura dele
+   em --altura-cabecalho-ficha para a barra de sub-abas grudar logo abaixo. */
+.ficha-completa__cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.ficha-completa__main {
+  flex: 1;
+  padding: var(--espaco-4, 16px);
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ficha-completa__topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4, 16px);
+  margin-bottom: var(--espaco-4, 16px);
+}
+
+.ficha-completa__liberacao:not(:empty),
+.ficha-completa__extras {
+  margin-top: var(--espaco-6, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-6, 24px);
+}
+
+/* Mobile: padding reduzido */
+@media (max-width: 767px) {
+  /* No celular o cabeçalho cheio rola com a página. Depois que ele sai inteiro
+     da tela, vira uma faixa compacta fixa no topo; o bloco mantém a altura
+     cheia no fluxo (a página não pula) e não sobra vão embaixo da faixa. */
+  .ficha-completa__cabecalho {
+    position: static;
+  }
+
+  .ficha-completa__cabecalho--compacto {
+    min-height: var(--altura-cabecalho-cheio, auto);
+  }
+
+  .ficha-completa__cabecalho--compacto > * {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+  }
+
+  .ficha-completa__main {
+    padding: var(--espaco-3, 12px);
+  }
+
+  .ficha-completa__topo {
+    gap: var(--espaco-3, 12px);
+  }
+
+  .ficha-completa__extras {
+    margin-top: var(--espaco-4, 16px);
+    gap: var(--espaco-4, 16px);
+  }
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .ficha-completa {
+    background: var(--fundo, #0c0a1d);
+  }
+}
+
+/* Print */
+@media print {
+  .ficha-completa__main {
+    max-width: none;
+    padding: 0;
+  }
+}
+/* Dica do cadeado: só na primeira vez que o layout é liberado (spec 5.3). */
+.ficha-completa__dica-cadeado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3, 12px);
+  margin-bottom: var(--espaco-3, 12px);
+  padding: var(--espaco-3, 12px);
+  border: 1px solid var(--sol-500, #F5A623);
+  border-radius: var(--raio-medio, 10px);
+  background: var(--destaque-fraco, rgba(245, 166, 35, 0.15));
+  color: var(--texto, #222);
+}
+
+.ficha-completa__dica-cadeado p {
+  margin: 0;
+  font-size: var(--texto-pequeno, 0.875rem);
+}
+
+/* Falha ao gravar o layout (spec 5.3): o layout continua na tela. */
+.ficha-completa__erro-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3, 12px);
+  margin-bottom: var(--espaco-3, 12px);
+  padding: var(--espaco-3, 12px);
+  border: 1px solid var(--perigo, #b3261e);
+  border-radius: var(--raio-medio, 10px);
+  background: var(--erro-fraco, rgba(179, 38, 30, 0.1));
+  color: var(--texto, #222);
+}
+
+.ficha-completa__erro-layout p {
+  margin: 0;
+  font-size: var(--texto-pequeno, 0.875rem);
+}
+
+.ficha-completa__erro-layout .botao,
+.ficha-completa__dica-cadeado .botao {
+  min-height: var(--alvo-toque, 44px);
+  flex-shrink: 0;
+}

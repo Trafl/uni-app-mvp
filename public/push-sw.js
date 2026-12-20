@@ -9,7 +9,7 @@ self.addEventListener('push', (evento) => {
     corpo = '';
   }
   evento.waitUntil(
-    self.registration.showNotification('Campanha RPG', {
+    self.registration.showNotification('UniPolaris', {
       body: corpo || 'Nova mensagem no chat',
       icon: '/icon-192.png',
       badge: '/icon-192.png',

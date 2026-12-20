@@ -6,14 +6,20 @@ import type { Papel } from '../auth/papel';
 
 export const MANUAL_MESTRE = `## Manual do mestre
 
-### Jogadores
-Cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
+### Navegação
+A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armazém** e **Sistema**, com o botão **Sair** no fim de Sistema.
+
+### Contas
+Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
 
 ### Fichas
-Crie e gerencie fichas de PC e NPC. Arquivar um PC esconde itens e bloqueia edições do dono, mas a ficha continua visível para você. Itens de PC arquivado geram pendência para você decidir (retirar para o armazém ou deixar).
+Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas ativas e arquivadas. Crie e gerencie fichas de PC e NPC. O nível de ameaça é calculado contra a **Referência de ameaça**, um PC que você escolhe, e aparece como um brasão com 1 a 5 caveiras: Inofensivo, Fraco, Equilibrado, Perigoso ou Letal. O cartão da ficha ganha a cor da faixa. Arquivar um PC esconde itens e bloqueia edições do dono, mas a ficha continua visível para você. Itens de PC arquivado geram pendência para você decidir (retirar para o armazém ou deixar).
+
+### Importar ficha
+Em **Fichas > PCs** ou **NPCs**, **Importar JSON** cria uma ficha nova a partir do JSON que uma IA monta com o playbook (link na gaveta). PC sempre vai no e-mail de um jogador cadastrado e sem PC ativo; ao entrar, ele já cai nessa ficha. Toque em **Conferir** antes de importar; nada é substituído.
 
 ### NPCs
-Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. A cor de ameaça aparece para todos.
+Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. O nível de ameaça aparece para o jogador só se você liberar.
 
 ### Armazém
 Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha.
@@ -32,20 +38,29 @@ A biblioteca guarda pixel art e ilustrações. Envie ou escolha imagens ao edita
 
 export const MANUAL_JOGADOR = `## Manual do jogador
 
-### Minha ficha
-Sua ficha de PC: atributos, recursos, perícias, maestrias e bônus. Você pode editar os campos liberados, ver passivos calculados e restaurar versões anteriores. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
+### Navegação
+A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens** e **Sistema**, com o botão **Sair** no fim de Sistema.
+
+### Ficha
+Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
+
+### Importar sua ficha
+Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o playbook pelo link, mande para uma IA com sua ficha e cole o JSON que ela devolver. Você importa só o seu próprio PC, nunca NPC.
 
 ### Personagens
-Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis. As relações de afinidade que você cria aparecem para o mestre em tempo real.
+Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis.
 
-### Lore
-Documentos do mundo que o mestre liberou para a sua ficha, sempre com o conteúdo atual. Também ficam aqui os seus conhecimentos e anotações com imagens.
+### Relações
+As relações de afinidade que você cria aparecem para o mestre em tempo real.
+
+### Conhecimentos
+Documentos da lore que o mestre liberou para a sua ficha, sempre com o conteúdo atual, e os seus conhecimentos com imagens.
 
 ### Itens
-Itens ativos e inativos da sua ficha, com busca e abas. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido.
+Crie itens, reivindique um item pelo código e veja os ativos e inativos, com busca. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido.
 
 ### Sistema
-PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada.
+PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Aparência**, escolha a era Medieval (castelo) ou Cósmica (planeta) e o modo sóbrio, que tira o céu, as ilustrações e os brilhos.
 
 ### Biblioteca de imagens
 Suas imagens e as compartilhadas. Use ao editar textos, conhecimentos e anotações.

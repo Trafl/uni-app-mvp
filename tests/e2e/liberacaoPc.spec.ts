@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { irPara } from './navegacao';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
@@ -14,7 +15,7 @@ import {
 // Relações e vê só o liberado. O destinatário é um usuário de teste fixo,
 // autorizado pelo mestre via REST e cadastrado no GoTrue local.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const DESTINATARIO = 'e2e.destinatario@exemplo.com';
 const SUFIXO = Date.now();
@@ -84,13 +85,18 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
     await paginaDono.goto('/');
 
     const formCriacao = paginaDono.locator('#nome-personagem');
-    const painelLiberacao = paginaDono.getByRole('heading', { name: 'Liberação da ficha' });
-    await expect(formCriacao.or(painelLiberacao).first()).toBeVisible();
+    const nomeFicha = paginaDono.locator('.cabecalho-ficha__nome');
+    await expect(formCriacao.or(nomeFicha).first()).toBeVisible();
     if (await formCriacao.isVisible()) {
       await formCriacao.fill('PC de teste liberação');
       await paginaDono.getByRole('button', { name: 'Criar ficha' }).click();
-      await expect(painelLiberacao).toBeVisible();
     }
+    // A liberação do PC fica na sub-aba Versões (pedido do dono, 20/12/2026).
+    await expect(nomeFicha).toBeVisible();
+    const painelLiberacao = paginaDono.getByRole('heading', { name: 'Liberação da ficha' });
+    await expect(painelLiberacao).toHaveCount(0);
+    await paginaDono.getByRole('tab', { name: 'Versões' }).click();
+    await expect(painelLiberacao).toBeVisible();
 
     // Painel de liberação: adiciona o destinatário pelo e-mail.
     await paginaDono.getByLabel('E-mail do jogador').fill(DESTINATARIO);
@@ -103,7 +109,8 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
     await expect(campoAtributos).toBeChecked();
 
     // Relaciona a própria ficha ao PC do destinatário.
-    await paginaDono.getByRole('button', { name: 'Relações' }).click();
+    // No celular e no tablet, Relações fica no menu Mais.
+    await irPara(paginaDono, 'Relações');
     const formulario = paginaDono.locator('.relacao-nova');
     await formulario.getByLabel('Relacionar com').selectOption({
       label: `E2E PC Destino ${SUFIXO} (PC)`,
@@ -148,7 +155,7 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
     await expect(
       paginaDestino.getByRole('heading', { name: 'Passivos' }),
     ).toBeVisible({ timeout: 15000 });
-    await paginaDestino.getByRole('button', { name: 'Relações' }).click();
+    await irPara(paginaDestino, 'Relações');
 
     const itemDestino = paginaDestino.locator('.aba-relacoes__item').first();
     await expect(itemDestino).toBeVisible();

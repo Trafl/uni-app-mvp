@@ -9,7 +9,7 @@ import {
 // F6.2 — árvore de lore do mestre: criar pasta/documento, renomear,
 // mover e apagar pasta com documentos (destino ou nome digitado).
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 
 test('árvore de lore: criar, editar, mover e apagar', async ({ page }) => {
   test.setTimeout(120_000);
@@ -30,30 +30,33 @@ test('árvore de lore: criar, editar, mover e apagar', async ({ page }) => {
     const linhaPasta = linhaCom(page, nomePasta);
 
     // Cria documento dentro dela e edita o conteúdo.
-    await linhaPasta.getByRole('button', { name: 'Documento' }).click();
+    await linhaPasta.getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Novo documento aqui', exact: true }).click();
     await page.getByLabel('Título do documento').fill(nomeDoc);
     await formAberto(page).getByRole('button', { name: 'Criar' }).click();
     const linhaDoc = linhaCom(page, nomeDoc);
     await expect(linhaDoc).toBeVisible({ timeout: 15_000 });
-    await linhaDoc.getByRole('button', { name: nomeDoc }).click();
+    await linhaDoc.locator('.lore-no__titulo', { hasText: nomeDoc }).click();
     await page.locator('.lore-documento textarea').fill('# Conteúdo de teste');
     await formAberto(page).getByRole('button', { name: 'Salvar' }).click();
     // Salvar fecha o editor; reabre para conferir o conteúdo gravado.
     await expect(page.locator('.lore-documento textarea')).toHaveCount(0, { timeout: 15_000 });
-    await linhaCom(page, nomeDoc).getByRole('button', { name: nomeDoc }).click();
+    await linhaCom(page, nomeDoc).locator('.lore-no__titulo', { hasText: nomeDoc }).click();
     await expect(page.locator('.lore-documento textarea')).toHaveValue('# Conteúdo de teste');
     await formAberto(page).getByRole('button', { name: 'Fechar' }).click();
 
     // Renomeia o documento.
     const novoNomeDoc = `DocRenomeado ${sufixo}`;
-    await linhaCom(page, nomeDoc).getByRole('button', { name: 'Renomear' }).click();
+    await linhaCom(page, nomeDoc).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Renomear', exact: true }).click();
     await page.getByLabel('Novo nome').fill(novoNomeDoc);
     await formAberto(page).getByRole('button', { name: 'Salvar' }).click();
     await expect(linhaCom(page, novoNomeDoc)).toBeVisible({ timeout: 15_000 });
 
     // Cria a pasta de destino na raiz e move o documento para ela.
     await criarPasta(page, nomePastaDestino);
-    await linhaCom(page, novoNomeDoc).getByRole('button', { name: 'Mover' }).click();
+    await linhaCom(page, novoNomeDoc).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Mover', exact: true }).click();
     await page.getByLabel('Mover para a pasta').selectOption({ label: nomePastaDestino });
     await formAberto(page).getByRole('button', { name: 'Mover', exact: true }).click();
     // O documento aparece dentro da subárvore da pasta de destino.
@@ -62,7 +65,8 @@ test('árvore de lore: criar, editar, mover e apagar', async ({ page }) => {
     ).toBeVisible({ timeout: 15_000 });
 
     // Apaga a pasta original (sem documentos) — exclusão direta.
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Apagar' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Apagar', exact: true }).click();
     await formAberto(page).getByRole('button', { name: 'Confirmar exclusão' }).click();
     await expect(linhaCom(page, nomePasta)).toHaveCount(0, { timeout: 15_000 });
   } finally {
@@ -85,14 +89,16 @@ test('apagar pasta com documentos exige destino ou nome digitado', async ({ page
     await expect(page.getByRole('heading', { name: 'Lore' })).toBeVisible({ timeout: 30_000 });
 
     await criarPasta(page, nomePasta);
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Documento' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Novo documento aqui', exact: true }).click();
     await page.getByLabel('Título do documento').fill(nomeDoc);
     await formAberto(page).getByRole('button', { name: 'Criar' }).click();
     await expect(linhaCom(page, nomeDoc)).toBeVisible({ timeout: 15_000 });
     await criarPasta(page, nomeDestino);
 
     // Caminho 1: mover os documentos para a pasta de destino.
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Apagar' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Apagar', exact: true }).click();
     await expect(page.getByText(/tem 1 documento/)).toBeVisible();
     await expect(formAberto(page).getByRole('button', { name: 'Confirmar' })).toBeDisabled();
     await page.getByLabel('Pasta de destino').selectOption({ label: nomeDestino });
@@ -105,11 +111,13 @@ test('apagar pasta com documentos exige destino ou nome digitado', async ({ page
 
     // Caminho 2: apagar tudo digitando o nome (pasta + doc recriados).
     await criarPasta(page, nomePasta);
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Documento' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Novo documento aqui', exact: true }).click();
     await page.getByLabel('Título do documento').fill(`${nomeDoc}2`);
     await formAberto(page).getByRole('button', { name: 'Criar' }).click();
     await expect(linhaCom(page, `${nomeDoc}2`)).toBeVisible({ timeout: 15_000 });
-    await linhaCom(page, nomePasta).getByRole('button', { name: 'Apagar' }).click();
+    await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Apagar', exact: true }).click();
     await page.locator('.lore-form label', { hasText: 'Apagar tudo' }).click();
     await page.getByLabel(`Digite "${nomePasta}" para confirmar`).fill('errado');
     await expect(formAberto(page).getByRole('button', { name: 'Confirmar' })).toBeDisabled();

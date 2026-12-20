@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { MarkdownTexto } from './MarkdownTexto';
+import { MarkdownTextoCompleto as MarkdownTexto } from './MarkdownTextoCompleto';
 
 describe('MarkdownTexto', () => {
   it('exibe HTML embutido como texto, sem executar', () => {

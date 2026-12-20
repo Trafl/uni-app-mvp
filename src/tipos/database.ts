@@ -151,6 +151,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"efeitos_item": {
+                  Row: {
+                    "alvo": string,"criado_em": string,"id": string,"item_id": string,"ordem": number,"tipo": string,"valor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alvo": string,"criado_em"?: string,"id"?: string,"item_id": string,"ordem"?: number,"tipo": string,"valor": number
+                  }
+                  Update: {
+                    "alvo"?: string,"criado_em"?: string,"id"?: string,"item_id"?: string,"ordem"?: number,"tipo"?: string,"valor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "efeitos_item_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "itens"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"entradas": {
                   Row: {
                     "campos": NonNullable<Json>,"descricao_md": string,"id": string,"ordem": number,"secao_id": string,"titulo": string
@@ -173,14 +193,14 @@ isOneToOne: false
                   ]
                 },"ficha_sistema": {
                   Row: {
-                    "atualizado_em": string,"bonus_sorte": number,"categoria_energia": string,"classe_tipo": string,"estamina_atual": number | null,"estamina_base": number,"excedente_pm": number | null,"hp_atual": number | null,"hp_base": number,"nivel": number,"nivel_energetico": number,"personagem_id": string,"pm_atual": number | null,"polaridade": string,"pontos_fisicos_reservados": number,"pontos_refinamento": number,"resets": number,"teto_pm": number | null
+                    "atualizado_em": string,"bonus_sorte": number,"categoria_energia": string,"classe_tipo": string,"estamina_atual": number | null,"estamina_base": number,"excedente_pm": number | null,"faccao": string | null,"hp_atual": number | null,"hp_base": number,"nivel": number,"nivel_energetico": number,"personagem_id": string,"pm_atual": number | null,"polaridade": string,"pontos_fisicos_reservados": number,"pontos_refinamento": number,"resets": number,"teto_pm": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id": string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"resets"?: number,"teto_pm"?: number | null
+                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id": string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"resets"?: number,"teto_pm"?: number | null
                   }
                   Update: {
-                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id"?: string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"resets"?: number,"teto_pm"?: number | null
+                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id"?: string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"resets"?: number,"teto_pm"?: number | null
                   }
                   Relationships: [
                     {
@@ -313,14 +333,14 @@ isOneToOne: false
                   ]
                 },"itens": {
                   Row: {
-                    "ativo": boolean,"bonus": string,"categoria": string,"criado_em": string,"dado_arma": string | null,"descricao_md": string,"id": string,"midia_id": string | null,"nome": string,"personagem_id": string | null,"visivel_ao_jogador": boolean
+                    "ativo": boolean,"atributo_dano": string | null,"bonus": string,"categoria": string,"criado_em": string,"dado_arma": string | null,"descricao_md": string,"id": string,"midia_id": string | null,"nome": string,"personagem_id": string | null,"visivel_ao_jogador": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"bonus"?: string,"categoria"?: string,"criado_em"?: string,"dado_arma"?: string | null,"descricao_md"?: string,"id": string,"midia_id"?: string | null,"nome": string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
+                    "ativo"?: boolean,"atributo_dano"?: string | null,"bonus"?: string,"categoria"?: string,"criado_em"?: string,"dado_arma"?: string | null,"descricao_md"?: string,"id": string,"midia_id"?: string | null,"nome": string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
                   }
                   Update: {
-                    "ativo"?: boolean,"bonus"?: string,"categoria"?: string,"criado_em"?: string,"dado_arma"?: string | null,"descricao_md"?: string,"id"?: string,"midia_id"?: string | null,"nome"?: string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
+                    "ativo"?: boolean,"atributo_dano"?: string | null,"bonus"?: string,"categoria"?: string,"criado_em"?: string,"dado_arma"?: string | null,"descricao_md"?: string,"id"?: string,"midia_id"?: string | null,"nome"?: string,"personagem_id"?: string | null,"visivel_ao_jogador"?: boolean
                   }
                   Relationships: [
                     {
@@ -583,16 +603,42 @@ isOneToOne: false
       referencedColumns: ["email"]
     }
                   ]
-                },"preferencias_usuario": {
+                },"preferencias_layout": {
                   Row: {
-                    "email": string,"notificacoes_chat": boolean
+                    "aba": string,"atualizado_em": string,"layout": NonNullable<Json>,"personagem_id": string,"usuario_email": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": string,"notificacoes_chat"?: boolean
+                    "aba": string,"atualizado_em"?: string,"layout"?: NonNullable<Json>,"personagem_id": string,"usuario_email": string
                   }
                   Update: {
-                    "email"?: string,"notificacoes_chat"?: boolean
+                    "aba"?: string,"atualizado_em"?: string,"layout"?: NonNullable<Json>,"personagem_id"?: string,"usuario_email"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "preferencias_layout_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "preferencias_layout_usuario_email_fkey"
+      columns: ["usuario_email"]
+isOneToOne: false
+      referencedRelation: "usuarios_autorizados"
+      referencedColumns: ["email"]
+    }
+                  ]
+                },"preferencias_usuario": {
+                  Row: {
+                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean
+                  }
+                  Update: {
+                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean
                   }
                   Relationships: [
                     {
@@ -700,8 +746,6 @@ isOneToOne: false
                            },
 "check_":
 { Args: { "p_cond": boolean,"p_msg": string }; Returns: undefined
-                           } |
-{ Args: { "p_nome": string,"p_ok": boolean }; Returns: undefined
                            },
 "como_postgres":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -729,6 +773,9 @@ isOneToOne: false
                            },
 "espaco_usado_storage":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"importar_ficha":
+{ Args: { "p_ficha": Json }; Returns: string
                            },
 "marcar_morte_pc":
 { Args: { "p_personagem": string }; Returns: string
@@ -769,11 +816,11 @@ isOneToOne: false
 "reivindicar_item":
 { Args: { "p_item": string,"p_personagem": string }; Returns: undefined
                            },
-"restaurar_versao":
-{ Args: { "p_versao": string }; Returns: undefined
-                           },
 "resolver_link":
 { Args: { "p_id": string,"p_tipo": string }; Returns: Json
+                           },
+"restaurar_versao":
+{ Args: { "p_versao": string }; Returns: undefined
                            },
 "retirar_item":
 { Args: { "p_item": string }; Returns: undefined

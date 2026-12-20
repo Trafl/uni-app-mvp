@@ -9,6 +9,9 @@ export { Secao, SubSecao, DivisorSecao, type PropsSecao, type VarianteSecao, typ
 // Gaveta
 export { Gaveta, useGaveta, type PropsGaveta, type LadoGaveta, type TamanhoGaveta } from './Gaveta';
 
+// MenuAcoes
+export { MenuAcoes, type PropsMenuAcoes, type GrupoMenuAcoes, type ItemMenuAcoes } from './MenuAcoes';
+
 // Estado
 export {
   Estado,
@@ -22,8 +25,8 @@ export {
   type PropsToast,
 } from './Estado';
 
-// Shell (já existente)
+// Shell
 export { Shell, type DestinoJogador, type DestinoMestre, type Destino } from './Shell';
 
-// Tokens (já existente)
+// Tokens
 export { TOKENS_COR, PARES_TEXTO, PARES_COMPONENTE, type NomeToken } from './tokens';

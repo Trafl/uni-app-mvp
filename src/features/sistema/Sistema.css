@@ -1,0 +1,115 @@
+/* Área do sistema de jogo (UI.7): aba Sistema do mestre e do jogador, com
+   PDFs (F8.3), atalhos de referência, backup (F10) e manual do papel
+   (F8.4). Saiu de app.css; cores só por tokens. */
+
+.aba-sistema {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.aba-sistema__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.secao.sistema-secao {
+  gap: 10px;
+  padding: var(--espaco-3);
+  /* Moldura dourada da proposta D (F14.2); joias pela classe moldura-joias. */
+  position: relative;
+  background: var(--moldura-fundo);
+  border: 1px solid var(--moldura-borda);
+  border-radius: var(--moldura-raio);
+  box-shadow: var(--moldura-sombra);
+}
+
+.sistema-secao .secao__cabecalho {
+  margin-bottom: 0;
+}
+
+.sistema-secao .secao__titulo {
+  margin: 0;
+}
+
+.sistema-secao p {
+  margin: 0;
+}
+
+/* ---------- PDFs ---------- */
+
+.sistema-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+}
+
+.sistema-upload .campo {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+/* ---------- listas de PDFs e atalhos ---------- */
+
+.sistema-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.sistema-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding: var(--espaco-2) 10px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+}
+
+.sistema-item__info {
+  display: flex;
+  flex: 1 1 12em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sistema-item__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ---------- formulário de atalho ---------- */
+
+.sistema-atalho-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-medio);
+}
+
+.sistema-item .sistema-atalho-form {
+  flex: 1 1 100%;
+}
+
+.sistema-atalho-form .campo {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.sistema-atalho-form .sistema-item__acoes {
+  align-self: flex-end;
+}

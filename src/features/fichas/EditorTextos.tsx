@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Papel } from '../auth/papel';
 import { EditorTextoImagem } from '../texto/EditorTextoImagem';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import './Anotacoes.css';
 import {
   buscarTextosFicha,
   criarTextosFichaVazios,
@@ -25,6 +27,8 @@ type VisaoEditorTextosProps = {
   onTextoChange: (tipo: TipoTextoFicha, texto: string) => void;
   onSalvar: (tipo: TipoTextoFicha) => void;
   onTentarNovamente: () => void;
+  // Falso dentro de um painel da grade, que já mostra o título.
+  mostrarTitulo?: boolean;
 };
 
 export function VisaoEditorTextos({
@@ -40,29 +44,38 @@ export function VisaoEditorTextos({
   onTextoChange,
   onSalvar,
   onTentarNovamente,
+  mostrarTitulo = true,
 }: VisaoEditorTextosProps) {
+  // Com um bloco só dentro do painel, o título do bloco repetiria o do painel.
+  const mostrarTituloBloco = mostrarTitulo || tipos.length > 1;
   return (
     <section className="editor-textos" aria-label="Textos da ficha">
-      <header className="editor-textos__cabecalho">
-        <div>
-          <span className="sobretitulo">Conteúdo do personagem</span>
-          <h3>Textos</h3>
-        </div>
-        <p className="texto-suave">Edite e salve cada bloco separadamente.</p>
-      </header>
-      {carregando && <p className="texto-suave">Carregando textos...</p>}
+      {mostrarTitulo && (
+        <header className="editor-textos__cabecalho">
+          <div>
+            <span className="sobretitulo">Conteúdo do personagem</span>
+            <h3>Textos</h3>
+          </div>
+          <p className="texto-suave">Edite e salve cada bloco separadamente.</p>
+        </header>
+      )}
+      {carregando && <EstadoCarregando mensagem="Carregando textos..." />}
       {erroCarregamento && (
-        <div className="mensagem-erro" role="alert">
-          <p>Não foi possível carregar os textos: {erroCarregamento}</p>
-          <button className="botao--pequeno" type="button" onClick={onTentarNovamente}>
-            Tentar novamente
-          </button>
-        </div>
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível carregar os textos: ${erroCarregamento}`}
+          acoes={[{ rotulo: 'Tentar de novo', onClick: onTentarNovamente }]}
+        />
       )}
       {erroSalvamento && (
-        <p className="mensagem-erro" role="alert">
-          Não foi possível salvar o bloco: {erroSalvamento}
-        </p>
+        <Estado
+          tipo="erro"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={`Não foi possível salvar o bloco: ${erroSalvamento}`}
+        />
       )}
       {!carregando && !erroCarregamento && (
         <div className="lista-textos">
@@ -72,12 +85,13 @@ export function VisaoEditorTextos({
               <form
                 className="bloco-texto"
                 key={tipo}
+                aria-label={rotulo}
                 onSubmit={(evento) => {
                   evento.preventDefault();
                   onSalvar(tipo);
                 }}
               >
-                <h4>{rotulo}</h4>
+                {mostrarTituloBloco && <h4>{rotulo}</h4>}
                 {tipo === 'anotacoes' ? (
                   <EditorTextoImagem
                     id={`texto-${tipo}`}
@@ -132,11 +146,13 @@ export function EditorTextos({
   email,
   papel,
   tipos = ORDEM_TEXTOS_FICHA,
+  mostrarTitulo = true,
 }: {
   personagemId: string;
   email: string;
   papel: Papel;
   tipos?: readonly TipoTextoFicha[];
+  mostrarTitulo?: boolean;
 }) {
   const [textos, setTextos] = useState<TextosFicha>(criarTextosFichaVazios);
   const [carregando, setCarregando] = useState(true);
@@ -204,6 +220,7 @@ export function EditorTextos({
         onTextoChange={alterarTexto}
         onSalvar={(tipo) => void salvar(tipo)}
         onTentarNovamente={() => setTentativa((valor) => valor + 1)}
+        mostrarTitulo={mostrarTitulo}
       />
     </>
   );

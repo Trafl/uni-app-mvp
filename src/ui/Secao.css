@@ -9,7 +9,6 @@
   box-sizing: border-box;
 }
 
-/* Variantes visuais */
 .secao--padrao {
   background: transparent;
   border: none;
@@ -33,12 +32,43 @@
   border-radius: var(--raio-medio, 8px);
 }
 
+/* Moldura dourada da proposta D (F14.2), em todas as eras. */
 .secao--cartao {
-  background: var(--fundo, #fff);
-  border: 1px solid var(--borda, #ddd);
-  border-radius: var(--raio-grande, 12px);
-  box-shadow: var(--sombra-cartao, 0 2px 8px rgba(0, 0, 0, 0.06));
+  position: relative;
+  background: var(--moldura-fundo);
+  border: 1px solid var(--moldura-borda);
+  border-radius: var(--moldura-raio);
+  box-shadow: var(--moldura-sombra);
 }
+
+/* Joias da moldura (F14.2): canto de cima à esquerda e de baixo à direita.
+   O desenho vem da era (--ornamento-canto); sem era ou no modo sóbrio, nada. */
+.moldura-joias::before,
+.moldura-joias::after,
+.secao--cartao::before,
+.secao--cartao::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  background: var(--ornamento-canto) center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.moldura-joias::before,
+.secao--cartao::before {
+  top: -7px;
+  left: 22px;
+}
+
+.moldura-joias::after,
+.secao--cartao::after {
+  bottom: -7px;
+  right: 22px;
+}
+
 
 .secao--invisivel {
   background: transparent;
@@ -46,7 +76,6 @@
   padding: 0;
 }
 
-/* Tamanhos (espaçamento interno) */
 .secao--pequeno {
   padding: var(--espaco-3, 12px) var(--espaco-4, 16px);
   gap: var(--espaco-2, 8px);
@@ -72,7 +101,6 @@
   margin-left: calc(50% - 50vw);
 }
 
-/* Cabeçalho */
 .secao__cabecalho {
   display: flex;
   flex-wrap: wrap;
@@ -80,6 +108,12 @@
   justify-content: space-between;
   gap: var(--espaco-3, 12px);
   margin-bottom: calc(var(--espaco-2, 8px) * -1);
+}
+
+/* Filete da era sob o título (UI.9); seção invisível não ganha ornamento. */
+.secao:not(.secao--invisivel) > .secao__cabecalho:has(.secao__titulo) {
+  padding-bottom: var(--ornamento-cabecalho-espaco);
+  background: var(--ornamento-cabecalho) left bottom / var(--ornamento-cabecalho-tamanho) no-repeat;
 }
 
 .secao__titulos {
@@ -94,6 +128,7 @@
   margin: 0;
   font-size: var(--texto-xl, 1.25rem);
   font-weight: 600;
+  font-family: var(--fonte-titulo);
   color: var(--texto-primario, #222);
   line-height: 1.3;
   word-break: break-word;
@@ -178,7 +213,6 @@
   border: 0;
 }
 
-/* Conteúdo */
 .secao__conteudo {
   width: 100%;
   animation: secao-entrada var(--transicao-normal, 200ms) ease;
@@ -199,7 +233,6 @@
   display: none;
 }
 
-/* Sub-seção */
 .secao__subsecao {
   display: flex;
   flex-direction: column;
@@ -207,14 +240,12 @@
   padding-top: var(--espaco-2, 8px);
 }
 
-/* Divisor */
 .secao__divisor {
   border: none;
   border-top: 1px solid var(--borda, #ddd);
   margin: var(--espaco-4, 16px) 0;
 }
 
-/* Modo escuro */
 @media (prefers-color-scheme: dark) {
   .secao--destaque {
     background: var(--destaque-fraco, rgba(212, 168, 67, 0.15));
@@ -228,12 +259,6 @@
 
   .secao--borda {
     border-color: var(--borda, #444);
-  }
-
-  .secao--cartao {
-    background: var(--fundo-elevado, #1e1e1e);
-    border-color: var(--borda, #333);
-    box-shadow: var(--sombra-cartao, 0 2px 8px rgba(0, 0, 0, 0.3));
   }
 
   .secao__titulo {
@@ -262,7 +287,6 @@
   }
 }
 
-/* Alto contraste */
 @media (prefers-contrast: high) {
   .secao--destaque,
   .secao--suave,
@@ -277,7 +301,6 @@
   }
 }
 
-/* Redução de movimento */
 @media (prefers-reduced-motion: reduce) {
   .secao__icone-recolher,
   .secao__conteudo,
@@ -287,7 +310,6 @@
   }
 }
 
-/* Impressão */
 @media print {
   .secao--recolhida .secao__conteudo {
     display: block !important;
@@ -301,4 +323,15 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
+}
+/* Botão dentro do título recolhível: mantém o cabeçalho semântico (h2). */
+.secao__botao-titulo {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.secao__botao-titulo:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
 }

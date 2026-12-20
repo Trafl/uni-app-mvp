@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './Gaveta.css';
 
@@ -6,42 +6,23 @@ export type LadoGaveta = 'direita' | 'esquerda' | 'baixo' | 'cima';
 export type TamanhoGaveta = 'pequeno' | 'medio' | 'grande' | 'total' | 'auto';
 
 export type PropsGaveta = {
-  /** Se a gaveta está aberta */
   aberta: boolean;
-  /** Callback ao fechar */
   onFechar: () => void;
-  /** Conteúdo da gaveta */
   children: ReactNode;
-  /** Lado de onde a gaveta desliza */
   lado?: LadoGaveta;
-  /** Tamanho da gaveta */
   tamanho?: TamanhoGaveta;
-  /** Título da gaveta (para acessibilidade) */
   titulo?: string;
-  /** Se deve fechar ao clicar no backdrop */
   fecharNoBackdrop?: boolean;
-  /** Se deve fechar com Escape */
   fecharNoEscape?: boolean;
-  /** Se deve travar foco dentro da gaveta (modal) */
   modal?: boolean;
-  /** ID do elemento que abriu a gaveta (para retornar foco) */
   idGatilho?: string;
-  /** Classes CSS adicionais */
   className?: string;
-  /** Renderizar no portal (padrão: true) */
   portal?: boolean;
-  /** z-index do backdrop */
   zIndex?: number;
-  /** Callback ao terminar animação de abertura */
   onAbrir?: () => void;
-  /** Callback ao terminar animação de fechamento */
   onFechada?: () => void;
 };
 
-/**
- * Gaveta (Drawer/Sheet) acessível - desliza da borda da tela
- * Suporta 4 lados, 5 tamanhos, modo modal/non-modal, portal opcional
- */
 export function Gaveta({
   aberta,
   onFechar,
@@ -60,37 +41,33 @@ export function Gaveta({
   onFechada,
 }: PropsGaveta) {
   const ref = useRef<HTMLDivElement>(null);
+  const tituloId = `gaveta-titulo-${useId().replace(/:/g, '')}`;
   const refAnterior = useRef<HTMLElement | null>(null);
   const animacaoRef = useRef<number>();
 
-  // Gerenciar foco e body scroll
   useEffect(() => {
     if (!aberta) return;
 
-    // Salvar elemento focado anteriormente
     refAnterior.current = document.activeElement as HTMLElement;
 
-    // Travar scroll do body
     document.body.style.overflow = 'hidden';
     document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
 
-    // Focar na gaveta ou primeiro elemento focável
-    setTimeout(() => {
-      const alvo = ref.current;
-      if (alvo) {
-        alvo.focus({ preventScroll: true });
-      }
-    }, 0);
+    // A gaveta só fica visível no quadro em que ganha `gaveta--aberta` (efeito abaixo).
+    // Elemento com visibility: hidden não recebe foco, então espera dois quadros.
+    let quadro = requestAnimationFrame(() => {
+      quadro = requestAnimationFrame(() => {
+        ref.current?.focus({ preventScroll: true });
+      });
+    });
 
-    // Anunciar abertura para leitores de tela
     anunciar('aberta');
 
     return () => {
-      // Restaurar scroll
+      cancelAnimationFrame(quadro);
       document.body.style.overflow = '';
       document.body.style.paddingRight = '';
 
-      // Retornar foco ao gatilho
       if (idGatilho) {
         const gatilho = document.getElementById(idGatilho);
         gatilho?.focus({ preventScroll: true });
@@ -102,7 +79,6 @@ export function Gaveta({
     };
   }, [aberta, idGatilho]);
 
-  // Escape para fechar
   useEffect(() => {
     if (!aberta || !fecharNoEscape) return;
 
@@ -117,7 +93,6 @@ export function Gaveta({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [aberta, fecharNoEscape, onFechar]);
 
-  // Trap de foco (modal)
   useEffect(() => {
     if (!aberta || !modal || !ref.current) return;
 
@@ -149,7 +124,6 @@ export function Gaveta({
     return () => elemento.removeEventListener('keydown', handleTab);
   }, [aberta, modal]);
 
-  // Animação de entrada/saída
   useEffect(() => {
     if (!ref.current) return;
 
@@ -168,7 +142,6 @@ export function Gaveta({
       elemento.classList.add('gaveta--fechando');
       elemento.classList.remove('gaveta--aberta');
 
-      // Aguardar animação terminar
       const handleEnd = () => {
         elemento.classList.remove('gaveta--fechando');
         onFechada?.();
@@ -207,7 +180,7 @@ export function Gaveta({
       style={estilos}
       role={modal ? 'dialog' : 'complementary'}
       aria-modal={modal ? 'true' : 'false'}
-      aria-labelledby={titulo ? 'gaveta-titulo' : undefined}
+      aria-labelledby={titulo ? tituloId : undefined}
       tabIndex={-1}
       onClick={(e) => e.stopPropagation()}
     >
@@ -222,7 +195,7 @@ export function Gaveta({
       <div className="gaveta__container">
         {titulo && (
           <header className="gaveta__cabecalho">
-            <h2 id="gaveta-titulo" className="gaveta__titulo">
+            <h2 id={tituloId} className="gaveta__titulo">
               {titulo}
             </h2>
             <button
@@ -257,7 +230,6 @@ function anunciar(mensagem: 'aberta' | 'fechada') {
   setTimeout(() => live.remove(), 1000);
 }
 
-/** Hook para usar gaveta com estado interno */
 export function useGaveta(inicial = false) {
   const [aberta, setAberta] = useState(inicial);
 
@@ -267,5 +239,3 @@ export function useGaveta(inicial = false) {
 
   return { aberta, abrir, fechar, alternar, setAberta };
 }
-
-import { useState } from 'react';

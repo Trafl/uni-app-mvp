@@ -2,17 +2,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { buscarAtributos, type AtributoFicha } from './atributos';
 import {
   buscarBonus,
+  buscarEfeitosAtivos,
   buscarFichaSistema,
   buscarMaestriasResumo,
   montarVisaoCalculo,
   type BonusFicha,
+  type EfeitoEquipamento,
   type FichaSistema,
   type MaestriaResumo,
 } from './calculo';
 import { BlocoRecursos } from './BlocoRecursos';
 import { BlocoPassivos } from './BlocoPassivos';
 import { BlocoEnergia } from './BlocoEnergia';
+import { EditorCaminhos } from './EditorCaminhos';
 import { EditorAtributos } from './EditorAtributos';
+import { useVersaoItens } from './versaoItens';
 
 type Props = {
   personagemId: string;
@@ -23,6 +27,7 @@ type Dados = {
   sistema: FichaSistema | null;
   bonus: BonusFicha[];
   maestrias: MaestriaResumo[];
+  efeitos: EfeitoEquipamento[];
 };
 
 // Container da parte de sistema da ficha (spec 5.11): recursos, atributos e
@@ -32,6 +37,7 @@ export function FichaCalculo({ personagemId }: Props) {
   const [erro, setErro] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
 
+  const versaoItens = useVersaoItens(personagemId);
   const recarregar = useCallback(() => setRecarga((v) => v + 1), []);
 
   useEffect(() => {
@@ -41,9 +47,10 @@ export function FichaCalculo({ personagemId }: Props) {
       buscarFichaSistema(personagemId),
       buscarBonus(personagemId),
       buscarMaestriasResumo(personagemId),
+      buscarEfeitosAtivos(personagemId),
     ])
-      .then(([atributos, sistema, bonus, maestrias]) => {
-        if (ativo) setDados({ atributos, sistema, bonus, maestrias });
+      .then(([atributos, sistema, bonus, maestrias, efeitos]) => {
+        if (ativo) setDados({ atributos, sistema, bonus, maestrias, efeitos });
       })
       .catch((falha: unknown) => {
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
@@ -51,7 +58,7 @@ export function FichaCalculo({ personagemId }: Props) {
     return () => {
       ativo = false;
     };
-  }, [personagemId, recarga]);
+  }, [personagemId, recarga, versaoItens]);
 
   if (!dados) {
     return (
@@ -76,6 +83,7 @@ export function FichaCalculo({ personagemId }: Props) {
     atributos: dados.atributos,
     bonus: dados.bonus,
     maestrias: dados.maestrias,
+    efeitos: dados.efeitos,
   });
 
   function mesclarSistema(campos: Partial<FichaSistema>) {
@@ -96,6 +104,7 @@ export function FichaCalculo({ personagemId }: Props) {
         personagemId={personagemId}
         atributos={dados.atributos}
         passivos={visao.passivos}
+        comEquipamento={visao.atributos}
         onSalvo={(atributos) => setDados((atual) => (atual ? { ...atual, atributos } : atual))}
       />
       <BlocoPassivos
@@ -109,6 +118,7 @@ export function FichaCalculo({ personagemId }: Props) {
         sistema={dados.sistema}
         onSalvo={mesclarSistema}
       />
+      <EditorCaminhos personagemId={personagemId} />
     </>
   );
 }

@@ -1,0 +1,283 @@
+/* Área de itens: aba Itens da ficha, armazém do mestre e lista Ativos/Inativos (UI.7).
+   Saiu de app.css; cores só por tokens. */
+
+.form-item {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0 0 16px;
+  background: var(--fundo-elevado);
+}
+
+.form-item h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.item-id {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+.form-reivindicar-item {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 0 16px;
+}
+
+.form-reivindicar-item .campo {
+  flex: 1;
+}
+
+.acoes-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.acoes-item--aberto select {
+  width: auto;
+  min-width: 140px;
+}
+
+.item-inativo {
+  color: var(--texto-suave);
+  font-style: italic;
+}
+
+.item-visivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+/* Imagem do item num quadro redondo dourado (proposta D, estilo C, F14.2). */
+.item-imagem {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 6px;
+  border: 1px solid var(--sol-500);
+  border-radius: 12px;
+  background: #1E1645;
+  image-rendering: pixelated;
+}
+
+.form-item__equipamento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.grade-itens__busca {
+  max-width: 320px;
+  margin-bottom: 12px;
+}
+
+.grade-itens__paginacao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.item-imagem__editor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 480px;
+}
+
+.aba-itens__detalhes {
+  display: flex;
+  gap: 12px;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.aba-itens__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.aba-itens__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cartão redondo e amigável (proposta D, estilo C, F14.2). */
+.aba-itens__item {
+  border: 1px solid var(--redondo-borda);
+  border-radius: var(--redondo-raio);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--redondo-fundo);
+}
+
+.aba-itens__item h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-2);
+}
+
+/* Ações do item à direita do nome; o menu "⋯" fecha a linha. */
+.aba-itens__nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aba-itens__item h4 .acoes-item--imagem {
+  margin-left: 0;
+}
+
+.aba-itens__categoria + .aba-itens__categoria {
+  margin-top: var(--espaco-4);
+}
+
+.equipamentos-ativos {
+  margin: 0 0 var(--espaco-4);
+}
+
+@media (max-width: 700px) {
+  .form-item__equipamento {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Efeitos do equipamento (F15.2): lista em pílulas e editor do mestre. */
+.efeitos-equipamento {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: var(--espaco-2) 0 0;
+}
+
+.efeitos-equipamento__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.efeitos-equipamento__efeito {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 2px 10px;
+  border: 1px solid var(--redondo-borda);
+  border-radius: 999px;
+  background: var(--fundo-elevado);
+  font-size: 0.85rem;
+}
+
+.efeitos-equipamento__efeito--dano {
+  border-color: var(--sol-500);
+}
+
+.efeitos-equipamento__alternar {
+  justify-self: start;
+  min-height: 44px;
+}
+
+.efeitos-equipamento__efeito .botao--pequeno {
+  min-height: 44px;
+}
+
+.efeitos-equipamento__editor {
+  display: grid;
+  gap: var(--espaco-3);
+  max-width: 520px;
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--fundo-elevado);
+}
+
+.efeitos-equipamento__novo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--espaco-2);
+  align-items: end;
+}
+
+.efeitos-equipamento__novo .botao--primario {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 44px;
+}
+
+/* Leitura do texto do bônus (F15.4): sugestões que o mestre confirma uma a uma. */
+.efeitos-equipamento__leitura {
+  display: grid;
+  gap: var(--espaco-2);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+
+.efeitos-equipamento__leitura-titulo,
+.efeitos-equipamento__nao-lido {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.efeitos-equipamento__nao-lido {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.efeitos-equipamento__sugestoes {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.efeitos-equipamento__sugestoes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.efeitos-equipamento__sugestoes .botao--pequeno {
+  min-height: 44px;
+}
+
+.efeitos-equipamento__ajuda {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+@media (max-width: 480px) {
+  .efeitos-equipamento__novo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .efeitos-equipamento__novo .campo:first-child {
+    grid-column: 1 / -1;
+  }
+}

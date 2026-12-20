@@ -6,15 +6,17 @@ import {
   SUPABASE_URL,
   chaveSessao,
   envLocal,
+  garantirPcAtivo,
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F10 — backup em ZIP: o JSON dentro segue o escopo do RLS. O jogador
 // exporta o que foi liberado para ele e não vê o segredo da lore; o
 // mestre exporta tudo.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');
@@ -73,7 +75,7 @@ test('backup: jogador exporta o liberado sem o segredo; mestre exporta tudo', as
     // Jogador baixa o backup na aba Sistema.
     await entrarComo(paginaJogador, JOGADOR!);
     await paginaJogador.goto('/');
-    await paginaJogador.getByRole('button', { name: 'Sistema' }).click();
+    await irPara(paginaJogador, 'Sistema');
     const [downloadJogador] = await Promise.all([
       paginaJogador.waitForEvent('download', { timeout: 120_000 }),
       paginaJogador.getByRole('button', { name: 'Baixar backup (.zip)' }).click(),
@@ -107,7 +109,7 @@ test('backup: jogador exporta o liberado sem o segredo; mestre exporta tudo', as
     // Mestre baixa o backup: os dois documentos aparecem.
     await entrarComo(paginaMestre, MESTRE);
     await paginaMestre.goto('/');
-    await paginaMestre.getByRole('button', { name: 'Sistema' }).click();
+    await irPara(paginaMestre, 'Sistema');
     const [downloadMestre] = await Promise.all([
       paginaMestre.waitForEvent('download', { timeout: 120_000 }),
       paginaMestre.getByRole('button', { name: 'Baixar backup (.zip)' }).click(),
@@ -160,13 +162,7 @@ async function rest<T = unknown>(caminho: string, headers: Record<string, string
 }
 
 async function pcAtivoDoJogador(): Promise<string> {
-  const sessao = await sessaoLocal(JOGADOR!);
-  const [pc] = (await rest(
-    `personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id&limit=1`,
-    headersRest(String(sessao.access_token)),
-  )) as { id: string }[];
-  if (!pc) throw new Error('Jogador de teste sem PC ativo.');
-  return pc.id;
+  return garantirPcAtivo(JOGADOR!, 'PC E2E jogador');
 }
 
 async function entrarComo(page: Page, email: string) {

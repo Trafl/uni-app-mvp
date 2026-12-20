@@ -1,0 +1,98 @@
+# Contexto para agentes: interface (F13)
+
+Leia este arquivo antes de executar qualquer tarefa **UI.x** de `plano/tarefas.md`.
+Fontes, em ordem de autoridade: `spec/spec-interface-v1.0.md` (aprovada pelo dono em 16/12/2026), `plano/tarefas.md` (fase F13) e este arquivo. Se elas conflitarem, pare e pergunte. Não invente decisão.
+
+Regras de produto (permissões, visibilidade, RLS, cálculo) não mudam nesta fase. A fase só mexe na camada de interface, mais a migração de `preferencias_layout` (UI.6) e o campo `faccao` (UI.8).
+
+## 1. Decisões já tomadas pelo dono
+
+| Tema | Decisão |
+|---|---|
+| Solares e Lunares | Duas forças e raças, e também facções opostas que governam o universo. Na UI, aparecem como selo no cabeçalho da ficha. |
+| Cor da facção | Solar usa o tom do Sol (`--sol-500`, `--sol-300`). Lunar usa o tom da Lua (`--lua-500`, `--lua-300`). |
+| Dado da facção | Campo `faccao` em `ficha_sistema`, com lista fechada `solar` ou `lunar`. Nulo = sem facção = sem selo. Não é texto livre. Migração `20261217093000_faccao_ficha.sql` (UI.8). |
+| Layout da Ficha | Por personagem e por sub-aba. Guardado em `preferencias_layout` (aprovada). |
+| Trava do layout | Volta sozinha após 5 minutos sem interação no modo liberado, e ao recarregar a página. |
+| Era visual | Escolhida por usuário, guardada em `preferencias_usuario`. Padrão: medieval. |
+| Tema | Escuro Sol e Lua em todas as telas, desde a correção da UI.1 (19/12/2026). |
+| Modo claro | Fora desta versão (backlog). |
+| Nome do app | UniPolaris. |
+| Barra do jogador | Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Sistema). |
+| Barra do mestre | Fichas (NPCs dentro) · Lore · Chat · Guia · Mais (Armazém, Sistema). Interpretação a confirmar pelo dono. |
+| Estilo | Pixel suave, aprovado. Ícones e emblemas em `design/pixel/icones-pixel-rascunho-v2.html`. |
+
+## 2. Identidade visual
+
+- **Tokens de cor:** fonte única em `src/ui/tokens.ts`. `src/ui/tokens.css` repete os mesmos valores. O teste `src/ui/tokens.test.ts` confere os dois e o contraste. Não escreva hex solto em componente novo: use `var(--token)`.
+- **Fontes:** Cinzel 700 para títulos. Inter 400, 600 e 700 para texto e números. Números com `font-variant-numeric: tabular-nums`.
+- **Contraste:** texto normal 4,5:1. Componentes e ícones 3:1. `--lua-500` não serve para texto normal; use `--lua-300`.
+- **Ornamento:** slots em `tokens.css` (`--ornamento-moldura`, `--ornamento-moldura-raio`, `--ornamento-cabecalho` e afins, `--ilustracao-era`). Os pacotes de era ficam em `src/ui/eras.css`, gerado por `python design/pixel/gera_eras.py css src/ui/eras.css` (rascunho para o dono: `python design/pixel/gera_eras.py pagina design/pixel/eras-rascunho.html`). A era é `data-era` no `<html>`; o modo sóbrio é `data-sobrio="true"` e esvazia os slots. Os dois vêm de `preferencias_usuario` (seção Aparência da aba Sistema, UI.9). Era nova: pacote novo no gerador e valor novo no `check` da coluna `era`, sem editar componente.
+- **Movimento:** respeite `prefers-reduced-motion` (já está em `tokens.css`, pela variável `--transicao`).
+
+## 3. Ícones e emblemas (obrigatório)
+
+- **Fonte da arte:** `design/pixel/gera_icones_v2.py`, o rascunho aprovado. Não edite a arte à mão.
+- **Arte usada no app:** `src/ui/pixelArte.ts`, gerado por `python3 design/pixel/gera_icones_ts.py src/ui/pixelArte.ts`. Se mudar o desenho, regere os dois arquivos e commite juntos.
+- **Componente:** `IconePixel` em `src/ui/IconePixel.tsx`.
+
+```tsx
+import { IconePixel } from '../ui/IconePixel';
+
+<IconePixel nome="vida" familia="vida" tamanho={24} titulo="Vida" />
+```
+
+- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), e os emblemas `sol` e `lua` (grade 48).
+- **Famílias:** `sol`, `lua`, `vida`. A escolha de família por item é uma sugestão. Se o dono quiser outra, ele decide.
+- **Emblemas `sol` e `lua`:** para cabeçalho, estado vazio e a barra lateral do desktop (Lunares no alto, Solares no pé). Desde a F14.2 (aprovada pelo dono em 20/12/2026) a regra de uma ilustração por tela caiu: céu, cabeçalho ilustrado da ficha e os emblemas da barra lateral convivem. O modo sóbrio tira todos.
+- **Proibido em telas novas:** emoji como ícone, e os ícones de contorno de `src/ui/icones-nav.svg`. Eles são legado da barra atual e devem sair à medida que cada tela migrar.
+
+## 4. Mapa de código
+
+| Caminho | O que é |
+|---|---|
+| `src/ui/amostra/` | Página de amostra em `/amostra`, em `npm run dev` e no build do E2E (`--mode e2e`), nunca em produção: tokens, contraste, emblemas, ícones e os componentes da UI.3. Testada em `tests/e2e/componentes.spec.ts`. |
+| `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`. Exportados em `src/ui/index.ts`. |
+| `src/ui/tokens.*`, `src/ui/pixel.css`, `src/ui/pixelArte.ts` | Tokens, estilo pixel e arte gerada. |
+| `src/features/fichas/SubAbasFicha.tsx` | Sub-abas da Ficha. |
+| `src/features/fichas/GradePainel.tsx` | Grade de painéis, com recolher, mover e tamanho S, M e L. |
+| `src/features/fichas/layoutFicha.ts` | Reducer do layout, mescla com o registro e trava automática. |
+| `src/features/fichas/layout/` | Persistência do layout (UI.6): `useLayoutFicha`, sincronizador com cache Dexie e fila, acesso a `preferencias_layout`. |
+| `src/features/fichas/widgets/registro.ts` | Registro dos painéis e das sub-abas. Fonte única de ids e tamanhos padrão. |
+| `src/features/fichas/widgets/Painel*.tsx` | Um componente por painel. Recebem dados por props. |
+| `src/features/fichas/CabecalhoFicha.tsx` | Cabeçalho fixo, barras de recursos e ajuste rápido. |
+| `src/features/fichas/FichaCompleta.tsx` | Montagem da ficha. |
+| `src/features/fichas/regras/` e `calculo.ts` | Cálculo da ficha. **Não mexer nesta fase.** |
+
+Estilo: CSS do componente, ao lado dele. Não adicione estilo global novo em `app.css`.
+
+## 5. Desvios conhecidos (a corrigir)
+
+Estes itens existem no `develop` hoje e não estão de acordo com a spec. Corrija na tarefa indicada.
+
+1. ~~**Sub-abas com emoji**~~ Corrigido na UI.4 (`feature/f13-4-correcoes-ficha`): `IconePixel` nas sub-abas e no cadeado.
+2. ~~**Registro tem 11 painéis.**~~ Corrigido na UI.4: painel `caminhos` na sub-aba Habilidades.
+3. **Selo de facção não existe no markup.** Há só as classes `cabecalho-ficha__faccao` em `CabecalhoFicha.css`. Nem o dado nem o JSX existem. Tarefa: UI.8.
+4. ~~**Ícones de navegação** usam `icones-nav.svg`.~~ A barra já usa `IconePixel`; o arquivo saiu na UI.2 (`feature/f13-2-amostra`). Resta o botão de recolher a barra lateral, com SVG de contorno, sem ícone pixel equivalente.
+5. ~~**Teste de tokens** lê o CSS com `fs`.~~ Conferido na UI.1 (`feature/f13-1-correcoes-tokens`): o `tsc` não reclama, porque `@types/node` vem pelas dependências. Fica como está.
+6. ~~**Nome do app** ainda é "Campanha RPG".~~ Já é UniPolaris no `index.html` e no manifesto.
+7. ~~**`tokens.css` não é importado no app.**~~ Corrigido na UI.1 (`feature/f13-1-correcoes-tokens`), por decisão do dono em 19/12/2026: `main.tsx` importa `tokens.css`, `app.css` usa só tokens e `src/ui/base.css` cuida dos campos nativos. CSS novo pode usar `var(--token)` sem reserva.
+
+## 6. Como executar uma tarefa UI.x
+
+1. Crie a branch `feature/f13-<n>-<nome-curto>` a partir da `develop` atualizada. Uma tarefa por branch, uma PR por tarefa.
+2. Leia a spec, o critério "Pronto quando" da tarefa e este arquivo.
+3. Rode os checks: `npm ci`, `npm run build`, `npm test`, `npm run test:e2e`. Se o ambiente não tiver acesso ao registro npm, diga isso e não marque a tarefa como concluída.
+4. Não marque `[x]` em `plano/tarefas.md` antes de o dono validar. Registre `*Situação:*` descrevendo o que foi feito e o que falta validar.
+5. Abra a PR para `develop`. Se a tarefa exige ação do dono (⚠), diga o que falta no corpo da PR.
+6. Nunca rode `supabase db push` ou `supabase link`.
+
+## 7. Checklist antes de mesclar uma tarefa UI.x
+
+- [ ] Ícones e emblemas vêm de `IconePixel` e `pixelArte.ts`. Sem emoji e sem `icones-nav.svg` em tela nova.
+- [ ] Cores vêm de tokens. Contraste de texto passa de 4,5:1.
+- [ ] Nenhuma regra de produto, permissão ou cálculo mudou.
+- [ ] Painel sem acesso não renderiza, nem como placeholder.
+- [ ] Testes dos quatro casos de permissão, quando a tarefa tem permissão: mestre, jogador, NPC liberado e NPC não liberado.
+- [ ] Tela de 390 px sem rolagem horizontal, com alvos de toque de 44 px.
+- [ ] Layout persiste só como preferência, sem guardar dado.

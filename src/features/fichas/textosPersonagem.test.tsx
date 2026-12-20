@@ -54,6 +54,53 @@ describe('textos da ficha', () => {
     expect(html.indexOf('texto-pericias')).toBeLessThan(html.indexOf('texto-anotacoes'));
   });
 
+  it('no painel, não repete o título que a grade já mostra', () => {
+    const props = {
+      textos: criarTextosFichaVazios(),
+      tipos: ['anotacoes'] as const,
+      email: 'jogador@exemplo.com',
+      papel: 'jogador' as const,
+      carregando: false,
+      erroCarregamento: null,
+      erroSalvamento: null,
+      salvando: null,
+      ultimoSalvo: null,
+      onTextoChange: () => undefined,
+      onSalvar: () => undefined,
+      onTentarNovamente: () => undefined,
+    };
+    const noPainel = renderToStaticMarkup(<VisaoEditorTextos {...props} mostrarTitulo={false} />);
+    expect(noPainel).not.toContain('<h3>Textos</h3>');
+    expect(noPainel).not.toContain('<h4>Anotações</h4>');
+    expect(noPainel).toContain('aria-label="Anotações"');
+    expect(noPainel).toContain('Salvar anotações');
+
+    const foraDoPainel = renderToStaticMarkup(<VisaoEditorTextos {...props} />);
+    expect(foraDoPainel).toContain('<h3>Textos</h3>');
+    expect(foraDoPainel).toContain('<h4>Anotações</h4>');
+  });
+
+  it('mostra erro de carregamento com Tentar de novo', () => {
+    const html = renderToStaticMarkup(
+      <VisaoEditorTextos
+        textos={criarTextosFichaVazios()}
+        email="jogador@exemplo.com"
+        papel="jogador"
+        carregando={false}
+        erroCarregamento="falhou"
+        erroSalvamento={null}
+        salvando={null}
+        ultimoSalvo={null}
+        onTextoChange={() => undefined}
+        onSalvar={() => undefined}
+        onTentarNovamente={() => undefined}
+      />,
+    );
+    expect(html).toContain('Não foi possível carregar os textos: falhou');
+    expect(html).toContain('Tentar de novo');
+    expect(html).toContain('role="alert"');
+  });
+
   it('recusa linhas com tipo de texto fora do schema', () => {
     expect(() =>
       mapearTextosFicha([

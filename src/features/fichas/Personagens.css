@@ -1,0 +1,165 @@
+/* Área de NPCs e personagens (UI.7): listas de fichas do mestre (PCs e NPCs),
+   tela Personagens do jogador, leitura de ficha de NPC e de PC liberado e
+   painéis de liberação. Saiu de app.css; cores só por tokens. */
+
+.aba-fichas__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.aba-fichas__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-3);
+}
+
+.aba-fichas__acoes > button {
+  min-height: var(--alvo-toque);
+}
+
+.aba-fichas__aviso {
+  margin: 0 0 var(--espaco-3);
+  color: var(--destaque-claro);
+  font-size: var(--texto-pequeno);
+}
+
+.aba-fichas__criar {
+  display: grid;
+  gap: var(--espaco-3);
+  max-width: 420px;
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--fundo-elevado);
+}
+
+.aba-fichas h3 {
+  margin: var(--espaco-4) 0 var(--espaco-2);
+}
+
+.aba-fichas__abas {
+  margin: 0 0 var(--espaco-4);
+}
+
+.ficha-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-3);
+  /* Cartão redondo (proposta D, estilo C, F14.2); a aura da ameaça pinta a borda. */
+  border: 1px solid var(--redondo-borda);
+  border-radius: var(--redondo-raio);
+  background: var(--redondo-fundo);
+  color: var(--texto);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transicao), border-color var(--transicao);
+}
+
+.ficha-item:hover {
+  background: var(--fundo-hover);
+}
+
+.ficha-item span {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-suave);
+}
+
+/* Itens com ícone (tela Personagens): ícone e nome na mesma linha. */
+.ficha-item--com-icone {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+/* Painéis de liberação (NPC e PC). */
+.liberacao-npc {
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+}
+
+.liberacao-npc h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
+  font-size: 1.05rem;
+}
+
+.liberacao-npc__dica {
+  margin: 0 0 var(--espaco-3);
+  font-size: var(--texto-pequeno);
+  color: var(--texto-suave);
+}
+
+.liberacao-npc__grupo {
+  margin: 0 0 var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+}
+
+.liberacao-npc__grupo legend {
+  padding: 0 var(--espaco-2);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+
+.liberacao-npc__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-1) 0;
+}
+
+/* Leitura de ficha (NPC liberado e PC liberado). */
+.ficha-npc-leitura__secao {
+  margin: 0 0 var(--espaco-4);
+}
+
+.ficha-npc-leitura__secao h2 {
+  margin: 0 0 var(--espaco-2);
+  font-size: 1.05rem;
+}
+
+.ficha-npc-leitura__campos {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-3);
+}
+
+.ficha-npc-leitura__campo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+.ficha-npc-leitura__campo dt {
+  min-width: 120px;
+  font-weight: 600;
+}
+
+.ficha-npc-leitura__campo dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.entrada-leitura {
+  margin: 0 0 var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--fundo-elevado);
+}
+
+.entrada-leitura h3 {
+  margin: 0 0 var(--espaco-2);
+}

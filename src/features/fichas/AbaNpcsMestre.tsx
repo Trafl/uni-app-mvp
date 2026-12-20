@@ -2,7 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
 import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import './Personagens.css';
 import { apagarNpc, criarNpc, listarNpcs, type NpcResumo } from './npcsMestre';
+import { ImportarFicha } from './ImportarFicha';
 
 type Props = {
   email: string;
@@ -18,6 +21,7 @@ export function AbaNpcsMestre({ email }: Props) {
   const [apagando, setApagando] = useState(false);
   const [recarga, setRecarga] = useState(0);
   const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
+  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -77,7 +81,7 @@ export function AbaNpcsMestre({ email }: Props) {
         <button type="button" className="botao--secundario" onClick={() => setSelecionado(null)}>
           Voltar para a lista
         </button>
-        {erro && <p role="alert">{erro}</p>}
+        {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
         <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
         <FichaCompleta
           key={selecionado.id}
@@ -87,7 +91,6 @@ export function AbaNpcsMestre({ email }: Props) {
           email={email}
           subtitulo={selecionado.liberadoAoJogador ? 'Liberado ao jogador' : 'Não liberado ao jogador'}
           referenciaAmeacaId={referenciaAmeaca || undefined}
-          onReferenciaAmeacaChange={setReferenciaAmeaca}
           acoes={
             <p>
               <button type="button" className="botao--perigo" disabled={apagando} onClick={handleApagar}>
@@ -101,7 +104,21 @@ export function AbaNpcsMestre({ email }: Props) {
   }
 
   if (npcs === null) {
-    return <section className="aba-fichas"><p>Carregando NPCs...</p>{erro && <p role="alert">{erro}</p>}</section>;
+    return (
+      <section className="aba-fichas">
+        {erro ? (
+          <Estado
+            tipo="erro"
+            titulo=""
+            tamanho="pequeno"
+            mensagem={`Não foi possível carregar os NPCs: ${erro}`}
+            acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); recarregar(); } }]}
+          />
+        ) : (
+          <EstadoCarregando mensagem="Carregando NPCs..." />
+        )}
+      </section>
+    );
   }
 
   return (
@@ -110,7 +127,18 @@ export function AbaNpcsMestre({ email }: Props) {
         <button type="button" className="botao--primario" onClick={() => setCriando((valor) => !valor)}>
           {criando ? 'Cancelar' : 'Novo NPC'}
         </button>
+        <ImportarFicha
+          onImportada={({ tipo, nome }) => {
+            setAviso(tipo === 'NPC' ? `NPC "${nome}" importado.` : `PC "${nome}" importado: veja na aba PCs.`);
+            recarregar();
+          }}
+        />
       </div>
+      {aviso && (
+        <p className="aba-fichas__aviso" role="status">
+          {aviso}
+        </p>
+      )}
       {criando && (
         <form className="aba-fichas__criar" onSubmit={handleCriar}>
           <label className="campo" htmlFor="npc-nome">
@@ -128,7 +156,7 @@ export function AbaNpcsMestre({ email }: Props) {
           </button>
         </form>
       )}
-      {erro && <p role="alert">{erro}</p>}
+      {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
       <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
       <ListaPaginada
         itens={npcs}

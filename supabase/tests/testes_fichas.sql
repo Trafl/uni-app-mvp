@@ -2776,7 +2776,8 @@ select as_('f2.mestre@exemplo.com');
 insert into atalhos_sistema (nome, ordem) values ('Segundo atalho F8.3', 1);
 update atalhos_sistema set ordem = 2 where id = 'f8300000-0000-4000-8000-0000000000a1';
 select check_(
-  (select count(*) from atalhos_sistema where nome like '%F8.3%') >= 2,
+  exists (select 1 from atalhos_sistema where nome = 'Segundo atalho F8.3' and ordem = 1)
+  and (select ordem from atalhos_sistema where id = 'f8300000-0000-4000-8000-0000000000a1') = 2,
   'mestre cria e reordena atalhos');
 delete from atalhos_sistema where nome = 'Segundo atalho F8.3';
 delete from pdfs_sistema where id = 'f8300000-0000-4000-8000-000000000001';

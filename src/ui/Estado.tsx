@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import './Estado.css';
 
 export type TipoEstado =
@@ -21,36 +21,20 @@ export type AcaoEstado = {
 };
 
 export type PropsEstado = {
-  /** Tipo de estado (define ícone, cor, mensagem padrão) */
   tipo: TipoEstado;
-  /** Título personalizado (sobrescreve o padrão do tipo) */
   titulo?: string;
-  /** Mensagem/descrição personalizada */
   mensagem?: string;
-  /** Ações disponíveis (botões) */
   acoes?: AcaoEstado[];
-  /** Ícone personalizado (sobrescreve o do tipo) */
   icone?: ReactNode;
-  /** Tamanho visual */
   tamanho?: TamanhoEstado;
-  /** Se deve centralizar na tela (para estados de tela cheia) */
   centralizado?: boolean;
-  /** Classes CSS adicionais */
   className?: string;
-  /** ID para testes/acessibilidade */
   id?: string;
-  /** ARIA live region para anúncios dinâmicos */
   ariaLive?: 'polite' | 'assertive' | 'off';
-  /** Callback quando a ação principal é clicada */
   onAcaoPrimaria?: () => void;
-  /** Mostrar spinner de carregamento (para tipo 'carregando') */
   mostrarSpinner?: boolean;
 };
 
-/**
- * Estado vazio/erro/carregamento/sucesso — componente unificado
- * Substitui múltiplos componentes de estado com API consistente
- */
 export function Estado({
   tipo,
   titulo,
@@ -82,7 +66,7 @@ export function Estado({
     <div
       id={id}
       className={classes}
-      role={ariaLive !== 'off' ? 'status' : undefined}
+      role={ariaLive !== 'off' ? (tipo === 'erro' ? 'alert' : 'status') : undefined}
       aria-live={ariaLive}
       aria-atomic="true"
     >
@@ -131,7 +115,6 @@ export function Estado({
   );
 }
 
-// Configurações padrão por tipo de estado
 const ICONES: Record<TipoEstado, ReactNode> = {
   carregando: (
     <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
@@ -220,7 +203,6 @@ const ESTADOS: Record<TipoEstado, { titulo: string; mensagem: string; icone: Rea
   },
 };
 
-/** Estado de carregamento simplificado (inline) */
 export function EstadoCarregando({ mensagem, tamanho = 'pequeno', inline = false }: { mensagem?: string; tamanho?: TamanhoEstado; inline?: boolean }) {
   return (
     <div className={`estado estado--carregando estado--${tamanho} ${inline ? 'estado--inline' : ''}`} role="status" aria-live="polite">
@@ -230,7 +212,6 @@ export function EstadoCarregando({ mensagem, tamanho = 'pequeno', inline = false
   );
 }
 
-/** Estado vazio inline (para listas, tabelas, grids) */
 export function EstadoVazioInline({ titulo, mensagem, acao, icone }: { titulo?: string; mensagem?: string; acao?: AcaoEstado; icone?: ReactNode }) {
   return (
     <div className="estado estado--vazio estado--inline">
@@ -253,13 +234,12 @@ export function EstadoVazioInline({ titulo, mensagem, acao, icone }: { titulo?: 
   );
 }
 
-/** Toast/Notificação temporária (para usar com portal) */
 export type PropsToast = {
   id: string;
   tipo: 'sucesso' | 'erro' | 'aviso' | 'info';
   titulo: string;
   mensagem?: string;
-  duracao?: number; // ms, 0 = não auto-fechar
+  duracao?: number;
   onFechar: (id: string) => void;
   acao?: AcaoEstado;
 };
@@ -267,21 +247,27 @@ export type PropsToast = {
 export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, acao }: PropsToast) {
   const [visivel, setVisivel] = useState(true);
 
+  // Esconde o aviso e avisa o pai, para que ele remova o item da lista.
+  // (Antes, o retorno null impedia o onAnimationEnd e onFechar nunca era chamado.)
+  const fechar = useCallback(() => {
+    setVisivel(false);
+    onFechar(id);
+  }, [id, onFechar]);
+
   useEffect(() => {
     if (duracao > 0) {
-      const timer = setTimeout(() => setVisivel(false), duracao);
+      const timer = setTimeout(fechar, duracao);
       return () => clearTimeout(timer);
     }
-  }, [duracao]);
+  }, [duracao, fechar]);
 
   if (!visivel) return null;
 
   return (
     <div
       className={`toast toast--${tipo}`}
-      role="alert"
-      aria-live="assertive"
-      onAnimationEnd={() => !visivel && onFechar(id)}
+      role={tipo === 'erro' ? 'alert' : 'status'}
+      aria-live={tipo === 'erro' ? 'assertive' : 'polite'}
     >
       <div className="toast__icone" aria-hidden="true">
         {ICONES[tipo === 'erro' ? 'erro' : tipo === 'sucesso' ? 'sucesso' : tipo === 'aviso' ? 'aviso' : 'info']}
@@ -293,7 +279,7 @@ export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, ac
       <button
         type="button"
         className="toast__botao-fechar"
-        onClick={() => setVisivel(false)}
+        onClick={fechar}
         aria-label="Fechar notificação"
       >
         ×
@@ -302,7 +288,7 @@ export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, ac
         <button
           type="button"
           className={`botao botao--${acao.variante ?? 'fantasma'} toast__acao`}
-          onClick={() => { acao.onClick(); setVisivel(false); }}
+          onClick={() => { acao.onClick(); fechar(); }}
         >
           {acao.rotulo}
         </button>
@@ -310,5 +296,3 @@ export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, ac
     </div>
   );
 }
-
-import { useState, useEffect } from 'react';

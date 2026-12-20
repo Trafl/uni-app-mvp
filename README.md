@@ -1,4 +1,4 @@
-# Campanha RPG
+# UniPolaris
 
 Aplicativo web (PWA) para conduzir uma campanha de RPG de mesa: fichas de
 personagens, lore com linha do tempo, itens, guia da aventura, chat da
@@ -26,6 +26,18 @@ npm run dev
 Login com a conta Google autorizada pelo mestre (ou as contas de teste
 `UNI_EMAIL`/`UNI_PASSWORD` em `.env.local` para os testes E2E).
 
+## Testes
+
+```bash
+npm test                      # testes unitários (Vitest)
+npm run test:e2e              # fluxos no navegador (Playwright, Chromium)
+npm run test:e2e:navegadores  # fluxos principais no Edge, Firefox, WebKit e Android emulado
+```
+
+A matriz precisa dos navegadores do Playwright (`npx playwright install
+firefox webkit`) e do Edge instalado. Os E2E usam o Supabase local. As
+suítes de permissão do banco ficam em `supabase/tests/*.sql`.
+
 ---
 
 # Manual do jogador
@@ -33,53 +45,83 @@ Login com a conta Google autorizada pelo mestre (ou as contas de teste
 ## Login
 
 Entre com sua conta Google. O mestre cadastra o seu e-mail na aba
-**Jogadores**; sem cadastro, o acesso é negado.
+**Fichas > Contas**; sem cadastro, o acesso é negado. O botão **Sair** fica
+no fim de **Mais > Sistema**.
 
-## Minha ficha
+## Navegação
 
-Sua ficha de PC com abas internas:
+A barra (no celular, embaixo; no computador, na lateral) tem **Ficha**,
+**Itens**, **Conhecimentos** e **Chat**. O botão **Mais** abre
+**Relações**, **Anotações**, **Personagens** e **Sistema**.
 
-- **Atributos e recursos:** edite os campos liberados pelo mestre.
-  Recursos como vida, energia e foco têm controle de valor atual e
-  máximo; passivos são calculados automaticamente a partir dos seus
-  atributos, bônus e maestrias.
-- **Bônus:** bônus percentuais e fixos aplicados sobre atributos e
-  recursos.
-- **Maestrias e perícias:** marcadas individualmente; em NPCs, o mestre
-  decide quais o jogador vê.
-- **Caminhos:** progressões da sua classe/fação.
-- **Seções e entradas:** blocos de texto livres que o mestre pode
-  liberar campo a campo.
-- **Versões:** o mestre pode salvar versões da ficha; você pode
-  restaurar uma versão anterior quando ele permitir.
+## Ficha
+
+Na primeira entrada, sem personagem, você cria a sua ficha só com o
+nome. No topo ficam o nome, o retrato, a facção e as barras de
+**Vida**, **Estamina** e **PM**, com botões para somar ou tirar valor.
+O botão pequeno ao lado do nome troca o ícone e o retrato.
+
+A ficha tem sub-abas:
+
+- **Resumo:** recursos, atributos, passivos (calculados), bônus
+  manuais e energia.
+- **Habilidades:** maestrias, perícias e caminhos.
+- **Itens:** itens e equipamentos da ficha.
+- **Anotações:** anotações, seções com entradas e **Citado em** (onde
+  a ficha é mencionada).
+- **Versões:** salve uma versão da ficha e restaure uma anterior. Ficam
+  as 5 mais recentes.
+
+Cada painel pode ser recolhido; **Expandir tudo** e **Recolher tudo**
+valem para a sub-aba. Abra o cadeado (**Layout travado**) para arrastar
+e redimensionar os painéis; o layout fica salvo para você.
+
+Na sub-aba **Versões** da ficha, **Liberação da ficha** escolhe, por jogador, quais
+partes ele vê: nome, cor de ameaça, atributos e cálculo, imagens,
+seções, anotações, maestrias, perícias e itens. Revogar vale na hora.
 
 Se o mestre **arquivar** a ficha, ela fica somente leitura para você e
 os itens ficam bloqueados até ele decidir.
 
-## Personagens
+## Personagens (em Mais)
 
 - **Jogadores:** fichas dos outros PCs. Você vê só as partes que cada
   dono liberou para você.
 - **NPCs:** fichas de NPC liberadas pelo mestre, com os blocos
   marcados como visíveis.
-- **Relações:** adicione relações de afinidade com PCs e NPCs
-  visíveis. Elas aparecem para o mestre em tempo real, e quedas de
-  afinidade geram aviso.
+
+## Relações (em Mais)
+
+Adicione relações de afinidade (1 a 10, com nota curta) com PCs e NPCs
+visíveis. Elas aparecem para o mestre em tempo real, e quedas de
+afinidade geram aviso. Quando o dono do PC liberou a ficha para você,
+**Ver ficha** abre as partes liberadas.
 
 ## Itens
 
-Veja e gerencie os itens da sua ficha: abas de ativos/inativos, busca,
-e transferência para outro PC seu ou para um NPC, quando permitido.
-Transferências geram aviso para o destinatário e para o mestre — sem
-expor o nome do item.
+Crie itens na sua ficha, reivindique um item pelo código de 10
+caracteres que o mestre passar e gerencie os seus: ativos e inativos,
+busca e transferência para outro PC seu ou para um NPC, quando
+permitido. Transferências geram aviso para o destinatário e para o
+mestre, sem expor o nome do item.
 
-## Lore
+**Efeitos de equipamento:** você (na aba Itens, com **Editar efeitos**)
+e o mestre cadastram os bônus de cada equipamento ("+300 CON", "+10% de HP", "+2% Redução física"). Eles
+aparecem em pílulas no item e entram sozinhos na ficha enquanto o
+equipamento estiver ativo: o atributo mostra "Equipado" e o passivo
+mostra quanto veio de equipamento. A porcentagem é sobre a base, sem
+nenhum equipamento. Efeitos de dano e o atributo do dano da arma são só
+informação: o dano e as rolagens são feitos fora do app. O texto do
+**Bônus** fica como está; o editor sugere efeitos lidos dele, para você
+confirmar um a um.
+
+## Conhecimentos (lore)
 
 Documentos do mundo que o mestre **liberou para a sua ficha**, sempre
 com o conteúdo atual — não é cópia. O caminho (`Mundo > Reino > Doc`)
 aparece em cada item. Revogar a liberação remove o documento na hora.
-Na mesma aba ficam os seus **conhecimentos** (notas com texto e
-imagens, só suas) e anotações.
+Na mesma tela ficam os seus **conhecimentos** (notas com texto e
+imagens, só suas).
 
 ## Chat
 
@@ -89,14 +131,22 @@ servidor. O botão **Chat** mostra um contador de mensagens não lidas e
 toca um aviso sonoro quando chega mensagem com o chat fechado. Você
 pode ligar/desligar **notificações push** neste aparelho pela aba Chat.
 
-## Sistema
+## Sistema (em Mais)
 
 PDFs do sistema de jogo e atalhos de referência cadastrados pelo
-mestre. Você abre os PDFs e segue os links, mas não edita nada.
+mestre. Você abre os PDFs e segue os links, mas não edita nada. Na
+mesma tela ficam o backup, a aparência, a ajuda e o botão **Sair**.
+
+## Aparência
+
+Em **Sistema > Aparência**, escolha a era visual **Medieval** (molduras
+douradas) ou **Cósmica** (linhas finas metálicas) e ligue o **modo
+sóbrio**, que tira molduras e ilustrações e mantém cores e letras. A
+escolha fica salva na sua conta e vale em qualquer aparelho.
 
 ## Backup
 
-Na aba **Sistema**, baixe um arquivo ZIP com tudo o que você pode ver:
+Em **Sistema**, baixe um arquivo ZIP com tudo o que você pode ver:
 dados em JSON, documentos e conhecimentos em Markdown e a pasta de
 imagens.
 
@@ -116,16 +166,50 @@ imagens.
 
 Tudo do manual do jogador, mais:
 
+## Navegação
+
+A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. O botão **Mais**
+abre **Armazém** e **Sistema**.
+
 ## Cadastrar jogadores
 
-Aba **Jogadores**: cadastre pelo e-mail Google. Gerencie pendências de
+Aba **Fichas > Contas**: cadastre pelo e-mail Google. Gerencie pendências de
 itens de PCs arquivados (retirar para o armazém ou deixar).
 
 ## Fichas de PC e NPC
 
-Crie, edite, arquive e restaure fichas. Em NPCs, controle a visibilidade
-de cada seção, campo, anotação, imagem e item. A **cor de ameaça** é
-calculada por ficha e pode ser comparada entre elas e liberada.
+Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas ativas e
+arquivadas, com busca; o topo mostra o espaço usado no armazenamento.
+Crie, edite, arquive e restaure fichas. Na ficha, a **facção** (Solar
+ou Lunar) aparece como selo no cabeçalho. Em NPCs, controle a
+visibilidade de nome, cor de ameaça, atributos, cada seção, anotação,
+imagem e item. O **nível de ameaça** é calculado por ficha contra a
+**Referência de ameaça** (um PC que você escolhe) e pode ser liberado. Ele
+aparece como um brasão com 1 a 5 caveiras (Inofensivo, Fraco, Equilibrado,
+Perigoso e Letal), e o cartão da ficha ganha a cor da faixa.
+
+## Importar ficha por JSON
+
+Em **Fichas > PCs** ou **NPCs**, o botão **Importar JSON** cria uma ficha
+nova a partir de um JSON. Nunca substitui uma ficha existente. PC sempre
+vai atrelado ao e-mail de um jogador; quando ele entra, já cai nessa ficha.
+
+O jogador sem PC ativo também importa: na aba **Ficha**, **Importar ficha
+pronta (JSON)**. Ele importa só o próprio PC (o dono é ele), nunca NPC nem
+notas do mestre.
+
+1. Baixe o **playbook de importação** pelo link da gaveta e envie para uma
+   IA junto com a ficha do personagem, em qualquer formato.
+2. Responda às perguntas da IA. Ela não preenche o que não tiver certeza.
+3. Cole o JSON que ela mandar no chat (ou abra o arquivo `.json`), toque
+   em **Conferir** e revise o resumo. Em PC, confira o e-mail do jogador
+   dono: ele precisa estar cadastrado em Contas e não ter PC ativo.
+4. Toque em **Importar ficha**.
+
+Se o JSON tiver problemas, o app lista todos e não grava nada. Imagens,
+relações, conhecimentos e liberações não entram: ajuste na ficha depois.
+Equipamentos podem vir com o atributo do dano e os efeitos
+(`atributo_dano` e `efeitos`, ver o playbook).
 
 ## Estrutura da lore
 
@@ -185,6 +269,16 @@ links `/` ressincronizados.
 O armazém guarda itens sem dono. Entregue itens do armazém para fichas,
 retire itens de PCs arquivados quando decidir a pendência, e transfira
 entre fichas. Transferências avisam os envolvidos sem nomear o item.
+
+Em cada equipamento (no armazém ou na aba Itens da ficha), **Editar
+efeitos** abre o editor: atributo do dano, alvo (atributo, passivo ou
+dano), tipo (**Fixo** ou **% da base**) e valor. Se o item tiver texto
+no **Bônus**, o editor mostra o que conseguiu ler dele ("+300 CON, +10%
+de HP") com um botão **Adicionar** para cada efeito; confirme um a um.
+O que não foi lido ("+25%" sem alvo, "+3 defesa") fica listado para você
+cadastrar à mão. O texto do bônus nunca é apagado. Os efeitos vão junto
+no backup e na importação por JSON e seguem a permissão do item
+(liberação de NPC e de PC incluída).
 
 ## Sistema de jogo
 

@@ -4,6 +4,7 @@ import { buscarImagensFicha, type PapelImagemFicha } from './imagensFicha';
 type Props = {
   personagemId: string;
   papel: PapelImagemFicha;
+  tamanho?: 'pequeno' | 'medio' | 'grande';
 };
 
 function ImagemPadrao({ rotulo }: { rotulo: string }) {
@@ -15,18 +16,21 @@ function ImagemPadrao({ rotulo }: { rotulo: string }) {
       aria-label={rotulo}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect width="32" height="32" rx="4" fill="#dfe6f0" />
-      <circle cx="16" cy="12" r="6" fill="#9fb0c6" />
-      <path d="M6 30c1-8 5-12 10-12s9 4 10 12z" fill="#9fb0c6" />
+      <rect width="32" height="32" rx="4" style={{ fill: 'var(--fundo-hover)' }} />
+      <circle cx="16" cy="12" r="6" style={{ fill: 'var(--texto-suave)' }} />
+      <path d="M6 30c1-8 5-12 10-12s9 4 10 12z" style={{ fill: 'var(--texto-suave)' }} />
     </svg>
   );
 }
 
-export function ImagemFichaVisual({ url, papel }: { url: string | null; papel: PapelImagemFicha }) {
-  const classe =
-    papel === 'icone'
-      ? 'imagem-ficha imagem-ficha--icone'
-      : 'imagem-ficha imagem-ficha--retrato';
+function classeComTamanho(papel: PapelImagemFicha, tamanho: Props['tamanho'] = 'medio') {
+  const base = papel === 'icone' ? 'imagem-ficha imagem-ficha--icone' : 'imagem-ficha imagem-ficha--retrato';
+  if (!tamanho || tamanho === 'medio') return base;
+  return `${base} imagem-ficha--${tamanho}`;
+}
+
+export function ImagemFichaVisual({ url, papel, tamanho }: { url: string | null; papel: PapelImagemFicha; tamanho?: Props['tamanho'] }) {
+  const classe = classeComTamanho(papel, tamanho);
 
   if (url) {
     return <img className={classe} src={url} alt="" />;
@@ -39,7 +43,7 @@ export function ImagemFichaVisual({ url, papel }: { url: string | null; papel: P
   );
 }
 
-export function ImagemFichaOuPadrao({ personagemId, papel }: Props) {
+export function ImagemFichaOuPadrao({ personagemId, papel, tamanho }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
 
@@ -67,5 +71,5 @@ export function ImagemFichaOuPadrao({ personagemId, papel }: Props) {
     return <span className="imagem-ficha imagem-ficha--carregando" aria-hidden="true" />;
   }
 
-  return <ImagemFichaVisual url={url} papel={papel} />;
+  return <ImagemFichaVisual url={url} papel={papel} tamanho={tamanho} />;
 }

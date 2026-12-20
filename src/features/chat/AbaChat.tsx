@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../shared/supabase';
 import {
   conectarChat,
+  enviarMensagemChat,
   type ConexaoChat,
 } from './chat';
 import {
@@ -9,6 +10,7 @@ import {
   marcarTudoLido,
   ouvirMensagensChat,
   registrarChatAberto,
+  salvarMensagemChat,
   type MensagemChatLocal,
 } from './historico';
 import {
@@ -35,7 +37,7 @@ export function AbaChat({ email }: { email: string }) {
   const [processandoPush, setProcessandoPush] = useState(false);
   const [erroPush, setErroPush] = useState('');
   const conexao = useRef<ConexaoChat | null>(null);
-  const fimRef = useRef<HTMLDivElement>(null);
+  const fimRef = useRef<HTMLLIElement>(null);
 
   // Carrega o histórico local e passa a receber as mensagens novas que o
   // OuvinteChat grava no Dexie.
@@ -69,7 +71,11 @@ export function AbaChat({ email }: { email: string }) {
         await supabase.realtime.setAuth(sessao.session.access_token);
       }
       if (!ativo) return;
-      c = conectarChat(() => {}, () => setConectado(true));
+      c = conectarChat(
+        () => {},
+        () => setConectado(true),
+        () => setConectado(false),
+      );
       conexao.current = c;
     })();
     return () => {
@@ -113,10 +119,14 @@ export function AbaChat({ email }: { email: string }) {
 
   const enviar = async () => {
     const conteudo = texto.trim();
-    if (!conteudo || !conexao.current) return;
-    setTexto('');
+    if (!conteudo) return;
+    setErro('');
     try {
-      await conexao.current.enviar(email, conteudo);
+      // Mostra a própria mensagem na hora. Se o eco do Realtime chegar depois,
+      // a lista deduplica pelo id, então não aparece duplicada.
+      const enviada = await enviarMensagemChat(email, conteudo);
+      setTexto('');
+      await salvarMensagemChat(enviada, email);
       void notificarNovaMensagemChat();
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível enviar a mensagem.');
@@ -130,6 +140,7 @@ export function AbaChat({ email }: { email: string }) {
         Mensagens ao vivo para todos na campanha. O histórico fica só
         neste aparelho — nada é gravado no servidor.
       </p>
+      {!conectado && <p role="status" className="texto-suave">Chat desconectado. Tentando reconectar...</p>}
       {erro && <p role="alert">{erro}</p>}
       <ul className="chat-mensagens" aria-live="polite">
         {mensagens.length === 0 && (
@@ -152,7 +163,8 @@ export function AbaChat({ email }: { email: string }) {
             </span>
           </li>
         ))}
-        <div ref={fimRef} />
+        {/* Âncora de rolagem: um <li> vazio, para a lista só ter itens (axe "list"). */}
+        <li ref={fimRef} className="chat-mensagens__fim" aria-hidden="true" />
       </ul>
       <form
         className="chat-form"

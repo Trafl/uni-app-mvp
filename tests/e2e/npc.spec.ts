@@ -3,16 +3,18 @@ import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
   chaveSessao,
+  enviarImagemTeste,
   envLocal,
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Fluxo de NPC (F2.19): o mestre cria e libera partes da ficha; o jogador vê
 // só o liberado, já com os blocos novos da spec v1.39. Os NPCs de teste são
 // criados e apagados via REST com o token do mestre.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 async function injetarSessao(
@@ -86,36 +88,16 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
   expect(maestria.ok, await maestria.text()).toBeTruthy();
 
   // F4.8: imagem real enviada pela Edge Function (único caminho de upload).
-  const PNG_1X1 = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-    'base64',
-  );
-  const formulario = new FormData();
-  formulario.append('file', new Blob([PNG_1X1], { type: 'image/png' }), 'e2e-icone.png');
-  formulario.append('thumbnail', new Blob([PNG_1X1], { type: 'image/png' }), 'e2e-icone-mini.png');
-  formulario.append('nome', 'E2E Ícone Item');
-  formulario.append('etiquetas', JSON.stringify(['e2e']));
-  formulario.append('tipo', 'ilustracao');
-  const envio = await fetch(`${SUPABASE_URL}/functions/v1/validar-upload-imagem`, {
-    method: 'POST',
-    headers: {
-      apikey: CHAVE_PUBLICA!,
-      Authorization: `Bearer ${tokenMestre}`,
-    },
-    body: formulario,
-  });
-  const corpoEnvio = await envio.text();
-  expect(envio.ok, corpoEnvio).toBeTruthy();
-  const midiaId = (JSON.parse(corpoEnvio) as { id: string }).id;
+  const midiaId = await enviarImagemTeste(tokenMestre, 'E2E Ícone Item', 'e2e-icone');
 
   try {
-    // Jogador: aba NPCs lista só o liberado.
+    // Jogador: Personagens (menu Mais) > NPCs lista só o liberado.
     const contextoJogador = await browser.newContext();
     await injetarSessao(contextoJogador, JOGADOR!);
     const pagina = await contextoJogador.newPage();
     await pagina.goto('/');
-    await pagina.getByRole('button', { name: 'Personagens' }).click();
-    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await irPara(pagina, 'Personagens');
+    await pagina.getByRole('tab', { name: 'NPCs' }).click();
 
     await expect(pagina.getByRole('button', { name: new RegExp(nomeLiberado) })).toBeVisible();
     await expect(pagina.getByRole('button', { name: new RegExp(nomeOculto) })).toHaveCount(0);
@@ -144,16 +126,18 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await injetarSessao(contextoMestre, MESTRE);
     const paginaMestre = await contextoMestre.newPage();
     await paginaMestre.goto('/');
-    await paginaMestre.getByRole('button', { name: 'NPCs' }).click();
+    await paginaMestre.getByRole('tab', { name: 'NPCs' }).click();
     await paginaMestre.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
-    await paginaMestre.getByRole('button', { name: 'Itens' }).click();
+    // Sub-aba Itens da ficha (o mestre não tem destino "Itens" na navegação).
+    await paginaMestre.getByRole('tab', { name: 'Itens', exact: true }).click();
     const itemNaFicha = paginaMestre.locator('.aba-itens__item', { hasText: 'E2E Item do NPC' });
     await expect(itemNaFicha).toBeVisible();
 
     // F4.8: mestre escolhe a imagem do item na biblioteca. O item ainda está
     // oculto, então o jogador não pode nem ler a mídia.
     const tokenJogador = String((await sessaoLocal(JOGADOR!)).access_token);
-    await itemNaFicha.getByRole('button', { name: 'Biblioteca' }).click();
+    await itemNaFicha.getByRole('button', { name: /^Ações de / }).click();
+    await paginaMestre.getByRole('menuitem', { name: 'Escolher da biblioteca' }).click();
     await paginaMestre.getByLabel('Buscar por nome ou etiqueta').fill('E2E Ícone Item');
     await paginaMestre
       .locator('.seletor-imagens__cartao', { hasText: 'E2E Ícone Item' })
@@ -176,8 +160,8 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
 
     // Jogador recarrega e passa a ver o item — e a imagem dele — na ficha.
     await pagina.reload();
-    await pagina.getByRole('button', { name: 'Personagens' }).click();
-    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await irPara(pagina, 'Personagens');
+    await pagina.getByRole('tab', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
     await expect(pagina.locator('img.item-imagem')).toBeVisible();
@@ -189,8 +173,8 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     // Mestre desativa o item: ele some para o jogador (só ativos aparecem).
     await itemNaFicha.getByRole('button', { name: 'Desativar' }).click();
     await pagina.reload();
-    await pagina.getByRole('button', { name: 'Personagens' }).click();
-    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await irPara(pagina, 'Personagens');
+    await pagina.getByRole('tab', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toHaveCount(0);
 
@@ -198,8 +182,8 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     await paginaMestre.getByRole('tab', { name: /Inativos/ }).click();
     await itemNaFicha.getByRole('button', { name: 'Ativar' }).click();
     await pagina.reload();
-    await pagina.getByRole('button', { name: 'Personagens' }).click();
-    await pagina.getByRole('button', { name: 'NPCs' }).click();
+    await irPara(pagina, 'Personagens');
+    await pagina.getByRole('tab', { name: 'NPCs' }).click();
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByText('E2E Item do NPC')).toBeVisible();
 

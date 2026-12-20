@@ -1,7 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { ImportarFicha } from './ImportarFicha';
 import { ListaPaginada } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
 import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { Secao } from '../../ui/Secao';
+import './Personagens.css';
 import {
   criarPcPara,
   dividirFichasPorAtivo,
@@ -28,6 +32,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
   const [salvando, setSalvando] = useState(false);
   const [recarga, setRecarga] = useState(0);
   const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
+  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -87,7 +92,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
         <button type="button" className="botao--secundario" onClick={() => setSelecionada(null)}>
           Voltar para a lista
         </button>
-        {erro && <p role="alert">{erro}</p>}
+        {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
         <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
         <FichaCompleta
           key={selecionada.id}
@@ -97,7 +102,6 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
           email={email}
           subtitulo={`Dono: ${selecionada.donoEmail}${selecionada.ativo ? '' : ' · arquivada'}`}
           referenciaAmeacaId={referenciaAmeaca || undefined}
-          onReferenciaAmeacaChange={setReferenciaAmeaca}
           acoes={selecionada.ativo ? (
             <p>
               <button type="button" className="botao--perigo" onClick={handleMorte}>
@@ -111,7 +115,21 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
   }
 
   if (fichas === null) {
-    return <section className="aba-fichas"><p>Carregando fichas...</p>{erro && <p role="alert">{erro}</p>}</section>;
+    return (
+      <section className="aba-fichas">
+        {erro ? (
+          <Estado
+            tipo="erro"
+            titulo=""
+            tamanho="pequeno"
+            mensagem={`Não foi possível carregar as fichas: ${erro}`}
+            acoes={[{ rotulo: 'Tentar de novo', onClick: () => { setErro(null); setRecarga((valor) => valor + 1); } }]}
+          />
+        ) : (
+          <EstadoCarregando mensagem="Carregando fichas..." />
+        )}
+      </section>
+    );
   }
 
   const { ativas, arquivadas } = dividirFichasPorAtivo(fichas);
@@ -132,7 +150,18 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
         <button type="button" className="botao--primario" onClick={() => setCriando((valor) => !valor)}>
           {criando ? 'Cancelar' : 'Nova ficha'}
         </button>
+        <ImportarFicha
+          onImportada={({ tipo, nome }) => {
+            setAviso(tipo === 'PC' ? `PC "${nome}" importado.` : `NPC "${nome}" importado: veja na aba NPCs.`);
+            recarregar();
+          }}
+        />
       </div>
+      {aviso && (
+        <p className="aba-fichas__aviso" role="status">
+          {aviso}
+        </p>
+      )}
       {criando && (
         <form className="aba-fichas__criar" onSubmit={handleCriar}>
           <label className="campo" htmlFor="ficha-dono">
@@ -164,20 +193,22 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
           {jogadores.length === 0 && <p>Nenhum jogador cadastrado ainda.</p>}
         </form>
       )}
-      {erro && <p role="alert">{erro}</p>}
+      {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
       <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
-      <h3>Fichas ativas</h3>
-      <ListaPaginada
-        itens={ativas}
-        chave={(ficha) => ficha.id}
-        renderizarItem={renderizarFicha}
-      />
-      <h3>Fichas arquivadas</h3>
-      <ListaPaginada
-        itens={arquivadas}
-        chave={(ficha) => ficha.id}
-        renderizarItem={renderizarFicha}
-      />
+      <Secao titulo="Fichas ativas" nivelTitulo={3} variante="invisivel" className="aba-fichas__grupo">
+        <ListaPaginada
+          itens={ativas}
+          chave={(ficha) => ficha.id}
+          renderizarItem={renderizarFicha}
+        />
+      </Secao>
+      <Secao titulo="Fichas arquivadas" nivelTitulo={3} variante="invisivel" className="aba-fichas__grupo">
+        <ListaPaginada
+          itens={arquivadas}
+          chave={(ficha) => ficha.id}
+          renderizarItem={renderizarFicha}
+        />
+      </Secao>
     </section>
   );
 }

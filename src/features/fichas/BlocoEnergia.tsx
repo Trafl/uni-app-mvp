@@ -1,19 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { salvarFichaSistema, type CamposEnergia, type FichaSistema } from './calculo';
-import {
-  apagarCaminho,
-  buscarCaminhos,
-  CAMINHOS_ENERGETICOS,
-  ROTULO_CAMINHO,
-  salvarCaminho,
-  type CaminhoCodigo,
-  type CaminhoFicha,
-} from './maestriasPericias';
+import { OrbitasEnergia } from './OrbitasEnergia';
 
 type Props = {
   personagemId: string;
   sistema: FichaSistema;
   onSalvo: (campos: Partial<CamposEnergia>) => void;
+  readOnly?: boolean;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
 };
 
 type Rascunho = {
@@ -48,35 +43,13 @@ function mensagemErro(erro: unknown): string {
   return erro instanceof Error ? erro.message : String(erro);
 }
 
-type RascunhoCaminho = { nivel: string; anotacoes: string };
 
-function paraRascunhoCaminhos(linhas: CaminhoFicha[]): Record<CaminhoCodigo, RascunhoCaminho> {
-  const mapa = Object.fromEntries(
-    CAMINHOS_ENERGETICOS.map((c) => [c, { nivel: '', anotacoes: '' }]),
-  ) as Record<CaminhoCodigo, RascunhoCaminho>;
-  for (const linha of linhas) {
-    if ((CAMINHOS_ENERGETICOS as readonly string[]).includes(linha.caminho)) {
-      mapa[linha.caminho as CaminhoCodigo] = {
-        nivel: String(linha.nivel_dominio),
-        anotacoes: linha.anotacoes,
-      };
-    }
-  }
-  return mapa;
-}
-
-export function BlocoEnergia({ personagemId, sistema, onSalvo }: Props) {
+export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false, mostrarTitulo = true }: Props) {
   const [rascunho, setRascunho] = useState<Rascunho>(() => paraRascunho(sistema));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [salvo, setSalvo] = useState(false);
 
-  const [caminhos, setCaminhos] = useState<Record<CaminhoCodigo, RascunhoCaminho> | null>(null);
-  const [caminhosExistentes, setCaminhosExistentes] = useState<Set<CaminhoCodigo>>(new Set());
-  const [erroCaminhos, setErroCaminhos] = useState<string | null>(null);
-  const [salvandoCaminhos, setSalvandoCaminhos] = useState(false);
-  const [salvoCaminhos, setSalvoCaminhos] = useState(false);
-  const [tentativaCaminhos, setTentativaCaminhos] = useState(0);
 
   const [sistemaCarregado, setSistemaCarregado] = useState(sistema);
   if (sistema !== sistemaCarregado) {
@@ -84,38 +57,15 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo }: Props) {
     setRascunho(paraRascunho(sistema));
   }
 
-  useEffect(() => {
-    let ativo = true;
-    setCaminhos(null);
-    setErroCaminhos(null);
-    buscarCaminhos(personagemId)
-      .then((linhas) => {
-        if (!ativo) return;
-        setCaminhos(paraRascunhoCaminhos(linhas));
-        setCaminhosExistentes(
-          new Set(
-            linhas
-              .map((l) => l.caminho)
-              .filter((c): c is CaminhoCodigo =>
-                (CAMINHOS_ENERGETICOS as readonly string[]).includes(c),
-              ),
-          ),
-        );
-      })
-      .catch((falha: unknown) => {
-        if (ativo) setErroCaminhos(mensagemErro(falha));
-      });
-    return () => {
-      ativo = false;
-    };
-  }, [personagemId, tentativaCaminhos]);
 
   function atualizar(campo: keyof Rascunho, valor: string) {
+    if (readOnly) return;
     setSalvo(false);
     setRascunho((atual) => ({ ...atual, [campo]: valor }));
   }
 
   async function handleSalvar() {
+    if (readOnly) return;
     const nivel = Number.parseInt(rascunho.nivelEnergetico.trim(), 10);
     const pontos = Number.parseInt(rascunho.pontosRefinamento.trim(), 10);
     const teto = inteiroOuNulo(rascunho.tetoPm);
@@ -153,70 +103,28 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo }: Props) {
     }
   }
 
-  function alterarCaminho(caminho: CaminhoCodigo, campo: keyof RascunhoCaminho, valor: string) {
-    setSalvoCaminhos(false);
-    setCaminhos((atual) =>
-      atual ? { ...atual, [caminho]: { ...atual[caminho], [campo]: valor } } : atual,
-    );
-  }
-
-  async function handleSalvarCaminhos() {
-    if (!caminhos) return;
-    setErroCaminhos(null);
-    const invalidos = CAMINHOS_ENERGETICOS.filter((c) => {
-      const nivel = caminhos[c].nivel.trim();
-      return nivel !== '' && !/^\d+$/.test(nivel);
-    });
-    if (invalidos.length > 0) {
-      setErroCaminhos(`Nível de domínio inválido em: ${invalidos.map((c) => ROTULO_CAMINHO[c]).join(', ')}.`);
-      return;
-    }
-    setSalvandoCaminhos(true);
-    try {
-      for (const [ordem, caminho] of CAMINHOS_ENERGETICOS.entries()) {
-        const r = caminhos[caminho];
-        const nivel = r.nivel.trim() === '' ? 0 : Number.parseInt(r.nivel, 10);
-        const anotacoes = r.anotacoes;
-        if (nivel > 0 || anotacoes.trim() !== '') {
-          await salvarCaminho(personagemId, caminho, { nivel_dominio: nivel, anotacoes, ordem });
-        } else if (caminhosExistentes.has(caminho)) {
-          await apagarCaminho(personagemId, caminho);
-        }
-      }
-      const linhas = await buscarCaminhos(personagemId);
-      setCaminhos(paraRascunhoCaminhos(linhas));
-      setCaminhosExistentes(
-        new Set(
-          linhas
-            .map((l) => l.caminho)
-            .filter((c): c is CaminhoCodigo =>
-              (CAMINHOS_ENERGETICOS as readonly string[]).includes(c),
-            ),
-        ),
-      );
-      setSalvoCaminhos(true);
-    } catch (falha: unknown) {
-      setErroCaminhos(mensagemErro(falha));
-    } finally {
-      setSalvandoCaminhos(false);
-    }
-  }
 
   return (
     <section className="bloco-energia">
-      <h2>Energia</h2>
+      {mostrarTitulo && <h2>Energia</h2>}
+      <OrbitasEnergia
+        nivel={sistema.nivel_energetico}
+        categoria={sistema.categoria_energia}
+        tetoPm={sistema.teto_pm}
+        polaridade={sistema.polaridade}
+      />
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Energia salva.</p>}
       <div className="recursos-grade">
         <label className="recurso-campo">
           <span>Nível energético (0–5)</span>
           <input type="text" inputMode="numeric" value={rascunho.nivelEnergetico}
-            onChange={(e) => atualizar('nivelEnergetico', e.target.value)} />
+            onChange={(e) => atualizar('nivelEnergetico', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>Categoria</span>
           <select value={rascunho.categoria}
-            onChange={(e) => atualizar('categoria', e.target.value)}>
+            onChange={(e) => atualizar('categoria', e.target.value)} disabled={readOnly}>
             {CATEGORIAS.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -225,72 +133,30 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo }: Props) {
         <label className="recurso-campo">
           <span>Teto de PM (vazio = não informado)</span>
           <input type="text" inputMode="numeric" value={rascunho.tetoPm}
-            onChange={(e) => atualizar('tetoPm', e.target.value)} />
+            onChange={(e) => atualizar('tetoPm', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>Excedente de PM (vazio = não informado)</span>
           <input type="text" inputMode="numeric" value={rascunho.excedentePm}
-            onChange={(e) => atualizar('excedentePm', e.target.value)} />
+            onChange={(e) => atualizar('excedentePm', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>Pontos de refinamento</span>
           <input type="text" inputMode="numeric" value={rascunho.pontosRefinamento}
-            onChange={(e) => atualizar('pontosRefinamento', e.target.value)} />
+            onChange={(e) => atualizar('pontosRefinamento', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>Polaridade</span>
           <input type="text" value={rascunho.polaridade}
-            onChange={(e) => atualizar('polaridade', e.target.value)} />
+            onChange={(e) => atualizar('polaridade', e.target.value)} disabled={readOnly} />
         </label>
       </div>
-      <button type="button" className="botao--primario" disabled={salvando} onClick={() => void handleSalvar()}>
-        {salvando ? 'Salvando...' : 'Salvar energia'}
-      </button>
-
-      <h3>Caminhos energéticos</h3>
-      <p className="texto-suave">Preencha o nível de domínio e anotações dos caminhos do personagem. Cada caminho aparece uma vez.</p>
-      {erroCaminhos && <p role="alert">{erroCaminhos}</p>}
-      {salvoCaminhos && <p role="status">Caminhos salvos.</p>}
-      {caminhos === null && !erroCaminhos && <p className="texto-suave">Carregando caminhos...</p>}
-      {caminhos !== null && (
-        <>
-          <div className="caminhos-grade">
-            {CAMINHOS_ENERGETICOS.map((caminho) => (
-              <div key={caminho} className="caminho-item">
-                <span className="caminho-item__nome">{ROTULO_CAMINHO[caminho]}</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={caminhos[caminho].nivel}
-                  placeholder="Nível"
-                  aria-label={`Nível de domínio de ${ROTULO_CAMINHO[caminho]}`}
-                  onChange={(e) => alterarCaminho(caminho, 'nivel', e.target.value)}
-                />
-                <input
-                  type="text"
-                  value={caminhos[caminho].anotacoes}
-                  placeholder="Anotações"
-                  aria-label={`Anotações de ${ROTULO_CAMINHO[caminho]}`}
-                  onChange={(e) => alterarCaminho(caminho, 'anotacoes', e.target.value)}
-                />
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="botao--primario"
-            disabled={salvandoCaminhos}
-            onClick={() => void handleSalvarCaminhos()}
-          >
-            {salvandoCaminhos ? 'Salvando...' : 'Salvar caminhos'}
-          </button>
-        </>
-      )}
-      {erroCaminhos && (
-        <button className="botao--pequeno" type="button" onClick={() => setTentativaCaminhos((v) => v + 1)}>
-          Tentar novamente
+      {!readOnly && (
+        <button type="button" className="botao--primario" disabled={salvando} onClick={() => void handleSalvar()}>
+          {salvando ? 'Salvando...' : 'Salvar energia'}
         </button>
       )}
+
     </section>
   );
 }

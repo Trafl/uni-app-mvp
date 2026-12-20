@@ -394,7 +394,8 @@
         // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
         "email_optional": false
       },
-      // Login com Google (F1.2). Client ID e secret vêm de supabase/.env, que não vai para o git.
+      // Login com Google (F1.2, F1.6). Client ID e secret vêm do .env da raiz, que não vai para o git.
+      // O client OAuth é da conta da campanha (unipolaris@gmail.com).
       "google": {
         "enabled": true,
         "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",

@@ -12,5 +12,6 @@ describe('UploadImagem', () => {
     expect(html).toContain('até 15 MB');
     expect(html).toContain('Esta imagem é pixel art');
     expect(html).toContain('Adicionar etiqueta');
+    expect(html).toContain('href="/playbook-imagens.md"');
   });
 });

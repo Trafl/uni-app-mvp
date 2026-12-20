@@ -12,7 +12,7 @@ import {
 // a ficha dele como referência viva: conteúdo atual, caminho, e a revogação
 // tira o item da lista.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');
@@ -47,7 +47,7 @@ test('lore liberada aparece viva na aba Lore e some ao revogar', async ({ page }
   await entrarComoJogador(page);
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Lore', exact: true }).click();
+    await page.getByRole('button', { name: 'Conhecimentos', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Lore', exact: true })).toBeVisible({ timeout: 30_000 });
 
     const secao = page.locator('.aba-conhecimentos__grupo', { hasText: 'Liberados na lore' });
@@ -63,7 +63,7 @@ test('lore liberada aparece viva na aba Lore e some ao revogar', async ({ page }
       body: JSON.stringify({ conteudo_md: 'Versão dois do documento' }),
     });
     await page.reload();
-    await page.getByRole('button', { name: 'Lore', exact: true }).click();
+    await page.getByRole('button', { name: 'Conhecimentos', exact: true }).click();
     await expect(
       page.locator('.aba-conhecimentos__item', { hasText: nomeDoc }).getByText('Versão dois do documento'),
     ).toBeVisible({ timeout: 15_000 });
@@ -75,7 +75,7 @@ test('lore liberada aparece viva na aba Lore e some ao revogar', async ({ page }
       { method: 'DELETE' },
     );
     await page.reload();
-    await page.getByRole('button', { name: 'Lore', exact: true }).click();
+    await page.getByRole('button', { name: 'Conhecimentos', exact: true }).click();
     await expect(
       page.locator('.aba-conhecimentos__item', { hasText: nomeDoc }),
     ).toHaveCount(0, { timeout: 15_000 });

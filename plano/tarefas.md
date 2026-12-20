@@ -62,6 +62,12 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F1.3.
   - *Pronto quando:* o mestre cadastra um e-mail e esse e-mail consegue entrar.
   - *Situação:* teste local confirmado: pivolluz@gmail.com entrou como mestre, cadastrou uniappmvc@gmail.com como jogador, que conseguiu entrar e foi direcionado à criação da ficha. Registros conferidos no Supabase local; políticas RLS testadas em transação revertida. Build, testes unitários e E2E passam.
+- [ ] **F1.6** ⚠ Conta da campanha (unipolaris@gmail.com) como mestre e dona do login com Google (pedido do dono, 20/12/2026).
+  - *Pronto quando:* o client OAuth do Google é da conta da campanha; unipolaris@gmail.com entra como mestre; pivolluz@gmail.com passa a jogadora; os E2E usam a conta da campanha como mestre.
+  - *Feito:* E2E com unipolaris@gmail.com como mestre (29 arquivos); no Supabase local, unipolaris@gmail.com cadastrada como mestre, com a senha local dos testes, e pivolluz@gmail.com como jogadora; contato do Web Push (`VAPID_SUBJECT`, fora do git) trocado para a conta da campanha.
+  - *Google e Supabase real (dono):* client OAuth "Aplicativo da Web" criado no Google Cloud da conta da campanha, com os callbacks do Supabase local e do real; client ID e secret no `.env` da raiz e no `.env.local` (fora do git) e no provedor Google do Supabase real. Comentário do `supabase/config.jsonc` corrigido: as chaves vêm do `.env` da raiz.
+  - *Checks:* E2E completo com o novo mestre 77/78, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa, como antes; Supabase local reiniciado: `/auth/v1/authorize?provider=google` leva ao client novo, com o callback local, e o Google mostra "Prosseguir para UniPolaris"; papéis mantidos depois do reinício; o dono entrou com unipolaris@gmail.com pelo Google no app local e caiu como mestre.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.** No Supabase real, falta cadastrar unipolaris@gmail.com como mestre (SQL entregue ao dono).
 
 ## F2. Fichas
 
@@ -167,7 +173,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 **Roteiro:** `plano/plano-reforma-ficha.md` (schema alvo, módulo de cálculo, ordem e armadilhas).
 **Regra da fase:** as tarefas F2.1, F2.3, F2.4, F2.7, F2.10, F2.12, F2.15, F2.16, F2.17 e F2.18 continuam marcadas como concluídas (histórico) e são refeitas aqui. Enquanto a F2R não terminar, não executar F2.19 a F2.22, F4.1, F4.2, F4.6 a F4.9 e F10.1.
 
-- [ ] **F2R.0** Spec v1.39, plano da reforma e tarefas atualizados.
+- [x] **F2R.0** Spec v1.39, plano da reforma e tarefas atualizados.
   - *Pronto quando:* a PR da documentação é aprovada e mesclada pelo dono.
   - *Situação:* decisões D1 a D9 respondidas pelo dono em 13/12/2026 (Estamina pelo Códice, ENE removido, nível, resets e classe como campos próprios, base de Estamina 1.480, itens e equipamentos com a mesma lógica, campos calculados automáticos com bônus manuais, +100 pontos de reset à mão). Entra com a PR de documentação; o dono marca `[x]` ao mesclar.
 - [x] **F2R.1** Módulo de cálculo em TypeScript puro (`src/features/fichas/regras/`): tabelas, aritmética em inteiros, passivos, recursos, bônus manuais e próximo nível de maestria.
@@ -354,8 +360,14 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [x] **F6.8** Arrastar um evento na linha do tempo, mudando só a posição dele.
   - *Pronto quando:* os outros eventos mantêm a posição.
   - *Situação:* Concluída em 19/12/2026. Linhas da linha do tempo são `draggable`; a metade da linha decide antes/depois e `calcularPosicionamento` grava só o `posicao_ano` do evento arrastado — os demais só mudam quando há redistribuição por posições apertadas (mesma regra da F6.7). E2E confirma a inversão de ordem ao arrastar.
-- [ ] **F6.9** Suíte de permissão de lore: links, liberação, linha do tempo e regra de "um link não libera nada".
+- [x] **F6.9** Suíte de permissão de lore: links, liberação, linha do tempo e regra de "um link não libera nada".
   - *Pronto quando:* todos os testes passam.
+  - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Nova suíte `supabase/tests/testes_lore.sql`, com 34 verificações, todas passando no Supabase local. É reexecutável e limpa as próprias fixtures (prefixo `f69`) no início e no fim. Só testes: nenhuma regra mudou.
+    - **Liberação:** a recursiva cobre filhos, netos e documentos criados depois. "Só o nó" mostra a pasta sem os filhos. Outra jogadora não vê a lore nem as liberações da dona. Revogar tira a subárvore na hora. Lore não é liberada para NPC.
+    - **Escrita:** só o mestre. A jogadora não cria liberação nem documento, e não renomeia, reposiciona ou apaga documento liberado.
+    - **Linha do tempo:** o evento secreto do mesmo ano não aparece para a jogadora, e o ano negativo aparece. O mestre vê os dois eventos.
+    - **Links:** a jogadora lê o link que parte de um documento liberado, mas o destino secreto continua oculto. `resolver_link` devolve "oculto" sem título e "removido" para nó apagado. NPC não liberado fica oculto e PC mostra o nome. "Referenciado por" não mostra links que partem de um segredo. A jogadora não cria link com origem na lore nem linka um nó na própria anotação.
+    - **Imagens:** a capa do documento secreto não vaza, e a capa liberada deixa de ser visível depois da revogação.
 
 ## F7. Conhecimentos
 
@@ -442,39 +454,273 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 
 ## F12. Fechamento
 
-- [ ] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça, poder total e cálculo de passivos e recursos (spec 13).
+- [x] **F12.1** Testes unitários: lógica de permissão, itens, imagens, cor de ameaça, poder total e cálculo de passivos e recursos (spec 13).
   - *Pronto quando:* todos passam.
+  - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.**
+    - **Já cobertos antes desta tarefa:**
+      - cálculo de passivos, recursos, bônus e poder total (`regras.test`, `calculo.test`);
+      - cor de ameaça (`paletaCorAmeaca.test`);
+      - imagens (validação, ajuste, upload e biblioteca);
+      - papel, cadastro e lore liberada.
+    - **Nesta tarefa:** testes da camada que conversa com o banco, com um cliente Supabase falso (`src/shared/testes/supabaseFalso.ts`) que registra as consultas e as RPCs:
+      - **itens:** criação no armazém ou na ficha; item comum sem dado nem bônus; reivindicar, transferir, retirar e entregar pelas RPCs; "sem permissão" quando o RLS filtra; destinos de transferência; armazém com imagem;
+      - **ameaça:** poder total e cor pelas RPCs, com e sem PC de referência; nulo repassado; lista de PCs de referência;
+      - **liberação de PC:** leitura por ficha; "para mim" sem filtro no app; conceder (upsert do par), mudar uma parte só e revogar só aquele jogador;
+      - **liberação de NPC:** flags e visibilidade de cada parte; erro em qualquer leitura derruba a busca; cada flag e cada visibilidade vai para a coluna e a tabela certas.
+    - A permissão de fato fica no banco e é coberta pelas suítes SQL (`testes_schema_v1.26`, `testes_fichas`, `testes_lore`, entre outras). Os testes do app conferem que ele pede ao banco o que deve.
+    - **Checks:** 261 testes unitários (eram 234, são 27 novos), `tsc` e build.
 - [ ] **F12.2** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime de verdade.
   - *Pronto quando:* todos os testes passam no projeto real.
-- [ ] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
+- [x] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
   - *Pronto quando:* todos passam no preview da Vercel.
+  - *Situação:* fluxos completos no Supabase local em 19/12/2026. **Validada pelo dono em 19/12/2026.** **Falta rodar no preview da Vercel**, que depende da F0.7 (⚠).
+    - **Já cobertos por E2E antes desta tarefa:**
+      - texto com imagem na lore (`loreImagem.spec`: "Inserir imagem" grava `midia:ID`);
+      - liberação (`loreLiberacao`, `loreVivaJogador`, `liberacaoPc`, `npc`);
+      - versões (`ficha.spec`: salvar e restaurar);
+      - chat em tempo real (`chat.spec`).
+    - **Novos:**
+      - `login.spec`:
+        - sem sessão, o botão leva ao Google, com `provider=google` e retorno ao app;
+        - e-mail que o mestre nunca cadastrou nem cria conta (a trigger da F1.1 recusa);
+        - conta descadastrada pelo mestre é recusada, desconectada e não volta ao recarregar;
+        - "Sair" em Mais > Sistema volta à tela de login.
+      - `criacaoFicha.spec`: o mestre cadastra o e-mail em Fichas > Contas; a pessoa entra sem PC, vê "Crie seu personagem" e cria a ficha. O PC nasce ativo, é dela e continua ao recarregar.
+      - `uploadInvalido.spec`:
+        - o navegador recusa GIF e SVG com a mensagem do motivo, limpa o campo e não envia nada;
+        - o servidor recusa GIF com nome `.png` e texto com nome de imagem (415), sem gravar mídia.
+    - **Bug corrigido:** ao recusar uma conta descadastrada, o app desconecta. A tela de login voltava sem o aviso "Esta conta Google não foi cadastrada pelo mestre.", que só piscava. Agora o aviso continua depois de desconectar (`App.tsx`).
+    - **Checks:**
+      - E2E 70/71 na rodada completa; a falha era esse bug, e `login.spec` passou 12/12 depois da correção (3 repetições);
+      - 261 testes unitários e build;
+      - 2 nós de lore de teste apagados.
+    - **Contas de teste:** `f123.novo` e `f123.descadastrado` ficam em `auth.users`, reaproveitadas a cada execução. A limpeza apaga o PC e os cadastros em `usuarios_autorizados`.
 - [ ] **F12.4** Matriz de navegadores da spec 13: Chrome, Edge e Firefox (computador e Android), e Safari do macOS.
   - *Pronto quando:* os fluxos da F12.3 passam em cada um.
-- [ ] **F12.5** Revisão final dos manuais e da spec.
+  - *Situação:* parte automatizável feita em 19/12/2026. **Validada pelo dono em 19/12/2026.**
+    - **Como roda:** `npm run test:e2e:navegadores` roda os fluxos da F12.3 em quatro projetos do Playwright (`playwright.config.ts`):
+      - **Edge** do Windows, o navegador instalado de verdade;
+      - **Firefox** do computador;
+      - **WebKit**, o motor do Safari;
+      - **Android**: Chrome com tela, toque e user agent do Pixel 7, emulado.
+    - Os fluxos são login, criação de ficha, upload inválido, texto com imagem na lore, liberação de lore e de PC, versões e chat. `npm run test:e2e` continua só no Chromium, com a suíte inteira.
+    - **Resultado:** 52/52 nos quatro. A única falha da primeira rodada era do teste: no celular, "Relações" fica no menu Mais, e o `liberacaoPc.spec` passou a usar `irPara`.
+    - **Pendente manual (⚠):** Firefox no Android, um Android real e o Safari no macOS. O WebKit aproxima o Safari, mas não o substitui.
+- [x] **F12.5** Revisão final dos manuais e da spec.
   - *Pronto quando:* a spec e o README batem com o que está rodando.
+  - *Situação:* revisão feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Conferido contra o código e as telas da UI.10.
+    - **README:**
+      - **Manual do jogador:**
+        - navegação nova (barra e Mais);
+        - a Ficha com cabeçalho (Vida, Estamina e PM) e as sub-abas Resumo, Habilidades, Itens, Anotações e Versões;
+        - painéis, cadeado do layout e Liberação da ficha no fim;
+        - Personagens e Relações em Mais;
+        - criar e reivindicar itens;
+        - Conhecimentos no lugar de "Lore";
+        - Sistema com Aparência (eras e modo sóbrio, salva na conta) e Sair.
+      - **Versões:** o texto dizia que só o mestre salvava. Na verdade o dono salva e restaura enquanto o PC está ativo, e ficam as 5 mais recentes.
+      - **Manual do mestre:** navegação, abas PCs/NPCs/Contas, Referência de ameaça e selo de facção.
+      - **Nova seção Testes:** unitários, E2E e a matriz de navegadores.
+    - **Ajuda na tela (`ajuda.ts`):** o mesmo ajuste, em versão curta. Ficam os títulos e o texto que o `sistema.spec` confere.
+    - **Spec de interface:**
+      - Personagens entra no Mais do jogador;
+      - Contas entra em Fichas do mestre;
+      - Sair fica só em Sistema;
+      - a sub-aba Anotações também mostra seções e "Citado em";
+      - a Liberação fica no fim da ficha.
+    - **Spec do produto v1.39:** sem mudança. A lista do que os manuais cobrem continua valendo.
+    - **Pendente:** quando a F0.7 estiver feita, conferir o README contra o deploy da Vercel.
 
 ## F13. Interface (spec de interface v1.0)
 
-**Base:** `spec/spec-interface-v1.0.md` (aprovada pelo dono em 16/12/2026) e os rascunhos aprovados em `design/pixel/`. Regras de produto, permissões e cálculo não mudam. Depende de F2R.11, porque os painéis usam os componentes de cálculo da ficha.
+**Base:** `spec/spec-interface-v1.0.md` (aprovada em 16/12/2026), `design/pixel/` e **`plano/contexto-interface.md` (leia antes de cada UI.x)**. Regras de produto, permissões e cálculo não mudam. Depende de F2R.11.
+**Regra da fase:** ícones e emblemas pixel só via `IconePixel` e `src/ui/pixelArte.ts`. Uma branch `feature/f13-<n>-<nome>` por tarefa, a partir da `develop`.
 
-- [ ] **UI.1** Tokens Sol e Lua, tipografia (Cinzel e Inter), moldura pixel, emblemas e ícones aprovados (rascunho v2, com o ajuste do cadeado aberto). Página de amostra em rota de desenvolvimento.
-  - *Pronto quando:* script de contraste passa para os tokens de texto; as duas eras de teste renderizam; ícones e emblemas aparecem em 96, 48 e 24 px.
-  - *Situação:* implementada em `feature/f13-1-tokens`. Tokens em `src/ui/tokens.ts` e `src/ui/tokens.css` (teste de contraste e de igualdade entre os dois), arte pixel gerada em `src/ui/pixelArte.ts` por `design/pixel/gera_icones_ts.py` e componente `IconePixel`. Cadeado aberto ajustado no rascunho v2. Fontes Cinzel e Inter carregadas no `index.html`. **Não validada:** o ambiente não tinha acesso ao registro npm, então `npm run build`, `npm test` e `npm run test:e2e` não foram rodados. As eras de teste e a página de amostra ficam para UI.8 e UI.2, porque a rota de desenvolvimento depende do shell.
-- [ ] **UI.2** Shell de navegação: barra lateral no desktop, trilho no tablet, barra inferior com "Mais" no celular, contador de não lidas do chat. Destinos conforme a seção 4.1 da spec.
-  - *Pronto quando:* todas as áreas atuais são alcançáveis em 390 px, e o E2E mobile percorre as abas do mestre e do jogador.
-- [ ] **UI.3** Componentes de seção: `Abas`, `Secao` expansível, `Gaveta` e `Estado` (vazio, carregando, erro), em `src/ui/`.
+- [x] **UI.1** Tokens Sol e Lua, tipografia (Cinzel e Inter), moldura pixel, emblemas e ícones aprovados. Arte e componente `IconePixel`.
+  - *Pronto quando:* script de contraste passa para os tokens de texto; ícones e emblemas renderizam em 96, 48 e 24 px.
+  - *Situação:* implementada em PR #106 (`feature/f13-1-tokens`). Correções em `feature/f13-1-correcoes-tokens`: `tokens.css` passa a ser importado em `main.tsx` (decisão do dono em 19/12/2026: tema escuro Sol e Lua em todas as telas); as 225 cores fixas do tema claro em `app.css` viraram tokens (só troca de valor, sem regra nova); `src/ui/base.css` dá aos campos nativos fora de `.campo` o visual escuro, com `:where()` para não vencer as regras das telas; retrato padrão da ficha com cores de token. O teste de tokens com `fs` compila (o `@types/node` vem pelas dependências), então ficou como está. Novo `IconePixel.test.tsx`: os 19 ícones e os 2 emblemas renderizam em 96, 48 e 24 px, com `viewBox` da grade, `crispEdges` e as quatro camadas. Rodados: `npm run build`, `npm test` e E2E completo. Conferência visual no navegador em 1024 e 375 px (Fichas, ficha aberta, Lore, Chat, Guia, Armazém, Sistema). **Validada pelo dono em 19/12/2026**, a partir dos checks e da conferência do tema escuro nas telas.
+- [x] **UI.2** Shell de navegação: barra lateral no desktop, trilho no tablet, barra inferior com "Mais" no celular, contador de não lidas do chat. Destinos conforme a seção 4.1 da spec.
+  - *Pronto quando:* todas as áreas atuais são alcançáveis em 390 px; E2E mobile percorre as abas do mestre e do jogador; ícones da barra são `IconePixel`; nome "UniPolaris" no título e no manifesto; página de amostra em rota de desenvolvimento mostra tokens, emblemas e ícones para conferência visual.
+  - *Situação:* mesclada em PR #107. Ícones da barra em `IconePixel` e nome UniPolaris (título e manifesto) já tinham entrado em correções posteriores. Correções em `feature/f13-2-amostra`: página de amostra em `/amostra`, só no modo de desenvolvimento (`import.meta.env.DEV`, fora do pacote de produção), com os 13 tokens de cor, os pares de contraste calculados, a tipografia, os emblemas e os 19 ícones nas três famílias em 96, 48 e 24 px (`src/ui/amostra/`); cálculo de contraste em `src/ui/contraste.ts`, usado pela amostra e pelo teste de tokens; `icones-nav.svg` removido (nada o usava). O E2E mobile passa a rodar em 375 e 390 px, e o jogador percorre todos os destinos, inclusive Relações e Anotações. Rodados: `npm run build`, `npm test` (199, com 3 novos da amostra) e E2E completo 44/44. Alvos da barra inferior conferidos em 390 px (todos com 44 px ou mais). Fica fora: o botão de recolher a barra lateral ainda usa um SVG de contorno, porque não há ícone pixel para ele. **Validada pelo dono em 19/12/2026**, a partir dos checks e da página de amostra.
+- [x] **UI.3** Componentes de seção: `Abas`, `Secao` expansível, `Gaveta` e `Estado` (vazio, carregando, erro), em `src/ui/`.
   - *Pronto quando:* navegação por teclado, atributos aria e `prefers-reduced-motion` testados.
-- [ ] **UI.4** Registro de painéis e grade da Ficha, sem persistência: sub-abas (Resumo, Habilidades, Itens, Anotações, Versões), cabeçalho fixo com ajuste rápido de Vida, Estamina e PM, e selo de facção.
-  - *Pronto quando:* os painéis renderizam nos três tamanhos de tela; o ajuste rápido não passa do máximo e Vida e PM não ficam abaixo de 0; a Estamina aceita negativo.
-- [ ] **UI.5** Modo cadeado e arrasto por alça (mouse, toque e teclado), com reducer testado. Layout em memória nesta etapa.
+  - *Situação:* componentes entregues junto com UI.4 (PR #110). Testes e correções em `feature/f13-3-componentes-teclado`: a página `/amostra` ganhou `Abas`, `AbasSimples`, `Secao` recolhível, `Gaveta` e `Estado` e passa a existir também no build do E2E (`vite build --mode e2e`, em `playwright.config.ts`); o build de produção continua sem ela (conferido no `dist`). Novo `tests/e2e/componentes.spec.ts` (7 casos): setas, Home, End, aba desabilitada pulada e um só `tabindex="0"`; `aria-selected`, `aria-controls` e `aria-labelledby`; seção com Enter e Espaço e `aria-expanded`; gaveta como diálogo `aria-modal`, foco preso no Tab, Esc fecha e o foco volta ao gatilho; estados com `status` e `alert`; `prefers-reduced-motion` zera transições e animações, e sem ele elas continuam ligadas. Em `fichaCabecalho.spec.ts`, sub-abas da Ficha pelo teclado. Correções que os testes acharam: `AbasSimples` (sub-abas da Ficha e de Fichas do mestre) não tinha navegação por setas, agora usa o mesmo hook do `Abas`; `--transicao-rapida` e `--transicao-normal` incluíam `ease`, o que tornava inválidas as transições dos componentes desde que `tokens.css` passou a ser importado (agora só a duração); a `Gaveta` pedia o foco antes de ficar visível e não o recebia com as transições ligadas (agora espera dois quadros). Rodados: `npm run build`, `npm test` (222) e E2E completo 52/52. **Validada pelo dono em 19/12/2026**, a partir dos checks e da página de amostra.
+- [x] **UI.4** Registro de painéis e grade da Ficha, sem persistência: sub-abas (Resumo, Habilidades, Itens, Anotações, Versões), cabeçalho fixo com ajuste rápido de Vida, Estamina e PM.
+  - *Pronto quando:* os 12 painéis da spec 5.2 renderizam nos três tamanhos de tela (inclui `caminhos`); sub-abas usam `IconePixel`, sem emoji; ajuste rápido não passa do máximo, Vida e PM não ficam abaixo de 0, Estamina aceita negativo.
+  - *Situação:* mesclada em PR #110 com 11 painéis, sem `caminhos`, e sub-abas com emoji. Correções em `feature/f13-4-correcoes-ficha`: painel `caminhos` na sub-aba Habilidades (editor saiu do painel Energia para `EditorCaminhos`), ordem maestrias → perícias → caminhos; sub-abas e cadeado com `IconePixel` (três ícones novos, `habilidades`, `anotacoes` e `versoes`, desenhados em `gera_icones_v2.py` e regerados no rascunho e em `pixelArte.ts`); ajuste rápido com os máximos reais do cálculo (com bônus) e regra em `ajusteRapido.ts` (Vida e PM entre 0 e o máximo, Estamina negativa, vazio ou zero não faz nada, vazio no banco = no máximo). Rodados: `tsc`, `npm run build`, `npm test` (unitários do registro e do ajuste) e E2E completo 35/35 (inclui o novo `fichaCabecalho.spec.ts`). **Não validada pelo dono:** aprovar os três ícones novos e conferir os painéis em 390, 768 e 1280 px.
+- [x] **UI.5** Modo cadeado e arrasto por alça (mouse, toque e teclado), com reducer testado. Layout em memória nesta etapa. Usa o registro da UI.4.
   - *Pronto quando:* testes unitários do reducer passam; E2E arrasta com mouse e teclado; o cadeado volta a travar ao recarregar e após 5 minutos sem interação no modo liberado.
-- [ ] **UI.6** ⚠ Persistência do layout: migração `preferencias_layout` (aprovada), RLS, hook com cache offline no Dexie e fila de escrita.
-  - *Pronto quando:* suíte SQL com os quatro casos de permissão passa (mestre não lê layout de jogador; jogador grava o próprio; jogador não grava layout de ficha que não vê; NPC não liberado não aceita layout); layout persiste entre aparelhos no E2E.
-- [ ] **UI.7** Migração das telas restantes (itens, relações, conhecimentos, anotações, NPCs, lore, guia, armazém, sistema) para `src/ui/`, e remoção do CSS antigo de cada área.
-  - *Pronto quando:* regressão E2E passa em todas as áreas; `app.css` não recebe estilo novo.
-- [ ] **UI.8** Campo `faccao` em `ficha_sistema` (`20261217093000_faccao_ficha.sql`), com lista fechada `solar`/`lunar`, inclusão em `salvar_versao` e `restaurar_versao`, e selo na interface. Temas de era `medieval` e `cosmico`, e modo sóbrio.
-  - *Pronto quando:* suíte SQL cobre os quatro casos de permissão e valor fora da lista; versão antiga restaura sem erro; trocar a era não exige editar componente.
-- [ ] **UI.9** Auditoria final: axe no Playwright, desempenho no celular (LCP até 2,5 s em 4G intermediário), screenshots aprovados pelo dono.
+  - *Situação:* implementada em `feature/f13-5-cadeado-arrasto`. Reducer puro em `layoutFicha.ts` (mover, redimensionar, recolher um ou todos, restaurar padrão) e trava automática de 5 minutos. `GradePainel` com `@dnd-kit`: arrasto só pela alça `alca-arrasto` (44 px, `touch-action: none` só nela), teclado (Espaço pega, setas movem, Espaço solta, Esc cancela, anúncios em português), botões S, M e L, "Subir" e "Descer" no celular, barra com "Restaurar padrão" e "Concluir", dica na primeira vez (guardada no aparelho). Cadeado com rótulo "Layout travado" ou "Layout liberado". `Secao` aceita `recolhida` controlado, para "Expandir tudo" e "Recolher tudo" funcionarem. Rodados: `tsc`, `npm run build`, `npm test` (183, com 12 novos do reducer e da trava) e E2E completo 40/40 (novo `fichaLayout.spec.ts`: mouse, teclado e Esc, recarga, 390 px e trava de 5 minutos com relógio do Playwright). Fora do escopo: botão "?" ao lado do cadeado e gravação ao sair do modo liberado (UI.6). Achados: `tokens.css` não é importado no app (contexto, seção 5, item 7); o cadeado e "Expandir/Recolher tudo" aparecem abaixo da grade, não junto das sub-abas (já era assim na UI.4). **Validada pelo dono em 19/12/2026**, a partir dos checks e das capturas em 1280 e 390 px.
+- [x] **UI.6** ⚠ Persistência do layout por personagem e sub-aba: migração `preferencias_layout` (aprovada em 16/12/2026), RLS, hook com cache offline no Dexie e fila de escrita.
+  - *Pronto quando:* suíte SQL com os quatro casos de permissão passa (mestre não lê layout de jogador; jogador grava o próprio; jogador não grava layout de ficha que não vê; NPC não liberado não aceita layout); o layout persiste entre aparelhos no E2E.
+  - *Situação:* implementada em `feature/f13-6-persistencia-layout`. Migração `20261223000000_preferencias_layout.sql` (o prefixo sugerido `20261217090000` já era usado por `liberacao_pc`), com RLS por `usuario_email = email_atual()` e gravação só em ficha que o usuário vê; `atualizado_em` por trigger. Cliente em `src/features/fichas/layout/`: sincronizador testável (cache no Dexie `layout-ficha`, fila de escrita com versão por chave, banco Supabase), hook `useLayoutFicha` e `mesclarComRegistro` em `layoutFicha.ts` (id desconhecido ignorado, painel novo no fim). Grava ao travar o cadeado e, travado, a cada recolher ou expandir; layout igual ao padrão apaga a linha; falha mostra "Layout não salvo." com "Tentar de novo"; a fila sai quando a conexão volta. Rodados no Supabase local: suíte `supabase/tests/testes_layout.sql` 15/15 (reexecutável; quatro casos de permissão, gravar em nome de outro, NPC ocultado depois, formato), `testes_fichas.sql` sem falha, `npm run build`, `npm test` (196, com 15 novos) e E2E completo 42/42 (`fichaLayout.spec.ts`: persiste ao recarregar, entre dois navegadores, restaurar padrão apaga a linha, aviso de falha). **Validada pelo dono em 19/12/2026**, a partir dos checks.
+- [x] **UI.7** Migração das telas restantes (itens, relações, conhecimentos, anotações, NPCs, lore, guia, armazém, sistema) para `src/ui/`, com ícones pixel, e remoção do CSS antigo de cada área.
+  - *Pronto quando:* regressão E2E passa em todas as áreas; `app.css` não recebe estilo novo; nenhum emoji ou `icones-nav.svg` nas telas migradas.
+  - *Situação:* dividida em uma PR por área (decisão do dono em 19/12/2026), migrando CSS, ícones e componentes. A tarefa só fica `[x]` quando a última área entrar.
+    - **Itens e Armazém** (`feature/f13-7-itens`): CSS da área saiu de `app.css` para `src/features/itens/Itens.css` (113 linhas a menos em `app.css`; as regras compartilhadas com Conhecimentos e Relações perderam só o seletor de itens). Ativos/Inativos viraram `AbasSimples` (setas, ids únicos por lista); Equipamentos e Itens viraram `Secao` (novo `nivelTitulo` em `Secao`, para manter o `h3`); carregando, erro (com "Tentar de novo") e vazio usam `Estado` com ícone pixel; títulos com `IconePixel`. Título repetido nos painéis Itens e Equipamentos removido (a grade já mostra o título). E2E de itens cobre setas em Ativos/Inativos, o vazio e ids sem repetição. Rodados: `npm run build`, `npm test` (222) e E2E completo 52/52 (numa primeira rodada, `ficha.spec.ts` falhou uma vez e passou nas seis seguintes, sozinho e na bateria). **Validada pelo dono em 19/12/2026.**
+    - **Relações e Conhecimentos** (`feature/f13-7-relacoes-conhecimentos`): CSS das duas áreas saiu de `app.css` para `src/features/fichas/Relacoes.css` e `Conhecimentos.css`, só com tokens (53 linhas a menos em `app.css`; as regras compartilhadas de lista e item saíram de vez). `.relacao-nova` ficou em `app.css` porque `PainelLiberacaoPc` também usa, e `.lore-form` é da área de lore. Os corações ♥♡ da afinidade viraram 10 `IconePixel` `vida` (cheios na cor da vida, vazios só com contorno), com nome acessível "Afinidade N de 10". Os grupos de Conhecimentos viraram `Secao` (`h3`); carregando, erro (com "Tentar de novo") e vazio usam `Estado` com ícone pixel; títulos com `IconePixel`. As duas telas não aparecem em painel da grade, então não havia título repetido. E2E de relações confere os corações pelo nome acessível e pela contagem. Rodados: `npm run build`, `npm test` (222) e E2E completo 52/52; conferência no navegador em desktop e 390 px (sem rolagem horizontal, botões de 44 px). **Validada pelo dono em 19/12/2026.**
+    - **Anotações** (`feature/f13-7-anotacoes`): CSS do editor de textos (`.editor-textos`, cabeçalho e `.lista-textos`) saiu de `app.css` para `src/features/fichas/Anotacoes.css`, só com tokens (27 linhas a menos em `app.css`). `.bloco-texto` e `.editor-texto__previa` ficaram em `app.css` porque as notas do mestre e os editores de maestrias e perícias também usam. Carregando, erro de carregamento (com "Tentar de novo") e erro ao salvar usam `Estado`. No painel Anotações da ficha, o cabeçalho "Conteúdo do personagem / Textos" e o `h4` "Anotações" repetiam o título da grade e saíram (`mostrarTitulo`, falso no painel; o formulário mantém o nome "Anotações"). O destino Anotações do jogador, que ainda é só um aviso de "Em construção", ganhou `IconePixel` e `Estado`, com o mesmo texto. Testes unitários cobrem o título no painel e o erro com "Tentar de novo". Rodados: `npm run build`, `npm test` (224) e E2E completo 52/52; conferência no navegador em desktop e 390 px (sem rolagem horizontal). **Validada pelo dono em 19/12/2026.**
+    - **NPCs e personagens** (`feature/f13-7-npcs`): inclui as listas de fichas do mestre (NPCs e, por usar as mesmas classes, PCs), a tela Personagens do jogador, a leitura de ficha de NPC e de PC liberado e os painéis de liberação de NPC e de PC. CSS da área saiu de `app.css` para `src/features/fichas/Personagens.css`, só com tokens (151 linhas a menos em `app.css`); as regras `.abas-mestre`, que só a tela Personagens usava (e com o nome de classe errado), saíram de vez. `.ficha-subtitulo`, `.editor-atributos`/`.atributo-card` e `.relacao-nova` ficaram, porque a ficha completa e Relações também usam. Jogadores e NPCs, na tela Personagens, viraram `AbasSimples` (setas, ids únicos por `useId`), com título e `IconePixel`; os itens com ícone ficaram em linha. Fichas ativas e arquivadas viraram `Secao` (`h3`). Carregando, erro (com "Tentar de novo") e vazio usam `Estado`; os painéis de liberação ganharam o ícone de cadeado. `ListaPaginada`, usada só nessas listas e até então sem estilo (marcadores e busca crua), ganhou `ListaPaginada.css` e `Estado` no vazio, com os mesmos textos. `EditorNotasMestre` não é usado em nenhuma tela e ficou como está. O E2E de NPC passa a clicar na aba "NPCs" (papel `tab`) em vez de botão. Rodados: `npm run build`, `npm test` (224) e E2E completo 52/52; conferência no navegador como jogador (Personagens e leitura de NPC, desktop e 390 px, sem rolagem horizontal, alvos de 48 px) e como mestre (listas de PCs e NPCs e painel de liberação). **Validada pelo dono em 19/12/2026.**
+    - **Lore** (`feature/f13-7-lore`): inclui a aba Lore do mestre (árvore, busca, linha do tempo, liberação por ficha, ícone e capa de nó e editor de documento). CSS da área saiu de `app.css` para `src/features/lore/Lore.css`, só com tokens (321 linhas a menos em `app.css`; o fundo da capa ampliada passou a usar `--backdrop`). `.lore-form` foi junto, e `AbaConhecimentosFicha` importa `Lore.css`, porque o formulário de Conhecimentos usa a mesma classe; `.editor-md__*` ficou em `app.css` porque o Guia também usa. Árvore e Linha do tempo viraram `AbasSimples` (setas, ids únicos por `useId`); os anos e o grupo "Sem data" da linha do tempo viraram `Secao` (`h3`), com o mesmo estilo de título (antes "Sem data" era maior que os anos). Carregando, erro (com "Tentar de novo") e vazio (árvore, busca e linha do tempo) usam `Estado` com ícone pixel; título com `IconePixel` `lore`, alça de arrastar com `alca-arrasto` (no lugar de ⋮⋮) e painel de liberação com o cadeado. A busca e "Nova pasta" ficaram na mesma linha, e o formulário de pasta nova abre logo abaixo, e não mais no fim da árvore. Os rádios dos painéis de apagar pasta e de liberação ficaram na linha do texto (antes ocupavam a largura toda). O botão de recolher pasta tem 44 px de largura em tela de toque. Os testes E2E de lore não mudaram (já usavam `tab` para "Linha do tempo"). Rodados: `npm run build`, `npm test` (224) e E2E completo 52/52; conferência no navegador como mestre em desktop e 390 px (sem rolagem horizontal, alvos de 44 px). **Validada pelo dono em 19/12/2026.**
+    - **Guia** (`feature/f13-7-guia`): inclui a aba Guia do mestre (lista com busca e paginação, novo guia, cabeçalho, seções e checklist). CSS da área saiu de `app.css` para `src/features/guia/Guia.css`, só com tokens (145 linhas a menos em `app.css`). `.editor-md__*` ficou em `app.css`, porque a Lore também usa. As seções do guia viraram `Secao` (`h3`, com "Apagar seção" nas ações). Carregando (lista e guia), erro (com "Tentar de novo") e vazio (sem guias e busca sem resultado) usam `Estado`; título com `IconePixel` `guia`. Os itens da lista têm 44 px de altura e quebram linha em tela estreita; a caixa de marcar do checklist passou de 13 para 24 px. Os testes E2E do guia não mudaram. Rodados: `npm run build`, `npm test` (224) e E2E completo 52/52 (numa primeira rodada, `fichaLayout.spec.ts` falhou uma vez, esperando o anúncio de teclado do arraste, e passou na repetição e na bateria seguinte); conferência no navegador como mestre em desktop e 390 px (sem rolagem horizontal, alvos de 44 px). **Validada pelo dono em 19/12/2026.**
+    - **Sistema** (`feature/f13-7-sistema`): inclui a aba Sistema de jogo do mestre e do jogador (PDFs, atalhos de referência, backup e manual do papel). CSS da área saiu de `app.css` para `src/features/sistema/Sistema.css`, só com tokens (77 linhas a menos em `app.css`). PDFs, Atalhos, Backup e Ajuda viraram `Secao` (`h3`; a Ajuda, sem título, tem nome acessível). Carregando, erro (com "Tentar de novo") e vazio (PDFs e atalhos) usam `Estado`; o erro do backup também. Título com `IconePixel` `mais`, o mesmo do destino Sistema na barra (não há ícone pixel próprio de Sistema). Os itens das listas quebram linha em tela estreita, com as ações abaixo do nome. Os testes E2E de sistema e de backup não mudaram. Rodados: `npm run build`, `npm test` (224) e E2E completo 52/52; conferência no navegador como mestre em desktop e 390 px (sem rolagem horizontal, alvos de 44 px). **Validada pelo dono em 19/12/2026.**
+    - Com esta parte, todas as áreas da UI.7 estão migradas. UI.7 concluída e marcada `[x]` com a validação do dono em 19/12/2026.
+- [x] **UI.8** Facção Solar ou Lunar: campo `faccao` em `ficha_sistema` (`20261217093000_faccao_ficha.sql`), com lista fechada `solar` e `lunar`, inclusão em `salvar_versao` e `restaurar_versao`, e selo no cabeçalho da ficha com as cores do Sol e da Lua.
+  - *Pronto quando:* suíte SQL cobre os quatro casos de permissão e recusa valor fora da lista; versão antiga restaura sem erro; o selo só aparece quando há facção.
+  - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Migration com o nome `20261224000000_faccao_ficha.sql` (o nome do plano, `20261217093000`, ficaria antes de migrations já aplicadas; o dono escolheu o novo nome). `salvar_versao` já guardava a linha inteira de `ficha_sistema`; `restaurar_versao` passou a aplicar a facção e mantém a atual quando a versão antiga não tem a chave. Selo `SeloFaccao` ao lado do nome, com ícone `sol` ou `lua`; a facção é editada no painel Recursos (lista fechada: sem facção, Solar, Lunar). Checks: `testes_faccao.sql` 23/23, `testes_layout.sql` 15/15, `testes_fichas.sql` 349 (ver PR: teste de atalhos alterna entre passar e falhar, anterior a esta tarefa), build, 229 testes unitários, E2E 53/53 (com o teste novo do selo), conferência visual no desktop e em 390 px.
+- [x] **UI.9** Temas de era (`medieval` e `cosmico`) e modo sóbrio: troca de era pelos slots de ornamento de `tokens.css`, preferência salva em `preferencias_usuario`.
+  - *Pronto quando:* trocar a era não exige editar nenhum componente; modo sóbrio remove molduras e ilustrações e mantém paleta e tipografia.
+  - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.** Decisões do dono: escolha na seção "Aparência" da aba Sistema; arte pelo gerador em Python (instalado nesta tarefa); moldura nas seções e no cabeçalho da ficha. Migration `20261225000000_aparencia_usuario.sql` (colunas `era`, lista fechada `medieval`/`cosmico`, padrão medieval, e `modo_sobrio` em `preferencias_usuario`; a RLS existente já cobre). Gerador `design/pixel/gera_eras.py` (moldura de 9 fatias, filete de título e ilustração: castelo na medieval, planeta com anel na cósmica) escreve `src/ui/eras.css` e o rascunho `design/pixel/eras-rascunho.html`. Componentes leem só os slots: `Secao` cartão, seções do Sistema e do Guia, cabeçalho da ficha e a ilustração na barra lateral (desktop, uma por tela). Checks: `testes_aparencia.sql` 11/11, build, 233 testes unitários, E2E 54/54 (com o teste novo da aparência), conferência visual nas duas eras e no modo sóbrio, em desktop e 390 px.
+- [x] **UI.10** Auditoria final: axe no Playwright, desempenho no celular (LCP até 2,5 s em 4G intermediário), screenshots aprovados pelo dono.
   - *Pronto quando:* sem violação crítica ou séria nas telas principais; screenshots em 390, 768 e 1280 px aprovados.
+  - *Situação:* feita em 19/12/2026. **Validada pelo dono em 19/12/2026.**
+    - **Acessibilidade:** `tests/e2e/acessibilidade.spec.ts` roda o axe (WCAG 2.1 A e AA) no login, em 6 destinos do mestre (com uma ficha aberta) e em 8 do jogador, no desktop e em 390 px. Falha em violação crítica ou séria. Corrigidas 6:
+      - lista do chat com item que não era `<li>`;
+      - cor de ameaça sem `role="img"`;
+      - `<small>` solto no `<dl>` de recursos;
+      - campo "Resets" sem rótulo;
+      - tabelas de passivos e da cola de mesa que rolam sem receber foco.
+    - **Desempenho:** `tests/e2e/desempenho.spec.ts` mede em 390 px, no perfil móvel do Lighthouse (150 ms, 1,6 Mbps, CPU 4×), sobre o build. Resultados:
+      - login a frio: cerca de 1,6 s (antes, 2,8 s);
+      - ficha do jogador ao voltar ao app, com o código no cache do service worker: cerca de 1,3 s.
+    - **O que mudou no carregamento:**
+      - as telas de cada papel, o `Shell`, as abas fora da Ficha e de Fichas > PCs e o renderizador de markdown passaram a carregar sob demanda;
+      - o pacote inicial caiu de 945 kB para 271 kB;
+      - com sessão, o código da tela começa a baixar junto com a consulta do papel, usando o papel da última visita só como dica.
+    - **Ficha a frio:** com sessão mas sem cache, ainda leva cerca de 3,5 a 4 s no Supabase local (HTTP/1.1, 6 conexões). A ficha dispara cerca de 20 consultas, com `ficha_sistema`, atributos, bônus e maestrias repetidos por painel. Deduplicar fica como melhoria futura.
+      - **Melhoria feita em 19/12/2026. Validada pelo dono em 19/12/2026.**
+        - **O que mudou:** as leituras em andamento da ficha passaram a ser compartilhadas (`leiturasFicha.ts`). Ao abrir, a ficha faz 13 requisições em vez de 27, sem nenhuma repetida. Não há cache: quem recarrega depois de salvar busca de novo, e toda gravação nessas tabelas (e a restauração de versão) descarta as leituras em andamento.
+        - **Resultado no LCP:** sem cache, em 4G e com CPU 4×, a ficha continua em cerca de 3,6 s, com ou sem a mudança. As repetições não eram o gargalo.
+        - **Para onde vai o tempo:** baixar e executar cerca de 200 kB de JavaScript comprimido em cadeia (`index`, `Shell`, tela do jogador e o bloco da ficha). Inclui o Dexie do chat, cerca de 32 kB comprimido, que carrega no início por causa do contador de não lidas e do ouvinte do chat.
+        - **Antes de mexer no código:** medir no deploy da Vercel (F0.7). Com HTTP/2 e CDN, o número real deve ser outro.
+        - **Checks:**
+          - 266 testes unitários, 5 deles novos (`leiturasFicha.test.ts`);
+          - E2E 70/71: o `fichaCabecalho.spec` (facção) contava duas leituras depois de salvar e agora espera uma. Depois do ajuste, 18/18 em 3 repetições;
+          - build.
+    - **Bug corrigido no tablet (768 px):** o menu "Mais" ficava embaixo do cabeçalho fixo da ficha e não fechava ao escolher um destino.
+    - **Screenshots:** 14 telas em 390, 768 e 1280 px, em `plano/ui10-capturas/`, sem versionar.
+    - **Checks:**
+      - build e 234 testes unitários;
+      - E2E 64/64 (os 8 testes novos e, em `fichaCabecalho.spec`, a proteção "Expandir tudo" contra o layout recolhido salvo por `fichaLayout.spec`);
+      - dados de teste da lore apagados (67 nós).
 
 **Backlog da F13 (fora desta fase):** modo claro, busca global e atalhos de teclado.
+
+## F14. Pedidos do dono antes do deploy
+
+- [x] **F14.1** Importar ficha de PC ou NPC por JSON, com um playbook `.md` para a IA montar o JSON a partir de fichas em qualquer formato (pedido do dono, 20/12/2026).
+  - *Decisões do dono:* a importação sempre cria uma ficha nova e nunca substitui. O mestre importa PC (sempre atrelado ao e-mail de um jogador; ao entrar, o jogador já cai nessa ficha e não cria outra) ou NPC. Revisão de 20/12/2026: o jogador sem PC ativo também importa o próprio PC, mas nunca NPC.
+  - *Pronto quando:* o mestre baixa o playbook, cola o JSON que a IA mandou no chat, confere o resumo e importa; JSON inválido mostra todos os problemas e não grava nada.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+    - **Banco:** a migração `20261226000000_importar_ficha.sql` cria `importar_ficha(jsonb)` (security invoker, só o mestre, numa transação só) e `gerar_id_item()`.
+      - Ela cria a ficha e preenche sistema, atributos, bônus, maestrias, perícias, caminhos, cabeçalho, seções com entradas, anotações, notas do mestre e itens.
+      - PC exige um jogador cadastrado em Contas e sem PC ativo; nada é substituído.
+      - Jogador: só PC, o dono é ele (e-mail em branco vira o dele; outro e-mail é recusado) e sem notas do mestre. O resto segue o RLS que já deixa o dono editar o próprio PC ativo.
+    - **App:** `importacaoFicha.ts` confere o JSON antes de enviar e lista todos os problemas em português. Ele aceita o bloco com a cerca ` ```json ` da IA e recusa JSON com `duvidas` pendentes.
+    - **Tela:** botão "Importar JSON" em Fichas > PCs e em Fichas > NPCs; para o jogador sem PC, "Importar ficha pronta (JSON)" na aba Ficha, abaixo de "Criar ficha", mostrando "A ficha será sua" no resumo. A gaveta tem o link do playbook, o campo para colar ou abrir `.json`, "Conferir" (resumo com contagens e o e-mail do dono, editável em PC) e "Importar ficha".
+    - **Playbook:** `public/playbook-importacao-ficha.md`, servido pelo app.
+      - Regras de ouro: não inventar, perguntar na dúvida, não importar valores calculados, não perder informação.
+      - Passo a passo, referência de cada campo do sistema e dicionário de nomes comuns.
+      - Exemplos de perguntas, o que fica fora do JSON, checklist, formato completo e um exemplo de ponta a ponta.
+      - Um teste unitário garante que os JSONs do playbook passam no validador.
+    - **Fora do JSON:** imagens, relações, conhecimentos, liberações e versões.
+    - **Checks:**
+      - suíte SQL `testes_importacao.sql`, 37 casos, reexecutável (inclui o jogador: NPC, PC alheio, notas do mestre e segundo PC recusados);
+      - 14 testes unitários novos;
+      - E2E `importacaoFicha.spec`: NPC pelo mestre, PC pelo jogador sem PC (NPC recusado), erro listado e playbook servido;
+      - build, 280 testes unitários e E2E completo 74/74;
+      - 390 px com alvos de 44 px.
+- [x] **F14.2** Propostas de design mais próximas das referências do dono: fundo estrelado, molduras ornamentadas, cabeçalho ilustrado com Sol e Lua, abas com ícones e cartões com cantos decorados (pedido do dono, 20/12/2026).
+  - *Pronto quando:* o dono escolhe uma das propostas para implementar.
+  - *Escolha do dono (20/12/2026):* mistura. Do A, o acabamento dos componentes (molduras, abas, barra Lunari/Solari) e os quadros de atributo; do B, o radar dos atributos, as órbitas da energia e Vida/Estamina/PM em anéis com porcentagem; do C, os cartões redondos de itens e conhecimentos. Passivos do B ficaram simples demais: viram cartões com ícone, valor e origem.
+  - *Aprovação (20/12/2026):* proposta D aprovada. Ilustrações liberadas (céu, cabeçalho ilustrado e Lunares/Solares na barra lateral), com os nomes corrigidos para **Lunares** e **Solares**. A D vira a base de todas as eras: a era troca só a ilustração do cabeçalho (castelo ou planeta) e a joia dos cantos (losango ou estrela).
+  - *Feito:*
+    - **Base:** céu estrelado no fundo; moldura dourada com filete interno e joias nos cantos (`--moldura-*`, `--ornamento-canto` gerado por `gera_eras.py`) nas seções em cartão, Sistema e Guia; pílulas redondas nas abas; barra lateral do desktop da Lua ao Sol, com os emblemas Lunares (alto) e Solares (pé); destino ativo em pílula também no tablet e na barra inferior.
+    - **Cabeçalho da ficha:** céu do crepúsculo com a ilustração da era, retrato redondo com anel dourado, pílulas de classe e nível, e Vida/Estamina/PM em anéis com a porcentagem (`AnelRecurso`, mantém `progressbar` com o mesmo nome). No desktop o ajuste rápido vai numa linha só; no celular a faixa compacta mostra os três anéis pequenos.
+    - **Atributos:** radar com a forma do personagem (`RadarAtributos`, segue o rascunho ao editar) ao lado dos quadros; quadro com o código, o valor grande e Dado/Sacrifício lado a lado; Principal ganha brilho da Lua e ✦.
+    - **Passivos:** cartões redondos com ícone pixel, total grande e a conta (calculado + bônus); Poder total em destaque; reduções com barra. A tabela continua na tela de conferência (`FichaCalculo`).
+    - **Energia:** órbitas acesas pelo nível energético, com categoria e teto de PM acima do formulário.
+    - **Cartões redondos (estilo C):** itens (imagem em quadro dourado), conhecimentos, listas de PCs, NPCs, Personagens e Relações (a aura da ameaça continua pintando a borda).
+  - *Fora:* cálculo, permissões e dados não mudaram. Lore e Armazém só ganham o acabamento geral (céu e molduras).
+  - *Checks:* build; 297 testes unitários (6 novos, anéis e radar); E2E completo 75/75 (`ficha.spec` e `offline.spec` passaram a achar "Poder total" no cartão; `aparencia.spec` confere a joia do canto, que some no modo sóbrio, no lugar da moldura em `border-image`); 390 px sem rolagem horizontal; conferência visual no desktop, no celular e no modo sóbrio.
+  - *Textos:* descrições das eras em Aparência, ajuda do jogador (anéis, radar, órbitas; modo sóbrio), spec e contexto de interface (a regra de uma ilustração por tela caiu).
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
+- [x] **F14.3** Nível de ameaça mais expressivo: em vez da bolinha de cor, uma leitura que represente o perigo (pedido do dono, 20/12/2026).
+  - *Limite:* a fórmula da cor de ameaça não muda; o valor de −1 a 1 do banco vira faixas com nome, cor e caveiras.
+  - *Pronto quando:* o dono escolhe entre brasão de caveiras, medidor e aura de perigo (ou uma combinação), aprova os nomes e limites das faixas, e o indicador aparece nas listas, nas relações e no cabeçalho da ficha.
+  - *Escolha do dono (20/12/2026):* brasão de caveiras + aura no cartão, com as faixas sugeridas.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+    - **Faixas:** `faixaAmeaca.ts` converte o valor do banco em Inofensivo (até −0,5), Fraco (até −0,15), Equilibrado (até 0,25), Perigoso (até 0,6) e Letal (acima), com 1 a 5 caveiras.
+    - **Brasão:** `BrasaoAmeaca` (em `CorAmeaca.tsx`) desenha o escudo na cor da spec 5.8, as caveiras e o nome da faixa, com `role="img"` e rótulo "Ameaça: Letal (5 de 5)". Substitui a bolinha nas listas de PCs e NPCs do mestre, em Personagens, em Relações e nas fichas liberadas.
+    - **Aura:** `Ameaca.css` pinta, via `:has()`, o cartão que contém o brasão: borda e fundo na cor da faixa; brilho em Perigoso e Letal; em Letal, fita no canto e borda que pulsa (sem pulso com menos movimento; o modo sóbrio tira brilho, pulso e fita). Cores novas em `tokens.css` (`--ameaca-*`).
+    - **Resumo da ficha:** quadro "Nível de ameaça" com o brasão grande, o nome da faixa e o poder total.
+    - Fórmula, permissões e liberação não mudaram.
+    - **Checks:** build; 291 testes unitários (3 novos de faixas); E2E `nivelAmeaca.spec` (NPC Letal na lista com a aura e no resumo); capturas em 390 px e desktop com uma NPC em cada faixa; E2E completo 75/75.
+
+- [x] **F14.4** Liberação da ficha do PC junto de Versões, em vez de embaixo de todas as sub-abas (pedido do dono, 20/12/2026).
+  - *Pronto quando:* o painel Liberação da ficha do PC aparece só na sub-aba Versões, depois das versões.
+  - *Feito:* `FichaCompleta` mostra `PainelLiberacaoPc` só com a sub-aba Versões ativa. A liberação do NPC (mestre) continua no fim de todas as sub-abas. Ajuda do jogador e README atualizados.
+  - *Checks:* build; 297 testes unitários; E2E completo 75/75 (`liberacaoPc.spec` confere que o painel não aparece no Resumo e abre em Versões); 390 px sem rolagem horizontal. Versões de teste deixadas pelo E2E apagadas do banco local.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
+## F15. Equipamentos com efeitos calculados
+
+Pedido do dono em 20/12/2026. Hoje o bônus do equipamento é texto livre ("+300 CON", "+1 dano") e não entra em nenhum cálculo; o bônus manual (`bonus_ficha`) só alcança os passivos. A spec já previa isso fora do MVP (seção 14: "itens com bônus automático" e "dano calculado").
+
+**Decisões do dono (20/12/2026):**
+- **Base:** todo efeito de equipamento entra em cima da base. Fixo soma na base; porcentagem é sobre a base, sem nenhum equipamento: atributo base, e passivo calculado com os atributos base, sem bônus (o +CON de outro equipamento não aumenta a base de um +10% de HP).
+- **Dano:** o dado e os efeitos de dano da arma só valem na ação em que a arma é usada. Não somam na ficha. O dano e as rolagens são feitos fora do app: o app só mostra o dado, o atributo do dano e os efeitos de dano como informação da arma (dono, 20/12/2026).
+- **Limites:** sem limite de equipamentos ativos, por enquanto.
+- **Itens comuns:** não têm efeito. Item com efeito é equipamento.
+- **Defesa:** vira efeito sobre a redução de dano (física ou mágica).
+- **Atributo da arma:** cada arma escolhe o atributo do dano.
+- **Vários efeitos:** um equipamento pode ter mais de um bônus.
+
+- [x] **F15.1** Modelo e regra dos efeitos de equipamento.
+  - *Escopo:* tabela de efeitos por item (alvo, tipo fixo ou porcentagem, valor), com RLS igual à do item; atributo do dano na arma. Alvos: os oito atributos, os passivos de `CAMPOS_BONUS` (inclui reduções física e mágica) e o dano da arma. Só equipamento ativo e na ficha conta. Regra pura em `regras/`, com testes: atributo base + efeitos de atributo → passivos → efeitos de passivo → bônus manuais → tetos já existentes.
+  - *Pronto quando:* a regra e a migração (Supabase local) passam nos testes unitários e na suíte SQL, para mestre, dono, NPC liberado e NPC não liberado.
+  - *Feito:* migração `20261227000000_efeitos_equipamento.sql`: coluna `itens.atributo_dano` (FOR a CAR, só equipamento) e tabela `efeitos_item` (alvo, tipo `fixo`/`percentual`, valor diferente de zero, ordem), com RLS igual à do item, triggers que só aceitam efeito em equipamento e impedem que equipamento com efeitos vire item, e efeitos apagados junto do item. Regra pura em `regras/efeitos.ts` (valores na unidade que a pessoa lê: 2 = 2%, 1,5 = 1,5 m/s; arredondamento meio para longe do zero) e `montarVisaoCalculo` com `efeitos` opcional: atributos com equipamento → recursos e passivos → efeitos de passivo (percentual sobre o calculado com os atributos base) → bônus manuais → teto de 80%. A visão ganha `atributos` (base, efeitos, total, origem) e, por linha, `efeitos` e `efeitosItens`. O poder total continua contando os atributos base. Efeitos de dano ficam fora da ficha (F15.3). Sem tela ainda: nenhum lugar passa `efeitos` (F15.2). Tipos do banco atualizados à mão (só `efeitos_item` e `atributo_dano`). Correção antiga, pedida pelo dono no mesmo dia: velocidade e reduções apareciam 10 vezes maiores (24,1 m/s como "241,0 m/s") e a barra da redução enchia até 100%. Agora `formatarPassivo` divide por 10 na tela (cartões, tabela e leitura de NPC), e o bônus manual vale na unidade da tela (2 em redução = 2%), como o playbook de importação já dizia. Só afetaria bônus de velocidade ou redução já salvos (antes, 2 somava 0,2%); o banco real começa zerado no deploy (dono, 20/12/2026).
+  - *Checks:* `tsc`; 312 testes unitários (15 novos em `regras/efeitos.test.ts`); suíte SQL nova `testes_efeitos.sql` com 23 verificações (mestre, dona, outra jogadora, NPC liberado com item visível e oculto, NPC não liberado, armazém), reexecutável; `testes_importacao` 37 e `testes_fichas` 347 seguem passando; `npm run build`; 312 → 314 testes unitários depois da correção de unidades; E2E completo 75/75 depois da correção (antes, 73/75, com `desempenho.spec` (LCP) e o travamento por tempo de `fichaLayout.spec` falhando por tempo enquanto as suítes SQL rodavam juntas; os dois passaram sozinhos, 9/9).
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
+- [x] **F15.2** Tela dos efeitos.
+  - *Escopo:* no formulário do equipamento (mestre), lista de efeitos com adicionar e remover, e o atributo do dano para arma. Na ficha, o quadro do atributo e os cartões de passivo mostram a origem ("+300, Anel de Vitalidade"); o texto livre do bônus continua como descrição.
+  - *Pronto quando:* criar, editar e desativar um equipamento muda a ficha na hora; E2E e 390 px.
+  - *Feito:* `EfeitosEquipamento` (itens): pílulas com os efeitos ("+300 CON", "+10% de HP máximo", "Dano com DES") para todos que veem o item e, só para o mestre (aba Itens da ficha e Armazém), "Editar efeitos" com alvo (atributos, passivos e dano), tipo (fixo ou % da base), valor, remover e atributo do dano. O formulário de criação ganhou "Atributo do dano". `efeitosItem.ts` lê e grava `efeitos_item`; `buscarEfeitosAtivos` traz os efeitos dos equipamentos ativos para os seis pontos que calculam a ficha (cabeçalho, recursos, atributos, passivos, `FichaCalculo` e leitura de NPC/PC liberado, onde a RLS só deixa ver os itens visíveis), e `useVersaoItens` refaz a conta quando um item muda. Na ficha, o cartão de passivo mostra "+ X de equipamento" e a origem ("Anel do Vigor +6.070"), a tabela ganhou a coluna Equipamento e o quadro do atributo mostra "Equipado: 830 (+300 Armadura)"; o campo Valor segue sendo a base. A RLS do banco deixa o dono do PC editar os efeitos, mas a tela só oferece ao mestre, como no plano.
+  - *Checks:* `tsc`; `npm run build`; 317 testes unitários (3 novos em `efeitosItem.test.ts`); E2E novo `efeitosEquipamento.spec.ts` (mestre cria no armazém, adiciona e remove efeitos, entrega; jogador vê a origem no HP e na CON, não edita, e ao desativar os efeitos saem). E2E completo 76/76. Visual a 390 px sem rolagem lateral (editor do mestre no Armazém; HP 43.200 + 4.170 de equipamento; redução física 18,9% + 2,0%; CON equipada 630).
+  - *Situação:* feita em 20/12/2026, **Validada pelo dono em 20/12/2026.**
+
+- [x] ~~**F15.3** Dano por arma.~~ **Fora do app.**
+  - *Situação:* descartada pelo dono em 20/12/2026: o dano da arma e as rolagens de dados são feitos fora do app e não mudam a ficha, então o app não calcula o dano. Continua como está: a arma mostra o dado, o atributo do dano e os efeitos de dano como informação (F15.2).
+
+- [x] **F15.4** Migração dos textos de bônus e ajustes em volta.
+  - *Escopo:* sugerir efeitos a partir dos textos que existem ("+300 CON", "+25%"), com confirmação do mestre item a item; o que não for lido fica como texto. Versões, importação por JSON (e o playbook), backup e liberação levam os efeitos. Ajuda, manuais e spec.
+  - *Pronto quando:* nenhum dado some e os textos não lidos ficam listados.
+  - *Feito:* `itens/leituraBonus.ts` lê o texto livre do bônus ("+300 CON, +10% de HP, +2% redução física, −1,5 m/s"; nomes por extenso e sem acento; nas reduções, "%" é ponto percentual e vira fixo) e separa o que não entendeu ("+25%" sem alvo, "+3 defesa", que é ambígua). No editor de efeitos do mestre, "Lido do bônus" mostra cada efeito sugerido com **Adicionar** (some quando o efeito já existe) e a linha "Não lido" com o resto; o texto do bônus nunca é apagado. Importação por JSON: itens de equipamento aceitam `atributo_dano` e `efeitos` (validação no app, com a contagem "Efeitos de equipamento" no resumo, e migração `20261228000000_importar_efeitos.sql` que regrava `importar_ficha` só mudando a inserção dos itens); playbook atualizado (efeitos de equipamento vão no item, nunca repetidos no `bonus` da ficha). Backup: `efeitos_item` entra em `TABELAS_BACKUP`. Liberação de NPC e de PC: os efeitos já seguem a RLS do item (F15.1), nada a mudar. Versões da ficha não guardam itens, então não guardam efeitos. Ajuda das abas Armazém e Itens, README (manuais do jogador e do mestre) e spec v1.39 (seção 6.10 e backlog da seção 14) atualizados.
+  - *Checks:* `tsc`; `npm run build`; 334 testes unitários (5 novos em `leituraBonus.test.ts`, 2 novos em `importacaoFicha.test.ts`, playbook validado); suíte SQL `testes_importacao.sql` 41/41 (4 novas: atributo do dano, efeitos na ordem, efeito em item comum e alvo desconhecido recusados); `testes_efeitos.sql` 23/23; E2E novo em `efeitosEquipamento.spec.ts` (sugestões do texto a 390 px, aceitar uma a uma, "Não lido", texto do bônus intacto); E2E completo 77/78, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa, como na F16.1; foto do editor a 390 px sem rolagem. `testes_fichas.sql` para em "mestre cria e reordena atalhos" (347 passam): falha antiga da F8.3, sem relação com esta tarefa (o teste espera 2 atalhos com "F8.3" no nome e só cria 1). Dados de teste apagados.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
+- [x] **F15.5** O dono do PC edita os efeitos do próprio equipamento (decisão do dono, 20/12/2026).
+  - *Pronto quando:* o jogador abre "Editar efeitos" nos equipamentos do PC ativo, adiciona e remove efeitos, e a ficha recalcula; quem só vê a ficha (liberada, arquivada) continua só lendo.
+  - *Feito:* `AbaItensFicha` libera o editor para quem pode ativar e desativar o item (o mestre e o dono do PC ativo), em vez de só o mestre. O banco já permitia (RLS do item, F15.1). Equipamentos ativos no Resumo, ficha liberada e NPC seguem só leitura. README, ajuda da aba Itens e spec v1.39 (6.10) atualizados.
+  - *Checks:* `tsc`; 336 testes unitários; E2E `efeitosEquipamento.spec.ts` (o jogador adiciona e remove um efeito do próprio equipamento) e `liberacaoPc.spec.ts`; E2E completo 77/78, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa, como na F16.1.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
+## F16. Perfumaria da interface
+
+Pedido do dono em 20/12/2026.
+
+- [x] **F16.1** Galáxia da energia: a categoria e a polaridade no desenho das órbitas.
+  - *Escopo:* por trás das órbitas da sub-aba Energia, uma galáxia que cresce com a categoria: D, só as órbitas, como antes; C, núcleo aceso; B, dois braços em espiral e um disco de luz; A, braços cheios, braços menores e poeira de estrelas; S, galáxia inteira com halo além da última órbita. A polaridade muda as cores e o giro: positiva, toda do Sol, girando no sentido horário; negativa, toda da Lua, girando no anti-horário; sem polaridade, Sol no centro e Lua nas pontas. O nível continua acendendo órbitas e planetas. Sem nomes de estágio na tela (pedido do dono). Campo Polaridade continua texto livre.
+  - *Pronto quando:* as cinco categorias e as três polaridades aparecem certas na ficha; some no modo sóbrio; não gira com "reduzir movimento"; texto acessível igual ao de antes; 390 px sem rolagem.
+  - *Feito:* `galaxia.ts` (categoria → estágio 0 a 4; polaridade lida do texto: começa com "posit" ou "+" é positiva, "negat", "-" ou "−" é negativa, o resto fica sem polaridade) e `galaxiaArte.ts` (formas fixas, geradas por `design/energia/gera_galaxia.py` no modo `ts`, com semente fixa: o desenho é sempre igual). `OrbitasEnergia` recebe `polaridade` e desenha a galáxia num grupo `aria-hidden`, com degradês de id único (`useId`) que herdam as cores da polaridade do próprio desenho; `data-estagio` e `data-polaridade` no SVG. CSS só com tokens em `Energia.css` (a cor fixa antiga da órbita apagada virou `var(--borda)`): giro lento de 240 s só com `prefers-reduced-motion: no-preference`, e o modo sóbrio esconde a galáxia.
+  - *Checks:* `tsc`; `npm run build`; 327 testes unitários (10 novos em `galaxia.test.tsx`: categorias, leitura da polaridade, desenho por estágio, texto acessível, planetas pelo nível, ids sem repetir); E2E novo `energiaGalaxia.spec.ts` (S positiva com halo, parada com "reduzir movimento", some no sóbrio, D negativa sem galáxia, 390 px sem rolagem; devolve categoria e polaridade originais); E2E completo 76/77, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa e passando sozinho (2,1 s, limite 2,5 s); fotos da ficha a 390 px nas três polaridades. Dados de teste devolvidos ao original.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
+- [x] **F16.2** Playbook de ícones em pixel art no estilo da amostra de design (pedido do dono, 20/12/2026; o retrato saiu do escopo a pedido do dono).
+  - *Escopo:* um playbook, baixado como o de importação, que uma IA usa para fazer o ícone de item e o ícone do personagem, a partir de uma imagem ou de uma descrição.
+  - *Pronto quando:* o playbook cobre estilo, paleta do app, tamanho, quadro do ícone, passo a passo com perguntas, modelos de pedido e conferência; o envio de imagem oferece o download; teste com as correntes do personagem do dono.
+  - *Feito:* `public/playbook-imagens.md`: regras de ouro; estilo (pixel art de JRPG de 16 bits com traço de anime, contorno de 1 pixel, 3 tons por material, luz dourada e violeta, paleta do app com até 16 cores; referências só como convenção, sem copiar); ícones 32 × 32 enviados em 128; quadro do ícone (moldura violeta com cantos dourados, fundo pelo elemento ou pela origem, sombra projetada, peças de vestir finas, correntes com 2 ou 3 elos); passo a passo; ajuste para quando a IA não faz pixel art de verdade; modelos de pedido (item e personagem); conferência; envio ao app; exemplo das correntes do selo. O envio de imagem (`UploadImagem`) ganhou o link de download, no texto do link do playbook de importação. Teste em `design/imagens/`: ícone das correntes 32 × 32 no quadro de selo, com algema fina (o dono aprovou o ícone e pediu a algema menos redonda). Retrato cancelado pelo dono.
+  - *Checks:* `tsc`; `npm run build` (o playbook vai para `dist`); testes unitários de `playbookImagens.test.ts` (cores do playbook iguais às do app, modelos e tamanhos, sem modelo de retrato) e do link em `UploadImagem.test.tsx`; E2E completo 77/78, com `desempenho.spec` falhando só na rodada completa.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**

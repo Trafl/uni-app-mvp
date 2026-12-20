@@ -10,6 +10,9 @@ import {
   type TipoImagemNaoPixel,
 } from './imagemUpload';
 
+// Playbook para gerar ícones de item e de personagem em pixel art no estilo do app.
+export const CAMINHO_PLAYBOOK_IMAGENS = '/playbook-imagens.md';
+
 type FaixaTamanho = {
   minimo: number;
   maximo: number;
@@ -181,6 +184,13 @@ export function UploadImagem({ ladoMaior, onEnviar, tipoImagem = 'ilustracao', f
       <aside className="upload-imagem__aviso" aria-label="Aviso de formatos e tamanho">
         <strong>Formatos aceitos: JPEG, PNG e WebP.</strong>
         <span>O arquivo original pode ter até 15 MB. GIF animado, SVG e vídeos não são aceitos.</span>
+        <span>
+          Quer um ícone em pixel art no estilo do app? Baixe o{' '}
+          <a href={CAMINHO_PLAYBOOK_IMAGENS} download="playbook-imagens.md">
+            playbook de ícones
+          </a>{' '}
+          e envie para uma IA (Claude, por exemplo) junto com uma imagem ou uma descrição do item ou do personagem.
+        </span>
       </aside>
 
       <label className="campo" htmlFor={idArquivo}>

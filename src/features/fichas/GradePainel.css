@@ -1,0 +1,236 @@
+/* Grade de painéis da Ficha (spec de interface 5.3 e 5.4).
+   12 colunas no desktop, 6 no tablet e 1 no celular. */
+
+.grade-painel {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--espaco-4, 16px);
+  width: 100%;
+}
+
+.grade-painel--vazia {
+  grid-column: 1 / -1;
+  padding: var(--espaco-10, 40px);
+  text-align: center;
+  background: var(--fundo-elevado, #fafafa);
+  border: 2px dashed var(--borda, #ddd);
+  border-radius: var(--raio-grande, 16px);
+}
+
+.grade-painel__vazio {
+  margin: 0;
+  color: var(--texto-secundario, #666);
+  font-style: italic;
+}
+
+/* Painel individual */
+.painel-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.painel-grid--S { grid-column: span 4; }
+.painel-grid--M { grid-column: span 6; }
+.painel-grid--L { grid-column: span 12; }
+
+.painel-grid > .secao {
+  flex: 1;
+}
+
+.painel-grid .secao__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2, 8px);
+  flex-wrap: wrap;
+}
+
+/* Modo liberado: grade pontilhada de fundo e contorno tracejado em Sol. */
+.grade-painel--liberado {
+  background-image: radial-gradient(var(--destaque-fraco, rgba(245, 166, 35, 0.15)) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+.grade-painel--liberado .painel-grid {
+  outline: 2px dashed var(--sol-500, #F5A623);
+  outline-offset: 2px;
+  border-radius: var(--raio-medio, 10px);
+  padding-left: var(--alvo-toque, 44px);
+}
+
+.painel-grid--arrastando {
+  z-index: 10;
+  opacity: 0.85;
+  box-shadow: 0 8px 24px var(--backdrop, rgba(0, 0, 0, 0.2));
+}
+
+/* Alça de arrasto: área de toque de 44 px. Só ela bloqueia o gesto de rolagem,
+   o corpo do painel continua rolando a página. */
+.painel-grid__alca {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--alvo-toque, 44px);
+  height: var(--alvo-toque, 44px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--raio-pequeno, 6px);
+  cursor: grab;
+  touch-action: none;
+}
+
+.painel-grid__alca:active,
+.painel-grid--arrastando .painel-grid__alca {
+  cursor: grabbing;
+}
+
+.painel-grid__alca:hover {
+  background: var(--fundo-hover, rgba(0, 0, 0, 0.04));
+}
+
+.painel-grid__alca:focus-visible {
+  outline: 2px solid var(--foco, #0066cc);
+  outline-offset: 2px;
+}
+
+.painel-grid__controles {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1, 4px);
+  flex-wrap: wrap;
+}
+
+.painel-grid__tamanhos {
+  display: inline-flex;
+  gap: var(--espaco-1, 4px);
+}
+
+.painel-grid__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--alvo-toque, 44px);
+  min-height: var(--alvo-toque, 44px);
+  padding: 0 var(--espaco-2, 8px);
+  border: 1px solid var(--borda, #ddd);
+  background: var(--fundo, #fff);
+  color: var(--texto-secundario, #666);
+  font: inherit;
+  font-size: var(--texto-pequeno, 0.875rem);
+  font-weight: 600;
+  border-radius: var(--raio-pequeno, 6px);
+  cursor: pointer;
+  transition: background var(--transicao-rapida, 0ms), border-color var(--transicao-rapida, 0ms), color var(--transicao-rapida, 0ms);
+}
+
+.painel-grid__botao:hover:not(:disabled) {
+  background: var(--fundo-hover, rgba(0, 0, 0, 0.04));
+  border-color: var(--destaque, #F5A623);
+  color: var(--destaque-claro, #8a6516);
+}
+
+.painel-grid__botao[aria-pressed='true'] {
+  border-color: var(--destaque, #F5A623);
+  background: var(--destaque-fraco, rgba(245, 166, 35, 0.15));
+  color: var(--destaque-claro, #8a6516);
+}
+
+.painel-grid__botao:focus-visible {
+  outline: 2px solid var(--foco, #0066cc);
+  outline-offset: 2px;
+}
+
+.painel-grid__botao:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Barra inferior do modo liberado. */
+.grade-painel__barra {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-2, 8px);
+  margin-top: var(--espaco-4, 16px);
+  padding: var(--espaco-3, 12px) 0;
+  background: var(--fundo, #fff);
+  border-top: 1px solid var(--borda, #ddd);
+}
+
+.grade-painel__barra .botao {
+  min-height: var(--alvo-toque, 44px);
+}
+
+/* Celular: uma coluna. Tamanho é ignorado; só a ordem muda (alça ou subir/descer). */
+@media (max-width: 767px) {
+  .grade-painel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-3, 12px);
+  }
+
+  .painel-grid--S,
+  .painel-grid--M,
+  .painel-grid--L {
+    grid-column: 1 / -1;
+  }
+
+  .painel-grid__tamanhos {
+    display: none;
+  }
+
+
+  /* No celular a barra de navegação do app já ocupa o rodapé: a barra do
+     layout fica no fim da grade, sem grudar, para não cobrir a navegação. */
+  .grade-painel__barra {
+    position: static;
+  }
+
+  .grade-painel__barra .botao {
+    flex: 1;
+  }
+}
+
+/* Tablet: 6 colunas. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .grade-painel {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .painel-grid--S { grid-column: span 3; }
+  .painel-grid--M,
+  .painel-grid--L { grid-column: span 6; }
+
+  /* Subir e descer são o recurso do celular; no tablet e no desktop, alça e teclado. */
+  .painel-grid__botao--ordem { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .painel-grid__botao--ordem { display: none; }
+}
+
+@media (prefers-contrast: high) {
+  .grade-painel--vazia {
+    border-width: 3px;
+    border-style: solid;
+  }
+
+  .painel-grid__botao {
+    border-width: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel-grid {
+    transition: none !important;
+  }
+}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { criarItem, type CategoriaItem } from './itens';
-import { DADOS } from '../fichas/regras/tabelas';
+import { CODIGOS_ATRIBUTO, DADOS } from '../fichas/regras/tabelas';
 
 type Props = {
   // Quando informado, o item nasce na ficha; sem ele, vai para o armazém.
@@ -16,6 +16,7 @@ export function FormularioItem({ personagemId, rotuloBotao = 'Criar item', aoCri
   const [categoria, setCategoria] = useState<CategoriaItem>('item');
   const [descricao, setDescricao] = useState('');
   const [dadoArma, setDadoArma] = useState('');
+  const [atributoDano, setAtributoDano] = useState('');
   const [bonus, setBonus] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -30,12 +31,14 @@ export function FormularioItem({ personagemId, rotuloBotao = 'Criar item', aoCri
         descricaoMd: descricao,
         categoria,
         dadoArma: categoria === 'equipamento' ? dadoArma : undefined,
+        atributoDano: categoria === 'equipamento' ? atributoDano : undefined,
         bonus: categoria === 'equipamento' ? bonus : undefined,
         personagemId,
       });
       setNome('');
       setDescricao('');
       setDadoArma('');
+      setAtributoDano('');
       setBonus('');
       aoCriar(id);
     } catch (falha: unknown) {
@@ -77,6 +80,17 @@ export function FormularioItem({ personagemId, rotuloBotao = 'Criar item', aoCri
               {DADOS.map((dado) => (
                 <option key={dado} value={dado}>
                   {dado}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="campo">
+            <span>Atributo do dano</span>
+            <select value={atributoDano} onChange={(evento) => setAtributoDano(evento.target.value)}>
+              <option value="">Não definido</option>
+              {CODIGOS_ATRIBUTO.map((codigo) => (
+                <option key={codigo} value={codigo}>
+                  {codigo}
                 </option>
               ))}
             </select>

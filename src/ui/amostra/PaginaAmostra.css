@@ -1,0 +1,72 @@
+.amostra {
+  max-width: 1040px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--margem-tela);
+  color: var(--texto);
+  background: var(--fundo);
+  font-family: var(--fonte-texto);
+}
+
+.amostra h2,
+.amostra__titulo,
+.amostra__fonte-titulo {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+}
+
+.amostra__texto-suave {
+  color: var(--texto-suave);
+}
+
+.amostra__numeros {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.amostra__cores,
+.amostra__pares,
+.amostra__grade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amostra__cor {
+  display: grid;
+  gap: var(--espaco-1);
+  width: 132px;
+}
+
+.amostra__cor-amostra {
+  height: 48px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+}
+
+.amostra__par {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-2) var(--espaco-3);
+}
+
+.amostra__icone {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: var(--espaco-1);
+  min-width: 104px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-2);
+  background: var(--fundo-elevado);
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+body:has(.amostra) {
+  background: var(--fundo);
+}

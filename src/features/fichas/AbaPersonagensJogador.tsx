@@ -1,12 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ListaPaginada } from '../../shared/ListaPaginada';
+import { AbasSimples, type Aba as AbaUi } from '../../ui/Abas';
+import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { IconePixel } from '../../ui/IconePixel';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaNpcLeitura } from './FichaNpcLeitura';
 import { FichaPcLiberada } from './FichaPcLiberada';
 import { CorAmeacaChip } from './CorAmeaca';
 import { listarNpcsJogador, listarPcsJogador, type NpcListaItem } from './npcsJogador';
+import './Personagens.css';
 
 type TipoPersonagem = 'jogadores' | 'npcs';
+
+const ROTULOS: Record<TipoPersonagem, string> = { jogadores: 'Jogadores', npcs: 'NPCs' };
 
 export function AbaPersonagensJogador({ email }: { email: string }) {
   const [aba, setAba] = useState<TipoPersonagem>('jogadores');
@@ -14,6 +20,8 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
   const [pcs, setPcs] = useState<NpcListaItem[] | null>(null);
   const [selecionado, setSelecionado] = useState<{ item: NpcListaItem; tipo: TipoPersonagem } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [recarga, setRecarga] = useState(0);
+  const prefixo = `personagens-${useId().replace(/:/g, '')}`;
 
   useEffect(() => {
     let ativo = true;
@@ -34,7 +42,7 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [recarga]);
 
   if (selecionado) {
     const ficha = { id: selecionado.item.id, nome: selecionado.item.nome };
@@ -48,41 +56,35 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
   const carregando = aba === 'jogadores' ? pcs === null : npcs === null;
   const itens = aba === 'jogadores' ? (pcs ?? []) : (npcs ?? []);
 
-  if (carregando) {
-    return (
-      <section className="aba-fichas">
-        <p>Carregando personagens...</p>
-        {erro && <p role="alert">{erro}</p>}
-      </section>
-    );
+  function tentarDeNovo() {
+    setErro(null);
+    setNpcs(null);
+    setPcs(null);
+    setRecarga((valor) => valor + 1);
   }
 
-  return (
-    <section className="aba-fichas">
-      <nav className="abas-mestre abas-mestre--interno" aria-label="Tipos de personagem">
-        <button
-          type="button"
-          className={aba === 'jogadores' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
-          onClick={() => setAba('jogadores')}
-        >
-          Jogadores
-        </button>
-        <button
-          type="button"
-          className={aba === 'npcs' ? 'aba-mestre__botao aba-mestre__botao--ativa' : 'aba-mestre__botao'}
-          onClick={() => setAba('npcs')}
-        >
-          NPCs
-        </button>
-      </nav>
-      {erro && <p role="alert">{erro}</p>}
+  let conteudo;
+  if (erro) {
+    conteudo = (
+      <Estado
+        tipo="erro"
+        titulo=""
+        tamanho="pequeno"
+        mensagem={`Não foi possível carregar os personagens: ${erro}`}
+        acoes={[{ rotulo: 'Tentar de novo', onClick: tentarDeNovo }]}
+      />
+    );
+  } else if (carregando) {
+    conteudo = <EstadoCarregando mensagem="Carregando personagens..." />;
+  } else {
+    conteudo = (
       <ListaPaginada
         itens={itens}
         chave={(item) => item.id}
         renderizarItem={(item) => (
           <button
             type="button"
-            className={aba === 'npcs' ? 'ficha-item ficha-item--npc' : 'ficha-item'}
+            className={`ficha-item ficha-item--com-icone${aba === 'npcs' ? ' ficha-item--npc' : ''}`}
             onClick={() => setSelecionado({ item, tipo: aba })}
           >
             <ImagemFichaOuPadrao personagemId={item.id} papel="icone" />
@@ -91,6 +93,30 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
           </button>
         )}
       />
+    );
+  }
+
+  const abas: AbaUi[] = (Object.keys(ROTULOS) as TipoPersonagem[]).map((valor) => ({
+    id: `${prefixo}-${valor}`,
+    rotulo: ROTULOS[valor],
+    conteudo,
+  }));
+
+  return (
+    <section className="aba-fichas">
+      <h2 className="aba-fichas__titulo">
+        <IconePixel nome="ficha" tamanho={24} />
+        Personagens
+      </h2>
+      <div className="aba-fichas__abas">
+        <AbasSimples
+          abas={abas}
+          ativa={`${prefixo}-${aba}`}
+          onMudar={(id) => setAba(id.endsWith('-npcs') ? 'npcs' : 'jogadores')}
+          variante="pills"
+          tamanho="pequeno"
+        />
+      </div>
     </section>
   );
 }

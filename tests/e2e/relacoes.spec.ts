@@ -7,12 +7,13 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Tela de relações (F5.2): o jogador relaciona a própria ficha a um NPC
 // liberado, vê nome/ícone/afinidade e edita; NPC não liberado não aparece
 // como alvo. NPCs de teste semeados e removidos via REST do mestre.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const SUFIXO = Date.now();
 
@@ -44,7 +45,7 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
     );
     const pagina = await contexto.newPage();
     await pagina.goto('/');
-    await expect(pagina.getByRole('button', { name: 'Personagens' })).toBeVisible();
+    await expect(pagina.getByLabel('Ficha', { exact: true }).first()).toBeVisible();
 
     // Garante um PC ativo: espera o formulário de criação ou a ficha carregar.
     const formCriacao = pagina.locator('#nome-personagem');
@@ -56,7 +57,7 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
       await expect(passivos).toBeVisible();
     }
 
-    await pagina.getByRole('button', { name: 'Relações' }).click();
+    await irPara(pagina, 'Relações');
     await expect(pagina.getByRole('heading', { name: 'Relações' })).toBeVisible();
 
     // O seletor de alvo mostra o NPC liberado e esconde o não liberado.
@@ -74,7 +75,11 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
     const item = pagina.locator('.aba-relacoes__item', { hasText: `E2E Alvo Liberado ${SUFIXO}` });
     const afinidade = item.locator('.aba-relacoes__afinidade');
     await expect(item).toBeVisible();
-    await expect(afinidade).toHaveText('♥'.repeat(7) + '♡'.repeat(3));
+    // Corações pixel (UI.7): sem emoji; a afinidade vem no nome acessível.
+    await expect(afinidade).toHaveAttribute('aria-label', 'Afinidade 7 de 10');
+    await expect(afinidade.locator('.aba-relacoes__coracao--cheio')).toHaveCount(7);
+    await expect(afinidade.locator('.aba-relacoes__coracao--vazio')).toHaveCount(3);
+    await expect(afinidade.locator('svg.icone-pixel')).toHaveCount(10);
     await expect(item.getByText('amigo de farra')).toBeVisible();
 
     // F5.3: mestre fica ouvindo os canais afinidade:<id> desde antes da
@@ -93,7 +98,8 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
     await item.getByRole('button', { name: 'Editar' }).click();
     await item.getByLabel('Afinidade (1 a 10)').fill('3');
     await item.getByRole('button', { name: 'Salvar' }).click();
-    await expect(afinidade).toHaveText('♥'.repeat(3) + '♡'.repeat(7));
+    await expect(afinidade).toHaveAttribute('aria-label', 'Afinidade 3 de 10');
+    await expect(afinidade.locator('.aba-relacoes__coracao--cheio')).toHaveCount(3);
 
     // O mestre recebe "<PC> diminuiu em 4 corações com <NPC>." em tempo real.
     await expect(

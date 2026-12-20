@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { filtrarPorNome, obterPagina, type ItemComNome } from './paginacaoLista';
+import { Estado } from '../ui/Estado';
+import './ListaPaginada.css';
 
 type Props<T extends ItemComNome> = {
   itens: readonly T[];
@@ -19,9 +21,9 @@ export function ListaPaginada<T extends ItemComNome>({ itens, chave, renderizarI
   }
 
   return (
-    <section>
-      <label>
-        Buscar por nome
+    <section className="lista-paginada">
+      <label className="campo lista-paginada__busca">
+        <span>Buscar por nome</span>
         <input
           type="search"
           value={busca}
@@ -29,22 +31,28 @@ export function ListaPaginada<T extends ItemComNome>({ itens, chave, renderizarI
         />
       </label>
       {resultado.itens.length > 0 ? (
-        <ul>
+        <ul className="lista-paginada__lista">
           {resultado.itens.map((item) => (
-            <li key={chave(item)}>{renderizarItem(item)}</li>
+            <li key={chave(item)} className="lista-paginada__item">{renderizarItem(item)}</li>
           ))}
         </ul>
       ) : (
-        <p role="status">{busca ? 'Nenhum resultado encontrado.' : 'Nenhum item cadastrado.'}</p>
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          mensagem={busca ? 'Nenhum resultado encontrado.' : 'Nenhum item cadastrado.'}
+        />
       )}
       {resultado.totalPaginas > 1 && (
-        <nav aria-label="Paginação">
-          <button type="button" disabled={resultado.pagina === 1} onClick={() => setPagina(resultado.pagina - 1)}>
+        <nav className="lista-paginada__paginacao" aria-label="Paginação">
+          <button type="button" className="botao--secundario botao--pequeno" disabled={resultado.pagina === 1} onClick={() => setPagina(resultado.pagina - 1)}>
             Anterior
           </button>
           <span>Página {resultado.pagina} de {resultado.totalPaginas}</span>
           <button
             type="button"
+            className="botao--secundario botao--pequeno"
             disabled={resultado.pagina === resultado.totalPaginas}
             onClick={() => setPagina(resultado.pagina + 1)}
           >

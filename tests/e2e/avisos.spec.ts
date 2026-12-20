@@ -5,15 +5,17 @@ import {
   SENHA_E2E,
   chaveSessao,
   envLocal,
+  garantirPcAtivo,
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // Avisos de transferência (F5.4, spec 6.4): quando o jogador passa um item
 // para outro PC, o mestre e os dois jogadores recebem "X mandou algo para
 // Y." por canal privado — sem nomear o item e sem ir ao chat.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const DESTINATARIO = 'e2e.destinatario@exemplo.com';
 const SUFIXO = Date.now();
@@ -88,15 +90,8 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
   const corpoPc = await pcResposta.text();
   expect(pcResposta.ok, corpoPc).toBeTruthy();
 
-  // PC ativo do jogador e um item semeado pelo mestre.
-  const pcsDono = (await (
-    await fetch(
-      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id`,
-      { headers: headersRest(tokenMestre) },
-    )
-  ).json()) as { id: string }[];
-  const pcDonoId = pcsDono[0]?.id;
-  expect(pcDonoId, 'PC ativo do jogador não encontrado').toBeTruthy();
+  // PC ativo do jogador (criado se faltar) e um item semeado pelo mestre.
+  const pcDonoId = await garantirPcAtivo(JOGADOR!, 'PC E2E jogador');
 
   const idItem = `E2EAVI${String(SUFIXO).slice(-4)}`;
   const itemResposta = await fetch(`${SUPABASE_URL}/rest/v1/itens`, {
@@ -132,7 +127,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
     await injetarSessao(contexto, JOGADOR!);
     const pagina = await contexto.newPage();
     await pagina.goto('/');
-    await pagina.getByRole('button', { name: 'Itens' }).click();
+    await irPara(pagina, 'Itens');
     const item = pagina.locator('.aba-itens__item', { hasText: `E2E Item Aviso ${SUFIXO}` });
     await expect(item).toBeVisible();
 

@@ -1,0 +1,181 @@
+/* Área do guia da aventura (UI.7): aba Guia do mestre, com a lista de guias
+   (F8.2), o cabeçalho, as seções e o checklist (F8.1). Saiu de app.css;
+   cores só por tokens. .editor-md__* fica em app.css porque a Lore também
+   usa. */
+
+.guia-mestre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.guia-mestre__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.guia-mestre__descricao {
+  margin: calc(var(--espaco-2) * -1) 0 0;
+}
+
+/* ---------- novo guia e busca ---------- */
+
+.guia-novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+}
+
+.guia-novo .campo {
+  flex: 1 1 200px;
+}
+
+.guia-busca {
+  max-width: 320px;
+}
+
+/* ---------- lista (F8.2) ---------- */
+
+.guia-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guia-lista__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.guia-item {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--espaco-1) var(--espaco-3);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--alvo-toque);
+  padding: 10px var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: transparent;
+  color: var(--texto);
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition: background var(--transicao), border-color var(--transicao);
+}
+
+.guia-item:hover {
+  background: var(--fundo-hover);
+}
+
+.guia-item--ativo {
+  border-color: var(--lua-500);
+  background: var(--info-fraco);
+}
+
+.guia-destaque {
+  color: var(--lua-300);
+  font-weight: 600;
+}
+
+/* ---------- detalhe do guia (F8.1) ---------- */
+
+.guia-detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+}
+
+.guia-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+}
+
+.guia-cabecalho .campo {
+  flex: 1 1 220px;
+}
+
+.guia-cabecalho__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.secao.guia-secao {
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  /* Moldura dourada da proposta D (F14.2); joias pela classe moldura-joias. */
+  position: relative;
+  background: var(--moldura-fundo);
+  border: 1px solid var(--moldura-borda);
+  border-radius: var(--moldura-raio);
+  box-shadow: var(--moldura-sombra);
+}
+
+.guia-secao .secao__cabecalho {
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.guia-secao .secao__titulo {
+  margin: 0;
+}
+
+.guia-secao form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+/* ---------- checklist ---------- */
+
+.guia-checklist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guia-checklist__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.guia-checklist__item input[type='checkbox'] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--destaque);
+}
+
+.guia-checklist__item input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.guia-adicionar-secao {
+  max-width: 320px;
+}

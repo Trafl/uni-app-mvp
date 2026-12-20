@@ -6,12 +6,13 @@ import {
   sessaoLocal,
   SUPABASE_URL,
 } from './supabaseLocal';
+import { irPara } from './navegacao';
 
 // F6.5 — exibição dos links internos: nome atual do destino quando visível,
 // "conteúdo não liberado" sem vazar o título, "conteúdo removido", e as
 // listas "Referenciado por" (fim do documento) e "Citado em" (ficha de PC).
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 test.skip(!SUPABASE_URL || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');
@@ -41,17 +42,17 @@ test('link visível mostra o nome; oculto e removido mostram o aviso', async ({ 
   await entrarComoJogador(page);
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Ficha', exact: true }).click();
-    await page.getByRole('button', { name: 'Lore' }).click();
+    await irPara(page, 'Ficha');
+    await irPara(page, 'Conhecimentos');
     await expect(page.getByText(`Links ${sufixo}`)).toBeVisible({ timeout: 30_000 });
 
     // Destino visível: nome atual do documento, com etiqueta Lore.
     await expect(page.locator('.link-interno--lore', { hasText: nomeDocOk })).toBeVisible();
     // Oculto: aviso sem o título do segredo em lugar nenhum.
-    await expect(page.getByText('conteúdo não liberado')).toBeVisible();
+    await expect(page.getByText('conteúdo não liberado').first()).toBeVisible();
     await expect(page.getByText(nomeSegredo)).toHaveCount(0);
     // Removido: aviso de conteúdo removido.
-    await expect(page.getByText('conteúdo removido')).toBeVisible();
+    await expect(page.getByText('conteúdo removido').first()).toBeVisible();
   } finally {
     await limparFixtures([docOkId, docSegredoId, pastaId], conhecimentoId);
   }
@@ -80,6 +81,8 @@ test('"Citado em" na ficha do PC e "Referenciado por" no documento', async ({ pa
   try {
     await page.goto('/');
     await page.getByRole('button', { name: 'Ficha', exact: true }).click();
+    // "Citado em" fica na sub-aba Anotações.
+    await page.getByRole('tab', { name: 'Anotações' }).click({ timeout: 30_000 });
     await expect(page.getByRole('heading', { name: 'Citado em' })).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.citado-em')).toContainText(nomeDocA);
   } finally {

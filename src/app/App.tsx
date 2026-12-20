@@ -1,11 +1,55 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { configuracaoSupabaseOk, supabase } from '../shared/supabase';
 import { useSessao } from '../features/auth/useSessao';
 import { buscarPapel, type Papel } from '../features/auth/papel';
+import { aplicarAparencia, buscarAparencia } from '../features/aparencia/aparencia';
 import { TelaLogin } from '../features/auth/TelaLogin';
-import { TelaCadastroJogadores } from '../features/auth/TelaCadastroJogadores';
-import { TelaInicialJogador } from '../features/fichas/TelaInicialJogador';
-import { SeletorImagens, type ImagemSelecionada } from '../features/imagens/SeletorImagens';
+import type { ImagemSelecionada } from '../features/imagens/SeletorImagens';
+import { EstadoCarregando } from '../ui/Estado';
+import {
+  TODOS_DESTINOS_JOGADOR,
+  TODOS_DESTINOS_MESTRE,
+  type DestinoJogador,
+  type DestinoMestre,
+} from '../ui/destinos';
+
+// Telas carregadas sob demanda (UI.10, LCP no celular): o login não baixa o
+// app inteiro, e cada papel só baixa as próprias telas.
+const carregarTelaMestre = () => import('../features/auth/TelaCadastroJogadores');
+const carregarTelaJogador = () => import('../features/fichas/TelaInicialJogador');
+const carregarShell = () => import('../ui/Shell');
+const TelaCadastroJogadores = lazy(() => carregarTelaMestre().then((m) => ({ default: m.TelaCadastroJogadores })));
+const TelaInicialJogador = lazy(() => carregarTelaJogador().then((m) => ({ default: m.TelaInicialJogador })));
+const Shell = lazy(() => carregarShell().then((m) => ({ default: m.Shell })));
+
+// Com sessão, o código das telas começa a baixar junto com a consulta do papel,
+// e não depois dela. O papel da última visita (só uma dica de pré-carga; quem
+// decide o acesso é o banco) diz qual tela adiantar.
+const CHAVE_PAPEL = 'uni:papel';
+
+function preCarregarTelas(email: string) {
+  void carregarShell().catch(() => {});
+  let papel: string | null = null;
+  try {
+    papel = window.localStorage.getItem(`${CHAVE_PAPEL}:${email}`);
+  } catch {
+    papel = null;
+  }
+  if (papel === 'jogador') void carregarTelaJogador().catch(() => {});
+  else if (papel) void carregarTelaMestre().catch(() => {});
+}
+
+function lembrarPapel(email: string, papel: Papel) {
+  try {
+    window.localStorage.setItem(`${CHAVE_PAPEL}:${email}`, papel);
+  } catch {
+    // Sem armazenamento local: só perde a pré-carga.
+  }
+}
+
+const SeletorImagens = lazy(() =>
+  import('../features/imagens/SeletorImagens').then((m) => ({ default: m.SeletorImagens })),
+);
 
 type EstadoPapel =
   | { status: 'carregando' }
@@ -13,7 +57,23 @@ type EstadoPapel =
   | { status: 'nao_autorizado' }
   | { status: 'erro'; mensagem: string };
 
+const MENSAGEM_NAO_CADASTRADA = 'Esta conta Google não foi cadastrada pelo mestre.';
+
 const estilo = { padding: '16px', fontFamily: 'system-ui, sans-serif' };
+
+type Destino = DestinoJogador | DestinoMestre;
+
+function isDestinoJogador(destino: Destino): destino is DestinoJogador {
+  return (TODOS_DESTINOS_JOGADOR as readonly Destino[]).includes(destino);
+}
+
+function isDestinoMestre(destino: Destino): destino is DestinoMestre {
+  return (TODOS_DESTINOS_MESTRE as readonly Destino[]).includes(destino);
+}
+
+function destinoPadrao(papel: Papel): Destino {
+  return papel === 'jogador' ? 'ficha' : 'fichas';
+}
 
 export function App() {
   const { sessao, carregando } = useSessao();
@@ -23,6 +83,7 @@ export function App() {
     email: string;
     imagem: ImagemSelecionada;
   } | null>(null);
+  const [destinoAtual, setDestinoAtual] = useState<Destino>('ficha');
   const email = sessao?.user.email?.toLowerCase() ?? null;
 
   useEffect(() => {
@@ -30,20 +91,33 @@ export function App() {
     setMostrarSeletorImagens(false);
   }, [email]);
 
+  // Aparência do usuário (UI.9). Sem preferência no banco, fica o padrão;
+  // se a leitura falhar, vale a cópia local já aplicada em main.tsx.
+  useEffect(() => {
+    if (!email) return;
+    let ativo = true;
+    buscarAparencia(email)
+      .then((aparencia) => { if (ativo) aplicarAparencia(aparencia); })
+      .catch(() => {});
+    return () => { ativo = false; };
+  }, [email]);
+
   useEffect(() => {
     if (!email) return;
     let ativo = true;
     setEstado({ status: 'carregando' });
+    preCarregarTelas(email);
     buscarPapel(email)
       .then((papel) => {
         if (!ativo) return;
-        // Conta Google que existe mas não está na lista: sai na hora (seção 4).
         if (!papel) {
           setEstado({ status: 'nao_autorizado' });
           void supabase.auth.signOut();
           return;
         }
+        lembrarPapel(email, papel);
         setEstado({ status: 'ok', papel });
+        setDestinoAtual(destinoPadrao(papel));
       })
       .catch((e: unknown) => {
         if (ativo) setEstado({ status: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
@@ -53,55 +127,93 @@ export function App() {
     };
   }, [email]);
 
+  useEffect(() => {
+    if (estado.status === 'ok') {
+      setDestinoAtual(destinoPadrao(estado.papel));
+    }
+  }, [estado]);
+
+  function handleNavegar(destino: Destino) {
+    setDestinoAtual(destino);
+  }
+
+  function renderConteudo() {
+    if (mostrarSeletorImagens) {
+      return (
+        <SeletorImagens
+          email={email!}
+          papel={estado.status === 'ok' ? estado.papel : 'jogador'}
+          onFechar={() => setMostrarSeletorImagens(false)}
+          onSelecionar={(imagem) => {
+            setImagemSelecionada({ email: email!, imagem });
+            setMostrarSeletorImagens(false);
+          }}
+        />
+      );
+    }
+
+    if (estado.status === 'ok' && estado.papel === 'jogador') {
+      return (
+        <TelaInicialJogador
+          email={email!}
+          papel={estado.papel}
+          destinoAtual={isDestinoJogador(destinoAtual) ? destinoAtual : 'ficha'}
+          onNavegar={handleNavegar}
+          onSair={() => void supabase.auth.signOut()}
+          onAbrirImagens={() => setMostrarSeletorImagens(true)}
+          imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
+        />
+      );
+    }
+
+    if (estado.status === 'ok') {
+      return (
+        <TelaCadastroJogadores
+          email={email!}
+          destinoAtual={isDestinoMestre(destinoAtual) ? destinoAtual : 'fichas'}
+          onNavegar={handleNavegar}
+          onSair={() => void supabase.auth.signOut()}
+          onAbrirImagens={() => setMostrarSeletorImagens(true)}
+          imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
+        />
+      );
+    }
+
+    return null;
+  }
+
   if (!configuracaoSupabaseOk) {
     return (
       <main style={estilo}>
-        <h1>Campanha RPG</h1>
+        <h1>UniPolaris</h1>
         <p>Configuração ausente. Preencha VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em .env.local.</p>
       </main>
     );
   }
   if (carregando) return <main style={estilo}><p>Carregando...</p></main>;
-  if (!sessao) return <TelaLogin />;
+  // Conta recusada: o app desconecta, e o aviso continua na tela de login.
+  if (!sessao) return <TelaLogin erro={estado.status === 'nao_autorizado' ? MENSAGEM_NAO_CADASTRADA : undefined} />;
   if (estado.status === 'carregando') return <main style={estilo}><p>Verificando acesso...</p></main>;
   if (estado.status === 'nao_autorizado') {
-    return <TelaLogin erro="Esta conta Google não foi cadastrada pelo mestre." />;
+    return <TelaLogin erro={MENSAGEM_NAO_CADASTRADA} />;
   }
   if (estado.status === 'erro') {
     return <main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>;
   }
   if (!email) return <main style={estilo}><p role="alert">A conta não possui um e-mail válido.</p></main>;
-  if (mostrarSeletorImagens) {
-    return (
-      <SeletorImagens
-        email={email}
-        papel={estado.papel}
-        onFechar={() => setMostrarSeletorImagens(false)}
-        onSelecionar={(imagem) => {
-          setImagemSelecionada({ email, imagem });
-          setMostrarSeletorImagens(false);
-        }}
-      />
-    );
-  }
-  if (estado.papel === 'jogador') {
-    return (
-      <TelaInicialJogador
-        email={email}
-        papel={estado.papel}
-        onSair={() => void supabase.auth.signOut()}
-        onAbrirImagens={() => setMostrarSeletorImagens(true)}
-        imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
-      />
-    );
-  }
 
   return (
-    <TelaCadastroJogadores
-      email={email}
-      onSair={() => void supabase.auth.signOut()}
-      onAbrirImagens={() => setMostrarSeletorImagens(true)}
-      imagemSelecionada={imagemSelecionada?.email === email ? imagemSelecionada.imagem : null}
-    />
+    <Suspense fallback={<main style={estilo}><p>Carregando...</p></main>}>
+      <Shell
+        papel={estado.papel}
+        email={email}
+        destinoAtual={destinoAtual}
+        onNavegar={handleNavegar}
+      >
+        <Suspense fallback={<EstadoCarregando mensagem="Carregando..." />}>
+          {renderConteudo()}
+        </Suspense>
+      </Shell>
+    </Suspense>
   );
 }

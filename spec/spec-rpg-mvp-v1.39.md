@@ -397,7 +397,8 @@ Liberar a ficha de um NPC não libera automaticamente os itens dele.
 
 Itens e equipamentos seguem a mesma lógica: a mesma tabela, o mesmo ID, o armazém, a transferência, a retirada, a ativação, a imagem e a visibilidade. A categoria os separa.
 
-- **Equipamento:** arma, armadura ou escudo. Tem dado da arma (D4 a D100, opcional) e bônus (texto, opcional, por exemplo "+25%"). O dado e o bônus entram no dano na fase de cálculo de dano (seção 14).
+- **Equipamento:** arma, armadura ou escudo. Tem dado da arma (D4 a D100, opcional), atributo do dano (FOR a CAR, opcional) e bônus (texto livre, opcional, por exemplo "+25%").
+- **Efeitos de equipamento (F15, decisões do dono de 20/12/2026):** cada equipamento pode ter vários efeitos calculados, com alvo (um dos oito atributos, um passivo de `bonus_ficha` ou o dano), tipo (fixo, ou porcentagem da base sem nenhum equipamento) e valor. Enquanto o equipamento está ativo e na ficha, os efeitos de atributo e de passivo entram sozinhos na ficha, com a origem à vista; o poder total conta só os atributos base. Os efeitos de dano e o atributo do dano são só informação: o dano e as rolagens são feitos fora do app. O mestre e o dono do PC ativo editam os efeitos (decisão do dono de 20/12/2026; a RLS já permitia); o editor sugere efeitos lidos do texto do bônus, que o mestre confirma um a um, e o texto nunca é apagado. Os efeitos seguem a visibilidade do item e vão no backup e na importação por JSON.
 - **Item:** os demais. Dado e bônus ficam vazios.
 - A aba Itens mostra os dois grupos separados. A aba Ficha mostra os equipamentos ativos em leitura.
 - O item de PC segue a regra de visibilidade de item de PC. O de NPC, a do item de NPC.
@@ -887,13 +888,13 @@ Itens anotados para versões futuras:
 - **Botões de custo personalizáveis (Estamina e PM).** Cada personagem cria botões nomeados com custo de Estamina, de PM ou dos dois (exemplo: o botão 1 gasta 25 de Estamina; o botão 2 gasta 30 de Estamina e 20 de PM). Um toque desconta de Estamina atual e PM atual, com desfazer. Presets pelo Códice 5.3: 50, 70, 45 e 0. O desconto é uma função SQL atômica, para dois aparelhos não se sobreporem. O PM não fica negativo. A Estamina pode ficar negativa. Em aberto: custo de PM em valor fixo ou em porcentagem do PM Total (Códice, capítulo 6)? Depende da tabela ficha_sistema (F2R.3).
 - **Aviso de Estamina.** Faixa na ficha: Estamina em 0 mostra o Modo de Desgaste (−35% em rolagens físicas). Estamina negativa mostra −60% (Códice 5.3).
 - **Totais por forma automáticos.** Aura Para-Demônio, Modo Airam e Corpo Grey como modificadores ligáveis (soma, multiplicador e percentual) que recalculam os passivos. O módulo de cálculo já aceita pontos sobrescritos para isso.
-- **Dano calculado (Códice, capítulo 3).** Dano máximo por arma e por forma, a partir do dado, do multiplicador e do bônus da arma.
+- ~~**Dano calculado (Códice, capítulo 3).**~~ Descartado pelo dono em 20/12/2026: o dano e as rolagens são feitos fora do app e não mudam a ficha.
 - **Teto de PM, excedente e custo com refinamento (Códice, capítulo 6),** derivados do nível energético e da categoria.
 - **Pontos de maestria assistidos.** Botão de +5 ou +15 uma vez por cena (Códice 1.2) e alerta de que o dado do atributo pode subir (3 maestrias de nível 5).
 - **Bônus de Sorte.** Marcar o uso na sessão (uma vez por sessão, Códice 1.5).
 - **Recuperação de PM** por turno e por descanso (Códice, capítulo 6).
 - **Bloco de cálculos prontos da ficha.** Custo real de PM por categoria, dano de energia, recuperação de PM e de HP por turno, reduções combinadas (Grey, Tenacidade e Aura) e contagem de ações por Estamina. A ficha da Trafal (V2) já traz esses valores digitados.
-- **Itens com bônus automático.** Item ou equipamento ativo aplica sozinho o seu bônus (exemplo: +350 de Estamina) a um campo calculado, e o bônus some ao desativar. No MVP, o bônus é lançado à mão em bonus_ficha, com a nota do item.
+- ~~**Itens com bônus automático.**~~ Feito na F15 para equipamentos (seção 6.10): o equipamento ativo aplica os seus efeitos e eles somem ao desativar. Item comum não tem efeito.
 
 ## 15. Regras de visibilidade resumidas
 

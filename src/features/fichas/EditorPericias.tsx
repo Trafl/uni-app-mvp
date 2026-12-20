@@ -32,6 +32,9 @@ import { TextoAntigo } from './TextoAntigo';
 type Props = {
   personagemId: string;
   tipoPersonagem: 'PC' | 'NPC';
+  readOnly?: boolean;
+  /** Falso dentro de um painel da grade, que já mostra o título. */
+  mostrarTitulo?: boolean;
 };
 
 type Rascunho = {
@@ -154,7 +157,7 @@ function LinhaPericia({
   );
 }
 
-export function EditorPericias({ personagemId, tipoPersonagem }: Props) {
+export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false, mostrarTitulo = true }: Props) {
   const [pericias, setPericias] = useState<PericiaFicha[] | null>(null);
   const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({});
   const [erro, setErro] = useState<string | null>(null);
@@ -184,6 +187,7 @@ export function EditorPericias({ personagemId, tipoPersonagem }: Props) {
   }, [personagemId, tentativa]);
 
   async function executar(acao: () => Promise<void>) {
+    if (readOnly) return;
     setErro(null);
     try {
       await acao();
@@ -200,10 +204,12 @@ export function EditorPericias({ personagemId, tipoPersonagem }: Props) {
   }
 
   function alterar(id: string, mudanca: Partial<Rascunho>) {
+    if (readOnly) return;
     setRascunhos((atuais) => ({ ...atuais, [id]: { ...atuais[id], ...mudanca } }));
   }
 
   async function salvar(pericia: PericiaFicha) {
+    if (readOnly) return;
     const r = rascunhos[pericia.id];
     if (!r) return;
     const nome = r.nome.trim();
@@ -233,6 +239,7 @@ export function EditorPericias({ personagemId, tipoPersonagem }: Props) {
   }
 
   async function adicionar() {
+    if (readOnly) return;
     setSalvandoId('nova');
     await executar(async () => {
       await criarPericia(personagemId, RASCUNHO_PADRAO);
@@ -241,6 +248,7 @@ export function EditorPericias({ personagemId, tipoPersonagem }: Props) {
   }
 
   async function apagar(pericia: PericiaFicha) {
+    if (readOnly) return;
     if (!window.confirm(`Apagar a perícia ${pericia.nome}?`)) return;
     setSalvandoId(pericia.id);
     await executar(() => apagarPericia(pericia.id));
@@ -248,6 +256,7 @@ export function EditorPericias({ personagemId, tipoPersonagem }: Props) {
   }
 
   async function reordenar(evento: DragEndEvent) {
+    if (readOnly) return;
     if (!evento.over || !pericias) return;
     const novas = moverItem(pericias, String(evento.active.id), String(evento.over.id));
     if (novas === pericias) return;
@@ -257,7 +266,7 @@ export function EditorPericias({ personagemId, tipoPersonagem }: Props) {
 
   return (
     <section className="editor-pericias">
-      <h2>Perícias</h2>
+      {mostrarTitulo && <h2>Perícias</h2>}
       <p className="texto-suave">Arraste para mudar a ordem.</p>
       {erro && (
         <div className="mensagem-erro" role="alert">
@@ -298,9 +307,11 @@ export function EditorPericias({ personagemId, tipoPersonagem }: Props) {
           </SortableContext>
         </DndContext>
       )}
-      <button type="button" className="botao--primario" disabled={salvandoId !== null} onClick={() => void adicionar()}>
-        {salvandoId === 'nova' ? 'Adicionando...' : 'Adicionar perícia'}
-      </button>
+      {!readOnly && (
+        <button type="button" className="botao--primario" disabled={salvandoId !== null} onClick={() => void adicionar()}>
+          {salvandoId === 'nova' ? 'Adicionando...' : 'Adicionar perícia'}
+        </button>
+      )}
       <TextoAntigo personagemId={personagemId} tipo="pericias" />
     </section>
   );
