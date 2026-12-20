@@ -115,3 +115,20 @@ export async function enviarImagemTeste(token: string, nome: string, arquivo: st
   }
   throw new Error(`validar-upload-imagem falhou (${ultimoErro}).`);
 }
+
+/**
+ * Garante uma conta de teste com a senha local em auth.users (F12.3). No
+ * Supabase local o cadastro por e-mail confirma sozinho; conta já existente
+ * devolve erro, que é ignorado. O e-mail precisa estar em
+ * usuarios_autorizados: a trigger de auth.users recusa os demais (F1.1).
+ */
+export async function garantirUsuarioTeste(email: string): Promise<void> {
+  const resposta = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+    method: 'POST',
+    headers: { apikey: CHAVE_PUBLICA!, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: SENHA_E2E }),
+  });
+  if (!resposta.ok && resposta.status !== 422 && resposta.status !== 400) {
+    throw new Error(`Cadastro de teste falhou para ${email} (${resposta.status}).`);
+  }
+}
