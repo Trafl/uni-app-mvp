@@ -157,3 +157,17 @@
     transition: none;
   }
 }
+
+/* Valor com os efeitos de equipamento (F15.2); o campo Valor segue sendo a base. */
+.atributo-card__equipamento {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+.atributo-card__equipamento strong {
+  color: var(--destaque);
+  font-size: 0.9rem;
+}

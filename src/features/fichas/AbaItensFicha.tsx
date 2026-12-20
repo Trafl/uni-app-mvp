@@ -5,6 +5,8 @@ import { FormularioItem } from '../itens/FormularioItem';
 import { AcoesItemFicha } from '../itens/AcoesItemFicha';
 import { GradeItens } from '../itens/GradeItens';
 import { ImagemItemEditor } from '../itens/ImagemItemEditor';
+import { EfeitosEquipamento } from '../itens/EfeitosEquipamento';
+import { buscarEfeitosDosItens, type EfeitoItem } from '../itens/efeitosItem';
 import type { Papel } from '../auth/papel';
 import { buscarImagensItens, type ImagemItem } from '../itens/imagensItem';
 import { reivindicarItem, definirAtivoItem, definirVisivelItem } from '../itens/itens';
@@ -12,8 +14,9 @@ import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import '../itens/Itens.css';
 
-// Evento disparado quando os itens de um PC mudam (detail: personagemId).
-export const EVENTO_ITENS_ALTERADOS = 'uni:itens-alterados';
+import { EVENTO_ITENS_ALTERADOS } from './versaoItens';
+
+export { EVENTO_ITENS_ALTERADOS };
 
 export type ItemFicha = {
   id: string;
@@ -22,15 +25,18 @@ export type ItemFicha = {
   ativo: boolean;
   categoria: 'item' | 'equipamento';
   dado_arma: string | null;
+  atributo_dano: string | null;
   bonus: string;
   visivel_ao_jogador: boolean;
   imagem: ImagemItem | null;
+  // Efeitos do equipamento (F15.2); vazio em item comum.
+  efeitos: EfeitoItem[];
 };
 
 export async function buscarItensFicha(personagemId: string): Promise<ItemFicha[]> {
   const { data, error } = await supabase
     .from('itens')
-    .select('id, nome, descricao_md, ativo, categoria, dado_arma, bonus, visivel_ao_jogador, midia_id')
+    .select('id, nome, descricao_md, ativo, categoria, dado_arma, atributo_dano, bonus, visivel_ao_jogador, midia_id')
     .eq('personagem_id', personagemId)
     .order('nome')
     .order('id');
@@ -43,22 +49,32 @@ export async function buscarItensFicha(personagemId: string): Promise<ItemFicha[
     ativo: item.ativo,
     categoria: (item.categoria === 'equipamento' ? 'equipamento' : 'item') as ItemFicha['categoria'],
     dado_arma: item.dado_arma,
+    atributo_dano: item.atributo_dano,
     bonus: item.bonus,
     visivel_ao_jogador: item.visivel_ao_jogador,
     midia_id: item.midia_id,
   }));
-  const imagens = await buscarImagensItens(itens);
-  return itens.map((item) => ({ ...item, imagem: imagens.get(item.id) ?? null }));
+  const equipamentos = itens.filter((item) => item.categoria === 'equipamento').map((item) => item.id);
+  const [imagens, efeitos] = await Promise.all([buscarImagensItens(itens), buscarEfeitosDosItens(equipamentos)]);
+  return itens.map((item) => ({
+    ...item,
+    imagem: imagens.get(item.id) ?? null,
+    efeitos: efeitos.get(item.id) ?? [],
+  }));
 }
 
 function ConteudoItem({
   item,
   acoes,
   editandoImagem,
+  podeEditarEfeitos = false,
+  aoMudar,
 }: {
   item: ItemFicha;
   acoes?: ReactNode;
   editandoImagem?: ReactNode;
+  podeEditarEfeitos?: boolean;
+  aoMudar?: () => void;
 }) {
   return (
     <>
@@ -75,6 +91,16 @@ function ConteudoItem({
           {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
           {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
         </p>
+      )}
+      {item.categoria === 'equipamento' && (
+        <EfeitosEquipamento
+          itemId={item.id}
+          nomeItem={item.nome}
+          atributoDano={item.atributo_dano}
+          efeitos={item.efeitos}
+          podeEditar={podeEditarEfeitos}
+          aoMudar={aoMudar ?? (() => {})}
+        />
       )}
       {item.descricao_md.trim() !== '' && (
         <MarkdownTexto>{item.descricao_md}</MarkdownTexto>
@@ -357,6 +383,9 @@ export function AbaItensFicha({
             <ConteudoItem
               item={item}
               acoes={renderizarAcoes(item)}
+              // Efeitos: só o mestre edita (plano F15); os demais só leem.
+              podeEditarEfeitos={papel === 'mestre' && podeAlternarAtivo}
+              aoMudar={carregar}
               editandoImagem={
                 podeAlternarAtivo && papel && email ? (
                   <ImagemItemEditor

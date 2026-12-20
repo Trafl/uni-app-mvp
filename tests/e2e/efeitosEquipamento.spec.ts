@@ -1,0 +1,123 @@
+import { expect, test } from '@playwright/test';
+import {
+  CHAVE_PUBLICA,
+  SUPABASE_URL,
+  chaveSessao,
+  envLocal,
+  headersRest,
+  sessaoLocal,
+} from './supabaseLocal';
+import { irPara } from './navegacao';
+
+// Efeitos de equipamento (F15.2): o mestre cria um equipamento no armazém,
+// adiciona efeitos (+300 CON e +10% de HP) e entrega ao PC do jogador. Na
+// ficha, o atributo e o passivo mostram o equipamento como origem; ao
+// desativar o item, os efeitos saem do cálculo. O jogador não edita efeitos.
+
+const MESTRE = 'pivolluz@gmail.com';
+const JOGADOR = envLocal('UNI_EMAIL');
+
+async function entrar(contexto: import('@playwright/test').BrowserContext, email: string) {
+  const sessao = await sessaoLocal(email);
+  await contexto.addInitScript(
+    ([chave, valor]) => window.localStorage.setItem(chave, valor),
+    [chaveSessao(), JSON.stringify(sessao)],
+  );
+}
+
+test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a origem', async ({ browser }) => {
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');
+  test.setTimeout(120_000);
+
+  const tokenMestre = String((await sessaoLocal(MESTRE)).access_token);
+  const nome = `E2E Anel F15 ${Date.now()}`;
+
+  try {
+    const busca = await fetch(
+      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id`,
+      { headers: headersRest(tokenMestre) },
+    );
+    const pc = ((await busca.json()) as { id: string }[])[0];
+    test.skip(!pc, 'Jogador sem PC ativo.');
+
+    // Mestre: cria o equipamento no armazém e edita os efeitos.
+    const contextoMestre = await browser.newContext();
+    await entrar(contextoMestre, MESTRE);
+    const mestre = await contextoMestre.newPage();
+    await mestre.goto('/');
+    await irPara(mestre, 'Armazém');
+    const form = mestre.locator('.form-item');
+    await form.locator('input').first().fill(nome);
+    await form.locator('select').first().selectOption('equipamento');
+    await form.getByLabel('Atributo do dano').selectOption('DES');
+    await form.getByRole('button', { name: 'Criar no armazém' }).click();
+
+    const item = mestre.locator('.aba-itens__item', { hasText: nome });
+    const efeitos = item.getByRole('group', { name: `Efeitos de ${nome}` });
+    await expect(efeitos).toContainText('Dano com DES');
+    await efeitos.getByRole('button', { name: 'Editar efeitos' }).click();
+
+    await efeitos.getByLabel('Alvo').selectOption('CON');
+    await efeitos.getByLabel('Tipo').selectOption('fixo');
+    await efeitos.getByLabel('Valor').fill('300');
+    await efeitos.getByRole('button', { name: 'Adicionar efeito' }).click();
+    await expect(efeitos.getByText('+300 CON')).toBeVisible();
+
+    await efeitos.getByLabel('Alvo').selectOption('hp');
+    await efeitos.getByLabel('Tipo').selectOption('percentual');
+    await efeitos.getByLabel('Valor').fill('10');
+    await efeitos.getByRole('button', { name: 'Adicionar efeito' }).click();
+    await expect(efeitos.getByText('+10% de HP máximo')).toBeVisible();
+
+    // Um terceiro efeito, removido em seguida.
+    await efeitos.getByLabel('Alvo').selectOption('carga');
+    await efeitos.getByLabel('Tipo').selectOption('fixo');
+    await efeitos.getByLabel('Valor').fill('5');
+    await efeitos.getByRole('button', { name: 'Adicionar efeito' }).click();
+    await efeitos.getByRole('button', { name: 'Remover +5 kg Carga' }).click();
+    await expect(efeitos.getByText('+5 kg Carga')).toHaveCount(0);
+
+    await item.getByRole('button', { name: 'Entregar' }).click();
+    await item.getByLabel(/Destino para entrega/).selectOption(pc.id);
+    await item.getByRole('button', { name: 'Confirmar entrega' }).click();
+    await expect(mestre.locator('.aba-itens__item', { hasText: nome })).toHaveCount(0);
+    await contextoMestre.close();
+
+    // Jogador: a ficha mostra o equipamento como origem.
+    const contextoJogador = await browser.newContext();
+    await entrar(contextoJogador, JOGADOR!);
+    const jogador = await contextoJogador.newPage();
+    await jogador.goto('/');
+    await expect(jogador.locator('.cabecalho-ficha__nome')).toBeVisible({ timeout: 20_000 });
+    await jogador.getByRole('button', { name: /Expandir tudo/ }).click();
+
+    const passivos = jogador.getByRole('list', { name: 'Passivos' });
+    const hp = passivos.locator('.passivo-cartao--hp');
+    await expect(hp).toContainText('de equipamento');
+    await expect(hp).toContainText(nome);
+    const con = jogador
+      .locator('.atributo-card')
+      .filter({ has: jogador.locator('.atributo-card__codigo', { hasText: /^CON$/ }) });
+    await expect(con).toContainText(`+300 ${nome}`);
+
+    // Na aba Itens, o jogador lê os efeitos, mas não edita.
+    await irPara(jogador, 'Itens');
+    const itemJogador = jogador.locator('.aba-itens__item', { hasText: nome });
+    await expect(itemJogador.getByText('+300 CON')).toBeVisible();
+    await expect(itemJogador.getByRole('button', { name: 'Editar efeitos' })).toHaveCount(0);
+
+    // Desativar o equipamento tira os efeitos do cálculo.
+    await itemJogador.getByRole('button', { name: 'Desativar' }).click();
+    await irPara(jogador, 'Ficha');
+    await jogador.getByRole('button', { name: /Expandir tudo/ }).click().catch(() => {});
+    await expect(jogador.getByRole('list', { name: 'Passivos' }).locator('.passivo-cartao--hp')).not.toContainText(nome);
+    await expect(con).not.toContainText(nome);
+    await contextoJogador.close();
+  } finally {
+    // Apagar o item apaga os efeitos (on delete cascade).
+    await fetch(`${SUPABASE_URL}/rest/v1/itens?nome=eq.${encodeURIComponent(nome)}`, {
+      method: 'DELETE',
+      headers: headersRest(tokenMestre),
+    });
+  }
+});

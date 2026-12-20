@@ -163,3 +163,82 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Efeitos do equipamento (F15.2): lista em pílulas e editor do mestre. */
+.efeitos-equipamento {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: var(--espaco-2) 0 0;
+}
+
+.efeitos-equipamento__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.efeitos-equipamento__efeito {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 2px 10px;
+  border: 1px solid var(--redondo-borda);
+  border-radius: 999px;
+  background: var(--fundo-elevado);
+  font-size: 0.85rem;
+}
+
+.efeitos-equipamento__efeito--dano {
+  border-color: var(--sol-500);
+}
+
+.efeitos-equipamento__alternar {
+  justify-self: start;
+  min-height: 44px;
+}
+
+.efeitos-equipamento__efeito .botao--pequeno {
+  min-height: 44px;
+}
+
+.efeitos-equipamento__editor {
+  display: grid;
+  gap: var(--espaco-3);
+  max-width: 520px;
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--fundo-elevado);
+}
+
+.efeitos-equipamento__novo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--espaco-2);
+  align-items: end;
+}
+
+.efeitos-equipamento__novo .botao--primario {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 44px;
+}
+
+.efeitos-equipamento__ajuda {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+@media (max-width: 480px) {
+  .efeitos-equipamento__novo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .efeitos-equipamento__novo .campo:first-child {
+    grid-column: 1 / -1;
+  }
+}

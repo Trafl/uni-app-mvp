@@ -4,6 +4,7 @@ import { AcoesItemFicha } from './AcoesItemFicha';
 import { FormularioItem } from './FormularioItem';
 import { GradeItens } from './GradeItens';
 import { ImagemItemEditor } from './ImagemItemEditor';
+import { EfeitosEquipamento } from './EfeitosEquipamento';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import './Itens.css';
@@ -102,6 +103,16 @@ export function AbaArmazemMestre({ email }: { email: string }) {
                   {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
                   {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
                 </p>
+              )}
+              {item.categoria === 'equipamento' && (
+                <EfeitosEquipamento
+                  itemId={item.id}
+                  nomeItem={item.nome}
+                  atributoDano={item.atributo_dano}
+                  efeitos={item.efeitos}
+                  podeEditar
+                  aoMudar={carregar}
+                />
               )}
             </>
           )}
