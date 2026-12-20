@@ -19,7 +19,7 @@ type Props = {
   efeitos: readonly EfeitoItem[];
   // Texto livre do bônus: o editor sugere efeitos a partir dele (F15.4).
   textoBonus?: string;
-  // Só o mestre edita (plano F15, 20/12/2026); os demais só leem.
+  // O mestre e o dono do PC ativo editam (dono, 20/12/2026); os demais só leem.
   podeEditar: boolean;
   aoMudar: () => void;
 };
