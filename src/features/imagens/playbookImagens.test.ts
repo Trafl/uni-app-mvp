@@ -14,8 +14,12 @@ describe('playbook de imagens', () => {
     expect(cores.filter((c) => !tokens.includes(c))).toEqual([]);
   });
 
-  it('tem os três modelos de pedido e os tamanhos do app', () => {
-    for (const trecho of ['### 6.1 Retrato', '### 6.2 Ícone do personagem', '### 6.3 Ícone de item', '1024 × 1024', '64 × 64', '128 × 128', '32 × 32', '### 3.1 O quadro do ícone'])
+  it('tem os modelos de pedido dos ícones e os tamanhos do app', () => {
+    for (const trecho of ['### 6.1 Ícone de item', '### 6.2 Ícone do personagem', '128 × 128', '32 × 32', '### 3.1 O quadro do ícone'])
       expect(playbook).toContain(trecho);
+  });
+
+  it('não tem mais modelo de retrato', () => {
+    expect(playbook).not.toMatch(/Pixel art portrait|retrato 1024/);
   });
 });
