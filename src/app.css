@@ -1202,24 +1202,6 @@ button:disabled {
   font-size: 0.95rem;
 }
 
-.ficha-ameaca__cor {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1px solid var(--borda);
-}
-
-.cor-ameaca-chip {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1px solid var(--borda);
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-
 .ameaca-seletor {
   display: flex;
   align-items: center;

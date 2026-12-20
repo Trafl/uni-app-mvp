@@ -77,6 +77,19 @@
   --neutro-claro: var(--texto);
   --neutro-fraco: rgba(183, 174, 214, 0.15);
 
+  /* Faixas do nível de ameaça (F14.3): cor da borda e da aura, e o tom claro
+     do nome da faixa (texto sobre os fundos escuros). */
+  --ameaca-inofensivo: #93C5FD;
+  --ameaca-inofensivo-claro: #BFDBFE;
+  --ameaca-fraco: #3B82F6;
+  --ameaca-fraco-claro: #93C5FD;
+  --ameaca-equilibrado: #22C55E;
+  --ameaca-equilibrado-claro: #86EFAC;
+  --ameaca-perigoso: #EF4444;
+  --ameaca-perigoso-claro: #FCA5A5;
+  --ameaca-letal: #DC2626;
+  --ameaca-letal-claro: var(--perigo);
+
   --estado-icone-cor: var(--sol-300);
   --estado-icone-fundo: rgba(245, 166, 35, 0.12);
 

@@ -13,13 +13,13 @@ A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armaz
 Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
 
 ### Fichas
-Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas ativas e arquivadas. Crie e gerencie fichas de PC e NPC. A cor de ameaça é calculada contra a **Referência de ameaça**, um PC que você escolhe. Arquivar um PC esconde itens e bloqueia edições do dono, mas a ficha continua visível para você. Itens de PC arquivado geram pendência para você decidir (retirar para o armazém ou deixar).
+Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas ativas e arquivadas. Crie e gerencie fichas de PC e NPC. O nível de ameaça é calculado contra a **Referência de ameaça**, um PC que você escolhe, e aparece como um brasão com 1 a 5 caveiras: Inofensivo, Fraco, Equilibrado, Perigoso ou Letal. O cartão da ficha ganha a cor da faixa. Arquivar um PC esconde itens e bloqueia edições do dono, mas a ficha continua visível para você. Itens de PC arquivado geram pendência para você decidir (retirar para o armazém ou deixar).
 
 ### Importar ficha
 Em **Fichas > PCs** ou **NPCs**, **Importar JSON** cria uma ficha nova a partir do JSON que uma IA monta com o playbook (link na gaveta). PC sempre vai no e-mail de um jogador cadastrado e sem PC ativo; ao entrar, ele já cai nessa ficha. Toque em **Conferir** antes de importar; nada é substituído.
 
 ### NPCs
-Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. A cor de ameaça aparece para todos.
+Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. O nível de ameaça aparece para o jogador só se você liberar.
 
 ### Armazém
 Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha.

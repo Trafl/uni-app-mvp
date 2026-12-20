@@ -624,3 +624,19 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
       - E2E `importacaoFicha.spec`: NPC pelo mestre, PC pelo jogador sem PC (NPC recusado), erro listado e playbook servido;
       - build, 280 testes unitários e E2E completo 74/74;
       - 390 px com alvos de 44 px.
+- [ ] **F14.2** Propostas de design mais próximas das referências do dono: fundo estrelado, molduras ornamentadas, cabeçalho ilustrado com Sol e Lua, abas com ícones e cartões com cantos decorados (pedido do dono, 20/12/2026).
+  - *Pronto quando:* o dono escolhe uma das propostas para implementar.
+  - *Escolha do dono (20/12/2026):* mistura. Do A, o acabamento dos componentes (molduras, abas, barra Lunari/Solari) e os quadros de atributo; do B, o radar dos atributos, as órbitas da energia e Vida/Estamina/PM em anéis com porcentagem; do C, os cartões redondos de itens e conhecimentos. Passivos do B ficaram simples demais: viram cartões com ícone, valor e origem.
+  - *Situação:* proposta D (a mistura) no canvas, em desktop e em celular (Ficha com rolagem inteira, Itens e Conhecimentos), com a lista de onde mais o estilo entra; aguardando aprovação para implementar. Antes: três propostas no canvas "UniPolaris — 3 propostas de interface" (20/12/2026), aguardando a escolha do dono: A · Códice Astral (barra Lunari/Solari, molduras douradas), B · Observatório (linhas metálicas, constelação de atributos, anéis de recurso) e C · Grimório Solar e Lunar (telas de celular).
+
+- [ ] **F14.3** Nível de ameaça mais expressivo: em vez da bolinha de cor, uma leitura que represente o perigo (pedido do dono, 20/12/2026).
+  - *Limite:* a fórmula da cor de ameaça não muda; o valor de −1 a 1 do banco vira faixas com nome, cor e caveiras.
+  - *Pronto quando:* o dono escolhe entre brasão de caveiras, medidor e aura de perigo (ou uma combinação), aprova os nomes e limites das faixas, e o indicador aparece nas listas, nas relações e no cabeçalho da ficha.
+  - *Escolha do dono (20/12/2026):* brasão de caveiras + aura no cartão, com as faixas sugeridas.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+    - **Faixas:** `faixaAmeaca.ts` converte o valor do banco em Inofensivo (até −0,5), Fraco (até −0,15), Equilibrado (até 0,25), Perigoso (até 0,6) e Letal (acima), com 1 a 5 caveiras.
+    - **Brasão:** `BrasaoAmeaca` (em `CorAmeaca.tsx`) desenha o escudo na cor da spec 5.8, as caveiras e o nome da faixa, com `role="img"` e rótulo "Ameaça: Letal (5 de 5)". Substitui a bolinha nas listas de PCs e NPCs do mestre, em Personagens, em Relações e nas fichas liberadas.
+    - **Aura:** `Ameaca.css` pinta, via `:has()`, o cartão que contém o brasão: borda e fundo na cor da faixa; brilho em Perigoso e Letal; em Letal, fita no canto e borda que pulsa (sem pulso com menos movimento; o modo sóbrio tira brilho, pulso e fita). Cores novas em `tokens.css` (`--ameaca-*`).
+    - **Resumo da ficha:** quadro "Nível de ameaça" com o brasão grande, o nome da faixa e o poder total.
+    - Fórmula, permissões e liberação não mudaram.
+    - **Checks:** build; 291 testes unitários (3 novos de faixas); E2E `nivelAmeaca.spec` (NPC Letal na lista com a aura e no resumo); capturas em 390 px e desktop com uma NPC em cada faixa; E2E completo 75/75.
