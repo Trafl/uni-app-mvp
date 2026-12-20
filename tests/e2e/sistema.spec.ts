@@ -11,7 +11,7 @@ import { irPara } from './navegacao';
 // F8.3 — sistema de jogo: PDF até 15 MB no bucket 'sistema' e atalhos com
 // nome/link/texto/ordem. Só o mestre envia e edita; todos leem/abrem.
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 
 // PDF mínimo válido (%PDF-1.4 com xref simples não é exigido para upload;
 // o Storage valida só o MIME declarado e o tamanho).

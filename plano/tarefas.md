@@ -62,6 +62,12 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F1.3.
   - *Pronto quando:* o mestre cadastra um e-mail e esse e-mail consegue entrar.
   - *Situação:* teste local confirmado: pivolluz@gmail.com entrou como mestre, cadastrou uniappmvc@gmail.com como jogador, que conseguiu entrar e foi direcionado à criação da ficha. Registros conferidos no Supabase local; políticas RLS testadas em transação revertida. Build, testes unitários e E2E passam.
+- [ ] **F1.6** ⚠ Conta da campanha (unipolaris@gmail.com) como mestre e dona do login com Google (pedido do dono, 20/12/2026).
+  - *Pronto quando:* o client OAuth do Google é da conta da campanha; unipolaris@gmail.com entra como mestre; pivolluz@gmail.com passa a jogadora; os E2E usam a conta da campanha como mestre.
+  - *Feito:* E2E com unipolaris@gmail.com como mestre (29 arquivos); no Supabase local, unipolaris@gmail.com cadastrada como mestre, com a senha local dos testes, e pivolluz@gmail.com como jogadora; contato do Web Push (`VAPID_SUBJECT`, fora do git) trocado para a conta da campanha.
+  - *Google e Supabase real (dono):* client OAuth "Aplicativo da Web" criado no Google Cloud da conta da campanha, com os callbacks do Supabase local e do real; client ID e secret no `.env` da raiz e no `.env.local` (fora do git) e no provedor Google do Supabase real. Comentário do `supabase/config.jsonc` corrigido: as chaves vêm do `.env` da raiz.
+  - *Checks:* E2E completo com o novo mestre 77/78, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa, como antes; Supabase local reiniciado: `/auth/v1/authorize?provider=google` leva ao client novo, com o callback local, e o Google mostra "Prosseguir para UniPolaris"; papéis mantidos depois do reinício; o dono entrou com unipolaris@gmail.com pelo Google no app local e caiu como mestre.
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.** No Supabase real, falta cadastrar unipolaris@gmail.com como mestre (SQL entregue ao dono).
 
 ## F2. Fichas
 

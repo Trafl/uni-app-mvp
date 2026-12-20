@@ -15,7 +15,7 @@ import { irPara } from './navegacao';
 // para outro PC, o mestre e os dois jogadores recebem "X mandou algo para
 // Y." por canal privado — sem nomear o item e sem ir ao chat.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const DESTINATARIO = 'e2e.destinatario@exemplo.com';
 const SUFIXO = Date.now();

@@ -13,7 +13,7 @@ import { irPara } from './navegacao';
 // e-mail na aba Contas, a pessoa entra pela primeira vez, não tem PC e cria a
 // própria ficha. Conta fixa; a limpeza apaga o PC e o cadastro.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const NOVO = 'f123.novo@exemplo.com';
 
 test.skip(!SUPABASE_URL || !CHAVE_PUBLICA, 'Supabase local não configurado.');

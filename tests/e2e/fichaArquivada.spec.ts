@@ -12,7 +12,7 @@ import {
 // os jogadores, sem liberação e sem notas do mestre. O jogador abre pela aba
 // Relações; o PC de teste é criado e arquivado pelo mestre via REST.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const DONO_ARQUIVADO = 'e2e.arquivado@exemplo.com';
 const SUFIXO = Date.now();

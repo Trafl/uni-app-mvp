@@ -13,7 +13,7 @@ import { irPara } from './navegacao';
 // F12.3 — fluxo de login (spec 13): a tela só oferece Google; conta que o
 // mestre não cadastrou é recusada e desconectada; "Sair" volta ao login.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const DESCADASTRADO = 'f123.descadastrado@exemplo.com';
 const ESTRANHO = 'f123.estranho@exemplo.com';

@@ -9,7 +9,7 @@ import {
 // F6.2 — árvore de lore do mestre: criar pasta/documento, renomear,
 // mover e apagar pasta com documentos (destino ou nome digitado).
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 
 test('árvore de lore: criar, editar, mover e apagar', async ({ page }) => {
   test.setTimeout(120_000);

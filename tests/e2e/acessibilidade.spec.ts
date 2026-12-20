@@ -7,7 +7,7 @@ import { irPara } from './navegacao';
 // principais, no desktop e no celular. Falha em violação crítica ou séria;
 // as moderadas e leves só aparecem no relatório do teste.
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 const EMAIL_JOGADOR = envLocal('UNI_EMAIL');
 const ETIQUETAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 

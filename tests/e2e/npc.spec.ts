@@ -14,7 +14,7 @@ import { irPara } from './navegacao';
 // só o liberado, já com os blocos novos da spec v1.39. Os NPCs de teste são
 // criados e apagados via REST com o token do mestre.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 async function injetarSessao(

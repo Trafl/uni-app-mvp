@@ -11,7 +11,7 @@ import {
 // F6.6 — ícone de pasta (32×32), capa de documento (toque amplia em tela
 // cheia) e "Inserir imagem" gravando midia:ID no texto do documento.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 
 test.skip(!SUPABASE_URL || !CHAVE_PUBLICA, 'Supabase local não configurado.');
 

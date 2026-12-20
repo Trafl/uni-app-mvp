@@ -15,7 +15,7 @@ import {
 // Relações e vê só o liberado. O destinatário é um usuário de teste fixo,
 // autorizado pelo mestre via REST e cadastrado no GoTrue local.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const DESTINATARIO = 'e2e.destinatario@exemplo.com';
 const SUFIXO = Date.now();

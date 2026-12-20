@@ -6,7 +6,7 @@ import { irPara } from './navegacao';
 // cartão da lista ganha a aura. O NPC de teste é muito mais forte que qualquer
 // PC, então cai em Letal. Criado e apagado via REST com o token do mestre.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 
 test('nível de ameaça: brasão Letal na lista e no resumo da ficha', async ({ page }) => {
   test.skip(!SUPABASE_URL || !CHAVE_PUBLICA, 'Supabase local não configurado.');

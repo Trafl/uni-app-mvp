@@ -8,7 +8,7 @@ import {
 
 // F6.10 — busca na aba Lore pelo título, com o caminho de cada nó.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 
 test.skip(!SUPABASE_URL, 'Supabase local não configurado.');
 

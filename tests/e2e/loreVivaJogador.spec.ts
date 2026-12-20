@@ -12,7 +12,7 @@ import {
 // a ficha dele como referência viva: conteúdo atual, caminho, e a revogação
 // tira o item da lista.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');

@@ -10,7 +10,7 @@ import {
 // F8.1 — guia da aventura do mestre: criar guia com data, seções fixas
 // editáveis com markdown, checklist marcável e exclusão. Jogador não vê.
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 
 test('guia da aventura: criar, editar seções, checklist e apagar', async ({
   page,
