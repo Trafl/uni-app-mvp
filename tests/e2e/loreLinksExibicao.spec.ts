@@ -12,7 +12,7 @@ import { irPara } from './navegacao';
 // "conteúdo não liberado" sem vazar o título, "conteúdo removido", e as
 // listas "Referenciado por" (fim do documento) e "Citado em" (ficha de PC).
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 test.skip(!SUPABASE_URL || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');

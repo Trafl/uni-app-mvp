@@ -9,7 +9,7 @@ import {
 // F6.7/F6.8 — linha do tempo da lore: eventos por ano (inclui negativo),
 // lista "sem data", posicionamento antes/depois e arrastar.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 
 test.skip(!SUPABASE_URL, 'Supabase local não configurado.');
 

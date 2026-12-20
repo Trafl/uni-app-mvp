@@ -9,7 +9,7 @@ import { irPara } from './navegacao';
 // F9.1 — chat da mesa: broadcast Realtime no canal 'mesa-chat', sem
 // gravação no servidor. A mensagem chega a todos os conectados.
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 
 test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
   browser,

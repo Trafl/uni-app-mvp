@@ -9,7 +9,7 @@ import {
 // F6.11 — paginação nas listas da lore: filhos de uma pasta (20 por página,
 // ordem preservada) e a lista "Sem data" da linha do tempo.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 
 test.skip(!SUPABASE_URL, 'Supabase local não configurado.');
 

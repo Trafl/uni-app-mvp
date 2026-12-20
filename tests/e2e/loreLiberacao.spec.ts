@@ -11,7 +11,7 @@ import {
 // "Selecionar" (só os marcados, sem filhos) e revogação. A verificação
 // final é feita como o jogador, via RLS de nos_lore.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 test.skip(!SUPABASE_URL || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');

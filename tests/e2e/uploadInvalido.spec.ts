@@ -5,7 +5,7 @@ import { CHAVE_PUBLICA, SUPABASE_URL, chaveSessao, envLocal, headersRest, sessao
 // recusa GIF e SVG antes de enviar, e o servidor recusa conteúdo que não é
 // JPEG, PNG ou WebP, mesmo com nome e tipo de PNG. Nada é gravado.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');

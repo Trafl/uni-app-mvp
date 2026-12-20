@@ -16,7 +16,7 @@ import { irPara } from './navegacao';
 // exporta o que foi liberado para ele e não vê o segredo da lore; o
 // mestre exporta tudo.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');

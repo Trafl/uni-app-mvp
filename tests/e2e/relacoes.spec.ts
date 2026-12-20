@@ -13,7 +13,7 @@ import { irPara } from './navegacao';
 // liberado, vê nome/ícone/afinidade e edita; NPC não liberado não aparece
 // como alvo. NPCs de teste semeados e removidos via REST do mestre.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const SUFIXO = Date.now();
 

@@ -5,7 +5,7 @@ import { irPara } from './navegacao';
 // F11.3 e UI.2 — layout mobile: em 375 e 390 px a navegação funciona com o dedo,
 // não há rolagem horizontal e cada aba tem o botão "?" de ajuda.
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 const EMAIL_JOGADOR = envLocal('UNI_EMAIL');
 
 async function entrarComo(page: Page, email: string) {

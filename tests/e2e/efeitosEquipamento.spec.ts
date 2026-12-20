@@ -15,7 +15,7 @@ import { irPara } from './navegacao';
 // desativar o item, os efeitos saem do cálculo. O jogador também edita os
 // efeitos do próprio equipamento (dono, 20/12/2026).
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 async function entrar(contexto: import('@playwright/test').BrowserContext, email: string) {

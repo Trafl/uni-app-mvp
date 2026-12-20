@@ -13,7 +13,7 @@ import { irPara } from './navegacao';
 // de um PC com itens, decide "retirar" ou "deixar" e a pendência some. O PC
 // de teste é reativado e o item apagado ao final.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 const ID_ITEM = 'E2EPEND001';
 

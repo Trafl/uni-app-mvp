@@ -9,7 +9,7 @@ import {
 // F8.2 — lista de guias: mais recente em destaque, busca por título e
 // paginação; duplicar cria cópia editável com o mesmo conteúdo.
 
-const EMAIL_MESTRE = 'pivolluz@gmail.com';
+const EMAIL_MESTRE = 'unipolaris@gmail.com';
 
 test('lista de guias: destaque, busca, paginação e duplicar', async ({
   page,

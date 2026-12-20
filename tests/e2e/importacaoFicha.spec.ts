@@ -13,7 +13,7 @@ import { irPara } from './navegacao';
 // NPC; o jogador sem PC ativo importa só o próprio PC. As fichas de teste são
 // apagadas via REST com o token do mestre (itens antes da ficha).
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR_NOVO = 'imp.e2e.jogador@exemplo.com';
 
 async function apagarNpc(token: string, nome: string) {

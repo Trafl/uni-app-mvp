@@ -10,7 +10,7 @@ import {
 // (nós com caminho, PCs, NPCs e itens), gravação como lore:ID e
 // sincronização da tabela links no salvamento.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 
 test('comando / insere link lore:ID e sincroniza a tabela links', async ({ page }) => {
   test.setTimeout(120_000);

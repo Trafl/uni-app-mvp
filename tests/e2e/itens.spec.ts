@@ -12,7 +12,7 @@ import { irPara } from './navegacao';
 // Itens (F4.2–F4.4): jogador cria e reivindica na própria ficha; mestre cria
 // no armazém, entrega a um PC e retira de volta. Limpeza via REST no fim.
 
-const MESTRE = 'pivolluz@gmail.com';
+const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
 
 async function injetarSessao(
