@@ -657,3 +657,36 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Feito:* `FichaCompleta` mostra `PainelLiberacaoPc` só com a sub-aba Versões ativa. A liberação do NPC (mestre) continua no fim de todas as sub-abas. Ajuda do jogador e README atualizados.
   - *Checks:* build; 297 testes unitários; E2E completo 75/75 (`liberacaoPc.spec` confere que o painel não aparece no Resumo e abre em Versões); 390 px sem rolagem horizontal. Versões de teste deixadas pelo E2E apagadas do banco local.
   - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
+## F15. Equipamentos com efeitos calculados
+
+Pedido do dono em 20/12/2026. Hoje o bônus do equipamento é texto livre ("+300 CON", "+1 dano") e não entra em nenhum cálculo; o bônus manual (`bonus_ficha`) só alcança os passivos. A spec já previa isso fora do MVP (seção 14: "itens com bônus automático" e "dano calculado").
+
+**Decisões do dono (20/12/2026):**
+- **Base:** todo efeito de equipamento entra em cima da base. Fixo soma na base; porcentagem é sobre a base, sem nenhum equipamento: atributo base, e passivo calculado com os atributos base, sem bônus (o +CON de outro equipamento não aumenta a base de um +10% de HP).
+- **Dano:** o dado e os efeitos de dano da arma só valem na ação em que a arma é usada. Não somam na ficha: cada arma mostra o próprio dano.
+- **Limites:** sem limite de equipamentos ativos, por enquanto.
+- **Itens comuns:** não têm efeito. Item com efeito é equipamento.
+- **Defesa:** vira efeito sobre a redução de dano (física ou mágica).
+- **Atributo da arma:** cada arma escolhe o atributo do dano.
+- **Vários efeitos:** um equipamento pode ter mais de um bônus.
+
+- [ ] **F15.1** Modelo e regra dos efeitos de equipamento.
+  - *Escopo:* tabela de efeitos por item (alvo, tipo fixo ou porcentagem, valor), com RLS igual à do item; atributo do dano na arma. Alvos: os oito atributos, os passivos de `CAMPOS_BONUS` (inclui reduções física e mágica) e o dano da arma. Só equipamento ativo e na ficha conta. Regra pura em `regras/`, com testes: atributo base + efeitos de atributo → passivos → efeitos de passivo → bônus manuais → tetos já existentes.
+  - *Pronto quando:* a regra e a migração (Supabase local) passam nos testes unitários e na suíte SQL, para mestre, dono, NPC liberado e NPC não liberado.
+  - *Situação:* plano aprovado pelo dono em 20/12/2026; em andamento.
+
+- [ ] **F15.2** Tela dos efeitos.
+  - *Escopo:* no formulário do equipamento (mestre), lista de efeitos com adicionar e remover, e o atributo do dano para arma. Na ficha, o quadro do atributo e os cartões de passivo mostram a origem ("+300, Anel de Vitalidade"); o texto livre do bônus continua como descrição.
+  - *Pronto quando:* criar, editar e desativar um equipamento muda a ficha na hora; E2E e 390 px.
+  - *Situação:* depende da F15.1.
+
+- [ ] **F15.3** Dano por arma.
+  - *Escopo:* cartão por arma ativa com o dano máximo pela fórmula do Códice (cap. 3): (rolagem do ataque + rolagem da arma) × multiplicador do atributo da arma, mais os efeitos de dano da arma. Vale só para a ação com aquela arma; nada soma na ficha.
+  - *Pronto quando:* o dano bate com exemplos do Códice conferidos pelo dono.
+  - *Situação:* depende da F15.1. Exemplos de conferência a pedir ao dono.
+
+- [ ] **F15.4** Migração dos textos de bônus e ajustes em volta.
+  - *Escopo:* sugerir efeitos a partir dos textos que existem ("+300 CON", "+25%"), com confirmação do mestre item a item; o que não for lido fica como texto. Versões, importação por JSON (e o playbook), backup e liberação levam os efeitos. Ajuda, manuais e spec.
+  - *Pronto quando:* nenhum dado some e os textos não lidos ficam listados.
+  - *Situação:* depende da F15.1 e da F15.2.
