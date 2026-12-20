@@ -25,6 +25,8 @@ export const CAMPOS_BONUS_IMPORTACAO = [
   'acoes_rapidas',
   'acoes_turno',
 ] as const;
+// Alvos dos efeitos de equipamento (F15.4): atributos, passivos e dano.
+export const ALVOS_EFEITO_IMPORTACAO = [...CODIGOS_ATRIBUTO, ...CAMPOS_BONUS_IMPORTACAO, 'dano'] as const;
 export const CAMINHOS = [
   'manipulacao',
   'retencao',
@@ -221,6 +223,7 @@ export function validarFichaImportada(texto: string, opcoes: OpcoesValidacao = {
   if (dados.notas_mestre !== undefined && !ehTexto(dados.notas_mestre)) erro('"notas_mestre" precisa ser texto.');
 
   const itens = lista(dados.itens, 'itens', erro);
+  let totalEfeitos = 0;
   itens.forEach((it, i) => {
     const onde = `itens[${i + 1}]`;
     if (!ehObjeto(it)) return erro(`${onde} precisa ser um objeto.`);
@@ -230,6 +233,20 @@ export function validarFichaImportada(texto: string, opcoes: OpcoesValidacao = {
     opcional(it, 'bonus', ehTexto, `${onde}: "bonus" precisa ser texto, como "+25%".`, erro);
     if ((it.categoria ?? 'item') === 'item' && ((it.dado_arma ?? '') !== '' || (it.bonus ?? '') !== ''))
       erro(`${onde}: só equipamento tem "dado_arma" e "bonus". Use "categoria": "equipamento" ou tire os dois.`);
+    opcional(it, 'atributo_dano', (v) => v === null || v === '' || CODIGOS_ATRIBUTO.includes(v as CodigoAtributo),
+      `${onde}: "atributo_dano" é um de ${CODIGOS_ATRIBUTO.join(', ')}.`, erro);
+    const efeitos = lista(it.efeitos, `${onde}.efeitos`, erro);
+    totalEfeitos += efeitos.length;
+    if ((it.categoria ?? 'item') === 'item' && ((it.atributo_dano ?? '') !== '' || efeitos.length > 0))
+      erro(`${onde}: só equipamento tem "atributo_dano" e "efeitos". Use "categoria": "equipamento" ou tire os dois.`);
+    efeitos.forEach((ef, j) => {
+      const ondeEf = `${onde}.efeitos[${j + 1}]`;
+      if (!ehObjeto(ef)) return erro(`${ondeEf} precisa ser um objeto.`);
+      if (!ALVOS_EFEITO_IMPORTACAO.includes(ef.alvo as never))
+        erro(`${ondeEf}: "alvo" é um de ${ALVOS_EFEITO_IMPORTACAO.join(', ')}.`);
+      if (ef.tipo !== 'fixo' && ef.tipo !== 'percentual') erro(`${ondeEf}: "tipo" é "fixo" ou "percentual".`);
+      if (!ehNumero(ef.valor) || ef.valor === 0) erro(`${ondeEf}: "valor" precisa ser número diferente de zero.`);
+    });
     opcional(it, 'descricao_md', ehTexto, `${onde}: "descricao_md" precisa ser texto.`, erro);
     opcional(it, 'ativo', ehBooleano, `${onde}: "ativo" é true ou false.`, erro);
     opcional(it, 'visivel_ao_jogador', ehBooleano, `${onde}: "visivel_ao_jogador" é true ou false.`, erro);
@@ -253,6 +270,7 @@ export function validarFichaImportada(texto: string, opcoes: OpcoesValidacao = {
     { rotulo: 'Seções', quantidade: secoes.length },
     { rotulo: 'Entradas', quantidade: totalEntradas },
     { rotulo: 'Itens', quantidade: itens.length },
+    { rotulo: 'Efeitos de equipamento', quantidade: totalEfeitos },
   ];
   return {
     ok: true,

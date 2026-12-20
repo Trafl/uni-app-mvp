@@ -17,7 +17,9 @@ export const GUIA_ABAS = {
     'mostrar um NPC (ou partes dele) para um jogador específico.',
   armazem:
     'O armazém guarda os itens da campanha. Cadastre itens aqui e ' +
-    'distribua-os para as fichas pela aba Itens de cada personagem.',
+    'distribua-os para as fichas pela aba Itens de cada personagem. ' +
+    'Em cada equipamento, "Editar efeitos" cadastra os bônus que a ficha ' +
+    'calcula; o editor sugere efeitos lidos do texto do bônus.',
   lore:
     'A lore é a enciclopedia do mundo: monte a árvore de pastas e ' +
     'documentos, use a linha do tempo para ordenar por ano, busque ' +
@@ -39,7 +41,8 @@ export const GUIA_ABAS = {
     'Sua ficha de personagem: atributos, passivos, recursos, itens, ' +
     'relações e anotações. Use as sub-abas para navegar entre os blocos.',
   'itens-jogador':
-    'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades.',
+    'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades. ' +
+    'Os efeitos de um equipamento ativo (pílulas no item) entram sozinhos na ficha.',
   'conhecimentos-jogador':
     'Sua aba Lore: conhecimentos que você anotou e os documentos da lore que o mestre liberou para a sua ficha.',
   'relacoes-jogador':

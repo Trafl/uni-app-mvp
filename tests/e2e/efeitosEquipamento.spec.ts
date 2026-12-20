@@ -121,3 +121,50 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
     });
   }
 });
+
+// F15.4: o editor lê o texto do bônus e sugere efeitos; o mestre confirma um
+// a um, e o que não foi lido fica listado. O texto do bônus não muda.
+test('efeitos de equipamento: sugestões lidas do texto do bônus', async ({ browser }) => {
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA, 'Supabase local não configurado.');
+  test.setTimeout(90_000);
+
+  const tokenMestre = String((await sessaoLocal(MESTRE)).access_token);
+  const nome = `E2E Elmo F15 ${Date.now()}`;
+
+  try {
+    const contexto = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await entrar(contexto, MESTRE);
+    const mestre = await contexto.newPage();
+    await mestre.goto('/');
+    await expect(mestre.getByRole('button', { name: 'Mais opções' })).toBeVisible({ timeout: 20_000 });
+    await irPara(mestre, 'Armazém');
+    const form = mestre.locator('.form-item');
+    await form.locator('input').first().fill(nome);
+    await form.locator('select').first().selectOption('equipamento');
+    await form.getByLabel('Bônus').fill('+50 FOR, +2% redução física, +25%');
+    await form.getByRole('button', { name: 'Criar no armazém' }).click();
+
+    const item = mestre.locator('.aba-itens__item', { hasText: nome });
+    const efeitos = item.getByRole('group', { name: `Efeitos de ${nome}` });
+    await efeitos.getByRole('button', { name: 'Editar efeitos' }).click();
+    await expect(efeitos).toContainText('Não lido');
+    await expect(efeitos.locator('.efeitos-equipamento__nao-lido')).toContainText('+25%');
+
+    await efeitos.getByRole('button', { name: 'Adicionar +50 FOR' }).click();
+    await expect(efeitos.locator('.efeitos-equipamento__lista')).toContainText('+50 FOR');
+    // A sugestão aceita sai da lista; a outra continua.
+    await expect(efeitos.getByRole('button', { name: 'Adicionar +50 FOR' })).toHaveCount(0);
+    await efeitos.getByRole('button', { name: /^Adicionar \+2% Redução física/ }).click();
+    await expect(efeitos).toContainText('Tudo o que foi lido já está nos efeitos.');
+
+    // O texto do bônus continua igual.
+    await expect(item).toContainText('Bônus: +50 FOR, +2% redução física, +25%');
+    expect(await mestre.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await contexto.close();
+  } finally {
+    await fetch(`${SUPABASE_URL}/rest/v1/itens?nome=eq.${encodeURIComponent(nome)}`, {
+      method: 'DELETE',
+      headers: headersRest(tokenMestre),
+    });
+  }
+});

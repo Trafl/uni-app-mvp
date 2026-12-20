@@ -110,6 +110,7 @@ export function AbaArmazemMestre({ email }: { email: string }) {
                   nomeItem={item.nome}
                   atributoDano={item.atributo_dano}
                   efeitos={item.efeitos}
+                  textoBonus={item.bonus}
                   podeEditar
                   aoMudar={carregar}
                 />

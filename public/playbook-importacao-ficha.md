@@ -136,7 +136,9 @@ Bônus somados a um campo calculado, com a origem na nota. Ex.: Estamina +350 (A
 - `valor`: número, positivo ou negativo. Nas reduções, em pontos percentuais (aceita uma casa decimal).
 - `nota`: de onde vem o bônus.
 
-Só vale bônus **fixo sobre o total** de um desses campos. Bônus em atributo ("+10 FOR") já faz parte do `valor` do atributo. Se a ficha separar os dois, pergunte. Bônus de equipamento sobre dano vai no `bonus` do item, não aqui.
+Só vale bônus **fixo sobre o total** de um desses campos. Bônus em atributo ("+10 FOR") já faz parte do `valor` do atributo. Se a ficha separar os dois, pergunte.
+
+Bônus que vem de um **equipamento que está em `itens`** não entra aqui: vai nos `efeitos` daquele item (seção 3.10), e o app soma sozinho enquanto o equipamento estiver ativo. Nunca coloque o mesmo bônus nos dois lugares.
 
 ### 3.4 Maestrias (`maestrias`)
 
@@ -210,7 +212,14 @@ Exemplos de seção: Habilidades, Passivas, Tatuagens, Selos, Livros, Magias, De
 - `nome` (obrigatório).
 - `categoria`: `"item"` (padrão) ou `"equipamento"`. Equipamento é **arma, armadura ou escudo**.
 - `dado_arma`: só em equipamento; um dos dados da lista, ou vazio.
-- `bonus`: só em equipamento; texto, como `"+25%"`.
+- `bonus`: só em equipamento; texto livre, como está na ficha (`"+300 CON, +10% HP"`). Fica guardado como texto.
+- `atributo_dano`: só em equipamento (arma); o atributo do dano, um de `FOR`, `CON`, `DES`, `AGI`, `INT`, `VON`, `PER`, `CAR`.
+- `efeitos`: só em equipamento; lista dos bônus que o app calcula. Cada efeito é `{ "alvo", "tipo", "valor" }`:
+  - `alvo`: um dos oito atributos (`"CON"`), um dos campos da seção 3.3 (`"hp"`, `"reducao_fisica"`…) ou `"dano"`.
+  - `tipo`: `"fixo"` soma o valor; `"percentual"` é o valor em % da base (sem nenhum equipamento).
+  - `valor`: número diferente de zero, positivo ou negativo. Nas reduções e na velocidade, na unidade da tela: `2` em `reducao_fisica` é +2%, com `tipo: "fixo"`.
+  - Exemplos: "+300 CON" → `{ "alvo": "CON", "tipo": "fixo", "valor": 300 }`; "+10% de HP" → `{ "alvo": "hp", "tipo": "percentual", "valor": 10 }`; "+25% de dano" → `{ "alvo": "dano", "tipo": "percentual", "valor": 25 }`.
+  - Se não der para saber o alvo ("+25%" sozinho, "+3 defesa"), deixe só no `bonus` e **pergunte**. Os efeitos de dano só valem na ação com a arma e não mudam a ficha.
 - `descricao_md`: descrição em markdown.
 - `ativo`: `true` (padrão) se o item está com o personagem; `false` se está guardado ou inativo.
 - `visivel_ao_jogador`: só importa em NPC.
@@ -296,7 +305,8 @@ Liste para o mestre o que da ficha original ficou nesses grupos, para ele ajusta
 - [ ] Nenhum valor calculado (máximos, poder total) colocado em campo digitado.
 - [ ] No máximo 5 maestrias por atributo; Reset com `pontos: 0`; raridade sem acento.
 - [ ] Caminhos só da lista, cada um uma vez.
-- [ ] Item comum sem `dado_arma` e sem `bonus`.
+- [ ] Item comum sem `dado_arma`, `bonus`, `atributo_dano` e `efeitos`.
+- [ ] Bônus de equipamento em `efeitos` do item, e não repetido em `bonus` da ficha.
 - [ ] Nada inventado: toda informação veio da ficha ou de uma resposta do mestre.
 - [ ] Nada perdido: o que não tem campo foi para cabeçalho, seção ou anotações.
 - [ ] Sem a chave `duvidas`. Se ainda há dúvida, **não mande o JSON**: pergunte.
@@ -371,7 +381,9 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
       "nome": "Espada Longa",
       "categoria": "equipamento",
       "dado_arma": "D8",
-      "bonus": "+10%",
+      "bonus": "+10% de dano",
+      "atributo_dano": "FOR",
+      "efeitos": [{ "alvo": "dano", "tipo": "percentual", "valor": 10 }],
       "descricao_md": "",
       "ativo": true,
       "visivel_ao_jogador": false

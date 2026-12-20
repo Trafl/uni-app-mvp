@@ -227,6 +227,45 @@
   min-height: 44px;
 }
 
+/* Leitura do texto do bônus (F15.4): sugestões que o mestre confirma uma a uma. */
+.efeitos-equipamento__leitura {
+  display: grid;
+  gap: var(--espaco-2);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+
+.efeitos-equipamento__leitura-titulo,
+.efeitos-equipamento__nao-lido {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.efeitos-equipamento__nao-lido {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.efeitos-equipamento__sugestoes {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.efeitos-equipamento__sugestoes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.efeitos-equipamento__sugestoes .botao--pequeno {
+  min-height: 44px;
+}
+
 .efeitos-equipamento__ajuda {
   margin: 0;
   font-size: 0.8rem;

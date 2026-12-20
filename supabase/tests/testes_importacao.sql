@@ -71,7 +71,9 @@ select importar_ficha($j${
   "anotacoes": {"texto_md": "Desconfia de forasteiros."},
   "notas_mestre": "Sabe onde está o mapa.",
   "itens": [{"nome": "Lanterna Antiga", "categoria": "item"},
-            {"nome": "Arpão", "categoria": "equipamento", "dado_arma": "D8", "bonus": "+10%", "visivel_ao_jogador": true}]
+            {"nome": "Arpão", "categoria": "equipamento", "dado_arma": "D8", "bonus": "+10%", "visivel_ao_jogador": true,
+             "atributo_dano": "DES",
+             "efeitos": [{"alvo": "CON", "tipo": "fixo", "valor": 300}, {"alvo": "hp", "tipo": "percentual", "valor": 10}]}]
 }$j$::jsonb);
 select como_postgres();
 
@@ -115,6 +117,13 @@ select check_((select count(*) = 2 and bool_and(i.id ~ '^[A-Za-z0-9]{10}$') from
 select check_((select dado_arma = 'D8' and bonus = '+10%' and visivel_ao_jogador from itens i
                join personagens p on p.id = i.personagem_id where i.nome = 'Arpão' and p.nome = 'IMP Vigia do Farol'),
   'equipamento com dado e bônus');
+select check_((select i.atributo_dano = 'DES' from itens i
+               join personagens p on p.id = i.personagem_id where i.nome = 'Arpão' and p.nome = 'IMP Vigia do Farol'),
+  'equipamento com atributo do dano (F15.4)');
+select check_((select string_agg(e.alvo || ':' || e.tipo || ':' || e.valor::text, ',' order by e.ordem) = 'CON:fixo:300.00,hp:percentual:10.00'
+               from efeitos_item e join itens i on i.id = e.item_id join personagens p on p.id = i.personagem_id
+               where i.nome = 'Arpão' and p.nome = 'IMP Vigia do Farol'),
+  'efeitos do equipamento gravados na ordem (F15.4)');
 
 -- ---------- PC ----------
 select as_('imp.mestre@exemplo.com');
@@ -142,7 +151,7 @@ select check_(t_erro($q$select importar_ficha('{"formato":"unipolaris-ficha","ve
 select importar_ficha($j${"formato":"unipolaris-ficha","versao":1,"tipo":"PC","nome":"IMP Meu PC",
   "sistema":{"nivel":2,"classe_tipo":"magico"},"atributos":{"INT":{"valor":30,"dado":"D8"}},
   "maestrias":[{"nome":"Foco","atributo":"INT"}],
-  "itens":[{"nome":"IMP Cajado","categoria":"equipamento","dado_arma":"D6"}]}$j$);
+  "itens":[{"nome":"IMP Cajado","categoria":"equipamento","dado_arma":"D6","efeitos":[{"alvo":"INT","tipo":"fixo","valor":5}]}]}$j$);
 select check_(t_erro($q$select importar_ficha('{"formato":"unipolaris-ficha","versao":1,"tipo":"PC","nome":"IMP Segundo Meu"}')$q$),
   'jogador com PC ativo não importa outro');
 select como_postgres();
@@ -176,9 +185,14 @@ select check_(t_erro($q$select importar_ficha('{"formato":"unipolaris-ficha","ve
   'seis maestrias no mesmo atributo são recusadas');
 select check_(t_erro($q$select importar_ficha('{"formato":"unipolaris-ficha","versao":1,"tipo":"NPC","nome":"IMP Item Ruim","itens":[{"nome":"Pedra","categoria":"item","dado_arma":"D6"}]}')$q$),
   'item comum com dado de arma é recusado');
+select check_(t_erro($q$select importar_ficha('{"formato":"unipolaris-ficha","versao":1,"tipo":"NPC","nome":"IMP Efeito Ruim","itens":[{"nome":"Pedra","categoria":"item","efeitos":[{"alvo":"CON","tipo":"fixo","valor":1}]}]}')$q$),
+  'item comum com efeito é recusado (F15.4)');
+select check_(t_erro($q$select importar_ficha('{"formato":"unipolaris-ficha","versao":1,"tipo":"NPC","nome":"IMP Alvo Ruim","itens":[{"nome":"Anel","categoria":"equipamento","efeitos":[{"alvo":"sorte","tipo":"fixo","valor":1}]}]}')$q$),
+  'efeito com alvo desconhecido é recusado (F15.4)');
 select como_postgres();
 select check_(not exists (select 1 from personagens where nome in
-  ('IMP Sem Formato', 'IMP Atributo Ruim', 'IMP Caminho Ruim', 'IMP Seis Maestrias', 'IMP Item Ruim')),
+  ('IMP Sem Formato', 'IMP Atributo Ruim', 'IMP Caminho Ruim', 'IMP Seis Maestrias', 'IMP Item Ruim',
+   'IMP Efeito Ruim', 'IMP Alvo Ruim')),
   'nenhuma importação inválida deixou ficha pela metade');
 
 -- ---------- limpeza ----------
