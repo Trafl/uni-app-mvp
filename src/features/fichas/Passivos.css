@@ -77,6 +77,13 @@
   color: var(--texto-suave);
 }
 
+/* Origem dos efeitos de equipamento (F15.2). */
+.passivo-cartao__origens {
+  font-size: 0.75rem;
+  color: var(--destaque);
+  overflow-wrap: anywhere;
+}
+
 .passivo-cartao__barra {
   display: block;
   height: 8px;

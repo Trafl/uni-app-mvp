@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
 import { DADOS } from './regras/tabelas';
 import type { Passivos } from './regras/passivos';
+import type { AtributoComEfeitos } from './regras/efeitos';
 import { RadarAtributos } from './RadarAtributos';
 import './Atributos.css';
 
@@ -9,6 +10,8 @@ type Props = {
   personagemId: string;
   atributos: readonly AtributoFicha[];
   passivos: Passivos;
+  // Efeitos de equipamento por atributo (F15.2); o campo Valor segue sendo a base.
+  comEquipamento?: readonly AtributoComEfeitos[];
   onSalvo: (atributos: AtributoFicha[]) => void;
   readOnly?: boolean;
   /** Falso dentro de um painel da grade, que já mostra o título. */
@@ -38,7 +41,15 @@ function formatarMultiplicador(centesimos: number | null): string {
   return `×${(centesimos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 }
 
-export function EditorAtributos({ personagemId, atributos, passivos, onSalvo, readOnly = false, mostrarTitulo = true }: Props) {
+export function EditorAtributos({
+  personagemId,
+  atributos,
+  passivos,
+  comEquipamento,
+  onSalvo,
+  readOnly = false,
+  mostrarTitulo = true,
+}: Props) {
   const [rascunho, setRascunho] = useState<RascunhoAtributo[]>(() => paraRascunho(atributos));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -159,6 +170,18 @@ export function EditorAtributos({ personagemId, atributos, passivos, onSalvo, re
                 />
                 Principal
               </label>
+              {(() => {
+                const equip = comEquipamento?.find((e) => e.codigo === atributo.codigo);
+                if (!equip || equip.efeitos === 0) return null;
+                return (
+                  <p className="atributo-card__equipamento">
+                    Equipado: <strong>{equip.total.toLocaleString('pt-BR')}</strong>{' '}
+                    <span>
+                      ({equip.parcelas.map((p) => `${p.quantia < 0 ? '' : '+'}${p.quantia.toLocaleString('pt-BR')} ${p.origem}`).join(', ')})
+                    </span>
+                  </p>
+                );
+              })()}
               <div className="atributo-card__calc">
                 <span>Multiplicador {formatarMultiplicador(calc?.multiplicador ?? null)}</span>
                 <span>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { buscarItensFicha, EVENTO_ITENS_ALTERADOS, type ItemFicha } from './AbaItensFicha';
 import { Estado } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
+import { EfeitosEquipamento } from '../itens/EfeitosEquipamento';
 import '../itens/Itens.css';
 
 // Equipamentos ativos em leitura na aba Ficha (spec 6.10 e 5.13).
@@ -58,6 +59,14 @@ export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
               {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
               {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
             </p>
+            <EfeitosEquipamento
+              itemId={item.id}
+              nomeItem={item.nome}
+              atributoDano={item.atributo_dano}
+              efeitos={item.efeitos}
+              podeEditar={false}
+              aoMudar={() => {}}
+            />
           </li>
         ))}
       </ul>

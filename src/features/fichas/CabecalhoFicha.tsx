@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   buscarBonus,
+  buscarEfeitosAtivos,
   buscarFichaSistema,
   buscarMaestriasResumo,
   montarVisaoCalculo,
@@ -8,6 +9,7 @@ import {
   type FichaSistema,
 } from './calculo';
 import { buscarAtributos } from './atributos';
+import { useVersaoItens } from './versaoItens';
 import { aplicarAjuste, CAMPO_RECURSO, type RecursoAjuste } from './ajusteRapido';
 import { IconePixel } from '../../ui/IconePixel';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
@@ -49,6 +51,7 @@ export function CabecalhoFicha({
   const [recursoAjuste, setRecursoAjuste] = useState<RecursoAjuste>('hp');
   const [valorAjuste, setValorAjuste] = useState('');
   const [erro, setErro] = useState<string | null>(null);
+  const versaoItens = useVersaoItens(personagemId);
   const [salvando, setSalvando] = useState(false);
 
   // Ficha e máximos (com bônus manuais) pelo cálculo já existente em regras/.
@@ -59,10 +62,11 @@ export function CabecalhoFicha({
       buscarAtributos(personagemId),
       buscarBonus(personagemId),
       buscarMaestriasResumo(personagemId),
+      buscarEfeitosAtivos(personagemId),
     ])
-      .then(([dados, atributos, bonus, maestrias]) => {
+      .then(([dados, atributos, bonus, maestrias, efeitos]) => {
         if (!ativo || !dados) return;
-        const visao = montarVisaoCalculo({ sistema: dados, atributos, bonus, maestrias });
+        const visao = montarVisaoCalculo({ sistema: dados, atributos, bonus, maestrias, efeitos });
         const total = (campo: RecursoAjuste) => visao.linhas.find((l) => l.campo === campo)?.total ?? 0;
         setSistema(dados);
         setMaximos({ hp: total('hp'), estamina: total('estamina'), pm: total('pm') });
@@ -71,7 +75,7 @@ export function CabecalhoFicha({
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
       });
     return () => { ativo = false; };
-  }, [personagemId, recarga]);
+  }, [personagemId, recarga, versaoItens]);
 
   const podeEditar = papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC');
 

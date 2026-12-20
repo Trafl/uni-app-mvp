@@ -10,6 +10,8 @@ import {
   type ParcelaEfeito,
 } from './regras/efeitos';
 import { calcularPassivos, type Passivos } from './regras/passivos';
+
+export type { EfeitoEquipamento } from './regras/efeitos';
 import { calcularRecursos, type Recursos } from './regras/recursos';
 import type { AtributoEntrada, ClasseTipo, MaestriaEntrada } from './regras/tipos';
 import { TETO_PERCENTUAL } from './regras/tabelas';
@@ -124,6 +126,27 @@ export async function apagarBonus(id: string): Promise<void> {
   descartarLeiturasFicha();
   const { error } = await supabase.from('bonus_ficha').delete().eq('id', id);
   if (error) throw error;
+}
+
+// Efeitos dos equipamentos ativos na ficha (F15.2), com o nome do item como
+// origem. A RLS do item vale aqui: o jogador só recebe o que pode ver.
+export function buscarEfeitosAtivos(personagemId: string): Promise<EfeitoEquipamento[]> {
+  return compartilharLeitura(`efeitos_ativos:${personagemId}`, async () => {
+    const { data, error } = await supabase
+      .from('efeitos_item')
+      .select('alvo, tipo, valor, ordem, itens!inner(nome, ativo, categoria, personagem_id)')
+      .eq('itens.personagem_id', personagemId)
+      .eq('itens.ativo', true)
+      .eq('itens.categoria', 'equipamento')
+      .order('ordem');
+    if (error) throw error;
+    return (data ?? []).map((linha) => ({
+      alvo: linha.alvo as EfeitoEquipamento['alvo'],
+      tipo: linha.tipo === 'percentual' ? 'percentual' : 'fixo',
+      valor: Number(linha.valor),
+      origem: linha.itens.nome,
+    }));
+  });
 }
 
 export function buscarMaestriasResumo(personagemId: string): Promise<MaestriaResumo[]> {

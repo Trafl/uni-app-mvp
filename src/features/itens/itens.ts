@@ -1,5 +1,6 @@
 import { supabase } from '../../shared/supabase';
 import { buscarImagensItens, type ImagemItem } from './imagensItem';
+import { buscarEfeitosDosItens, type EfeitoItem } from './efeitosItem';
 
 // Itens (spec 6): ID aleatório de 10 caracteres, gerado no cliente e
 // validado no banco (itens.id: text check '^[A-Za-z0-9]{10}$', primary key).
@@ -23,6 +24,8 @@ export type NovoItem = {
   descricaoMd?: string;
   categoria: CategoriaItem;
   dadoArma?: string;
+  // Atributo do dano da arma (F15.2); só em equipamento.
+  atributoDano?: string;
   bonus?: string;
   // Ausente = armazém (só o mestre cria assim; o RLS bloqueia jogador).
   personagemId?: string;
@@ -39,6 +42,7 @@ export async function criarItem(novo: NovoItem): Promise<string> {
       descricao_md: novo.descricaoMd ?? '',
       categoria: novo.categoria,
       dado_arma: novo.categoria === 'equipamento' ? novo.dadoArma || null : null,
+      atributo_dano: novo.categoria === 'equipamento' ? novo.atributoDano || null : null,
       bonus: novo.categoria === 'equipamento' ? novo.bonus ?? '' : '',
       personagem_id: novo.personagemId ?? null,
     })
@@ -146,9 +150,11 @@ export type ItemArmazem = {
   nome: string;
   categoria: CategoriaItem;
   dado_arma: string | null;
+  atributo_dano: string | null;
   bonus: string;
   ativo: boolean;
   imagem: ImagemItem | null;
+  efeitos: EfeitoItem[];
 };
 
 // Armazém: itens sem dono. A policy de leitura só devolve tudo para o mestre;
@@ -156,7 +162,7 @@ export type ItemArmazem = {
 export async function buscarItensArmazem(): Promise<ItemArmazem[]> {
   const { data, error } = await supabase
     .from('itens')
-    .select('id, nome, categoria, dado_arma, bonus, ativo, midia_id')
+    .select('id, nome, categoria, dado_arma, atributo_dano, bonus, ativo, midia_id')
     .is('personagem_id', null)
     .order('nome')
     .order('id');
@@ -166,10 +172,16 @@ export async function buscarItensArmazem(): Promise<ItemArmazem[]> {
     nome: item.nome,
     categoria: (item.categoria === 'equipamento' ? 'equipamento' : 'item') as CategoriaItem,
     dado_arma: item.dado_arma,
+    atributo_dano: item.atributo_dano,
     bonus: item.bonus,
     ativo: item.ativo,
     midia_id: item.midia_id,
   }));
-  const imagens = await buscarImagensItens(itens);
-  return itens.map((item) => ({ ...item, imagem: imagens.get(item.id) ?? null }));
+  const equipamentos = itens.filter((item) => item.categoria === 'equipamento').map((item) => item.id);
+  const [imagens, efeitos] = await Promise.all([buscarImagensItens(itens), buscarEfeitosDosItens(equipamentos)]);
+  return itens.map((item) => ({
+    ...item,
+    imagem: imagens.get(item.id) ?? null,
+    efeitos: efeitos.get(item.id) ?? [],
+  }));
 }
