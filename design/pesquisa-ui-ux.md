@@ -2,6 +2,8 @@
 
 Pesquisa de 21/12/2026, para apoiar os itens visuais de [`plano/proximas-atualizacoes.md`](../plano/proximas-atualizacoes.md) (3 a 6, 8 e 9). Nada do app mudou.
 
+**Revisada no mesmo dia com as respostas do dono.** A direção visual foi aprovada, em pixel art, com o exemplo dele como referência (seções 7 e 8). O líquido fica no anel (seção 2). Os planetas da Energia giram e a galáxia passa a ser personalizável por personagem (seção 9). O markdown segue o padrão do Obsidian, com um botão para editar e outro para visualizar ([ajuda do Obsidian](https://help.obsidian.md/edit-and-read)).
+
 **Como foi feita:** os links foram abertos e conferidos em 21/12/2026. Alguns sites bloqueiam acesso automatizado (gameuidatabase.com, Bundlephobia, pkg-size); nesses casos o link existe, mas o conteúdo não foi lido. Os tamanhos de bibliotecas foram **medidos aqui** (bundle pronto via esm.sh/jsDelivr, com `gzip -9`, sem tree-shaking): são o **teto**. Quando a documentação oficial cita um número menor com tree-shaking, os dois aparecem.
 
 **Ponto de partida do app:** React + Vite PWA, uso principal no celular a 390 px; pixel art de JRPG de 16 bits (`IconePixel`, `pixelArte.ts`, `public/playbook-imagens.md`); paleta Sol (dourado) e Lua (violeta) em `src/ui/tokens.css`; duas eras (medieval e cósmica); modo sóbrio; CSS só com tokens. O E2E de desempenho (LCP da ficha) já está perto do limite de 2,5 s, então **nada novo pode pesar no carregamento inicial**.
@@ -66,7 +68,7 @@ Referência visual: os orbes de [Diablo IV](https://interfaceingame.com/games/di
 4. **Filtro SVG "goo"** (`feGaussianBlur` + `feColorMatrix`): orgânico, mas **caro no celular**. Evitar.
 5. **Canvas ou shader** (OGL, Pixi): só se um orbe for a peça central de uma tela.
 
-**Para o UniPolaris:** onda SVG (2) dentro do anel atual, com duas ondas sobrepostas em velocidades diferentes (dá profundidade), a altura mudando com transição e a barra fantasma por trás. Ondas param fora da tela (IntersectionObserver), com "reduzir movimento" e no modo sóbrio. Detalhe de pixel art: a onda pode ser desenhada em degraus de 2 px para parecer pixel.
+**Para o UniPolaris (decidido pelo dono: líquido, mantendo o anel):** onda SVG (2) dentro do anel atual, recortada por um [`clipPath`](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/clipPath) redondo, com duas ondas sobrepostas em velocidades diferentes (dá profundidade), a altura mudando com transição e a marca do nível anterior por trás (o mesmo princípio da barra fantasma). Ondas param fora da tela (IntersectionObserver), com "reduzir movimento" e no modo sóbrio. Detalhe de pixel art: a onda pode ser desenhada em degraus de 2 px para parecer pixel.
 
 ---
 
@@ -127,7 +129,7 @@ Versões e licenças conferidas no `package.json` de cada uma (dez/2026). "Medid
 
 ## 5. Imagens de fundo com licença conferida
 
-**Nenhuma imagem foi baixada nesta tarefa.** Motivo: a escolha do estilo dos fundos (pixel art × pintura/foto) e se eles seguem a era ainda é decisão do dono (item 6 do plano). Ao baixar, anotar fonte, autor, licença e data num `design/imagens/CREDITOS.md` e numa tela "Créditos" no Sistema, e salvar um print da página da licença (no OpenGameArt o autor pode mudar a licença depois).
+**Nenhuma imagem foi baixada nesta tarefa.** O dono já escolheu o estilo (pixel art, como o exemplo dele), mas nenhum pacote abaixo entrega sozinho cenas como as do exemplo: eles servem de complemento (objetos soltos, molduras, camadas de céu). O caminho principal para as cenas está na seção 8 ("Como produzir a arte"). Com a escolha do pixel art, as fotos do Webb (linha 10) e os fundos pintados (linha 4) ficam só como inspiração. Ao baixar qualquer pacote, anotar fonte, autor, licença e data num `design/imagens/CREDITOS.md` e numa tela "Créditos" no Sistema, e salvar um print da página da licença (no OpenGameArt o autor pode mudar a licença depois).
 
 | # | Imagem ou pack | Licença (conferida na página) | Para qual aba |
 |---|---|---|---|
@@ -149,7 +151,7 @@ Versões e licenças conferidas no `package.json` de cada uma (dez/2026). "Medid
 - **Unsplash:** uso grátis inclusive comercial, sem atribuição obrigatória, mas não pode revender a imagem sem modificação ([licença](https://unsplash.com/license)).
 - **Montagem do Armazém:** como nenhum pack tem "sala cheia de armaduras e baús" pronta, a proposta é compor o fundo 7 com os objetos 8 e 9 (ou gerar por script, como as eras). Se o gerador do Gemini voltar a funcionar com chave paga, ele também serve, seguindo o `playbook-imagens.md`.
 
-**Mistura de estilos:** foto do Webb e pixel art lado a lado tendem a brigar. Escolher um caminho: **pixel art em tudo** (1 a 3, 5 a 9, 11) ou **pintura/foto no céu** (10, ou 1 e 4) com a interface em pixel por cima.
+**Estilo decidido:** pixel art em tudo. Servem de complemento as linhas 1 a 3, 5 a 9 e 11.
 
 ---
 
@@ -168,39 +170,122 @@ Versões e licenças conferidas no `package.json` de cada uma (dez/2026). "Medid
 
 ---
 
-## 7. Proposta de direção visual: "observatório estelar"
+## 7. O exemplo do dono
 
-Uma mistura de dois mundos, que o app já tem (Sol e Lua, eras medieval e cósmica): **a interface é um instrumento antigo de observar o céu**, com latão dourado e vidro violeta, e o fundo é o universo de verdade, imenso e vivo.
+Imagem: [`design/referencias/2026-12-21-exemplo-pixel-art.jpg`](referencias/2026-12-21-exemplo-pixel-art.jpg). São quatro telas do app (Energia, Conhecimentos, Cadastrar jogador, Itens) redesenhadas em pixel art. O dono a mandou como o alvo: "olhe como é mais vivo e tem artes".
 
-1. **O fundo é o universo; os painéis são o instrumento.** Céu em três profundidades (muitas estrelas pequenas e frias longe, poucas grandes e quentes perto), uma nebulosa grande e difusa, movimento quase imperceptível. Os painéis ficam quase opacos, com moldura fina de 1 px e cantos com joia, como hoje, mas com **brilho** (luz dourada ou violeta) no lugar de sombra preta.
-2. **A cor é significado.** Base neutra em violeta escuro; dourado (Sol) para ação e destaque; violeta claro (Lua) para o místico e a energia; vermelho só para Vida e perigo; azul do PM vira token. Sem cores fixas fora dos tokens.
-3. **Pixel nítido, texto legível.** Pixel art em ícones, molduras, ilustrações e números grandes, sempre em escala inteira e `pixelated`. Corpo de texto sem efeito, 16 px ou mais.
-4. **Tudo responde, nada distrai.** Cada mudança de valor tem resposta curta (onda que sobe, rastro de dano, planeta que entra), em menos de 600 ms. O que se mexe sozinho (céu, galáxia, órbitas, líquido) é lento, para quando não está na tela, e desliga com "reduzir movimento" e no modo sóbrio.
-5. **Cada aba é um lugar.** Um fundo global que muda por aba (céu na ficha, sala de armas no armazém, biblioteca nos conhecimentos), trocado com um fade, sempre com véu para o texto.
+### O que deixa o exemplo vivo
+
+| Elemento do exemplo | No app hoje | Como trazer |
+|---|---|---|
+| Faixa de céu no alto, com a Lua crescente e o Sol nascendo atrás de um castelo | Céu de 5 pontinhos repetidos (`src/ui/Shell.css:4-12`) | Céu em camadas e a cena da aba (item 6 do plano) |
+| Nuvens violeta nos cantos | Não existe | Camada de nuvens, passando devagar |
+| Baú aberto brilhando ao lado do formulário de itens | Não existe | Peça de canto da aba Itens |
+| Moldura dourada fina com filigrana nos cantos | Moldura de 9 fatias por era, com joias nos cantos | Enriquecer o pacote de era em `design/pixel/gera_eras.py` |
+| Estrela dourada de 4 pontas nos títulos e nos botões principais | Não existe | Ícone `estrela-polar` em `pixelArte.ts`: é a Polaris do nome do app |
+| Botões em pílula violeta com borda dourada; campos com borda dourada fina | Botões e campos atuais, com cores fixas espalhadas | Tokens de botão e de campo |
+| Estandarte com o emblema do Sol no cabeçalho | `SeloFaccao` (selo pequeno) | Estandarte com o emblema da facção |
+
+### O que o exemplo ensina sobre composição
+
+- **A arte fica nas bordas e o centro fica calmo.** Nenhum texto do exemplo está sobre uma parte clara da arte. É a regra "fundo rico, painel calmo" da seção 1.
+- **O castelo do exemplo funciona, e o do app não.** No exemplo ele é paisagem: uma silhueta no horizonte, misturada ao céu e à luz do Sol. No app ele é um ícone de 48 px solto no canto do cabeçalho, sem cenário em volta, e por isso parece estranho (item 9 do plano: sai, junto com o planeta com anel da era cósmica).
+- **Sol e Lua aparecem juntos em toda tela.** É a identidade do UniPolaris, e a mesma ideia do ícone do app (item 1).
+
+### Cuidados ao levar para o app
+
+- **É uma imagem de conceito, não uma tela.** De perto, as letras estão borradas ("wican por nome") e os pixels são irregulares. A interface continua sendo HTML de verdade (texto nítido, leitor de tela, zoom); a arte entra atrás e em volta.
+- **No celular a 390 px quase não há margem.** A arte que no exemplo fica ao lado do conteúdo passa para uma faixa no alto da aba, atrás do título.
+- **Contraste:** texto dourado sobre nuvem clara não passa em 4,5:1. Os painéis precisam do fundo quase opaco.
+- **Peso:** cada cena é carregada só quando a aba abre, com até 60 KB.
+
+---
+
+## 8. Direção visual aprovada: "observatório estelar", em pixel art
+
+A interface é um instrumento antigo de observar o céu, em latão dourado e vidro violeta, e o fundo é o universo, imenso e vivo. Aprovada pelo dono em 21/12/2026, com o exemplo da seção 7 como alvo.
+
+1. **O fundo é o universo; a arte mora nas bordas; o centro é calmo.** Céu em três profundidades, nebulosa difusa, movimento quase imperceptível. Cenas em pixel art na faixa do alto e nos cantos. Painéis quase opacos, com moldura dourada fina e brilho no lugar de sombra preta.
+2. **Sol e Lua juntos são a marca.** No ícone do app, na navegação, nas cenas. A estrela polar de 4 pontas marca títulos e botões principais.
+3. **A cor é significado.** Base neutra em violeta escuro; dourado (Sol) para ação e destaque; violeta claro (Lua) para o místico; vermelho só para Vida e perigo; o azul do PM vira token. A única cor "pessoal" é a cor de energia do personagem, na galáxia dele.
+4. **Pixel nítido, texto legível.** Pixel art em ícones, molduras, cenas e números grandes, sempre em escala inteira e com `image-rendering: pixelated`. Corpo de texto sem efeito, 16 px ou mais.
+5. **Tudo responde, nada distrai.** Cada mudança de valor tem resposta curta (o líquido sobe, a marca do dano desce, o planeta entra), em menos de 600 ms. O que se mexe sozinho (céu, nuvens, galáxia, órbitas, ondas) é lento, para fora da tela e desliga com "reduzir movimento" e no modo sóbrio.
+6. **Cada aba é um lugar.** Um céu global e uma cena por aba, trocada com um fade.
+
+### Como produzir a arte
+
+Script desenha bem o que é geométrico; cenas ricas como o baú do exemplo pedem ilustração.
+
+| Camada | Quem faz | Como |
+|---|---|---|
+| Céu: degradê, 3 camadas de estrelas, cintilação, nebulosa | Script (Python, como `gera_eras.py` e `gera_galaxia.py`) | Estrelas espalhadas sem grade, na paleta dos tokens; imagens pequenas que se repetem sem padrão visível |
+| Nuvens e silhuetas simples (horizonte, castelo ao longe) | Script | Formas das primitivas de `gera_icones_v2.py`, com o sombreamento de 4 tons |
+| Cenas ricas (baú, sala de armas, estante, fogueira) | Ilustração feita com gerador de imagem, seguindo um playbook | Playbook de fundos, no molde do `public/playbook-imagens.md`: estilo, paleta, tamanho, zona livre no centro, modelo de pedido por aba |
+| Objetos soltos | Pacotes CC0 da seção 5 | Linhas 3, 8 e 9, redesenhados na paleta do app |
+
+**Ajuste de toda arte recebida** (um script novo, para a arte ficar pixel art de verdade e leve):
+1. Reduzir para a grade lógica (ex.: 480 px de largura para a faixa, 160 px para a peça de canto).
+2. Limitar às cores da paleta do app (até 32).
+3. Exportar em WebP sem perda, com transparência.
+4. No app, ampliar em múltiplos inteiros com `image-rendering: pixelated`.
+
+O gerador do Gemini que já existe (`design/pixel/gerador/gerar.mjs`) não serve enquanto a chave estiver no plano gratuito, que não gera imagens. Falta saber com que ferramenta o dono fez o exemplo.
 
 ### Recomendações em ordem
 
 | Prioridade | O quê | Item do plano |
 |---|---|---|
-| Alta, barato | Tokens de superfície e véu; trocar as ~190 cores fixas por tokens; conferir contraste 4,5:1 no pior trecho de cada fundo | 3 |
-| Alta | Céu em três camadas geradas por script (substitui os 5 pontinhos repetidos); depois, cintilação em canvas carregado sob demanda | 6 |
-| Alta | Líquido no anel de recurso (onda SVG + barra fantasma), só CSS/SVG | 5 |
-| Média | Órbitas com planetas girando e galáxia mais viva, só CSS | 4 |
-| Média | Fundos por aba com `data-destino`, View Transitions na troca e cache no service worker | 6 |
-| Média | `CampoMarkdown` "ver e tocar para editar", sem lib | 8 |
-| Baixa | AutoAnimate nas listas de itens e fichas; controle "Animações do fundo" | 13, 2 |
+| Alta, barato | Tirar o castelo e o planeta do cabeçalho; consertar o dado e o retrato | 9, 7 |
+| Alta | Rascunho da Ficha a 390 px com moldura, estrela polar, botões e uma cena, para o dono aprovar | 3 |
+| Alta | Céu em três camadas geradas por script, no lugar dos 5 pontinhos | 6 |
+| Alta | Líquido no anel de recurso (onda SVG e marca do nível anterior), só CSS e SVG | 5 |
+| Média | Planetas girando e galáxia mais viva, só CSS | 4a |
+| Média | Tokens de superfície; trocar as ~190 cores fixas por tokens; conferir contraste | 3 |
+| Média | Playbook de fundos, script de ajuste e cenas por aba, com cache no service worker | 6 |
+| Média | `CampoMarkdown` com Editar / Visualizar, sem lib | 8 |
+| Média | Galáxia personalizada: primeiro as cores, depois a forma | 4b |
+| Baixa | AutoAnimate nas listas de itens e fichas | 13, 2 |
 | Futuro | Nebulosa procedural com OGL, só se o dono quiser e carregada sob demanda | 6 |
 
-## Decisões que precisam do dono
+---
 
-1. Aprova a direção "observatório estelar"?
-2. Fundos em **pixel art** ou **pintura/foto** (Webb)? E seguem a era (medieval × cósmica)?
-3. Aceita só CSS/SVG como base, sem lib de animação nova por enquanto?
-4. Quer o controle "Animações do fundo" além do modo sóbrio?
-5. Posso baixar os packs CC0 escolhidos e criar o arquivo de créditos na tarefa de fundos?
+## 9. Galáxia personalizada: notas técnicas
+
+Pedido do dono: a galáxia é o núcleo de cada personagem, e cada um deve poder personalizar a sua, a partir das cores de energia.
+
+### Cores
+
+- Hoje a galáxia usa 7 variáveis CSS (`src/features/fichas/Energia.css:17-23`). A ideia é guardar de 1 a 3 cores por personagem (núcleo, braços, brilho) e derivar as 7 com [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix): mais clara para o centro, mais escura para a borda.
+- **Para a cor nunca sumir no fundo escuro:** a pessoa escolhe só o **tom**, e o app fixa a claridade e a intensidade numa faixa segura. O espaço de cor [`oklch()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch) serve para isso: mudar o tom não muda a claridade percebida, então o contraste fica garantido para qualquer escolha.
+- A cor não carrega regra de jogo (categoria e nível continuam escritos ao lado), então quem não distingue cores não perde informação.
+
+### Forma
+
+- Braço de galáxia é uma **espiral logarítmica**: a distância do centro cresce a cada volta numa proporção fixa. Com três números (quantos braços, quão aberta, quantas estrelas) dá para variar muito o desenho.
+- O cálculo que hoje está em `design/energia/gera_galaxia.py` (formas fixas em `galaxiaArte.ts`) passa para o app, com uma **semente**: um gerador pequeno de números "sorteados" que, com a mesma semente, devolve sempre a mesma sequência. Mesma semente, mesmo desenho, em qualquer aparelho.
+- **Semente padrão = id do personagem.** Toda galáxia nasce única sem ninguém configurar; o botão "sortear outra" troca a semente.
+- A categoria (D a S) continua escolhendo quais camadas aparecem; o nível continua acendendo órbitas.
+
+### Desempenho e testes
+
+- O desenho é recalculado só quando um controle muda (não a cada quadro) e continua em SVG, com 90 a 150 formas pequenas. O movimento anima só o `transform` do grupo, sem filtro de desfoque.
+- Testes: a mesma semente gera o mesmo desenho; cor fora da faixa segura é corrigida; "reduzir movimento" para tudo; o texto acessível não muda.
+
+---
+
+## Decisões do dono
+
+**Resolvidas em 21/12/2026:** direção "observatório estelar" aprovada; pixel art em tudo, como o exemplo; líquido no anel; planetas giram; galáxia personalizável; markdown com Editar / Visualizar.
+
+**Em aberto** (lista completa no fim de [`plano/proximas-atualizacoes.md`](../plano/proximas-atualizacoes.md)):
+1. Com que ferramenta o exemplo foi feito, e se ela gera as cenas por aba seguindo um playbook.
+2. Se as cenas mudam com a era (medieval × cósmica).
+3. Galáxia: cores livres ou lista do sistema; uma cor ou três; se a forma também é personalizável.
+4. Se o app pode seguir só com CSS e SVG, sem lib de animação nova por enquanto (recomendação da seção 4).
 
 ## Pontos não conferidos
 
 - O clima visual do pack de castelo da CraftPix e do pack Void da Foozle não foi conferido em tela; abrir as páginas antes de escolher.
-- Os tamanhos do Bundlephobia não foram lidos (bloqueio anti-robô); os números acima são medições próprias, sempre o teto.
+- Os tamanhos do Bundlephobia não foram lidos (bloqueio anti-robô); os números da seção 4 são medições próprias, sempre o teto.
 - O tamanho "modular" do anime.js vem de fonte de terceiros, não conferida.
+- Os links acrescentados na revisão (MDN e ajuda do Obsidian) só foram testados quanto a abrir; o conteúdo citado vem de conhecimento geral.
