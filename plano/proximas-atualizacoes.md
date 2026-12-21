@@ -1,6 +1,6 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21/12/2026, **revisados no mesmo dia com as respostas dele**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto, o esforço e o que ainda falta decidir.
+Pedidos do dono em 21/12/2026, **revisados duas vezes no mesmo dia com as respostas dele**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
@@ -11,57 +11,63 @@ Pedidos do dono em 21/12/2026, **revisados no mesmo dia com as respostas dele**.
 
 ## Resumo
 
-| # | Item | ID sugerido | Esforço | Mexe no banco? | Situação |
-|---|---|---|---|---|---|
-| 1 | Ícone do app (Sol e Lua juntos) | F16.3 | P a M | Não | Pronto para virar tarefa (o dono escolhe entre 3 rascunhos) |
-| 2 | Aba de arquivados e apagar PC | F17.1 | M | Sim | Pronto para virar tarefa |
-| 3 | Direção visual em pixel art | F16.4 | M a G | Não | Direção aprovada; começa por um rascunho da Ficha |
-| 4a | Energia em movimento | F16.5 | P a M | Não | Pronto para virar tarefa |
-| 4b | Galáxia personalizada por personagem | F16.11 | M a G | Sim | Falta decidir (cores e forma) |
-| 5 | Vida, Estamina e PM como líquido, no anel | F16.6 | M | Não | Pronto para virar tarefa |
-| 6 | Cenas de fundo por aba e céu estrelado | F16.7 | M (+ arte) | Não | Falta decidir quem produz a arte |
-| 7 | Enquadramento: dado "D4" e retrato | F16.8 | P | Não | Pronto para virar tarefa |
-| 8 | Markdown com Editar / Visualizar | F16.9 | M | Não | Pronto para virar tarefa |
-| 9 | Tirar o castelo e o planeta do cabeçalho | F16.10 | P | Não | Pronto para virar tarefa |
-| 10 | PC não vê a própria ameaça | F17.2 | P | Não | Pronto para virar tarefa |
-| 11 | Aba Pets | F17.3 | G | Sim | Conteúdo decidido; faltam regras (quem cria, quantos) |
-| 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Pronto para virar tarefa (depois da F12.7) |
-| 13 | Apagar itens e equipamentos | F17.5 | M | Sim | Pronto para virar tarefa |
+**Todos os itens estão decididos e podem virar tarefa em `plano/tarefas.md`.**
 
-## O que o dono decidiu (21/12/2026)
+| # | Item | ID sugerido | Esforço | Mexe no banco? | Observação |
+|---|---|---|---|---|---|
+| 1 | Ícone do app (Sol e Lua juntos) | F16.3 | P a M | Não | O dono escolhe entre 3 rascunhos, dentro da tarefa |
+| 2 | Aba de arquivados, marca de morto e apagar PC | F17.1 | M | Sim | Usa o diálogo do item 13 |
+| 3 | Direção visual em pixel art | F16.4 | M a G | Não | Começa por um rascunho da Ficha, que o dono aprova |
+| 4a | Energia em movimento | F16.5 | P a M | Não | |
+| 4b | Cores de energia na galáxia do PC | F16.11 | M | Sim | |
+| 5 | Vida, Estamina e PM como líquido, no anel | F16.6 | M | Não | |
+| 6 | Cenas de fundo por aba e por era, e céu estrelado | F16.7 | M (+ arte) | Não | A arte vem do dono, pelo playbook de fundos |
+| 7 | Enquadramento: dado "D4" e retrato | F16.8 | P | Não | |
+| 8 | Markdown com Editar / Visualizar | F16.9 | M | Não | |
+| 9 | Tirar o castelo e o planeta do cabeçalho | F16.10 | P | Não | |
+| 10 | PC não vê a própria ameaça | F17.2 | P | Não | |
+| 11 | Aba Pets | F17.3 | G | Sim | Depois do 12 (o pet tem Raça) |
+| 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Depois da F12.7 (as duas mexem na importação) |
+| 13 | Apagar itens e equipamentos | F17.5 | M | Sim | Cria o diálogo de confirmação |
+
+## O que o dono decidiu (21/12/2026, nas duas rodadas de respostas)
 
 | # | Decisão |
 |---|---|
-| 1 | O ícone junta o Sol e a Lua do app: "aqui é UniPolaris". |
-| 2 | Arquivado e morto são a mesma coisa. O problema é que o morto ainda aparece como vivo e confunde os jogadores: quer uma aba só de arquivados. Ao arquivar, o mestre responde na hora se tira os itens. Ao apagar um arquivado, os itens voltam ao armazém. |
-| 3 | Direção visual aprovada ("acho que sim"), em pixel art, viva e com artes, como o exemplo enviado. |
-| 4 | Os planetas podem girar. A galáxia é o núcleo de cada personagem, e os personagens têm cores de energia: cada um deve poder personalizar a sua. |
+| 1 | O ícone junta o Sol e a Lua do app: "aqui é UniPolaris". O caminho dos 3 rascunhos está aprovado. |
+| 2 | Arquivado e morto são a mesma coisa. O morto ainda aparece como vivo e confunde os jogadores: quer uma aba só de arquivados. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao arquivar, o mestre responde na hora se tira os itens. Ao apagar um arquivado, os itens voltam ao armazém. |
+| 3 | Direção visual aprovada, em pixel art, viva e com artes, como o exemplo enviado. |
+| 4 | Os planetas podem girar. A galáxia é o núcleo de energia do personagem. As cores são livres, até 3, podendo repetir; o sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC. |
 | 5 | Quer o líquido. Fica no anel por enquanto. |
-| 6 | Fundos em pixel art, como o exemplo. |
+| 6 | Fundos em pixel art, como o exemplo, que foi feito numa IA gratuita (Claude ou GPT). As cenas podem mudar com a era. |
 | 8 | Padrão do Obsidian: um botão para editar e outro para visualizar. |
 | 9 | A "lua" é o desenho que aparece ao lado dos anéis de Vida, Estamina e PM. |
-| 11 | O pet tem atributos, energia, habilidades, Vida (HP) e PM. |
+| 11 | O pet é como outro NPC: tem vida, objetivos e atributos próprios. Só que fica ligado a um PC, e o dono desse PC e o mestre podem alterar o pet. Tem todos os atributos, energia e habilidades, mais nível, raça, retrato e ícone. Jogador e mestre criam. Um PC pode ter vários. |
 | 12 | Raça é texto livre. |
-| 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém. |
+| 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém, e ele pode pegar de volta. |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
-O dono não respondeu estes pontos; o plano segue com a opção mais simples.
+Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 
-- **9:** o desenho sai nas duas eras (o castelo da medieval e o planeta com anel da cósmica).
-- **10:** some só o nível e a cor de ameaça do próprio PC; o número "Poder total" continua.
+- **2:** não há "Desarquivar". A aba se chama "Arquivados".
+- **4b:** quem não escolher cores continua com a galáxia de hoje. NPC e pet ficam com as cores padrão por enquanto.
+- **5:** as cores continuam (Vida vermelha, Estamina dourada, PM azul).
+- **6:** a lista de cenas por aba do item 6 vale como ponto de partida. A era medieval vem primeiro; enquanto a cósmica não tiver a sua cena, usa a da medieval.
 - **7:** o retrato é centralizado no rosto automaticamente, sem tela de recorte.
 - **8:** o campo abre em Visualizar quando já tem texto e em Editar quando está vazio.
-- **12:** Raça vale para PC e NPC, aparece como pílula ao lado da Classe e não dá bônus.
-- **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer.
-- **5:** as cores continuam (Vida vermelha, Estamina dourada, PM azul).
+- **9:** o desenho sai nas duas eras (o castelo da medieval e o planeta com anel da cósmica).
+- **10:** some só o nível e a cor de ameaça do próprio PC; o número "Poder total" continua.
+- **11:** só PC tem pet. O pet aparece para o dono do PC, para o mestre e para quem já pode ler a ficha desse PC. Ele não entra nas listas de personagens, na ameaça nem no chat, e não tem itens, anotações nem versões por enquanto. Tem a classe (Físico ou Mágico) junto com o nível, porque o cálculo de Vida, Estamina e PM depende dela.
+- **12:** Raça vale para PC, NPC e pet, aparece como pílula ao lado da Classe e não dá bônus.
+- **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer; o mestre não recebe aviso quando um jogador devolve um item.
 
 ## Ordem sugerida
 
-1. **Rápidos e sem dúvida:** 7 (dado e retrato), 10 (ameaça), 9 (tirar castelo e planeta), 1 (ícone).
-2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 também usa), 2 (arquivados), 12 (raça, depois que a F12.7 entrar, porque as duas mexem na importação).
-3. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas por aba).
-4. **Grandes:** 4b (galáxia personalizada) e 11 (pets). O 4b vem antes: o pet reaproveita a galáxia.
+1. **Rápidos:** 7 (dado e retrato), 10 (ameaça), 9 (tirar castelo e planeta), 1 (ícone).
+2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 e o 11 também usam), 2 (arquivados), 12 (raça, depois que a F12.7 entrar).
+3. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
+4. **Grandes:** 4b (cores de energia) e 11 (pets, depois do 12).
 
 ---
 
@@ -88,36 +94,36 @@ O dono não respondeu estes pontos; o plano segue com a opção mais simples.
 
 **Esforço:** P a M.
 
-**Falta decidir:** qual das 3 composições (a escolha acontece no rascunho da própria tarefa).
+**Falta decidir:** nada. O dono aprovou o caminho; a escolha entre as 3 composições acontece no rascunho da própria tarefa.
 
 ---
 
-## 2. Aba de arquivados, pergunta dos itens e apagar PC
+## 2. Aba de arquivados, marca de morto e apagar PC
 
-**Decidido:** arquivado e morto são o mesmo estado. Os arquivados ficam numa aba só deles. Ao arquivar, o mestre responde na hora se tira os itens. Ao apagar um arquivado, os itens voltam ao armazém.
+**Decidido:** arquivado e morto são o mesmo estado. Os arquivados ficam numa aba só deles. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao marcar a morte, o mestre responde na hora se tira os itens. Ao apagar um arquivado, os itens voltam ao armazém.
 
 **Onde está hoje:**
-- **Por que o morto parece vivo (lado do jogador):** `listarPcsJogador` (`src/features/fichas/npcsJogador.ts:83-92`) busca todos os PCs e nem lê o campo `ativo`. `AbaPersonagensJogador.tsx:84-94` mostra todos na mesma lista "Jogadores", sem marca. Ao abrir, `FichaPcLiberada.tsx:87-96` também não diz que a ficha está arquivada.
+- **Por que o morto parece vivo (lado do jogador):** `listarPcsJogador` (`src/features/fichas/npcsJogador.ts:83-92`) busca todos os PCs e nem lê o campo `ativo`. `AbaPersonagensJogador.tsx:84-94` mostra todos na mesma lista "Jogadores", sem marca. Ao abrir, `FichaPcLiberada.tsx:87-96` também não diz que a ficha é de um morto.
 - **Lado do mestre:** `AbaFichasMestre.tsx:198-211` mostra "Fichas ativas" e "Fichas arquivadas" na mesma página, uma embaixo da outra. A única ação é "Marcar como morto" (`:76-87`), com a caixa cinza do sistema.
 - **A pergunta dos itens já existe, mas não na hora:** `marcar_morte_pc` (`supabase/migrations/20261212100500_funcoes_operacao.sql:54-76`) arquiva e abre uma pendência em `pendencias_mestre`. `decidir_pendencia_itens` (`:80-100`) aceita `retirar` (voltam ao armazém) ou `deixar`. Só que a tela ignora o retorno (`AbaFichasMestre.tsx:81`), e a pergunta aparece depois, numa lista na tela inicial do mestre (`auth/TelaCadastroJogadores.tsx:165-195`).
 - **Apagar PC não existe na interface.** O banco deixa o mestre apagar (`personagens_apagar`, `20261212100300_rls.sql:83-84`), mas falha se o PC tiver itens: `itens.personagem_id` é `on delete restrict` (`20261212100000_tipos_tabelas.sql:158`). As outras 19 tabelas ligadas ao personagem apagam junto (`on delete cascade`).
 - A ficha arquivada é legível por todos os jogadores, inteira (`20261217091000_ficha_arquivada.sql`). Isso continua.
 
 **Como fazer:**
-- **Jogador:** terceira pílula **"Arquivados"** em `AbaPersonagensJogador`; "Jogadores" passa a mostrar só os ativos. A ficha arquivada abre com um selo "Arquivado" bem visível e o retrato esmaecido. As Relações já sabem se o alvo está ativo (`relacoes.ts:44-59`): mostrar a mesma marca lá.
+- **Marca de morto:** ícone novo `caveira` em pixel art (`src/ui/pixelArte.ts`, gerado por `design/pixel/gera_icones_v2.py`; nada de emoji). Ele aparece, sempre com a palavra "Morto" ao lado:
+  - no cabeçalho da ficha, como selo, com o retrato esmaecido e sem cor;
+  - em cada linha da aba Arquivados, do jogador e do mestre;
+  - nas Relações, que já sabem se o alvo está ativo (`relacoes.ts:44-59`).
+- **Jogador:** terceira pílula **"Arquivados"** em `AbaPersonagensJogador`; "Jogadores" passa a mostrar só os vivos.
 - **Mestre:** pílulas **"Ativas | Arquivadas"** em `AbaFichasMestre`, no lugar das duas listas empilhadas.
-- **Arquivar com a pergunta na hora:** o diálogo de confirmação (item 13) mostra quantos itens o PC tem e três saídas: "Arquivar e devolver os itens ao armazém", "Arquivar e deixar os itens na ficha", "Cancelar". Uma RPC nova `arquivar_pc(personagem, itens)` faz as duas coisas de uma vez (se o app fechar no meio, não sobra pendência). A lista de pendências da tela inicial continua para os casos antigos.
+- **"Marcar como morto" com a pergunta na hora:** o diálogo de confirmação (item 13) mostra quantos itens o PC tem e três saídas: "Marcar como morto e devolver os itens ao armazém", "Marcar como morto e deixar os itens na ficha", "Cancelar". Uma RPC nova faz as duas coisas de uma vez (se o app fechar no meio, não sobra pendência). A lista de pendências da tela inicial continua para os casos antigos.
 - **Apagar (só na aba Arquivadas):** RPC `apagar_pc(personagem)`: só o mestre, só PC arquivado; devolve os itens ao armazém (`personagem_id = null`) e apaga o personagem. Confirmação forte: digitar o nome do PC, com o aviso de que não tem volta.
 - A decisão 86 da spec ("o certo é arquivar") ganha o complemento: apagar só a partir dos arquivados.
-- Testes SQL (`supabase/tests`): jogador não arquiva nem apaga; apagar PC ativo falha; apagar devolve os itens. E2E: arquivar com cada resposta dos itens; o jogador vê o PC só em "Arquivados"; apagar some das duas listas.
+- Testes SQL (`supabase/tests`): jogador não marca morte nem apaga; apagar PC ativo falha; apagar devolve os itens. E2E: marcar morte com cada resposta dos itens; o jogador vê o PC só em "Arquivados", com a caveira; apagar some das duas listas.
 
-**Pronto quando:** um PC arquivado não aparece mais junto dos vivos para ninguém; o mestre responde sobre os itens no próprio ato de arquivar; apagar um arquivado devolve os itens ao armazém.
+**Pronto quando:** um PC morto não aparece mais junto dos vivos para ninguém e é reconhecido de relance pela caveira; o mestre responde sobre os itens no próprio ato; apagar um arquivado devolve os itens ao armazém.
 
-**Esforço:** M (uma migração com 2 RPCs, 3 telas, testes).
-
-**Falta decidir:**
-1. O botão continua "Marcar como morto" ou vira "Arquivar"?
-2. Quer um "Desarquivar", para corrigir um engano? Hoje não existe como voltar atrás. Se sim, ele respeita a regra de um PC ativo por jogador.
+**Esforço:** M (uma migração com 2 RPCs, um ícone, 3 telas, testes).
 
 ---
 
@@ -181,38 +187,29 @@ O modo sóbrio continua desligando ornamentos e movimento.
 
 ---
 
-## 4b. Galáxia personalizada: o núcleo de cada personagem
+## 4b. Cores de energia: a galáxia como núcleo do personagem
 
-**Decidido:** a galáxia representa o núcleo do personagem, e os personagens têm cores de energia. Cada um deve poder personalizar a sua.
+**Decidido:** a galáxia é o núcleo de energia do personagem. As cores são livres, até 3, e podem se repetir. O sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC.
 
 **Onde está hoje:**
 - Não existe cor de energia nos dados. `ficha_sistema` tem `nivel_energetico`, `categoria_energia` e `polaridade` (`supabase/migrations/20261216091000_ficha_sistema_bonus.sql:16-21`).
-- As cores da galáxia já são 7 variáveis CSS (`Energia.css:17-23`: centro, meio, borda, ponta, halo e duas de estrelas), trocadas hoje pela polaridade (`:27-45`). Personalizar cor é preencher essas variáveis com as cores do personagem.
-- As formas (braços, estrelas) são fixas e iguais para todos: saem de `design/energia/gera_galaxia.py` com semente fixa e ficam em `galaxiaArte.ts`.
+- As cores da galáxia já são 7 variáveis CSS (`src/features/fichas/Energia.css:17-23`: centro, meio, borda, ponta, halo e duas de estrelas), trocadas hoje pela polaridade (`:27-45`). Pôr a cor do personagem é preencher essas variáveis.
+- As formas (braços, estrelas) são fixas, em `galaxiaArte.ts`. Elas não mudam.
 
-**Como fazer, em duas etapas:**
+**Como fazer:**
+- **Banco:** três campos de cor em `ficha_sistema`, cada um com o código da cor (hexadecimal, como `#8B6CFF`), conferido pelo banco. Vazios = galáxia de hoje.
+- **O que cada cor pinta:** a 1ª é o **núcleo** (centro e meio), a 2ª são os **braços** (borda e pontas), a 3ª é o **brilho** (halo e estrelas). Repetir a mesma cor nas três dá uma galáxia de um tom só. Os tons intermediários a tela calcula.
+- **Tela:** no painel de Energia da ficha de PC, três seletores de cor, com o desenho mudando ao vivo, atalhos com as cores do app e um botão "Voltar ao padrão".
+- **Para a galáxia nunca sumir:** o código escolhido é guardado como está. Se a cor for escura demais para o fundo, a tela clareia **só no desenho**, e a prévia já mostra assim.
+- **Polaridade:** com cores próprias, ela muda só o sentido do giro (positiva no horário, negativa no anti-horário, como hoje). Sem cores próprias, continua pintando como hoje.
+- **Regra do jogo igual:** a categoria continua dizendo o quanto a galáxia está completa (D a S), e o nível continua acendendo órbitas.
+- **Quem edita e quem vê:** quem pode editar a ficha (`pode_editar_ficha`); quem pode ler a ficha vê as cores (mesma regra de `sistema_ler`). Só a ficha de PC mostra os seletores.
+- **Versões e backup:** entram sozinhos (`salvar_versao` grava a linha inteira); `restaurar_versao` só aplica as cores se a versão tiver os campos, como foi feito com a facção (`20261224000000_faccao_ficha.sql`). A importação não muda.
+- Testes: as 3 cores viram as 7 variáveis; cor escura é clareada no desenho; campos vazios dão o desenho de hoje; a polaridade inverte o giro e não a cor; some no modo sóbrio; o texto acessível não muda.
 
-*Etapa 1, cores (M):*
-- Coluna nova em `ficha_sistema` (ex.: `galaxia jsonb`, nula = desenho de hoje) com até 3 cores: **núcleo**, **braços** e **brilho** (halo e estrelas). As 7 variáveis saem dessas 3 (mais claras e mais escuras, com `color-mix`).
-- Editor "Minha galáxia" no painel de Energia, com o desenho mudando ao vivo enquanto se escolhe.
-- Para a galáxia nunca ficar invisível no fundo escuro: escolhe-se o **tom** (roda de cores ou uma lista), e o app fixa a claridade numa faixa segura.
-- Quem pode editar a ficha edita a galáxia (`pode_editar_ficha`); quem pode ler a ficha vê (mesma regra de `sistema_ler`). Entra sozinha nas versões (`salvar_versao` grava a linha inteira); `restaurar_versao` só aplica se a versão tiver o campo, como foi feito com a facção (`20261224000000_faccao_ficha.sql`).
+**Pronto quando:** o dono de um PC escolhe até 3 cores e a galáxia muda na hora; a escolha fica guardada e volta ao reabrir; dois PCs com cores diferentes têm galáxias diferentes; nenhuma escolha deixa a galáxia invisível.
 
-*Etapa 2, forma (M):*
-- O cálculo das formas sai do Python e vai para o app (TypeScript), com uma **semente**: a mesma semente dá sempre o mesmo desenho. A semente padrão vem do id do personagem, então **toda galáxia já nasce única**, mesmo sem ninguém mexer.
-- Controles: número de braços (2 a 5), espiral mais aberta ou mais fechada, quantidade de estrelas, e um botão "sortear outra".
-- A regra do jogo não muda: a **categoria** continua dizendo o quanto a galáxia está completa (D a S) e o **nível** continua acendendo órbitas. A personalização é só aparência.
-
-**Pronto quando:** dois personagens com a mesma categoria têm galáxias visivelmente diferentes; o dono da ficha muda as cores e vê na hora; a cor escolhida sempre passa no contraste; versões e backup guardam a escolha.
-
-**Esforço:** M (só cores) a G (cores e forma).
-
-**Falta decidir:**
-1. As cores são livres ou saem de uma lista de cores de energia do sistema? Se existe a lista, mande.
-2. Uma cor só (o app deriva o resto) ou até três (núcleo, braços, brilho)?
-3. Personalizar só as cores, ou a forma também (etapa 2)?
-4. Hoje a polaridade muda as cores (positiva = toda do Sol, negativa = toda da Lua). Com cor própria, a polaridade passa a mudar só o sentido do giro?
-5. A cor de energia aparece em mais algum lugar (ex.: brilho em volta do retrato, anel de PM)?
+**Esforço:** M (uma migração, seletores, testes).
 
 ---
 
@@ -243,52 +240,52 @@ O modo sóbrio continua desligando ornamentos e movimento.
 
 ---
 
-## 6. Cenas de fundo por aba e céu estrelado
+## 6. Cenas de fundo por aba e por era, e céu estrelado
 
-**Decidido:** fundos em pixel art, vivos e com artes, como o exemplo.
+**Decidido:** fundos em pixel art, vivos e com artes, como o exemplo. O exemplo foi feito numa IA gratuita (Claude ou GPT). As cenas podem mudar com a era.
 
 **Onde está hoje:**
 - Um fundo só para tudo: o céu do `.shell` (`src/ui/Shell.css:4-12`) e o brilho do `body` (`src/app.css:13-20`). `FichaCompleta` é transparente (`FichaCompleta.css:7`).
 - Destinos em `src/ui/destinos.ts` (rótulos em `Shell.tsx:19-32`). Jogador: ficha, itens, conhecimentos, chat, relações, anotações, personagens, sistema. Mestre: fichas, lore, chat, guia, armazém, sistema.
-- O `Shell` já recebe `destinoAtual` (`Shell.tsx:137,166,211,221`).
+- O `Shell` já recebe `destinoAtual` (`Shell.tsx:137,166,211,221`), e a era já está em `data-era` na página (`src/features/aparencia/aparencia.ts`).
 
 **Como fazer:** três camadas, da mais funda para a mais próxima.
 1. **Céu (global, gerado por script, animado):** degradê violeta, 3 camadas de estrelas (muitas pequenas e frias ao fundo, poucas grandes e quentes na frente) que não repetem em grade, algumas cintilando, e uma nebulosa difusa. Substitui os 5 pontinhos.
-2. **Cena da aba (arte em pixel):** como no exemplo, a arte fica **nas bordas**. Uma faixa no alto, atrás do título da aba (ex.: o horizonte com castelo, Sol e Lua), e uma peça de canto (ex.: o baú). No celular a 390 px quase não sobra margem, então a cena aparece na faixa do alto (uns 100 a 130 px) e, bem fraca, no fim da página. No tablet e no desktop a peça de canto aparece inteira.
+2. **Cena da aba (arte em pixel):** como no exemplo, a arte fica **nas bordas**. Uma faixa no alto, atrás do título da aba, e uma peça de canto. No celular a 390 px quase não sobra margem, então a cena aparece na faixa do alto (uns 100 a 130 px) e, bem fraca, no fim da página. No tablet e no desktop a peça de canto aparece inteira.
 3. **Nuvens** violeta nos cantos, passando devagar (opcional).
 
 Os painéis ficam por cima, quase opacos, para o texto manter 4,5:1.
 
-**De onde vem a arte.** Script desenha bem céu, estrelas, nuvens e silhuetas simples, mas não um baú como o do exemplo. Proposta:
-- Um **playbook de fundos** (`design/fundos/playbook-fundos.md`, no molde do `public/playbook-imagens.md`): estilo, paleta do app, tamanho, onde a arte pode ficar (bordas) e onde não pode (centro), e um modelo de pedido por aba.
-- Um script que **ajusta** cada arte recebida: reduz para a grade de pixel, limita às cores da paleta do app e exporta em WebP leve. Isso resolve o caso de a IA não fazer pixel art de verdade (o exemplo, visto de perto, tem pixels irregulares e letras borradas).
-- Para objetos soltos, os pacotes CC0 da pesquisa (seção 5) são alternativa.
-- O gerador do Gemini (`design/pixel/gerador/gerar.mjs`) não serve enquanto a chave estiver no plano gratuito.
+**Cena por aba e por era:** cada cena é escolhida pelo par aba + era. Enquanto uma era não tiver a sua cena, usa a da outra.
+
+**De onde vem a arte:** o dono gera as cenas na mesma IA gratuita do exemplo, seguindo um playbook, e um script deixa cada uma pronta para o app.
+- **Playbook de fundos** (`design/fundos/playbook-fundos.md`, no molde do `public/playbook-imagens.md`): estilo, paleta do app, tamanho, onde a arte pode ficar (bordas) e onde não pode (centro), e um pedido pronto por aba e por era. Uma cena por pedido, para caber no limite diário das IAs gratuitas.
+- **Sem transparência:** essas IAs costumam entregar a imagem com fundo cheio. O playbook pede a arte sobre a cor exata do fundo do app (`#0C0A1D`), e o script esfuma as bordas para a cena se misturar ao céu.
+- **Script de ajuste:** reduz para a grade de pixel, limita às cores da paleta do app e exporta em WebP leve. Resolve o caso de a IA não fazer pixel art de verdade (o exemplo, visto de perto, tem pixels irregulares e letras borradas).
+- Pelo aspecto, o exemplo veio de um gerador de imagem. Para peças simples (estandartes, constelações, silhuetas), desenho por código também serve, como os ícones do app.
+- Os pacotes CC0 da pesquisa (seção 5) são alternativa para objetos soltos.
 
 **Peso e desempenho:** cada cena com até 60 KB, carregada só quando a aba abre, fora do carregamento inicial (o LCP da ficha já está perto do limite de 2,5 s), e guardada no cache do service worker. Troca de aba com um fade curto. Modo sóbrio: fundo liso.
 
-**Cena sugerida por aba** (a confirmar):
+**Cenas sugeridas** (ponto de partida; ajusta-se ao escrever o playbook):
 
-| Aba | Cena |
-|---|---|
-| Ficha | Horizonte com castelo, o Sol nascendo e a Lua crescente (o topo do exemplo) |
-| Itens e Armazém | Baú aberto brilhando, cristais e velas; no Armazém, sala com armaduras e baús |
-| Conhecimentos | Estante e luneta de observatório |
-| Chat | Fogueira sob as estrelas |
-| Relações | Constelação ligando estrelas |
-| Anotações | Escrivaninha com pena, mapa e vela |
-| Personagens | Estandartes do Sol e da Lua |
-| Lore e Guia (mestre) | Mapa estelar e globo |
-| Sistema | Só o céu |
+| Aba | Era medieval | Era cósmica |
+|---|---|---|
+| Ficha | Horizonte com castelo, o Sol nascendo e a Lua crescente (o topo do exemplo) | Horizonte de um planeta com anéis, com o Sol e a Lua no céu |
+| Itens e Armazém | Baú aberto brilhando, cristais e velas; no Armazém, sala com armaduras e baús | Compartimento de carga com caixas luminosas e trajes |
+| Conhecimentos | Estante e luneta | Observatório com telescópio |
+| Chat | Fogueira sob as estrelas | Mesa de comunicação com hologramas |
+| Relações | Constelação ligando estrelas | A mesma |
+| Anotações | Escrivaninha com pena, mapa e vela | Diário de bordo iluminado |
+| Personagens | Estandartes do Sol e da Lua | Os mesmos |
+| Lore e Guia (mestre) | Mapa antigo e globo | Mapa estelar |
+| Sistema | Só o céu | Só o céu |
 
-**Pronto quando:** o céu novo não mostra padrão repetido; cada aba tem a sua cena a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
+**Ordem da arte:** primeiro Ficha e Itens na era medieval (as duas do exemplo), para validar o caminho inteiro; depois as outras abas; por fim o conjunto da era cósmica.
 
-**Esforço:** M no código (céu, estrutura por aba, script de ajuste); a arte depende de quem produz.
+**Pronto quando:** o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 
-**Falta decidir:**
-1. Com que ferramenta o exemplo foi feito? Ela consegue gerar as peças de cada aba seguindo o playbook? (Se sim, o caminho é esse.)
-2. As cenas são as mesmas nas eras medieval e cósmica, ou cada era tem as suas?
-3. A lista de cenas por aba acima está boa?
+**Esforço:** M no código (céu, estrutura por aba e por era, playbook, script de ajuste). A arte entra aos poucos, conforme o dono gera.
 
 ---
 
@@ -377,33 +374,34 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ## 11. Nova aba Pets
 
-**Decidido:** o pet tem **atributos, energia, habilidades, Vida (HP) e PM**.
+**Decidido:** o pet é como outro NPC: tem vida, objetivos e atributos próprios. Só que fica ligado a um PC, e o dono desse PC e o mestre podem alterar o pet. Ele tem todos os atributos, energia e habilidades, mais nível, raça, retrato e ícone. Jogador e mestre criam. Um PC pode ter vários.
 
 **Onde está hoje:**
-- Não existe nada de pets no banco, na spec nem no plano. `tipo_personagem` é só `('PC','NPC')` (`20261212100000_tipos_tabelas.sql:32`).
-- Tudo o que o dono pediu para o pet já existe **por personagem**, em tabelas ligadas por `personagem_id`, com linhas criadas sozinhas por gatilho: `atributos_personagem`, `ficha_sistema` (Vida, Estamina, PM, energia), `maestrias_personagem`, `pericias_personagem`, `caminhos_personagem`.
+- Não existe nada de pets no banco, na spec nem no plano. `tipo_personagem` é só `('PC','NPC')` (`supabase/migrations/20261212100000_tipos_tabelas.sql:32`).
+- Tudo o que o pet precisa já existe **por personagem**, em tabelas ligadas por `personagem_id`, com linhas criadas sozinhas por gatilho: `atributos_personagem` (os nove), `ficha_sistema` (nível, classe, Vida, Estamina, PM, energia), `maestrias_personagem`, `pericias_personagem`, `caminhos_personagem` e `imagens_personagem` (papéis `icone` e `retrato`, `tipos_tabelas.sql:118`).
+- As permissões só conhecem PC com dono: `eh_dono` e `pode_editar_ficha` (`20261212100100_funcoes_auxiliares.sql:24-44`).
+- A classe entra no cálculo de Vida, Estamina e PM (`src/features/fichas/regras/recursos.ts:52-67`).
 - A sub-aba "Habilidades" da ficha é Maestrias, Perícias e Caminhos (`src/features/fichas/widgets/registro.ts`, `REGISTRO_PAINEIS`).
 - Sub-abas: `SUB_ABAS` em `registro.ts:191-197`. O banco limita os nomes das abas (`preferencias_layout.aba`, `20261223000000_preferencias_layout.sql:12`).
 
-**Recomendação (mudou com a resposta do dono):** o pet é **uma ficha reduzida, ligada ao dono**: um registro em `personagens` com um tipo novo `PET` e uma coluna `dono_personagem_id`. Assim os atributos, a energia (com a galáxia), as habilidades e os recursos do pet usam as tabelas, os cálculos e os painéis que já existem. A alternativa (uma tabela `pets` separada) obrigaria a copiar tudo isso.
+**Como fazer:** o pet é **um personagem de verdade**, com ficha própria, ligado a um PC.
+- **Banco:** um tipo novo `PET` em `personagens` e uma coluna `dono_personagem_id` (o PC a que ele pertence). Ao criar o pet, os gatilhos que já existem criam os atributos e a ficha dele. Nada é compartilhado com o PC: cada pet tem os seus números.
+- **Por que um tipo próprio, e não um NPC com vínculo:** as regras são diferentes. NPC só o mestre edita, e ele aparece nas listas de NPC com as liberações ao jogador. O pet é editado pelo dono do PC e pelo mestre, e mora na aba do PC. Com tipo próprio, nem as regras nem as listas se misturam.
+- **Quem edita:** `eh_dono` e `pode_editar_ficha` passam a "subir" do pet para o PC. Resultado: o dono do PC (com o PC vivo) e o mestre editam o pet.
+- **Quem vê:** o dono do PC, o mestre e quem já pode ler a ficha desse PC (as mesmas liberações).
+- **Criar e apagar:** o jogador (no próprio PC) e o mestre criam; um PC pode ter vários. Apagar pede confirmação (diálogo do item 13) e remove a ficha do pet inteira.
+- **Quando o PC morre:** os pets ficam só para leitura, junto com a ficha. **Quando o PC é apagado:** os pets são apagados junto.
+- **Interface:** sub-aba "Pets" com ícone novo em pixel art (pata). Lista de cartões: ícone, nome, raça, nível e anéis pequenos de Vida, Estamina e PM. Abrir um pet mostra a ficha dele: cabeçalho (retrato, nome, nível, raça, anéis), Recursos (com a classe, que o cálculo usa), Atributos, Energia, Maestrias, Perícias e Caminhos. Retrato e ícone pelo envio de imagem que já existe (`UploadImagem`).
+- **Fica de fora por enquanto:** itens, anotações, versões, relações, ameaça e chat do pet. Um campo "História e objetivos" dá para incluir sem mexer no banco (a tabela de textos já existe), se o dono quiser.
+- **Cuidado com vazamento:** as 7 consultas do app em `personagens` filtram por tipo (`PC` ou `NPC`), então o pet não entra nas listas de hoje. Conferir uma a uma, mais as funções SQL (`cor_ameaca`, `pc_ativo_unico`, importação).
+- `personagens_ler` e `preferencias_layout.aba` aceitam o pet e a aba nova. O backup inclui os pets. A spec ganha uma seção de pets (precisa da aprovação do dono, pela regra do projeto).
+- Testes SQL: outro jogador não edita o pet; o pet some com o PC apagado; o pet não aparece nas listas de PC e NPC. E2E: criar, preencher, enviar retrato, apagar.
 
-**Como fazer:**
-- **Banco:** tipo `PET`; `dono_personagem_id` (apaga junto com o dono); as funções de permissão (`eh_dono`, `pode_editar_ficha`, `pc_arquivado`, `pc_liberado`) passam a "subir" do pet para o dono, então o pet segue as permissões e liberações do dono; `personagens_ler` e `preferencias_layout.aba` aceitam o pet e a aba nova.
-- **Cuidado com vazamento:** as 7 consultas do app em `personagens` filtram por tipo (`PC` ou `NPC`), então o pet não entra nas listas de hoje. Conferir uma a uma, mais as funções SQL (`cor_ameaca`, backup, importação, `pc_ativo_unico`).
-- **Interface:** sub-aba "Pets" com ícone novo em pixel art (pata); lista de cartões (retrato, nome, anéis pequenos de Vida e PM); abrir um pet mostra a ficha reduzida: Recursos, Atributos, Energia, Maestrias, Perícias e Caminhos. Criar, renomear e apagar, com o diálogo de confirmação do item 13.
-- **Fica de fora:** itens, anotações, versões, relações e ameaça do pet.
-- Backup inclui os pets. A spec ganha uma seção de pets (precisa da aprovação do dono, pela regra do projeto).
+**Depende de:** item 12 (o pet usa o campo Raça) e item 13 (diálogo de confirmação).
 
-**Pronto quando:** numa ficha dá para criar um pet, preencher atributos, energia, habilidades, Vida e PM, e apagar; o pet não aparece em nenhuma lista de PCs ou NPCs; quem não pode ver a ficha do dono não vê o pet; o backup traz os pets.
+**Pronto quando:** numa ficha de PC dá para criar vários pets, cada um com atributos, recursos, energia, habilidades, nível, raça, retrato e ícone próprios; o dono do PC e o mestre editam, e mais ninguém; o pet não aparece em nenhuma lista de PCs ou NPCs; o backup traz os pets.
 
 **Esforço:** G.
-
-**Falta decidir:**
-1. "Energia, HP e PM": a **Estamina** entra também, ou o pet só tem Vida e PM?
-2. Quem cria e edita o pet: o jogador, o mestre ou os dois?
-3. Um personagem pode ter vários pets? NPC também pode ter pet?
-4. O pet tem nível e classe próprios (a Vida e o PM da ficha são calculados a partir deles), ou os valores são digitados direto?
-5. O pet tem retrato?
 
 ---
 
@@ -421,6 +419,7 @@ Sem decisão pendente. São dois defeitos de CSS.
 - Edição ao lado da facção (`BlocoRecursos.tsx:149`); pílula ao lado da Classe no cabeçalho, escondida quando vazia; aparece também nas leituras de NPC e de PC liberado.
 - Importação: campo `raca` no playbook (`public/playbook-importacao-ficha.md`), em `importacaoFicha.ts:306-312` e na RPC de importar.
 - Quem já tem "Raça" em `campos_cabecalho` tem o valor copiado para a coluna nova.
+- O pet (item 11) usa o mesmo campo; por isso a Raça vem antes dos Pets.
 
 **Atenção:** a F12.7 (em andamento) mexe no playbook e nos testes de importação. Fazer a Raça depois que ela entrar.
 
@@ -432,31 +431,29 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ## 13. Apagar itens e equipamentos, com confirmação
 
-**Decidido:** o jogador pode ativar, inativar ou apagar o próprio item. Quando o jogador apaga, o item **vai para o armazém**.
+**Decidido:** o jogador pode ativar, inativar ou apagar o próprio item. Quando o jogador apaga, o item **vai para o armazém**, e ele pode pegar de volta.
 
 **Onde está hoje:**
 - Na ficha (`src/features/fichas/AbaItensFicha.tsx:156-180`) o jogador só tem Desativar/Ativar. Transferir, Retirar e Entregar ficam em `itens/AcoesItemFicha.tsx`.
-- "Devolver ao armazém" já existe, mas **só para o mestre**: `retirar_item` (`20261212100500_funcoes_operacao.sql:39-49`) põe `personagem_id = null`. Armazém é isso: item sem personagem.
+- "Devolver ao armazém" já existe, mas **só para o mestre**: `retirar_item` (`supabase/migrations/20261212100500_funcoes_operacao.sql:39-49`) põe `personagem_id = null`. Armazém é isso: item sem personagem.
+- Pegar de volta também já existe: `reivindicar_item` (`:10-21`) deixa quem pode editar a ficha pegar um item do armazém pelo ID.
 - **Não existe apagar de vez** na interface (`itens/itens.ts` não tem exclusão). Só se apaga *efeito* de equipamento (`EfeitosEquipamento.tsx:101-104`), sem confirmação.
 - **O banco hoje deixa o jogador apagar de vez** pela API: `itens_apagar` vale para o mestre ou quem `pode_editar_ficha` (`20261212100300_rls.sql:151-152`). Isso contraria a decisão e precisa fechar.
 - Não existe diálogo de confirmação em `src/ui`. O app usa a caixa do sistema (`window.confirm`) em 14 lugares.
 
 **Como fazer:**
-- **`DialogoConfirmacao` em `src/ui`**, com `<dialog>` nativo (foco preso, Esc fecha, botão perigoso em vermelho), no visual do app. É a base deste item e do item 2.
-- **Jogador:** botão "Apagar" nas ações do item. Texto da confirmação: "Apagar *nome*? O item sai da sua ficha e volta para o armazém do mestre." Por baixo, uma RPC nova `devolver_item` (o dono com ficha ativa devolve o próprio item). Se o equipamento estiver ativo, o aviso diz que os efeitos deixam de valer.
+- **`DialogoConfirmacao` em `src/ui`**, com `<dialog>` nativo (foco preso, Esc fecha, botão perigoso em vermelho), no visual do app. É a base deste item, do item 2 e do item 11.
+- **Jogador:** botão "Apagar" nas ações do item. Texto da confirmação: "Apagar *nome*? O item sai da sua ficha e volta para o armazém do mestre. Para pegar de volta, use o ID *XXXXXXXXXX*." Por baixo, uma RPC nova `devolver_item` (o dono com ficha ativa devolve o próprio item). Se o equipamento estiver ativo, o aviso diz que os efeitos deixam de valer.
+- **Pegar de volta:** pelo campo "ID do item para reivindicar", que já existe. Vale enquanto o item estiver no armazém (se o mestre apagar de vez ou entregar a outro, não dá mais).
 - **Mestre:** na ficha, o "Retirar" continua. No Armazém (`itens/AbaArmazemMestre.tsx`, `GradeItens.tsx`), "Apagar de vez", com confirmação e o aviso de que não tem volta. Os efeitos somem junto (`20261227000000_efeitos_equipamento.sql:23`) e a imagem é liberada pelo gatilho que já existe (`20261217095000_item_imagem.sql:31`).
 - **Banco:** `itens_apagar` passa a ser só do mestre.
 - Confirmação também ao apagar efeito de equipamento.
-- Testes SQL (jogador não apaga de vez; devolver só o próprio item) e E2E (cancelar não muda nada; confirmar manda ao armazém; mestre apaga de vez).
+- Testes SQL (jogador não apaga de vez; devolver só o próprio item) e E2E (cancelar não muda nada; confirmar manda ao armazém; reivindicar pelo ID traz de volta; mestre apaga de vez).
 - Trocar os outros `window.confirm` pelo diálogo novo fica para uma tarefa pequena à parte.
 
-**Pronto quando:** o jogador apaga um item e ele aparece no armazém do mestre; o mestre apaga de vez no armazém; toda exclusão pede confirmação no visual do app.
+**Pronto quando:** o jogador apaga um item, ele aparece no armazém do mestre e pode ser pego de volta pelo ID; o mestre apaga de vez no armazém; toda exclusão pede confirmação no visual do app.
 
 **Esforço:** M.
-
-**Falta decidir:**
-1. O item devolvido mantém o ID. Hoje qualquer jogador que saiba o ID de 10 letras pode reivindicar um item do armazém, então quem "apagou" pode pegar de volta. Fica assim (serve de "desfazer") ou o item devolvido deve ficar bloqueado até o mestre liberar?
-2. O mestre recebe um aviso quando um jogador devolve um item?
 
 ---
 
@@ -468,11 +465,12 @@ Sem decisão pendente. São dois defeitos de CSS.
 - Cerca de 190 cores fixas fora dos tokens nos CSS de `src/ui` e da ficha (item 3).
 - O plano antigo da galáxia (`design/energia/galaxia-plano.md`) e o rascunho dela só existem na pasta principal, sem commit.
 
-## Perguntas que ainda faltam, todas juntas
+## O que ainda depende do dono
 
-1. **Fundos (6):** com que ferramenta o exemplo foi feito, e ela gera as peças por aba seguindo um playbook? As cenas mudam com a era? A lista por aba está boa?
-2. **Galáxia (4b):** cores livres ou lista do sistema? Uma cor ou três? Forma também? Com cor própria, a polaridade muda só o giro? A cor aparece em outro lugar?
-3. **Pets (11):** Estamina entra? Quem cria? Vários por personagem, e NPC também? Nível e classe próprios? Retrato?
-4. **Arquivados (2):** o botão vira "Arquivar"? Quer "Desarquivar"?
-5. **Itens (13):** o jogador pode reivindicar de volta o item que devolveu? O mestre é avisado?
-6. **Ícone (1):** escolher entre os 3 rascunhos, quando a tarefa gerar.
+Nenhuma decisão bloqueia o começo. O que falta acontece dentro das próprias tarefas:
+
+1. **Ícone (1):** escolher uma das 3 composições no rascunho.
+2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
+3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
+4. **Pets (11):** aprovar a seção de pets na spec.
+5. Conferir as suposições do começo deste documento.

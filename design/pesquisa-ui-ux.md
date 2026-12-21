@@ -2,7 +2,7 @@
 
 Pesquisa de 21/12/2026, para apoiar os itens visuais de [`plano/proximas-atualizacoes.md`](../plano/proximas-atualizacoes.md) (3 a 6, 8 e 9). Nada do app mudou.
 
-**Revisada no mesmo dia com as respostas do dono.** A direção visual foi aprovada, em pixel art, com o exemplo dele como referência (seções 7 e 8). O líquido fica no anel (seção 2). Os planetas da Energia giram e a galáxia passa a ser personalizável por personagem (seção 9). O markdown segue o padrão do Obsidian, com um botão para editar e outro para visualizar ([ajuda do Obsidian](https://help.obsidian.md/edit-and-read)).
+**Revisada no mesmo dia com as respostas do dono.** A direção visual foi aprovada, em pixel art, com o exemplo dele como referência (seções 7 e 8). O líquido fica no anel (seção 2). Os planetas da Energia giram, e cada PC escolhe até 3 cores de energia para a sua galáxia (seção 9). As cenas de fundo são geradas pelo dono numa IA gratuita, seguindo um playbook, e podem mudar com a era (seção 8). O markdown segue o padrão do Obsidian, com um botão para editar e outro para visualizar ([ajuda do Obsidian](https://help.obsidian.md/edit-and-read)).
 
 **Como foi feita:** os links foram abertos e conferidos em 21/12/2026. Alguns sites bloqueiam acesso automatizado (gameuidatabase.com, Bundlephobia, pkg-size); nesses casos o link existe, mas o conteúdo não foi lido. Os tamanhos de bibliotecas foram **medidos aqui** (bundle pronto via esm.sh/jsDelivr, com `gzip -9`, sem tree-shaking): são o **teto**. Quando a documentação oficial cita um número menor com tree-shaking, os dois aparecem.
 
@@ -229,7 +229,12 @@ Script desenha bem o que é geométrico; cenas ricas como o baú do exemplo pede
 3. Exportar em WebP sem perda, com transparência.
 4. No app, ampliar em múltiplos inteiros com `image-rendering: pixelated`.
 
-O gerador do Gemini que já existe (`design/pixel/gerador/gerar.mjs`) não serve enquanto a chave estiver no plano gratuito, que não gera imagens. Falta saber com que ferramenta o dono fez o exemplo.
+**Quem gera as cenas:** o dono, na mesma IA gratuita em que fez o exemplo (Claude ou GPT), com o playbook. Três cuidados que o playbook precisa trazer:
+- **Uma cena por pedido,** para caber no limite diário das IAs gratuitas.
+- **Sem depender de transparência:** essas IAs costumam entregar a imagem com fundo cheio. O pedido traz a cor exata do fundo do app (`#0C0A1D`), e o script esfuma as bordas para a cena se misturar ao céu.
+- **Uma cena por aba e por era** (medieval e cósmica). Enquanto uma era não tiver a sua, o app usa a da outra.
+
+Pelo aspecto, o exemplo veio de um gerador de imagem. Para peças simples (estandartes, constelações, silhuetas), desenho por código também serve, como os ícones do app. O gerador do Gemini que já existe (`design/pixel/gerador/gerar.mjs`) continua sem uso enquanto a chave estiver no plano gratuito, que não gera imagens.
 
 ### Recomendações em ordem
 
@@ -243,45 +248,58 @@ O gerador do Gemini que já existe (`design/pixel/gerador/gerar.mjs`) não serve
 | Média | Tokens de superfície; trocar as ~190 cores fixas por tokens; conferir contraste | 3 |
 | Média | Playbook de fundos, script de ajuste e cenas por aba, com cache no service worker | 6 |
 | Média | `CampoMarkdown` com Editar / Visualizar, sem lib | 8 |
-| Média | Galáxia personalizada: primeiro as cores, depois a forma | 4b |
+| Média | Cores de energia na galáxia do PC: até 3, livres | 4b |
 | Baixa | AutoAnimate nas listas de itens e fichas | 13, 2 |
 | Futuro | Nebulosa procedural com OGL, só se o dono quiser e carregada sob demanda | 6 |
 
 ---
 
-## 9. Galáxia personalizada: notas técnicas
+## 9. Cores de energia na galáxia: notas técnicas
 
-Pedido do dono: a galáxia é o núcleo de cada personagem, e cada um deve poder personalizar a sua, a partir das cores de energia.
+Decisão do dono: a galáxia é o núcleo de energia do personagem. As cores são livres, até 3, e podem se repetir. O sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto vale para o próprio PC.
 
-### Cores
+### Das 3 cores às 7 variáveis
 
-- Hoje a galáxia usa 7 variáveis CSS (`src/features/fichas/Energia.css:17-23`). A ideia é guardar de 1 a 3 cores por personagem (núcleo, braços, brilho) e derivar as 7 com [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix): mais clara para o centro, mais escura para a borda.
-- **Para a cor nunca sumir no fundo escuro:** a pessoa escolhe só o **tom**, e o app fixa a claridade e a intensidade numa faixa segura. O espaço de cor [`oklch()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch) serve para isso: mudar o tom não muda a claridade percebida, então o contraste fica garantido para qualquer escolha.
+Hoje a galáxia usa 7 variáveis CSS (`src/features/fichas/Energia.css:17-23`). As 3 cores do personagem preenchem todas:
+
+| Cor guardada | O que pinta | Variáveis |
+|---|---|---|
+| 1ª: núcleo | Centro e meio do disco | `--galaxia-centro` (mais clara), `--galaxia-meio` |
+| 2ª: braços | Borda e pontas dos braços | `--galaxia-borda` (mais escura), `--galaxia-ponta` |
+| 3ª: brilho | Halo e estrelas | `--galaxia-halo`, `--galaxia-estrela-b`, `--galaxia-estrela-c` |
+
+Os tons mais claros e mais escuros de cada cor saem de [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix), misturando a cor com o claro do texto ou com o escuro do fundo. Repetir a mesma cor nas três dá uma galáxia de um tom só.
+
+### Cor livre sem galáxia invisível
+
+- O código escolhido é guardado como está: é a referência do sistema.
+- Uma cor muito escura sumiria no fundo (`#0C0A1D`). Por isso, **só ao desenhar**, a tela confere a claridade da cor e a sobe até um mínimo, sem mudar o tom. O espaço de cor [`oklch()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch) serve para isso: nele dá para mexer na claridade sem alterar o tom percebido.
+- A prévia ao lado dos seletores já mostra a cor ajustada, então o que a pessoa vê é o que fica.
 - A cor não carrega regra de jogo (categoria e nível continuam escritos ao lado), então quem não distingue cores não perde informação.
 
-### Forma
+### O que não muda
 
-- Braço de galáxia é uma **espiral logarítmica**: a distância do centro cresce a cada volta numa proporção fixa. Com três números (quantos braços, quão aberta, quantas estrelas) dá para variar muito o desenho.
-- O cálculo que hoje está em `design/energia/gera_galaxia.py` (formas fixas em `galaxiaArte.ts`) passa para o app, com uma **semente**: um gerador pequeno de números "sorteados" que, com a mesma semente, devolve sempre a mesma sequência. Mesma semente, mesmo desenho, em qualquer aparelho.
-- **Semente padrão = id do personagem.** Toda galáxia nasce única sem ninguém configurar; o botão "sortear outra" troca a semente.
-- A categoria (D a S) continua escolhendo quais camadas aparecem; o nível continua acendendo órbitas.
+- **A forma:** os braços e as estrelas continuam os de `galaxiaArte.ts`, iguais para todos. Variar a forma por personagem (número de braços, abertura) fica como possibilidade futura.
+- **As regras:** a categoria (D a S) continua escolhendo quais camadas aparecem; o nível continua acendendo órbitas.
+- **A polaridade:** continua definindo o sentido do giro. Com cores próprias, ela deixa de pintar a galáxia. Sem cores próprias, tudo fica como hoje.
 
-### Desempenho e testes
+### Testes
 
-- O desenho é recalculado só quando um controle muda (não a cada quadro) e continua em SVG, com 90 a 150 formas pequenas. O movimento anima só o `transform` do grupo, sem filtro de desfoque.
-- Testes: a mesma semente gera o mesmo desenho; cor fora da faixa segura é corrigida; "reduzir movimento" para tudo; o texto acessível não muda.
+As 3 cores viram as 7 variáveis; uma cor escura é clareada só no desenho; campos vazios dão o desenho de hoje; a polaridade inverte o giro e não a cor; "reduzir movimento" para tudo; o texto acessível não muda.
 
 ---
 
 ## Decisões do dono
 
-**Resolvidas em 21/12/2026:** direção "observatório estelar" aprovada; pixel art em tudo, como o exemplo; líquido no anel; planetas giram; galáxia personalizável; markdown com Editar / Visualizar.
+**Resolvidas em 21/12/2026:**
+- Direção "observatório estelar" aprovada, em pixel art, como o exemplo.
+- Líquido no anel de Vida, Estamina e PM.
+- Planetas da Energia giram; até 3 cores de energia livres por PC; a forma da galáxia é a padrão; a polaridade inverte o giro.
+- Markdown com Editar / Visualizar.
+- Cenas de fundo geradas pelo dono numa IA gratuita, seguindo um playbook; podem mudar com a era.
+- Ícone do app com o Sol e a Lua juntos, escolhido entre 3 rascunhos.
 
-**Em aberto** (lista completa no fim de [`plano/proximas-atualizacoes.md`](../plano/proximas-atualizacoes.md)):
-1. Com que ferramenta o exemplo foi feito, e se ela gera as cenas por aba seguindo um playbook.
-2. Se as cenas mudam com a era (medieval × cósmica).
-3. Galáxia: cores livres ou lista do sistema; uma cor ou três; se a forma também é personalizável.
-4. Se o app pode seguir só com CSS e SVG, sem lib de animação nova por enquanto (recomendação da seção 4).
+**Em aberto:** só a recomendação da seção 4, de seguir com CSS e SVG, sem lib de animação nova por enquanto. Nenhum pedido atual precisa de lib, então o plano segue assim.
 
 ## Pontos não conferidos
 
