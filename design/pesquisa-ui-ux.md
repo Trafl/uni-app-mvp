@@ -330,7 +330,9 @@ O dono quer o lembrete **6 horas antes** da hora marcada. Isso exige que o servi
 - Cenas de fundo geradas pelo dono numa IA gratuita, seguindo um playbook; podem mudar com a era.
 - Ícone do app com o Sol e a Lua juntos, escolhido entre 3 rascunhos.
 - Notificação de sessão, separada do chat: leva o título do guia, a data e a hora; o guia continua só do mestre; o mestre escolhe se avisa; a data do guia é opcional; lembrete automático 6 horas antes; cada usuário configura em Sistema o que recebe (seção 10).
-- Chat com o nome do personagem no lugar do e-mail, e o mestre como "Mestre".
+- Chat com o nome do personagem no lugar do e-mail, e o mestre como "Mestre". O histórico do chat some do aparelho depois de 2 dias.
+- O jogador vê o pet numa aba "Pets" no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão de pet.
+- O jogador não vê o próprio PC na aba Personagens.
 
 **Em aberto:** só a recomendação da seção 4, de seguir com CSS e SVG, sem lib de animação nova por enquanto. Nenhum pedido atual precisa de lib, então o plano segue assim.
 

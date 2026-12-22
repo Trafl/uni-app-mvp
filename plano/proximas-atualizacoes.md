@@ -1,6 +1,6 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (quatro rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
+Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (cinco rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
@@ -24,11 +24,12 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (quatro ro
 | 8 | Markdown com Editar / Visualizar | F16.9 | M | Não | |
 | 9 | Tirar o castelo e o planeta do cabeçalho | F16.10 | P | Não | |
 | 10 | PC não vê a própria ameaça | F17.2 | P | Não | |
-| 11 | Pets: aba do mestre, pet dado a um PC ou NPC | F17.3 | G | Sim | Depois do 12 e do 13. Falta confirmar onde o jogador vê o pet |
+| 11 | Pets: aba do mestre, pet dado a um PC ou NPC, aba Pets na ficha | F17.3 | G | Sim | Depois do 12 e do 13 |
 | 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Depois da F12.7 (as duas mexem na importação) |
 | 13 | Apagar itens e equipamentos | F17.5 | M | Sim | Cria o diálogo de confirmação |
 | 14 | Notificações no celular: sessão marcada e lembrete | F18.1 e F18.2 | M + M | Sim | Novo (22/12). Separadas do chat |
-| 15 | Chat com o nome do personagem e aviso na tela | F18.3 | P a M | Não | Novo (22/12) |
+| 15 | Chat com o nome do personagem, aviso na tela e histórico de 2 dias | F18.3 | P a M | Não | Novo (22/12) |
+| 16 | Jogador não vê o próprio PC na aba Personagens | F17.6 | P | Não | Novo (22/12). Mesma lista do item 2 |
 
 ## O que o dono decidiu
 
@@ -42,11 +43,12 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (quatro ro
 | 6 | Fundos em pixel art, como o exemplo, que foi feito numa IA gratuita (Claude ou GPT). As cenas podem mudar com a era. |
 | 8 | Padrão do Obsidian: um botão para editar e outro para visualizar. |
 | 9 | A "lua" é o desenho que aparece ao lado dos anéis de Vida, Estamina e PM. |
-| 11 | O pet é como outro NPC: tem vida, objetivos e atributos próprios. **Só o mestre tem a aba de pets**, e é ele quem dá o pet a um personagem; os jogadores não têm uma aba para ver todos os pets. PC e NPC podem ter pet, e mais de um. O dono do PC e o mestre alteram o pet. O pet tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. Quem pode ler a ficha do PC vê o pet dele. |
+| 11 | O pet é como outro NPC: tem vida, objetivos e atributos próprios. **Só o mestre tem a aba de pets**, e é ele quem dá o pet a um personagem; os jogadores não têm uma aba para ver todos os pets. PC e NPC podem ter pet, e mais de um. O dono do PC e o mestre alteram o pet. O pet tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. Quem pode ler a ficha do PC vê o pet dele. **O jogador vê o pet numa aba "Pets" no menu da ficha** (ao lado de Resumo, Habilidades, Itens), com o atalho para descontar Vida, Estamina e PM do pet. |
 | 12 | Raça é texto livre. |
 | 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém, e ele pode pegar de volta. O mestre não precisa de aviso. |
 | 14 | Notificações de popup no celular, **separadas do chat** (são coisas diferentes). O guia de aventura é só do mestre. O mestre **escolhe** se avisa ou não os jogadores de uma sessão; quem é avisado recebe o título da sessão (o título do guia), a data e a hora, e nada do conteúdo. **A data do guia passa a ser opcional.** Lembrete automático **6 horas antes** da hora marcada. Cartão "Próxima sessão" no app: pode ser. Em Sistema, cada usuário configura quais notificações quer receber. |
-| 15 | O chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como "Mestre". O dono perguntou se o chat também pode ter notificação de popup. |
+| 15 | O chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como "Mestre". As mensagens guardadas no aparelho são apagadas depois de **2 dias**, para não ocupar a memória do celular. O dono perguntou se o chat também pode ter notificação de popup, e se dá para resolver pela CLI do Supabase. |
+| 16 | O jogador não deve ver o próprio personagem na aba Personagens. |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
@@ -59,15 +61,16 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - **8:** o campo abre em Visualizar quando já tem texto e em Editar quando está vazio.
 - **9:** o desenho sai nas duas eras (o castelo da medieval e o planeta com anel da cósmica).
 - **10:** some só o nível e a cor de ameaça do próprio PC; o número "Poder total" continua.
-- **11:** só o mestre cria e apaga pets. Um pet pode ficar sem dono (guardado na aba do mestre). Se o PC morre, o pet continua com ele, só para leitura; se o PC é apagado, o pet volta para o mestre, sem dono. O pet de um NPC aparece só para o mestre. O pet não entra nas listas de personagens, na ameaça nem no chat. Tem a classe (Físico ou Mágico) junto com o nível, porque o cálculo de Vida, Estamina e PM depende dela.
+- **11:** só o mestre cria e apaga pets. Um pet pode ficar sem dono (guardado na aba do mestre). Se o PC morre, o pet continua com ele, só para leitura; se o PC é apagado, o pet volta para o mestre, sem dono. O pet de um NPC aparece só para o mestre. O pet não entra nas listas de personagens, na ameaça nem no chat. Tem a classe (Físico ou Mágico) junto com o nível, porque o cálculo de Vida, Estamina e PM depende dela. A aba "Pets" da ficha só aparece quando o personagem tem pet.
 - **12:** Raça vale para PC, NPC e pet, aparece como pílula ao lado da Classe e não dá bônus.
 - **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer.
 - **14:** o guia ganha um campo de hora, também opcional. O lembrete de 6 horas só sai para a sessão que o mestre escolheu avisar. As preferências valem por usuário; ligar o recebimento é por aparelho, e começa desligado, porque depende da permissão do celular. As chaves de cada assunto começam ligadas, e cada um desliga o que não quer. O mestre não recebe os avisos de sessão.
-- **15:** a notificação do chat diz quem enviou, sem o texto da mensagem. Quem não tem personagem vivo aparece com o nome do último personagem.
+- **15:** a notificação do chat diz quem enviou, sem o texto da mensagem. Quem não tem personagem vivo aparece com o nome do último personagem. Os 2 dias contam da hora em que a mensagem foi enviada. Na atualização, as mensagens antigas, que só têm o e-mail, são apagadas de uma vez.
+- **16:** vale só para a lista de Personagens. O PC morto do próprio jogador continua na aba Arquivados, que é onde ele revê a ficha antiga.
 
 ## Ordem sugerida
 
-1. **Rápidos:** 7 (dado e retrato), 10 (ameaça), 9 (tirar castelo e planeta), 1 (ícone).
+1. **Rápidos:** 7 (dado e retrato), 10 (ameaça), 16 (próprio PC fora da lista), 9 (tirar castelo e planeta), 1 (ícone).
 2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 e o 11 também usam), 2 (arquivados), 12 (raça, depois que a F12.7 entrar).
 3. **Notificações e chat:** 15 (nome do personagem no chat; é pequeno e independente) e 14, depois do ícone (o ícone aparece na notificação, e no iPhone a notificação só funciona com o app instalado).
 4. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
@@ -378,14 +381,15 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ---
 
-## 11. Pets: aba do mestre, pet dado a um PC ou NPC
+## 11. Pets: aba do mestre, pet dado a um PC ou NPC, aba Pets na ficha
 
 **Decidido:**
 - O pet é como outro NPC: tem vida, objetivos e atributos próprios.
-- **Só o mestre tem a aba de pets.** É ele quem dá o pet a um personagem. Os jogadores não têm uma aba para ver todos os pets.
+- **Só o mestre tem a aba de pets** (a lista de todos). É ele quem dá o pet a um personagem.
 - PC e NPC podem ter pet, e mais de um.
 - O dono do PC e o mestre alteram o pet. Quem já pode ler a ficha do PC vê o pet dele.
 - O pet tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões.
+- **O jogador vê o pet numa aba "Pets" no menu da ficha**, ao lado de Resumo, Habilidades, Itens e as outras, **com o atalho para descontar Vida, Estamina e PM do pet**.
 
 **Onde está hoje:**
 - Não existe nada de pets no banco, na spec nem no plano. `tipo_personagem` é só `('PC','NPC')` (`supabase/migrations/20261212100000_tipos_tabelas.sql:32`).
@@ -394,29 +398,34 @@ Sem decisão pendente. São dois defeitos de CSS.
 - A classe entra no cálculo de Vida, Estamina e PM (`src/features/fichas/regras/recursos.ts:52-67`).
 - As abas de Fichas do mestre são "PCs | NPCs | Contas" (`src/features/auth/TelaCadastroJogadores.tsx:212`).
 - O mestre entrega item só a PC ativo ou NPC (`entregar_item`, `20261217093000_entregar_item_npc.sql:8-18`).
-- Sub-abas da ficha: `SUB_ABAS` em `src/features/fichas/widgets/registro.ts:191-197`. O banco limita os nomes das abas (`preferencias_layout.aba`, `20261223000000_preferencias_layout.sql:12`).
+- **Menu da ficha:** Resumo, Habilidades, Itens, Anotações e Versões (`SUB_ABAS` em `src/features/fichas/widgets/registro.ts:191-197`). O banco limita os nomes das abas (`preferencias_layout.aba`, `20261223000000_preferencias_layout.sql:12`).
+- **O atalho de Vida, Estamina e PM** ("ajuste rápido") fica dentro do cabeçalho da ficha: os três anéis em `src/features/fichas/CabecalhoFicha.tsx:163-173` e o atalho em `:175-227` (escolher o recurso, digitar o valor, apertar − ou +). A conta está em `ajusteRapido.ts`. Só o mestre e o dono de um PC editam (`CabecalhoFicha.tsx:80`).
 
 **Como fazer:** o pet é **um personagem de verdade, com a ficha completa**, que o mestre cria e dá a alguém.
 - **Banco:** um tipo novo `PET` em `personagens` e uma coluna `dono_personagem_id`, que aponta para o PC ou NPC a quem o pet foi dado (vazia = pet sem dono, guardado com o mestre). Ao criar o pet, os gatilhos que já existem criam os atributos e a ficha dele. Nada é compartilhado com o dono: cada pet tem os seus números.
 - **Por que um tipo próprio, e não um NPC com vínculo:** as regras são diferentes. NPC só o mestre edita, e ele aparece nas listas de NPC com as liberações ao jogador. O pet é editado também pelo dono do PC. Com tipo próprio, nem as regras nem as listas se misturam.
 - **Aba do mestre:** uma quarta pílula em Fichas: **"PCs | NPCs | Pets | Contas"**. Ela lista todos os pets com o dono de cada um ("de Fulano" ou "sem dono"), cria pet, abre a ficha completa, **dá o pet** a um PC ou NPC, **toma de volta** ou passa para outro, e apaga (com o diálogo do item 13; os itens do pet voltam ao armazém antes).
-- **Jogador:** não tem lista geral. Ele vê só os pets do próprio PC, dentro da ficha dele, numa sub-aba "Pets" que só aparece quando o PC tem algum pet. Abrir um pet mostra a ficha dele, editável. (Este é o ponto a confirmar, abaixo.)
+- **Aba "Pets" no menu da ficha:** entra depois de Versões, com ícone próprio (pata, em pixel art). O jogador não tem lista geral: vê só os pets do próprio PC.
+  - Cada pet é um cartão: ícone, nome, nível, raça e os três anéis de Vida, Estamina e PM.
+  - **Atalho no cartão:** o mesmo ajuste rápido do cabeçalho (escolher Vida, Estamina ou PM, digitar o valor, apertar − ou +). Desconta do pet sem abrir a ficha dele.
+  - "Abrir ficha" leva à ficha completa do pet, editável.
+  - O mestre vê a mesma aba ao abrir a ficha de um PC ou NPC que tem pet.
+  - É uma lista de cartões, sem painéis para reorganizar.
+- **Atalho reaproveitado:** os anéis e o ajuste rápido saem do cabeçalho e viram uma peça própria, usada no cabeçalho de toda ficha e em cada cartão de pet. A regra de quem edita passa a aceitar o pet do próprio PC. A conta não muda: Vida e PM param em zero, a Estamina pode ficar negativa.
 - **Quem edita:** `eh_dono` e `pode_editar_ficha` passam a "subir" do pet para o dono. Resultado: o mestre sempre; o jogador, quando o pet é do PC dele e o PC está vivo. Pet de NPC, só o mestre.
 - **Quem vê:** o dono do PC, o mestre e quem já pode ler a ficha desse PC (as mesmas liberações).
-- **Ficha do pet:** a ficha completa que já existe (`FichaCompleta`), com cabeçalho (retrato, nome, nível, raça, anéis), Resumo, Habilidades, Itens, Anotações e Versões. Retrato e ícone pelo envio de imagem que já existe (`UploadImagem`).
+- **Ficha do pet:** a ficha completa que já existe (`FichaCompleta`), com cabeçalho (retrato, nome, nível, raça, anéis e atalho), Resumo, Habilidades, Itens, Anotações e Versões. Retrato e ícone pelo envio de imagem que já existe (`UploadImagem`). A ficha do pet não tem a aba Pets.
 - **Itens do pet:** o mestre entrega (`entregar_item` passa a aceitar pet); o dono reivindica pelo ID na ficha do pet; "Apagar" devolve ao armazém (item 13); transferir entre o PC e os próprios pets passa a valer.
 - **Quando o PC morre:** o pet continua com ele, só para leitura para o jogador; o mestre pode tomar de volta ou dar a outro. **Quando o PC é apagado:** o pet volta para o mestre, sem dono.
 - **Cuidado com vazamento:** as 7 consultas do app em `personagens` filtram por tipo (`PC` ou `NPC`), então o pet não entra nas listas de hoje. Conferir uma a uma, mais as funções SQL (`cor_ameaca`, `pc_ativo_unico`, `transferir_item`, importação).
-- Ícone novo em pixel art (pata) para a pílula e a sub-aba. `personagens_ler` e `preferencias_layout.aba` aceitam o pet e a aba nova. O backup inclui os pets. A spec ganha uma seção de pets (precisa da aprovação do dono, pela regra do projeto).
-- Testes SQL: jogador não cria nem apaga pet; outro jogador não edita o pet; pet sem dono só o mestre vê; o pet volta ao mestre quando o PC é apagado; o pet não aparece nas listas de PC e NPC. E2E: o mestre cria, dá ao PC, o jogador edita, o mestre toma de volta.
+- `personagens_ler` aceita o pet; `preferencias_layout.aba` só precisa aceitar o nome da aba nova se o app gravar layout para ela. O backup inclui os pets. A spec ganha uma seção de pets (precisa da aprovação do dono, pela regra do projeto).
+- Testes SQL: jogador não cria nem apaga pet; outro jogador não edita o pet; pet sem dono só o mestre vê; o pet volta ao mestre quando o PC é apagado; o pet não aparece nas listas de PC e NPC. E2E: o mestre cria, dá ao PC, o jogador abre a aba Pets, desconta Vida pelo atalho e edita a ficha; o mestre toma de volta e a aba some.
 
 **Depende de:** item 12 (o pet usa o campo Raça) e item 13 (diálogo de confirmação e devolução de item).
 
-**Pronto quando:** o mestre cria pets na aba dele e dá a um PC ou NPC; o pet tem ficha completa, com retrato e ícone próprios; o dono do PC e o mestre editam, e mais ninguém; o pet não aparece em nenhuma lista de PCs ou NPCs; o backup traz os pets.
+**Pronto quando:** o mestre cria pets na aba dele e dá a um PC ou NPC; o pet tem ficha completa, com retrato e ícone próprios; o jogador vê os pets do seu PC na aba Pets da ficha e desconta Vida, Estamina e PM por ali; o dono do PC e o mestre editam, e mais ninguém; o pet não aparece em nenhuma lista de PCs ou NPCs; o backup traz os pets.
 
 **Esforço:** G.
-
-**Falta confirmar:** onde o jogador vê o pet que recebeu. O plano supõe uma sub-aba "Pets" dentro da ficha do próprio PC, só com os pets dele, que aparece apenas quando há algum.
 
 ---
 
@@ -489,7 +498,11 @@ Sem decisão pendente. São dois defeitos de CSS.
   - Cada aparelho se inscreve em `src/features/chat/push.ts`; a inscrição fica em `inscricoes_push` (`supabase/migrations/20261212100000_tipos_tabelas.sql:296-303`).
   - Um service worker só de push (`public/push-sw.js`) mostra a notificação.
   - A função `supabase/functions/notify-chat/index.ts` manda "Nova mensagem no chat" a todos, menos a quem enviou (`:62`).
-- **O envio de verdade depende de um passo manual que estava pendente:** a F9.4 segue marcada como parcial em `plano/tarefas.md:414-416`. Faltava cadastrar as três chaves de push no painel do Supabase (Edge Functions > Secrets) e publicar a função; "sem isso o push não é enviado". Se isso ainda não foi feito, nenhuma notificação chega hoje, nem a do chat. É o primeiro passo deste item.
+- **O envio de verdade depende de três passos manuais.** A F9.4 segue marcada como parcial em `plano/tarefas.md:414-416` ("sem isso o push não é enviado"). Não deu para conferir daqui se já foram feitos; enquanto faltar algum, nenhuma notificação chega, nem a do chat.
+  1. **Vercel:** a variável `VITE_VAPID_PUBLICA` (a chave pública) no projeto, e um deploy novo. Sem ela o app nem mostra o interruptor de notificações (`chat/push.ts:17-24`, `chat/AbaChat.tsx:195`).
+  2. **Supabase, segredos da função:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` (`supabase/functions/notify-chat/index.ts:20-22`).
+  3. **Supabase, publicar a função** `notify-chat`.
+- **Os passos 2 e 3 não precisam do painel:** dá para fazer pela CLI do Supabase, com `supabase secrets set` e `supabase functions deploy notify-chat`. Cuidado: não passar o `.env.local` inteiro em `--env-file`, porque ele tem outros segredos, que subiriam junto; separar só as três linhas `VAPID_`. É mudança em produção, feita pelo dono ou com o aval dele.
 - **Tudo está preso ao chat:** o código de push mora na pasta do chat, e o interruptor "Receber notificações neste aparelho" fica no pé da aba Chat (`chat/AbaChat.tsx:196-204`). É um só para tudo.
 - **Já existe uma preferência por usuário no banco, sem uso:** `preferencias_usuario.notificacoes_chat` (`tipos_tabelas.sql:44-47`). Nem o app nem a função olham para ela. A mesma tabela já guarda a era e o modo sóbrio de cada um.
 - **Provável defeito, a confirmar no aparelho:** a função manda o texto em JSON, com título e corpo (`notify-chat/index.ts:69-72`), mas o service worker usa o texto cru como corpo (`push-sw.js:7-13`). Pelo código, a notificação do chat aparece com chaves e aspas em vez da frase limpa.
@@ -529,33 +542,64 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ---
 
-## 15. Chat com o nome do personagem e aviso na tela
+## 15. Chat com o nome do personagem, aviso na tela e histórico de 2 dias
 
-**Decidido:** o chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como **"Mestre"**.
+**Decidido:**
+- O chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como **"Mestre"**.
+- As mensagens guardadas no aparelho são **apagadas depois de 2 dias**, para não ocupar a memória do celular.
 
-**Pergunta do dono:** dá para ter notificação de popup no chat também? **Sim, e o código já existe** desde a F9: o interruptor "Receber notificações neste aparelho" fica no pé da aba Chat. Só que o envio depende das chaves de push no painel do Supabase, passo manual que estava pendente (F9.4; ver item 14). Com as chaves cadastradas, falta o popup dizer quem enviou, e o aviso na tela quando o app está aberto em outra aba.
+**Pergunta do dono:** dá para ter notificação de popup no chat também? **Sim, e o código já existe** desde a F9: o interruptor "Receber notificações neste aparelho" fica no pé da aba Chat. O que falta são os três passos manuais do item 14 (a chave pública na Vercel, os segredos e a publicação da função no Supabase); os dois do Supabase dá para fazer pela CLI. Depois disso, falta o popup dizer quem enviou, e o aviso na tela quando o app está aberto em outra aba.
 
 **Onde está hoje:**
 - A mensagem carrega só o e-mail de quem enviou: `MensagemChat { id, de, texto, em }` (`src/features/chat/chat.ts:17-22`); a tela passa o e-mail (`chat/AbaChat.tsx:127`) e mostra o e-mail (`:156`).
 - Efeito colateral: o e-mail de cada pessoa aparece para a mesa inteira.
-- O chat é ao vivo e não grava nada no servidor. O histórico fica no aparelho (`chat/historico.ts`); as mensagens antigas guardadas só têm o e-mail.
+- O chat é ao vivo e não grava nada no servidor. O histórico fica no aparelho (`chat/historico.ts`).
+- **Nada é apagado, nunca:** o histórico só cresce (`historico.ts:70-80`). A tela mostra as últimas 200 mensagens, mas lê todas para isso (`:82-85`); contar as não lidas e marcar tudo como lido também relê a tabela inteira (`:89-100`).
 - Com o app aberto em outra aba, a mensagem nova toca um bipe e soma no contador de não lidas (`chat/OuvinteChat.tsx:47-48`). Não aparece aviso na tela.
 - Com o app fechado, o push diz só "Nova mensagem no chat", sem dizer de quem (item 14, "Onde está hoje").
 
 **Como fazer:**
 - **Nome na mensagem:** quem envia passa a mandar o nome de exibição: o nome do PC vivo do jogador, ou "Mestre". A tela mostra o nome; o e-mail deixa de aparecer **e deixa de ser enviado** para os outros.
 - **Quem é quem sem o e-mail:** a mensagem leva o identificador do personagem (ou a marca "mestre"). É por ele que o app sabe qual mensagem é a própria, o que hoje é feito comparando e-mails (`AbaChat.tsx:153`, `OuvinteChat.tsx:47`).
-- **"Mestre" em destaque:** em dourado, para diferenciar de relance. O ícone do personagem ao lado do nome é um extra possível; falta conferir se o jogador consegue ler a imagem do PC dos outros.
-- **Mensagens antigas do aparelho:** o app traduz o e-mail pelo dono de cada PC; o que não for de nenhum PC aparece como "Mestre". Dá para fazer: todo jogador já lê o nome e o dono dos PCs (`supabase/migrations/20261212100300_rls.sql:76-77`).
+- **"Mestre" em destaque:** em dourado, para diferenciar de relance. Ao lado do nome do jogador, o ícone do personagem; o jogador já vê o ícone dos PCs dos outros na aba Personagens (`src/features/fichas/AbaPersonagensJogador.tsx:90`).
+- **Histórico de 2 dias:**
+  - Cada mensagem é apagada do aparelho 2 dias depois de enviada.
+  - A limpeza roda ao abrir o app, a cada mensagem que chega e de hora em hora com o app aberto. Usa o índice por data que o histórico já tem.
+  - Mensagem não lida que venceu sai do contador junto.
+  - A frase do topo do Chat passa a avisar: "O histórico fica só neste aparelho e some depois de 2 dias."
+  - Mensagem de texto é leve (até 500 caracteres cada), então o espaço ganho é pequeno. O ganho maior é o histórico parar de crescer e as contagens deixarem de reler tudo.
+- **Mensagens antigas, só com e-mail:** são apagadas de uma vez na atualização. Venceriam em 2 dias de qualquer jeito, e assim nenhum e-mail fica na tela.
 - **Jogador sem personagem vivo:** aparece com o nome do último personagem.
 - **Aviso na tela com o app aberto:** quando chega mensagem e a pessoa está em outra aba, um aviso curto no canto ("*Nome*: começo da mensagem"), além do bipe e do contador. Tocar leva ao Chat.
 - **Popup com o app fechado:** o texto passa a ser "Nova mensagem de *Nome*". O nome é descoberto no servidor, pela conta de quem enviou. O texto da mensagem continua fora da notificação, porque o chat não passa pelo servidor.
 - A chave do chat em Sistema > Notificações é a do item 14.
-- Testes: mensagem do mestre aparece como "Mestre"; a do jogador, com o nome do PC; mensagem antiga é traduzida; o e-mail não aparece na tela nem vai na mensagem nova.
+- Testes: mensagem do mestre aparece como "Mestre"; a do jogador, com o nome do PC; o e-mail não aparece na tela nem vai na mensagem nova; mensagem com mais de 2 dias some da lista e do contador, e a de ontem continua.
 
-**Pronto quando:** no chat ninguém vê e-mail, só nomes de personagem e "Mestre"; com o app aberto em outra aba aparece o aviso na tela; com o app fechado o popup diz quem enviou.
+**Pronto quando:** no chat ninguém vê e-mail, só nomes de personagem e "Mestre"; mensagem com mais de 2 dias não está mais no aparelho; com o app aberto em outra aba aparece o aviso na tela; com o app fechado o popup diz quem enviou.
 
-**Esforço:** P a M. O nome no chat é pequeno e não depende do item 14; o texto do popup depende.
+**Esforço:** P a M. O nome e o histórico de 2 dias são pequenos e não dependem do item 14; o texto do popup depende.
+
+---
+
+## 16. Jogador não vê o próprio PC na aba Personagens
+
+**Decidido:** o jogador não deve ver o próprio personagem na lista de Personagens. Hoje ele se vê na lista, junto com os outros.
+
+**Onde está hoje:**
+- `listarPcsJogador` traz todos os PCs, sem tirar o de quem está olhando (`src/features/fichas/npcsJogador.ts:83-92`). A consulta pede só `id` e `nome`.
+- A aba chama essa lista direto (`src/features/fichas/AbaPersonagensJogador.tsx:35-41`) e já recebe o e-mail do jogador (`:52`).
+- Cada linha mostra o ícone, o nome e a cor de ameaça (`:84-94`). É um dos lugares em que o jogador vê a própria ameaça (item 10).
+- Abrir o próprio PC por essa lista leva à visão de visitante (`FichaPcLiberada`, `:52`), e não à aba Ficha, que ele já tem.
+
+**Como fazer:**
+- A lista de jogadores deixa de trazer o PC de quem está olhando: a consulta passa a filtrar pelo dono.
+- Vai junto com o item 2, que mexe na mesma consulta: a lista passa a mostrar só PCs vivos, e os mortos vão para "Arquivados".
+- Se não sobrar ninguém, a lista diz "Nenhum outro personagem ainda".
+- Teste: o jogador não encontra o próprio PC na lista; os PCs dos outros e os NPCs liberados continuam.
+
+**Pronto quando:** o jogador abre Personagens e vê só os PCs dos outros jogadores e os NPCs liberados.
+
+**Esforço:** P. Pode ir na mesma tarefa do item 2.
 
 ---
 
@@ -571,13 +615,11 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ## O que ainda depende do dono
 
-**Resposta que falta:**
-- **Pets (11):** o jogador vê o pet que recebeu numa sub-aba "Pets" dentro da ficha do próprio PC? Ou em outro lugar?
+Não há pergunta em aberto. O que fica com o dono está dentro das próprias tarefas:
 
-**Dentro das próprias tarefas:**
 1. **Ícone (1):** escolher uma das 3 composições no rascunho.
 2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Pets (11):** aprovar a seção de pets na spec.
-5. **Notificações (14):** cadastrar as chaves de push no painel do Supabase e publicar a função, se ainda não fez (F9.4); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
+5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
 6. Conferir as suposições do começo deste documento.
