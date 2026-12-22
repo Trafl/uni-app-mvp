@@ -289,6 +289,36 @@ As 3 cores viram as 7 variáveis; uma cor escura é clareada só no desenho; cam
 
 ---
 
+## 10. Notificações no celular
+
+Pedido do dono em 22/12/2026 (item 14 do plano): avisar os jogadores, por popup no celular, quando o mestre marca uma sessão. O app já manda esse tipo de notificação para o chat.
+
+### O que funciona em cada celular
+
+| Aparelho | Condição | Fonte |
+|---|---|---|
+| iPhone e iPad | iOS 16.4 ou mais novo, **com o app instalado na Tela de Início**. Aberto no Safari, sem instalar, não recebe. A permissão só pode ser pedida depois de um toque da pessoa. | [WebKit: Web Push for Web Apps on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) |
+| Android | Chrome, instalado ou não. Instalado, a notificação usa o ícone do app. | [MDN: Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API) |
+
+Consequência para o app: o ícone novo (item 1) e uma explicação de como instalar no iPhone vêm antes das notificações.
+
+### Boas práticas que valem aqui
+
+- **Pedir permissão só quando a pessoa liga a chave**, depois de explicar para que serve. Pedir ao abrir o app leva a maioria a negar, e no iPhone nem é permitido ([web.dev: permission UX](https://web.dev/articles/push-notifications-permissions-ux), [MDN: `requestPermission()`](https://developer.mozilla.org/en-US/docs/Web/API/Notification/requestPermission_static)).
+- **Uma chave por assunto** (Chat, Sessões), para quem quer o aviso da sessão sem o barulho do chat.
+- **Juntar avisos do mesmo assunto:** a opção `tag` de [`showNotification()`](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/showNotification) faz o aviso novo substituir o anterior, em vez de empilhar dez "Nova mensagem no chat".
+- **Tocar leva ao assunto:** a notificação carrega o destino, e o toque abre a aba certa.
+- **Nada secreto no texto.** A notificação aparece na tela de bloqueio. O chat já não manda o conteúdo da mensagem; a sessão manda só o título do guia, a data e a hora.
+- **Poucos avisos.** Notificação demais faz a pessoa desligar tudo. O aviso de sessão sai quando o mestre aperta o botão, não a cada vez que ele salva o guia.
+
+Visão geral do funcionamento: [web.dev: push notifications overview](https://web.dev/articles/push-notifications-overview).
+
+### Lembrete com hora marcada
+
+Avisar "1 hora antes" exige que o servidor acorde sozinho. O Supabase tem isso pronto: uma tarefa agendada no banco ([pg_cron](https://supabase.com/docs/guides/database/extensions/pg_cron)) chama a função de envio de tempos em tempos ([agendar funções](https://supabase.com/docs/guides/functions/schedule-functions)). Rodando a cada 15 minutos, o lembrete sai com no máximo 15 minutos de atraso. A sessão precisa ser guardada com data, hora e fuso (horário de Brasília), e cada lembrete enviado fica marcado para não repetir.
+
+---
+
 ## Decisões do dono
 
 **Resolvidas em 21/12/2026:**
@@ -298,6 +328,7 @@ As 3 cores viram as 7 variáveis; uma cor escura é clareada só no desenho; cam
 - Markdown com Editar / Visualizar.
 - Cenas de fundo geradas pelo dono numa IA gratuita, seguindo um playbook; podem mudar com a era.
 - Ícone do app com o Sol e a Lua juntos, escolhido entre 3 rascunhos.
+- Notificação de sessão marcada: leva o título do guia, a data e a hora; o guia continua só do mestre (seção 10).
 
 **Em aberto:** só a recomendação da seção 4, de seguir com CSS e SVG, sem lib de animação nova por enquanto. Nenhum pedido atual precisa de lib, então o plano segue assim.
 
@@ -306,4 +337,4 @@ As 3 cores viram as 7 variáveis; uma cor escura é clareada só no desenho; cam
 - O clima visual do pack de castelo da CraftPix e do pack Void da Foozle não foi conferido em tela; abrir as páginas antes de escolher.
 - Os tamanhos do Bundlephobia não foram lidos (bloqueio anti-robô); os números da seção 4 são medições próprias, sempre o teto.
 - O tamanho "modular" do anime.js vem de fonte de terceiros, não conferida.
-- Os links acrescentados na revisão (MDN e ajuda do Obsidian) só foram testados quanto a abrir; o conteúdo citado vem de conhecimento geral.
+- Os links acrescentados nas revisões (MDN, ajuda do Obsidian, WebKit, web.dev e Supabase) só foram testados quanto a abrir; o conteúdo citado vem de conhecimento geral.

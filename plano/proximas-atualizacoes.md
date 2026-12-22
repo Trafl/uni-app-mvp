@@ -1,22 +1,20 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21/12/2026, **revisados duas vezes no mesmo dia com as respostas dele**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
+Pedidos do dono em 21/12/2026, **revisados com as respostas dele (três rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
 
 **Esforço:** P = pequeno (até meio dia), M = médio (1 a 2 dias), G = grande (3 dias ou mais, ou mexe no banco e em várias telas).
 
-**Numeração sugerida:** os pedidos visuais continuam a F16 (Perfumaria da interface, última F16.2); os que mexem em dados abrem uma **F17. Conteúdo da ficha**.
+**Numeração sugerida:** os pedidos visuais continuam a F16 (Perfumaria da interface, última F16.2); os que mexem em dados abrem uma **F17. Conteúdo da ficha**; as notificações abrem uma **F18. Notificações**.
 
 ## Resumo
-
-**Todos os itens estão decididos e podem virar tarefa em `plano/tarefas.md`.**
 
 | # | Item | ID sugerido | Esforço | Mexe no banco? | Observação |
 |---|---|---|---|---|---|
 | 1 | Ícone do app (Sol e Lua juntos) | F16.3 | P a M | Não | O dono escolhe entre 3 rascunhos, dentro da tarefa |
-| 2 | Aba de arquivados, marca de morto e apagar PC | F17.1 | M | Sim | Usa o diálogo do item 13 |
+| 2 | Aba de arquivados, marca de morto, desarquivar e apagar PC | F17.1 | M | Sim | Usa o diálogo do item 13 |
 | 3 | Direção visual em pixel art | F16.4 | M a G | Não | Começa por um rascunho da Ficha, que o dono aprova |
 | 4a | Energia em movimento | F16.5 | P a M | Não | |
 | 4b | Cores de energia na galáxia do PC | F16.11 | M | Sim | |
@@ -26,48 +24,51 @@ Pedidos do dono em 21/12/2026, **revisados duas vezes no mesmo dia com as respos
 | 8 | Markdown com Editar / Visualizar | F16.9 | M | Não | |
 | 9 | Tirar o castelo e o planeta do cabeçalho | F16.10 | P | Não | |
 | 10 | PC não vê a própria ameaça | F17.2 | P | Não | |
-| 11 | Aba Pets | F17.3 | G | Sim | Depois do 12 (o pet tem Raça) |
+| 11 | Pets: aba do mestre, pet dado a um PC ou NPC | F17.3 | G | Sim | Depois do 12 e do 13. Falta confirmar onde o jogador vê o pet |
 | 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Depois da F12.7 (as duas mexem na importação) |
 | 13 | Apagar itens e equipamentos | F17.5 | M | Sim | Cria o diálogo de confirmação |
+| 14 | Notificações no celular: sessão marcada | F18.1 e F18.2 | M + M | Sim | Novo (22/12). Faltam 3 respostas |
 
-## O que o dono decidiu (21/12/2026, nas duas rodadas de respostas)
+## O que o dono decidiu
 
 | # | Decisão |
 |---|---|
 | 1 | O ícone junta o Sol e a Lua do app: "aqui é UniPolaris". O caminho dos 3 rascunhos está aprovado. |
-| 2 | Arquivado e morto são a mesma coisa. O morto ainda aparece como vivo e confunde os jogadores: quer uma aba só de arquivados. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao arquivar, o mestre responde na hora se tira os itens. Ao apagar um arquivado, os itens voltam ao armazém. |
+| 2 | Arquivado e morto são a mesma coisa. O morto ainda aparece como vivo e confunde os jogadores: quer uma aba só de arquivados. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao arquivar, o mestre responde na hora se tira os itens. **Precisa existir a opção de desarquivar.** Ao apagar um arquivado, os itens voltam ao armazém. |
 | 3 | Direção visual aprovada, em pixel art, viva e com artes, como o exemplo enviado. |
-| 4 | Os planetas podem girar. A galáxia é o núcleo de energia do personagem. As cores são livres, até 3, podendo repetir; o sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC. |
+| 4 | Os planetas podem girar. A galáxia é o núcleo de energia do personagem. As cores são livres, até 3, podendo repetir; o sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC; NPC e pet ficam com as cores padrão. |
 | 5 | Quer o líquido. Fica no anel por enquanto. |
 | 6 | Fundos em pixel art, como o exemplo, que foi feito numa IA gratuita (Claude ou GPT). As cenas podem mudar com a era. |
 | 8 | Padrão do Obsidian: um botão para editar e outro para visualizar. |
 | 9 | A "lua" é o desenho que aparece ao lado dos anéis de Vida, Estamina e PM. |
-| 11 | O pet é como outro NPC: tem vida, objetivos e atributos próprios. Só que fica ligado a um PC, e o dono desse PC e o mestre podem alterar o pet. Tem todos os atributos, energia e habilidades, mais nível, raça, retrato e ícone. Jogador e mestre criam. Um PC pode ter vários. |
+| 11 | O pet é como outro NPC: tem vida, objetivos e atributos próprios. **Só o mestre tem a aba de pets**, e é ele quem dá o pet a um personagem; os jogadores não têm uma aba para ver todos os pets. PC e NPC podem ter pet, e mais de um. O dono do PC e o mestre alteram o pet. O pet tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. Quem pode ler a ficha do PC vê o pet dele. |
 | 12 | Raça é texto livre. |
-| 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém, e ele pode pegar de volta. |
+| 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém, e ele pode pegar de volta. O mestre não precisa de aviso. |
+| 14 | Notificações de popup no celular. Exemplo: o mestre faz um guia com data e hora, e os jogadores são avisados. O guia de aventura é só do mestre: os jogadores recebem a notificação com o **título da sessão, que é o título do guia**, e nada do conteúdo. |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
 Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 
-- **2:** não há "Desarquivar". A aba se chama "Arquivados".
-- **4b:** quem não escolher cores continua com a galáxia de hoje. NPC e pet ficam com as cores padrão por enquanto.
+- **2:** a aba se chama "Arquivados". Ao desarquivar, os itens que voltaram ao armazém não retornam sozinhos; o mestre entrega de novo.
 - **5:** as cores continuam (Vida vermelha, Estamina dourada, PM azul).
 - **6:** a lista de cenas por aba do item 6 vale como ponto de partida. A era medieval vem primeiro; enquanto a cósmica não tiver a sua cena, usa a da medieval.
 - **7:** o retrato é centralizado no rosto automaticamente, sem tela de recorte.
 - **8:** o campo abre em Visualizar quando já tem texto e em Editar quando está vazio.
 - **9:** o desenho sai nas duas eras (o castelo da medieval e o planeta com anel da cósmica).
 - **10:** some só o nível e a cor de ameaça do próprio PC; o número "Poder total" continua.
-- **11:** só PC tem pet. O pet aparece para o dono do PC, para o mestre e para quem já pode ler a ficha desse PC. Ele não entra nas listas de personagens, na ameaça nem no chat, e não tem itens, anotações nem versões por enquanto. Tem a classe (Físico ou Mágico) junto com o nível, porque o cálculo de Vida, Estamina e PM depende dela.
+- **11:** só o mestre cria e apaga pets. Um pet pode ficar sem dono (guardado na aba do mestre). Se o PC morre, o pet continua com ele, só para leitura; se o PC é apagado, o pet volta para o mestre, sem dono. O pet de um NPC aparece só para o mestre. O pet não entra nas listas de personagens, na ameaça nem no chat. Tem a classe (Físico ou Mágico) junto com o nível, porque o cálculo de Vida, Estamina e PM depende dela.
 - **12:** Raça vale para PC, NPC e pet, aparece como pílula ao lado da Classe e não dá bônus.
-- **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer; o mestre não recebe aviso quando um jogador devolve um item.
+- **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer.
+- **14:** o guia ganha um campo de hora. Cada jogador liga ou desliga as notificações no próprio aparelho, como já é no chat.
 
 ## Ordem sugerida
 
 1. **Rápidos:** 7 (dado e retrato), 10 (ameaça), 9 (tirar castelo e planeta), 1 (ícone).
 2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 e o 11 também usam), 2 (arquivados), 12 (raça, depois que a F12.7 entrar).
-3. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
-4. **Grandes:** 4b (cores de energia) e 11 (pets, depois do 12).
+3. **Notificações:** 14, depois do ícone (o ícone aparece na notificação, e no iPhone a notificação só funciona com o app instalado).
+4. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
+5. **Grandes:** 4b (cores de energia) e 11 (pets, depois do 12 e do 13).
 
 ---
 
@@ -98,15 +99,16 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 
 ---
 
-## 2. Aba de arquivados, marca de morto e apagar PC
+## 2. Aba de arquivados, marca de morto, desarquivar e apagar PC
 
-**Decidido:** arquivado e morto são o mesmo estado. Os arquivados ficam numa aba só deles. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao marcar a morte, o mestre responde na hora se tira os itens. Ao apagar um arquivado, os itens voltam ao armazém.
+**Decidido:** arquivado e morto são o mesmo estado. Os arquivados ficam numa aba só deles. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao marcar a morte, o mestre responde na hora se tira os itens. O mestre pode desarquivar. Ao apagar um arquivado, os itens voltam ao armazém.
 
 **Onde está hoje:**
 - **Por que o morto parece vivo (lado do jogador):** `listarPcsJogador` (`src/features/fichas/npcsJogador.ts:83-92`) busca todos os PCs e nem lê o campo `ativo`. `AbaPersonagensJogador.tsx:84-94` mostra todos na mesma lista "Jogadores", sem marca. Ao abrir, `FichaPcLiberada.tsx:87-96` também não diz que a ficha é de um morto.
 - **Lado do mestre:** `AbaFichasMestre.tsx:198-211` mostra "Fichas ativas" e "Fichas arquivadas" na mesma página, uma embaixo da outra. A única ação é "Marcar como morto" (`:76-87`), com a caixa cinza do sistema.
 - **A pergunta dos itens já existe, mas não na hora:** `marcar_morte_pc` (`supabase/migrations/20261212100500_funcoes_operacao.sql:54-76`) arquiva e abre uma pendência em `pendencias_mestre`. `decidir_pendencia_itens` (`:80-100`) aceita `retirar` (voltam ao armazém) ou `deixar`. Só que a tela ignora o retorno (`AbaFichasMestre.tsx:81`), e a pergunta aparece depois, numa lista na tela inicial do mestre (`auth/TelaCadastroJogadores.tsx:165-195`).
-- **Apagar PC não existe na interface.** O banco deixa o mestre apagar (`personagens_apagar`, `20261212100300_rls.sql:83-84`), mas falha se o PC tiver itens: `itens.personagem_id` é `on delete restrict` (`20261212100000_tipos_tabelas.sql:158`). As outras 19 tabelas ligadas ao personagem apagam junto (`on delete cascade`).
+- **Desarquivar não existe na interface.** No banco, só o mestre muda o campo `ativo` (gatilho `proteger_campos_pc`, `20261212100200_triggers.sql:99-110`), e cada jogador só pode ter um PC ativo (`pc_ativo_unico`, `20261212100000_tipos_tabelas.sql:89`).
+- **Apagar PC não existe na interface.** O banco deixa o mestre apagar (`personagens_apagar`, `20261212100300_rls.sql:83-84`), mas falha se o PC tiver itens: `itens.personagem_id` é `on delete restrict` (`tipos_tabelas.sql:158`). As outras 19 tabelas ligadas ao personagem apagam junto (`on delete cascade`).
 - A ficha arquivada é legível por todos os jogadores, inteira (`20261217091000_ficha_arquivada.sql`). Isso continua.
 
 **Como fazer:**
@@ -117,13 +119,14 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - **Jogador:** terceira pílula **"Arquivados"** em `AbaPersonagensJogador`; "Jogadores" passa a mostrar só os vivos.
 - **Mestre:** pílulas **"Ativas | Arquivadas"** em `AbaFichasMestre`, no lugar das duas listas empilhadas.
 - **"Marcar como morto" com a pergunta na hora:** o diálogo de confirmação (item 13) mostra quantos itens o PC tem e três saídas: "Marcar como morto e devolver os itens ao armazém", "Marcar como morto e deixar os itens na ficha", "Cancelar". Uma RPC nova faz as duas coisas de uma vez (se o app fechar no meio, não sobra pendência). A lista de pendências da tela inicial continua para os casos antigos.
-- **Apagar (só na aba Arquivadas):** RPC `apagar_pc(personagem)`: só o mestre, só PC arquivado; devolve os itens ao armazém (`personagem_id = null`) e apaga o personagem. Confirmação forte: digitar o nome do PC, com o aviso de que não tem volta.
+- **Desarquivar (só na aba Arquivadas):** RPC `desarquivar_pc(personagem)`, só para o mestre. A ficha volta para as ativas, a caveira some e o jogador volta a editar. Se o jogador já tiver outro PC ativo, a ação é recusada com a explicação ("Fulano já tem um PC ativo; marque-o como morto antes"). A confirmação avisa que os itens devolvidos ao armazém não voltam sozinhos.
+- **Apagar (só na aba Arquivadas):** RPC `apagar_pc(personagem)`: só o mestre, só PC arquivado; devolve os itens ao armazém (`personagem_id = null`) e apaga o personagem. Os pets dele voltam para o mestre, sem dono (item 11). Confirmação forte: digitar o nome do PC, com o aviso de que não tem volta.
 - A decisão 86 da spec ("o certo é arquivar") ganha o complemento: apagar só a partir dos arquivados.
-- Testes SQL (`supabase/tests`): jogador não marca morte nem apaga; apagar PC ativo falha; apagar devolve os itens. E2E: marcar morte com cada resposta dos itens; o jogador vê o PC só em "Arquivados", com a caveira; apagar some das duas listas.
+- Testes SQL (`supabase/tests`): jogador não marca morte, não desarquiva nem apaga; desarquivar com outro PC ativo falha; apagar PC ativo falha; apagar devolve os itens. E2E: marcar morte com cada resposta dos itens; o jogador vê o PC só em "Arquivados", com a caveira; desarquivar devolve o PC às ativas; apagar some das duas listas.
 
-**Pronto quando:** um PC morto não aparece mais junto dos vivos para ninguém e é reconhecido de relance pela caveira; o mestre responde sobre os itens no próprio ato; apagar um arquivado devolve os itens ao armazém.
+**Pronto quando:** um PC morto não aparece mais junto dos vivos para ninguém e é reconhecido de relance pela caveira; o mestre responde sobre os itens no próprio ato; desarquivar devolve a ficha ao jogador; apagar um arquivado devolve os itens ao armazém.
 
-**Esforço:** M (uma migração com 2 RPCs, um ícone, 3 telas, testes).
+**Esforço:** M (uma migração com 3 RPCs, um ícone, 3 telas, testes).
 
 ---
 
@@ -372,36 +375,45 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ---
 
-## 11. Nova aba Pets
+## 11. Pets: aba do mestre, pet dado a um PC ou NPC
 
-**Decidido:** o pet é como outro NPC: tem vida, objetivos e atributos próprios. Só que fica ligado a um PC, e o dono desse PC e o mestre podem alterar o pet. Ele tem todos os atributos, energia e habilidades, mais nível, raça, retrato e ícone. Jogador e mestre criam. Um PC pode ter vários.
+**Decidido:**
+- O pet é como outro NPC: tem vida, objetivos e atributos próprios.
+- **Só o mestre tem a aba de pets.** É ele quem dá o pet a um personagem. Os jogadores não têm uma aba para ver todos os pets.
+- PC e NPC podem ter pet, e mais de um.
+- O dono do PC e o mestre alteram o pet. Quem já pode ler a ficha do PC vê o pet dele.
+- O pet tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões.
 
 **Onde está hoje:**
 - Não existe nada de pets no banco, na spec nem no plano. `tipo_personagem` é só `('PC','NPC')` (`supabase/migrations/20261212100000_tipos_tabelas.sql:32`).
-- Tudo o que o pet precisa já existe **por personagem**, em tabelas ligadas por `personagem_id`, com linhas criadas sozinhas por gatilho: `atributos_personagem` (os nove), `ficha_sistema` (nível, classe, Vida, Estamina, PM, energia), `maestrias_personagem`, `pericias_personagem`, `caminhos_personagem` e `imagens_personagem` (papéis `icone` e `retrato`, `tipos_tabelas.sql:118`).
+- Tudo o que o pet precisa já existe **por personagem**, em tabelas ligadas por `personagem_id`, com linhas criadas sozinhas por gatilho: atributos, `ficha_sistema` (nível, classe, Vida, Estamina, PM, energia), maestrias, perícias, caminhos, textos (anotações), versões, itens e imagens (papéis `icone` e `retrato`, `tipos_tabelas.sql:118`).
 - As permissões só conhecem PC com dono: `eh_dono` e `pode_editar_ficha` (`20261212100100_funcoes_auxiliares.sql:24-44`).
 - A classe entra no cálculo de Vida, Estamina e PM (`src/features/fichas/regras/recursos.ts:52-67`).
-- A sub-aba "Habilidades" da ficha é Maestrias, Perícias e Caminhos (`src/features/fichas/widgets/registro.ts`, `REGISTRO_PAINEIS`).
-- Sub-abas: `SUB_ABAS` em `registro.ts:191-197`. O banco limita os nomes das abas (`preferencias_layout.aba`, `20261223000000_preferencias_layout.sql:12`).
+- As abas de Fichas do mestre são "PCs | NPCs | Contas" (`src/features/auth/TelaCadastroJogadores.tsx:212`).
+- O mestre entrega item só a PC ativo ou NPC (`entregar_item`, `20261217093000_entregar_item_npc.sql:8-18`).
+- Sub-abas da ficha: `SUB_ABAS` em `src/features/fichas/widgets/registro.ts:191-197`. O banco limita os nomes das abas (`preferencias_layout.aba`, `20261223000000_preferencias_layout.sql:12`).
 
-**Como fazer:** o pet é **um personagem de verdade**, com ficha própria, ligado a um PC.
-- **Banco:** um tipo novo `PET` em `personagens` e uma coluna `dono_personagem_id` (o PC a que ele pertence). Ao criar o pet, os gatilhos que já existem criam os atributos e a ficha dele. Nada é compartilhado com o PC: cada pet tem os seus números.
-- **Por que um tipo próprio, e não um NPC com vínculo:** as regras são diferentes. NPC só o mestre edita, e ele aparece nas listas de NPC com as liberações ao jogador. O pet é editado pelo dono do PC e pelo mestre, e mora na aba do PC. Com tipo próprio, nem as regras nem as listas se misturam.
-- **Quem edita:** `eh_dono` e `pode_editar_ficha` passam a "subir" do pet para o PC. Resultado: o dono do PC (com o PC vivo) e o mestre editam o pet.
+**Como fazer:** o pet é **um personagem de verdade, com a ficha completa**, que o mestre cria e dá a alguém.
+- **Banco:** um tipo novo `PET` em `personagens` e uma coluna `dono_personagem_id`, que aponta para o PC ou NPC a quem o pet foi dado (vazia = pet sem dono, guardado com o mestre). Ao criar o pet, os gatilhos que já existem criam os atributos e a ficha dele. Nada é compartilhado com o dono: cada pet tem os seus números.
+- **Por que um tipo próprio, e não um NPC com vínculo:** as regras são diferentes. NPC só o mestre edita, e ele aparece nas listas de NPC com as liberações ao jogador. O pet é editado também pelo dono do PC. Com tipo próprio, nem as regras nem as listas se misturam.
+- **Aba do mestre:** uma quarta pílula em Fichas: **"PCs | NPCs | Pets | Contas"**. Ela lista todos os pets com o dono de cada um ("de Fulano" ou "sem dono"), cria pet, abre a ficha completa, **dá o pet** a um PC ou NPC, **toma de volta** ou passa para outro, e apaga (com o diálogo do item 13; os itens do pet voltam ao armazém antes).
+- **Jogador:** não tem lista geral. Ele vê só os pets do próprio PC, dentro da ficha dele, numa sub-aba "Pets" que só aparece quando o PC tem algum pet. Abrir um pet mostra a ficha dele, editável. (Este é o ponto a confirmar, abaixo.)
+- **Quem edita:** `eh_dono` e `pode_editar_ficha` passam a "subir" do pet para o dono. Resultado: o mestre sempre; o jogador, quando o pet é do PC dele e o PC está vivo. Pet de NPC, só o mestre.
 - **Quem vê:** o dono do PC, o mestre e quem já pode ler a ficha desse PC (as mesmas liberações).
-- **Criar e apagar:** o jogador (no próprio PC) e o mestre criam; um PC pode ter vários. Apagar pede confirmação (diálogo do item 13) e remove a ficha do pet inteira.
-- **Quando o PC morre:** os pets ficam só para leitura, junto com a ficha. **Quando o PC é apagado:** os pets são apagados junto.
-- **Interface:** sub-aba "Pets" com ícone novo em pixel art (pata). Lista de cartões: ícone, nome, raça, nível e anéis pequenos de Vida, Estamina e PM. Abrir um pet mostra a ficha dele: cabeçalho (retrato, nome, nível, raça, anéis), Recursos (com a classe, que o cálculo usa), Atributos, Energia, Maestrias, Perícias e Caminhos. Retrato e ícone pelo envio de imagem que já existe (`UploadImagem`).
-- **Fica de fora por enquanto:** itens, anotações, versões, relações, ameaça e chat do pet. Um campo "História e objetivos" dá para incluir sem mexer no banco (a tabela de textos já existe), se o dono quiser.
-- **Cuidado com vazamento:** as 7 consultas do app em `personagens` filtram por tipo (`PC` ou `NPC`), então o pet não entra nas listas de hoje. Conferir uma a uma, mais as funções SQL (`cor_ameaca`, `pc_ativo_unico`, importação).
-- `personagens_ler` e `preferencias_layout.aba` aceitam o pet e a aba nova. O backup inclui os pets. A spec ganha uma seção de pets (precisa da aprovação do dono, pela regra do projeto).
-- Testes SQL: outro jogador não edita o pet; o pet some com o PC apagado; o pet não aparece nas listas de PC e NPC. E2E: criar, preencher, enviar retrato, apagar.
+- **Ficha do pet:** a ficha completa que já existe (`FichaCompleta`), com cabeçalho (retrato, nome, nível, raça, anéis), Resumo, Habilidades, Itens, Anotações e Versões. Retrato e ícone pelo envio de imagem que já existe (`UploadImagem`).
+- **Itens do pet:** o mestre entrega (`entregar_item` passa a aceitar pet); o dono reivindica pelo ID na ficha do pet; "Apagar" devolve ao armazém (item 13); transferir entre o PC e os próprios pets passa a valer.
+- **Quando o PC morre:** o pet continua com ele, só para leitura para o jogador; o mestre pode tomar de volta ou dar a outro. **Quando o PC é apagado:** o pet volta para o mestre, sem dono.
+- **Cuidado com vazamento:** as 7 consultas do app em `personagens` filtram por tipo (`PC` ou `NPC`), então o pet não entra nas listas de hoje. Conferir uma a uma, mais as funções SQL (`cor_ameaca`, `pc_ativo_unico`, `transferir_item`, importação).
+- Ícone novo em pixel art (pata) para a pílula e a sub-aba. `personagens_ler` e `preferencias_layout.aba` aceitam o pet e a aba nova. O backup inclui os pets. A spec ganha uma seção de pets (precisa da aprovação do dono, pela regra do projeto).
+- Testes SQL: jogador não cria nem apaga pet; outro jogador não edita o pet; pet sem dono só o mestre vê; o pet volta ao mestre quando o PC é apagado; o pet não aparece nas listas de PC e NPC. E2E: o mestre cria, dá ao PC, o jogador edita, o mestre toma de volta.
 
-**Depende de:** item 12 (o pet usa o campo Raça) e item 13 (diálogo de confirmação).
+**Depende de:** item 12 (o pet usa o campo Raça) e item 13 (diálogo de confirmação e devolução de item).
 
-**Pronto quando:** numa ficha de PC dá para criar vários pets, cada um com atributos, recursos, energia, habilidades, nível, raça, retrato e ícone próprios; o dono do PC e o mestre editam, e mais ninguém; o pet não aparece em nenhuma lista de PCs ou NPCs; o backup traz os pets.
+**Pronto quando:** o mestre cria pets na aba dele e dá a um PC ou NPC; o pet tem ficha completa, com retrato e ícone próprios; o dono do PC e o mestre editam, e mais ninguém; o pet não aparece em nenhuma lista de PCs ou NPCs; o backup traz os pets.
 
 **Esforço:** G.
+
+**Falta confirmar:** onde o jogador vê o pet que recebeu. O plano supõe uma sub-aba "Pets" dentro da ficha do próprio PC, só com os pets dele, que aparece apenas quando há algum.
 
 ---
 
@@ -457,20 +469,72 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ---
 
+## 14. Notificações no celular: sessão marcada
+
+**Pedido (22/12/2026):** notificações de popup no celular. Exemplo: o mestre faz um guia com data e hora, e isso é notificado aos jogadores. O guia de aventura é só do mestre: os jogadores recebem a notificação com o **título da sessão, que é o título do guia**, e nada do conteúdo.
+
+**Onde está hoje:**
+- **O push já existe, só para o chat** (F9.4 a F9.6):
+  - Cada aparelho se inscreve em `src/features/chat/push.ts`; a inscrição fica em `inscricoes_push` (`supabase/migrations/20261212100000_tipos_tabelas.sql:296-303`).
+  - Um service worker só de push (`public/push-sw.js`) mostra a notificação.
+  - A função `supabase/functions/notify-chat/index.ts` manda "Nova mensagem no chat" a todos, menos a quem enviou (`:62`). O app chama a função depois de enviar a mensagem (`chat/AbaChat.tsx:130`).
+- **O interruptor fica escondido no Chat:** "Receber notificações neste aparelho" (`AbaChat.tsx:196-204`). É um só para tudo.
+- **Provável defeito, a confirmar no aparelho:** a função manda o texto em JSON, com título e corpo (`notify-chat/index.ts:69-72`), mas o service worker usa o texto cru como corpo (`push-sw.js:7-13`). Pelo código, a notificação do chat aparece com chaves e aspas em vez da frase limpa.
+- **Tocar na notificação sempre abre a tela inicial** (`push-sw.js:28`), não a aba do assunto.
+- **O guia tem título e data, mas não tem hora:** `guias_sessao` (`tipos_tabelas.sql:232-238`), editado em `guia/AbaGuiaMestre.tsx:161` e `:376`.
+- **O guia é só do mestre:** a regra do banco bloqueia a leitura para jogadores (`20261212100300_rls.sql:205-206`). Isso continua.
+- **Com o app aberto** já existem avisos na tela para transferência de item (`fichas/AvisosRealtime`, `AvisosJogador.tsx`).
+- **No iPhone**, notificação de site só funciona com o app instalado na Tela de Início (iOS 16.4 ou mais novo). No Android funciona pelo Chrome, instalado ou não. Detalhes e links na pesquisa, seção 10.
+
+**Como fazer, em duas entregas:**
+
+*Entrega 1: base e aviso de sessão marcada (M)*
+- **Hora no guia:** campo de hora ao lado da data. Ao lado do título, o lembrete "os jogadores veem este título no aviso".
+- **Botão "Avisar os jogadores"** no guia, com confirmação mostrando o texto exato. O aviso sai quando o mestre aperta, e não a cada vez que ele salva o guia.
+- **Texto da notificação:** título = o título do guia; corpo = data e hora ("Sábado, 27/12, às 20h"). O conteúdo do guia nunca sai do servidor.
+- **Envio:** uma função de notificação geral (a `notify-chat` vira um caso dela), que confere que quem pediu é o mestre e manda para as inscrições dos jogadores. O guia guarda quando avisou, para mostrar "Jogadores avisados em …" e não mandar duas vezes sem querer. Se a data ou a hora mudar depois, o botão vira "Avisar a mudança".
+- **Service worker:** passa a ler título, corpo, assunto e destino. Com isso o texto do chat aparece limpo, avisos repetidos do mesmo assunto se juntam em vez de empilhar, e tocar abre a aba certa.
+- **Dentro do app:** um cartão "Próxima sessão" para o jogador, com o título, a data e a hora. Como o jogador não lê a tabela do guia, uma função do banco devolve só esses três dados. Se o app estiver aberto na hora do aviso, aparece o aviso na tela.
+- **Onde ligar:** o interruptor sai do Chat e vai para Sistema, numa seção "Notificações", com uma chave por assunto (Chat, Sessões). No iPhone sem o app instalado, a seção explica como adicionar à Tela de Início. A permissão do sistema só é pedida quando a pessoa liga a chave.
+
+*Entrega 2: lembrete antes da sessão (M)*
+- Lembretes automáticos, por exemplo 1 dia e 1 hora antes. Precisa de um agendador no servidor: o Supabase roda uma tarefa a cada 15 minutos que procura sessões chegando e ainda não lembradas.
+- Precisa de fuso horário fixo (horário de Brasília) para a conta dar certo.
+
+**Outros avisos que cabem depois** (o dono escolhe): item recebido, ficha ou lore liberada, pet recebido, PC marcado como morto.
+
+**Testes:** montagem do texto (título, data e hora, sem conteúdo); só o mestre dispara o aviso; jogador não lê o guia pela função da "Próxima sessão". O envio de verdade só dá para validar no aparelho: Android e iPhone, com o app fechado.
+
+**Pronto quando:** o mestre põe data e hora no guia e aperta "Avisar os jogadores"; cada jogador com a chave ligada recebe o popup no celular, com o título e o horário, mesmo com o app fechado; tocar abre o app na "Próxima sessão"; nada do conteúdo do guia aparece; a notificação do chat mostra a frase limpa.
+
+**Esforço:** M (entrega 1) + M (entrega 2).
+
+**Falta decidir:**
+1. Lembrete automático antes da sessão: quer? Com que antecedência (1 dia, 1 hora)?
+2. O cartão "Próxima sessão" dentro do app, para o jogador: quer?
+3. Que outros acontecimentos devem notificar, além da sessão e do chat?
+
+---
+
 ## Achados no caminho (fora destes pedidos)
 
 - **Ícones repetidos na navegação:** Relações e Anotações usam o ícone de Conhecimentos, e Personagens usa o de Ficha (`src/ui/Shell.tsx:42-55`; dá para ver no print da navegação). Já existe um desenho `anotacoes` em `pixelArte.ts` que a navegação não usa. Vale uma tarefa pequena de ícones próprios.
 - `EditorCabecalho.tsx` está sem uso (item 12).
+- A notificação do chat provavelmente aparece com o texto cru, em JSON (item 14). Vale conferir num aparelho antes mesmo da tarefa.
 - O E2E `desempenho.spec` (LCP da ficha) já falha na rodada completa e passa sozinho (2,1 s, limite 2,5 s). Fundos e animações não podem entrar no carregamento inicial.
 - Cerca de 190 cores fixas fora dos tokens nos CSS de `src/ui` e da ficha (item 3).
 - O plano antigo da galáxia (`design/energia/galaxia-plano.md`) e o rascunho dela só existem na pasta principal, sem commit.
 
 ## O que ainda depende do dono
 
-Nenhuma decisão bloqueia o começo. O que falta acontece dentro das próprias tarefas:
+**Respostas que faltam:**
+1. **Pets (11):** o jogador vê o pet que recebeu numa sub-aba "Pets" dentro da ficha do próprio PC? Ou em outro lugar?
+2. **Notificações (14):** quer lembrete automático antes da sessão, e com que antecedência? Quer o cartão "Próxima sessão" no app? Que outros acontecimentos devem notificar?
 
+**Dentro das próprias tarefas:**
 1. **Ícone (1):** escolher uma das 3 composições no rascunho.
 2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Pets (11):** aprovar a seção de pets na spec.
-5. Conferir as suposições do começo deste documento.
+5. **Notificações (14):** testar no Android e no iPhone.
+6. Conferir as suposições do começo deste documento.
