@@ -1,13 +1,13 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21/12/2026, **revisados com as respostas dele (três rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
+Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (quatro rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
 
 **Esforço:** P = pequeno (até meio dia), M = médio (1 a 2 dias), G = grande (3 dias ou mais, ou mexe no banco e em várias telas).
 
-**Numeração sugerida:** os pedidos visuais continuam a F16 (Perfumaria da interface, última F16.2); os que mexem em dados abrem uma **F17. Conteúdo da ficha**; as notificações abrem uma **F18. Notificações**.
+**Numeração sugerida:** os pedidos visuais continuam a F16 (Perfumaria da interface, última F16.2); os que mexem em dados abrem uma **F17. Conteúdo da ficha**; as notificações e o chat abrem uma **F18. Notificações e chat**.
 
 ## Resumo
 
@@ -27,7 +27,8 @@ Pedidos do dono em 21/12/2026, **revisados com as respostas dele (três rodadas,
 | 11 | Pets: aba do mestre, pet dado a um PC ou NPC | F17.3 | G | Sim | Depois do 12 e do 13. Falta confirmar onde o jogador vê o pet |
 | 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Depois da F12.7 (as duas mexem na importação) |
 | 13 | Apagar itens e equipamentos | F17.5 | M | Sim | Cria o diálogo de confirmação |
-| 14 | Notificações no celular: sessão marcada | F18.1 e F18.2 | M + M | Sim | Novo (22/12). Faltam 3 respostas |
+| 14 | Notificações no celular: sessão marcada e lembrete | F18.1 e F18.2 | M + M | Sim | Novo (22/12). Separadas do chat |
+| 15 | Chat com o nome do personagem e aviso na tela | F18.3 | P a M | Não | Novo (22/12) |
 
 ## O que o dono decidiu
 
@@ -44,7 +45,8 @@ Pedidos do dono em 21/12/2026, **revisados com as respostas dele (três rodadas,
 | 11 | O pet é como outro NPC: tem vida, objetivos e atributos próprios. **Só o mestre tem a aba de pets**, e é ele quem dá o pet a um personagem; os jogadores não têm uma aba para ver todos os pets. PC e NPC podem ter pet, e mais de um. O dono do PC e o mestre alteram o pet. O pet tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. Quem pode ler a ficha do PC vê o pet dele. |
 | 12 | Raça é texto livre. |
 | 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém, e ele pode pegar de volta. O mestre não precisa de aviso. |
-| 14 | Notificações de popup no celular. Exemplo: o mestre faz um guia com data e hora, e os jogadores são avisados. O guia de aventura é só do mestre: os jogadores recebem a notificação com o **título da sessão, que é o título do guia**, e nada do conteúdo. |
+| 14 | Notificações de popup no celular, **separadas do chat** (são coisas diferentes). O guia de aventura é só do mestre. O mestre **escolhe** se avisa ou não os jogadores de uma sessão; quem é avisado recebe o título da sessão (o título do guia), a data e a hora, e nada do conteúdo. **A data do guia passa a ser opcional.** Lembrete automático **6 horas antes** da hora marcada. Cartão "Próxima sessão" no app: pode ser. Em Sistema, cada usuário configura quais notificações quer receber. |
+| 15 | O chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como "Mestre". O dono perguntou se o chat também pode ter notificação de popup. |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
@@ -60,13 +62,14 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - **11:** só o mestre cria e apaga pets. Um pet pode ficar sem dono (guardado na aba do mestre). Se o PC morre, o pet continua com ele, só para leitura; se o PC é apagado, o pet volta para o mestre, sem dono. O pet de um NPC aparece só para o mestre. O pet não entra nas listas de personagens, na ameaça nem no chat. Tem a classe (Físico ou Mágico) junto com o nível, porque o cálculo de Vida, Estamina e PM depende dela.
 - **12:** Raça vale para PC, NPC e pet, aparece como pílula ao lado da Classe e não dá bônus.
 - **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer.
-- **14:** o guia ganha um campo de hora. Cada jogador liga ou desliga as notificações no próprio aparelho, como já é no chat.
+- **14:** o guia ganha um campo de hora, também opcional. O lembrete de 6 horas só sai para a sessão que o mestre escolheu avisar. As preferências valem por usuário; ligar o recebimento é por aparelho, e começa desligado, porque depende da permissão do celular. As chaves de cada assunto começam ligadas, e cada um desliga o que não quer. O mestre não recebe os avisos de sessão.
+- **15:** a notificação do chat diz quem enviou, sem o texto da mensagem. Quem não tem personagem vivo aparece com o nome do último personagem.
 
 ## Ordem sugerida
 
 1. **Rápidos:** 7 (dado e retrato), 10 (ameaça), 9 (tirar castelo e planeta), 1 (ícone).
 2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 e o 11 também usam), 2 (arquivados), 12 (raça, depois que a F12.7 entrar).
-3. **Notificações:** 14, depois do ícone (o ícone aparece na notificação, e no iPhone a notificação só funciona com o app instalado).
+3. **Notificações e chat:** 15 (nome do personagem no chat; é pequeno e independente) e 14, depois do ícone (o ícone aparece na notificação, e no iPhone a notificação só funciona com o app instalado).
 4. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
 5. **Grandes:** 4b (cores de energia) e 11 (pets, depois do 12 e do 13).
 
@@ -469,50 +472,90 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ---
 
-## 14. Notificações no celular: sessão marcada
+## 14. Notificações no celular: sessão marcada e lembrete
 
-**Pedido (22/12/2026):** notificações de popup no celular. Exemplo: o mestre faz um guia com data e hora, e isso é notificado aos jogadores. O guia de aventura é só do mestre: os jogadores recebem a notificação com o **título da sessão, que é o título do guia**, e nada do conteúdo.
+**Decidido:**
+- Notificação de popup no celular, **separada do chat**: são coisas diferentes.
+- O guia de aventura é só do mestre. Os jogadores não têm acesso; recebem só a notificação, com o **título da sessão, que é o título do guia**.
+- **O mestre escolhe** se avisa ou não os jogadores de cada sessão.
+- **A data do guia passa a ser opcional.**
+- Entrega 1 (aviso de sessão marcada): aprovada.
+- Entrega 2: lembrete automático **6 horas antes** da hora marcada.
+- Cartão "Próxima sessão" no app: pode ser.
+- Em **Sistema**, cada usuário configura quais notificações quer receber.
 
 **Onde está hoje:**
-- **O push já existe, só para o chat** (F9.4 a F9.6):
+- **O único push que existe é o do chat** (F9.4 a F9.6):
   - Cada aparelho se inscreve em `src/features/chat/push.ts`; a inscrição fica em `inscricoes_push` (`supabase/migrations/20261212100000_tipos_tabelas.sql:296-303`).
   - Um service worker só de push (`public/push-sw.js`) mostra a notificação.
-  - A função `supabase/functions/notify-chat/index.ts` manda "Nova mensagem no chat" a todos, menos a quem enviou (`:62`). O app chama a função depois de enviar a mensagem (`chat/AbaChat.tsx:130`).
-- **O interruptor fica escondido no Chat:** "Receber notificações neste aparelho" (`AbaChat.tsx:196-204`). É um só para tudo.
+  - A função `supabase/functions/notify-chat/index.ts` manda "Nova mensagem no chat" a todos, menos a quem enviou (`:62`).
+- **O envio de verdade depende de um passo manual que estava pendente:** a F9.4 segue marcada como parcial em `plano/tarefas.md:414-416`. Faltava cadastrar as três chaves de push no painel do Supabase (Edge Functions > Secrets) e publicar a função; "sem isso o push não é enviado". Se isso ainda não foi feito, nenhuma notificação chega hoje, nem a do chat. É o primeiro passo deste item.
+- **Tudo está preso ao chat:** o código de push mora na pasta do chat, e o interruptor "Receber notificações neste aparelho" fica no pé da aba Chat (`chat/AbaChat.tsx:196-204`). É um só para tudo.
+- **Já existe uma preferência por usuário no banco, sem uso:** `preferencias_usuario.notificacoes_chat` (`tipos_tabelas.sql:44-47`). Nem o app nem a função olham para ela. A mesma tabela já guarda a era e o modo sóbrio de cada um.
 - **Provável defeito, a confirmar no aparelho:** a função manda o texto em JSON, com título e corpo (`notify-chat/index.ts:69-72`), mas o service worker usa o texto cru como corpo (`push-sw.js:7-13`). Pelo código, a notificação do chat aparece com chaves e aspas em vez da frase limpa.
 - **Tocar na notificação sempre abre a tela inicial** (`push-sw.js:28`), não a aba do assunto.
-- **O guia tem título e data, mas não tem hora:** `guias_sessao` (`tipos_tabelas.sql:232-238`), editado em `guia/AbaGuiaMestre.tsx:161` e `:376`.
+- **O guia tem título e data obrigatória, sem hora:** `guias_sessao` com `data date not null` (`tipos_tabelas.sql:232-238`); os campos de data são obrigatórios na tela (`guia/AbaGuiaMestre.tsx:161` e `:376`); a lista ordena pela data (`guia/guias.ts:56-57`).
 - **O guia é só do mestre:** a regra do banco bloqueia a leitura para jogadores (`20261212100300_rls.sql:205-206`). Isso continua.
-- **Com o app aberto** já existem avisos na tela para transferência de item (`fichas/AvisosRealtime`, `AvisosJogador.tsx`).
 - **No iPhone**, notificação de site só funciona com o app instalado na Tela de Início (iOS 16.4 ou mais novo). No Android funciona pelo Chrome, instalado ou não. Detalhes e links na pesquisa, seção 10.
 
 **Como fazer, em duas entregas:**
 
-*Entrega 1: base e aviso de sessão marcada (M)*
-- **Hora no guia:** campo de hora ao lado da data. Ao lado do título, o lembrete "os jogadores veem este título no aviso".
-- **Botão "Avisar os jogadores"** no guia, com confirmação mostrando o texto exato. O aviso sai quando o mestre aperta, e não a cada vez que ele salva o guia.
+*Entrega 1: notificações como coisa própria, e aviso de sessão marcada (M)*
+- **Notificações saem do chat:** o código de inscrição e o service worker passam a ser de "notificações" (pasta própria), e cada assunto tem a sua função de envio. A do chat continua existindo, como um assunto entre outros; a da sessão é nova e não depende dela.
+- **Data e hora opcionais no guia:** a data deixa de ser obrigatória e entra um campo de hora. Guia sem data é só anotação do mestre; na lista, os sem data ficam num grupo "Sem data".
+- **O mestre escolhe:** no guia, com data e hora preenchidas, uma chave **"Avisar os jogadores desta sessão"**, desligada por padrão. Ao ligar, a confirmação mostra o texto exato que vai sair. Sem data e hora, a chave fica desabilitada, com a explicação. Ao lado do título, o lembrete "os jogadores veem este título no aviso".
 - **Texto da notificação:** título = o título do guia; corpo = data e hora ("Sábado, 27/12, às 20h"). O conteúdo do guia nunca sai do servidor.
-- **Envio:** uma função de notificação geral (a `notify-chat` vira um caso dela), que confere que quem pediu é o mestre e manda para as inscrições dos jogadores. O guia guarda quando avisou, para mostrar "Jogadores avisados em …" e não mandar duas vezes sem querer. Se a data ou a hora mudar depois, o botão vira "Avisar a mudança".
-- **Service worker:** passa a ler título, corpo, assunto e destino. Com isso o texto do chat aparece limpo, avisos repetidos do mesmo assunto se juntam em vez de empilhar, e tocar abre a aba certa.
-- **Dentro do app:** um cartão "Próxima sessão" para o jogador, com o título, a data e a hora. Como o jogador não lê a tabela do guia, uma função do banco devolve só esses três dados. Se o app estiver aberto na hora do aviso, aparece o aviso na tela.
-- **Onde ligar:** o interruptor sai do Chat e vai para Sistema, numa seção "Notificações", com uma chave por assunto (Chat, Sessões). No iPhone sem o app instalado, a seção explica como adicionar à Tela de Início. A permissão do sistema só é pedida quando a pessoa liga a chave.
+- **Envio:** a função da sessão confere que quem pediu é o mestre e manda só para os jogadores que querem esse aviso. O guia guarda quando avisou, para mostrar "Jogadores avisados em …" e não mandar duas vezes sem querer. Se a data ou a hora mudar depois, aparece o botão "Avisar a mudança". Desligar a chave tira a sessão do cartão dos jogadores e cancela o lembrete.
+- **Service worker:** passa a ler título, corpo, assunto e destino. Com isso o texto aparece limpo, avisos repetidos do mesmo assunto se juntam em vez de empilhar, e tocar abre a aba certa.
+- **Cartão "Próxima sessão"** para o jogador, com o título, a data e a hora da próxima sessão avisada. Como o jogador não lê a tabela do guia, uma função do banco devolve só esses três dados, e só das sessões que o mestre escolheu avisar.
+- **Sistema > Notificações** (cada usuário configura):
+  - "Receber notificações neste aparelho": liga o recebimento no aparelho e pede a permissão do sistema nessa hora. Sai do pé do Chat e vem para cá.
+  - Uma chave por assunto: **Sessão marcada**, **Lembrete da sessão**, **Chat**. Ficam em `preferencias_usuario`, que já tem a do chat pronta, e as funções de envio passam a respeitar.
+  - No iPhone sem o app instalado, a seção explica como adicionar à Tela de Início.
+  - Assunto novo no futuro é uma chave nova nesta mesma tela.
 
-*Entrega 2: lembrete antes da sessão (M)*
-- Lembretes automáticos, por exemplo 1 dia e 1 hora antes. Precisa de um agendador no servidor: o Supabase roda uma tarefa a cada 15 minutos que procura sessões chegando e ainda não lembradas.
-- Precisa de fuso horário fixo (horário de Brasília) para a conta dar certo.
+*Entrega 2: lembrete 6 horas antes (M)*
+- Um agendador no servidor roda a cada 15 minutos, procura as sessões avisadas que começam em 6 horas e ainda não foram lembradas, e manda "Hoje às 20h: *título*". O lembrete sai com no máximo 15 minutos de atraso.
+- A sessão é guardada com data, hora e fuso (horário de Brasília), para a conta dar certo.
+- Se o mestre avisar uma sessão que começa em menos de 6 horas, não há lembrete. Se a hora mudar, o lembrete é refeito.
 
-**Outros avisos que cabem depois** (o dono escolhe): item recebido, ficha ou lore liberada, pet recebido, PC marcado como morto.
+**Outros avisos que cabem depois,** cada um com a sua chave em Sistema: item recebido, ficha ou lore liberada, pet recebido.
 
-**Testes:** montagem do texto (título, data e hora, sem conteúdo); só o mestre dispara o aviso; jogador não lê o guia pela função da "Próxima sessão". O envio de verdade só dá para validar no aparelho: Android e iPhone, com o app fechado.
+**Testes:** montagem do texto (título, data e hora, sem conteúdo); só o mestre dispara o aviso; quem desligou a chave não recebe; o jogador não lê o guia pela função da "Próxima sessão"; guia sem data salva e não oferece o aviso; o lembrete sai uma vez só. O envio de verdade só dá para validar no aparelho: Android e iPhone, com o app fechado.
 
-**Pronto quando:** o mestre põe data e hora no guia e aperta "Avisar os jogadores"; cada jogador com a chave ligada recebe o popup no celular, com o título e o horário, mesmo com o app fechado; tocar abre o app na "Próxima sessão"; nada do conteúdo do guia aparece; a notificação do chat mostra a frase limpa.
+**Pronto quando:** o mestre cria guia com ou sem data; com data e hora, ele escolhe avisar e cada jogador com a chave ligada recebe o popup, com o título e o horário, mesmo com o app fechado; 6 horas antes chega o lembrete; tocar abre o app na "Próxima sessão"; em Sistema cada um liga e desliga cada assunto; nada do conteúdo do guia aparece.
 
 **Esforço:** M (entrega 1) + M (entrega 2).
 
-**Falta decidir:**
-1. Lembrete automático antes da sessão: quer? Com que antecedência (1 dia, 1 hora)?
-2. O cartão "Próxima sessão" dentro do app, para o jogador: quer?
-3. Que outros acontecimentos devem notificar, além da sessão e do chat?
+---
+
+## 15. Chat com o nome do personagem e aviso na tela
+
+**Decidido:** o chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como **"Mestre"**.
+
+**Pergunta do dono:** dá para ter notificação de popup no chat também? **Sim, e o código já existe** desde a F9: o interruptor "Receber notificações neste aparelho" fica no pé da aba Chat. Só que o envio depende das chaves de push no painel do Supabase, passo manual que estava pendente (F9.4; ver item 14). Com as chaves cadastradas, falta o popup dizer quem enviou, e o aviso na tela quando o app está aberto em outra aba.
+
+**Onde está hoje:**
+- A mensagem carrega só o e-mail de quem enviou: `MensagemChat { id, de, texto, em }` (`src/features/chat/chat.ts:17-22`); a tela passa o e-mail (`chat/AbaChat.tsx:127`) e mostra o e-mail (`:156`).
+- Efeito colateral: o e-mail de cada pessoa aparece para a mesa inteira.
+- O chat é ao vivo e não grava nada no servidor. O histórico fica no aparelho (`chat/historico.ts`); as mensagens antigas guardadas só têm o e-mail.
+- Com o app aberto em outra aba, a mensagem nova toca um bipe e soma no contador de não lidas (`chat/OuvinteChat.tsx:47-48`). Não aparece aviso na tela.
+- Com o app fechado, o push diz só "Nova mensagem no chat", sem dizer de quem (item 14, "Onde está hoje").
+
+**Como fazer:**
+- **Nome na mensagem:** quem envia passa a mandar o nome de exibição: o nome do PC vivo do jogador, ou "Mestre". A tela mostra o nome; o e-mail deixa de aparecer **e deixa de ser enviado** para os outros.
+- **Quem é quem sem o e-mail:** a mensagem leva o identificador do personagem (ou a marca "mestre"). É por ele que o app sabe qual mensagem é a própria, o que hoje é feito comparando e-mails (`AbaChat.tsx:153`, `OuvinteChat.tsx:47`).
+- **"Mestre" em destaque:** em dourado, para diferenciar de relance. O ícone do personagem ao lado do nome é um extra possível; falta conferir se o jogador consegue ler a imagem do PC dos outros.
+- **Mensagens antigas do aparelho:** o app traduz o e-mail pelo dono de cada PC; o que não for de nenhum PC aparece como "Mestre". Dá para fazer: todo jogador já lê o nome e o dono dos PCs (`supabase/migrations/20261212100300_rls.sql:76-77`).
+- **Jogador sem personagem vivo:** aparece com o nome do último personagem.
+- **Aviso na tela com o app aberto:** quando chega mensagem e a pessoa está em outra aba, um aviso curto no canto ("*Nome*: começo da mensagem"), além do bipe e do contador. Tocar leva ao Chat.
+- **Popup com o app fechado:** o texto passa a ser "Nova mensagem de *Nome*". O nome é descoberto no servidor, pela conta de quem enviou. O texto da mensagem continua fora da notificação, porque o chat não passa pelo servidor.
+- A chave do chat em Sistema > Notificações é a do item 14.
+- Testes: mensagem do mestre aparece como "Mestre"; a do jogador, com o nome do PC; mensagem antiga é traduzida; o e-mail não aparece na tela nem vai na mensagem nova.
+
+**Pronto quando:** no chat ninguém vê e-mail, só nomes de personagem e "Mestre"; com o app aberto em outra aba aparece o aviso na tela; com o app fechado o popup diz quem enviou.
+
+**Esforço:** P a M. O nome no chat é pequeno e não depende do item 14; o texto do popup depende.
 
 ---
 
@@ -520,21 +563,21 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 - **Ícones repetidos na navegação:** Relações e Anotações usam o ícone de Conhecimentos, e Personagens usa o de Ficha (`src/ui/Shell.tsx:42-55`; dá para ver no print da navegação). Já existe um desenho `anotacoes` em `pixelArte.ts` que a navegação não usa. Vale uma tarefa pequena de ícones próprios.
 - `EditorCabecalho.tsx` está sem uso (item 12).
-- A notificação do chat provavelmente aparece com o texto cru, em JSON (item 14). Vale conferir num aparelho antes mesmo da tarefa.
+- A notificação do chat provavelmente aparece com o texto cru, em JSON (item 14). Vale conferir num aparelho antes mesmo da tarefa, depois de cadastrar as chaves de push (F9.4).
+- No print do chat enviado pelo dono, o chat estava desconectado ("Tentando reconectar..."). Se isso acontece com frequência, vale investigar à parte.
 - O E2E `desempenho.spec` (LCP da ficha) já falha na rodada completa e passa sozinho (2,1 s, limite 2,5 s). Fundos e animações não podem entrar no carregamento inicial.
 - Cerca de 190 cores fixas fora dos tokens nos CSS de `src/ui` e da ficha (item 3).
 - O plano antigo da galáxia (`design/energia/galaxia-plano.md`) e o rascunho dela só existem na pasta principal, sem commit.
 
 ## O que ainda depende do dono
 
-**Respostas que faltam:**
-1. **Pets (11):** o jogador vê o pet que recebeu numa sub-aba "Pets" dentro da ficha do próprio PC? Ou em outro lugar?
-2. **Notificações (14):** quer lembrete automático antes da sessão, e com que antecedência? Quer o cartão "Próxima sessão" no app? Que outros acontecimentos devem notificar?
+**Resposta que falta:**
+- **Pets (11):** o jogador vê o pet que recebeu numa sub-aba "Pets" dentro da ficha do próprio PC? Ou em outro lugar?
 
 **Dentro das próprias tarefas:**
 1. **Ícone (1):** escolher uma das 3 composições no rascunho.
 2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Pets (11):** aprovar a seção de pets na spec.
-5. **Notificações (14):** testar no Android e no iPhone.
+5. **Notificações (14):** cadastrar as chaves de push no painel do Supabase e publicar a função, se ainda não fez (F9.4); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
 6. Conferir as suposições do começo deste documento.

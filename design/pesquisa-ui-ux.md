@@ -291,7 +291,7 @@ As 3 cores viram as 7 variáveis; uma cor escura é clareada só no desenho; cam
 
 ## 10. Notificações no celular
 
-Pedido do dono em 22/12/2026 (item 14 do plano): avisar os jogadores, por popup no celular, quando o mestre marca uma sessão. O app já manda esse tipo de notificação para o chat.
+Pedido do dono em 22/12/2026 (itens 14 e 15 do plano): avisar os jogadores, por popup no celular, quando o mestre marca uma sessão. O app já manda esse tipo de notificação para o chat, e o dono quer as duas coisas separadas: a notificação de sessão não depende do chat, o mestre escolhe se avisa, e cada usuário configura em Sistema o que quer receber.
 
 ### O que funciona em cada celular
 
@@ -305,17 +305,18 @@ Consequência para o app: o ícone novo (item 1) e uma explicação de como inst
 ### Boas práticas que valem aqui
 
 - **Pedir permissão só quando a pessoa liga a chave**, depois de explicar para que serve. Pedir ao abrir o app leva a maioria a negar, e no iPhone nem é permitido ([web.dev: permission UX](https://web.dev/articles/push-notifications-permissions-ux), [MDN: `requestPermission()`](https://developer.mozilla.org/en-US/docs/Web/API/Notification/requestPermission_static)).
-- **Uma chave por assunto** (Chat, Sessões), para quem quer o aviso da sessão sem o barulho do chat.
+- **Uma chave por assunto, em Sistema** (Sessão marcada, Lembrete da sessão, Chat), para quem quer o aviso da sessão sem o barulho do chat. Foi o que o dono pediu.
 - **Juntar avisos do mesmo assunto:** a opção `tag` de [`showNotification()`](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/showNotification) faz o aviso novo substituir o anterior, em vez de empilhar dez "Nova mensagem no chat".
 - **Tocar leva ao assunto:** a notificação carrega o destino, e o toque abre a aba certa.
-- **Nada secreto no texto.** A notificação aparece na tela de bloqueio. O chat já não manda o conteúdo da mensagem; a sessão manda só o título do guia, a data e a hora.
-- **Poucos avisos.** Notificação demais faz a pessoa desligar tudo. O aviso de sessão sai quando o mestre aperta o botão, não a cada vez que ele salva o guia.
+- **Nada secreto no texto.** A notificação aparece na tela de bloqueio. A do chat diz só quem enviou (o nome do personagem ou "Mestre"), sem o texto da mensagem; a da sessão leva só o título do guia, a data e a hora.
+- **Poucos avisos.** Notificação demais faz a pessoa desligar tudo. O aviso de sessão só sai quando o mestre escolhe avisar, não a cada vez que ele salva o guia.
+- **Com o app aberto, o aviso é na tela, não do sistema.** Mensagem nova do chat com a pessoa em outra aba vira um aviso curto no canto, com o nome de quem enviou; o popup do sistema fica para quando o app está fechado.
 
 Visão geral do funcionamento: [web.dev: push notifications overview](https://web.dev/articles/push-notifications-overview).
 
 ### Lembrete com hora marcada
 
-Avisar "1 hora antes" exige que o servidor acorde sozinho. O Supabase tem isso pronto: uma tarefa agendada no banco ([pg_cron](https://supabase.com/docs/guides/database/extensions/pg_cron)) chama a função de envio de tempos em tempos ([agendar funções](https://supabase.com/docs/guides/functions/schedule-functions)). Rodando a cada 15 minutos, o lembrete sai com no máximo 15 minutos de atraso. A sessão precisa ser guardada com data, hora e fuso (horário de Brasília), e cada lembrete enviado fica marcado para não repetir.
+O dono quer o lembrete **6 horas antes** da hora marcada. Isso exige que o servidor acorde sozinho. O Supabase tem isso pronto: uma tarefa agendada no banco ([pg_cron](https://supabase.com/docs/guides/database/extensions/pg_cron)) chama a função de envio de tempos em tempos ([agendar funções](https://supabase.com/docs/guides/functions/schedule-functions)). Rodando a cada 15 minutos, o lembrete sai com no máximo 15 minutos de atraso. A sessão precisa ser guardada com data, hora e fuso (horário de Brasília), e cada lembrete enviado fica marcado para não repetir.
 
 ---
 
@@ -328,7 +329,8 @@ Avisar "1 hora antes" exige que o servidor acorde sozinho. O Supabase tem isso p
 - Markdown com Editar / Visualizar.
 - Cenas de fundo geradas pelo dono numa IA gratuita, seguindo um playbook; podem mudar com a era.
 - Ícone do app com o Sol e a Lua juntos, escolhido entre 3 rascunhos.
-- Notificação de sessão marcada: leva o título do guia, a data e a hora; o guia continua só do mestre (seção 10).
+- Notificação de sessão, separada do chat: leva o título do guia, a data e a hora; o guia continua só do mestre; o mestre escolhe se avisa; a data do guia é opcional; lembrete automático 6 horas antes; cada usuário configura em Sistema o que recebe (seção 10).
+- Chat com o nome do personagem no lugar do e-mail, e o mestre como "Mestre".
 
 **Em aberto:** só a recomendação da seção 4, de seguir com CSS e SVG, sem lib de animação nova por enquanto. Nenhum pedido atual precisa de lib, então o plano segue assim.
 
