@@ -46,9 +46,11 @@ insert into usuarios_autorizados (email, papel) values
   ('imp.mestre@exemplo.com', 'mestre'),
   ('imp.livre@exemplo.com', 'jogador'),
   ('imp.ocupado@exemplo.com', 'jogador'),
-  ('imp.novo@exemplo.com', 'jogador');
+  ('imp.novo@exemplo.com', 'jogador'),
+  ('imp.morto@exemplo.com', 'jogador');
 insert into personagens (tipo, nome, dono_email, ativo)
-  values ('PC', 'IMP PC Atual', 'imp.ocupado@exemplo.com', true);
+  values ('PC', 'IMP PC Atual', 'imp.ocupado@exemplo.com', true),
+         ('PC', 'IMP PC Morto', 'imp.morto@exemplo.com', false);
 
 -- ---------- NPC completo ----------
 select as_('imp.mestre@exemplo.com');
@@ -170,6 +172,30 @@ select as_('imp.ocupado@exemplo.com');
 select check_(t_erro($q$select importar_ficha('{"formato":"unipolaris-ficha","versao":1,"tipo":"PC","nome":"IMP Outro Ocupado"}')$q$),
   'jogador que já tem PC ativo não importa');
 select como_postgres();
+
+-- ---------- PC ignora "visivel_ao_jogador" (dono, 20/12/2026) ----------
+-- Caso real: o PC do jogador morreu, e o JSON da IA marcou partes do PC novo
+-- como visíveis. Em PC a chave não vale: a importação passa e grava tudo oculto.
+select as_('imp.morto@exemplo.com');
+select check_(not t_erro($q$select importar_ficha('{"formato":"unipolaris-ficha","versao":1,"tipo":"PC","nome":"IMP Renascido",
+  "maestrias":[{"nome":"Foco","atributo":"INT","visivel_ao_jogador":true}],
+  "pericias":[{"nome":"Furtividade","visivel_ao_jogador":true}],
+  "cabecalho":[{"chave":"Raça","valor":"Elfa","visivel_ao_jogador":true}],
+  "secoes":[{"nome":"Diário","visivel_ao_jogador":true,"entradas":[{"titulo":"Dia 1"}]}],
+  "anotacoes":{"texto_md":"História","visivel_ao_jogador":true},
+  "itens":[{"nome":"IMP Capa","categoria":"item","visivel_ao_jogador":true}]}')$q$),
+  'PC com visivel_ao_jogador true é importado depois da morte do PC anterior');
+select como_postgres();
+select check_(
+  (select ativo from personagens where nome = 'IMP Renascido')
+  and not exists (select 1 from maestrias_personagem m join personagens p on p.id = m.personagem_id where p.nome = 'IMP Renascido' and m.visivel_ao_jogador)
+  and not exists (select 1 from pericias_personagem x join personagens p on p.id = x.personagem_id where p.nome = 'IMP Renascido' and x.visivel_ao_jogador)
+  and not exists (select 1 from campos_cabecalho x join personagens p on p.id = x.personagem_id where p.nome = 'IMP Renascido' and x.visivel_ao_jogador)
+  and not exists (select 1 from secoes x join personagens p on p.id = x.personagem_id where p.nome = 'IMP Renascido' and x.visivel_ao_jogador)
+  and not exists (select 1 from textos_personagem x join personagens p on p.id = x.personagem_id where p.nome = 'IMP Renascido' and x.visivel_ao_jogador)
+  and not exists (select 1 from itens x join personagens p on p.id = x.personagem_id where p.nome = 'IMP Renascido' and x.visivel_ao_jogador)
+  and exists (select 1 from textos_personagem x join personagens p on p.id = x.personagem_id where p.nome = 'IMP Renascido' and x.texto_md = 'História'),
+  'PC importado fica com tudo oculto e o texto gravado');
 
 -- ---------- inválidos desfazem tudo ----------
 select as_('imp.mestre@exemplo.com');

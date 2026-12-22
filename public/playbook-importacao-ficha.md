@@ -277,7 +277,7 @@ Evite:
 
 ## 6. NPC e visibilidade
 
-Em NPC, tudo começa **oculto ao jogador**. O mestre libera depois, no app. Só use `visivel_ao_jogador: true` quando o mestre disser o que o jogador pode ver. Em PC, deixe as chaves `visivel_ao_jogador` de fora: o dono e o mestre sempre veem tudo.
+Em NPC, tudo começa **oculto ao jogador**. O mestre libera depois, no app. Só use `visivel_ao_jogador: true` quando o mestre disser o que o jogador pode ver. Em PC, deixe as chaves `visivel_ao_jogador` de fora: o dono e o mestre sempre veem tudo. Se vierem num PC, o app as ignora.
 
 A liberação do NPC em si (nome, cor de ameaça e atributos para o jogador) **não** entra no JSON. O mestre faz isso na ficha, depois de importar.
 
