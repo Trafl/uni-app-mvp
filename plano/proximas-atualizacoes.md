@@ -38,7 +38,7 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodad
 
 | # | Decisão |
 |---|---|
-| 1 | O ícone junta o Sol e a Lua do app: "aqui é UniPolaris". O caminho dos 3 rascunhos está aprovado. |
+| 1 | O ícone junta o Sol e a Lua do app: "aqui é UniPolaris". O caminho dos 3 rascunhos está aprovado. Em 23/12/2026 o dono escolheu o **Abraço**, com o Sol maior. |
 | 2 | Arquivado e morto são a mesma coisa. O morto ainda aparece como vivo e confunde os jogadores: quer uma aba só de arquivados. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao arquivar, o mestre responde na hora se tira os itens. **Precisa existir a opção de desarquivar.** Ao apagar um arquivado, os itens voltam ao armazém. |
 | 3 | Direção visual aprovada, em pixel art, viva e com artes, como o exemplo enviado. |
 | 4 | Os planetas podem girar. A galáxia é o núcleo de energia do personagem. As cores são livres, até 3, podendo repetir; o sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC; NPC e familiar ficam com as cores padrão. |
@@ -112,7 +112,7 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 
 **Esforço:** P a M.
 
-**Falta decidir:** nada. O dono aprovou o caminho; a escolha entre as 3 composições acontece no rascunho da própria tarefa.
+**Falta decidir:** nada. Em 23/12/2026 o dono escolheu o **Abraço**, com o Sol maior, e a F16.3 foi feita. Falta só conferir no aparelho.
 
 ---
 
@@ -860,7 +860,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
-1. **Ícone (1):** escolher uma das 3 composições no rascunho.
+1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
 2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
