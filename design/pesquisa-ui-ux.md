@@ -333,6 +333,7 @@ O dono quer o lembrete **6 horas antes** da hora marcada. Isso exige que o servi
 - Chat com o nome do personagem no lugar do e-mail, e o mestre como "Mestre". O histórico do chat some do aparelho depois de 2 dias.
 - O jogador vê o pet numa aba "Pets" no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão de pet.
 - O jogador não vê o próprio PC na aba Personagens.
+- Um botão "Cálculos" na ficha abre a cola das contas automáticas, para o mestre consultar enquanto cria um personagem ou NPC.
 
 **Em aberto:** só a recomendação da seção 4, de seguir com CSS e SVG, sem lib de animação nova por enquanto. Nenhum pedido atual precisa de lib, então o plano segue assim.
 

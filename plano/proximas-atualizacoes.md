@@ -1,6 +1,6 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (cinco rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
+Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (seis rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
@@ -30,6 +30,7 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (cinco rod
 | 14 | Notificações no celular: sessão marcada e lembrete | F18.1 e F18.2 | M + M | Sim | Novo (22/12). Separadas do chat |
 | 15 | Chat com o nome do personagem, aviso na tela e histórico de 2 dias | F18.3 | P a M | Não | Novo (22/12) |
 | 16 | Jogador não vê o próprio PC na aba Personagens | F17.6 | P | Não | Novo (22/12). Mesma lista do item 2 |
+| 17 | Botão "Cálculos": a cola das contas da ficha | F17.7 | M | Não | Novo (22/12). Traz de volta a Cola de mesa, que sumiu da tela |
 
 ## O que o dono decidiu
 
@@ -49,6 +50,7 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (cinco rod
 | 14 | Notificações de popup no celular, **separadas do chat** (são coisas diferentes). O guia de aventura é só do mestre. O mestre **escolhe** se avisa ou não os jogadores de uma sessão; quem é avisado recebe o título da sessão (o título do guia), a data e a hora, e nada do conteúdo. **A data do guia passa a ser opcional.** Lembrete automático **6 horas antes** da hora marcada. Cartão "Próxima sessão" no app: pode ser. Em Sistema, cada usuário configura quais notificações quer receber. |
 | 15 | O chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como "Mestre". As mensagens guardadas no aparelho são apagadas depois de **2 dias**, para não ocupar a memória do celular. O dono perguntou se o chat também pode ter notificação de popup, e se dá para resolver pela CLI do Supabase. |
 | 16 | O jogador não deve ver o próprio personagem na aba Personagens. |
+| 17 | Um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
@@ -67,6 +69,7 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - **14:** o guia ganha um campo de hora, também opcional. O lembrete de 6 horas só sai para a sessão que o mestre escolheu avisar. As preferências valem por usuário; ligar o recebimento é por aparelho, e começa desligado, porque depende da permissão do celular. As chaves de cada assunto começam ligadas, e cada um desliga o que não quer. O mestre não recebe os avisos de sessão.
 - **15:** a notificação do chat diz quem enviou, sem o texto da mensagem. Quem não tem personagem vivo aparece com o nome do último personagem. Os 2 dias contam da hora em que a mensagem foi enviada. Na atualização, as mensagens antigas, que só têm o e-mail, são apagadas de uma vez.
 - **16:** vale só para a lista de Personagens. O PC morto do próprio jogador continua na aba Arquivados, que é onde ele revê a ficha antiga.
+- **17:** só o mestre vê o botão, em toda ficha (PC, NPC e, depois, pet). A cola mostra a regra como está no código hoje.
 
 ## Ordem sugerida
 
@@ -75,6 +78,7 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 3. **Notificações e chat:** 15 (nome do personagem no chat; é pequeno e independente) e 14, depois do ícone (o ícone aparece na notificação, e no iPhone a notificação só funciona com o app instalado).
 4. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
 5. **Grandes:** 4b (cores de energia) e 11 (pets, depois do 12 e do 13).
+6. **Independente:** 17 (cola de cálculos), a qualquer momento. Convém confirmar antes as três regras em dúvida listadas no item.
 
 ---
 
@@ -603,10 +607,71 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ---
 
+## 17. Botão "Cálculos": a cola das contas da ficha
+
+**Decidido:** um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC.
+
+**Onde está hoje:**
+- **A conta toda mora num lugar só:** `src/features/fichas/regras/`. Os números ficam em `tabelas.ts`; as regras, em `recursos.ts`, `passivos.ts`, `efeitos.ts`, `bonus.ts`, `maestrias.ts` e `aritmetica.ts`. `montarVisaoCalculo` junta tudo (`src/features/fichas/calculo.ts:215-287`).
+- **A ficha mostra o resultado em parcelas, não a regra.** Exemplo: "base 1.480 + nível … + CON … + reset …" (`BlocoRecursos.tsx:193-222`). Não diz quanto vale cada nível nem a cada quantos pontos de CON a Vida sobe.
+- **Já existiu uma "Cola de mesa"** (spec 5.13): `src/features/fichas/ColaDeMesa.tsx`, com a tabela dos dados (multiplicador, bônus efetivo, ações por turno), o custo de Estamina por tipo de ação e a fórmula de dano. Entrou na F2R.11 e **sumiu da tela na F13.4**, quando a ficha virou grade de painéis. O componente e o CSS continuam no código (`src/app.css:1553`), mas nenhuma tela o mostra.
+- O botão "?" da ficha explica como usar a aba, não as contas (`AbasFicha.tsx:33-38`, `src/features/ajuda/guias.ts`).
+- Já existe uma gaveta pronta em `src/ui/Gaveta.tsx`: abre de lado ou de baixo e pode ficar aberta sem travar o resto da tela.
+
+**Os cálculos que a cola precisa cobrir** (como estão no código hoje):
+
+| O que | Regra | Onde |
+|---|---|---|
+| Multiplicador e bônus efetivo | Pelo dado do atributo: D4 ×1,30 e +1; D6 ×2,00 e +2; D8 ×2,60 e +2; D10 ×3,30 e +2; D12 ×3,90 e +3; D20 ×6,50 e +4; D100 ×13,00 e +20. O bônus efetivo só vale com maestria no atributo. | `regras/tabelas.ts:15-33`, `regras/passivos.ts:66-74` |
+| Vida máxima | Vida base + 200 (Físico) ou 75 (Mágico) por nível ganho + 500 a cada 100 de CON + 1.000 por reset. Os níveis dos ciclos anteriores contam. | `regras/recursos.ts:44-59` |
+| Estamina máxima | Estamina base + 50 (Físico) ou 40 (Mágico) por nível acima do 1º, **só do ciclo atual**, + 500 por reset. | `regras/recursos.ts:61-64` |
+| PM máximo | INT + VON. A classe Mágica soma 4 por nível acima do 1º. | `regras/recursos.ts:66-68` |
+| Carga | 75 kg a cada 100 de FOR. | `regras/passivos.ts:83` |
+| Velocidade | 4 m/s a cada 100 de AGI. | `regras/passivos.ts:84` |
+| Redução física | 3% a cada 100 de CON, com teto de 80%. | `regras/passivos.ts:85`, `calculo.ts:266-273` |
+| Redução mágica | 4% a cada 100 da média de INT e VON, com teto de 80%. | `regras/passivos.ts:86-91` |
+| Ações rápidas | 1 a cada 200 de DES, no máximo 5. | `regras/passivos.ts:92-95` |
+| Ações por turno | Pelo dado de AGI (D4: 1; D6 e D8: 2; D10 e D12: 3; D20: 4; D100: 5), mais as ações extras das maestrias de AGI. | `regras/passivos.ts:97-101` |
+| Equipamento ativo | Efeito fixo soma o valor; efeito percentual é uma porcentagem da base sem equipamento. Efeito de dano não entra na ficha. | `regras/efeitos.ts:6-11` e `:55-63` |
+| Bônus manual | Soma por cima do calculado, com a nota de onde veio. | `regras/bonus.ts:42-61` |
+| Ordem da conta | Atributo base + efeitos de atributo; depois recursos e passivos; depois efeitos de passivo; depois bônus manuais; por último os tetos. | `calculo.ts:227-228` |
+| Arredondamento | Meio para cima. | `regras/aritmetica.ts:1-10` |
+| Poder total | Soma dos valores de todos os atributos, sem equipamento. | `regras/passivos.ts:103`, `calculo.ts:257-260` |
+| Ameaça | Compara o Poder total do alvo com o do PC de referência, em escala logarítmica. O "fator extremo" da mesa (padrão 3) diz quantas vezes mais forte já é o extremo. | `supabase/migrations/20261212100500_funcoes_operacao.sql:211-266` |
+| Maestria | Subir de nível custa 100, 200, 400 e 800 pontos. Nível máximo 5; até 5 maestrias por atributo; maestria de reset não sobe. | `regras/maestrias.ts:27-51`, `regras/tabelas.ts:46-53` |
+| Resets | Nos níveis 150, 300, 450, 600, 750, 900 e 999; de 0 a 7. | `regras/tabelas.ts:56` |
+| Consulta de mesa | Fórmula de dano e custo de Estamina por tipo de ação (50, 70, 45 e 0). | `ColaDeMesa.tsx:35-38`, `regras/tabelas.ts:50` |
+
+**Digitado à mão, sem conta:** Vida base, Estamina base, os valores atuais, Bônus de Sorte (0 a 6), pontos físicos reservados e os campos de energia (nível energético, categoria, teto e excedente de PM, refinamento). A cola diz isso também, para o mestre saber o que precisa preencher.
+
+**Como fazer:**
+- **Botão "Cálculos"** no cabeçalho da ficha, ao lado do "?", com ícone em pixel art. Abre a gaveta que já existe: de lado no computador, de baixo no celular.
+- **A gaveta pode ficar aberta enquanto o mestre preenche a ficha.** É o uso pedido: uma cola ao lado.
+- **Cada regra em uma frase,** em seções curtas: Atributos, Vida, Estamina, PM, Passivos, Equipamentos e bônus, Poder e ameaça, Maestrias e resets, O que é digitado à mão.
+- **"Nesta ficha":** abaixo de cada regra, a conta com os números do personagem aberto. Exemplo: "Vida: 1.480 de base + 200 × 37 níveis + 500 × 3 (CON 350) + 1.000 × 1 reset". Os números já saem de `montarVisaoCalculo`. Numa ficha nova, ainda zerada, aparece só a regra.
+- **Os números da cola vêm das mesmas tabelas da conta** (`regras/tabelas.ts`), e não de texto digitado. Se uma regra mudar, a cola muda junto. Um teste garante que cada número das tabelas aparece na cola.
+- **A Cola de mesa antiga volta** como uma seção dessa gaveta (dados, custo de Estamina, fórmula de dano), em vez de ficar sem uso.
+- O guia "?" e o manual do app ganham uma linha apontando para o botão.
+- Testes: o texto montado bate com as tabelas e com uma ficha de exemplo; no E2E, o mestre abre uma ficha, aperta "Cálculos", vê a regra da Vida e a conta daquela ficha.
+
+**Regras em dúvida, que a cola vai deixar à mostra.** Estão marcadas como "a confirmar com o dono" em `plano/plano-reforma-ficha.md:221-227`; não encontrei a resposta registrada:
+1. **Estamina:** a conta usa só os níveis do ciclo atual; a Vida usa os de todos os ciclos. É isso mesmo?
+2. **Custo de Estamina das ações:** o app usa 50, 70 e 45 (Códice); a ficha V2 usava 100, 140 e 90.
+3. **PM da classe Mágica:** +4 por nível acima do 1º, ou +4 por nível?
+
+A cola mostra a regra como está no código. Se alguma estiver errada, corrige-se a conta e a cola muda junto.
+
+**Pronto quando:** o mestre abre qualquer ficha, aperta "Cálculos" e lê cada regra com o número certo e com a conta daquela ficha; a gaveta fica aberta enquanto ele edita; mudar um número nas tabelas muda o texto da cola.
+
+**Esforço:** M. Não mexe no banco.
+
+---
+
 ## Achados no caminho (fora destes pedidos)
 
 - **Ícones repetidos na navegação:** Relações e Anotações usam o ícone de Conhecimentos, e Personagens usa o de Ficha (`src/ui/Shell.tsx:42-55`; dá para ver no print da navegação). Já existe um desenho `anotacoes` em `pixelArte.ts` que a navegação não usa. Vale uma tarefa pequena de ícones próprios.
 - `EditorCabecalho.tsx` está sem uso (item 12).
+- `ColaDeMesa.tsx` também está sem uso desde a F13.4: a Cola de mesa da spec 5.13 sumiu da tela (item 17).
 - A notificação do chat provavelmente aparece com o texto cru, em JSON (item 14). Vale conferir num aparelho antes mesmo da tarefa, depois de cadastrar as chaves de push (F9.4).
 - No print do chat enviado pelo dono, o chat estava desconectado ("Tentando reconectar..."). Se isso acontece com frequência, vale investigar à parte.
 - O E2E `desempenho.spec` (LCP da ficha) já falha na rodada completa e passa sozinho (2,1 s, limite 2,5 s). Fundos e animações não podem entrar no carregamento inicial.
@@ -622,4 +687,5 @@ Não há pergunta em aberto. O que fica com o dono está dentro das próprias ta
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Pets (11):** aprovar a seção de pets na spec.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
-6. Conferir as suposições do começo deste documento.
+6. **Cola de cálculos (17):** confirmar as três regras em dúvida (Estamina por ciclo, custo de Estamina das ações, PM da classe Mágica).
+7. Conferir as suposições do começo deste documento.
