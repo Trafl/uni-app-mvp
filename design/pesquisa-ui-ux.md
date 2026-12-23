@@ -320,6 +320,39 @@ O dono quer o lembrete **6 horas antes** da hora marcada. Isso exige que o servi
 
 ---
 
+## 11. Familiares: o significado da palavra e o uso em jogos
+
+Pedido do dono em 22/12/2026 (item 11 do plano): a aba que se chamava "Pets" passa a se chamar "Familiares", porque a palavra diz mais sobre a relação do PC com quem está ligado a ele.
+
+### O que a palavra quer dizer
+
+| Onde | O que diz | Fonte |
+|---|---|---|
+| Dicionário (Priberam) | Como adjetivo: da família, doméstico; íntimo; sem formalidade. Como substantivo: pessoa da família; pessoa com quem há intimidade; quem presta serviços domésticos. Do latim *familiaris*. | [Priberam: familiar](https://dicionario.priberam.org/familiar) |
+| Dicionário (Dicio) | Quem faz parte da mesma família ou vive na mesma casa; quem convive na intimidade de alguém; "aquele que serve; criado, fâmulo". | [Dicio: familiar](https://www.dicio.com.br/familiar/) |
+| Folclore europeu | O espírito familiar: uma entidade sobrenatural que protege e ajuda bruxas e curandeiros. Costuma ter forma de animal (gato, sapo, cão, pássaro), às vezes humana. Liga-se à pessoa por um pacto, por transmissão (um relato conta a mãe passando o familiar à filha) ou aparece sozinho. A função é servir, mas há relatos de familiar com vida independente. | [Wikipedia: Familiar](https://en.wikipedia.org/wiki/Familiar) |
+
+O sentido de "espírito familiar" não aparece nos dois dicionários de português consultados. No dia a dia, "familiares" quer dizer parentes. Por isso a aba precisa de uma linha de explicação no "?".
+
+### Como os jogos usam
+
+| Jogo | O que o familiar é | O que dá para aproveitar |
+|---|---|---|
+| D&D 5ª edição, magia *Find Familiar* ([Roll20](https://roll20.net/compendium/dnd5e/Spells:Find%20Familiar)) | Um espírito em forma de animal. Age por conta própria, mas obedece. Fala por telepatia com quem o chamou, a até 100 pés (30 m). | Tem vontade própria, e mesmo assim está ligado a alguém. |
+| Pathfinder 2ª edição ([Archives of Nethys](https://2e.aonprd.com/Familiars.aspx)) | O vínculo dá dois tipos de habilidade: as do familiar, que mudam o próprio familiar, e as "de mestre", que mudam quem está ligado a ele. | O vínculo vale para os dois lados. |
+| Ni no Kuni: Wrath of the White Witch ([wiki](https://ninokuni.fandom.com/wiki/Familiars), [Wikipedia](https://en.wikipedia.org/wiki/Ni_no_Kuni:_Wrath_of_the_White_Witch)) | Cada personagem leva até 3 familiares. Eles dividem Vida e PM com o personagem, e os truques gastam o PM dele. | Vários familiares por personagem. Aqui cada um tem os seus números, por decisão do dono. |
+| Castlevania: Symphony of the Night ([wiki](https://castlevania.fandom.com/wiki/Castlevania:_Symphony_of_the_Night)) | Companheiros (morcego, fada, demônio, espada) que sobem de nível e ficam mais espertos. A espada pode ser usada como arma. | Familiar não é só bicho: pode ser uma arma com vontade. |
+
+### O que isso muda no conceito da aba
+
+- **Familiar é quem está ligado ao personagem e anda com ele,** não só um animal: espírito, criatura invocada, criação, aprendiz, parente, arma com vontade.
+- **O centro é o vínculo, não a posse.** As palavras do app passam a ser "ligado a", "vínculo", "ligar", "desfazer o vínculo".
+- **O vínculo tem natureza e força.** O app já tem as duas coisas nas Relações: a nota curta e a afinidade de 1 a 10, em corações.
+- **O familiar tem vontade própria:** ficha completa e objetivos dele; os segredos ficam nas Notas do mestre.
+- **O ícone não é uma pata.** Sugestão: duas estrelas ligadas por uma órbita, que combina com o céu do app.
+
+---
+
 ## Decisões do dono
 
 **Resolvidas em 21/12/2026:**
@@ -331,9 +364,9 @@ O dono quer o lembrete **6 horas antes** da hora marcada. Isso exige que o servi
 - Ícone do app com o Sol e a Lua juntos, escolhido entre 3 rascunhos.
 - Notificação de sessão, separada do chat: leva o título do guia, a data e a hora; o guia continua só do mestre; o mestre escolhe se avisa; a data do guia é opcional; lembrete automático 6 horas antes; cada usuário configura em Sistema o que recebe (seção 10).
 - Chat com o nome do personagem no lugar do e-mail, e o mestre como "Mestre". O histórico do chat some do aparelho depois de 2 dias.
-- O jogador vê o pet numa aba "Pets" no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão de pet.
+- A aba que se chamava "Pets" passa a se chamar "Familiares" (seção 11). O jogador vê os familiares no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão.
 - O jogador não vê o próprio PC na aba Personagens.
-- Um botão "Cálculos" na ficha abre a cola das contas automáticas, para o mestre consultar enquanto cria um personagem ou NPC.
+- Um botão "Cálculos" na ficha abre a cola das contas automáticas, para o mestre consultar enquanto cria um personagem ou NPC. Proposta aprovada.
 
 **Em aberto:** só a recomendação da seção 4, de seguir com CSS e SVG, sem lib de animação nova por enquanto. Nenhum pedido atual precisa de lib, então o plano segue assim.
 
@@ -343,3 +376,4 @@ O dono quer o lembrete **6 horas antes** da hora marcada. Isso exige que o servi
 - Os tamanhos do Bundlephobia não foram lidos (bloqueio anti-robô); os números da seção 4 são medições próprias, sempre o teto.
 - O tamanho "modular" do anime.js vem de fonte de terceiros, não conferida.
 - Os links acrescentados nas revisões (MDN, ajuda do Obsidian, WebKit, web.dev e Supabase) só foram testados quanto a abrir; o conteúdo citado vem de conhecimento geral.
+- Seção 11: as wikis da Fandom (Ni no Kuni e Castlevania) bloqueiam leitura automática, e a página do SRD de D&D não abriu. O que está escrito sobre esses três jogos veio dos resumos da busca; os dicionários, a Wikipedia e o Archives of Nethys foram lidos.

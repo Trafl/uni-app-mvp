@@ -1,6 +1,6 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (seis rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
+Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (sete rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
@@ -24,13 +24,13 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (seis roda
 | 8 | Markdown com Editar / Visualizar | F16.9 | M | Não | |
 | 9 | Tirar o castelo e o planeta do cabeçalho | F16.10 | P | Não | |
 | 10 | PC não vê a própria ameaça | F17.2 | P | Não | |
-| 11 | Pets: aba do mestre, pet dado a um PC ou NPC, aba Pets na ficha | F17.3 | G | Sim | Depois do 12 e do 13 |
+| 11 | Familiares (antes "Pets"): quem está ligado ao personagem | F17.3 | G | Sim | Depois do 12 e do 13 |
 | 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Depois da F12.7 (as duas mexem na importação) |
 | 13 | Apagar itens e equipamentos | F17.5 | M | Sim | Cria o diálogo de confirmação |
 | 14 | Notificações no celular: sessão marcada e lembrete | F18.1 e F18.2 | M + M | Sim | Novo (22/12). Separadas do chat |
 | 15 | Chat com o nome do personagem, aviso na tela e histórico de 2 dias | F18.3 | P a M | Não | Novo (22/12) |
 | 16 | Jogador não vê o próprio PC na aba Personagens | F17.6 | P | Não | Novo (22/12). Mesma lista do item 2 |
-| 17 | Botão "Cálculos": a cola das contas da ficha | F17.7 | M | Não | Novo (22/12). Traz de volta a Cola de mesa, que sumiu da tela |
+| 17 | Botão "Cálculos": a cola das contas da ficha | F17.7 | M | Não | Proposta aprovada em 22/12. Traz de volta a Cola de mesa, que sumiu da tela |
 
 ## O que o dono decidiu
 
@@ -39,18 +39,18 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (seis roda
 | 1 | O ícone junta o Sol e a Lua do app: "aqui é UniPolaris". O caminho dos 3 rascunhos está aprovado. |
 | 2 | Arquivado e morto são a mesma coisa. O morto ainda aparece como vivo e confunde os jogadores: quer uma aba só de arquivados. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao arquivar, o mestre responde na hora se tira os itens. **Precisa existir a opção de desarquivar.** Ao apagar um arquivado, os itens voltam ao armazém. |
 | 3 | Direção visual aprovada, em pixel art, viva e com artes, como o exemplo enviado. |
-| 4 | Os planetas podem girar. A galáxia é o núcleo de energia do personagem. As cores são livres, até 3, podendo repetir; o sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC; NPC e pet ficam com as cores padrão. |
+| 4 | Os planetas podem girar. A galáxia é o núcleo de energia do personagem. As cores são livres, até 3, podendo repetir; o sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC; NPC e familiar ficam com as cores padrão. |
 | 5 | Quer o líquido. Fica no anel por enquanto. |
 | 6 | Fundos em pixel art, como o exemplo, que foi feito numa IA gratuita (Claude ou GPT). As cenas podem mudar com a era. |
 | 8 | Padrão do Obsidian: um botão para editar e outro para visualizar. |
 | 9 | A "lua" é o desenho que aparece ao lado dos anéis de Vida, Estamina e PM. |
-| 11 | O pet é como outro NPC: tem vida, objetivos e atributos próprios. **Só o mestre tem a aba de pets**, e é ele quem dá o pet a um personagem; os jogadores não têm uma aba para ver todos os pets. PC e NPC podem ter pet, e mais de um. O dono do PC e o mestre alteram o pet. O pet tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. Quem pode ler a ficha do PC vê o pet dele. **O jogador vê o pet numa aba "Pets" no menu da ficha** (ao lado de Resumo, Habilidades, Itens), com o atalho para descontar Vida, Estamina e PM do pet. |
+| 11 | **A aba se chama "Familiares", não "Pets":** a palavra diz mais sobre a relação do PC com quem está ligado a ele. O familiar é como outro NPC: tem vida, objetivos e atributos próprios. Só o mestre tem a lista de todos os familiares, e é ele quem liga o familiar a um personagem. PC e NPC podem ter familiar, e mais de um. O dono do PC e o mestre alteram o familiar. O familiar tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. Quem pode ler a ficha do PC vê o familiar dele. O jogador vê os familiares numa aba "Familiares" no menu da ficha (ao lado de Resumo, Habilidades, Itens), com o atalho para descontar Vida, Estamina e PM do familiar. |
 | 12 | Raça é texto livre. |
 | 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém, e ele pode pegar de volta. O mestre não precisa de aviso. |
 | 14 | Notificações de popup no celular, **separadas do chat** (são coisas diferentes). O guia de aventura é só do mestre. O mestre **escolhe** se avisa ou não os jogadores de uma sessão; quem é avisado recebe o título da sessão (o título do guia), a data e a hora, e nada do conteúdo. **A data do guia passa a ser opcional.** Lembrete automático **6 horas antes** da hora marcada. Cartão "Próxima sessão" no app: pode ser. Em Sistema, cada usuário configura quais notificações quer receber. |
 | 15 | O chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como "Mestre". As mensagens guardadas no aparelho são apagadas depois de **2 dias**, para não ocupar a memória do celular. O dono perguntou se o chat também pode ter notificação de popup, e se dá para resolver pela CLI do Supabase. |
 | 16 | O jogador não deve ver o próprio personagem na aba Personagens. |
-| 17 | Um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. |
+| 17 | Um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **Proposta aprovada em 22/12/2026.** As três regras em dúvida o dono ainda vai responder. |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
@@ -63,13 +63,13 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - **8:** o campo abre em Visualizar quando já tem texto e em Editar quando está vazio.
 - **9:** o desenho sai nas duas eras (o castelo da medieval e o planeta com anel da cósmica).
 - **10:** some só o nível e a cor de ameaça do próprio PC; o número "Poder total" continua.
-- **11:** só o mestre cria e apaga pets. Um pet pode ficar sem dono (guardado na aba do mestre). Se o PC morre, o pet continua com ele, só para leitura; se o PC é apagado, o pet volta para o mestre, sem dono. O pet de um NPC aparece só para o mestre. O pet não entra nas listas de personagens, na ameaça nem no chat. Tem a classe (Físico ou Mágico) junto com o nível, porque o cálculo de Vida, Estamina e PM depende dela. A aba "Pets" da ficha só aparece quando o personagem tem pet.
-- **12:** Raça vale para PC, NPC e pet, aparece como pílula ao lado da Classe e não dá bônus.
+- **11:** só o mestre cria e apaga familiares. Um familiar pode ficar sem vínculo (guardado na aba do mestre). Se o PC morre, o familiar continua ligado a ele, só para leitura; se o PC é apagado, o familiar fica sem vínculo, com o mestre. O familiar de um NPC aparece só para o mestre. O familiar não entra nas listas de personagens, na ameaça nem no chat. Tem a classe (Físico ou Mágico) junto com o nível, porque o cálculo de Vida, Estamina e PM depende dela. A aba "Familiares" da ficha só aparece quando o personagem tem familiar. **Propostas do conceito, a confirmar:** o vínculo usa a afinidade e a nota das Relações; o mestre pode transformar um NPC em familiar e um familiar sem vínculo em NPC.
+- **12:** Raça vale para PC, NPC e familiar, aparece como pílula ao lado da Classe e não dá bônus.
 - **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer.
 - **14:** o guia ganha um campo de hora, também opcional. O lembrete de 6 horas só sai para a sessão que o mestre escolheu avisar. As preferências valem por usuário; ligar o recebimento é por aparelho, e começa desligado, porque depende da permissão do celular. As chaves de cada assunto começam ligadas, e cada um desliga o que não quer. O mestre não recebe os avisos de sessão.
 - **15:** a notificação do chat diz quem enviou, sem o texto da mensagem. Quem não tem personagem vivo aparece com o nome do último personagem. Os 2 dias contam da hora em que a mensagem foi enviada. Na atualização, as mensagens antigas, que só têm o e-mail, são apagadas de uma vez.
 - **16:** vale só para a lista de Personagens. O PC morto do próprio jogador continua na aba Arquivados, que é onde ele revê a ficha antiga.
-- **17:** só o mestre vê o botão, em toda ficha (PC, NPC e, depois, pet). A cola mostra a regra como está no código hoje.
+- **17:** só o mestre vê o botão, em toda ficha (PC, NPC e, depois, familiar). A cola mostra a regra como está no código hoje.
 
 ## Ordem sugerida
 
@@ -77,7 +77,7 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 e o 11 também usam), 2 (arquivados), 12 (raça, depois que a F12.7 entrar).
 3. **Notificações e chat:** 15 (nome do personagem no chat; é pequeno e independente) e 14, depois do ícone (o ícone aparece na notificação, e no iPhone a notificação só funciona com o app instalado).
 4. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
-5. **Grandes:** 4b (cores de energia) e 11 (pets, depois do 12 e do 13).
+5. **Grandes:** 4b (cores de energia) e 11 (familiares, depois do 12 e do 13).
 6. **Independente:** 17 (cola de cálculos), a qualquer momento. Convém confirmar antes as três regras em dúvida listadas no item.
 
 ---
@@ -130,7 +130,7 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - **Mestre:** pílulas **"Ativas | Arquivadas"** em `AbaFichasMestre`, no lugar das duas listas empilhadas.
 - **"Marcar como morto" com a pergunta na hora:** o diálogo de confirmação (item 13) mostra quantos itens o PC tem e três saídas: "Marcar como morto e devolver os itens ao armazém", "Marcar como morto e deixar os itens na ficha", "Cancelar". Uma RPC nova faz as duas coisas de uma vez (se o app fechar no meio, não sobra pendência). A lista de pendências da tela inicial continua para os casos antigos.
 - **Desarquivar (só na aba Arquivadas):** RPC `desarquivar_pc(personagem)`, só para o mestre. A ficha volta para as ativas, a caveira some e o jogador volta a editar. Se o jogador já tiver outro PC ativo, a ação é recusada com a explicação ("Fulano já tem um PC ativo; marque-o como morto antes"). A confirmação avisa que os itens devolvidos ao armazém não voltam sozinhos.
-- **Apagar (só na aba Arquivadas):** RPC `apagar_pc(personagem)`: só o mestre, só PC arquivado; devolve os itens ao armazém (`personagem_id = null`) e apaga o personagem. Os pets dele voltam para o mestre, sem dono (item 11). Confirmação forte: digitar o nome do PC, com o aviso de que não tem volta.
+- **Apagar (só na aba Arquivadas):** RPC `apagar_pc(personagem)`: só o mestre, só PC arquivado; devolve os itens ao armazém (`personagem_id = null`) e apaga o personagem. Os familiares dele ficam sem vínculo, com o mestre (item 11). Confirmação forte: digitar o nome do PC, com o aviso de que não tem volta.
 - A decisão 86 da spec ("o certo é arquivar") ganha o complemento: apagar só a partir dos arquivados.
 - Testes SQL (`supabase/tests`): jogador não marca morte, não desarquiva nem apaga; desarquivar com outro PC ativo falha; apagar PC ativo falha; apagar devolve os itens. E2E: marcar morte com cada resposta dos itens; o jogador vê o PC só em "Arquivados", com a caveira; desarquivar devolve o PC às ativas; apagar some das duas listas.
 
@@ -385,19 +385,38 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ---
 
-## 11. Pets: aba do mestre, pet dado a um PC ou NPC, aba Pets na ficha
+## 11. Familiares: quem está ligado ao personagem
+
+Antes chamado de "Pets". O dono trocou o nome em 22/12/2026.
 
 **Decidido:**
-- O pet é como outro NPC: tem vida, objetivos e atributos próprios.
-- **Só o mestre tem a aba de pets** (a lista de todos). É ele quem dá o pet a um personagem.
-- PC e NPC podem ter pet, e mais de um.
-- O dono do PC e o mestre alteram o pet. Quem já pode ler a ficha do PC vê o pet dele.
-- O pet tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões.
-- **O jogador vê o pet numa aba "Pets" no menu da ficha**, ao lado de Resumo, Habilidades, Itens e as outras, **com o atalho para descontar Vida, Estamina e PM do pet**.
+- **A aba se chama "Familiares".** A palavra diz mais sobre a relação do PC com quem está ligado a ele.
+- O familiar é como outro NPC: tem vida, objetivos e atributos próprios.
+- **Só o mestre tem a lista de todos os familiares.** É ele quem liga o familiar a um personagem.
+- PC e NPC podem ter familiar, e mais de um.
+- O dono do PC e o mestre alteram o familiar. Quem já pode ler a ficha do PC vê o familiar dele.
+- O familiar tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões.
+- O jogador vê os familiares numa aba "Familiares" no menu da ficha, ao lado de Resumo, Habilidades, Itens e as outras, **com o atalho para descontar Vida, Estamina e PM do familiar**.
+
+**O que a palavra traz** (fontes na pesquisa, seção 11):
+- **No dicionário:** pessoa da família; pessoa íntima; quem serve na casa. Vem do latim *familiaris*.
+- **No folclore:** o espírito familiar, que ajuda e protege quem pratica magia. Costuma ter forma de animal, às vezes humana. Liga-se à pessoa por um pacto, por herança ou aparece sozinho. Serve, mas pode ter vida própria.
+- **Nos jogos:** em D&D, um espírito em forma de animal que age por conta própria, mas obedece. Em Ni no Kuni, criaturas que dividem Vida e PM com quem as comanda. Em Castlevania, companheiros que sobem de nível. Em Pathfinder, o vínculo dá habilidades aos dois lados.
+
+**O conceito da aba, a partir disso:**
+1. **Familiar é quem está ligado ao personagem e anda com ele.** Não é só bicho: pode ser um animal, um espírito, uma criatura invocada, uma criação, um aprendiz, um parente, uma arma com vontade.
+2. **O centro é o vínculo, não a posse.** O app diz "ligado a Fulano" e "vínculo"; não diz "dono" nem "dar". O mestre **liga**, **passa o vínculo** para outro personagem e **desfaz o vínculo**.
+3. **O vínculo tem natureza e força, e o app já sabe guardar isso.** É uma Relação: afinidade de 1 a 10, em corações, e uma nota curta ("Pacto de sangue", "Irmão de criação"). O cartão do familiar mostra os dois. *Proposta a confirmar.*
+4. **O familiar tem vontade própria.** Tem a ficha dele e objetivos dele. O que o jogador não deve saber, o mestre guarda nas Notas do mestre, que já existem por personagem e só ele lê.
+5. **Cada um tem os seus números.** Vida, Estamina e PM do familiar são dele, e não divididos com o personagem. O atalho no cartão resolve o uso em combate.
+6. **Familiares não são Relações.** Relações são quem o personagem conhece. Familiares são quem anda com ele e tem a ficha cuidada pelo jogador.
+7. **A palavra pede uma explicação curta.** No dia a dia, "familiares" quer dizer parentes. O "?" da aba define em uma linha: "Quem está ligado ao seu personagem e anda com ele. Cada um tem a própria ficha."
 
 **Onde está hoje:**
-- Não existe nada de pets no banco, na spec nem no plano. `tipo_personagem` é só `('PC','NPC')` (`supabase/migrations/20261212100000_tipos_tabelas.sql:32`).
-- Tudo o que o pet precisa já existe **por personagem**, em tabelas ligadas por `personagem_id`, com linhas criadas sozinhas por gatilho: atributos, `ficha_sistema` (nível, classe, Vida, Estamina, PM, energia), maestrias, perícias, caminhos, textos (anotações), versões, itens e imagens (papéis `icone` e `retrato`, `tipos_tabelas.sql:118`).
+- Não existe nada de familiares (nem de pets) no banco, na spec nem no plano. `tipo_personagem` é só `('PC','NPC')` (`supabase/migrations/20261212100000_tipos_tabelas.sql:32`).
+- Tudo o que o familiar precisa já existe **por personagem**, em tabelas ligadas por `personagem_id`, com linhas criadas sozinhas por gatilho: atributos, `ficha_sistema` (nível, classe, Vida, Estamina, PM, energia), maestrias, perícias, caminhos, textos (anotações), versões, itens e imagens (papéis `icone` e `retrato`, `tipos_tabelas.sql:118`).
+- **Relações** já guardam afinidade (1 a 10) e nota curta entre dois personagens (`relacoes`, `tipos_tabelas.sql:216-224`). A tela mostra a afinidade em corações (`src/features/fichas/AbaRelacoesFicha.tsx:30-36`).
+- **Notas do mestre** existem por personagem, e só o mestre lê e escreve (`notas_mestre`, `tipos_tabelas.sql:226-228`).
 - As permissões só conhecem PC com dono: `eh_dono` e `pode_editar_ficha` (`20261212100100_funcoes_auxiliares.sql:24-44`).
 - A classe entra no cálculo de Vida, Estamina e PM (`src/features/fichas/regras/recursos.ts:52-67`).
 - As abas de Fichas do mestre são "PCs | NPCs | Contas" (`src/features/auth/TelaCadastroJogadores.tsx:212`).
@@ -405,29 +424,34 @@ Sem decisão pendente. São dois defeitos de CSS.
 - **Menu da ficha:** Resumo, Habilidades, Itens, Anotações e Versões (`SUB_ABAS` em `src/features/fichas/widgets/registro.ts:191-197`). O banco limita os nomes das abas (`preferencias_layout.aba`, `20261223000000_preferencias_layout.sql:12`).
 - **O atalho de Vida, Estamina e PM** ("ajuste rápido") fica dentro do cabeçalho da ficha: os três anéis em `src/features/fichas/CabecalhoFicha.tsx:163-173` e o atalho em `:175-227` (escolher o recurso, digitar o valor, apertar − ou +). A conta está em `ajusteRapido.ts`. Só o mestre e o dono de um PC editam (`CabecalhoFicha.tsx:80`).
 
-**Como fazer:** o pet é **um personagem de verdade, com a ficha completa**, que o mestre cria e dá a alguém.
-- **Banco:** um tipo novo `PET` em `personagens` e uma coluna `dono_personagem_id`, que aponta para o PC ou NPC a quem o pet foi dado (vazia = pet sem dono, guardado com o mestre). Ao criar o pet, os gatilhos que já existem criam os atributos e a ficha dele. Nada é compartilhado com o dono: cada pet tem os seus números.
-- **Por que um tipo próprio, e não um NPC com vínculo:** as regras são diferentes. NPC só o mestre edita, e ele aparece nas listas de NPC com as liberações ao jogador. O pet é editado também pelo dono do PC. Com tipo próprio, nem as regras nem as listas se misturam.
-- **Aba do mestre:** uma quarta pílula em Fichas: **"PCs | NPCs | Pets | Contas"**. Ela lista todos os pets com o dono de cada um ("de Fulano" ou "sem dono"), cria pet, abre a ficha completa, **dá o pet** a um PC ou NPC, **toma de volta** ou passa para outro, e apaga (com o diálogo do item 13; os itens do pet voltam ao armazém antes).
-- **Aba "Pets" no menu da ficha:** entra depois de Versões, com ícone próprio (pata, em pixel art). O jogador não tem lista geral: vê só os pets do próprio PC.
-  - Cada pet é um cartão: ícone, nome, nível, raça e os três anéis de Vida, Estamina e PM.
-  - **Atalho no cartão:** o mesmo ajuste rápido do cabeçalho (escolher Vida, Estamina ou PM, digitar o valor, apertar − ou +). Desconta do pet sem abrir a ficha dele.
-  - "Abrir ficha" leva à ficha completa do pet, editável.
-  - O mestre vê a mesma aba ao abrir a ficha de um PC ou NPC que tem pet.
+**Como fazer:** o familiar é **um personagem de verdade, com a ficha completa**, que o mestre cria e liga a alguém.
+- **Banco:** um tipo novo `FAMILIAR` em `personagens` e uma coluna `vinculado_a_id`, que aponta para o PC ou NPC a quem o familiar está ligado (vazia = sem vínculo, guardado com o mestre). Ao criar o familiar, os gatilhos que já existem criam os atributos e a ficha dele.
+- **Por que um tipo próprio, e não um NPC com vínculo:** as regras são diferentes. NPC só o mestre edita, e ele aparece nas listas de NPC com as liberações ao jogador. O familiar é editado também pelo dono do PC. Com tipo próprio, nem as regras nem as listas se misturam.
+- **Aba do mestre:** uma quarta pílula em Fichas: **"PCs | NPCs | Familiares | Contas"**. Ela lista todos os familiares com o vínculo de cada um ("ligado a Fulano" ou "sem vínculo"), cria familiar, abre a ficha completa, **liga** a um PC ou NPC, **passa o vínculo** para outro, **desfaz o vínculo** e apaga (com o diálogo do item 13; os itens do familiar voltam ao armazém antes).
+- **O vínculo é uma Relação** (*proposta*): ao ligar, o mestre informa a nota do vínculo e a afinidade inicial. Isso cria a Relação entre o personagem e o familiar, na tabela que já existe. Depois o jogador ajusta como em qualquer Relação. Na aba Relações, a linha aparece com a marca "familiar".
+- **NPC que vira familiar, e o contrário** (*proposta*): o mestre pode ligar um NPC que já existe a um personagem, como familiar, e um familiar sem vínculo pode voltar a ser NPC. É barato, porque a ficha é a mesma; só o tipo muda.
+- **Aba "Familiares" no menu da ficha:** entra depois de Versões. O jogador não tem lista geral: vê só os familiares do próprio PC.
+  - Cada familiar é um cartão: ícone, nome, o vínculo (corações e nota), nível, raça e os três anéis de Vida, Estamina e PM.
+  - **Atalho no cartão:** o mesmo ajuste rápido do cabeçalho (escolher Vida, Estamina ou PM, digitar o valor, apertar − ou +). Desconta do familiar sem abrir a ficha dele.
+  - "Abrir ficha" leva à ficha completa do familiar, editável.
+  - O mestre vê a mesma aba ao abrir a ficha de um PC ou NPC que tem familiar.
   - É uma lista de cartões, sem painéis para reorganizar.
-- **Atalho reaproveitado:** os anéis e o ajuste rápido saem do cabeçalho e viram uma peça própria, usada no cabeçalho de toda ficha e em cada cartão de pet. A regra de quem edita passa a aceitar o pet do próprio PC. A conta não muda: Vida e PM param em zero, a Estamina pode ficar negativa.
-- **Quem edita:** `eh_dono` e `pode_editar_ficha` passam a "subir" do pet para o dono. Resultado: o mestre sempre; o jogador, quando o pet é do PC dele e o PC está vivo. Pet de NPC, só o mestre.
-- **Quem vê:** o dono do PC, o mestre e quem já pode ler a ficha desse PC (as mesmas liberações).
-- **Ficha do pet:** a ficha completa que já existe (`FichaCompleta`), com cabeçalho (retrato, nome, nível, raça, anéis e atalho), Resumo, Habilidades, Itens, Anotações e Versões. Retrato e ícone pelo envio de imagem que já existe (`UploadImagem`). A ficha do pet não tem a aba Pets.
-- **Itens do pet:** o mestre entrega (`entregar_item` passa a aceitar pet); o dono reivindica pelo ID na ficha do pet; "Apagar" devolve ao armazém (item 13); transferir entre o PC e os próprios pets passa a valer.
-- **Quando o PC morre:** o pet continua com ele, só para leitura para o jogador; o mestre pode tomar de volta ou dar a outro. **Quando o PC é apagado:** o pet volta para o mestre, sem dono.
-- **Cuidado com vazamento:** as 7 consultas do app em `personagens` filtram por tipo (`PC` ou `NPC`), então o pet não entra nas listas de hoje. Conferir uma a uma, mais as funções SQL (`cor_ameaca`, `pc_ativo_unico`, `transferir_item`, importação).
-- `personagens_ler` aceita o pet; `preferencias_layout.aba` só precisa aceitar o nome da aba nova se o app gravar layout para ela. O backup inclui os pets. A spec ganha uma seção de pets (precisa da aprovação do dono, pela regra do projeto).
-- Testes SQL: jogador não cria nem apaga pet; outro jogador não edita o pet; pet sem dono só o mestre vê; o pet volta ao mestre quando o PC é apagado; o pet não aparece nas listas de PC e NPC. E2E: o mestre cria, dá ao PC, o jogador abre a aba Pets, desconta Vida pelo atalho e edita a ficha; o mestre toma de volta e a aba some.
+- **Ficha do familiar:** a ficha completa que já existe (`FichaCompleta`), com cabeçalho (retrato, nome, nível, raça, anéis e atalho), Resumo, Habilidades, Itens, Anotações e Versões. O cabeçalho mostra "Ligado a Fulano", com o caminho de volta. Retrato e ícone pelo envio de imagem que já existe (`UploadImagem`). A ficha do familiar não tem a aba Familiares.
+- **Atalho reaproveitado:** os anéis e o ajuste rápido saem do cabeçalho e viram uma peça própria, usada no cabeçalho de toda ficha e em cada cartão de familiar. A regra de quem edita passa a aceitar o familiar do próprio PC. A conta não muda: Vida e PM param em zero, a Estamina pode ficar negativa.
+- **Quem edita:** `eh_dono` e `pode_editar_ficha` passam a "subir" do familiar para o personagem a quem ele está ligado. Resultado: o mestre sempre; o jogador, quando o familiar é do PC dele e o PC está vivo. Familiar de NPC, só o mestre.
+- **Quem vê:** o dono do PC, o mestre e quem já pode ler a ficha desse PC (as mesmas liberações). As Notas do mestre continuam só do mestre.
+- **Itens do familiar:** o mestre entrega (`entregar_item` passa a aceitar familiar); o jogador reivindica pelo ID na ficha do familiar; "Apagar" devolve ao armazém (item 13); transferir entre o PC e os próprios familiares passa a valer.
+- **Quando o PC morre:** o familiar continua ligado a ele, só para leitura para o jogador; o mestre pode passar o vínculo para outro ou desfazer. **Quando o PC é apagado:** o familiar fica sem vínculo, com o mestre.
+- **Cuidado com vazamento:** as listas de PC e de NPC filtram por tipo, então o familiar não entra nelas. Duas consultas não filtram e passam a trazer o familiar para quem pode lê-lo: os alvos de Relações (`src/features/fichas/relacoes.ts:21-29`), onde isso é desejado, e os links por "/" (`src/features/links/links.ts:98`), a decidir. Conferir também as funções SQL (`cor_ameaca`, `pc_ativo_unico`, `transferir_item`, importação).
+- **Ícone:** não é uma pata, porque familiar não é só bicho. Sugestão: duas estrelas ligadas por uma órbita, uma maior e uma companheira, em pixel art. Combina com o céu do app.
+- `personagens_ler` aceita o familiar; `preferencias_layout.aba` só precisa aceitar o nome da aba nova se o app gravar layout para ela. O backup inclui os familiares. A spec ganha uma seção de familiares (precisa da aprovação do dono, pela regra do projeto).
+- Testes SQL: jogador não cria nem apaga familiar; outro jogador não edita o familiar; familiar sem vínculo só o mestre vê; o familiar fica sem vínculo quando o PC é apagado; o familiar não aparece nas listas de PC e NPC. E2E: o mestre cria, liga ao PC, o jogador abre a aba Familiares, desconta Vida pelo atalho e edita a ficha; o mestre desfaz o vínculo e a aba some.
 
-**Depende de:** item 12 (o pet usa o campo Raça) e item 13 (diálogo de confirmação e devolução de item).
+**Ideias dos jogos que ficam para depois:** dividir Vida ou PM com o personagem (Ni no Kuni); habilidades que só valem com o familiar por perto (Pathfinder); o vínculo crescer com o uso.
 
-**Pronto quando:** o mestre cria pets na aba dele e dá a um PC ou NPC; o pet tem ficha completa, com retrato e ícone próprios; o jogador vê os pets do seu PC na aba Pets da ficha e desconta Vida, Estamina e PM por ali; o dono do PC e o mestre editam, e mais ninguém; o pet não aparece em nenhuma lista de PCs ou NPCs; o backup traz os pets.
+**Depende de:** item 12 (o familiar usa o campo Raça) e item 13 (diálogo de confirmação e devolução de item).
+
+**Pronto quando:** o mestre cria familiares na aba dele e liga a um PC ou NPC; o familiar tem ficha completa, com retrato e ícone próprios; o jogador vê os familiares do seu PC na aba Familiares da ficha, com o vínculo de cada um, e desconta Vida, Estamina e PM por ali; o dono do PC e o mestre editam, e mais ninguém; o familiar não aparece em nenhuma lista de PCs ou NPCs; o backup traz os familiares.
 
 **Esforço:** G.
 
@@ -447,7 +471,7 @@ Sem decisão pendente. São dois defeitos de CSS.
 - Edição ao lado da facção (`BlocoRecursos.tsx:149`); pílula ao lado da Classe no cabeçalho, escondida quando vazia; aparece também nas leituras de NPC e de PC liberado.
 - Importação: campo `raca` no playbook (`public/playbook-importacao-ficha.md`), em `importacaoFicha.ts:306-312` e na RPC de importar.
 - Quem já tem "Raça" em `campos_cabecalho` tem o valor copiado para a coluna nova.
-- O pet (item 11) usa o mesmo campo; por isso a Raça vem antes dos Pets.
+- O familiar (item 11) usa o mesmo campo; por isso a Raça vem antes dos Familiares.
 
 **Atenção:** a F12.7 (em andamento) mexe no playbook e nos testes de importação. Fazer a Raça depois que ela entrar.
 
@@ -536,7 +560,7 @@ Sem decisão pendente. São dois defeitos de CSS.
 - A sessão é guardada com data, hora e fuso (horário de Brasília), para a conta dar certo.
 - Se o mestre avisar uma sessão que começa em menos de 6 horas, não há lembrete. Se a hora mudar, o lembrete é refeito.
 
-**Outros avisos que cabem depois,** cada um com a sua chave em Sistema: item recebido, ficha ou lore liberada, pet recebido.
+**Outros avisos que cabem depois,** cada um com a sua chave em Sistema: item recebido, ficha ou lore liberada, familiar ligado ao personagem.
 
 **Testes:** montagem do texto (título, data e hora, sem conteúdo); só o mestre dispara o aviso; quem desligou a chave não recebe; o jogador não lê o guia pela função da "Próxima sessão"; guia sem data salva e não oferece o aviso; o lembrete sai uma vez só. O envio de verdade só dá para validar no aparelho: Android e iPhone, com o app fechado.
 
@@ -609,7 +633,7 @@ Sem decisão pendente. São dois defeitos de CSS.
 
 ## 17. Botão "Cálculos": a cola das contas da ficha
 
-**Decidido:** um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC.
+**Decidido:** um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **A proposta abaixo foi aprovada pelo dono em 22/12/2026.** As três regras em dúvida ele ainda vai responder.
 
 **Onde está hoje:**
 - **A conta toda mora num lugar só:** `src/features/fichas/regras/`. Os números ficam em `tabelas.ts`; as regras, em `recursos.ts`, `passivos.ts`, `efeitos.ts`, `bonus.ts`, `maestrias.ts` e `aritmetica.ts`. `montarVisaoCalculo` junta tudo (`src/features/fichas/calculo.ts:215-287`).
@@ -685,7 +709,7 @@ A única pergunta em aberto são as três regras do item 17 (número 6 abaixo). 
 1. **Ícone (1):** escolher uma das 3 composições no rascunho.
 2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
-4. **Pets (11):** aprovar a seção de pets na spec.
+4. **Familiares (11):** confirmar as duas propostas do conceito (vínculo pelas Relações; NPC que vira familiar) e aprovar a seção de familiares na spec.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
 6. **Cola de cálculos (17):** confirmar as três regras em dúvida (Estamina por ciclo, custo de Estamina das ações, PM da classe Mágica).
 7. Conferir as suposições do começo deste documento.
