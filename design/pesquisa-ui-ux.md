@@ -345,9 +345,12 @@ O sentido de "espírito familiar" não aparece nos dois dicionários de portugu�
 
 ### O que isso muda no conceito da aba
 
+O dono aprovou esta leitura em 22/12/2026 e confirmou três pontos: o medidor de afinidade, o NPC que pode ser ligado a outro personagem e o familiar nos links.
+
 - **Familiar é quem está ligado ao personagem e anda com ele,** não só um animal: espírito, criatura invocada, criação, aprendiz, parente, arma com vontade.
 - **O centro é o vínculo, não a posse.** As palavras do app passam a ser "ligado a", "vínculo", "ligar", "desfazer o vínculo".
-- **O vínculo tem natureza e força.** O app já tem as duas coisas nas Relações: a nota curta e a afinidade de 1 a 10, em corações.
+- **O vínculo tem natureza e força.** O app já tem as duas coisas nas Relações: a nota curta e a afinidade de 1 a 10, em corações. O medidor existe porque nem sempre o personagem e o familiar se dão bem.
+- **Familiar é um NPC com vínculo.** Um NPC que já existe pode ser ligado a alguém, e o familiar aparece nos links e na Lore como qualquer personagem.
 - **O familiar tem vontade própria:** ficha completa e objetivos dele; os segredos ficam nas Notas do mestre.
 - **O ícone não é uma pata.** Sugestão: duas estrelas ligadas por uma órbita, que combina com o céu do app.
 
