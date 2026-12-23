@@ -1,6 +1,6 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
+Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. **Em 23/12/2026 o dono avisou que as regras dos cálculos automáticos estão sendo revisadas pelo mestre e que vem um documento com as correções: os itens 17 e 19 esperam por ele.** Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
@@ -25,14 +25,14 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodad
 | 9 | Tirar o castelo e o planeta do cabeçalho | F16.10 | P | Não | |
 | 10 | PC não vê a própria ameaça | F17.2 | P | Não | |
 | 11 | Familiares (antes "Pets"): quem está ligado ao personagem | F17.3 | M a G | Sim | Depois do 12, do 13 e do 18. O familiar é um NPC com vínculo, sem tipo novo. Só o mestre edita a ficha dele |
-| 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Depois da F12.7 (as duas mexem na importação) |
+| 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Liberado: a F12.7, que mexia na importação, entrou em `develop` em 23/12 |
 | 13 | Apagar itens e equipamentos | F17.5 | M | Sim | Cria o diálogo de confirmação |
 | 14 | Notificações no celular: sessão marcada e lembrete | F18.1 e F18.2 | M + M | Sim | Novo (22/12). Separadas do chat |
 | 15 | Chat com o nome do personagem, aviso na tela e histórico de 2 dias | F18.3 | P a M | Não | Novo (22/12) |
 | 16 | Jogador não vê o próprio PC na aba Personagens | F17.6 | P | Não | Novo (22/12). Mesma lista do item 2 |
-| 17 | Botão "Cálculos": a cola das contas da ficha | F17.7 | M | Não | Proposta aprovada em 22/12. Traz de volta a Cola de mesa, que sumiu da tela. De preferência depois do 19 |
+| 17 | Botão "Cálculos": a cola das contas da ficha | F17.7 | M | Não | Proposta aprovada em 22/12. Traz de volta a Cola de mesa, que sumiu da tela. **Espera o documento de correções das regras** |
 | 18 | Busca e paginação em todas as listas e seletores de personagens | F17.8 | P a M | Não | Novo (22/12). Revisão pedida pelo dono |
-| 19 | Corrigir duas regras: custo de Estamina das ações e PM da classe Mágica | F17.9 | P | Não | Novo (22/12). Respostas do dono; muda a spec (decisão 107). Uma terceira regra, a dos níveis depois de um reset, espera o dono confirmar o número |
+| 19 | Corrigir duas regras: custo de Estamina das ações e PM da classe Mágica | F17.9 | P | Não | **Em espera (23/12):** o mestre está revisando as regras, e vem um documento com as correções. O item vale como mapa de onde cada regra mora |
 
 ## O que o dono decidiu
 
@@ -54,7 +54,7 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodad
 | 16 | O jogador não deve ver o próprio personagem na aba Personagens. |
 | 17 | Um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **Proposta aprovada em 22/12/2026.** Das três regras em dúvida, o dono respondeu duas (linha 19); na terceira, a dos níveis depois de um reset, falta confirmar o número. |
 | 18 | Revisar as listas de NPCs e os lugares onde se liga um personagem a outro, e ver se todos têm barra de busca e paginação. **A aba Contas ganha a lista das contas cadastradas.** |
-| 19 | **Custo de Estamina das ações: vale a ficha V2, 100, 140 e 90.** **PM da classe Mágica: 4 por nível, contando o primeiro.** Sobre os níveis depois de um reset, o dono indicou que a Estamina e o PM deveriam contar os de todos os ciclos, como a Vida; falta ele confirmar o número (item 19). |
+| 19 | **Custo de Estamina das ações: vale a ficha V2, 100, 140 e 90.** **PM da classe Mágica: 4 por nível, contando o primeiro.** Sobre os níveis depois de um reset, o dono indicou que a Estamina e o PM deveriam contar os de todos os ciclos, como a Vida. **Em 23/12/2026 o dono avisou que o mestre está revisando as regras dos cálculos automáticos e que vai acrescentar um documento com as correções;** as regras deste plano esperam esse documento. |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
@@ -79,12 +79,13 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 
 ## Ordem sugerida
 
-1. **Rápidos:** 19 (as regras de cálculo que o dono respondeu), 7 (dado e retrato), 10 (ameaça), 16 (próprio PC fora da lista), 9 (tirar castelo e planeta), 1 (ícone).
-2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 e o 11 também usam), 2 (arquivados), 12 (raça, depois que a F12.7 entrar).
+1. **Rápidos:** 7 (dado e retrato), 10 (ameaça), 16 (próprio PC fora da lista), 9 (tirar castelo e planeta), 1 (ícone).
+2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 e o 11 também usam), 2 (arquivados), 12 (raça; a F12.7 já entrou em `develop`).
 3. **Notificações e chat:** 15 (nome do personagem no chat; é pequeno e independente) e 14, depois do ícone (o ícone aparece na notificação, e no iPhone a notificação só funciona com o app instalado).
 4. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
 5. **Grandes:** 4b (cores de energia) e 11 (familiares, depois do 12, do 13 e do 18).
-6. **Independentes:** 17 (cola de cálculos), de preferência depois do 19, para já nascer com os números certos; e 18 (busca e paginação), a qualquer momento antes do 11, que usa o seletor com busca.
+6. **Independente:** 18 (busca e paginação), a qualquer momento antes do 11, que usa o seletor com busca.
+7. **Em espera:** 19 (regras de cálculo) e 17 (cola de cálculos), até chegar o documento de correções do mestre. O 19 vem antes do 17, para a cola já nascer com os números certos.
 
 ---
 
@@ -516,7 +517,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - Quem já tem "Raça" em `campos_cabecalho` tem o valor copiado para a coluna nova.
 - O familiar (item 11) usa o mesmo campo; por isso a Raça vem antes dos Familiares.
 
-**Atenção:** a F12.7 (em andamento) mexe no playbook e nos testes de importação. Fazer a Raça depois que ela entrar.
+**Atenção:** a F12.7 mexeu no playbook e nos testes de importação, e entrou em `develop` em 23/12/2026 (PR #160). A Raça parte do `develop` atualizado.
 
 **Pronto quando:** dá para escrever a raça na ficha, ela aparece no cabeçalho, entra nas versões, no backup e na importação.
 
@@ -678,6 +679,8 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 **Decidido:** um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **A proposta abaixo foi aprovada pelo dono em 22/12/2026.** Das três regras em dúvida, ele respondeu duas no mesmo dia (item 19); na terceira, a dos níveis depois de um reset, falta confirmar o número.
 
+**Em espera (23/12/2026):** o mestre está revisando as regras dos cálculos automáticos, e o dono vai acrescentar um documento com as correções. A cola descreve cada regra em uma frase; se a regra muda, a frase muda. Convém fazer este item depois que as correções entrarem (item 19).
+
 **Onde está hoje:**
 - **A conta toda mora num lugar só:** `src/features/fichas/regras/`. Os números ficam em `tabelas.ts`; as regras, em `recursos.ts`, `passivos.ts`, `efeitos.ts`, `bonus.ts`, `maestrias.ts` e `aritmetica.ts`. `montarVisaoCalculo` junta tudo (`src/features/fichas/calculo.ts:215-287`).
 - **A ficha mostra o resultado em parcelas, não a regra.** Exemplo: "base 1.480 + nível … + CON … + reset …" (`BlocoRecursos.tsx:193-222`). Não diz quanto vale cada nível nem a cada quantos pontos de CON a Vida sobe.
@@ -789,7 +792,9 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 
 ## 19. Corrigir duas regras de cálculo: custo de Estamina e PM da classe Mágica
 
-**Decidido (22/12/2026):**
+**Em espera (23/12/2026):** o dono avisou que as regras dos cálculos automáticos estão sendo revisadas pelo mestre e que vai acrescentar um documento com as correções. Este item fica parado até lá, e é refeito a partir do documento. O que está abaixo continua valendo como mapa: onde cada regra mora no código, na spec, no playbook e nos testes.
+
+**Respondido em 22/12/2026** (a conferir com o documento):
 - **Custo de Estamina das ações:** vale a ficha V2: **100, 140 e 90**.
 - **PM da classe Mágica:** **4 por nível, contando o primeiro.**
 
@@ -833,7 +838,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 
 **Esforço:** P. Não mexe no banco.
 
-**Falta decidir:** o dono confirmar o número da terceira regra: contando todos os ciclos, a Estamina da Trafal passa de 8.280 para 15.730. Se ele preferir manter o total, ajusta a Estamina base da ficha. Até a resposta, a tarefa corrige só as duas primeiras regras.
+**Falta:** o documento de correções do mestre. A pergunta do número da terceira regra (a Estamina da Trafal em 8.280 ou em 15.730) fica para ele responder.
 
 ---
 
@@ -852,12 +857,12 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 
 ## O que ainda depende do dono
 
-Ficou uma pergunta em aberto: confirmar o número da regra dos níveis depois de um reset (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
+Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolher uma das 3 composições no rascunho.
 2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
-6. **Regras de cálculo (19):** confirmar que, contando os níveis de todos os ciclos, a Estamina da Trafal passa de 8.280 para 15.730 (ou dizer que prefere ajustar a Estamina base da ficha). Aprovar o texto novo da spec.
+6. **Regras de cálculo (17 e 19):** acrescentar o documento com as correções que o mestre está preparando. Com ele, o item 19 é refeito, a spec ganha o texto novo e a cola de cálculos pode entrar.
 7. Conferir as suposições do começo deste documento.
