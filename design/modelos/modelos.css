@@ -73,6 +73,38 @@ a { color: var(--lua-300); }
   50% { opacity: 0.45; }
 }
 
+/* Opção "mais vivo" do modelo do Céu (ceu.html): nuvens de luz em pixel, duas
+   camadas piscando em tempos diferentes e uma estrela cadente de vez em quando. */
+.ceu--vivo {
+  background:
+    url('arte/nebulosa-lua.png') left -80px top -60px / 640px 384px no-repeat,
+    url('arte/nebulosa-sol.png') right -120px top 40px / 640px 384px no-repeat,
+    var(--fundo);
+}
+.ceu--vivo::before {
+  background:
+    url('arte/estrelas-1.png') 0 0 / 256px 256px,
+    url('arte/estrelas-1.png') 96px 150px / 256px 256px;
+}
+.ceu--vivo::after { animation: cintila 7s steps(2) -3s infinite; }
+
+.ceu__cadente {
+  position: absolute;
+  top: 12%;
+  left: 62%;
+  width: 36px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lua-300) 60%, #fff);
+  opacity: 0;
+  transform: rotate(-30deg);
+  animation: cadente 11s steps(30) 2s infinite;
+}
+@keyframes cadente {
+  0%, 90% { opacity: 0; translate: 0 0; }
+  91% { opacity: 1; }
+  100% { opacity: 0; translate: -200px 115px; }
+}
+
 /* ---------- casca: navegação e página ---------- */
 
 .tela { min-height: 100vh; }
@@ -565,6 +597,7 @@ a { color: var(--lua-300); }
 
 /* O modo sóbrio tira a arte e deixa cor, letra e medidas (abra a página com #sobrio). */
 html[data-sobrio='true'] .ceu { background: var(--fundo); }
+html[data-sobrio='true'] .ceu__cadente { display: none; }
 html[data-sobrio='true'] .ceu::before,
 html[data-sobrio='true'] .ceu::after,
 html[data-sobrio='true'] .ceu > i,
@@ -583,6 +616,8 @@ html[data-sobrio='true'] .frasco__tras,
 html[data-sobrio='true'] .frasco__frente { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  .ceu__cadente { display: none; }
+  .ceu--vivo::after,
   .ceu > i,
   .frasco__tras,
   .frasco__frente { animation: none; }

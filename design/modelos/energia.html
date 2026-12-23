@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo da Energia · UniPolaris</title>
+  <!-- Gerado por design/modelos/gera_energia.py. Não editar à mão. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* ===== O desenho de hoje (Energia.css), sem mudança ===== */
+    .o-grafico { width: var(--tam, 150px); height: var(--tam, 150px); flex: none; overflow: visible; }
+    .o-orbita { fill: none; stroke: var(--borda); stroke-width: 1; stroke-dasharray: 2 5; }
+    .o-nucleo, .o-planeta { fill: var(--sol-300); }
+    .o-planeta { stroke: var(--noite-950); stroke-width: 1; }
+    .o-grafico {
+      --g-centro: var(--sol-300); --g-meio: var(--sol-500); --g-borda: var(--lua-500); --g-ponta: var(--lua-300);
+      --g-halo: var(--lua-300); --g-estrela-b: var(--sol-300); --g-estrela-c: var(--lua-300);
+    }
+    .o-grafico--positiva {
+      --g-centro: var(--texto); --g-meio: var(--sol-300); --g-borda: var(--sol-500); --g-ponta: var(--sol-700);
+      --g-halo: var(--sol-300); --g-estrela-b: var(--sol-300); --g-estrela-c: var(--sol-500);
+    }
+    .o-grafico--negativa {
+      --g-centro: var(--lua-300); --g-meio: var(--lua-500); --g-borda: var(--lua-800); --g-ponta: var(--lua-500);
+      --g-halo: var(--lua-500); --g-estrela-b: var(--lua-300); --g-estrela-c: var(--texto);
+    }
+    .s-centro { stop-color: var(--g-centro); }
+    .s-meio { stop-color: var(--g-meio); }
+    .s-borda { stop-color: var(--g-borda); }
+    .s-ponta { stop-color: var(--g-ponta); }
+    .s-halo { stop-color: var(--g-halo); }
+    .s-texto { stop-color: var(--texto); }
+    .g-brilho { --brilho: 1; opacity: var(--brilho); }
+    .g-brilho--1 { --brilho: 0.55; }
+    .g-brilho--2 { --brilho: 0.7; }
+    .g-brilho--3 { --brilho: 0.85; }
+    .g-coracao { fill: var(--texto); }
+    .g-coracao--1 { opacity: 0.55; }
+    .g-coracao--2 { opacity: 0.7; }
+    .g-coracao--3 { opacity: 0.85; }
+    .g-disco--2 { opacity: 0.5; }
+    .g-disco--3 { opacity: 0.8; }
+    .g-braco { opacity: 0.55; }
+    .g-braco--fino { opacity: 0.4; }
+    .g-braco--sec { opacity: 0.3; }
+    .g-braco--pleno { opacity: 0.75; }
+    .g-espinha { fill: none; stroke: var(--texto); stroke-opacity: 0.35; stroke-width: 0.6; stroke-linecap: round; }
+    .g-estrela--a { fill: var(--texto); opacity: 0.85; }
+    .g-estrela--b { fill: var(--g-estrela-b); opacity: 0.9; }
+    .g-estrela--c { fill: var(--g-estrela-c); opacity: 0.8; }
+    .g-halo-anel { fill: none; stroke: var(--g-halo); stroke-opacity: 0.25; stroke-width: 0.5; stroke-dasharray: 1 3; }
+    .g-faisca { fill: var(--texto); opacity: 0.8; }
+
+    /* ===== F16.11: as três cores do personagem viram as sete cores da galáxia ===== */
+    /* 1ª cor: núcleo. 2ª: braços. 3ª: brilho. Os tons do meio a tela calcula. */
+    .o-grafico[data-cores] {
+      --g-centro: color-mix(in srgb, var(--cor-1) 40%, white);
+      --g-meio: var(--cor-1);
+      --g-borda: var(--cor-2);
+      --g-ponta: color-mix(in srgb, var(--cor-2) 55%, white);
+      --g-halo: var(--cor-3);
+      --g-estrela-b: color-mix(in srgb, var(--cor-3) 55%, white);
+      --g-estrela-c: var(--cor-3);
+    }
+
+    /* ===== F16.5: movimento, só CSS ===== */
+    /* O estágio e o nível escolhem o que aparece. */
+    .e-est, .o-volta, .o-rastro { display: none; }
+    .o-grafico:is([data-nivel='1'], [data-nivel='2'], [data-nivel='3'], [data-nivel='4'], [data-nivel='5']) .o-orbita--1 { stroke: var(--sol-500); stroke-opacity: 0.85; stroke-dasharray: none; }
+    .o-grafico:is([data-nivel='1'], [data-nivel='2'], [data-nivel='3'], [data-nivel='4'], [data-nivel='5']) :is(.o-volta--1, .o-rastro--1) { display: inline; }
+    .o-volta--1, .o-rastro--1 { --volta: 20s; }
+    .o-grafico:is([data-nivel='2'], [data-nivel='3'], [data-nivel='4'], [data-nivel='5']) .o-orbita--2 { stroke: var(--sol-500); stroke-opacity: 0.85; stroke-dasharray: none; }
+    .o-grafico:is([data-nivel='2'], [data-nivel='3'], [data-nivel='4'], [data-nivel='5']) :is(.o-volta--2, .o-rastro--2) { display: inline; }
+    .o-volta--2, .o-rastro--2 { --volta: 32s; }
+    .o-grafico:is([data-nivel='3'], [data-nivel='4'], [data-nivel='5']) .o-orbita--3 { stroke: var(--sol-500); stroke-opacity: 0.85; stroke-dasharray: none; }
+    .o-grafico:is([data-nivel='3'], [data-nivel='4'], [data-nivel='5']) :is(.o-volta--3, .o-rastro--3) { display: inline; }
+    .o-volta--3, .o-rastro--3 { --volta: 48s; }
+    .o-grafico:is([data-nivel='4'], [data-nivel='5']) .o-orbita--4 { stroke: var(--sol-500); stroke-opacity: 0.85; stroke-dasharray: none; }
+    .o-grafico:is([data-nivel='4'], [data-nivel='5']) :is(.o-volta--4, .o-rastro--4) { display: inline; }
+    .o-volta--4, .o-rastro--4 { --volta: 70s; }
+    .o-grafico:is([data-nivel='5']) .o-orbita--5 { stroke: var(--sol-500); stroke-opacity: 0.85; stroke-dasharray: none; }
+    .o-grafico:is([data-nivel='5']) :is(.o-volta--5, .o-rastro--5) { display: inline; }
+    .o-volta--5, .o-rastro--5 { --volta: 100s; }
+    .o-grafico[data-estagio='1'] .e-est--1 { display: inline; }
+    .o-grafico[data-estagio='2'] .e-est--2 { display: inline; }
+    .o-grafico[data-estagio='3'] .e-est--3 { display: inline; }
+    .o-grafico[data-estagio='4'] .e-est--4 { display: inline; }
+
+    /* A polaridade diz o sentido: positiva no horário; negativa e sem polaridade, no anti-horário. */
+    .o-grafico { --sentido: reverse; }
+    .o-grafico--positiva { --sentido: normal; }
+    .g-giro, .o-volta, .g-brilho { transform-box: view-box; transform-origin: 85px 85px; }
+    .o-rastro {
+      fill: none;
+      stroke: var(--sol-300);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-dasharray: 5 95;
+      opacity: 0.75;
+    }
+    .o-planeta { transform-box: fill-box; transform-origin: center; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      /* A galáxia dá uma volta a cada 75 s (hoje são 240 s). */
+      .g-giro { animation: e-girar 75s linear infinite var(--sentido); }
+      /* Cada planeta tem o seu tempo; parte do ângulo de hoje. */
+      .o-volta { animation: e-girar var(--volta) linear infinite var(--sentido); }
+      /* Um traço de luz corre pela órbita acesa. */
+      .o-rastro { animation: e-correr calc(var(--volta) * 0.45) linear infinite var(--sentido); }
+      /* O núcleo respira. */
+      .g-brilho { animation: e-respirar 5s ease-in-out infinite; }
+      .g-faisca { animation: e-pulsar 6s ease-in-out infinite; }
+      .g-faisca:nth-child(2n) { animation-delay: -3s; }
+      /* O planeta que acabou de entrar brilha por um instante. */
+      .o-planeta--novo { animation: e-entrar 900ms ease-out; }
+    }
+    /* Com "reduzir movimento" o desenho fica idêntico ao de hoje: sem o traço de luz. */
+    @media (prefers-reduced-motion: reduce) {
+      .o-rastro { display: none !important; }
+    }
+    @keyframes e-girar { to { transform: rotate(360deg); } }
+    @keyframes e-correr { to { stroke-dashoffset: -100; } }
+    @keyframes e-respirar { 50% { opacity: calc(var(--brilho) * 0.7); transform: scale(0.93); } }
+    @keyframes e-pulsar { 50% { opacity: 0.3; } }
+    @keyframes e-entrar {
+      from { transform: scale(3); fill: #fff; filter: drop-shadow(0 0 6px var(--sol-300)); }
+    }
+
+    /* Modo sóbrio: a galáxia some e nada se move; fica o desenho das órbitas. */
+    html[data-sobrio='true'] .orbitas-energia__galaxia,
+    html[data-sobrio='true'] .g-coracao,
+    html[data-sobrio='true'] .o-rastro { display: none !important; }
+    html[data-sobrio='true'] .o-grafico * { animation: none !important; }
+
+    /* ===== Página do modelo ===== */
+    .topo-modelo {
+      padding: 22px 0 6px;
+      font-size: 0.875rem;
+      color: var(--texto-suave);
+    }
+    .grade {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .energia__painel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 24px;
+      margin-bottom: 16px;
+    }
+    .energia__painel .o-grafico { --tam: 250px; }
+    .energia__dados {
+      display: grid;
+      gap: 2px;
+      color: var(--texto-suave);
+    }
+    .energia__dados strong { color: var(--texto); }
+    .energia__nivel {
+      font: 700 2rem/1 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    .cores {
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .cores__titulo {
+      margin-bottom: 8px;
+      font: 600 0.9375rem/1.3 var(--fonte-texto);
+    }
+    .cores__linha {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .cores__linha input[type='color'] {
+      height: var(--alvo-toque);
+      padding: 4px;
+      cursor: pointer;
+    }
+    .cores__atalhos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .atalho {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: var(--alvo-toque);
+      padding: 0 12px;
+      border: 1px solid var(--borda);
+      border-radius: 999px;
+      background: rgba(22, 18, 51, 0.82);
+      color: var(--texto);
+      font: 600 0.8125rem/1 var(--fonte-texto);
+      cursor: pointer;
+    }
+    .atalho i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .cores__aviso {
+      margin-top: 8px;
+      font-size: 0.8125rem;
+      color: var(--aviso-claro);
+    }
+    .campos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .exemplos {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .exemplos .o-grafico {
+      --tam: 100%;
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .exemplos p {
+      font-size: 0.75rem;
+      color: var(--texto-suave);
+    }
+    .exemplos strong {
+      display: block;
+      color: var(--texto);
+    }
+    .lista {
+      display: grid;
+      gap: 6px;
+      font-size: 0.875rem;
+      color: var(--texto-suave);
+    }
+    .lista strong { color: var(--texto); }
+    @media (min-width: 900px) {
+      .grade { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; }
+      .energia__painel .o-grafico { --tam: 300px; }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i></div>
+
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <main class="pagina">
+    <p class="topo-modelo">Ficha de Trafal · painel de Energia. Mexa nos campos: o desenho responde na hora.</p>
+
+    <div class="grade">
+      <section class="moldura" aria-labelledby="t-energia">
+        <h2 class="titulo" id="t-energia">Energia <span class="titulo__recolher" aria-hidden="true"></span></h2>
+
+        <div class="energia__painel">
+          <svg class="o-grafico" viewBox="0 0 170 170" role="img" aria-label="Nível energético 3 de 5, categoria A" data-nivel="3" data-estagio="3" id="energia-principal"><defs>
+  <radialGradient id="grad-1-brilho" cx="85" cy="85" r="34" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-centro" stop-opacity="0.95"/>
+    <stop offset="0.35" class="s-meio" stop-opacity="0.45"/>
+    <stop offset="1" class="s-meio" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="grad-1-braco" cx="85" cy="85" r="80" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-centro"/>
+    <stop offset="0.35" class="s-meio"/>
+    <stop offset="0.7" class="s-borda"/>
+    <stop offset="1" class="s-ponta"/>
+  </radialGradient>
+  <radialGradient id="grad-1-disco" cx="85" cy="85" r="72" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-meio" stop-opacity="0.35"/>
+    <stop offset="0.45" class="s-borda" stop-opacity="0.18"/>
+    <stop offset="1" class="s-borda" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="grad-1-halo" cx="85" cy="85" r="85" gradientUnits="userSpaceOnUse">
+    <stop offset="0.6" class="s-halo" stop-opacity="0"/>
+    <stop offset="0.88" class="s-halo" stop-opacity="0.22"/>
+    <stop offset="0.96" class="s-texto" stop-opacity="0.18"/>
+    <stop offset="1" class="s-halo" stop-opacity="0"/>
+  </radialGradient>
+</defs><g class="orbitas-energia__galaxia" aria-hidden="true"><g class="e-est e-est--1"><circle fill="url(#grad-1-brilho)" class="g-brilho g-brilho--1" cx="85" cy="85" r="24"/></g><g class="e-est e-est--2"><circle fill="url(#grad-1-disco)" class="g-disco g-disco--2" cx="85" cy="85" r="72"/><g class="g-giro"><path fill="url(#grad-1-braco)" class="g-braco g-braco--fino" d="M98 85 L98.2 86.8 L98.2 88.6 L98 90.4 L97.6 92.3 L96.9 94.2 L96 96 L94.9 97.8 L93.5 99.5 L91.9 101.1 L90 102.6 L87.9 103.9 L85.5 105 L82.9 105.8 L80.1 106.4 L77.1 106.6 L74 106.5 L70.7 106 L67.4 105.1 L64 103.6 L60.7 101.8 L57.4 99.3 L54.3 96.4 L51.5 92.9 L48.9 89 L46.8 84.5 L45.2 79.5 L44.1 74.1 L43.7 68.3 L44.1 62.2 L45.2 55.9 L47.3 49.5 L52.3 44.3 L56.1 38.2 L60.9 32.4 L66.6 26.9 L73.4 22 L81.1 17.8 L89.6 14.4 L99 12 L109.1 10.8 L109.1 10.8 L98.9 11.4 L89.3 13.2 L80.4 16.1 L72.2 19.9 L64.8 24.5 L58.3 29.7 L52.8 35.5 L48.2 41.7 L46.7 49.2 L44.1 55.5 L42.4 61.9 L41.5 68.2 L41.5 74.3 L42.2 80.1 L43.5 85.5 L45.5 90.6 L48 95.2 L50.9 99.2 L54.2 102.7 L57.8 105.7 L61.6 108 L65.5 109.8 L69.4 111 L73.3 111.7 L77.1 111.8 L80.8 111.4 L84.2 110.6 L87.3 109.5 L90.1 107.9 L92.6 106.1 L94.7 104.1 L96.4 101.9 L97.8 99.6 L98.8 97.3 L99.4 95 L99.7 92.7 L99.7 90.5 L99.4 88.5 L98.8 86.6 L98 85 Z"/><path fill="url(#grad-1-braco)" class="g-braco g-braco--fino" d="M72 85 L71.8 83.2 L71.8 81.4 L72 79.6 L72.4 77.7 L73.1 75.8 L74 74 L75.1 72.2 L76.5 70.5 L78.1 68.9 L80 67.4 L82.1 66.1 L84.5 65 L87.1 64.2 L89.9 63.6 L92.9 63.4 L96 63.5 L99.3 64 L102.6 64.9 L106 66.4 L109.3 68.2 L112.6 70.7 L115.7 73.6 L118.5 77.1 L121.1 81 L123.2 85.5 L124.8 90.5 L125.9 95.9 L126.3 101.7 L125.9 107.8 L124.8 114.1 L122.7 120.5 L117.7 125.7 L113.9 131.8 L109.1 137.6 L103.4 143.1 L96.6 148 L88.9 152.2 L80.4 155.6 L71 158 L60.9 159.2 L60.9 159.2 L71.1 158.6 L80.7 156.8 L89.6 153.9 L97.8 150.1 L105.2 145.5 L111.7 140.3 L117.2 134.5 L121.8 128.3 L123.3 120.8 L125.9 114.5 L127.6 108.1 L128.5 101.8 L128.5 95.7 L127.8 89.9 L126.5 84.5 L124.5 79.4 L122 74.8 L119.1 70.8 L115.8 67.3 L112.2 64.3 L108.4 62 L104.5 60.2 L100.6 59 L96.7 58.3 L92.9 58.2 L89.2 58.6 L85.8 59.4 L82.7 60.5 L79.9 62.1 L77.4 63.9 L75.3 65.9 L73.6 68.1 L72.2 70.4 L71.2 72.7 L70.6 75 L70.3 77.3 L70.3 79.5 L70.6 81.5 L71.2 83.4 L72 85 Z"/></g><circle fill="url(#grad-1-brilho)" class="g-brilho g-brilho--2" cx="85" cy="85" r="27"/></g><g class="e-est e-est--3"><circle fill="url(#grad-1-disco)" class="g-disco g-disco--3" cx="85" cy="85" r="72"/><g class="g-giro"><path fill="url(#grad-1-braco)" class="g-braco g-braco--sec" d="M85 98 L83.4 98.1 L81.8 98 L80.2 97.8 L78.6 97.5 L77 97 L75.4 96.3 L73.9 95.5 L72.4 94.5 L70.9 93.3 L69.5 91.9 L68.2 90.4 L67 88.6 L65.9 86.7 L65 84.6 L64.3 82.3 L63.7 79.9 L63.4 77.3 L63.4 74.5 L63.6 71.6 L64.2 68.7 L65.1 65.6 L66.3 62.5 L68 59.4 L70.1 56.4 L72.7 53.4 L75.7 50.6 L79.1 48.1 L83 45.8 L87.3 43.8 L92 42.3 L97.1 41.2 L102.4 43.7 L107.8 43.7 L113.5 44.4 L119.3 45.8 L125.2 47.9 L131.1 50.9 L136.9 54.6 L142.5 59.2 L147.8 64.6 L147.8 64.6 L143 58.7 L137.9 53.4 L132.4 49 L126.6 45.3 L120.7 42.3 L114.7 40 L108.7 38.5 L102.7 37.6 L97.1 40.4 L91.8 40.8 L86.7 41.8 L81.9 43.3 L77.5 45.2 L73.5 47.6 L69.9 50.3 L66.7 53.2 L63.9 56.4 L61.6 59.8 L59.8 63.3 L58.5 66.9 L57.5 70.5 L57.1 74 L57 77.5 L57.4 80.8 L58.1 83.9 L59.1 86.8 L60.4 89.5 L62 91.9 L63.8 94 L65.7 95.8 L67.8 97.3 L69.9 98.5 L72.1 99.3 L74.2 99.9 L76.3 100.2 L78.3 100.2 L80.2 99.9 L82 99.5 L83.6 98.8 L85 98 Z"/><path fill="url(#grad-1-braco)" class="g-braco g-braco--sec" d="M85 72 L86.6 71.9 L88.2 72 L89.8 72.2 L91.4 72.5 L93 73 L94.6 73.7 L96.1 74.5 L97.6 75.5 L99.1 76.7 L100.5 78.1 L101.8 79.6 L103 81.4 L104.1 83.3 L105 85.4 L105.7 87.7 L106.3 90.1 L106.6 92.7 L106.6 95.5 L106.4 98.4 L105.8 101.3 L104.9 104.4 L103.7 107.5 L102 110.6 L99.9 113.6 L97.3 116.6 L94.3 119.4 L90.9 121.9 L87 124.2 L82.7 126.2 L78 127.7 L72.9 128.8 L67.6 126.3 L62.2 126.3 L56.5 125.6 L50.7 124.2 L44.8 122.1 L38.9 119.1 L33.1 115.4 L27.5 110.8 L22.2 105.4 L22.2 105.4 L27 111.3 L32.1 116.6 L37.6 121 L43.4 124.7 L49.3 127.7 L55.3 130 L61.3 131.5 L67.3 132.4 L72.9 129.6 L78.2 129.2 L83.3 128.2 L88.1 126.7 L92.5 124.8 L96.5 122.4 L100.1 119.7 L103.3 116.8 L106.1 113.6 L108.4 110.2 L110.2 106.7 L111.5 103.1 L112.5 99.5 L112.9 96 L113 92.5 L112.6 89.2 L111.9 86.1 L110.9 83.2 L109.6 80.5 L108 78.1 L106.2 76 L104.3 74.2 L102.2 72.7 L100.1 71.5 L97.9 70.7 L95.8 70.1 L93.7 69.8 L91.7 69.8 L89.8 70.1 L88 70.5 L86.4 71.2 L85 72 Z"/><path fill="url(#grad-1-braco)" class="g-braco" d="M98 85 L97.7 86.9 L97.3 88.6 L96.7 90.3 L95.9 92 L95 93.5 L93.9 95 L92.7 96.4 L91.3 97.7 L89.7 98.9 L88 99.9 L86.2 100.8 L84.2 101.6 L82 102.2 L79.6 102.6 L77.1 102.7 L74.5 102.6 L71.7 102.2 L68.8 101.5 L65.8 100.4 L62.8 98.8 L59.8 96.8 L56.8 94.3 L54.1 91.3 L51.5 87.7 L49.3 83.7 L47.4 79 L46.1 73.9 L45.4 68.4 L45.3 62.4 L46.1 56.2 L47.7 49.7 L55.5 46.3 L58.6 40.3 L62.8 34.4 L68 28.8 L74.3 23.7 L81.6 19.1 L89.9 15.3 L99.1 12.5 L109.1 10.8 L109.1 10.8 L98.9 11 L89.1 12.3 L79.9 14.8 L71.3 18.2 L63.5 22.6 L56.4 27.7 L50.3 33.4 L45 39.7 L46.3 49 L43.3 55.2 L41.1 61.6 L39.9 68.1 L39.5 74.4 L39.9 80.5 L41.1 86.3 L42.9 91.8 L45.4 96.8 L48.4 101.3 L51.9 105.3 L55.7 108.6 L59.8 111.3 L64.1 113.4 L68.5 114.8 L72.9 115.5 L77.2 115.7 L81.3 115.2 L85.1 114.3 L88.6 112.8 L91.8 111 L94.5 108.8 L96.8 106.4 L98.6 103.7 L100 101 L100.9 98.3 L101.3 95.6 L101.3 93 L101 90.6 L100.3 88.4 L99.3 86.6 L98 85 Z"/><path fill="url(#grad-1-braco)" class="g-braco" d="M72 85 L72.3 83.1 L72.7 81.4 L73.3 79.7 L74.1 78 L75 76.5 L76.1 75 L77.3 73.6 L78.7 72.3 L80.3 71.1 L82 70.1 L83.8 69.2 L85.8 68.4 L88 67.8 L90.4 67.4 L92.9 67.3 L95.5 67.4 L98.3 67.8 L101.2 68.5 L104.2 69.6 L107.2 71.2 L110.2 73.2 L113.2 75.7 L115.9 78.7 L118.5 82.3 L120.7 86.3 L122.6 91 L123.9 96.1 L124.6 101.6 L124.7 107.6 L123.9 113.8 L122.3 120.3 L114.5 123.7 L111.4 129.7 L107.2 135.6 L102 141.2 L95.7 146.3 L88.4 150.9 L80.1 154.7 L70.9 157.5 L60.9 159.2 L60.9 159.2 L71.1 159 L80.9 157.7 L90.1 155.2 L98.7 151.8 L106.5 147.4 L113.6 142.3 L119.7 136.6 L125 130.3 L123.7 121 L126.7 114.8 L128.9 108.4 L130.1 101.9 L130.5 95.6 L130.1 89.5 L128.9 83.7 L127.1 78.2 L124.6 73.2 L121.6 68.7 L118.1 64.7 L114.3 61.4 L110.2 58.7 L105.9 56.6 L101.5 55.2 L97.1 54.5 L92.8 54.3 L88.7 54.8 L84.9 55.7 L81.4 57.2 L78.2 59 L75.5 61.2 L73.2 63.6 L71.4 66.3 L70 69 L69.1 71.7 L68.7 74.4 L68.7 77 L69 79.4 L69.7 81.6 L70.7 83.4 L72 85 Z"/><circle class="g-estrela g-estrela--a" cx="69.2" cy="110.3" r="0.6"/><circle class="g-estrela g-estrela--a" cx="98.5" cy="62.3" r="0.6"/><circle class="g-estrela g-estrela--a" cx="62.1" cy="56" r="1"/><circle class="g-estrela g-estrela--a" cx="36.8" cy="115.4" r="1.2"/><circle class="g-estrela g-estrela--a" cx="45.3" cy="91.9" r="0.6"/><circle class="g-estrela g-estrela--a" cx="90.6" cy="57.3" r="0.8"/><circle class="g-estrela g-estrela--a" cx="67.5" cy="89.9" r="0.6"/><circle class="g-estrela g-estrela--c" cx="90.6" cy="122.9" r="1.2"/><circle class="g-estrela g-estrela--b" cx="46.3" cy="54" r="0.8"/><circle class="g-estrela g-estrela--b" cx="86.5" cy="63.6" r="0.6"/><circle class="g-estrela g-estrela--a" cx="78.5" cy="52.3" r="0.8"/><circle class="g-estrela g-estrela--c" cx="103.2" cy="80.6" r="0.7"/><circle class="g-estrela g-estrela--b" cx="65.2" cy="101.1" r="1.2"/><circle class="g-estrela g-estrela--a" cx="98.1" cy="61.4" r="1"/><circle class="g-estrela g-estrela--a" cx="136.4" cy="53.7" r="0.6"/><circle class="g-estrela g-estrela--b" cx="57.8" cy="127" r="1"/><circle class="g-estrela g-estrela--b" cx="46.7" cy="61.1" r="1"/><circle class="g-estrela g-estrela--a" cx="78.5" cy="59.6" r="0.8"/><circle class="g-estrela g-estrela--a" cx="111" cy="47.8" r="1"/><circle class="g-estrela g-estrela--c" cx="105.5" cy="79.8" r="0.7"/><circle class="g-estrela g-estrela--c" cx="55.7" cy="32.3" r="0.8"/><circle class="g-estrela g-estrela--a" cx="89" cy="148.8" r="0.7"/><circle class="g-estrela g-estrela--a" cx="75.5" cy="94.2" r="0.8"/><circle class="g-estrela g-estrela--a" cx="105.7" cy="81.2" r="0.8"/><circle class="g-estrela g-estrela--c" cx="42.8" cy="68.7" r="0.6"/><circle class="g-estrela g-estrela--c" cx="108.2" cy="146.6" r="1.2"/><circle class="g-estrela g-estrela--a" cx="62.7" cy="63.6" r="1"/><circle class="g-estrela g-estrela--b" cx="111.7" cy="83.3" r="0.6"/><circle class="g-estrela g-estrela--a" cx="41.2" cy="84.5" r="1.2"/><circle class="g-estrela g-estrela--c" cx="95.4" cy="146.7" r="0.7"/></g><circle fill="url(#grad-1-brilho)" class="g-brilho g-brilho--3" cx="85" cy="85" r="30"/></g><g class="e-est e-est--4"><circle fill="url(#grad-1-halo)" class="g-halo" cx="85" cy="85" r="84"/><circle class="g-halo-anel" cx="85" cy="85" r="83"/><circle fill="url(#grad-1-disco)" class="g-disco g-disco--4" cx="85" cy="85" r="72"/><g class="g-giro"><path fill="url(#grad-1-braco)" class="g-braco g-braco--sec" d="M85 98 L83.3 98 L81.6 97.8 L79.9 97.5 L78.3 97 L76.6 96.3 L75 95.5 L73.5 94.5 L72 93.3 L70.6 91.9 L69.3 90.3 L68.1 88.5 L67 86.6 L66.1 84.5 L65.4 82.1 L64.9 79.6 L64.7 77 L64.7 74.2 L65.1 71.2 L65.8 68.2 L66.9 65.1 L68.4 62 L70.3 58.9 L72.7 55.8 L75.6 52.9 L79 50.3 L82.9 47.8 L87.2 45.8 L92 44.2 L97.3 43.1 L102.9 42.6 L108.8 42.8 L113.9 47.4 L119.8 49 L125.8 51.4 L131.8 54.7 L137.7 58.9 L143.2 64 L148.4 70.1 L153.1 77.1 L157 85 L157 85 L154 76.7 L150.1 69 L145.6 62.1 L140.5 56 L134.9 50.7 L128.9 46.3 L122.7 42.6 L116.2 39.8 L109 41.7 L103 40.7 L97.1 40.3 L91.4 40.7 L86 41.7 L80.9 43.3 L76.2 45.4 L71.9 48 L68.1 51 L64.9 54.3 L62.1 57.9 L59.9 61.6 L58.2 65.5 L57 69.4 L56.4 73.3 L56.3 77.1 L56.6 80.7 L57.4 84.1 L58.6 87.3 L60.1 90.2 L61.9 92.8 L63.9 95 L66.1 96.8 L68.4 98.3 L70.8 99.4 L73.2 100.1 L75.5 100.4 L77.7 100.5 L79.8 100.2 L81.8 99.7 L83.5 99 L85 98 Z"/><path fill="url(#grad-1-braco)" class="g-braco g-braco--sec" d="M85 72 L86.7 72 L88.4 72.2 L90.1 72.5 L91.7 73 L93.4 73.7 L95 74.5 L96.5 75.5 L98 76.7 L99.4 78.1 L100.7 79.7 L101.9 81.5 L103 83.4 L103.9 85.5 L104.6 87.9 L105.1 90.4 L105.3 93 L105.3 95.8 L104.9 98.8 L104.2 101.8 L103.1 104.9 L101.6 108 L99.7 111.1 L97.3 114.2 L94.4 117.1 L91 119.7 L87.1 122.2 L82.8 124.2 L78 125.8 L72.7 126.9 L67.1 127.4 L61.2 127.2 L56.1 122.6 L50.2 121 L44.2 118.6 L38.2 115.3 L32.3 111.1 L26.8 106 L21.6 99.9 L16.9 92.9 L13 85 L13 85 L16 93.3 L19.9 101 L24.4 107.9 L29.5 114 L35.1 119.3 L41.1 123.7 L47.3 127.4 L53.8 130.2 L61 128.3 L67 129.3 L72.9 129.7 L78.6 129.3 L84 128.3 L89.1 126.7 L93.8 124.6 L98.1 122 L101.9 119 L105.1 115.7 L107.9 112.1 L110.1 108.4 L111.8 104.5 L113 100.6 L113.6 96.7 L113.7 92.9 L113.4 89.3 L112.6 85.9 L111.4 82.7 L109.9 79.8 L108.1 77.2 L106.1 75 L103.9 73.2 L101.6 71.7 L99.2 70.6 L96.8 69.9 L94.5 69.6 L92.3 69.5 L90.2 69.8 L88.2 70.3 L86.5 71 L85 72 Z"/><path fill="url(#grad-1-braco)" class="g-braco g-braco--pleno" d="M98 85 L97.5 86.9 L96.9 88.7 L96.2 90.3 L95.3 91.9 L94.3 93.3 L93.1 94.6 L91.8 95.9 L90.4 97 L88.9 98 L87.3 98.9 L85.5 99.7 L83.6 100.3 L81.6 100.8 L79.4 101.1 L77.1 101.2 L74.6 101.1 L72 100.8 L69.3 100.1 L66.5 99.1 L63.6 97.7 L60.7 95.8 L57.8 93.5 L55.1 90.6 L52.5 87.3 L50.2 83.3 L48.3 78.9 L46.9 73.9 L46 68.4 L45.8 62.5 L46.4 56.3 L47.9 49.7 L56.7 47.1 L59.6 41.1 L63.5 35.2 L68.5 29.5 L74.6 24.3 L81.8 19.6 L90 15.7 L99.1 12.7 L109.1 10.8 L109.1 10.8 L98.9 10.8 L89 12 L79.7 14.3 L70.9 17.6 L62.9 21.9 L55.7 26.9 L49.3 32.6 L43.8 38.9 L46.1 48.9 L42.9 55.1 L40.7 61.6 L39.3 68 L38.7 74.4 L39 80.7 L40.1 86.7 L41.9 92.3 L44.4 97.5 L47.4 102.2 L50.9 106.3 L54.9 109.8 L59.1 112.6 L63.6 114.8 L68.1 116.2 L72.7 117 L77.2 117.2 L81.4 116.7 L85.5 115.7 L89.2 114.1 L92.4 112.2 L95.3 109.8 L97.6 107.2 L99.5 104.4 L100.8 101.5 L101.7 98.6 L102 95.8 L101.9 93.1 L101.4 90.6 L100.6 88.4 L99.5 86.5 L98 85 Z"/><path fill="url(#grad-1-braco)" class="g-braco g-braco--pleno" d="M72 85 L72.5 83.1 L73.1 81.3 L73.8 79.7 L74.7 78.1 L75.7 76.7 L76.9 75.4 L78.2 74.1 L79.6 73 L81.1 72 L82.7 71.1 L84.5 70.3 L86.4 69.7 L88.4 69.2 L90.6 68.9 L92.9 68.8 L95.4 68.9 L98 69.2 L100.7 69.9 L103.5 70.9 L106.4 72.3 L109.3 74.2 L112.2 76.5 L114.9 79.4 L117.5 82.7 L119.8 86.7 L121.7 91.1 L123.1 96.1 L124 101.6 L124.2 107.5 L123.6 113.7 L122.1 120.3 L113.3 122.9 L110.4 128.9 L106.5 134.8 L101.5 140.5 L95.4 145.7 L88.2 150.4 L80 154.3 L70.9 157.3 L60.9 159.2 L60.9 159.2 L71.1 159.2 L81 158 L90.3 155.7 L99.1 152.4 L107.1 148.1 L114.3 143.1 L120.7 137.4 L126.2 131.1 L123.9 121.1 L127.1 114.9 L129.3 108.4 L130.7 102 L131.3 95.6 L131 89.3 L129.9 83.3 L128.1 77.7 L125.6 72.5 L122.6 67.8 L119.1 63.7 L115.1 60.2 L110.9 57.4 L106.4 55.2 L101.9 53.8 L97.3 53 L92.8 52.8 L88.6 53.3 L84.5 54.3 L80.8 55.9 L77.6 57.8 L74.7 60.2 L72.4 62.8 L70.5 65.6 L69.2 68.5 L68.3 71.4 L68 74.2 L68.1 76.9 L68.6 79.4 L69.4 81.6 L70.5 83.5 L72 85 Z"/><path class="g-espinha" d="M98 85 L98.6 87.1 L98.8 89.4 L98.7 91.8 L98.2 94.4 L97.3 96.9 L95.9 99.4 L94 101.8 L91.7 104 L88.9 106 L85.7 107.5 L82 108.6 L78.1 109.2 L73.9 109.1 L69.5 108.4 L65 106.9 L60.6 104.6 L56.3 101.5 L52.4 97.5 L48.9 92.8 L46.1 87.3 L44 81.1 L42.8 74.2 L42.7 66.9 L43.8 59.3 L46.1 51.4 L49.9 43.7 L55 36.2 L61.6 29.1 L69.7 22.9 L79.1 17.7"/><path class="g-espinha" d="M72 85 L71.4 82.9 L71.2 80.6 L71.3 78.2 L71.8 75.6 L72.7 73.1 L74.1 70.6 L76 68.2 L78.3 66 L81.1 64 L84.3 62.5 L88 61.4 L91.9 60.8 L96.1 60.9 L100.5 61.6 L105 63.1 L109.4 65.4 L113.7 68.5 L117.6 72.5 L121.1 77.2 L123.9 82.7 L126 88.9 L127.2 95.8 L127.3 103.1 L126.2 110.7 L123.9 118.6 L120.1 126.3 L115 133.8 L108.4 140.9 L100.3 147.1 L90.9 152.3"/><circle class="g-estrela g-estrela--c" cx="58.2" cy="107.2" r="1"/><circle class="g-estrela g-estrela--c" cx="119.1" cy="69.6" r="1.2"/><circle class="g-estrela g-estrela--a" cx="46.7" cy="74.5" r="0.8"/><circle class="g-estrela g-estrela--c" cx="79.9" cy="69.7" r="0.6"/><circle class="g-estrela g-estrela--a" cx="154.3" cy="80.9" r="0.7"/><circle class="g-estrela g-estrela--a" cx="34.4" cy="112.2" r="0.7"/><circle class="g-estrela g-estrela--a" cx="44.8" cy="51" r="0.7"/><circle class="g-estrela g-estrela--b" cx="126.8" cy="94.7" r="1"/><circle class="g-estrela g-estrela--b" cx="63.3" cy="110.6" r="0.6"/><circle class="g-estrela g-estrela--a" cx="93.7" cy="58.6" r="0.6"/><circle class="g-estrela g-estrela--a" cx="67.6" cy="62.2" r="0.6"/><circle class="g-estrela g-estrela--c" cx="112.8" cy="81" r="1"/><circle class="g-estrela g-estrela--b" cx="62" cy="101.7" r="0.8"/><circle class="g-estrela g-estrela--a" cx="74.5" cy="72.9" r="0.6"/><circle class="g-estrela g-estrela--a" cx="76.4" cy="104" r="1"/><circle class="g-estrela g-estrela--c" cx="124" cy="100.8" r="0.7"/><circle class="g-estrela g-estrela--a" cx="89.3" cy="42.2" r="0.7"/><circle class="g-estrela g-estrela--a" cx="114.3" cy="95" r="0.8"/><circle class="g-estrela g-estrela--a" cx="83.1" cy="111.9" r="1.2"/><circle class="g-estrela g-estrela--b" cx="70.2" cy="69.9" r="0.6"/><circle class="g-estrela g-estrela--a" cx="51.3" cy="34.8" r="0.7"/><circle class="g-estrela g-estrela--c" cx="71.6" cy="73.7" r="0.7"/><circle class="g-estrela g-estrela--b" cx="126.9" cy="51.6" r="0.7"/><circle class="g-estrela g-estrela--a" cx="28.8" cy="101.1" r="0.7"/><circle class="g-estrela g-estrela--c" cx="48.9" cy="54.5" r="1"/><circle class="g-estrela g-estrela--b" cx="124.5" cy="82.2" r="0.6"/><circle class="g-estrela g-estrela--c" cx="83.9" cy="106" r="1.2"/><circle class="g-estrela g-estrela--a" cx="90.6" cy="63.2" r="0.6"/><circle class="g-estrela g-estrela--a" cx="62.2" cy="86.5" r="1.2"/><circle class="g-estrela g-estrela--a" cx="113.8" cy="89.5" r="0.6"/><circle class="g-estrela g-estrela--b" cx="77.8" cy="104.3" r="0.7"/><circle class="g-estrela g-estrela--a" cx="103.6" cy="58.3" r="0.8"/><circle class="g-estrela g-estrela--a" cx="67.9" cy="30" r="1.2"/><circle class="g-estrela g-estrela--b" cx="129.3" cy="84.1" r="0.8"/><circle class="g-estrela g-estrela--a" cx="147.1" cy="80.6" r="1"/><circle class="g-estrela g-estrela--c" cx="57.7" cy="131.8" r="0.6"/><circle class="g-estrela g-estrela--b" cx="51.1" cy="96.5" r="0.7"/><circle class="g-estrela g-estrela--a" cx="102.9" cy="66.1" r="1"/><circle class="g-estrela g-estrela--c" cx="58.4" cy="34.5" r="1"/><circle class="g-estrela g-estrela--b" cx="125.4" cy="78.6" r="0.6"/><circle class="g-estrela g-estrela--c" cx="142.3" cy="59.3" r="1.2"/><circle class="g-estrela g-estrela--a" cx="107.2" cy="106.5" r="1.2"/><circle class="g-estrela g-estrela--c" cx="69.4" cy="103.9" r="0.6"/><circle class="g-estrela g-estrela--b" cx="124.9" cy="120.3" r="0.6"/><circle class="g-estrela g-estrela--b" cx="76.9" cy="105.9" r="0.7"/><circle class="g-estrela g-estrela--c" cx="126.6" cy="100.8" r="0.8"/><circle class="g-estrela g-estrela--a" cx="94.3" cy="41.9" r="0.7"/><circle class="g-estrela g-estrela--a" cx="107.9" cy="102.6" r="0.7"/><circle class="g-estrela g-estrela--b" cx="56.7" cy="102" r="0.6"/><circle class="g-estrela g-estrela--c" cx="114.3" cy="128.5" r="0.7"/><circle class="g-estrela g-estrela--c" cx="65.8" cy="109" r="1.2"/><circle class="g-estrela g-estrela--a" cx="100.8" cy="58.6" r="1.2"/><circle class="g-estrela g-estrela--a" cx="97.6" cy="41" r="1.2"/><circle class="g-estrela g-estrela--a" cx="75.9" cy="123.5" r="0.8"/><circle class="g-estrela g-estrela--c" cx="50.1" cy="55.1" r="0.6"/><circle class="g-estrela g-estrela--a" cx="78" cy="68.1" r="0.8"/><circle class="g-estrela g-estrela--c" cx="56" cy="18.5" r="0.8"/><circle class="g-estrela g-estrela--c" cx="82" cy="164.2" r="0.8"/><circle class="g-estrela g-estrela--c" cx="16.2" cy="69.7" r="0.6"/><circle class="g-estrela g-estrela--c" cx="74.6" cy="158.8" r="0.6"/><circle class="g-estrela g-estrela--c" cx="22" cy="134.8" r="0.6"/><circle class="g-estrela g-estrela--c" cx="155.1" cy="127.8" r="0.8"/><circle class="g-estrela g-estrela--c" cx="137" cy="140.3" r="0.6"/><circle class="g-estrela g-estrela--c" cx="29.7" cy="139.1" r="0.8"/><circle class="g-estrela g-estrela--c" cx="8.6" cy="102.7" r="0.6"/><circle class="g-estrela g-estrela--c" cx="151.1" cy="132.3" r="0.6"/><circle class="g-estrela g-estrela--c" cx="103.7" cy="164.5" r="0.6"/><circle class="g-estrela g-estrela--c" cx="161.2" cy="74.1" r="0.8"/></g><g class="g-faiscas"><path class="g-faisca" d="M160.8 114.2 L161.4 115.7 L163 116.4 L161.4 117 L160.8 118.6 L160.1 117 L158.6 116.4 L160.1 115.7 Z"/><path class="g-faisca" d="M116.4 159.3 L116.8 160.3 L117.9 160.8 L116.8 161.2 L116.4 162.3 L115.9 161.2 L114.9 160.8 L115.9 160.3 Z"/><path class="g-faisca" d="M53.6 158.6 L54.3 160.1 L55.8 160.8 L54.3 161.4 L53.6 163 L53 161.4 L51.4 160.8 L53 160.1 Z"/><path class="g-faisca" d="M9.2 114.9 L9.7 115.9 L10.7 116.4 L9.7 116.8 L9.2 117.9 L8.8 116.8 L7.7 116.4 L8.8 115.9 Z"/><path class="g-faisca" d="M9.2 51.4 L9.9 53 L11.4 53.6 L9.9 54.3 L9.2 55.8 L8.6 54.3 L7 53.6 L8.6 53 Z"/><path class="g-faisca" d="M53.6 7.7 L54.1 8.8 L55.1 9.2 L54.1 9.7 L53.6 10.7 L53.2 9.7 L52.1 9.2 L53.2 8.8 Z"/><path class="g-faisca" d="M116.4 7 L117 8.6 L118.6 9.2 L117 9.9 L116.4 11.4 L115.7 9.9 L114.2 9.2 L115.7 8.6 Z"/><path class="g-faisca" d="M160.8 52.1 L161.2 53.2 L162.3 53.6 L161.2 54.1 L160.8 55.1 L160.3 54.1 L159.3 53.6 L160.3 53.2 Z"/></g><circle fill="url(#grad-1-brilho)" class="g-brilho g-brilho--4" cx="85" cy="85" r="34"/></g></g><circle class="o-orbita o-orbita--1" cx="85" cy="85" r="24"/><circle class="o-rastro o-rastro--1" cx="85" cy="85" r="24" pathLength="100"/><circle class="o-orbita o-orbita--2" cx="85" cy="85" r="38"/><circle class="o-rastro o-rastro--2" cx="85" cy="85" r="38" pathLength="100"/><circle class="o-orbita o-orbita--3" cx="85" cy="85" r="52"/><circle class="o-rastro o-rastro--3" cx="85" cy="85" r="52" pathLength="100"/><circle class="o-orbita o-orbita--4" cx="85" cy="85" r="66"/><circle class="o-rastro o-rastro--4" cx="85" cy="85" r="66" pathLength="100"/><circle class="o-orbita o-orbita--5" cx="85" cy="85" r="80"/><circle class="o-rastro o-rastro--5" cx="85" cy="85" r="80" pathLength="100"/><circle class="o-nucleo" cx="85" cy="85" r="12"/><circle class="g-coracao g-coracao--1 e-est e-est--1" cx="85" cy="85" r="4" aria-hidden="true"/><circle class="g-coracao g-coracao--2 e-est e-est--2" cx="85" cy="85" r="4.5" aria-hidden="true"/><circle class="g-coracao g-coracao--3 e-est e-est--3" cx="85" cy="85" r="5" aria-hidden="true"/><circle class="g-coracao g-coracao--4 e-est e-est--4" cx="85" cy="85" r="6" aria-hidden="true"/><g class="o-volta o-volta--1"><circle class="o-planeta" cx="62.4" cy="76.8" r="4"/></g><g class="o-volta o-volta--2"><circle class="o-planeta" cx="85" cy="47" r="4"/></g><g class="o-volta o-volta--3"><circle class="o-planeta" cx="137" cy="85" r="4"/></g><g class="o-volta o-volta--4"><circle class="o-planeta" cx="38.3" cy="131.7" r="4"/></g><g class="o-volta o-volta--5"><circle class="o-planeta" cx="141.6" cy="28.4" r="4"/></g></svg>
+          <div class="energia__dados">
+            <p><span class="energia__nivel" id="mostra-nivel">3</span> / 5 órbitas</p>
+            <p>Categoria <strong id="mostra-categoria">A</strong></p>
+            <p>Teto de PM <strong>1.200</strong></p>
+          </div>
+        </div>
+
+        <div class="cartao cores">
+          <h3 class="cores__titulo">Cores do núcleo <span class="pilula pilula--novo">novo</span></h3>
+          <div class="cores__linha">
+            <label class="campo">Núcleo <input type="color" id="cor-1" value="#F5A623" /></label>
+            <label class="campo">Braços <input type="color" id="cor-2" value="#8B6CFF" /></label>
+            <label class="campo">Brilho <input type="color" id="cor-3" value="#C4B5FF" /></label>
+          </div>
+          <div class="cores__atalhos">
+            <button type="button" class="atalho" data-cores="#FFD27A,#F5A623,#FFE7A8"><i style="background: #F5A623"></i>Sol</button>
+            <button type="button" class="atalho" data-cores="#C4B5FF,#8B6CFF,#E6DDFF"><i style="background: #8B6CFF"></i>Lua</button>
+            <button type="button" class="atalho" data-cores="#E5486B,#8B6CFF,#FFD27A"><i style="background: #E5486B"></i>Vida</button>
+            <button type="button" class="atalho" data-cores="#7BD389,#74A8FF,#F4F0FF"><i style="background: #74A8FF"></i>Mar</button>
+            <button type="button" class="botao botao--secundario" id="cores-padrao">Voltar ao padrão</button>
+          </div>
+          <p class="cores__aviso" id="cores-aviso" role="status" hidden></p>
+          <p class="legenda so-sem-arte">No modo sóbrio a galáxia não aparece; as cores continuam guardadas.</p>
+        </div>
+
+        <div class="campos">
+          <label class="campo">Nível energético (0–5) <input type="number" id="campo-nivel" min="0" max="5" value="3" /></label>
+          <label class="campo">Categoria
+            <select id="campo-categoria">
+              <option value="0">D</option><option value="1">C</option><option value="2">B</option>
+              <option value="3" selected>A</option><option value="4">S</option>
+            </select>
+          </label>
+          <label class="campo">Teto de PM <input type="number" value="1200" /></label>
+          <label class="campo">Excedente de PM <input type="number" placeholder="não informado" /></label>
+          <label class="campo">Pontos de refinamento <input type="number" value="0" /></label>
+          <label class="campo">Polaridade <input type="text" id="campo-polaridade" value="" placeholder="Positiva ou Negativa" /></label>
+        </div>
+        <button type="button" class="botao botao--estrela">Salvar energia</button>
+      </section>
+
+      <div class="grade__lado">
+        <section class="moldura" aria-labelledby="t-nucleos">
+          <h2 class="titulo" id="t-nucleos">Cada personagem, um núcleo</h2>
+          <div class="exemplos">
+            <div><svg class="o-grafico o-grafico--positiva" viewBox="0 0 170 170" role="img" aria-label="Nível energético 5 de 5, categoria S" data-nivel="5" data-estagio="4" data-cores="sim" style="--cor-1:#FFD27A;--cor-2:#F5A623;--cor-3:#FFE7A8"><defs>
+  <radialGradient id="grad-2-brilho" cx="85" cy="85" r="34" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-centro" stop-opacity="0.95"/>
+    <stop offset="0.35" class="s-meio" stop-opacity="0.45"/>
+    <stop offset="1" class="s-meio" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="grad-2-braco" cx="85" cy="85" r="80" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-centro"/>
+    <stop offset="0.35" class="s-meio"/>
+    <stop offset="0.7" class="s-borda"/>
+    <stop offset="1" class="s-ponta"/>
+  </radialGradient>
+  <radialGradient id="grad-2-disco" cx="85" cy="85" r="72" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-meio" stop-opacity="0.35"/>
+    <stop offset="0.45" class="s-borda" stop-opacity="0.18"/>
+    <stop offset="1" class="s-borda" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="grad-2-halo" cx="85" cy="85" r="85" gradientUnits="userSpaceOnUse">
+    <stop offset="0.6" class="s-halo" stop-opacity="0"/>
+    <stop offset="0.88" class="s-halo" stop-opacity="0.22"/>
+    <stop offset="0.96" class="s-texto" stop-opacity="0.18"/>
+    <stop offset="1" class="s-halo" stop-opacity="0"/>
+  </radialGradient>
+</defs><g class="orbitas-energia__galaxia" aria-hidden="true"><g class="e-est e-est--4"><circle fill="url(#grad-2-halo)" class="g-halo" cx="85" cy="85" r="84"/><circle class="g-halo-anel" cx="85" cy="85" r="83"/><circle fill="url(#grad-2-disco)" class="g-disco g-disco--4" cx="85" cy="85" r="72"/><g class="g-giro"><path fill="url(#grad-2-braco)" class="g-braco g-braco--sec" d="M85 98 L83.3 98 L81.6 97.8 L79.9 97.5 L78.3 97 L76.6 96.3 L75 95.5 L73.5 94.5 L72 93.3 L70.6 91.9 L69.3 90.3 L68.1 88.5 L67 86.6 L66.1 84.5 L65.4 82.1 L64.9 79.6 L64.7 77 L64.7 74.2 L65.1 71.2 L65.8 68.2 L66.9 65.1 L68.4 62 L70.3 58.9 L72.7 55.8 L75.6 52.9 L79 50.3 L82.9 47.8 L87.2 45.8 L92 44.2 L97.3 43.1 L102.9 42.6 L108.8 42.8 L113.9 47.4 L119.8 49 L125.8 51.4 L131.8 54.7 L137.7 58.9 L143.2 64 L148.4 70.1 L153.1 77.1 L157 85 L157 85 L154 76.7 L150.1 69 L145.6 62.1 L140.5 56 L134.9 50.7 L128.9 46.3 L122.7 42.6 L116.2 39.8 L109 41.7 L103 40.7 L97.1 40.3 L91.4 40.7 L86 41.7 L80.9 43.3 L76.2 45.4 L71.9 48 L68.1 51 L64.9 54.3 L62.1 57.9 L59.9 61.6 L58.2 65.5 L57 69.4 L56.4 73.3 L56.3 77.1 L56.6 80.7 L57.4 84.1 L58.6 87.3 L60.1 90.2 L61.9 92.8 L63.9 95 L66.1 96.8 L68.4 98.3 L70.8 99.4 L73.2 100.1 L75.5 100.4 L77.7 100.5 L79.8 100.2 L81.8 99.7 L83.5 99 L85 98 Z"/><path fill="url(#grad-2-braco)" class="g-braco g-braco--sec" d="M85 72 L86.7 72 L88.4 72.2 L90.1 72.5 L91.7 73 L93.4 73.7 L95 74.5 L96.5 75.5 L98 76.7 L99.4 78.1 L100.7 79.7 L101.9 81.5 L103 83.4 L103.9 85.5 L104.6 87.9 L105.1 90.4 L105.3 93 L105.3 95.8 L104.9 98.8 L104.2 101.8 L103.1 104.9 L101.6 108 L99.7 111.1 L97.3 114.2 L94.4 117.1 L91 119.7 L87.1 122.2 L82.8 124.2 L78 125.8 L72.7 126.9 L67.1 127.4 L61.2 127.2 L56.1 122.6 L50.2 121 L44.2 118.6 L38.2 115.3 L32.3 111.1 L26.8 106 L21.6 99.9 L16.9 92.9 L13 85 L13 85 L16 93.3 L19.9 101 L24.4 107.9 L29.5 114 L35.1 119.3 L41.1 123.7 L47.3 127.4 L53.8 130.2 L61 128.3 L67 129.3 L72.9 129.7 L78.6 129.3 L84 128.3 L89.1 126.7 L93.8 124.6 L98.1 122 L101.9 119 L105.1 115.7 L107.9 112.1 L110.1 108.4 L111.8 104.5 L113 100.6 L113.6 96.7 L113.7 92.9 L113.4 89.3 L112.6 85.9 L111.4 82.7 L109.9 79.8 L108.1 77.2 L106.1 75 L103.9 73.2 L101.6 71.7 L99.2 70.6 L96.8 69.9 L94.5 69.6 L92.3 69.5 L90.2 69.8 L88.2 70.3 L86.5 71 L85 72 Z"/><path fill="url(#grad-2-braco)" class="g-braco g-braco--pleno" d="M98 85 L97.5 86.9 L96.9 88.7 L96.2 90.3 L95.3 91.9 L94.3 93.3 L93.1 94.6 L91.8 95.9 L90.4 97 L88.9 98 L87.3 98.9 L85.5 99.7 L83.6 100.3 L81.6 100.8 L79.4 101.1 L77.1 101.2 L74.6 101.1 L72 100.8 L69.3 100.1 L66.5 99.1 L63.6 97.7 L60.7 95.8 L57.8 93.5 L55.1 90.6 L52.5 87.3 L50.2 83.3 L48.3 78.9 L46.9 73.9 L46 68.4 L45.8 62.5 L46.4 56.3 L47.9 49.7 L56.7 47.1 L59.6 41.1 L63.5 35.2 L68.5 29.5 L74.6 24.3 L81.8 19.6 L90 15.7 L99.1 12.7 L109.1 10.8 L109.1 10.8 L98.9 10.8 L89 12 L79.7 14.3 L70.9 17.6 L62.9 21.9 L55.7 26.9 L49.3 32.6 L43.8 38.9 L46.1 48.9 L42.9 55.1 L40.7 61.6 L39.3 68 L38.7 74.4 L39 80.7 L40.1 86.7 L41.9 92.3 L44.4 97.5 L47.4 102.2 L50.9 106.3 L54.9 109.8 L59.1 112.6 L63.6 114.8 L68.1 116.2 L72.7 117 L77.2 117.2 L81.4 116.7 L85.5 115.7 L89.2 114.1 L92.4 112.2 L95.3 109.8 L97.6 107.2 L99.5 104.4 L100.8 101.5 L101.7 98.6 L102 95.8 L101.9 93.1 L101.4 90.6 L100.6 88.4 L99.5 86.5 L98 85 Z"/><path fill="url(#grad-2-braco)" class="g-braco g-braco--pleno" d="M72 85 L72.5 83.1 L73.1 81.3 L73.8 79.7 L74.7 78.1 L75.7 76.7 L76.9 75.4 L78.2 74.1 L79.6 73 L81.1 72 L82.7 71.1 L84.5 70.3 L86.4 69.7 L88.4 69.2 L90.6 68.9 L92.9 68.8 L95.4 68.9 L98 69.2 L100.7 69.9 L103.5 70.9 L106.4 72.3 L109.3 74.2 L112.2 76.5 L114.9 79.4 L117.5 82.7 L119.8 86.7 L121.7 91.1 L123.1 96.1 L124 101.6 L124.2 107.5 L123.6 113.7 L122.1 120.3 L113.3 122.9 L110.4 128.9 L106.5 134.8 L101.5 140.5 L95.4 145.7 L88.2 150.4 L80 154.3 L70.9 157.3 L60.9 159.2 L60.9 159.2 L71.1 159.2 L81 158 L90.3 155.7 L99.1 152.4 L107.1 148.1 L114.3 143.1 L120.7 137.4 L126.2 131.1 L123.9 121.1 L127.1 114.9 L129.3 108.4 L130.7 102 L131.3 95.6 L131 89.3 L129.9 83.3 L128.1 77.7 L125.6 72.5 L122.6 67.8 L119.1 63.7 L115.1 60.2 L110.9 57.4 L106.4 55.2 L101.9 53.8 L97.3 53 L92.8 52.8 L88.6 53.3 L84.5 54.3 L80.8 55.9 L77.6 57.8 L74.7 60.2 L72.4 62.8 L70.5 65.6 L69.2 68.5 L68.3 71.4 L68 74.2 L68.1 76.9 L68.6 79.4 L69.4 81.6 L70.5 83.5 L72 85 Z"/><path class="g-espinha" d="M98 85 L98.6 87.1 L98.8 89.4 L98.7 91.8 L98.2 94.4 L97.3 96.9 L95.9 99.4 L94 101.8 L91.7 104 L88.9 106 L85.7 107.5 L82 108.6 L78.1 109.2 L73.9 109.1 L69.5 108.4 L65 106.9 L60.6 104.6 L56.3 101.5 L52.4 97.5 L48.9 92.8 L46.1 87.3 L44 81.1 L42.8 74.2 L42.7 66.9 L43.8 59.3 L46.1 51.4 L49.9 43.7 L55 36.2 L61.6 29.1 L69.7 22.9 L79.1 17.7"/><path class="g-espinha" d="M72 85 L71.4 82.9 L71.2 80.6 L71.3 78.2 L71.8 75.6 L72.7 73.1 L74.1 70.6 L76 68.2 L78.3 66 L81.1 64 L84.3 62.5 L88 61.4 L91.9 60.8 L96.1 60.9 L100.5 61.6 L105 63.1 L109.4 65.4 L113.7 68.5 L117.6 72.5 L121.1 77.2 L123.9 82.7 L126 88.9 L127.2 95.8 L127.3 103.1 L126.2 110.7 L123.9 118.6 L120.1 126.3 L115 133.8 L108.4 140.9 L100.3 147.1 L90.9 152.3"/><circle class="g-estrela g-estrela--c" cx="58.2" cy="107.2" r="1"/><circle class="g-estrela g-estrela--c" cx="119.1" cy="69.6" r="1.2"/><circle class="g-estrela g-estrela--a" cx="46.7" cy="74.5" r="0.8"/><circle class="g-estrela g-estrela--c" cx="79.9" cy="69.7" r="0.6"/><circle class="g-estrela g-estrela--a" cx="154.3" cy="80.9" r="0.7"/><circle class="g-estrela g-estrela--a" cx="34.4" cy="112.2" r="0.7"/><circle class="g-estrela g-estrela--a" cx="44.8" cy="51" r="0.7"/><circle class="g-estrela g-estrela--b" cx="126.8" cy="94.7" r="1"/><circle class="g-estrela g-estrela--b" cx="63.3" cy="110.6" r="0.6"/><circle class="g-estrela g-estrela--a" cx="93.7" cy="58.6" r="0.6"/><circle class="g-estrela g-estrela--a" cx="67.6" cy="62.2" r="0.6"/><circle class="g-estrela g-estrela--c" cx="112.8" cy="81" r="1"/><circle class="g-estrela g-estrela--b" cx="62" cy="101.7" r="0.8"/><circle class="g-estrela g-estrela--a" cx="74.5" cy="72.9" r="0.6"/><circle class="g-estrela g-estrela--a" cx="76.4" cy="104" r="1"/><circle class="g-estrela g-estrela--c" cx="124" cy="100.8" r="0.7"/><circle class="g-estrela g-estrela--a" cx="89.3" cy="42.2" r="0.7"/><circle class="g-estrela g-estrela--a" cx="114.3" cy="95" r="0.8"/><circle class="g-estrela g-estrela--a" cx="83.1" cy="111.9" r="1.2"/><circle class="g-estrela g-estrela--b" cx="70.2" cy="69.9" r="0.6"/><circle class="g-estrela g-estrela--a" cx="51.3" cy="34.8" r="0.7"/><circle class="g-estrela g-estrela--c" cx="71.6" cy="73.7" r="0.7"/><circle class="g-estrela g-estrela--b" cx="126.9" cy="51.6" r="0.7"/><circle class="g-estrela g-estrela--a" cx="28.8" cy="101.1" r="0.7"/><circle class="g-estrela g-estrela--c" cx="48.9" cy="54.5" r="1"/><circle class="g-estrela g-estrela--b" cx="124.5" cy="82.2" r="0.6"/><circle class="g-estrela g-estrela--c" cx="83.9" cy="106" r="1.2"/><circle class="g-estrela g-estrela--a" cx="90.6" cy="63.2" r="0.6"/><circle class="g-estrela g-estrela--a" cx="62.2" cy="86.5" r="1.2"/><circle class="g-estrela g-estrela--a" cx="113.8" cy="89.5" r="0.6"/><circle class="g-estrela g-estrela--b" cx="77.8" cy="104.3" r="0.7"/><circle class="g-estrela g-estrela--a" cx="103.6" cy="58.3" r="0.8"/><circle class="g-estrela g-estrela--a" cx="67.9" cy="30" r="1.2"/><circle class="g-estrela g-estrela--b" cx="129.3" cy="84.1" r="0.8"/><circle class="g-estrela g-estrela--a" cx="147.1" cy="80.6" r="1"/><circle class="g-estrela g-estrela--c" cx="57.7" cy="131.8" r="0.6"/><circle class="g-estrela g-estrela--b" cx="51.1" cy="96.5" r="0.7"/><circle class="g-estrela g-estrela--a" cx="102.9" cy="66.1" r="1"/><circle class="g-estrela g-estrela--c" cx="58.4" cy="34.5" r="1"/><circle class="g-estrela g-estrela--b" cx="125.4" cy="78.6" r="0.6"/><circle class="g-estrela g-estrela--c" cx="142.3" cy="59.3" r="1.2"/><circle class="g-estrela g-estrela--a" cx="107.2" cy="106.5" r="1.2"/><circle class="g-estrela g-estrela--c" cx="69.4" cy="103.9" r="0.6"/><circle class="g-estrela g-estrela--b" cx="124.9" cy="120.3" r="0.6"/><circle class="g-estrela g-estrela--b" cx="76.9" cy="105.9" r="0.7"/><circle class="g-estrela g-estrela--c" cx="126.6" cy="100.8" r="0.8"/><circle class="g-estrela g-estrela--a" cx="94.3" cy="41.9" r="0.7"/><circle class="g-estrela g-estrela--a" cx="107.9" cy="102.6" r="0.7"/><circle class="g-estrela g-estrela--b" cx="56.7" cy="102" r="0.6"/><circle class="g-estrela g-estrela--c" cx="114.3" cy="128.5" r="0.7"/><circle class="g-estrela g-estrela--c" cx="65.8" cy="109" r="1.2"/><circle class="g-estrela g-estrela--a" cx="100.8" cy="58.6" r="1.2"/><circle class="g-estrela g-estrela--a" cx="97.6" cy="41" r="1.2"/><circle class="g-estrela g-estrela--a" cx="75.9" cy="123.5" r="0.8"/><circle class="g-estrela g-estrela--c" cx="50.1" cy="55.1" r="0.6"/><circle class="g-estrela g-estrela--a" cx="78" cy="68.1" r="0.8"/><circle class="g-estrela g-estrela--c" cx="56" cy="18.5" r="0.8"/><circle class="g-estrela g-estrela--c" cx="82" cy="164.2" r="0.8"/><circle class="g-estrela g-estrela--c" cx="16.2" cy="69.7" r="0.6"/><circle class="g-estrela g-estrela--c" cx="74.6" cy="158.8" r="0.6"/><circle class="g-estrela g-estrela--c" cx="22" cy="134.8" r="0.6"/><circle class="g-estrela g-estrela--c" cx="155.1" cy="127.8" r="0.8"/><circle class="g-estrela g-estrela--c" cx="137" cy="140.3" r="0.6"/><circle class="g-estrela g-estrela--c" cx="29.7" cy="139.1" r="0.8"/><circle class="g-estrela g-estrela--c" cx="8.6" cy="102.7" r="0.6"/><circle class="g-estrela g-estrela--c" cx="151.1" cy="132.3" r="0.6"/><circle class="g-estrela g-estrela--c" cx="103.7" cy="164.5" r="0.6"/><circle class="g-estrela g-estrela--c" cx="161.2" cy="74.1" r="0.8"/></g><g class="g-faiscas"><path class="g-faisca" d="M160.8 114.2 L161.4 115.7 L163 116.4 L161.4 117 L160.8 118.6 L160.1 117 L158.6 116.4 L160.1 115.7 Z"/><path class="g-faisca" d="M116.4 159.3 L116.8 160.3 L117.9 160.8 L116.8 161.2 L116.4 162.3 L115.9 161.2 L114.9 160.8 L115.9 160.3 Z"/><path class="g-faisca" d="M53.6 158.6 L54.3 160.1 L55.8 160.8 L54.3 161.4 L53.6 163 L53 161.4 L51.4 160.8 L53 160.1 Z"/><path class="g-faisca" d="M9.2 114.9 L9.7 115.9 L10.7 116.4 L9.7 116.8 L9.2 117.9 L8.8 116.8 L7.7 116.4 L8.8 115.9 Z"/><path class="g-faisca" d="M9.2 51.4 L9.9 53 L11.4 53.6 L9.9 54.3 L9.2 55.8 L8.6 54.3 L7 53.6 L8.6 53 Z"/><path class="g-faisca" d="M53.6 7.7 L54.1 8.8 L55.1 9.2 L54.1 9.7 L53.6 10.7 L53.2 9.7 L52.1 9.2 L53.2 8.8 Z"/><path class="g-faisca" d="M116.4 7 L117 8.6 L118.6 9.2 L117 9.9 L116.4 11.4 L115.7 9.9 L114.2 9.2 L115.7 8.6 Z"/><path class="g-faisca" d="M160.8 52.1 L161.2 53.2 L162.3 53.6 L161.2 54.1 L160.8 55.1 L160.3 54.1 L159.3 53.6 L160.3 53.2 Z"/></g><circle fill="url(#grad-2-brilho)" class="g-brilho g-brilho--4" cx="85" cy="85" r="34"/></g></g><circle class="o-orbita o-orbita--1" cx="85" cy="85" r="24"/><circle class="o-rastro o-rastro--1" cx="85" cy="85" r="24" pathLength="100"/><circle class="o-orbita o-orbita--2" cx="85" cy="85" r="38"/><circle class="o-rastro o-rastro--2" cx="85" cy="85" r="38" pathLength="100"/><circle class="o-orbita o-orbita--3" cx="85" cy="85" r="52"/><circle class="o-rastro o-rastro--3" cx="85" cy="85" r="52" pathLength="100"/><circle class="o-orbita o-orbita--4" cx="85" cy="85" r="66"/><circle class="o-rastro o-rastro--4" cx="85" cy="85" r="66" pathLength="100"/><circle class="o-orbita o-orbita--5" cx="85" cy="85" r="80"/><circle class="o-rastro o-rastro--5" cx="85" cy="85" r="80" pathLength="100"/><circle class="o-nucleo" cx="85" cy="85" r="12"/><circle class="g-coracao g-coracao--4 e-est e-est--4" cx="85" cy="85" r="6" aria-hidden="true"/><g class="o-volta o-volta--1"><circle class="o-planeta" cx="62.4" cy="76.8" r="4"/></g><g class="o-volta o-volta--2"><circle class="o-planeta" cx="85" cy="47" r="4"/></g><g class="o-volta o-volta--3"><circle class="o-planeta" cx="137" cy="85" r="4"/></g><g class="o-volta o-volta--4"><circle class="o-planeta" cx="38.3" cy="131.7" r="4"/></g><g class="o-volta o-volta--5"><circle class="o-planeta" cx="141.6" cy="28.4" r="4"/></g></svg><p><strong>Categoria S</strong>dourado, positiva</p></div>
+            <div><svg class="o-grafico o-grafico--negativa" viewBox="0 0 170 170" role="img" aria-label="Nível energético 3 de 5, categoria A" data-nivel="3" data-estagio="3" data-cores="sim" style="--cor-1:#7BD389;--cor-2:#74A8FF;--cor-3:#F4F0FF"><defs>
+  <radialGradient id="grad-3-brilho" cx="85" cy="85" r="34" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-centro" stop-opacity="0.95"/>
+    <stop offset="0.35" class="s-meio" stop-opacity="0.45"/>
+    <stop offset="1" class="s-meio" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="grad-3-braco" cx="85" cy="85" r="80" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-centro"/>
+    <stop offset="0.35" class="s-meio"/>
+    <stop offset="0.7" class="s-borda"/>
+    <stop offset="1" class="s-ponta"/>
+  </radialGradient>
+  <radialGradient id="grad-3-disco" cx="85" cy="85" r="72" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-meio" stop-opacity="0.35"/>
+    <stop offset="0.45" class="s-borda" stop-opacity="0.18"/>
+    <stop offset="1" class="s-borda" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="grad-3-halo" cx="85" cy="85" r="85" gradientUnits="userSpaceOnUse">
+    <stop offset="0.6" class="s-halo" stop-opacity="0"/>
+    <stop offset="0.88" class="s-halo" stop-opacity="0.22"/>
+    <stop offset="0.96" class="s-texto" stop-opacity="0.18"/>
+    <stop offset="1" class="s-halo" stop-opacity="0"/>
+  </radialGradient>
+</defs><g class="orbitas-energia__galaxia" aria-hidden="true"><g class="e-est e-est--3"><circle fill="url(#grad-3-disco)" class="g-disco g-disco--3" cx="85" cy="85" r="72"/><g class="g-giro"><path fill="url(#grad-3-braco)" class="g-braco g-braco--sec" d="M85 98 L83.4 98.1 L81.8 98 L80.2 97.8 L78.6 97.5 L77 97 L75.4 96.3 L73.9 95.5 L72.4 94.5 L70.9 93.3 L69.5 91.9 L68.2 90.4 L67 88.6 L65.9 86.7 L65 84.6 L64.3 82.3 L63.7 79.9 L63.4 77.3 L63.4 74.5 L63.6 71.6 L64.2 68.7 L65.1 65.6 L66.3 62.5 L68 59.4 L70.1 56.4 L72.7 53.4 L75.7 50.6 L79.1 48.1 L83 45.8 L87.3 43.8 L92 42.3 L97.1 41.2 L102.4 43.7 L107.8 43.7 L113.5 44.4 L119.3 45.8 L125.2 47.9 L131.1 50.9 L136.9 54.6 L142.5 59.2 L147.8 64.6 L147.8 64.6 L143 58.7 L137.9 53.4 L132.4 49 L126.6 45.3 L120.7 42.3 L114.7 40 L108.7 38.5 L102.7 37.6 L97.1 40.4 L91.8 40.8 L86.7 41.8 L81.9 43.3 L77.5 45.2 L73.5 47.6 L69.9 50.3 L66.7 53.2 L63.9 56.4 L61.6 59.8 L59.8 63.3 L58.5 66.9 L57.5 70.5 L57.1 74 L57 77.5 L57.4 80.8 L58.1 83.9 L59.1 86.8 L60.4 89.5 L62 91.9 L63.8 94 L65.7 95.8 L67.8 97.3 L69.9 98.5 L72.1 99.3 L74.2 99.9 L76.3 100.2 L78.3 100.2 L80.2 99.9 L82 99.5 L83.6 98.8 L85 98 Z"/><path fill="url(#grad-3-braco)" class="g-braco g-braco--sec" d="M85 72 L86.6 71.9 L88.2 72 L89.8 72.2 L91.4 72.5 L93 73 L94.6 73.7 L96.1 74.5 L97.6 75.5 L99.1 76.7 L100.5 78.1 L101.8 79.6 L103 81.4 L104.1 83.3 L105 85.4 L105.7 87.7 L106.3 90.1 L106.6 92.7 L106.6 95.5 L106.4 98.4 L105.8 101.3 L104.9 104.4 L103.7 107.5 L102 110.6 L99.9 113.6 L97.3 116.6 L94.3 119.4 L90.9 121.9 L87 124.2 L82.7 126.2 L78 127.7 L72.9 128.8 L67.6 126.3 L62.2 126.3 L56.5 125.6 L50.7 124.2 L44.8 122.1 L38.9 119.1 L33.1 115.4 L27.5 110.8 L22.2 105.4 L22.2 105.4 L27 111.3 L32.1 116.6 L37.6 121 L43.4 124.7 L49.3 127.7 L55.3 130 L61.3 131.5 L67.3 132.4 L72.9 129.6 L78.2 129.2 L83.3 128.2 L88.1 126.7 L92.5 124.8 L96.5 122.4 L100.1 119.7 L103.3 116.8 L106.1 113.6 L108.4 110.2 L110.2 106.7 L111.5 103.1 L112.5 99.5 L112.9 96 L113 92.5 L112.6 89.2 L111.9 86.1 L110.9 83.2 L109.6 80.5 L108 78.1 L106.2 76 L104.3 74.2 L102.2 72.7 L100.1 71.5 L97.9 70.7 L95.8 70.1 L93.7 69.8 L91.7 69.8 L89.8 70.1 L88 70.5 L86.4 71.2 L85 72 Z"/><path fill="url(#grad-3-braco)" class="g-braco" d="M98 85 L97.7 86.9 L97.3 88.6 L96.7 90.3 L95.9 92 L95 93.5 L93.9 95 L92.7 96.4 L91.3 97.7 L89.7 98.9 L88 99.9 L86.2 100.8 L84.2 101.6 L82 102.2 L79.6 102.6 L77.1 102.7 L74.5 102.6 L71.7 102.2 L68.8 101.5 L65.8 100.4 L62.8 98.8 L59.8 96.8 L56.8 94.3 L54.1 91.3 L51.5 87.7 L49.3 83.7 L47.4 79 L46.1 73.9 L45.4 68.4 L45.3 62.4 L46.1 56.2 L47.7 49.7 L55.5 46.3 L58.6 40.3 L62.8 34.4 L68 28.8 L74.3 23.7 L81.6 19.1 L89.9 15.3 L99.1 12.5 L109.1 10.8 L109.1 10.8 L98.9 11 L89.1 12.3 L79.9 14.8 L71.3 18.2 L63.5 22.6 L56.4 27.7 L50.3 33.4 L45 39.7 L46.3 49 L43.3 55.2 L41.1 61.6 L39.9 68.1 L39.5 74.4 L39.9 80.5 L41.1 86.3 L42.9 91.8 L45.4 96.8 L48.4 101.3 L51.9 105.3 L55.7 108.6 L59.8 111.3 L64.1 113.4 L68.5 114.8 L72.9 115.5 L77.2 115.7 L81.3 115.2 L85.1 114.3 L88.6 112.8 L91.8 111 L94.5 108.8 L96.8 106.4 L98.6 103.7 L100 101 L100.9 98.3 L101.3 95.6 L101.3 93 L101 90.6 L100.3 88.4 L99.3 86.6 L98 85 Z"/><path fill="url(#grad-3-braco)" class="g-braco" d="M72 85 L72.3 83.1 L72.7 81.4 L73.3 79.7 L74.1 78 L75 76.5 L76.1 75 L77.3 73.6 L78.7 72.3 L80.3 71.1 L82 70.1 L83.8 69.2 L85.8 68.4 L88 67.8 L90.4 67.4 L92.9 67.3 L95.5 67.4 L98.3 67.8 L101.2 68.5 L104.2 69.6 L107.2 71.2 L110.2 73.2 L113.2 75.7 L115.9 78.7 L118.5 82.3 L120.7 86.3 L122.6 91 L123.9 96.1 L124.6 101.6 L124.7 107.6 L123.9 113.8 L122.3 120.3 L114.5 123.7 L111.4 129.7 L107.2 135.6 L102 141.2 L95.7 146.3 L88.4 150.9 L80.1 154.7 L70.9 157.5 L60.9 159.2 L60.9 159.2 L71.1 159 L80.9 157.7 L90.1 155.2 L98.7 151.8 L106.5 147.4 L113.6 142.3 L119.7 136.6 L125 130.3 L123.7 121 L126.7 114.8 L128.9 108.4 L130.1 101.9 L130.5 95.6 L130.1 89.5 L128.9 83.7 L127.1 78.2 L124.6 73.2 L121.6 68.7 L118.1 64.7 L114.3 61.4 L110.2 58.7 L105.9 56.6 L101.5 55.2 L97.1 54.5 L92.8 54.3 L88.7 54.8 L84.9 55.7 L81.4 57.2 L78.2 59 L75.5 61.2 L73.2 63.6 L71.4 66.3 L70 69 L69.1 71.7 L68.7 74.4 L68.7 77 L69 79.4 L69.7 81.6 L70.7 83.4 L72 85 Z"/><circle class="g-estrela g-estrela--a" cx="69.2" cy="110.3" r="0.6"/><circle class="g-estrela g-estrela--a" cx="98.5" cy="62.3" r="0.6"/><circle class="g-estrela g-estrela--a" cx="62.1" cy="56" r="1"/><circle class="g-estrela g-estrela--a" cx="36.8" cy="115.4" r="1.2"/><circle class="g-estrela g-estrela--a" cx="45.3" cy="91.9" r="0.6"/><circle class="g-estrela g-estrela--a" cx="90.6" cy="57.3" r="0.8"/><circle class="g-estrela g-estrela--a" cx="67.5" cy="89.9" r="0.6"/><circle class="g-estrela g-estrela--c" cx="90.6" cy="122.9" r="1.2"/><circle class="g-estrela g-estrela--b" cx="46.3" cy="54" r="0.8"/><circle class="g-estrela g-estrela--b" cx="86.5" cy="63.6" r="0.6"/><circle class="g-estrela g-estrela--a" cx="78.5" cy="52.3" r="0.8"/><circle class="g-estrela g-estrela--c" cx="103.2" cy="80.6" r="0.7"/><circle class="g-estrela g-estrela--b" cx="65.2" cy="101.1" r="1.2"/><circle class="g-estrela g-estrela--a" cx="98.1" cy="61.4" r="1"/><circle class="g-estrela g-estrela--a" cx="136.4" cy="53.7" r="0.6"/><circle class="g-estrela g-estrela--b" cx="57.8" cy="127" r="1"/><circle class="g-estrela g-estrela--b" cx="46.7" cy="61.1" r="1"/><circle class="g-estrela g-estrela--a" cx="78.5" cy="59.6" r="0.8"/><circle class="g-estrela g-estrela--a" cx="111" cy="47.8" r="1"/><circle class="g-estrela g-estrela--c" cx="105.5" cy="79.8" r="0.7"/><circle class="g-estrela g-estrela--c" cx="55.7" cy="32.3" r="0.8"/><circle class="g-estrela g-estrela--a" cx="89" cy="148.8" r="0.7"/><circle class="g-estrela g-estrela--a" cx="75.5" cy="94.2" r="0.8"/><circle class="g-estrela g-estrela--a" cx="105.7" cy="81.2" r="0.8"/><circle class="g-estrela g-estrela--c" cx="42.8" cy="68.7" r="0.6"/><circle class="g-estrela g-estrela--c" cx="108.2" cy="146.6" r="1.2"/><circle class="g-estrela g-estrela--a" cx="62.7" cy="63.6" r="1"/><circle class="g-estrela g-estrela--b" cx="111.7" cy="83.3" r="0.6"/><circle class="g-estrela g-estrela--a" cx="41.2" cy="84.5" r="1.2"/><circle class="g-estrela g-estrela--c" cx="95.4" cy="146.7" r="0.7"/></g><circle fill="url(#grad-3-brilho)" class="g-brilho g-brilho--3" cx="85" cy="85" r="30"/></g></g><circle class="o-orbita o-orbita--1" cx="85" cy="85" r="24"/><circle class="o-rastro o-rastro--1" cx="85" cy="85" r="24" pathLength="100"/><circle class="o-orbita o-orbita--2" cx="85" cy="85" r="38"/><circle class="o-rastro o-rastro--2" cx="85" cy="85" r="38" pathLength="100"/><circle class="o-orbita o-orbita--3" cx="85" cy="85" r="52"/><circle class="o-rastro o-rastro--3" cx="85" cy="85" r="52" pathLength="100"/><circle class="o-orbita o-orbita--4" cx="85" cy="85" r="66"/><circle class="o-rastro o-rastro--4" cx="85" cy="85" r="66" pathLength="100"/><circle class="o-orbita o-orbita--5" cx="85" cy="85" r="80"/><circle class="o-rastro o-rastro--5" cx="85" cy="85" r="80" pathLength="100"/><circle class="o-nucleo" cx="85" cy="85" r="12"/><circle class="g-coracao g-coracao--3 e-est e-est--3" cx="85" cy="85" r="5" aria-hidden="true"/><g class="o-volta o-volta--1"><circle class="o-planeta" cx="62.4" cy="76.8" r="4"/></g><g class="o-volta o-volta--2"><circle class="o-planeta" cx="85" cy="47" r="4"/></g><g class="o-volta o-volta--3"><circle class="o-planeta" cx="137" cy="85" r="4"/></g><g class="o-volta o-volta--4"><circle class="o-planeta" cx="38.3" cy="131.7" r="4"/></g><g class="o-volta o-volta--5"><circle class="o-planeta" cx="141.6" cy="28.4" r="4"/></g></svg><p><strong>Categoria A</strong>verde e azul, negativa</p></div>
+            <div><svg class="o-grafico" viewBox="0 0 170 170" role="img" aria-label="Nível energético 2 de 5, categoria B" data-nivel="2" data-estagio="2" data-cores="sim" style="--cor-1:#E5486B;--cor-2:#E5486B;--cor-3:#E5486B"><defs>
+  <radialGradient id="grad-4-brilho" cx="85" cy="85" r="34" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-centro" stop-opacity="0.95"/>
+    <stop offset="0.35" class="s-meio" stop-opacity="0.45"/>
+    <stop offset="1" class="s-meio" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="grad-4-braco" cx="85" cy="85" r="80" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-centro"/>
+    <stop offset="0.35" class="s-meio"/>
+    <stop offset="0.7" class="s-borda"/>
+    <stop offset="1" class="s-ponta"/>
+  </radialGradient>
+  <radialGradient id="grad-4-disco" cx="85" cy="85" r="72" gradientUnits="userSpaceOnUse">
+    <stop offset="0" class="s-meio" stop-opacity="0.35"/>
+    <stop offset="0.45" class="s-borda" stop-opacity="0.18"/>
+    <stop offset="1" class="s-borda" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="grad-4-halo" cx="85" cy="85" r="85" gradientUnits="userSpaceOnUse">
+    <stop offset="0.6" class="s-halo" stop-opacity="0"/>
+    <stop offset="0.88" class="s-halo" stop-opacity="0.22"/>
+    <stop offset="0.96" class="s-texto" stop-opacity="0.18"/>
+    <stop offset="1" class="s-halo" stop-opacity="0"/>
+  </radialGradient>
+</defs><g class="orbitas-energia__galaxia" aria-hidden="true"><g class="e-est e-est--2"><circle fill="url(#grad-4-disco)" class="g-disco g-disco--2" cx="85" cy="85" r="72"/><g class="g-giro"><path fill="url(#grad-4-braco)" class="g-braco g-braco--fino" d="M98 85 L98.2 86.8 L98.2 88.6 L98 90.4 L97.6 92.3 L96.9 94.2 L96 96 L94.9 97.8 L93.5 99.5 L91.9 101.1 L90 102.6 L87.9 103.9 L85.5 105 L82.9 105.8 L80.1 106.4 L77.1 106.6 L74 106.5 L70.7 106 L67.4 105.1 L64 103.6 L60.7 101.8 L57.4 99.3 L54.3 96.4 L51.5 92.9 L48.9 89 L46.8 84.5 L45.2 79.5 L44.1 74.1 L43.7 68.3 L44.1 62.2 L45.2 55.9 L47.3 49.5 L52.3 44.3 L56.1 38.2 L60.9 32.4 L66.6 26.9 L73.4 22 L81.1 17.8 L89.6 14.4 L99 12 L109.1 10.8 L109.1 10.8 L98.9 11.4 L89.3 13.2 L80.4 16.1 L72.2 19.9 L64.8 24.5 L58.3 29.7 L52.8 35.5 L48.2 41.7 L46.7 49.2 L44.1 55.5 L42.4 61.9 L41.5 68.2 L41.5 74.3 L42.2 80.1 L43.5 85.5 L45.5 90.6 L48 95.2 L50.9 99.2 L54.2 102.7 L57.8 105.7 L61.6 108 L65.5 109.8 L69.4 111 L73.3 111.7 L77.1 111.8 L80.8 111.4 L84.2 110.6 L87.3 109.5 L90.1 107.9 L92.6 106.1 L94.7 104.1 L96.4 101.9 L97.8 99.6 L98.8 97.3 L99.4 95 L99.7 92.7 L99.7 90.5 L99.4 88.5 L98.8 86.6 L98 85 Z"/><path fill="url(#grad-4-braco)" class="g-braco g-braco--fino" d="M72 85 L71.8 83.2 L71.8 81.4 L72 79.6 L72.4 77.7 L73.1 75.8 L74 74 L75.1 72.2 L76.5 70.5 L78.1 68.9 L80 67.4 L82.1 66.1 L84.5 65 L87.1 64.2 L89.9 63.6 L92.9 63.4 L96 63.5 L99.3 64 L102.6 64.9 L106 66.4 L109.3 68.2 L112.6 70.7 L115.7 73.6 L118.5 77.1 L121.1 81 L123.2 85.5 L124.8 90.5 L125.9 95.9 L126.3 101.7 L125.9 107.8 L124.8 114.1 L122.7 120.5 L117.7 125.7 L113.9 131.8 L109.1 137.6 L103.4 143.1 L96.6 148 L88.9 152.2 L80.4 155.6 L71 158 L60.9 159.2 L60.9 159.2 L71.1 158.6 L80.7 156.8 L89.6 153.9 L97.8 150.1 L105.2 145.5 L111.7 140.3 L117.2 134.5 L121.8 128.3 L123.3 120.8 L125.9 114.5 L127.6 108.1 L128.5 101.8 L128.5 95.7 L127.8 89.9 L126.5 84.5 L124.5 79.4 L122 74.8 L119.1 70.8 L115.8 67.3 L112.2 64.3 L108.4 62 L104.5 60.2 L100.6 59 L96.7 58.3 L92.9 58.2 L89.2 58.6 L85.8 59.4 L82.7 60.5 L79.9 62.1 L77.4 63.9 L75.3 65.9 L73.6 68.1 L72.2 70.4 L71.2 72.7 L70.6 75 L70.3 77.3 L70.3 79.5 L70.6 81.5 L71.2 83.4 L72 85 Z"/></g><circle fill="url(#grad-4-brilho)" class="g-brilho g-brilho--2" cx="85" cy="85" r="27"/></g></g><circle class="o-orbita o-orbita--1" cx="85" cy="85" r="24"/><circle class="o-rastro o-rastro--1" cx="85" cy="85" r="24" pathLength="100"/><circle class="o-orbita o-orbita--2" cx="85" cy="85" r="38"/><circle class="o-rastro o-rastro--2" cx="85" cy="85" r="38" pathLength="100"/><circle class="o-orbita o-orbita--3" cx="85" cy="85" r="52"/><circle class="o-rastro o-rastro--3" cx="85" cy="85" r="52" pathLength="100"/><circle class="o-orbita o-orbita--4" cx="85" cy="85" r="66"/><circle class="o-rastro o-rastro--4" cx="85" cy="85" r="66" pathLength="100"/><circle class="o-orbita o-orbita--5" cx="85" cy="85" r="80"/><circle class="o-rastro o-rastro--5" cx="85" cy="85" r="80" pathLength="100"/><circle class="o-nucleo" cx="85" cy="85" r="12"/><circle class="g-coracao g-coracao--2 e-est e-est--2" cx="85" cy="85" r="4.5" aria-hidden="true"/><g class="o-volta o-volta--1"><circle class="o-planeta" cx="62.4" cy="76.8" r="4"/></g><g class="o-volta o-volta--2"><circle class="o-planeta" cx="85" cy="47" r="4"/></g><g class="o-volta o-volta--3"><circle class="o-planeta" cx="137" cy="85" r="4"/></g><g class="o-volta o-volta--4"><circle class="o-planeta" cx="38.3" cy="131.7" r="4"/></g><g class="o-volta o-volta--5"><circle class="o-planeta" cx="141.6" cy="28.4" r="4"/></g></svg><p><strong>Categoria B</strong>uma cor só</p></div>
+          </div>
+          <p class="legenda">A forma é a mesma para todos; mudam as três cores e o sentido do giro.</p>
+        </section>
+
+        <section class="moldura" aria-labelledby="t-muda" style="margin-top: 18px">
+          <h2 class="titulo" id="t-muda">O que muda</h2>
+          <ul class="lista">
+            <li><strong>Planetas giram</strong>, cada um no seu tempo: os de dentro em 20 s, o de fora em 100 s.</li>
+            <li><strong>A galáxia gira mais rápido:</strong> uma volta a cada 75 s (hoje são 240 s).</li>
+            <li><strong>O núcleo respira</strong> e um traço de luz corre pelas órbitas acesas.</li>
+            <li><strong>Planeta novo entra com um brilho:</strong> suba o nível para ver.</li>
+            <li><strong>Três cores por personagem:</strong> núcleo, braços e brilho. Sem cores, vale o desenho de hoje.</li>
+            <li><strong>A polaridade inverte o giro:</strong> escreva "Positiva" ou "Negativa" no campo.</li>
+            <li><strong>Cor escura demais</strong> é clareada só no desenho; o código guardado não muda.</li>
+            <li><strong>Só a ficha de PC</strong> mostra os seletores. Quem pode editar a ficha escolhe as cores; quem pode ler a ficha vê.</li>
+            <li><strong>Com "reduzir movimento"</strong> tudo fica parado, igual ao desenho de hoje.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+
+  <script>
+    // Só para o modelo responder aos campos; no app isto é do componente.
+    (function () {
+      var desenho = document.getElementById('energia-principal');
+      var categorias = ['D', 'C', 'B', 'A', 'S'];
+      var nivel = document.getElementById('campo-nivel');
+      var categoria = document.getElementById('campo-categoria');
+      var polaridade = document.getElementById('campo-polaridade');
+      var aviso = document.getElementById('cores-aviso');
+      var campos = [1, 2, 3].map(function (n) { return document.getElementById('cor-' + n); });
+      var nomes = ['do núcleo', 'dos braços', 'do brilho'];
+
+      function rotulo() {
+        desenho.setAttribute('aria-label',
+          'Nível energético ' + desenho.dataset.nivel + ' de 5, categoria ' + categorias[desenho.dataset.estagio]);
+      }
+
+      nivel.addEventListener('input', function () {
+        var antes = Number(desenho.dataset.nivel);
+        var agora = Math.max(0, Math.min(5, Math.round(Number(nivel.value) || 0)));
+        desenho.dataset.nivel = agora;
+        document.getElementById('mostra-nivel').textContent = agora;
+        desenho.querySelectorAll('.o-planeta--novo').forEach(function (p) { p.classList.remove('o-planeta--novo'); });
+        for (var i = antes + 1; i <= agora; i++) {
+          desenho.querySelector('.o-volta--' + i + ' .o-planeta').classList.add('o-planeta--novo');
+        }
+        rotulo();
+      });
+
+      categoria.addEventListener('change', function () {
+        desenho.dataset.estagio = categoria.value;
+        document.getElementById('mostra-categoria').textContent = categorias[categoria.value];
+        rotulo();
+      });
+
+      // Mesma leitura do app: começa com "posit" ou "+" é positiva; "negat", "-" ou "−" é negativa.
+      polaridade.addEventListener('input', function () {
+        var texto = polaridade.value.trim().toLowerCase();
+        desenho.classList.toggle('o-grafico--positiva', /^(posit|\+)/.test(texto));
+        desenho.classList.toggle('o-grafico--negativa', /^(negat|-|−)/.test(texto));
+      });
+
+      function luminancia(hex) {
+        var canais = [1, 3, 5].map(function (i) {
+          var v = parseInt(hex.slice(i, i + 2), 16) / 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2];
+      }
+
+      // Cor escura demais sumiria no fundo: sobe o brilho, sem trocar o tom, até dar para ver.
+      function clarear(hex) {
+        var cor = hex;
+        for (var passo = 0; passo < 16 && luminancia(cor) < 0.1; passo++) {
+          cor = '#' + [1, 3, 5].map(function (i) {
+            var v = parseInt(cor.slice(i, i + 2), 16);
+            return Math.min(255, Math.round(v * 1.22 + 3)).toString(16).padStart(2, '0');
+          }).join('');
+        }
+        return cor;
+      }
+
+      function aplicarCores() {
+        var claras = [];
+        campos.forEach(function (campo, i) {
+          var usada = clarear(campo.value);
+          if (usada !== campo.value) claras.push(nomes[i]);
+          desenho.style.setProperty('--cor-' + (i + 1), usada);
+        });
+        desenho.dataset.cores = 'sim';
+        aviso.hidden = claras.length === 0;
+        aviso.textContent = claras.length
+          ? 'A cor ' + claras.join(' e a ') + ' é escura demais para o fundo: no desenho ela aparece mais clara. O código guardado continua o que você escolheu.'
+          : '';
+      }
+
+      campos.forEach(function (campo) { campo.addEventListener('input', aplicarCores); });
+      document.querySelectorAll('.atalho').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+          botao.dataset.cores.split(',').forEach(function (cor, i) { campos[i].value = cor; });
+          aplicarCores();
+        });
+      });
+      document.getElementById('cores-padrao').addEventListener('click', function () {
+        delete desenho.dataset.cores;
+        aviso.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>

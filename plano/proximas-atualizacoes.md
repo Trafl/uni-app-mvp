@@ -15,7 +15,7 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodad
 |---|---|---|---|---|---|
 | 1 | Ícone do app (Sol e Lua juntos) | F16.3 | P a M | Não | O dono escolhe entre 3 rascunhos, dentro da tarefa |
 | 2 | Aba de arquivados, marca de morto, desarquivar e apagar PC | F17.1 | M | Sim | Usa o diálogo do item 13 |
-| 3 | Direção visual em pixel art | F16.4 | M a G | Não | Começa por um rascunho da Ficha, que o dono aprova |
+| 3 | Direção visual em pixel art | F16.4 | M a G | Não | Rascunho da Ficha aprovado pelo dono em 23/12/2026 (`design/modelos/`) |
 | 4a | Energia em movimento | F16.5 | P a M | Não | |
 | 4b | Cores de energia na galáxia do PC | F16.11 | M | Sim | |
 | 5 | Vida, Estamina e PM como líquido, no anel | F16.6 | M | Não | |
@@ -167,7 +167,7 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - `src/app.css` (2044 linhas) é legado e não recebe estilo novo (regra da F13).
 
 **Como fazer, em passos pequenos:**
-1. **Rascunho da Ficha a 390 px e no desktop** (`design/`, em HTML, como os outros rascunhos), com a moldura nova, a estrela nos títulos, os botões e uma cena de fundo. O dono aprova antes de espalhar.
+1. **Rascunho da Ficha a 390 px e no desktop** (`design/`, em HTML, como os outros rascunhos), com a moldura nova, a estrela nos títulos, os botões e uma cena de fundo. O dono aprova antes de espalhar. **Aprovado em 23/12/2026:** `design/modelos/ficha.html`, sem cena no alto (só o céu), com as peças de `design/modelos/pecas.html`.
 2. Cores fixas viram tokens, um componente de `src/ui` por vez.
 3. Moldura com filigrana: evolui o pacote de era no `gera_eras.py`.
 4. Ícone novo `estrela-polar` em `pixelArte.ts` (via `gera_icones_v2.py`) nos títulos de `Secao` e nos botões principais.
@@ -205,6 +205,8 @@ O modo sóbrio continua desligando ornamentos e movimento.
 
 **Falta decidir:** nada. A velocidade fica "visível mas calma" e se ajusta com o dono vendo.
 
+**Modelo (23/12/2026):** `design/modelos/energia.html`, com os tempos do exemplo acima, a galáxia em 75 s por volta e o núcleo respirando a cada 5 s. Espera a aprovação do dono.
+
 ---
 
 ## 4b. Cores de energia: a galáxia como núcleo do personagem
@@ -230,6 +232,8 @@ O modo sóbrio continua desligando ornamentos e movimento.
 **Pronto quando:** o dono de um PC escolhe até 3 cores e a galáxia muda na hora; a escolha fica guardada e volta ao reabrir; dois PCs com cores diferentes têm galáxias diferentes; nenhuma escolha deixa a galáxia invisível.
 
 **Esforço:** M (uma migração, seletores, testes).
+
+**Modelo (23/12/2026):** os seletores, os atalhos e o "Voltar ao padrão" estão em `design/modelos/energia.html`, no mesmo painel da energia em movimento. Espera a aprovação do dono.
 
 ---
 
@@ -306,6 +310,8 @@ Os painéis ficam por cima, quase opacos, para o texto manter 4,5:1.
 **Pronto quando:** o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 
 **Esforço:** M no código (céu, estrutura por aba e por era, playbook, script de ajuste). A arte entra aos poucos, conforme o dono gera.
+
+**Modelo do céu (23/12/2026):** `design/modelos/ceu.html` compara o céu de hoje, o que foi aprovado com a Ficha e uma proposta mais viva. Espera o dono escolher.
 
 ---
 
@@ -863,7 +869,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
-2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
+2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). Os modelos do Céu (`design/modelos/ceu.html`) e da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) estão prontos e esperam a sua aprovação. Faltam os de Itens, Familiares, Arquivados, Chat e Notificações, um por vez.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.

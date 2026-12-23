@@ -742,14 +742,15 @@ Pedido do dono em 20/12/2026.
   - *Checks:* `npm run build` (o manifesto gerado lista os quatro ícones e as cores novas); 337 testes unitários; conferência dos arquivos exportados por script (tamanhos; no maskable, o ponto da arte mais longe do centro fica a 204,4 px, dentro dos 204,8 da zona segura; o `icon.svg` lido de volta dá a mesma grade da arte; o badge só tem branco e transparente). E2E não rodado.
   - *Situação:* feita em 23/12/2026. **Falta o dono conferir no aparelho** (Android e iPhone: tela inicial, aba do navegador e notificação); quem já tem o app instalado precisa reinstalar.
 
-- [ ] **F16.4** ⚠ Direção visual em pixel art: rascunho da Ficha e moldura nova (item 3).
+- [ ] **F16.4** Direção visual em pixel art: rascunho da Ficha e moldura nova (item 3).
   - *Escopo:* rascunho da Ficha em HTML (`design/`), a 390 px e no desktop, com a moldura de filigrana, a estrela de 4 pontas nos títulos, os botões e uma cena de fundo. Depois de aprovado: as cores fixas viram tokens (um componente de `src/ui` por vez), a moldura entra pelo `gera_eras.py` e o ícone `estrela-polar` entra nos títulos de `Secao` e nos botões principais. O modo sóbrio continua desligando ornamentos e movimento.
-  - *Depende de você:* aprovar o rascunho antes de a mudança se espalhar.
-  - *Situação:* rascunho pronto em 23/12/2026, em `design/modelos/` (`index.html` mostra a Ficha a 390 px e no computador; `pecas.html` é a folha de peças, que já traz o frasco da F16.6, o céu da F16.7, a marca de morto da F17.1 e os corações da F17.3). O retrato é um desenho de marcação. Ajustes pedidos pelo dono em 23/12/2026: sai o castelo com o Sol e a Lua do alto (fica só o céu, por escolha do dono), sai o "Equilibrado" da ficha do PC (F17.2) e o ícone de Familiares passa a ser duas estrelas ligadas por uma órbita, não uma pata. **Aguarda a aprovação do dono**; nada mudou no app.
+  - *Aprovado pelo dono (23/12/2026):* o rascunho da Ficha, em `design/modelos/ficha.html`, com as peças de `pecas.html` que ela usa. É a referência da implementação.
+  - *Situação:* rascunho pronto em 23/12/2026, em `design/modelos/` (`index.html` mostra a Ficha a 390 px e no computador; `pecas.html` é a folha de peças, que já traz o frasco da F16.6, o céu da F16.7, a marca de morto da F17.1 e os corações da F17.3). O retrato é um desenho de marcação. Ajustes pedidos pelo dono em 23/12/2026: sai o castelo com o Sol e a Lua do alto (fica só o céu, por escolha do dono), sai o "Equilibrado" da ficha do PC (F17.2) e o ícone de Familiares passa a ser duas estrelas ligadas por uma órbita, não uma pata. Nada mudou no app ainda: falta implementar.
   - *Pronto quando:* a Ficha aprovada no rascunho está igual no app a 390 px, com contraste de 4,5:1 no texto e sem rolagem lateral; depois, tela por tela.
 
 - [ ] **F16.5** Energia em movimento (item 4a).
   - *Escopo:* só CSS, sem lib. Cada planeta gira em volta do centro com período próprio (os de dentro mais rápidos), a galáxia gira mais rápido, o núcleo "respira", a órbita acesa ganha um traço de luz e o planeta novo entra com um brilho curto. Muda a decisão da F16.1, que deixava órbitas e planetas parados.
+  - *Situação:* modelo feito em 23/12/2026, em `design/modelos/energia.html` (montado por `gera_energia.py` em cima do desenho real da galáxia): planetas em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s. Espera a aprovação do dono. Nada mudou no app.
   - *Pronto quando:* os planetas e a galáxia se movem na ficha; com "reduzir movimento" o desenho é idêntico ao de hoje; o texto acessível não muda; 390 px sem rolagem; o E2E `energiaGalaxia.spec.ts` continua passando.
 
 - [ ] **F16.6** Vida, Estamina e PM como líquido, no anel (item 5).
@@ -758,6 +759,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.7** ⚠ Céu estrelado e cenas de fundo por aba e por era (item 6).
   - *Escopo:* céu gerado por script, com 3 camadas de estrelas que não repetem em grade e uma nebulosa, no lugar dos 5 pontinhos de hoje. Estrutura de cena por aba e por era (faixa no alto e peça de canto), carregada só quando a aba abre. Playbook de fundos (`design/fundos/playbook-fundos.md`) e script que ajusta cada cena (grade de pixel, paleta do app, WebP de até 60 KB). Modo sóbrio: fundo liso.
+  - *Situação:* modelo do céu feito em 23/12/2026, em `design/modelos/ceu.html`: compara o céu de hoje, o céu aprovado com a Ficha (3 camadas) e uma proposta "mais vivo" (nuvens de luz em pixel, mais estrelas, estrela cadente rara). Espera o dono escolher. A faixa do alto e a peça de canto entram no modelo de Itens.
   - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Itens na era medieval. A Ficha não tem cena: o dono não gostou do castelo com o Sol e a Lua e escolheu só o céu (23/12/2026).
   - *Pronto quando:* o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 
@@ -775,6 +777,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.11** Cores de energia: a galáxia como núcleo do personagem (item 4b).
   - *Escopo:* três campos de cor em `ficha_sistema` (código hexadecimal, conferido pelo banco; vazios dão a galáxia de hoje): núcleo, braços e brilho. No painel de Energia da ficha de PC, três seletores com o desenho mudando ao vivo e "Voltar ao padrão". Cor escura demais é clareada só no desenho. Com cores próprias, a polaridade muda só o sentido do giro. Versões e backup levam as cores.
+  - *Situação:* os três seletores, os atalhos e o "Voltar ao padrão" estão no modelo da F16.5 (`design/modelos/energia.html`), feito em 23/12/2026. Espera a aprovação do dono. Nada mudou no app nem no banco.
   - *Pronto quando:* o dono de um PC escolhe até 3 cores e a galáxia muda na hora; a escolha fica guardada e volta ao reabrir; dois PCs com cores diferentes têm galáxias diferentes; nenhuma escolha deixa a galáxia invisível.
 
 ## F17. Conteúdo da ficha

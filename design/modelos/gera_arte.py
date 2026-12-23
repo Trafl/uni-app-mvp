@@ -12,6 +12,7 @@ ampliada, só para conferir o desenho.
 As formas usam as primitivas de design/pixel/gera_icones_v2.py e as cores dos
 tokens do app. As cenas de fundo não saem daqui: vêm do playbook de fundos (F16.7).
 """
+import math
 import os
 import random
 import sys
@@ -19,7 +20,7 @@ import unicodedata
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "pixel"))
-from gera_icone_app import estrela4, intersecao, png, raios  # noqa: E402
+from gera_icone_app import BAYER, estrela4, intersecao, png, raios  # noqa: E402
 from gera_icones_v2 import anel, circ, icones, menos, poli, rect, uniao  # noqa: E402
 
 # contorno (o), base (b), sombra (s) e luz (h)
@@ -266,6 +267,28 @@ def estrelas(lado, quantas, semente, cores, grandes=0):
     return t
 
 
+def nebulosa(tons, semente):
+    """Nuvem de luz pontilhada, para a opção "mais vivo" do modelo do Céu (F16.7).
+
+    `tons` vai do mais fraco ao mais forte; o que sobra fica transparente.
+    """
+    largura, altura = 160, 96
+    t = Tela(largura, altura)
+    sorteio = random.Random(semente)
+    bolhas = [(sorteio.uniform(34, 126), sorteio.uniform(26, 62), sorteio.uniform(22, 40))
+              for _ in range(5)]
+    for y in range(altura):
+        for x in range(largura):
+            forca = max(1 - math.hypot(x + 0.5 - bx, (y + 0.5 - by) * 1.5) / br for bx, by, br in bolhas)
+            # some perto das bordas do desenho, para não aparecer o corte
+            borda = min(x, largura - 1 - x, y, altura - 1 - y) / 14
+            forca = max(0.0, forca) * min(1.0, borda) * len(tons)
+            nivel = int(forca + (BAYER[y % 4][x % 4] + 0.5) / 16)
+            if nivel > 0:
+                t.px[y][x] = tons[min(nivel, len(tons)) - 1]
+    return t
+
+
 def slug(nome):
     sem_acento = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode("ascii")
     return "-".join("".join(c if c.isalnum() else " " for c in sem_acento.lower()).split())
@@ -285,6 +308,8 @@ def pecas():
         "estrelas-2": estrelas(192, 20, 23, ["#5A3FC2", "#8B6CFF", "#C4B5FF"]),
         "estrelas-3": estrelas(256, 8, 37, ["#C4B5FF", "#FFE7A8"], grandes=4),
     }
+    arte["nebulosa-lua"] = nebulosa(["#120E2A", "#1A1440", "#241B55", "#30246E"], 5)
+    arte["nebulosa-sol"] = nebulosa(["#150D20", "#201226", "#2E1929", "#40222A"], 9)
     arte["estrela-polar-p"] = estrela_polar(11)
     arte["estrela-polar-mini"] = estrela_polar(9)
     arte["reset"] = reset(True)
@@ -307,7 +332,7 @@ def pecas():
 
 def previa(arte, caminho):
     """Folha ampliada, sobre o fundo do app, só para conferir o desenho."""
-    ordem = ["moldura", "estrela-polar", "estrela-polar-p", "estrela-polar-mini",
+    ordem = ["nebulosa-lua", "nebulosa-sol", "moldura", "estrela-polar", "estrela-polar-p", "estrela-polar-mini",
              "reset", "reset-apagado", "frasco-vida", "frasco-sol", "frasco-pm", "frasco-perigo",
              "icone-familiares-lua", "icone-familiares-sol", "icone-pm", "estandarte-sol",
              "estandarte-lua", "caveira", "coracao", "coracao-vazio", "retrato"]

@@ -1,10 +1,10 @@
 # Modelos de tela
 
-Modelos parados das telas novas, para o dono aprovar antes da implementação (direção visual em `plano/proximas-atualizacoes.md`, item 3, e `design/pesquisa-ui-ux.md`, seção 8). Cada modelo aprovado vira a referência da tarefa correspondente em `plano/tarefas.md`.
+Modelos das telas novas, para o dono aprovar antes da implementação (direção visual em `plano/proximas-atualizacoes.md`, item 3, e `design/pesquisa-ui-ux.md`, seção 8). Cada modelo aprovado vira a referência da tarefa correspondente em `plano/tarefas.md`.
 
 ## Como ver
 
-Abra `index.html` no navegador: mostra a Ficha no celular (390 px) e no computador, lado a lado. Cada página também abre sozinha. Para ver o modo sóbrio, ponha `#sobrio` no fim do endereço (por exemplo `ficha.html#sobrio`).
+Abra `index.html` no navegador: mostra a Ficha no celular (390 px) e no computador, lado a lado, e traz os atalhos para os outros modelos. Cada página também abre sozinha. Para ver o modo sóbrio, ponha `#sobrio` no fim do endereço (por exemplo `ficha.html#sobrio`).
 
 As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e Inter, carregadas da internet; sem rede, caem na fonte do sistema).
 
@@ -12,12 +12,15 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto e céu | F16.4, F16.6, F16.7, F17.1, F17.3 | aguardando o dono |
-| `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | aguardando o dono |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto e céu | F16.4, F16.6, F16.7, F17.1, F17.3 | as peças da Ficha foram aprovadas com ela; corações e marca de morto esperam os modelos de Familiares e Arquivados |
+| `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
+| `ceu.html` | Céu: o de hoje, o aprovado com a Ficha e uma proposta mais viva, lado a lado | F16.7 | espera o dono escolher |
+| `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
+| `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
 
-Próximos modelos, na ordem combinada: Céu, Energia em movimento, Itens, e depois Familiares, Arquivados, Chat e Notificações.
+Próximos modelos, na ordem combinada: Itens (com a faixa do alto e a peça de canto da cena), e depois Familiares, Arquivados, Chat e Notificações.
 
 ## O que é proposta nova
 
@@ -27,6 +30,9 @@ Próximos modelos, na ordem combinada: Céu, Energia em movimento, Itens, e depo
 - **Estrela polar** de quatro pontas nos títulos e no botão principal; a estrela de reset fica com cinco pontas.
 - **Abas em pílula** e o **ícone da aba Familiares**: duas estrelas ligadas por uma órbita, uma maior e a companheira dela.
 - **Moldura** em 9 fatias com filigrana e joia nos cantos, igual em todas as eras por enquanto.
+- **Céu "mais vivo"** (`ceu.html`, opção 3): nuvens de luz em pixel, mais estrelas ao fundo, duas camadas piscando e uma estrela cadente de vez em quando. A opção 2 é o céu que a Ficha aprovada já usa.
+- **Energia em movimento** (`energia.html`): planetas girando em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s e um traço de luz nas órbitas acesas. Tudo em CSS; parado com "reduzir movimento" e no modo sóbrio.
+- **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
 ## Decisões do dono sobre o modelo (23/12/2026)
 
@@ -38,11 +44,15 @@ Próximos modelos, na ordem combinada: Céu, Energia em movimento, Itens, e depo
 
 - O **retrato** é um boneco genérico.
 - Os **números** da ficha são de exemplo.
+- Em `energia.html`, um script pequeno liga os campos ao desenho só para o modelo responder; no app isso é do componente. A conta que clareia a cor escura é um exemplo: a definitiva é da F16.11.
 
 ## Refazer a arte
 
 ```
 python design/modelos/gera_arte.py design/modelos/arte
+python design/modelos/gera_energia.py design/modelos/energia.html
 ```
+
+O segundo comando monta a página da Energia de novo; ela não é editada à mão.
 
 Os PNG saem no tamanho da arte (1 pixel do desenho = 1 pixel do arquivo). As páginas ampliam em múltiplos inteiros com `image-rendering: pixelated`: 2x no celular, 2x ou 3x no computador.

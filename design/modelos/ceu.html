@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo do Céu · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <style>
+    .folha {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px var(--margem-tela) 56px;
+    }
+    .folha__abertura {
+      max-width: 68ch;
+      margin-bottom: 22px;
+      color: var(--texto-suave);
+    }
+    .amostras {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+    .amostra__nome {
+      margin-bottom: 4px;
+      font: 700 1.125rem/1.3 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    .amostra__texto {
+      min-height: 4.6em;
+      margin-bottom: 10px;
+      font-size: 0.875rem;
+      color: var(--texto-suave);
+    }
+    /* Cada amostra é uma janela do tamanho de um celular, com um painel por cima. */
+    .amostra__janela {
+      position: relative;
+      z-index: 0;
+      height: 560px;
+      overflow: hidden;
+      border: 1px solid var(--borda);
+      border-radius: 18px;
+      background: var(--fundo);
+    }
+    .amostra__janela .ceu { position: absolute; }
+    .amostra__janela .moldura {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      left: 16px;
+    }
+    /* O céu do app hoje: cinco pontinhos repetidos e o brilho dos cantos (tokens.css). */
+    .ceu-hoje {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--noite-950);
+      background-image: var(--ceu-estrelas), var(--ceu-nebulosa);
+      background-size:
+        var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho),
+        var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho), 100% 100%, 100% 100%;
+    }
+    .notas {
+      max-width: 72ch;
+      margin-top: 26px;
+      font-size: 0.875rem;
+      color: var(--texto-suave);
+    }
+    .notas li {
+      margin-bottom: 6px;
+      padding-left: 14px;
+      text-indent: -14px;
+    }
+    .notas li::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 8px;
+      background: var(--sol-500);
+      vertical-align: middle;
+    }
+    @media (min-width: 900px) {
+      .amostras { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="folha">
+    <h1 class="titulo titulo--pagina">Céu</h1>
+    <p class="folha__abertura">
+      O céu é o fundo de todas as telas e, na Ficha, é a única arte do alto. As três janelas abaixo mostram
+      o mesmo pedaço de tela com três céus, para comparar. A do meio já foi aprovada junto com a Ficha;
+      a da direita é uma proposta para deixar o céu mais vivo.
+    </p>
+
+    <div class="amostras">
+      <section aria-labelledby="c-hoje">
+        <h2 class="amostra__nome" id="c-hoje">1. Hoje no app</h2>
+        <p class="amostra__texto">Cinco pontinhos que se repetem a cada 300 px e um brilho liso nos cantos.</p>
+        <div class="amostra__janela">
+          <div class="ceu-hoje" aria-hidden="true"></div>
+          <div class="moldura">
+            <h3 class="titulo">Recursos</h3>
+            <p class="legenda">O painel fica quase opaco: o texto não depende do céu.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="c-aprovado">
+        <h2 class="amostra__nome" id="c-aprovado">2. Aprovado na Ficha</h2>
+        <p class="amostra__texto">Três camadas de estrelas em pixel, em ladrilhos de tamanhos diferentes. A camada da frente pisca.</p>
+        <div class="amostra__janela">
+          <div class="ceu" aria-hidden="true"><i></i></div>
+          <div class="moldura">
+            <h3 class="titulo">Recursos</h3>
+            <p class="legenda">O painel fica quase opaco: o texto não depende do céu.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="c-vivo">
+        <h2 class="amostra__nome" id="c-vivo">3. Mais vivo <span class="pilula pilula--novo">proposta</span></h2>
+        <p class="amostra__texto">O mesmo céu, com nuvens de luz em pixel, mais estrelas ao fundo, duas camadas piscando e uma estrela cadente de vez em quando.</p>
+        <div class="amostra__janela">
+          <div class="ceu ceu--vivo" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+          <div class="moldura">
+            <h3 class="titulo">Recursos</h3>
+            <p class="legenda">O painel fica quase opaco: o texto não depende do céu.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <ul class="notas">
+      <li>O céu é igual nas duas eras e em todas as abas. O que muda por aba é a cena (F16.7), e a Ficha não tem cena.</li>
+      <li>Com "reduzir movimento" ligado no aparelho, nada pisca e a estrela cadente não aparece.</li>
+      <li>No modo sóbrio o fundo fica liso, sem estrelas.</li>
+      <li>As estrelas e as nuvens são desenhadas por <code>gera_arte.py</code>: seis imagens pequenas, menos de 4 KB ao todo.</li>
+    </ul>
+  </main>
+</body>
+</html>
