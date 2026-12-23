@@ -91,7 +91,9 @@
         url('arte/estrelas-3.png') 120px 30px / 512px 512px,
         url('arte/estrelas-2.png') 40px 90px / 384px 384px,
         url('arte/estrelas-1.png') 0 0 / 256px 256px,
-        var(--ceu-nebulosa),
+        url('arte/estrelas-1.png') 96px 150px / 256px 256px,
+        url('arte/nebulosa-lua.png') left -80px top -120px / 640px 384px no-repeat,
+        url('arte/nebulosa-sol.png') right -120px top -90px / 640px 384px no-repeat,
         var(--fundo);
       image-rendering: pixelated;
     }
@@ -102,7 +104,7 @@
   </style>
 </head>
 <body>
-  <div class="ceu" aria-hidden="true"><i></i></div>
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
 
   <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
     <defs>
@@ -372,10 +374,11 @@
 
       <section class="moldura pecas__larga" aria-labelledby="p-ceu">
         <h2 class="titulo" id="p-ceu">Céu</h2>
-        <div class="ceu-mostra" role="img" aria-label="Céu com três camadas de estrelas"></div>
+        <div class="ceu-mostra" role="img" aria-label="Céu com nuvens de luz e três camadas de estrelas"></div>
         <p class="peca__nota">
-          O fundo é o universo (<code>.ceu</code>): três camadas de estrelas em ladrilhos de tamanhos diferentes, e
-          só a camada da frente pisca. No alto da Ficha fica só o céu, por escolha do dono (ele não gostou do
+          O fundo é o universo (<code>.ceu</code>): nuvens de luz em pixel, três camadas de estrelas em ladrilhos de
+          tamanhos diferentes, duas delas piscando, e uma estrela cadente de vez em quando. É o céu mais vivo,
+          escolhido pelo dono (<code>ceu.html</code> compara os três). No alto da Ficha fica só o céu, por escolha do dono (ele não gostou do
           castelo com o Sol e a Lua). As cenas das outras abas vêm do roteiro de fundos. No modo sóbrio
           o céu fica liso (abra qualquer modelo com <code>#sobrio</code> no fim do endereço). Tarefa F16.7.
         </p>

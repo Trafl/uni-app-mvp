@@ -14,7 +14,7 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 |---|---|---|---|
 | `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto e céu | F16.4, F16.6, F16.7, F17.1, F17.3 | as peças da Ficha foram aprovadas com ela; corações e marca de morto esperam os modelos de Familiares e Arquivados |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
-| `ceu.html` | Céu: o de hoje, o aprovado com a Ficha e uma proposta mais viva, lado a lado | F16.7 | espera o dono escolher |
+| `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
@@ -30,7 +30,7 @@ Próximos modelos, na ordem combinada: Itens (com a faixa do alto e a peça de c
 - **Estrela polar** de quatro pontas nos títulos e no botão principal; a estrela de reset fica com cinco pontas.
 - **Abas em pílula** e o **ícone da aba Familiares**: duas estrelas ligadas por uma órbita, uma maior e a companheira dela.
 - **Moldura** em 9 fatias com filigrana e joia nos cantos, igual em todas as eras por enquanto.
-- **Céu "mais vivo"** (`ceu.html`, opção 3): nuvens de luz em pixel, mais estrelas ao fundo, duas camadas piscando e uma estrela cadente de vez em quando. A opção 2 é o céu que a Ficha aprovada já usa.
+- **Céu mais vivo** (`ceu.html`, opção 3; escolhido pelo dono): nuvens de luz em pixel, mais estrelas ao fundo, duas camadas piscando e uma estrela cadente de vez em quando. Todos os modelos usam esse céu; a opção 2 é o que a Ficha tinha quando foi aprovada.
 - **Energia em movimento** (`energia.html`): planetas girando em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s e um traço de luz nas órbitas acesas. Tudo em CSS; parado com "reduzir movimento" e no modo sóbrio.
 - **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
@@ -39,6 +39,7 @@ Próximos modelos, na ordem combinada: Itens (com a faixa do alto e a peça de c
 - **Sem o castelo com o Sol e a Lua** no alto da Ficha: o dono não gostou e escolheu só o céu.
 - **O símbolo de Familiares não é uma patinha de pet.** Familiar não é só bicho.
 - **A Ficha do PC não mostra "Equilibrado":** o jogador não precisa ver o próprio nível de ameaça (F17.2). O "Poder total" continua.
+- **Céu mais vivo:** entre o céu de três camadas e a versão com nuvens de luz e estrela cadente, o dono escolheu a mais viva.
 
 ## O que é marcação
 

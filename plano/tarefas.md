@@ -759,7 +759,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.7** ⚠ Céu estrelado e cenas de fundo por aba e por era (item 6).
   - *Escopo:* céu gerado por script, com 3 camadas de estrelas que não repetem em grade e uma nebulosa, no lugar dos 5 pontinhos de hoje. Estrutura de cena por aba e por era (faixa no alto e peça de canto), carregada só quando a aba abre. Playbook de fundos (`design/fundos/playbook-fundos.md`) e script que ajusta cada cena (grade de pixel, paleta do app, WebP de até 60 KB). Modo sóbrio: fundo liso.
-  - *Situação:* modelo do céu feito em 23/12/2026, em `design/modelos/ceu.html`: compara o céu de hoje, o céu aprovado com a Ficha (3 camadas) e uma proposta "mais vivo" (nuvens de luz em pixel, mais estrelas, estrela cadente rara). Espera o dono escolher. A faixa do alto e a peça de canto entram no modelo de Itens.
+  - *Situação:* modelo do céu feito em 23/12/2026, em `design/modelos/ceu.html`: compara o céu de hoje, o céu aprovado com a Ficha (3 camadas) e uma proposta "mais vivo" (nuvens de luz em pixel, mais estrelas, estrela cadente rara). O dono escolheu o "mais vivo" em 23/12/2026: é a referência do céu, e os modelos já usam esse céu. A faixa do alto e a peça de canto entram no modelo de Itens.
   - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Itens na era medieval. A Ficha não tem cena: o dono não gostou do castelo com o Sol e a Lua e escolheu só o céu (23/12/2026).
   - *Pronto quando:* o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 

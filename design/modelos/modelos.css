@@ -44,13 +44,17 @@ a { color: var(--lua-300); }
   white-space: nowrap;
 }
 
-/* ---------- céu: três camadas de estrelas (F16.7) ---------- */
+/* ---------- céu: nuvens de luz e três camadas de estrelas (F16.7) ---------- */
 
+/* O céu "mais vivo", escolhido pelo dono em 23/12/2026 (ceu.html compara os três). */
 .ceu {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--ceu-nebulosa), var(--fundo);
+  background:
+    url('arte/nebulosa-lua.png') left -80px top -60px / 640px 384px no-repeat,
+    url('arte/nebulosa-sol.png') right -120px top 40px / 640px 384px no-repeat,
+    var(--fundo);
   image-rendering: pixelated;
 }
 
@@ -62,8 +66,16 @@ a { color: var(--lua-300); }
   position: absolute;
   inset: 0;
 }
-.ceu::before { background: url('arte/estrelas-1.png') 0 0 / 256px 256px; }
-.ceu::after { background: url('arte/estrelas-2.png') 40px 90px / 384px 384px; }
+.ceu::before {
+  background:
+    url('arte/estrelas-1.png') 0 0 / 256px 256px,
+    url('arte/estrelas-1.png') 96px 150px / 256px 256px;
+}
+/* As duas camadas da frente piscam, cada uma no seu tempo. */
+.ceu::after {
+  background: url('arte/estrelas-2.png') 40px 90px / 384px 384px;
+  animation: cintila 7s steps(2) -3s infinite;
+}
 .ceu > i {
   background: url('arte/estrelas-3.png') 120px 30px / 512px 512px;
   animation: cintila 5s steps(2) infinite;
@@ -73,21 +85,7 @@ a { color: var(--lua-300); }
   50% { opacity: 0.45; }
 }
 
-/* Opção "mais vivo" do modelo do Céu (ceu.html): nuvens de luz em pixel, duas
-   camadas piscando em tempos diferentes e uma estrela cadente de vez em quando. */
-.ceu--vivo {
-  background:
-    url('arte/nebulosa-lua.png') left -80px top -60px / 640px 384px no-repeat,
-    url('arte/nebulosa-sol.png') right -120px top 40px / 640px 384px no-repeat,
-    var(--fundo);
-}
-.ceu--vivo::before {
-  background:
-    url('arte/estrelas-1.png') 0 0 / 256px 256px,
-    url('arte/estrelas-1.png') 96px 150px / 256px 256px;
-}
-.ceu--vivo::after { animation: cintila 7s steps(2) -3s infinite; }
-
+/* Uma estrela cadente de vez em quando. */
 .ceu__cadente {
   position: absolute;
   top: 12%;
@@ -104,6 +102,11 @@ a { color: var(--lua-300); }
   91% { opacity: 1; }
   100% { opacity: 0; translate: -200px 115px; }
 }
+
+/* A primeira versão do céu, aprovada com a Ficha: fica só para a comparação em ceu.html. */
+.ceu--simples { background: var(--ceu-nebulosa), var(--fundo); }
+.ceu--simples::before { background: url('arte/estrelas-1.png') 0 0 / 256px 256px; }
+.ceu--simples::after { animation: none; }
 
 /* ---------- casca: navegação e página ---------- */
 
@@ -617,7 +620,7 @@ html[data-sobrio='true'] .frasco__frente { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ceu__cadente { display: none; }
-  .ceu--vivo::after,
+  .ceu::after,
   .ceu > i,
   .frasco__tras,
   .frasco__frente { animation: none; }

@@ -325,7 +325,7 @@ PAGINA = r"""<!doctype html>
   <style>@@CSS@@  </style>
 </head>
 <body class="tela">
-  <div class="ceu" aria-hidden="true"><i></i></div>
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
 
   <nav class="lateral" aria-label="Navegação">
     <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
