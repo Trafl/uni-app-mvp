@@ -759,7 +759,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.7** ⚠ Céu estrelado e cenas de fundo por aba e por era (item 6).
   - *Escopo:* céu gerado por script, com 3 camadas de estrelas que não repetem em grade e uma nebulosa, no lugar dos 5 pontinhos de hoje. Estrutura de cena por aba e por era (faixa no alto e peça de canto), carregada só quando a aba abre. Playbook de fundos (`design/fundos/playbook-fundos.md`) e script que ajusta cada cena (grade de pixel, paleta do app, WebP de até 60 KB). Modo sóbrio: fundo liso.
-  - *Situação:* modelo do céu feito em 23/12/2026, em `design/modelos/ceu.html`: compara o céu de hoje, o céu aprovado com a Ficha (3 camadas) e uma proposta "mais vivo" (nuvens de luz em pixel, mais estrelas, estrela cadente rara). O dono escolheu o "mais vivo" em 23/12/2026: é a referência do céu, e os modelos já usam esse céu. A faixa do alto e a peça de canto estão no modelo de Itens (`design/modelos/itens.html`), com um desenho de marcação no lugar da arte; esse modelo espera a aprovação do dono.
+  - *Situação:* modelo do céu feito em 23/12/2026, em `design/modelos/ceu.html`: compara o céu de hoje, o céu aprovado com a Ficha (3 camadas) e uma proposta "mais vivo" (nuvens de luz em pixel, mais estrelas, estrela cadente rara). O dono escolheu o "mais vivo" em 23/12/2026: é a referência do céu, e os modelos já usam esse céu. A faixa do alto e a peça de canto estão no modelo de Itens (`design/modelos/itens.html`), com um desenho de marcação no lugar da arte; o dono aprovou esse modelo em 23/12/2026.
   - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Itens na era medieval. A Ficha não tem cena: o dono não gostou do castelo com o Sol e a Lua e escolheu só o céu (23/12/2026).
   - *Pronto quando:* o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 
@@ -769,7 +769,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.9** Markdown num campo só, com Editar / Visualizar (item 8).
   - *Escopo:* componente `CampoMarkdown` com a barra "Editar | Visualizar", aplicado nos 9 pontos que hoje usam padrões diferentes; Lore e Guia passam a usar o mesmo componente. Abre em Visualizar quando já tem texto e em Editar quando está vazio. Os extras de cada lugar continuam ("/" para linkar e "Inserir imagem").
-  - *Situação:* a barra "Editar | Visualizar" aparece na descrição do item, no modelo de Itens (`design/modelos/itens.html`), feito em 23/12/2026.
+  - *Situação:* a barra "Editar | Visualizar" aparece na descrição do item, no modelo de Itens (`design/modelos/itens.html`), feito em 23/12/2026 e aprovado pelo dono no mesmo dia.
   - *Pronto quando:* todo campo de markdown do app tem os mesmos dois botões e nenhum mostra escrita e prévia ao mesmo tempo.
 
 - [ ] **F16.10** Tirar o castelo e o planeta do cabeçalho da ficha (item 9).
@@ -807,7 +807,7 @@ Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está
 
 - [ ] **F17.5** Apagar itens e equipamentos, com confirmação (item 13).
   - *Escopo:* `DialogoConfirmacao` em `src/ui`, que a F17.1 e a F17.3 também usam. Jogador: "Apagar" devolve o item ao armazém (RPC `devolver_item`), e ele pega de volta pelo ID. Mestre: "Apagar de vez" no Armazém. `itens_apagar` passa a ser só do mestre: hoje o banco deixa o jogador apagar de vez pela API. Confirmação também ao apagar efeito de equipamento.
-  - *Situação:* modelo feito em 23/12/2026: o botão "Apagar" e o diálogo de confirmação, com o texto do plano, estão em `design/modelos/itens.html`; o diálogo também está na folha de peças. Espera a aprovação do dono. Nada mudou no app nem no banco.
+  - *Situação:* modelo feito em 23/12/2026: o botão "Apagar" e o diálogo de confirmação, com o texto do plano, estão em `design/modelos/itens.html`; o diálogo também está na folha de peças. Aprovado pelo dono em 23/12/2026. Nada mudou no app nem no banco.
   - *Pronto quando:* o jogador apaga um item, ele aparece no armazém do mestre e pode ser pego de volta pelo ID; o mestre apaga de vez no armazém; toda exclusão pede confirmação no visual do app. Testes SQL: jogador não apaga de vez; devolver só o próprio item.
 
 - [ ] **F17.6** O jogador não vê o próprio PC na aba Personagens (item 16).
