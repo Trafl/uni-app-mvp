@@ -745,6 +745,7 @@ Pedido do dono em 20/12/2026.
 - [ ] **F16.4** ⚠ Direção visual em pixel art: rascunho da Ficha e moldura nova (item 3).
   - *Escopo:* rascunho da Ficha em HTML (`design/`), a 390 px e no desktop, com a moldura de filigrana, a estrela de 4 pontas nos títulos, os botões e uma cena de fundo. Depois de aprovado: as cores fixas viram tokens (um componente de `src/ui` por vez), a moldura entra pelo `gera_eras.py` e o ícone `estrela-polar` entra nos títulos de `Secao` e nos botões principais. O modo sóbrio continua desligando ornamentos e movimento.
   - *Depende de você:* aprovar o rascunho antes de a mudança se espalhar.
+  - *Situação:* rascunho pronto em 23/12/2026, em `design/modelos/` (`index.html` mostra a Ficha a 390 px e no computador; `pecas.html` é a folha de peças, que já traz o frasco da F16.6, o céu da F16.7, a marca de morto da F17.1 e os corações da F17.3). A cena do alto e o retrato são desenhos de marcação. **Aguarda a aprovação do dono**; nada mudou no app.
   - *Pronto quando:* a Ficha aprovada no rascunho está igual no app a 390 px, com contraste de 4,5:1 no texto e sem rolagem lateral; depois, tela por tela.
 
 - [ ] **F16.5** Energia em movimento (item 4a).

@@ -1,0 +1,605 @@
+/* Folha de estilo dos modelos de tela (F16.4).
+   Cores e medidas vêm dos tokens do app. O que é proposta nova está logo abaixo.
+   Toda arte em pixel fica em arte/ (gerada por gera_arte.py) e é ampliada em
+   múltiplos inteiros: 2x no celular, 2x ou 3x no computador. */
+@import url('../../src/ui/tokens.css');
+
+:root {
+  /* Tokens que os modelos propõem (ainda não existem no app). */
+  --pm: #74A8FF;
+  --pm-escuro: #4A78D6;
+  --fio-ouro: rgba(245, 166, 35, 0.62);
+  --fio-ouro-fraco: rgba(245, 166, 35, 0.3);
+  --painel: linear-gradient(180deg, rgba(27, 21, 60, 0.95), rgba(17, 13, 40, 0.97));
+  --botao-fundo: linear-gradient(180deg, #4A37B0, #2E2178);
+  --botao-brilho: 0 0 14px rgba(139, 108, 255, 0.28);
+  --campo-fundo: rgba(12, 10, 29, 0.72);
+  --texto-botao: #FFF3D6;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--fundo); }
+
+body {
+  margin: 0;
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: var(--lua-300); }
+
+.px { image-rendering: pixelated; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- céu: três camadas de estrelas (F16.7) ---------- */
+
+.ceu {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--ceu-nebulosa), var(--fundo);
+  image-rendering: pixelated;
+}
+
+/* Cada camada tem um ladrilho de tamanho diferente: a repetição não aparece. */
+.ceu::before,
+.ceu::after,
+.ceu > i {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ceu::before { background: url('arte/estrelas-1.png') 0 0 / 256px 256px; }
+.ceu::after { background: url('arte/estrelas-2.png') 40px 90px / 384px 384px; }
+.ceu > i {
+  background: url('arte/estrelas-3.png') 120px 30px / 512px 512px;
+  animation: cintila 5s steps(2) infinite;
+}
+
+@keyframes cintila {
+  50% { opacity: 0.45; }
+}
+
+/* ---------- casca: navegação e página ---------- */
+
+.tela { min-height: 100vh; }
+
+.pagina {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--margem-tela) 104px;
+}
+
+/* A cena da aba fica na faixa do alto, presa à direita; o conteúdo começa sobre o chão dela. */
+.cena {
+  height: 124px;
+  margin: 0 calc(-1 * var(--margem-tela));
+  background: right bottom / 480px 144px no-repeat;
+  image-rendering: pixelated;
+}
+.cena--ficha { background-image: url('arte/cena-ficha.png'); }
+
+.lateral { display: none; }
+
+.inferior {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--fio-ouro-fraco);
+  background: rgba(12, 10, 29, 0.95);
+}
+.inferior a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+  border-top: 2px solid transparent;
+  color: var(--texto-suave);
+  font-size: 0.6875rem;
+  text-decoration: none;
+}
+.inferior a[aria-current] {
+  border-top-color: var(--sol-500);
+  color: var(--sol-300);
+  font-weight: 600;
+}
+.inferior img { width: 24px; height: 24px; }
+
+@media (min-width: 900px) {
+  .tela { padding-left: var(--sidebar-largura); }
+  .inferior { display: none; }
+
+  .lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: var(--sidebar-largura);
+    padding: 20px 12px;
+    border-right: 1px solid var(--fio-ouro-fraco);
+    background: rgba(12, 10, 29, 0.9);
+  }
+  .lateral__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 18px;
+    font: 700 1.25rem/1 var(--fonte-titulo);
+    color: var(--sol-300);
+  }
+  .lateral__marca img { width: 40px; height: 40px; }
+  .lateral a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--alvo-toque);
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--texto-suave);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .lateral a[aria-current] {
+    border-color: var(--fio-ouro);
+    background: var(--botao-fundo);
+    box-shadow: var(--botao-brilho);
+    color: var(--sol-300);
+  }
+  .lateral img { width: 24px; height: 24px; }
+  .lateral__era {
+    margin-top: auto;
+    padding: 0 12px;
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+  }
+
+  .pagina { padding: 0 32px 56px; }
+  .cena {
+    height: 188px;
+    margin: 0 -32px;
+    background-size: 720px 216px;
+  }
+}
+
+/* ---------- painel com moldura ---------- */
+
+.moldura {
+  position: relative;
+  padding: 18px 18px 20px;
+  background: var(--painel);
+  background-clip: padding-box;
+  /* 9 fatias de 16 px de arte, mostradas a 32 px. As joias saem um pouco do painel. */
+  border: 6px solid transparent;
+  border-image: url('arte/moldura.png') 16 / 32px / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font: 700 var(--texto-xl) / 1.2 var(--fonte-titulo);
+  color: var(--sol-300);
+}
+
+/* A estrela polar marca todo título de seção. */
+.titulo::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: url('arte/estrela-polar-p.png') center / 22px 22px no-repeat;
+  image-rendering: pixelated;
+}
+
+.titulo--pagina { font-size: var(--texto-2xl); }
+.titulo--pagina::before {
+  width: 32px;
+  height: 32px;
+  background: url('arte/estrela-polar.png') center / 32px 32px no-repeat;
+}
+
+/* Seta de recolher, à direita do título (continua como hoje). */
+.titulo__recolher {
+  width: 12px;
+  height: 8px;
+  margin-left: auto;
+  background: var(--sol-500);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.legenda {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-suave);
+}
+
+/* ---------- botões ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  padding: 0 20px;
+  border: 1px solid var(--fio-ouro);
+  border-radius: 999px;
+  background: var(--botao-fundo);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px var(--noite-950), var(--botao-brilho);
+  color: var(--texto-botao);
+  font: 600 0.9375rem/1 var(--fonte-texto);
+  cursor: pointer;
+}
+.botao:hover { filter: brightness(1.12); }
+.botao:focus-visible,
+.aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.botao[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* O botão principal de cada painel leva a estrela polar. */
+.botao--estrela::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: url('arte/estrela-polar-mini.png') center / 18px 18px no-repeat;
+  image-rendering: pixelated;
+}
+
+.botao--secundario {
+  border-color: var(--borda);
+  background: rgba(33, 26, 70, 0.55);
+  box-shadow: none;
+  color: var(--texto);
+}
+
+.botao--perigo {
+  border-color: rgba(255, 107, 107, 0.6);
+  background: var(--erro-fraco);
+  box-shadow: none;
+  color: var(--erro-claro);
+}
+
+.botao--quadrado {
+  width: var(--alvo-toque);
+  padding: 0;
+  font-size: 1.375rem;
+}
+
+/* ---------- campos ---------- */
+
+.campo {
+  display: grid;
+  gap: 4px;
+  align-content: end;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  min-height: var(--alvo-toque);
+  padding: 8px 12px;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-radius: var(--raio-pequeno);
+  background: var(--campo-fundo);
+  color: var(--texto);
+  font: 400 1rem/1.4 var(--fonte-texto);
+}
+.campo textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus,
+.campo .em-foco {
+  outline: 2px solid var(--foco);
+  outline-offset: 1px;
+  border-color: var(--sol-300);
+}
+
+.campo--erro input { border-color: var(--erro); }
+.campo__erro { color: var(--erro-claro); }
+
+.marcar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  font-size: 0.875rem;
+  color: var(--texto);
+}
+.marcar input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--sol-500);
+}
+
+/* ---------- abas em pílula ---------- */
+
+.abas {
+  display: flex;
+  gap: 8px;
+  padding: 4px 2px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.aba {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: rgba(22, 18, 51, 0.82);
+  color: var(--texto-suave);
+  font: 600 0.9375rem/1 var(--fonte-texto);
+  cursor: pointer;
+}
+.aba img {
+  width: 24px;
+  height: 24px;
+}
+.aba[aria-selected='true'],
+.aba[aria-pressed='true'] {
+  border-color: var(--fio-ouro);
+  background: var(--botao-fundo);
+  box-shadow: var(--botao-brilho);
+  color: var(--sol-300);
+}
+
+/* ---------- pílulas de informação ---------- */
+
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: rgba(12, 10, 29, 0.5);
+  color: var(--texto);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.pilula img { width: 24px; height: 24px; }
+.pilula--novo {
+  border-color: var(--fio-ouro);
+  color: var(--sol-300);
+  font-size: 0.6875rem;
+  padding: 1px 7px;
+}
+
+/* ---------- cartão de dentro e tabela ---------- */
+
+.cartao {
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: rgba(12, 10, 29, 0.45);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.tabela th,
+.tabela td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(139, 108, 255, 0.2);
+  text-align: left;
+}
+.tabela th {
+  font-size: 0.8125rem;
+  color: var(--sol-300);
+}
+.tabela td:not(:first-child),
+.tabela th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.tabela td:last-child { font-weight: 700; }
+
+/* ---------- frasco: Vida, Estamina e PM como líquido (F16.6) ---------- */
+
+.frasco {
+  --liquido: var(--vida);
+  --liquido-tras: #A62443;
+  --espuma: #FFB3C4;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.frasco--estamina {
+  --liquido: var(--sol-500);
+  --liquido-tras: var(--sol-700);
+  --espuma: #FFE7A8;
+}
+.frasco--pm {
+  --liquido: var(--pm);
+  --liquido-tras: var(--pm-escuro);
+  --espuma: #DCE9FF;
+}
+
+.frasco__vaso {
+  position: relative;
+  width: 86px;
+  height: 86px;
+}
+.frasco__vaso svg,
+.frasco__vidro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.frasco__vidro { image-rendering: pixelated; }
+.frasco__fundo { fill: rgba(12, 10, 29, 0.88); }
+
+/* O nível sobe e desce com uma transição; --nivel vai de 0 a 100. */
+.frasco__nivel {
+  transform: translateY(calc(2px + (100 - var(--nivel)) * 0.78px));
+  transition: transform 500ms ease-out;
+}
+.frasco__tras {
+  fill: var(--liquido-tras);
+  animation: onda 4.8s steps(12) infinite reverse;
+}
+.frasco__frente {
+  fill: var(--liquido);
+  stroke: var(--espuma);
+  stroke-width: 2;
+  animation: onda 3.2s steps(12) infinite;
+}
+
+/* As ondas andam em degraus, para combinar com o pixel art. */
+@keyframes onda {
+  to { transform: translateX(24px); }
+}
+
+/* Marca do nível anterior: mostra quanto se perdeu; some depois de um instante. */
+.frasco__antes {
+  fill: var(--liquido);
+  opacity: 0.38;
+  transform: translateY(calc(4px + (100 - var(--antes, 0)) * 0.78px));
+}
+
+.frasco__pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 1.0625rem/1 var(--fonte-texto);
+  color: #fff;
+  text-shadow: 0 1px 0 var(--noite-950), 1px 0 0 var(--noite-950), 0 -1px 0 var(--noite-950),
+    -1px 0 0 var(--noite-950), 0 2px 4px rgba(12, 10, 29, 0.8);
+}
+
+.frasco__nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 0.8125rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+}
+.frasco__nome img { width: 16px; height: 16px; }
+.frasco__valores {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+.frasco--alerta .frasco__pct,
+.frasco--alerta .frasco__valores { color: var(--erro-claro); }
+
+/* Frasco a 3x, para o computador. */
+.frasco--grande .frasco__vaso {
+  width: 129px;
+  height: 129px;
+}
+.frasco--grande .frasco__pct { font-size: 1.5rem; }
+.frasco--grande .frasco__nome { font-size: 0.9375rem; }
+.frasco--grande .frasco__valores { font-size: 0.875rem; }
+
+/* ---------- estrelas de reset (0 a 7) ---------- */
+
+.resets { display: inline-flex; }
+.resets img { width: 18px; height: 18px; }
+
+/* ---------- afinidade em corações (F17.3) ---------- */
+
+.coracoes {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+.coracoes img { width: 24px; height: 24px; }
+
+/* ---------- retrato e personagem morto (F17.1) ---------- */
+
+.retrato {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--sol-500);
+  border-radius: var(--raio-medio);
+  box-shadow: 0 0 0 2px var(--noite-950), 0 0 0 3px var(--fio-ouro-fraco);
+}
+.retrato > img:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+.retrato--morto { border-color: var(--texto-suave); }
+.retrato--morto > img:first-child { filter: grayscale(1) brightness(0.6); }
+.retrato__caveira {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 48px;
+  height: 48px;
+}
+
+/* ---------- modo sóbrio e pouco movimento ---------- */
+
+/* O modo sóbrio tira a arte e deixa cor, letra e medidas (abra a página com #sobrio). */
+html[data-sobrio='true'] .ceu { background: var(--fundo); }
+html[data-sobrio='true'] .ceu::before,
+html[data-sobrio='true'] .ceu::after,
+html[data-sobrio='true'] .ceu > i,
+html[data-sobrio='true'] .cena,
+html[data-sobrio='true'] .titulo::before,
+html[data-sobrio='true'] .botao--estrela::before,
+html[data-sobrio='true'] .so-com-arte { display: none; }
+.so-sem-arte { display: none; }
+html[data-sobrio='true'] .so-sem-arte { display: inline-flex; }
+html[data-sobrio='true'] .moldura {
+  border: 1px solid var(--moldura-borda);
+  border-image: none;
+  border-radius: var(--moldura-raio);
+  padding: 23px 23px 25px;
+}
+html[data-sobrio='true'] .frasco__tras,
+html[data-sobrio='true'] .frasco__frente { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ceu > i,
+  .frasco__tras,
+  .frasco__frente { animation: none; }
+  .frasco__nivel { transition: none; }
+}
