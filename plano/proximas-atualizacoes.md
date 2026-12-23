@@ -291,7 +291,7 @@ Os painéis ficam por cima, quase opacos, para o texto manter 4,5:1.
 
 | Aba | Era medieval | Era cósmica |
 |---|---|---|
-| Ficha | Por definir. O dono não gostou do castelo com o Sol e a Lua, visto no modelo de 23/12/2026. Até lá, só o céu | Por definir, junto com a medieval. Até lá, só o céu |
+| Ficha | Só o céu. Decisão do dono em 23/12/2026: ele não gostou do castelo com o Sol e a Lua, visto no modelo | Só o céu |
 | Itens e Armazém | Baú aberto brilhando, cristais e velas; no Armazém, sala com armaduras e baús | Compartimento de carga com caixas luminosas e trajes |
 | Conhecimentos | Estante e luneta | Observatório com telescópio |
 | Chat | Fogueira sob as estrelas | Mesa de comunicação com hologramas |
@@ -301,7 +301,7 @@ Os painéis ficam por cima, quase opacos, para o texto manter 4,5:1.
 | Lore e Guia (mestre) | Mapa antigo e globo | Mapa estelar |
 | Sistema | Só o céu | Só o céu |
 
-**Ordem da arte:** primeiro Itens na era medieval (a do exemplo), para validar o caminho inteiro; a Ficha fica só com o céu até o dono escolher a cena dela; depois as outras abas; por fim o conjunto da era cósmica.
+**Ordem da arte:** primeiro Itens na era medieval (a do exemplo), para validar o caminho inteiro; a Ficha não tem cena, fica só com o céu (decisão do dono); depois as outras abas; por fim o conjunto da era cósmica.
 
 **Pronto quando:** o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 

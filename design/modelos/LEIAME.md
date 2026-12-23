@@ -30,7 +30,7 @@ Próximos modelos, na ordem combinada: Céu, Energia em movimento, Itens, e depo
 
 ## Decisões do dono sobre o modelo (23/12/2026)
 
-- **Sem o castelo com o Sol e a Lua** no alto da Ficha: o dono não gostou. Fica só o céu, e a cena da Ficha está por definir (F16.7).
+- **Sem o castelo com o Sol e a Lua** no alto da Ficha: o dono não gostou e escolheu só o céu.
 - **O símbolo de Familiares não é uma patinha de pet.** Familiar não é só bicho.
 - **A Ficha do PC não mostra "Equilibrado":** o jogador não precisa ver o próprio nível de ameaça (F17.2). O "Poder total" continua.
 

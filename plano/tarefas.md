@@ -745,7 +745,7 @@ Pedido do dono em 20/12/2026.
 - [ ] **F16.4** ⚠ Direção visual em pixel art: rascunho da Ficha e moldura nova (item 3).
   - *Escopo:* rascunho da Ficha em HTML (`design/`), a 390 px e no desktop, com a moldura de filigrana, a estrela de 4 pontas nos títulos, os botões e uma cena de fundo. Depois de aprovado: as cores fixas viram tokens (um componente de `src/ui` por vez), a moldura entra pelo `gera_eras.py` e o ícone `estrela-polar` entra nos títulos de `Secao` e nos botões principais. O modo sóbrio continua desligando ornamentos e movimento.
   - *Depende de você:* aprovar o rascunho antes de a mudança se espalhar.
-  - *Situação:* rascunho pronto em 23/12/2026, em `design/modelos/` (`index.html` mostra a Ficha a 390 px e no computador; `pecas.html` é a folha de peças, que já traz o frasco da F16.6, o céu da F16.7, a marca de morto da F17.1 e os corações da F17.3). O retrato é um desenho de marcação. Ajustes pedidos pelo dono em 23/12/2026: sai o castelo com o Sol e a Lua do alto (fica só o céu; a cena da Ficha está por definir), sai o "Equilibrado" da ficha do PC (F17.2) e o ícone de Familiares passa a ser duas estrelas ligadas por uma órbita, não uma pata. **Aguarda a aprovação do dono**; nada mudou no app.
+  - *Situação:* rascunho pronto em 23/12/2026, em `design/modelos/` (`index.html` mostra a Ficha a 390 px e no computador; `pecas.html` é a folha de peças, que já traz o frasco da F16.6, o céu da F16.7, a marca de morto da F17.1 e os corações da F17.3). O retrato é um desenho de marcação. Ajustes pedidos pelo dono em 23/12/2026: sai o castelo com o Sol e a Lua do alto (fica só o céu, por escolha do dono), sai o "Equilibrado" da ficha do PC (F17.2) e o ícone de Familiares passa a ser duas estrelas ligadas por uma órbita, não uma pata. **Aguarda a aprovação do dono**; nada mudou no app.
   - *Pronto quando:* a Ficha aprovada no rascunho está igual no app a 390 px, com contraste de 4,5:1 no texto e sem rolagem lateral; depois, tela por tela.
 
 - [ ] **F16.5** Energia em movimento (item 4a).
@@ -758,7 +758,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.7** ⚠ Céu estrelado e cenas de fundo por aba e por era (item 6).
   - *Escopo:* céu gerado por script, com 3 camadas de estrelas que não repetem em grade e uma nebulosa, no lugar dos 5 pontinhos de hoje. Estrutura de cena por aba e por era (faixa no alto e peça de canto), carregada só quando a aba abre. Playbook de fundos (`design/fundos/playbook-fundos.md`) e script que ajusta cada cena (grade de pixel, paleta do app, WebP de até 60 KB). Modo sóbrio: fundo liso.
-  - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Itens na era medieval. A cena da Ficha está por definir: o dono não gostou do castelo com o Sol e a Lua (23/12/2026); até lá, a Ficha fica só com o céu.
+  - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Itens na era medieval. A Ficha não tem cena: o dono não gostou do castelo com o Sol e a Lua e escolheu só o céu (23/12/2026).
   - *Pronto quando:* o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 
 - [ ] **F16.8** Enquadramento: dado "D4" cortado e retrato torto (item 7).
