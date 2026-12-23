@@ -1,6 +1,6 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (nove rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
+Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
@@ -32,7 +32,7 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (nove roda
 | 16 | Jogador não vê o próprio PC na aba Personagens | F17.6 | P | Não | Novo (22/12). Mesma lista do item 2 |
 | 17 | Botão "Cálculos": a cola das contas da ficha | F17.7 | M | Não | Proposta aprovada em 22/12. Traz de volta a Cola de mesa, que sumiu da tela. De preferência depois do 19 |
 | 18 | Busca e paginação em todas as listas e seletores de personagens | F17.8 | P a M | Não | Novo (22/12). Revisão pedida pelo dono |
-| 19 | Corrigir duas regras: custo de Estamina das ações e PM da classe Mágica | F17.9 | P | Não | Novo (22/12). Respostas do dono; muda a spec (decisão 107) |
+| 19 | Corrigir duas regras: custo de Estamina das ações e PM da classe Mágica | F17.9 | P | Não | Novo (22/12). Respostas do dono; muda a spec (decisão 107). Uma terceira regra, a dos níveis depois de um reset, espera o dono confirmar o número |
 
 ## O que o dono decidiu
 
@@ -46,15 +46,15 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (nove roda
 | 6 | Fundos em pixel art, como o exemplo, que foi feito numa IA gratuita (Claude ou GPT). As cenas podem mudar com a era. |
 | 8 | Padrão do Obsidian: um botão para editar e outro para visualizar. |
 | 9 | A "lua" é o desenho que aparece ao lado dos anéis de Vida, Estamina e PM. |
-| 11 | **A aba se chama "Familiares", não "Pets":** a palavra diz mais sobre a relação do PC com quem está ligado a ele. O dono gostou da leitura do familiar na temática do jogo. O familiar é outro ser, como outro NPC: tem vida, objetivos e atributos próprios. **Há um medidor de afinidade entre o personagem e o familiar,** porque nem sempre os dois se dão bem; o dono aprovou o medidor como proposto. **Um NPC pode ser ligado a outro personagem da mesma forma,** por exemplo por um pacto. **O familiar aparece nos links,** porque pode ser alguém que participa da Lore, como um dragão famoso. Só o mestre tem a lista de todos os familiares, e é ele quem liga. PC e NPC podem ter familiar, e mais de um. **Só o mestre altera a ficha do familiar** (revisto em 22/12/2026, por segurança): o jogador do PC ligado **lê a ficha** e usa **o atalho de Vida, Estamina e PM**, por causa da dinâmica da mesa, e só isso. **Os outros jogadores veem um familiar como veem qualquer NPC.** O familiar tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. O jogador vê os familiares numa aba "Familiares" no menu da ficha, com o atalho para descontar Vida, Estamina e PM. |
+| 11 | **A aba se chama "Familiares", não "Pets":** a palavra diz mais sobre a relação do PC com quem está ligado a ele. O dono gostou da leitura do familiar na temática do jogo. O familiar é outro ser, como outro NPC: tem vida, objetivos e atributos próprios. **Há um medidor de afinidade entre o personagem e o familiar,** porque nem sempre os dois se dão bem; o dono aprovou o medidor como proposto. **Um NPC pode ser ligado a outro personagem da mesma forma,** por exemplo por um pacto. **O familiar aparece nos links,** porque pode ser alguém que participa da Lore, como um dragão famoso. Só o mestre tem a lista de todos os familiares, e é ele quem liga. PC e NPC podem ter familiar, e mais de um. **Só o mestre altera a ficha do familiar** (revisto em 22/12/2026, por segurança): o jogador do PC ligado **lê a ficha** e usa **o atalho de Vida, Estamina e PM**, por causa da dinâmica da mesa, e só isso. **Os outros jogadores veem um familiar como veem qualquer NPC.** **Quem já é familiar não tem familiares.** O jogador continua ajustando a afinidade, que fica nas Relações do PC. O jogador vê os itens do familiar, mas só o mestre mexe neles. As Versões do familiar ficam só com o mestre. O familiar tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. O jogador vê os familiares numa aba "Familiares" no menu da ficha, com o atalho para descontar Vida, Estamina e PM. |
 | 12 | Raça é texto livre. |
 | 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém, e ele pode pegar de volta. O mestre não precisa de aviso. |
 | 14 | Notificações de popup no celular, **separadas do chat** (são coisas diferentes). O guia de aventura é só do mestre. O mestre **escolhe** se avisa ou não os jogadores de uma sessão; quem é avisado recebe o título da sessão (o título do guia), a data e a hora, e nada do conteúdo. **A data do guia passa a ser opcional.** Lembrete automático **6 horas antes** da hora marcada. Cartão "Próxima sessão" no app: pode ser. Em Sistema, cada usuário configura quais notificações quer receber. |
 | 15 | O chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como "Mestre". As mensagens guardadas no aparelho são apagadas depois de **2 dias**, para não ocupar a memória do celular. O dono perguntou se o chat também pode ter notificação de popup, e se dá para resolver pela CLI do Supabase. |
 | 16 | O jogador não deve ver o próprio personagem na aba Personagens. |
-| 17 | Um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **Proposta aprovada em 22/12/2026.** Das três regras em dúvida, o dono respondeu duas (linha 19); falta a da Estamina por ciclo. |
-| 18 | Revisar as listas de NPCs e os lugares onde se liga um personagem a outro, e ver se todos têm barra de busca e paginação. |
-| 19 | **Custo de Estamina das ações: vale a ficha V2, 100, 140 e 90.** **PM da classe Mágica: 4 por nível, contando o primeiro.** |
+| 17 | Um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **Proposta aprovada em 22/12/2026.** Das três regras em dúvida, o dono respondeu duas (linha 19); na terceira, a dos níveis depois de um reset, falta confirmar o número. |
+| 18 | Revisar as listas de NPCs e os lugares onde se liga um personagem a outro, e ver se todos têm barra de busca e paginação. **A aba Contas ganha a lista das contas cadastradas.** |
+| 19 | **Custo de Estamina das ações: vale a ficha V2, 100, 140 e 90.** **PM da classe Mágica: 4 por nível, contando o primeiro.** Sobre os níveis depois de um reset, o dono indicou que a Estamina e o PM deveriam contar os de todos os ciclos, como a Vida; falta ele confirmar o número (item 19). |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
@@ -67,19 +67,19 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - **8:** o campo abre em Visualizar quando já tem texto e em Editar quando está vazio.
 - **9:** o desenho sai nas duas eras (o castelo da medieval e o planeta com anel da cósmica).
 - **10:** some só o nível e a cor de ameaça do próprio PC; o número "Poder total" continua.
-- **11:** o familiar é um NPC com vínculo, e não um tipo novo de personagem (o motivo está no item). Só o mestre cria, liga, desfaz e apaga. Só NPC pode ser ligado, a um PC ou a outro NPC, a um só por vez; quem já é familiar não tem familiares. O medidor é um só, de 1 a 10; o jogador e o mestre ajustam, e o mestre é avisado quando o jogador muda. O medidor fica nas Relações do PC, e não na ficha do familiar; por isso o jogador continua podendo ajustá-lo. O medidor não muda nenhuma conta. O jogador do PC ligado lê tudo da ficha do familiar, menos as Notas do mestre e as Versões. O atalho só funciona com o PC vivo. O jogador não mexe nos itens do familiar. Se o PC morre, o familiar continua ligado a ele, só para leitura; se o PC é apagado, o familiar volta a ser um NPC comum. O familiar não fala no chat. A aba "Familiares" da ficha só aparece quando o personagem tem familiar.
+- **11:** o familiar é um NPC com vínculo, e não um tipo novo de personagem (o motivo está no item). Só o mestre cria, liga, desfaz e apaga. Só NPC pode ser ligado, a um PC ou a outro NPC, a um só por vez. O medidor é um só, de 1 a 10, e o mestre é avisado quando o jogador muda. O jogador do PC ligado lê tudo da ficha do familiar, menos as Notas do mestre. O atalho só funciona com o PC vivo. Se o PC morre, o familiar continua ligado a ele, só para leitura; se o PC é apagado, o familiar volta a ser um NPC comum. O familiar não fala no chat. A aba "Familiares" da ficha só aparece quando o personagem tem familiar.
 - **12:** Raça vale para PC, NPC e familiar, aparece como pílula ao lado da Classe e não dá bônus.
 - **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer.
 - **14:** o guia ganha um campo de hora, também opcional. O lembrete de 6 horas só sai para a sessão que o mestre escolheu avisar. As preferências valem por usuário; ligar o recebimento é por aparelho, e começa desligado, porque depende da permissão do celular. As chaves de cada assunto começam ligadas, e cada um desliga o que não quer. O mestre não recebe os avisos de sessão.
 - **15:** a notificação do chat diz quem enviou, sem o texto da mensagem. Quem não tem personagem vivo aparece com o nome do último personagem. Os 2 dias contam da hora em que a mensagem foi enviada. Na atualização, as mensagens antigas, que só têm o e-mail, são apagadas de uma vez.
 - **16:** vale só para a lista de Personagens. O PC morto do próprio jogador continua na aba Arquivados, que é onde ele revê a ficha antiga.
 - **17:** só o mestre vê o botão, em toda ficha (PC, NPC e, depois, familiar). A cola mostra a regra como está no código hoje.
-- **18:** a busca continua por nome, com 20 por página. A aba Contas ganha a lista das contas cadastradas (o dono não pediu; sem ela não há o que buscar ali). Na lista de relações da ficha, o campo de busca só aparece com mais de 8 relações.
-- **19:** depois de um reset, o PM da classe Mágica continua contando só os níveis do ciclo atual, como já é hoje e como a Estamina (é a regra que segue em aberto). O PM atual de quem tem valor gravado não muda sozinho. A ação puramente mágica continua custando 0.
+- **18:** a busca continua por nome, com 20 por página. Na lista de relações da ficha, o campo de busca só aparece com mais de 8 relações. A lista da aba Contas mostra o e-mail de cada conta e busca por ele.
+- **19:** o PM atual de quem tem valor gravado não muda sozinho. A ação puramente mágica continua custando 0. Se os níveis de todos os ciclos passarem a contar, o primeiro nível do PM da classe Mágica conta uma vez só, e não uma vez por ciclo.
 
 ## Ordem sugerida
 
-1. **Rápidos:** 19 (as duas regras de cálculo, já respondidas), 7 (dado e retrato), 10 (ameaça), 16 (próprio PC fora da lista), 9 (tirar castelo e planeta), 1 (ícone).
+1. **Rápidos:** 19 (as regras de cálculo que o dono respondeu), 7 (dado e retrato), 10 (ameaça), 16 (próprio PC fora da lista), 9 (tirar castelo e planeta), 1 (ícone).
 2. **Dados:** 13 (cria o diálogo de confirmação, que o 2 e o 11 também usam), 2 (arquivados), 12 (raça, depois que a F12.7 entrar).
 3. **Notificações e chat:** 15 (nome do personagem no chat; é pequeno e independente) e 14, depois do ícone (o ícone aparece na notificação, e no iPhone a notificação só funciona com o app instalado).
 4. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
@@ -406,6 +406,8 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - **Só o mestre altera a ficha do familiar** (revisto em 22/12/2026, por segurança). Antes o dono do PC também alterava.
 - O jogador do PC ligado **lê a ficha** do familiar e usa **o atalho de Vida, Estamina e PM**, por causa da dinâmica da mesa. Só isso.
 - Os outros jogadores veem um familiar como veem qualquer NPC: pelo que o mestre liberar.
+- **Quem já é familiar não tem familiares** (confirmado em 22/12/2026).
+- Confirmado em 22/12/2026: o jogador continua ajustando a afinidade; ele vê os itens do familiar, mas só o mestre mexe neles; as Versões do familiar ficam só com o mestre.
 - O familiar tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões.
 - O jogador vê os familiares numa aba "Familiares" no menu da ficha, ao lado de Resumo, Habilidades, Itens e as outras, **com o atalho para descontar Vida, Estamina e PM do familiar**.
 
@@ -479,7 +481,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
   - O jogador do PC ligado, a ficha inteira do familiar: atributos, recursos, energia, habilidades, itens e anotações, mesmo que o mestre não tenha liberado o NPC aos jogadores. Uma função nova, `eh_familiar_meu`, entra em `personagens_ler` e nas regras de leitura dessas tabelas.
   - Os outros jogadores veem o familiar como veem qualquer NPC: pelo que o mestre liberar (**decidido** em 22/12/2026).
   - As Notas do mestre continuam só do mestre. É onde ele guarda o que o jogador não deve saber.
-  - As Versões da ficha do familiar ficam só com o mestre (suposição): restaurar uma versão é alterar a ficha.
+  - As Versões da ficha do familiar ficam só com o mestre: restaurar uma versão é alterar a ficha.
 - **Links e Lore:** nada a fazer. O familiar aparece nos links por "/" como qualquer NPC, para quem pode vê-lo.
 - **Ameaça:** segue a regra de NPC (o mestre libera o nível de ameaça, se quiser).
 - **Itens do familiar:** quem mexe é o mestre. A entrega pelo mestre já funciona para NPC, e "Apagar" devolve ao armazém (item 13). O jogador vê os itens do familiar, mas não transfere, não reivindica, não ativa e não apaga. Saiu do plano a transferência entre o PC e os próprios familiares.
@@ -674,7 +676,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 ## 17. Botão "Cálculos": a cola das contas da ficha
 
-**Decidido:** um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **A proposta abaixo foi aprovada pelo dono em 22/12/2026.** Das três regras em dúvida, ele respondeu duas no mesmo dia (item 19); falta a da Estamina por ciclo.
+**Decidido:** um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **A proposta abaixo foi aprovada pelo dono em 22/12/2026.** Das três regras em dúvida, ele respondeu duas no mesmo dia (item 19); na terceira, a dos níveis depois de um reset, falta confirmar o número.
 
 **Onde está hoje:**
 - **A conta toda mora num lugar só:** `src/features/fichas/regras/`. Os números ficam em `tabelas.ts`; as regras, em `recursos.ts`, `passivos.ts`, `efeitos.ts`, `bonus.ts`, `maestrias.ts` e `aritmetica.ts`. `montarVisaoCalculo` junta tudo (`src/features/fichas/calculo.ts:215-287`).
@@ -689,7 +691,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 |---|---|---|
 | Multiplicador e bônus efetivo | Pelo dado do atributo: D4 ×1,30 e +1; D6 ×2,00 e +2; D8 ×2,60 e +2; D10 ×3,30 e +2; D12 ×3,90 e +3; D20 ×6,50 e +4; D100 ×13,00 e +20. O bônus efetivo só vale com maestria no atributo. | `regras/tabelas.ts:15-33`, `regras/passivos.ts:66-74` |
 | Vida máxima | Vida base + 200 (Físico) ou 75 (Mágico) por nível ganho + 500 a cada 100 de CON + 1.000 por reset. Os níveis dos ciclos anteriores contam. | `regras/recursos.ts:44-59` |
-| Estamina máxima | Estamina base + 50 (Físico) ou 40 (Mágico) por nível acima do 1º, **só do ciclo atual**, + 500 por reset. | `regras/recursos.ts:61-64` |
+| Estamina máxima | Estamina base + 50 (Físico) ou 40 (Mágico) por nível acima do 1º, **só do ciclo atual**, + 500 por reset. **O dono indicou que deveria contar todos os ciclos; ver o item 19.** | `regras/recursos.ts:61-64` |
 | PM máximo | INT + VON. A classe Mágica soma 4 por nível, contando o primeiro. **Hoje o código soma só acima do 1º; o item 19 corrige.** | `regras/recursos.ts:66-68` |
 | Carga | 75 kg a cada 100 de FOR. | `regras/passivos.ts:83` |
 | Velocidade | 4 m/s a cada 100 de AGI. | `regras/passivos.ts:84` |
@@ -720,7 +722,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - Testes: o texto montado bate com as tabelas e com uma ficha de exemplo; no E2E, o mestre abre uma ficha, aperta "Cálculos", vê a regra da Vida e a conta daquela ficha.
 
 **As três regras que estavam em dúvida** (marcadas como "a confirmar com o dono" em `plano/plano-reforma-ficha.md:221-227`):
-1. **Estamina por ciclo: segue em aberto.** A conta usa só os níveis do ciclo atual; a Vida usa os de todos os ciclos. É isso mesmo? Enquanto não houver resposta, a cola mostra a regra como está no código.
+1. **Níveis depois de um reset: o dono indicou todos os ciclos.** Hoje a Estamina e o PM da classe Mágica usam só os níveis do ciclo atual; a Vida usa os de todos. Em 22/12/2026 o dono disse que deveria ser de todos os ciclos. Falta ele confirmar o número, que muda bastante (item 19). Até lá, a cola mostra a regra como está no código.
 2. **Custo de Estamina das ações: respondido.** Vale a ficha V2: 100, 140 e 90. O código tem a metade; a correção é o item 19.
 3. **PM da classe Mágica: respondido.** 4 por nível, contando o primeiro. O código conta só acima do 1º; a correção é o item 19.
 
@@ -772,7 +774,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
   - os botões da peça `Paginacao`, em vez de repetidos.
 - **Filtro na aba NPCs:** "Todos | Liberados | Não liberados".
 - **Seletor de personagem com busca,** uma peça nova em `src/ui`: o mestre digita e escolhe. Cada linha mostra o nome, se é PC ou NPC e, depois do item 11, "ligado a Fulano". Mostra os primeiros resultados e pede para continuar digitando quando há mais. Funciona pelo teclado e segue o padrão de acessibilidade para esse tipo de campo (pesquisa, seção 12). Entra em "Relacionar com", no destino de item e, no item 11, em "ligar" e "passar o vínculo".
-- **Aba Contas:** a lista das contas cadastradas, com a mesma busca e paginação, abaixo do campo de cadastro. *Proposta:* o dono não pediu a lista, mas sem ela não há o que buscar nessa aba.
+- **Aba Contas:** a lista das contas cadastradas, com a mesma busca e paginação, abaixo do campo de cadastro. **Aprovado pelo dono em 22/12/2026.** Cada linha mostra o e-mail, que é o que a consulta já devolve (`listarJogadores`, `src/features/fichas/fichasMestre.ts:37-46`).
 - **Lista de relações da ficha:** passa a usar a mesma peça. Nela o campo de busca só aparece com mais de 8 relações, para não pesar numa ficha que tem 3.
 - **Aba Familiares do mestre (item 11):** já nasce com a peça: busca, paginação, contagem e busca por "ligado a".
 - Testes: unitários para a contagem, o texto extra e o seletor; E2E em que o mestre busca um NPC, abre a ficha, volta e encontra a busca como deixou, e em que ele acha um personagem digitando em "Relacionar com".
@@ -782,8 +784,6 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 **Esforço:** P a M. Não mexe no banco.
 
 **Depende de:** nada. Convém entrar antes do item 11, que usa a lista e o seletor.
-
-**Falta decidir:** se a aba Contas deve mesmo ganhar a lista das contas.
 
 ---
 
@@ -813,16 +813,27 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 - Playbook de importação e `plano-reforma-ficha.md`: trocar o texto e marcar as duas dúvidas como respondidas.
 - Testes: ajustar o caso da classe Mágica (nível 10: 305 + 40) e acrescentar o do nível 1 (305 + 4).
 
+**Terceira regra: quais níveis contam depois de um reset.** Em 22/12/2026 o dono indicou que a Estamina e o PM deveriam contar os níveis de todos os ciclos, como a Vida. **Falta ele confirmar o número,** porque a mudança é grande. Ela só entra na tarefa depois disso.
+- **Por que hoje é só o ciclo atual:** a ficha da Trafal marca 8.280 de Estamina (base 1.480, nível 127, 1 reset). Esse número só fecha contando os 126 níveis do ciclo atual: 1.480 + 50 × 126 + 500. A spec guarda isso como ponto a confirmar (decisão 108 e seção 16.2, `spec/spec-rpg-mvp-v1.39.md:1059` e `:1079`).
+- **A Vida já passou por isso:** a ficha marcava 30.900 e passou a 60.700 quando os 149 níveis do ciclo anterior entraram na conta (decisão 117, `:1060`).
+- **Contando todos os ciclos:** Estamina = base + 50 (Físico) ou 40 (Mágico) por nível ganho + 500 por reset, com os mesmos "níveis ganhos" da Vida (`niveisGanhos`, `recursos.ts:44-49`). Na Trafal: 1.480 + 50 × 275 + 500 = **15.730**, ou 7.450 a mais.
+- **Se o total de 8.280 é que está certo,** a saída é outra: a regra passa a contar todos os ciclos e o mestre baixa a Estamina base da ficha, que é digitada à mão.
+- **PM da classe Mágica:** 4 × (níveis ganhos + 1). Um Mágico de nível 10 com 1 reset teria 4 × 159 = 636 de PM por nível, em vez de 40.
+- Fichas sem reset não mudam.
+- A conta de níveis ganhos supõe que cada ciclo vai do nível 1 até o nível de reset. Só o primeiro reset foi conferido com uma ficha real (`spec/spec-rpg-mvp-v1.39.md:1080`).
+- **Onde mexer:** `recursos.ts:61-62` e `:67`; o teste da Trafal (`regras.test.ts:127-137`, 8.280 e a parcela de 6.300); na spec, a linha da Estamina na tabela de recursos (`:320`), a decisão 108 e o ponto da seção 16.2. As tarefas antigas de `plano/tarefas.md` que citam 8.280 ficam como histórico.
+
 **O que muda para quem já joga:**
 - **Toda ficha de classe Mágica ganha 4 de PM máximo.** Quem está com o PM "no máximo" acompanha. Quem tem um valor atual gravado fica como está, 4 abaixo do máximo novo.
 - Fichas de classe Física não mudam.
 - O custo de Estamina não muda nenhum número de ficha. Ele volta a aparecer quando a Cola de mesa voltar (item 17).
+- Se a terceira regra entrar: toda ficha com reset ganha Estamina máxima (50 ou 40 por nível dos ciclos anteriores), e as de classe Mágica ganham PM.
 
 **Pronto quando:** um Mágico de nível 1 tem INT + VON + 4 de PM máximo; a tabela de custos mostra 100, 140, 90 e 0; a spec, o playbook e os testes dizem o mesmo que o código.
 
 **Esforço:** P. Não mexe no banco.
 
-**Falta decidir:** a regra que continua aberta. Depois de um reset, a Estamina máxima conta só os níveis do ciclo atual (`recursos.ts:61-62`, marcado "a confirmar"), e o PM da classe Mágica também (`recursos.ts:67`). A Vida conta os níveis de todos os ciclos. Até o dono responder, o item 19 mantém os dois como estão.
+**Falta decidir:** o dono confirmar o número da terceira regra: contando todos os ciclos, a Estamina da Trafal passa de 8.280 para 15.730. Se ele preferir manter o total, ajusta a Estamina base da ficha. Até a resposta, a tarefa corrige só as duas primeiras regras.
 
 ---
 
@@ -841,13 +852,12 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 
 ## O que ainda depende do dono
 
-Ficaram duas perguntas em aberto: a regra dos níveis por ciclo (número 6 abaixo) e a lista da aba Contas (número 7). O resto fica com o dono dentro das próprias tarefas:
+Ficou uma pergunta em aberto: confirmar o número da regra dos níveis depois de um reset (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolher uma das 3 composições no rascunho.
 2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
-6. **Regras de cálculo (17 e 19):** dizer se, depois de um reset, a Estamina máxima e o PM da classe Mágica contam só os níveis do ciclo atual (como está hoje) ou os de todos os ciclos, como a Vida. Aprovar o texto novo da spec no item 19.
-7. **Listas (18):** dizer se a aba Contas deve ganhar a lista das contas cadastradas.
-8. Conferir as suposições do começo deste documento.
+6. **Regras de cálculo (19):** confirmar que, contando os níveis de todos os ciclos, a Estamina da Trafal passa de 8.280 para 15.730 (ou dizer que prefere ajustar a Estamina base da ficha). Aprovar o texto novo da spec.
+7. Conferir as suposições do começo deste documento.

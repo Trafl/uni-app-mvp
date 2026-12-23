@@ -381,8 +381,8 @@ Pedido do dono em 22/12/2026 (item 18 do plano): ver se toda lista de NPCs e tod
 - Ícone do app com o Sol e a Lua juntos, escolhido entre 3 rascunhos.
 - Notificação de sessão, separada do chat: leva o título do guia, a data e a hora; o guia continua só do mestre; o mestre escolhe se avisa; a data do guia é opcional; lembrete automático 6 horas antes; cada usuário configura em Sistema o que recebe (seção 10).
 - Chat com o nome do personagem no lugar do e-mail, e o mestre como "Mestre". O histórico do chat some do aparelho depois de 2 dias.
-- A aba que se chamava "Pets" passa a se chamar "Familiares" (seção 11). O jogador vê os familiares no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão. Só o mestre altera a ficha do familiar; o jogador lê e usa o atalho. Os outros jogadores veem um familiar como qualquer NPC.
-- Toda lista de personagens e todo lugar em que se escolhe um personagem devem ter busca e paginação (seção 12).
+- A aba que se chamava "Pets" passa a se chamar "Familiares" (seção 11). O jogador vê os familiares no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão. Só o mestre altera a ficha do familiar; o jogador lê e usa o atalho. Os outros jogadores veem um familiar como qualquer NPC. Quem já é familiar não tem familiares.
+- Toda lista de personagens e todo lugar em que se escolhe um personagem devem ter busca e paginação (seção 12). A aba Contas ganha a lista das contas cadastradas.
 - O jogador não vê o próprio PC na aba Personagens.
 - Um botão "Cálculos" na ficha abre a cola das contas automáticas, para o mestre consultar enquanto cria um personagem ou NPC. Proposta aprovada.
 
