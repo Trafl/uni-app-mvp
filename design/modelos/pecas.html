@@ -97,7 +97,10 @@
         var(--fundo);
       image-rendering: pixelated;
     }
+    .cena--mostra { margin: 0 0 12px; }
+    .dialogo__caixa { margin-bottom: 12px; }
     @media (min-width: 900px) {
+      .cena--mostra { margin: 0 0 12px; }
       .pecas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pecas__larga { grid-column: 1 / -1; }
     }
@@ -369,6 +372,38 @@
         <p class="peca__nota">
           Retrato apagado com a caveira no canto (<code>.retrato--morto</code>) e a palavra "Morto" ao lado do nome:
           a marca nunca depende só da imagem. Vale na ficha e na aba Arquivados. Tarefa F17.1.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-dialogo">
+        <h2 class="titulo" id="p-dialogo">Diálogo de confirmação</h2>
+        <div class="moldura dialogo__caixa">
+          <h3 class="titulo">Apagar Espada do Alvorecer?</h3>
+          <p>
+            O item sai da sua ficha e volta para o armazém do mestre. Para pegar de volta, use o ID
+            <code>K7M2Q9XA4T</code>.
+          </p>
+          <div class="dialogo__botoes">
+            <button type="button" class="botao botao--secundario">Cancelar</button>
+            <button type="button" class="botao botao--perigo">Apagar</button>
+          </div>
+        </div>
+        <p class="peca__nota">
+          Toda exclusão pede confirmação no visual do app (<code>.dialogo</code>, com <code>&lt;dialog&gt;</code>
+          nativo): foco preso, Esc fecha e o botão perigoso fica em vermelho. O modelo de Itens abre um de verdade.
+          Tarefas F17.5, F17.1 e F17.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-cena">
+        <h2 class="titulo" id="p-cena">Cena da aba</h2>
+        <div class="cena cena--mostra" style="--cena: url('arte/cena-itens.png')">
+          <div class="cena__arte" role="img" aria-label="Baú aberto com ouro, velas, cristais e uma poção"></div>
+        </div>
+        <p class="peca__nota">
+          A cena de cada aba fica numa faixa no alto, atrás do título (<code>.cena</code>), e numa peça de canto
+          (<code>.cena-canto</code>): inteira no computador, bem fraca no fim da página no celular. O desenho daqui
+          é marcação: a arte de verdade vem do roteiro de fundos. A Ficha não tem cena. Tarefa F16.7.
         </p>
       </section>
 

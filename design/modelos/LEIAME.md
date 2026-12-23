@@ -12,15 +12,16 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto e céu | F16.4, F16.6, F16.7, F17.1, F17.3 | as peças da Ficha foram aprovadas com ela; corações e marca de morto esperam os modelos de Familiares e Arquivados |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5 | as peças da Ficha foram aprovadas com ela; corações e marca de morto esperam os modelos de Familiares e Arquivados |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
 | `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
+| `itens.html` | Aba Itens do jogador: cena no alto e peça de canto (desenho de marcação), lista com o botão Apagar e a confirmação, descrição com Editar e Visualizar | F16.7, F17.5, F16.9 | espera aprovação |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
 
-Próximos modelos, na ordem combinada: Itens (com a faixa do alto e a peça de canto da cena), e depois Familiares, Arquivados, Chat e Notificações.
+Próximos modelos, na ordem combinada: Familiares, Arquivados, Chat e Notificações.
 
 ## O que é proposta nova
 
@@ -32,6 +33,10 @@ Próximos modelos, na ordem combinada: Itens (com a faixa do alto e a peça de c
 - **Moldura** em 9 fatias com filigrana e joia nos cantos, igual em todas as eras por enquanto.
 - **Céu mais vivo** (`ceu.html`, opção 3; escolhido pelo dono): nuvens de luz em pixel, mais estrelas ao fundo, duas camadas piscando e uma estrela cadente de vez em quando. Todos os modelos usam esse céu; a opção 2 é o que a Ficha tinha quando foi aprovada.
 - **Energia em movimento** (`energia.html`): planetas girando em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s e um traço de luz nas órbitas acesas. Tudo em CSS; parado com "reduzir movimento" e no modo sóbrio.
+- **Cena da aba** (`.cena` e `.cena-canto`, em `itens.html`): faixa de 124 px no alto no celular (196 px no computador), atrás do título, com a arte encostada à direita e esfumada à esquerda e embaixo; e peça de canto, inteira no computador e bem fraca no fim da página no celular.
+- **Diálogo de confirmação** (`.dialogo`): `<dialog>` nativo com a moldura; o foco começa no botão seguro e o perigoso fica em vermelho.
+- **Itens no computador em duas colunas:** o formulário à esquerda e a lista à direita (hoje é uma coluna só).
+- **Ações do item:** o menu "⋯" fica na linha do nome; Desativar, Transferir e Apagar ficam embaixo, numa linha (hoje ficam todos ao lado do nome).
 - **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
 ## Decisões do dono sobre o modelo (23/12/2026)
@@ -45,6 +50,8 @@ Próximos modelos, na ordem combinada: Itens (com a faixa do alto e a peça de c
 
 - O **retrato** é um boneco genérico.
 - Os **números** da ficha são de exemplo.
+- A **cena** e a **peça de canto** de Itens (baú, velas, cristais e poção) são desenhos de marcação feitos por script: mostram o lugar e o tamanho. A arte de verdade vem da IA, pelo roteiro de fundos (F16.7).
+- Os **itens** da lista e as imagens deles (espadas cruzadas e poção) são de exemplo.
 - Em `energia.html`, um script pequeno liga os campos ao desenho só para o modelo responder; no app isso é do componente. A conta que clareia a cor escura é um exemplo: a definitiva é da F16.11.
 
 ## Refazer a arte

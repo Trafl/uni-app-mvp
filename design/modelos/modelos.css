@@ -596,11 +596,108 @@ a { color: var(--lua-300); }
   height: 48px;
 }
 
+/* ---------- cena da aba: faixa do alto e peça de canto (F16.7) ---------- */
+
+/* A faixa fica atrás do título da aba. A arte (--cena) encosta na direita e no pé,
+   a 2x no celular e a 3x no computador, e se esfuma à esquerda e embaixo. */
+.cena {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: flex-end;
+  height: 124px;
+  margin: 0 calc(-1 * var(--margem-tela)) 16px;
+  padding: 0 var(--margem-tela) 8px;
+}
+.cena .titulo {
+  margin-bottom: 0;
+  text-shadow: 0 2px 0 var(--noite-950), 0 0 12px var(--noite-950);
+}
+.cena__arte {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cena) right bottom / auto 128px no-repeat;
+  image-rendering: pixelated;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(0deg, transparent, #000 18%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(0deg, transparent, #000 18%);
+  mask-composite: intersect;
+}
+.cena__aviso {
+  position: absolute;
+  top: 10px;
+  left: var(--margem-tela);
+  color: var(--texto-suave);
+  font-size: 0.6875rem;
+}
+
+/* Peça de canto (--canto): bem fraca no fim da página no celular, inteira no computador. */
+.cena-canto {
+  height: 112px;
+  background: var(--canto) center bottom / auto 112px no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.35;
+}
+
+/* No tablet a peça de canto já aparece inteira. */
+@media (min-width: 600px) {
+  .cena-canto { opacity: 1; }
+}
+
+@media (min-width: 900px) {
+  .cena {
+    height: 196px;
+    margin: 0 -32px 20px;
+    padding: 0 32px 12px;
+  }
+  .cena__arte { background-size: auto 192px; }
+  .cena__aviso { left: 32px; }
+  .cena-canto {
+    height: 168px;
+    background-size: auto 168px;
+  }
+}
+
+/* ---------- diálogo de confirmação (F17.5) ---------- */
+
+.dialogo {
+  width: min(440px, calc(100vw - 2 * var(--margem-tela)));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  overflow: visible;
+}
+.dialogo::backdrop { background: rgba(5, 4, 14, 0.74); }
+.dialogo__caixa { background-color: var(--noite-900); }
+.dialogo__caixa p { margin-bottom: 10px; }
+.dialogo__caixa code {
+  color: var(--sol-300);
+  font-size: 0.9375rem;
+}
+.dialogo__aviso { color: var(--aviso-claro); }
+.dialogo__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
 /* ---------- modo sóbrio e pouco movimento ---------- */
 
 /* O modo sóbrio tira a arte e deixa cor, letra e medidas (abra a página com #sobrio). */
 html[data-sobrio='true'] .ceu { background: var(--fundo); }
 html[data-sobrio='true'] .ceu__cadente { display: none; }
+html[data-sobrio='true'] .cena {
+  height: auto;
+  padding-top: 24px;
+}
+html[data-sobrio='true'] .cena__arte,
+html[data-sobrio='true'] .cena__aviso,
+html[data-sobrio='true'] .cena-canto { display: none; }
 html[data-sobrio='true'] .ceu::before,
 html[data-sobrio='true'] .ceu::after,
 html[data-sobrio='true'] .ceu > i,

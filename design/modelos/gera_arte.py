@@ -10,7 +10,8 @@ image-rendering: pixelated. Com a pasta opcional, grava também uma folha
 ampliada, só para conferir o desenho.
 
 As formas usam as primitivas de design/pixel/gera_icones_v2.py e as cores dos
-tokens do app. As cenas de fundo não saem daqui: vêm do playbook de fundos (F16.7).
+tokens do app. As cenas de fundo de verdade não saem daqui: vêm do playbook de
+fundos (F16.7). A cena da aba Itens que está aqui é só marcação de lugar e tamanho.
 """
 import math
 import os
@@ -34,6 +35,13 @@ FAMILIAS = {"sol": SOL, "lua": LUA, "vida": VIDA, "pm": PM, "perigo": PERIGO}
 OSSO = {"o": "#2A2440", "b": "#E6E0F5", "s": "#B7AED6", "h": "#FFFFFF"}
 PANO = {"o": "#1C1248", "b": "#3B2C8F", "s": "#2A1F55", "h": "#5A3FC2"}
 OURO, OURO_CLARO, OURO_ESCURO = "#F5A623", "#FFD27A", "#B8560F"
+# só da cena de marcação
+MADEIRA = {"o": "#2B1408", "b": "#8A4B1F", "s": "#5E2F10", "h": "#C27A3A"}
+PEDRA = {"o": "#120E2A", "b": "#2A1F55", "s": "#1C1640", "h": "#3B2C7A"}
+CERA = {"o": "#4A3F6B", "b": "#F4F0FF", "s": "#B7AED6", "h": "#FFFFFF"}
+CRISTAL = {"o": "#1C1248", "b": "#C4B5FF", "s": "#8B6CFF", "h": "#FFFFFF"}
+LUZ_OURO = ["#F5A6231F", "#F5A62338", "#FFD27A55", "#FFD27A7A"]
+LUZ_LUA = ["#8B6CFF1F", "#8B6CFF38", "#C4B5FF4D"]
 
 
 class Tela:
@@ -289,6 +297,140 @@ def nebulosa(tons, semente):
     return t
 
 
+# ---------- cena de marcação da aba Itens (F16.7) ----------
+
+def luzes(t, fontes):
+    """Clarões pontilhados; em cada pixel vale a fonte mais forte ali.
+
+    Cada fonte é (x, y, raio, tons), com os tons do mais fraco ao mais forte.
+    """
+    for y in range(t.altura):
+        for x in range(t.largura):
+            forca, tons = max(((1 - math.hypot(x + 0.5 - cx, y + 0.5 - cy) / raio, tons)
+                               for cx, cy, raio, tons in fontes), key=lambda par: par[0])
+            if forca <= 0:
+                continue
+            nivel = int(forca * len(tons) + (BAYER[y % 4][x % 4] + 0.5) / 16)
+            if nivel > 0:
+                t.px[y][x] = tons[min(nivel, len(tons)) - 1]
+
+
+def vela(t, x, base, altura):
+    """Vela de 5 px de largura, apoiada em `base`, com a chama acesa."""
+    topo = base - altura
+    t.sombreado(rect(x, topo, x + 5, base), CERA)
+    for dx, dy, cor in ((2, -5, OURO), (1, -4, OURO), (2, -4, OURO_CLARO), (3, -4, OURO),
+                        (1, -3, OURO), (2, -3, "#FFF6D8"), (3, -3, OURO),
+                        (2, -2, OURO_CLARO), (2, -1, "#4E2606")):
+        t.ponto(x + dx, topo + dy, cor)
+
+
+def cristal(t, x, base, largura, altura, paleta, inclina=0):
+    """Cristal facetado: ponta em cima e ombros a dois terços da altura."""
+    ombro = base - altura * 0.62
+    forma = poli([(x, base), (x - 1 + inclina * 0.6, ombro), (x + largura / 2 + inclina, base - altura),
+                  (x + largura + 1 + inclina * 0.6, ombro), (x + largura, base)])
+    t.sombreado(forma, paleta)
+    if largura >= 7:
+        # faceta clara, do ombro para baixo
+        coluna = int(x + largura / 2 + inclina * 0.3) - 1
+        for y in range(int(ombro) + 2, base - 2):
+            t.ponto(coluna, y, paleta["h"])
+
+
+def pocao(t, x, base):
+    """Frasco de poção com rolha, 11 px de largura."""
+    t.sombreado(uniao(circ(x + 5.5, base - 5.5, 5.5), rect(x + 4, base - 14, x + 7, base - 8)), VIDA)
+    t.sombreado(rect(x + 3, base - 16, x + 8, base - 13), MADEIRA)
+    t.ponto(x + 3, base - 7, "#FFFFFF")
+
+
+def moedas(t, pontos):
+    for x, y in pontos:
+        for dx in range(3):
+            t.ponto(x + dx, y, OURO_CLARO)
+            t.ponto(x + dx, y + 1, OURO_ESCURO)
+
+
+def bau(t, x, base):
+    """Baú aberto de 46 px de largura, com o ouro passando da borda."""
+    t.sombreado(poli([(x + 1, base - 18), (x + 45, base - 18), (x + 42, base - 38), (x + 4, base - 38)]), MADEIRA)
+    # forro da tampa e friso dourado
+    t.chapado(poli([(x + 5, base - 20), (x + 41, base - 20), (x + 39, base - 35), (x + 7, base - 35)]), "#3A1230")
+    t.chapado(rect(x + 6, base - 36, x + 40, base - 35), OURO)
+    monte = uniao(circ(x + 12, base - 20, 5), circ(x + 23, base - 22, 6.5), circ(x + 34, base - 20, 5.5),
+                  rect(x + 5, base - 21, x + 41, base - 16))
+    t.sombreado(monte, SOL)
+    for dx, dy in ((10, -22), (21, -25), (32, -22), (27, -20), (16, -19)):
+        t.ponto(x + dx, base + dy, "#FFF6D8")
+    t.sombreado(rect(x, base - 18, x + 46, base), MADEIRA)
+    t.chapado(rect(x + 1, base - 9, x + 45, base - 8), MADEIRA["s"])
+    # ferragens douradas e fechadura
+    for x0 in (x + 6, x + 36):
+        t.chapado(rect(x0, base - 17, x0 + 4, base - 1), OURO)
+        t.chapado(rect(x0, base - 17, x0 + 1, base - 1), OURO_CLARO)
+        t.chapado(rect(x0 + 3, base - 17, x0 + 4, base - 1), OURO_ESCURO)
+    t.chapado(rect(x + 1, base - 17, x + 45, base - 15), OURO)
+    t.chapado(rect(x + 1, base - 17, x + 45, base - 16), OURO_CLARO)
+    t.sombreado(rect(x + 20, base - 13, x + 26, base - 6), SOL)
+    t.chapado(rect(x + 22, base - 11, x + 24, base - 8), "#4E2606")
+
+
+def cena_itens():
+    """Cena de marcação da aba Itens, era medieval: baú aberto, cristais e velas.
+
+    Só mostra o lugar e o tamanho da faixa do alto. A arte de verdade vem da IA,
+    pelo playbook de fundos (F16.7).
+    """
+    t = Tela(200, 64)
+    base = 56
+    luzes(t, [(129, base - 24, 36, LUZ_OURO), (88.5, base - 22, 11, LUZ_OURO),
+              (96.5, base - 16, 9, LUZ_OURO), (174, base - 22, 22, LUZ_LUA)])
+    # chão de pedra, de fora a fora
+    t.sombreado(rect(0, base, 200, 64), PEDRA, fora=True)
+    for x0 in range(6, 200, 23):
+        t.chapado(rect(x0, base + 2, x0 + 1, 64), PEDRA["o"])
+    # nada à esquerda do x 80: ali fica o título da aba
+    vela(t, 86, base, 18)
+    vela(t, 94, base, 12)
+    bau(t, 106, base)
+    cristal(t, 157, base, 5, 14, LUA, inclina=-1)
+    cristal(t, 164, base, 9, 34, LUA)
+    cristal(t, 176, base, 7, 22, CRISTAL, inclina=2)
+    pocao(t, 187, base)
+    moedas(t, [(81, base - 2), (101, base - 2), (153, base - 2)])
+    for cx, cy in ((119.5, 11.5), (147.5, 7.5), (186.5, 24.5)):
+        t.chapado(estrela4(cx, cy, 2.6, 0.6), "#FFF6D8")
+    for x, y, cor in ((133, 6, "#FFE7A8"), (160, 18, "#C4B5FF"), (176, 10, "#C4B5FF"), (108, 20, "#FFE7A8")):
+        t.ponto(x, y, cor)
+    return t
+
+
+def canto_itens():
+    """Peça de canto da aba Itens (marcação): cristais, vela e moedas num monte de pedra."""
+    t = Tela(80, 56)
+    base = 48
+    luzes(t, [(41, base - 18, 26, LUZ_LUA), (18.5, base - 16, 10, LUZ_OURO)])
+    t.sombreado(intersecao(circ(40, base + 86, 90), rect(0, base - 2, 80, 56)), PEDRA, fora=True)
+    vela(t, 16, base + 1, 12)
+    cristal(t, 27, base + 1, 6, 16, LUA, inclina=-2)
+    cristal(t, 36, base, 10, 36, LUA)
+    cristal(t, 48, base, 8, 24, CRISTAL, inclina=2)
+    cristal(t, 59, base + 1, 5, 12, LUA, inclina=2)
+    moedas(t, [(8, base + 1), (66, base), (23, base + 4)])
+    t.chapado(estrela4(54.5, 9.5, 2.6, 0.6), "#FFF6D8")
+    t.ponto(30, 14, "#C4B5FF")
+    t.ponto(64, 24, "#FFE7A8")
+    return t
+
+
+def item_pocao():
+    """Imagem de marcação de um item, para o modelo não depender de foto de ninguém."""
+    t = Tela(24, 24)
+    pocao(t, 6, 21)
+    return t
+
+
 def slug(nome):
     sem_acento = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode("ascii")
     return "-".join("".join(c if c.isalnum() else " " for c in sem_acento.lower()).split())
@@ -310,6 +452,9 @@ def pecas():
     }
     arte["nebulosa-lua"] = nebulosa(["#120E2A", "#1A1440", "#241B55", "#30246E"], 5)
     arte["nebulosa-sol"] = nebulosa(["#150D20", "#201226", "#2E1929", "#40222A"], 9)
+    arte["cena-itens"] = cena_itens()
+    arte["canto-itens"] = canto_itens()
+    arte["item-pocao"] = item_pocao()
     arte["estrela-polar-p"] = estrela_polar(11)
     arte["estrela-polar-mini"] = estrela_polar(9)
     arte["reset"] = reset(True)
@@ -332,7 +477,7 @@ def pecas():
 
 def previa(arte, caminho):
     """Folha ampliada, sobre o fundo do app, só para conferir o desenho."""
-    ordem = ["nebulosa-lua", "nebulosa-sol", "moldura", "estrela-polar", "estrela-polar-p", "estrela-polar-mini",
+    ordem = ["cena-itens", "canto-itens", "nebulosa-lua", "nebulosa-sol", "moldura", "estrela-polar", "estrela-polar-p", "estrela-polar-mini",
              "reset", "reset-apagado", "frasco-vida", "frasco-sol", "frasco-pm", "frasco-perigo",
              "icone-familiares-lua", "icone-familiares-sol", "icone-pm", "estandarte-sol",
              "estandarte-lua", "caveira", "coracao", "coracao-vazio", "retrato"]

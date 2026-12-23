@@ -313,6 +313,8 @@ Os painéis ficam por cima, quase opacos, para o texto manter 4,5:1.
 
 **Céu escolhido (23/12/2026):** entre as opções de `design/modelos/ceu.html`, o dono escolheu a mais viva: nuvens de luz em pixel (a nebulosa), três camadas de estrelas, duas delas piscando, e uma estrela cadente de vez em quando. É a referência do céu da F16.7, e os modelos já usam esse céu.
 
+**Modelo da cena (23/12/2026):** `design/modelos/itens.html` mostra a faixa do alto (124 px no celular, 196 px no computador) e a peça de canto, com um desenho de marcação no lugar da arte. Espera a aprovação do dono.
+
 ---
 
 ## 7. Enquadramento: dado "D4" cortado e retrato torto
@@ -357,6 +359,8 @@ Sem decisão pendente. São dois defeitos de CSS.
 - Testes unitários do componente e ajuste dos E2E que procuram a "Prévia".
 
 **Pronto quando:** todo campo de markdown do app tem os mesmos dois botões e nenhum mostra escrita e prévia ao mesmo tempo.
+
+**Modelo (23/12/2026):** a barra "Editar | Visualizar" aparece na descrição do item, em `design/modelos/itens.html`.
 
 **Esforço:** M.
 
@@ -558,6 +562,8 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 **Pronto quando:** o jogador apaga um item, ele aparece no armazém do mestre e pode ser pego de volta pelo ID; o mestre apaga de vez no armazém; toda exclusão pede confirmação no visual do app.
 
 **Esforço:** M.
+
+**Modelo (23/12/2026):** o botão "Apagar" e o diálogo de confirmação, com o texto acima, estão em `design/modelos/itens.html`; o diálogo também está na folha de peças. Espera a aprovação do dono.
 
 ---
 
@@ -869,7 +875,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
-2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Faltam os de Itens, Familiares, Arquivados, Chat e Notificações, um por vez.
+2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). Os modelos da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) e de Itens (`design/modelos/itens.html`) estão prontos e esperam a sua aprovação. Faltam os de Familiares, Arquivados, Chat e Notificações, um por vez.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
