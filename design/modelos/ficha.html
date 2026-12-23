@@ -24,7 +24,8 @@
         'recursos recursos'
         'ajuste ajuste';
       gap: 14px;
-      margin-top: -18px;
+      /* Sem cena no alto: só o céu. O espaço de cima é para o estandarte. */
+      margin-top: 26px;
     }
     .cabecalho .retrato { grid-area: retrato; }
     /* O estandarte da facção fica pendurado na moldura. */
@@ -65,16 +66,6 @@
       font-size: 1.125rem;
       color: var(--texto);
     }
-    .ameaca {
-      border-color: var(--ameaca-equilibrado);
-      color: var(--ameaca-equilibrado-claro);
-    }
-    .ameaca::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      background: var(--ameaca-equilibrado);
-    }
     .cabecalho__recursos {
       grid-area: recursos;
       display: flex;
@@ -104,7 +95,7 @@
       gap: 8px;
     }
 
-    /* Sem a cena e sem o estandarte, o cabeçalho desce e a facção vira texto. */
+    /* Sem o estandarte, a facção vira texto e o cabeçalho sobe. */
     html[data-sobrio='true'] .cabecalho { margin-top: 16px; }
     html[data-sobrio='true'] .cabecalho__identidade { padding-right: 0; }
     html[data-sobrio='true'] .ajuste { margin-right: 0; }
@@ -188,7 +179,7 @@
           'retrato poder recursos'
           'ajuste ajuste ajuste';
         gap: 10px 24px;
-        margin-top: -30px;
+        margin-top: 36px;
         padding: 22px 148px 22px 24px;
       }
       .cabecalho__estandarte {
@@ -259,8 +250,6 @@
   </nav>
 
   <main class="pagina">
-    <div class="cena cena--ficha" aria-hidden="true"></div>
-
     <header class="cabecalho moldura">
       <img class="cabecalho__estandarte px so-com-arte" src="arte/estandarte-sol.png" alt="Facção: Solares" />
 
@@ -278,10 +267,8 @@
         </span>
       </div>
 
-      <p class="cabecalho__poder">
-        Poder total <strong>2.924</strong>
-        <span class="pilula ameaca">Equilibrado</span>
-      </p>
+      <!-- Só o número: o PC não vê o próprio nível de ameaça (F17.2). -->
+      <p class="cabecalho__poder">Poder total <strong>2.924</strong></p>
 
       <div class="cabecalho__recursos">
         <div class="frasco frasco--vida" style="--nivel: 72; --antes: 86">
@@ -495,7 +482,7 @@
     </div>
 
     <p class="nota-modelo">
-      Modelo parado da F16.4: os números são de exemplo, o retrato e a cena são desenhos de marcação.
+      Modelo parado da F16.4: os números são de exemplo e o retrato é um desenho de marcação.
       Energia e Liberação da ficha seguem o mesmo padrão de painel.
     </p>
   </main>

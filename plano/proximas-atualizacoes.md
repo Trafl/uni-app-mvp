@@ -291,7 +291,7 @@ Os painéis ficam por cima, quase opacos, para o texto manter 4,5:1.
 
 | Aba | Era medieval | Era cósmica |
 |---|---|---|
-| Ficha | Horizonte com castelo, o Sol nascendo e a Lua crescente (o topo do exemplo) | Horizonte de um planeta com anéis, com o Sol e a Lua no céu |
+| Ficha | Por definir. O dono não gostou do castelo com o Sol e a Lua, visto no modelo de 23/12/2026. Até lá, só o céu | Por definir, junto com a medieval. Até lá, só o céu |
 | Itens e Armazém | Baú aberto brilhando, cristais e velas; no Armazém, sala com armaduras e baús | Compartimento de carga com caixas luminosas e trajes |
 | Conhecimentos | Estante e luneta | Observatório com telescópio |
 | Chat | Fogueira sob as estrelas | Mesa de comunicação com hologramas |
@@ -301,7 +301,7 @@ Os painéis ficam por cima, quase opacos, para o texto manter 4,5:1.
 | Lore e Guia (mestre) | Mapa antigo e globo | Mapa estelar |
 | Sistema | Só o céu | Só o céu |
 
-**Ordem da arte:** primeiro Ficha e Itens na era medieval (as duas do exemplo), para validar o caminho inteiro; depois as outras abas; por fim o conjunto da era cósmica.
+**Ordem da arte:** primeiro Itens na era medieval (a do exemplo), para validar o caminho inteiro; a Ficha fica só com o céu até o dono escolher a cena dela; depois as outras abas; por fim o conjunto da era cósmica.
 
 **Pronto quando:** o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 
@@ -385,6 +385,8 @@ Sem decisão pendente. São dois defeitos de CSS.
 - A RPC `cor_ameaca` (`20261212100500_funcoes_operacao.sql:217`) usa o PC ativo do jogador como referência: o próprio PC é comparado com ele mesmo e sempre dá "Equilibrado".
 
 **Como fazer:** em `FichaCompleta`, o brasão e o nível só aparecem para o mestre ou quando a ficha não é o PC de quem está vendo; em `AbaPersonagensJogador`, o chip some no PC do próprio jogador. O "Poder total" continua (suposição). Teste E2E com o jogador.
+
+**Reforçado em 23/12/2026:** o dono viu "Equilibrado" no modelo da Ficha e pediu para tirar; o PC não precisa ver isso. O modelo (`design/modelos/ficha.html`) mostra só o "Poder total".
 
 **Pronto quando:** o jogador não vê cor nem nível de ameaça no próprio PC, em nenhuma tela; continua vendo nos outros; o mestre vê tudo.
 
@@ -487,7 +489,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - **Ameaça:** segue a regra de NPC (o mestre libera o nível de ameaça, se quiser).
 - **Itens do familiar:** quem mexe é o mestre. A entrega pelo mestre já funciona para NPC, e "Apagar" devolve ao armazém (item 13). O jogador vê os itens do familiar, mas não transfere, não reivindica, não ativa e não apaga. Saiu do plano a transferência entre o PC e os próprios familiares.
 - **Quando o PC morre:** o familiar continua ligado a ele; o jogador segue lendo, mas o atalho para de funcionar. O mestre pode passar o vínculo para outro ou desfazer. **Quando o PC é apagado:** o vínculo some e o familiar volta a ser um NPC comum.
-- **Ícone:** não é uma pata, porque familiar não é só bicho. Sugestão: duas estrelas ligadas por uma órbita, uma maior e uma companheira, em pixel art. Combina com o céu do app.
+- **Ícone:** não é uma pata, porque familiar não é só bicho (o dono reforçou em 23/12/2026: nada de patinha de pet). Sugestão: duas estrelas ligadas por uma órbita, uma maior e uma companheira, em pixel art. Combina com o céu do app. Desenho em `design/modelos/arte/icone-familiares-lua.png` e `-sol.png`, mostrado em `design/modelos/pecas.html`.
 - `preferencias_layout.aba` só precisa aceitar o nome da aba nova se o app gravar layout para ela. A spec ganha uma seção de familiares (precisa da aprovação do dono, pela regra do projeto).
 - Testes SQL: jogador não liga nem desfaz vínculo; o jogador do PC ligado lê a ficha inteira do familiar e **não consegue alterar nada nela** (atributos, nível, habilidades, itens, anotações, nem os valores atuais direto na tabela); pela função do atalho ele muda só Vida, Estamina e PM; outro jogador não lê além do liberado e não usa o atalho; com o PC morto, o atalho recusa; familiar de NPC, só o mestre ajusta; NPC não pode ser ligado a si mesmo nem a quem já é familiar; ao apagar o PC, o familiar volta a ser NPC. E2E: o mestre liga um NPC ao PC com nota e afinidade; o jogador abre a aba Familiares, vê os corações, desconta Vida pelo atalho, muda a afinidade, abre a ficha do familiar e não encontra nenhum campo editável; o mestre desfaz o vínculo e a aba some.
 

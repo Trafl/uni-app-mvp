@@ -84,15 +84,6 @@ a { color: var(--lua-300); }
   padding: 0 var(--margem-tela) 104px;
 }
 
-/* A cena da aba fica na faixa do alto, presa à direita; o conteúdo começa sobre o chão dela. */
-.cena {
-  height: 124px;
-  margin: 0 calc(-1 * var(--margem-tela));
-  background: right bottom / 480px 144px no-repeat;
-  image-rendering: pixelated;
-}
-.cena--ficha { background-image: url('arte/cena-ficha.png'); }
-
 .lateral { display: none; }
 
 .inferior {
@@ -174,11 +165,6 @@ a { color: var(--lua-300); }
   }
 
   .pagina { padding: 0 32px 56px; }
-  .cena {
-    height: 188px;
-    margin: 0 -32px;
-    background-size: 720px 216px;
-  }
 }
 
 /* ---------- painel com moldura ---------- */
@@ -582,7 +568,6 @@ html[data-sobrio='true'] .ceu { background: var(--fundo); }
 html[data-sobrio='true'] .ceu::before,
 html[data-sobrio='true'] .ceu::after,
 html[data-sobrio='true'] .ceu > i,
-html[data-sobrio='true'] .cena,
 html[data-sobrio='true'] .titulo::before,
 html[data-sobrio='true'] .botao--estrela::before,
 html[data-sobrio='true'] .so-com-arte { display: none; }

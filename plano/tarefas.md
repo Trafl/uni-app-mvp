@@ -745,7 +745,7 @@ Pedido do dono em 20/12/2026.
 - [ ] **F16.4** ⚠ Direção visual em pixel art: rascunho da Ficha e moldura nova (item 3).
   - *Escopo:* rascunho da Ficha em HTML (`design/`), a 390 px e no desktop, com a moldura de filigrana, a estrela de 4 pontas nos títulos, os botões e uma cena de fundo. Depois de aprovado: as cores fixas viram tokens (um componente de `src/ui` por vez), a moldura entra pelo `gera_eras.py` e o ícone `estrela-polar` entra nos títulos de `Secao` e nos botões principais. O modo sóbrio continua desligando ornamentos e movimento.
   - *Depende de você:* aprovar o rascunho antes de a mudança se espalhar.
-  - *Situação:* rascunho pronto em 23/12/2026, em `design/modelos/` (`index.html` mostra a Ficha a 390 px e no computador; `pecas.html` é a folha de peças, que já traz o frasco da F16.6, o céu da F16.7, a marca de morto da F17.1 e os corações da F17.3). A cena do alto e o retrato são desenhos de marcação. **Aguarda a aprovação do dono**; nada mudou no app.
+  - *Situação:* rascunho pronto em 23/12/2026, em `design/modelos/` (`index.html` mostra a Ficha a 390 px e no computador; `pecas.html` é a folha de peças, que já traz o frasco da F16.6, o céu da F16.7, a marca de morto da F17.1 e os corações da F17.3). O retrato é um desenho de marcação. Ajustes pedidos pelo dono em 23/12/2026: sai o castelo com o Sol e a Lua do alto (fica só o céu; a cena da Ficha está por definir), sai o "Equilibrado" da ficha do PC (F17.2) e o ícone de Familiares passa a ser duas estrelas ligadas por uma órbita, não uma pata. **Aguarda a aprovação do dono**; nada mudou no app.
   - *Pronto quando:* a Ficha aprovada no rascunho está igual no app a 390 px, com contraste de 4,5:1 no texto e sem rolagem lateral; depois, tela por tela.
 
 - [ ] **F16.5** Energia em movimento (item 4a).
@@ -758,7 +758,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.7** ⚠ Céu estrelado e cenas de fundo por aba e por era (item 6).
   - *Escopo:* céu gerado por script, com 3 camadas de estrelas que não repetem em grade e uma nebulosa, no lugar dos 5 pontinhos de hoje. Estrutura de cena por aba e por era (faixa no alto e peça de canto), carregada só quando a aba abre. Playbook de fundos (`design/fundos/playbook-fundos.md`) e script que ajusta cada cena (grade de pixel, paleta do app, WebP de até 60 KB). Modo sóbrio: fundo liso.
-  - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Ficha e Itens na era medieval.
+  - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Itens na era medieval. A cena da Ficha está por definir: o dono não gostou do castelo com o Sol e a Lua (23/12/2026); até lá, a Ficha fica só com o céu.
   - *Pronto quando:* o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 
 - [ ] **F16.8** Enquadramento: dado "D4" cortado e retrato torto (item 7).
@@ -792,6 +792,7 @@ Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está
 
 - [ ] **F17.3** ⚠ Familiares: quem está ligado ao personagem (item 11).
   - *Depende de:* F17.4 (Raça), F17.5 (diálogo e devolução de item) e F17.8 (lista com busca e seletor de personagem).
+  - *Ícone da aba:* duas estrelas ligadas por uma órbita, nunca uma pata (familiar não é pet). Desenho em `design/modelos/arte/icone-familiares-lua.png` e `-sol.png`.
   - *Escopo:* o familiar é um NPC com vínculo, sem tipo novo: coluna `vinculado_a_id` em `personagens` (só NPC, ligado a um PC ou a outro NPC, a um só por vez; quem já é familiar não tem familiares). Só o mestre liga, passa e desfaz o vínculo, e só ele edita a ficha do familiar. Pílula "Familiares" nas Fichas do mestre. Aba "Familiares" no menu da ficha, com um cartão por familiar (ícone, nome, corações, nível, raça e anéis) e o atalho de Vida, Estamina e PM. O jogador do PC ligado lê a ficha inteira do familiar (função `eh_familiar_meu` nas regras de leitura) e usa o atalho por uma função própria (`ajustar_recurso_familiar`), e nada mais. O medidor de afinidade é a Relação entre o personagem e o familiar, criada ao ligar. A spec ganha uma seção de familiares.
   - *Depende de você:* aprovar a seção de familiares na spec.
   - *Pronto quando:* o mestre liga um NPC a um PC ou a outro NPC, com a nota e a afinidade do vínculo; o jogador vê os familiares do seu PC na aba Familiares, com os corações, e desconta Vida, Estamina e PM por ali; só o mestre edita a ficha do familiar; o familiar aparece nos links e na Lore; desfazer o vínculo devolve o familiar à lista de NPCs. Testes SQL: o jogador do PC ligado lê tudo e não altera nada além dos três valores, pela função; outro jogador não usa o atalho; com o PC morto o atalho recusa.

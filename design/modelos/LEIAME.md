@@ -12,7 +12,7 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, céu e cena | F16.4, F16.6, F16.7, F17.1, F17.3 | aguardando o dono |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto e céu | F16.4, F16.6, F16.7, F17.1, F17.3 | aguardando o dono |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | aguardando o dono |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
@@ -25,12 +25,17 @@ Próximos modelos, na ordem combinada: Céu, Energia em movimento, Itens, e depo
 - **Frasco com líquido** no lugar do anel de Vida, Estamina e PM, com a marca do nível anterior.
 - **Estandarte da facção** pendurado no cabeçalho da ficha, no lugar do selo ao lado do nome.
 - **Estrela polar** de quatro pontas nos títulos e no botão principal; a estrela de reset fica com cinco pontas.
-- **Abas em pílula** e o **ícone da pata** para a aba Familiares.
+- **Abas em pílula** e o **ícone da aba Familiares**: duas estrelas ligadas por uma órbita, uma maior e a companheira dela.
 - **Moldura** em 9 fatias com filigrana e joia nos cantos, igual em todas as eras por enquanto.
+
+## Decisões do dono sobre o modelo (23/12/2026)
+
+- **Sem o castelo com o Sol e a Lua** no alto da Ficha: o dono não gostou. Fica só o céu, e a cena da Ficha está por definir (F16.7).
+- **O símbolo de Familiares não é uma patinha de pet.** Familiar não é só bicho.
+- **A Ficha do PC não mostra "Equilibrado":** o jogador não precisa ver o próprio nível de ameaça (F17.2). O "Poder total" continua.
 
 ## O que é marcação
 
-- A **cena do alto** (castelo, Sol nascendo, Lua crescente) foi desenhada por script só para mostrar tamanho e lugar. A arte final de cada aba e de cada era vem do roteiro de fundos (F16.7).
 - O **retrato** é um boneco genérico.
 - Os **números** da ficha são de exemplo.
 

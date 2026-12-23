@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arte em pixel dos modelos de tela (F16.4): as peças e a cena da Ficha.
+"""Arte em pixel dos modelos de tela (F16.4): as peças e o céu.
 
 Uso:
     python design/modelos/gera_arte.py design/modelos/arte [pasta_de_previa]
@@ -10,10 +10,8 @@ image-rendering: pixelated. Com a pasta opcional, grava também uma folha
 ampliada, só para conferir o desenho.
 
 As formas usam as primitivas de design/pixel/gera_icones_v2.py e as cores dos
-tokens do app. A cena da Ficha é um desenho de marcação: a cena de verdade vem
-do playbook de fundos (F16.7).
+tokens do app. As cenas de fundo não saem daqui: vêm do playbook de fundos (F16.7).
 """
-import math
 import os
 import random
 import sys
@@ -21,7 +19,7 @@ import unicodedata
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "pixel"))
-from gera_icone_app import BAYER, estrela4, intersecao, png, raios  # noqa: E402
+from gera_icone_app import estrela4, intersecao, png, raios  # noqa: E402
 from gera_icones_v2 import anel, circ, icones, menos, poli, rect, uniao  # noqa: E402
 
 # contorno (o), base (b), sombra (s) e luz (h)
@@ -167,12 +165,17 @@ def frasco(familia):
     return t
 
 
-def pata():
-    """Ícone proposto para a sub-aba Familiares (F17.3)."""
+def vinculo(familia):
+    """Ícone da sub-aba Familiares (F17.3): duas estrelas ligadas por uma órbita.
+
+    Uma estrela maior e a companheira dela. Não é pata: familiar não é só bicho.
+    """
+    paleta = FAMILIAS[familia]
     t = Tela(24, 24)
-    forma = uniao(circ(12, 15.6, 4.8), circ(6.3, 10.4, 2.5), circ(10, 6.2, 2.6),
-                  circ(14.6, 6.2, 2.6), circ(18.2, 10.4, 2.5))
-    return forma
+    t.chapado(menos(circ(9.5, 14.5, 10.7), circ(9.5, 14.5, 9.3)), paleta["s"])
+    t.sombreado(estrela4(9.5, 14.5, 7.4, 2.6), paleta)
+    t.sombreado(estrela4(17.5, 6.5, 4.4, 1.7), paleta)
+    return t
 
 
 def moldura():
@@ -263,82 +266,6 @@ def estrelas(lado, quantas, semente, cores, grandes=0):
     return t
 
 
-def nuvem(cx, cy, s):
-    bolhas = uniao(circ(cx, cy, 6 * s), circ(cx + 7 * s, cy + 1.5 * s, 5 * s),
-                   circ(cx - 7 * s, cy + 2 * s, 4.5 * s), circ(cx + 14 * s, cy + 3.5 * s, 3.5 * s),
-                   circ(cx - 13 * s, cy + 3.5 * s, 3 * s), circ(cx + 2 * s, cy + 3 * s, 6.5 * s))
-    return intersecao(bolhas, lambda x, y: y < cy + 5 * s)
-
-
-def cena_ficha():
-    """Horizonte com castelo, o Sol nascendo e a Lua crescente (o alto do exemplo do dono)."""
-    largura, altura = 240, 72
-    t = Tela(largura, altura)
-    sol_x, sol_y, sol_r = 172, 56, 26
-
-    # clarão do nascer do Sol, pontilhado, do violeta ao laranja
-    brilho = [None, "#201645", "#3A1E58", "#6B2E5A", "#A9482F", "#E0862A"]
-    for y in range(altura):
-        for x in range(largura):
-            d = math.hypot(x + 0.5 - sol_x, (y + 0.5 - sol_y) * 1.25)
-            forca = max(0.0, 1 - d / 98) * (len(brilho) - 1)
-            nivel = int(forca + (BAYER[y % 4][x % 4] + 0.5) / 16)
-            t.px[y][x] = brilho[min(nivel, len(brilho) - 1)]
-
-    sorteio = random.Random(7)
-    for _ in range(70):
-        x, y = int(sorteio.random() * largura), int(sorteio.random() * 50)
-        if math.hypot(x - sol_x, y - sol_y) > 46:
-            t.ponto(x, y, ["#5A3FC2", "#8B6CFF", "#C4B5FF", "#FFE7A8"][int(sorteio.random() * 4)])
-    for x, y in ((96, 9), (203, 12), (58, 26)):
-        t.chapado(estrela4(x + 0.5, y + 0.5, 3.6, 0.7), OURO_CLARO)
-        t.ponto(x, y, "#FFFFFF")
-
-    # disco do Sol: do miolo quase branco à borda dourada, pontilhado
-    tons_sol = ["#FFF6D8", "#FFE7A8", "#FFD27A", "#F5A623"]
-    for y in range(altura):
-        for x in range(largura):
-            d = math.hypot(x + 0.5 - sol_x, y + 0.5 - sol_y) / sol_r
-            if d <= 1:
-                nivel = int(d * 3.2 + (BAYER[y % 4][x % 4] + 0.5) / 16 - 0.3)
-                t.px[y][x] = tons_sol[max(0, min(nivel, 3))]
-    t.sombreado(menos(circ(116, 20, 9), circ(120.5, 17, 8.2)),
-                {"o": "#5A3FC2", "b": "#C4B5FF", "s": "#8B6CFF", "h": "#FFFFFF"})
-
-    # colinas ao fundo
-    t.chapado(poli([(0, 72), (0, 63), (40, 59), (90, 62), (130, 58), (170, 61), (215, 57),
-                    (240, 60), (240, 72)]), "#17112F")
-
-    def torre(x0, x1, topo, ponta):
-        meio = (x0 + x1) / 2
-        return uniao(rect(x0, topo, x1, 64), poli([(x0 - 1.5, topo), (meio, ponta), (x1 + 1.5, topo)]))
-
-    ameias = uniao(*[rect(x, 54, x + 2, 56) for x in range(141, 203, 4)])
-    castelo = uniao(torre(166, 178, 37, 23), rect(171.5, 17, 172.5, 24), torre(154, 160, 45, 36),
-                    torre(184, 190, 43, 33), torre(144, 149, 52, 46), torre(195, 200, 50, 43),
-                    rect(141, 56, 203, 64), ameias)
-    t.sombreado(castelo, {"o": "#2B1B55", "b": "#140E30", "s": "#0F0A26", "h": "#140E30"}, fora=True)
-    for x, y in ((171, 42), (173, 42), (172, 49), (157, 50), (187, 48), (168, 59), (176, 59), (146, 56), (197, 55)):
-        t.ponto(x, y, OURO_CLARO)
-
-    violeta = {"o": "#4A3A96", "b": "#2A1F55", "s": "#211A46", "h": "#6B58C2"}
-    dourada = {"o": "#D9781E", "b": "#3A2450", "s": "#2A1A44", "h": "#F5A623"}
-    t.sombreado(nuvem(74, 50, 1.5), violeta, fora=True)
-    t.sombreado(nuvem(120, 57, 1.0), violeta, fora=True)
-    t.sombreado(nuvem(216, 47, 1.2), dourada, fora=True)
-    t.sombreado(nuvem(30, 60, 1.3), violeta, fora=True)
-
-    # chão na cor de fundo do app, para a cena emendar com a página
-    t.chapado(poli([(0, 72), (0, 67), (60, 65), (120, 67), (180, 65), (240, 67), (240, 72)]), "#0C0A1D")
-
-    # a borda esquerda some aos poucos, para a cena se misturar ao céu
-    for y in range(altura):
-        for x in range(56):
-            if (BAYER[y % 4][x % 4] + 0.5) / 16 > (x / 56) ** 1.4:
-                t.px[y][x] = None
-    return t
-
-
 def slug(nome):
     sem_acento = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode("ascii")
     return "-".join("".join(c if c.isalnum() else " " for c in sem_acento.lower()).split())
@@ -354,7 +281,6 @@ def pecas():
         "coracao": coracao(True),
         "coracao-vazio": coracao(False),
         "retrato": retrato(),
-        "cena-ficha": cena_ficha(),
         "estrelas-1": estrelas(128, 26, 11, ["#2A1F55", "#3B2C7A", "#5A3FC2"]),
         "estrelas-2": estrelas(192, 20, 23, ["#5A3FC2", "#8B6CFF", "#C4B5FF"]),
         "estrelas-3": estrelas(256, 8, 37, ["#C4B5FF", "#FFE7A8"], grandes=4),
@@ -368,11 +294,11 @@ def pecas():
 
     # Ícones que o app já tem (pixelArte.ts), nas duas famílias: Lua parado, Sol ativo.
     formas = {nome: forma for nome, (forma, _) in icones().items()}
-    formas["Familiares"] = pata()
-    for nome in ("Ficha", "Itens", "Conhecimentos", "Chat", "Mais", "Habilidades",
-                 "Anotações", "Versões", "Familiares"):
-        for familia in ("lua", "sol"):
+    for familia in ("lua", "sol"):
+        for nome in ("Ficha", "Itens", "Conhecimentos", "Chat", "Mais", "Habilidades",
+                     "Anotações", "Versões"):
             arte[f"icone-{slug(nome)}-{familia}"] = icone(formas[nome], familia)
+        arte[f"icone-familiares-{familia}"] = vinculo(familia)
     arte["icone-vida"] = icone(formas["Vida"], "vida")
     arte["icone-estamina"] = icone(formas["Estamina"], "sol")
     arte["icone-pm"] = icone(formas["PM"], "pm")
@@ -381,7 +307,7 @@ def pecas():
 
 def previa(arte, caminho):
     """Folha ampliada, sobre o fundo do app, só para conferir o desenho."""
-    ordem = ["cena-ficha", "moldura", "estrela-polar", "estrela-polar-p", "estrela-polar-mini",
+    ordem = ["moldura", "estrela-polar", "estrela-polar-p", "estrela-polar-mini",
              "reset", "reset-apagado", "frasco-vida", "frasco-sol", "frasco-pm", "frasco-perigo",
              "icone-familiares-lua", "icone-familiares-sol", "icone-pm", "estandarte-sol",
              "estandarte-lua", "caveira", "coracao", "coracao-vazio", "retrato"]

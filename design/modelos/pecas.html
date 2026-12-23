@@ -82,12 +82,17 @@
       font: 700 1.25rem/1.2 var(--fonte-titulo);
       color: var(--texto-suave);
     }
-    .cena-mostra {
+    .ceu-mostra {
       height: 144px;
       margin-bottom: 12px;
       border: 1px solid var(--borda);
       border-radius: var(--raio-medio);
-      background: url('arte/cena-ficha.png') right bottom / 480px 144px no-repeat, var(--fundo);
+      background:
+        url('arte/estrelas-3.png') 120px 30px / 512px 512px,
+        url('arte/estrelas-2.png') 40px 90px / 384px 384px,
+        url('arte/estrelas-1.png') 0 0 / 256px 256px,
+        var(--ceu-nebulosa),
+        var(--fundo);
       image-rendering: pixelated;
     }
     @media (min-width: 900px) {
@@ -210,9 +215,14 @@
           <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-habilidades-lua.png" alt="" />Habilidades</button>
           <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-familiares-lua.png" alt="" />Familiares</button>
         </div>
+        <div class="peca__mostra">
+          <img class="px" src="arte/icone-familiares-lua.png" width="72" height="72" alt="Ícone de Familiares, ampliado, na cor da Lua" />
+          <img class="px" src="arte/icone-familiares-sol.png" width="72" height="72" alt="Ícone de Familiares, ampliado, na cor do Sol" />
+        </div>
         <p class="peca__nota">
-          Pílulas (<code>.aba</code>): o ícone fica na cor da Lua parado e na do Sol quando a aba está ativa. A pata
-          é o ícone proposto para a aba Familiares (F17.3). No celular a fila rola para o lado.
+          Pílulas (<code>.aba</code>): o ícone fica na cor da Lua parado e na do Sol quando a aba está ativa. O
+          ícone da aba Familiares são duas estrelas ligadas por uma órbita, uma maior e a companheira dela (não é
+          pata: familiar não é só bicho; F17.3). No celular a fila rola para o lado.
         </p>
       </section>
 
@@ -361,14 +371,13 @@
       </section>
 
       <section class="moldura pecas__larga" aria-labelledby="p-ceu">
-        <h2 class="titulo" id="p-ceu">Céu e cena</h2>
-        <div class="cena-mostra" role="img" aria-label="Cena da Ficha: castelo com o Sol nascendo e a Lua crescente"></div>
+        <h2 class="titulo" id="p-ceu">Céu</h2>
+        <div class="ceu-mostra" role="img" aria-label="Céu com três camadas de estrelas"></div>
         <p class="peca__nota">
           O fundo é o universo (<code>.ceu</code>): três camadas de estrelas em ladrilhos de tamanhos diferentes, e
-          só a camada da frente pisca. Cada aba tem uma cena na faixa do alto (<code>.cena</code>), presa à direita,
-          que some para a esquerda. A cena acima é um <strong>desenho de marcação</strong> feito por script; a arte
-          final de cada aba e de cada era vem do roteiro de fundos. No modo sóbrio, céu e cena somem
-          (abra qualquer modelo com <code>#sobrio</code> no fim do endereço). Tarefa F16.7.
+          só a camada da frente pisca. No alto da Ficha fica só o céu: o dono não gostou do castelo com o Sol e a
+          Lua, e a cena da Ficha está por definir. As cenas das outras abas vêm do roteiro de fundos. No modo sóbrio
+          o céu fica liso (abra qualquer modelo com <code>#sobrio</code> no fim do endereço). Tarefa F16.7.
         </p>
       </section>
     </div>
