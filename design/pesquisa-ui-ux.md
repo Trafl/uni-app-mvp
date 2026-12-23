@@ -352,7 +352,21 @@ O dono aprovou esta leitura em 22/12/2026 e confirmou três pontos: o medidor de
 - **O vínculo tem natureza e força.** O app já tem as duas coisas nas Relações: a nota curta e a afinidade de 1 a 10, em corações. O medidor existe porque nem sempre o personagem e o familiar se dão bem.
 - **Familiar é um NPC com vínculo.** Um NPC que já existe pode ser ligado a alguém, e o familiar aparece nos links e na Lore como qualquer personagem.
 - **O familiar tem vontade própria:** ficha completa e objetivos dele; os segredos ficam nas Notas do mestre.
+- **O jogador acompanha, não controla.** Decisão do dono em 22/12/2026, por segurança: o jogador lê a ficha do familiar e ajusta a Vida, a Estamina e o PM na mesa; quem altera a ficha é o mestre. Combina com a ideia de outro ser, que age por conta própria.
 - **O ícone não é uma pata.** Sugestão: duas estrelas ligadas por uma órbita, que combina com o céu do app.
+
+---
+
+## 12. Listas, busca e seletores de personagem
+
+Pedido do dono em 22/12/2026 (item 18 do plano): ver se toda lista de NPCs e todo lugar em que se liga um personagem a outro têm busca e paginação. O levantamento tela por tela está no plano; aqui ficam as referências e as recomendações.
+
+- **Lista suspensa não serve quando digitar é mais rápido.** É a recomendação do NN/g ([Dropdowns: Design Guidelines](https://www.nngroup.com/articles/drop-down-menus/)). É o caso de "Relacionar com" e do destino de um item: com dezenas de NPCs, achar um nome rolando a lista é lento, ainda mais no celular.
+- **O campo certo é o que filtra enquanto a pessoa digita.** O W3C descreve como ele deve funcionar pelo teclado e com leitor de tela: setas para andar pelos resultados, Enter para escolher, Esc para fechar ([APG: Combobox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)). O app já tem um campo assim, o dos links por "/" (`src/features/links/ComandoLink.tsx`), que serve de base.
+- **Voltar da ficha tem que devolver a pessoa ao mesmo lugar da lista.** Hoje a busca e a página se perdem ao abrir uma ficha. Guardar o texto e a página resolve.
+- **Dizer quantos resultados há** ("12 de 87"), para a pessoa saber se a busca achou o que ela queria.
+- **Buscar e paginar na tela basta por enquanto.** A lista inteira já vem do banco de uma vez. Passar a busca para o servidor só vale a pena com milhares de fichas; por padrão, o Supabase devolve até 1.000 linhas por consulta.
+- **Campo de busca só onde a lista é longa.** Numa lista de 3 relações ele só ocupa espaço; a sugestão é mostrá-lo só com mais de 8 itens.
 
 ---
 
@@ -367,7 +381,8 @@ O dono aprovou esta leitura em 22/12/2026 e confirmou três pontos: o medidor de
 - Ícone do app com o Sol e a Lua juntos, escolhido entre 3 rascunhos.
 - Notificação de sessão, separada do chat: leva o título do guia, a data e a hora; o guia continua só do mestre; o mestre escolhe se avisa; a data do guia é opcional; lembrete automático 6 horas antes; cada usuário configura em Sistema o que recebe (seção 10).
 - Chat com o nome do personagem no lugar do e-mail, e o mestre como "Mestre". O histórico do chat some do aparelho depois de 2 dias.
-- A aba que se chamava "Pets" passa a se chamar "Familiares" (seção 11). O jogador vê os familiares no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão.
+- A aba que se chamava "Pets" passa a se chamar "Familiares" (seção 11). O jogador vê os familiares no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão. Só o mestre altera a ficha do familiar; o jogador lê e usa o atalho. Os outros jogadores veem um familiar como qualquer NPC.
+- Toda lista de personagens e todo lugar em que se escolhe um personagem devem ter busca e paginação (seção 12).
 - O jogador não vê o próprio PC na aba Personagens.
 - Um botão "Cálculos" na ficha abre a cola das contas automáticas, para o mestre consultar enquanto cria um personagem ou NPC. Proposta aprovada.
 
@@ -380,3 +395,4 @@ O dono aprovou esta leitura em 22/12/2026 e confirmou três pontos: o medidor de
 - O tamanho "modular" do anime.js vem de fonte de terceiros, não conferida.
 - Os links acrescentados nas revisões (MDN, ajuda do Obsidian, WebKit, web.dev e Supabase) só foram testados quanto a abrir; o conteúdo citado vem de conhecimento geral.
 - Seção 11: as wikis da Fandom (Ni no Kuni e Castlevania) bloqueiam leitura automática, e a página do SRD de D&D não abriu. O que está escrito sobre esses três jogos veio dos resumos da busca; os dicionários, a Wikipedia e o Archives of Nethys foram lidos.
+- Seção 12: os dois links abrem. Do artigo do NN/g li só a recomendação citada; o resumo do padrão do W3C e o limite de 1.000 linhas do Supabase vêm de conhecimento geral.
