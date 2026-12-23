@@ -680,7 +680,7 @@ A cola mostra a regra como está no código. Se alguma estiver errada, corrige-s
 
 ## O que ainda depende do dono
 
-Não há pergunta em aberto. O que fica com o dono está dentro das próprias tarefas:
+A única pergunta em aberto são as três regras do item 17 (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolher uma das 3 composições no rascunho.
 2. **Direção visual (3):** aprovar o rascunho da Ficha antes de a mudança se espalhar.
