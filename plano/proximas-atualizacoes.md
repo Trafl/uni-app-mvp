@@ -7,11 +7,11 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodad
 
 **Esforço:** P = pequeno (até meio dia), M = médio (1 a 2 dias), G = grande (3 dias ou mais, ou mexe no banco e em várias telas).
 
-**Numeração sugerida:** os pedidos visuais continuam a F16 (Perfumaria da interface, última F16.2); os que mexem em dados abrem uma **F17. Conteúdo da ficha**; as notificações e o chat abrem uma **F18. Notificações e chat**.
+**Numeração (as tarefas estão em `plano/tarefas.md` desde 23/12/2026):** os pedidos visuais continuam a F16 (Perfumaria da interface, última F16.2); os que mexem em dados abrem uma **F17. Conteúdo da ficha**; as notificações e o chat abrem uma **F18. Notificações e chat**.
 
 ## Resumo
 
-| # | Item | ID sugerido | Esforço | Mexe no banco? | Observação |
+| # | Item | Tarefa | Esforço | Mexe no banco? | Observação |
 |---|---|---|---|---|---|
 | 1 | Ícone do app (Sol e Lua juntos) | F16.3 | P a M | Não | O dono escolhe entre 3 rascunhos, dentro da tarefa |
 | 2 | Aba de arquivados, marca de morto, desarquivar e apagar PC | F17.1 | M | Sim | Usa o diálogo do item 13 |
@@ -759,6 +759,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 **Como a busca e a paginação funcionam hoje** (`src/shared/ListaPaginada.tsx` e `src/shared/paginacaoLista.ts`):
 - Uma peça só, usada nas listas de personagens. Busca **só pelo nome**, sem diferenciar acento nem maiúscula. Mostra 20 por página, com "Anterior" e "Próxima", e os botões só aparecem quando há mais de uma página.
 - A lista inteira vem do banco de uma vez (por exemplo `src/features/fichas/npcsMestre.ts:14`), e a busca e as páginas são feitas na tela. Para algumas centenas de fichas isso serve bem.
+- **A regra já existe no projeto:** "Toda lista (NPCs, fichas, itens, lore, guias e biblioteca) tem barra de pesquisa e paginação de 20 itens" (`plano/tarefas.md:10`). Os seletores e a aba Contas ficaram de fora dela.
 
 **Problemas encontrados:**
 1. **A busca e a página se perdem ao abrir uma ficha.** O mestre busca "drag", abre o NPC, aperta "Voltar para a lista", e a busca voltou a ficar vazia, na página 1. A lista sai da tela enquanto a ficha está aberta (`AbaNpcsMestre.tsx:78-104`). O mesmo vale para PCs (`AbaFichasMestre.tsx:89`) e para a aba Personagens do jogador (`AbaPersonagensJogador.tsx:47-54`).

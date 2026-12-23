@@ -1,6 +1,6 @@
 # Tarefas do MVP
 
-**Base:** `plano/plano-tecnico.md`, spec v1.39 e, para a ficha, `plano/plano-reforma-ficha.md`.
+**Base:** `plano/plano-tecnico.md`, spec v1.39 e, para a ficha, `plano/plano-reforma-ficha.md`. Da F16.3 em diante, `plano/proximas-atualizacoes.md`.
 **Como usar:** cada fase vira uma branch `feature/fN-nome` a partir da `develop`, com um PR para a `develop`. Uma tarefa só é concluída quando o critério de pronto dela passa.
 **Marcação:** ⚠ indica tarefa que depende de você (conta, painel ou decisão). As demais eu faço.
 
@@ -731,3 +731,108 @@ Pedido do dono em 20/12/2026.
   - *Feito:* `public/playbook-imagens.md`: regras de ouro; estilo (pixel art de JRPG de 16 bits com traço de anime, contorno de 1 pixel, 3 tons por material, luz dourada e violeta, paleta do app com até 16 cores; referências só como convenção, sem copiar); ícones 32 × 32 enviados em 128; quadro do ícone (moldura violeta com cantos dourados, fundo pelo elemento ou pela origem, sombra projetada, peças de vestir finas, correntes com 2 ou 3 elos); passo a passo; ajuste para quando a IA não faz pixel art de verdade; modelos de pedido (item e personagem); conferência; envio ao app; exemplo das correntes do selo. O envio de imagem (`UploadImagem`) ganhou o link de download, no texto do link do playbook de importação. Teste em `design/imagens/`: ícone das correntes 32 × 32 no quadro de selo, com algema fina (o dono aprovou o ícone e pediu a algema menos redonda). Retrato cancelado pelo dono.
   - *Checks:* `tsc`; `npm run build` (o playbook vai para `dist`); testes unitários de `playbookImagens.test.ts` (cores do playbook iguais às do app, modelos e tamanhos, sem modelo de retrato) e do link em `UploadImagem.test.tsx`; E2E completo 77/78, com `desempenho.spec` falhando só na rodada completa.
   - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
+
+**Pedidos do dono em 21 e 22/12/2026 (F16.3 a F16.11).** O que foi decidido, onde está no código e como fazer estão em `plano/proximas-atualizacoes.md`, no item indicado em cada tarefa. A pesquisa de interface está em `design/pesquisa-ui-ux.md`. Ordem sugerida: F16.8, F16.10 e F16.3 primeiro; depois F16.9, F16.6, F16.5, F16.4 e F16.7; a F16.11 por último.
+
+- [ ] **F16.3** ⚠ Ícone do app com o Sol e a Lua juntos (item 1 do plano).
+  - *Escopo:* script `design/pixel/gera_icone_app.py`, com as mesmas cores e primitivas dos ícones do app, que gera uma página de rascunho com 3 composições (Abraço, Eclipse e Metades). Depois da escolha, o script exporta PNG 192 e 512, o maskable separado, o `apple-touch-icon` de 180, o favicon e o badge do push. `theme_color` e `background_color` passam para o fundo do app.
+  - *Depende de você:* escolher uma das 3 composições no rascunho.
+  - *Pronto quando:* o app instalado no Android e no iPhone mostra o ícone novo, sem corte; a aba do navegador e a notificação também. É preciso reinstalar o app para ver.
+
+- [ ] **F16.4** ⚠ Direção visual em pixel art: rascunho da Ficha e moldura nova (item 3).
+  - *Escopo:* rascunho da Ficha em HTML (`design/`), a 390 px e no desktop, com a moldura de filigrana, a estrela de 4 pontas nos títulos, os botões e uma cena de fundo. Depois de aprovado: as cores fixas viram tokens (um componente de `src/ui` por vez), a moldura entra pelo `gera_eras.py` e o ícone `estrela-polar` entra nos títulos de `Secao` e nos botões principais. O modo sóbrio continua desligando ornamentos e movimento.
+  - *Depende de você:* aprovar o rascunho antes de a mudança se espalhar.
+  - *Pronto quando:* a Ficha aprovada no rascunho está igual no app a 390 px, com contraste de 4,5:1 no texto e sem rolagem lateral; depois, tela por tela.
+
+- [ ] **F16.5** Energia em movimento (item 4a).
+  - *Escopo:* só CSS, sem lib. Cada planeta gira em volta do centro com período próprio (os de dentro mais rápidos), a galáxia gira mais rápido, o núcleo "respira", a órbita acesa ganha um traço de luz e o planeta novo entra com um brilho curto. Muda a decisão da F16.1, que deixava órbitas e planetas parados.
+  - *Pronto quando:* os planetas e a galáxia se movem na ficha; com "reduzir movimento" o desenho é idêntico ao de hoje; o texto acessível não muda; 390 px sem rolagem; o E2E `energiaGalaxia.spec.ts` continua passando.
+
+- [ ] **F16.6** Vida, Estamina e PM como líquido, no anel (item 5).
+  - *Escopo:* cada anel vira um frasco redondo: líquido até a porcentagem (recortado por `clipPath`), duas ondas SVG no topo, transição quando o valor muda e uma marca do nível anterior. Estamina negativa: frasco vazio com a borda em alerta. Token novo `--pm`, no lugar do azul fixo. `role="progressbar"` e os `aria-*` ficam iguais.
+  - *Pronto quando:* os três anéis mostram o líquido no nível certo (0%, 50%, 100% e acima do máximo), a onda se move e para com "reduzir movimento"; cabe a 390 px e no modo compacto; o leitor de tela lê o mesmo de hoje.
+
+- [ ] **F16.7** ⚠ Céu estrelado e cenas de fundo por aba e por era (item 6).
+  - *Escopo:* céu gerado por script, com 3 camadas de estrelas que não repetem em grade e uma nebulosa, no lugar dos 5 pontinhos de hoje. Estrutura de cena por aba e por era (faixa no alto e peça de canto), carregada só quando a aba abre. Playbook de fundos (`design/fundos/playbook-fundos.md`) e script que ajusta cada cena (grade de pixel, paleta do app, WebP de até 60 KB). Modo sóbrio: fundo liso.
+  - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Ficha e Itens na era medieval.
+  - *Pronto quando:* o céu novo não mostra padrão repetido; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
+
+- [ ] **F16.8** Enquadramento: dado "D4" cortado e retrato torto (item 7).
+  - *Escopo:* dois defeitos de CSS. No select do Dado, espaçamento lateral menor e seta própria. No retrato, `object-fit: cover`, `object-position: center 25%` e `display: block` no seletor certo.
+  - *Pronto quando:* "D4" a "D100" aparecem inteiros a 390 px; fotos em pé, deitadas e quadradas aparecem sem esticar e centradas no círculo.
+
+- [ ] **F16.9** Markdown num campo só, com Editar / Visualizar (item 8).
+  - *Escopo:* componente `CampoMarkdown` com a barra "Editar | Visualizar", aplicado nos 9 pontos que hoje usam padrões diferentes; Lore e Guia passam a usar o mesmo componente. Abre em Visualizar quando já tem texto e em Editar quando está vazio. Os extras de cada lugar continuam ("/" para linkar e "Inserir imagem").
+  - *Pronto quando:* todo campo de markdown do app tem os mesmos dois botões e nenhum mostra escrita e prévia ao mesmo tempo.
+
+- [ ] **F16.10** Tirar o castelo e o planeta do cabeçalho da ficha (item 9).
+  - *Escopo:* o gerador `design/pixel/gera_eras.py` deixa de emitir `--ilustracao-era`, e o cabeçalho perde essa camada de fundo nos 3 pontos do CSS. As formas ficam guardadas no script, para as cenas da F16.7.
+  - *Pronto quando:* o cabeçalho não mostra castelo nem planeta em nenhuma das duas eras, a 390 px e no desktop.
+
+- [ ] **F16.11** Cores de energia: a galáxia como núcleo do personagem (item 4b).
+  - *Escopo:* três campos de cor em `ficha_sistema` (código hexadecimal, conferido pelo banco; vazios dão a galáxia de hoje): núcleo, braços e brilho. No painel de Energia da ficha de PC, três seletores com o desenho mudando ao vivo e "Voltar ao padrão". Cor escura demais é clareada só no desenho. Com cores próprias, a polaridade muda só o sentido do giro. Versões e backup levam as cores.
+  - *Pronto quando:* o dono de um PC escolhe até 3 cores e a galáxia muda na hora; a escolha fica guardada e volta ao reabrir; dois PCs com cores diferentes têm galáxias diferentes; nenhuma escolha deixa a galáxia invisível.
+
+## F17. Conteúdo da ficha
+
+Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está em `plano/proximas-atualizacoes.md`, no item indicado em cada tarefa. Ordem sugerida: F17.5 (cria o diálogo de confirmação), F17.1 junto com a F17.6, F17.2, F17.4, F17.8 e F17.3. A F17.9 e a F17.7 esperam o documento de correções das regras.
+
+- [ ] **F17.1** Aba de arquivados, marca de morto, desarquivar e apagar PC (item 2).
+  - *Depende de:* F17.5 (diálogo de confirmação).
+  - *Escopo:* ícone `caveira` em pixel art, sempre com a palavra "Morto" (cabeçalho da ficha, linhas das abas de arquivados e Relações). Jogador: pílula "Arquivados" em Personagens, e "Jogadores" só com os vivos. Mestre: pílulas "Ativas | Arquivadas". "Marcar como morto" pergunta na hora o que fazer com os itens, e uma RPC faz as duas coisas de uma vez. RPCs `desarquivar_pc` e `apagar_pc`, só do mestre; apagar só vale para arquivado, devolve os itens ao armazém e pede para digitar o nome do PC.
+  - *Pronto quando:* um PC morto não aparece mais junto dos vivos para ninguém e é reconhecido de relance pela caveira; o mestre responde sobre os itens no próprio ato; desarquivar devolve a ficha ao jogador; apagar um arquivado devolve os itens ao armazém. Testes SQL: jogador não marca morte, não desarquiva nem apaga; desarquivar com outro PC ativo falha; apagar PC ativo falha.
+
+- [ ] **F17.2** O PC não vê o próprio nível de ameaça (item 10).
+  - *Escopo:* em `FichaCompleta`, o brasão e o nível só aparecem para o mestre ou quando a ficha não é o PC de quem está vendo; na lista de Personagens, o chip some no PC do próprio jogador. O "Poder total" continua.
+  - *Pronto quando:* o jogador não vê cor nem nível de ameaça no próprio PC, em nenhuma tela; continua vendo nos outros; o mestre vê tudo.
+
+- [ ] **F17.3** ⚠ Familiares: quem está ligado ao personagem (item 11).
+  - *Depende de:* F17.4 (Raça), F17.5 (diálogo e devolução de item) e F17.8 (lista com busca e seletor de personagem).
+  - *Escopo:* o familiar é um NPC com vínculo, sem tipo novo: coluna `vinculado_a_id` em `personagens` (só NPC, ligado a um PC ou a outro NPC, a um só por vez; quem já é familiar não tem familiares). Só o mestre liga, passa e desfaz o vínculo, e só ele edita a ficha do familiar. Pílula "Familiares" nas Fichas do mestre. Aba "Familiares" no menu da ficha, com um cartão por familiar (ícone, nome, corações, nível, raça e anéis) e o atalho de Vida, Estamina e PM. O jogador do PC ligado lê a ficha inteira do familiar (função `eh_familiar_meu` nas regras de leitura) e usa o atalho por uma função própria (`ajustar_recurso_familiar`), e nada mais. O medidor de afinidade é a Relação entre o personagem e o familiar, criada ao ligar. A spec ganha uma seção de familiares.
+  - *Depende de você:* aprovar a seção de familiares na spec.
+  - *Pronto quando:* o mestre liga um NPC a um PC ou a outro NPC, com a nota e a afinidade do vínculo; o jogador vê os familiares do seu PC na aba Familiares, com os corações, e desconta Vida, Estamina e PM por ali; só o mestre edita a ficha do familiar; o familiar aparece nos links e na Lore; desfazer o vínculo devolve o familiar à lista de NPCs. Testes SQL: o jogador do PC ligado lê tudo e não altera nada além dos três valores, pela função; outro jogador não usa o atalho; com o PC morto o atalho recusa.
+
+- [ ] **F17.4** Campo Raça, em texto livre (item 12).
+  - *Escopo:* coluna `raca` em `ficha_sistema` (até 40 letras), no molde da facção. Edição ao lado da facção e pílula ao lado da Classe, escondida quando vazia; aparece nas leituras de NPC e de PC liberado. Entra na importação (playbook, validação e RPC) e nas versões. O valor de quem já tem "Raça" em `campos_cabecalho` é copiado para a coluna nova.
+  - *Pronto quando:* dá para escrever a raça na ficha, ela aparece no cabeçalho, entra nas versões, no backup e na importação.
+
+- [ ] **F17.5** Apagar itens e equipamentos, com confirmação (item 13).
+  - *Escopo:* `DialogoConfirmacao` em `src/ui`, que a F17.1 e a F17.3 também usam. Jogador: "Apagar" devolve o item ao armazém (RPC `devolver_item`), e ele pega de volta pelo ID. Mestre: "Apagar de vez" no Armazém. `itens_apagar` passa a ser só do mestre: hoje o banco deixa o jogador apagar de vez pela API. Confirmação também ao apagar efeito de equipamento.
+  - *Pronto quando:* o jogador apaga um item, ele aparece no armazém do mestre e pode ser pego de volta pelo ID; o mestre apaga de vez no armazém; toda exclusão pede confirmação no visual do app. Testes SQL: jogador não apaga de vez; devolver só o próprio item.
+
+- [ ] **F17.6** O jogador não vê o próprio PC na aba Personagens (item 16).
+  - *Escopo:* `listarPcsJogador` deixa de trazer o PC de quem está olhando. Vai na mesma branch da F17.1, que mexe na mesma consulta. A lista vazia diz "Nenhum outro personagem ainda".
+  - *Pronto quando:* o jogador abre Personagens e vê só os PCs dos outros jogadores e os NPCs liberados.
+
+- [ ] **F17.7** ⚠ Botão "Cálculos": a cola das contas da ficha (item 17).
+  - *Depende de:* F17.9. **Em espera:** o mestre está revisando as regras dos cálculos automáticos (aviso do dono em 23/12/2026), e a cola descreve cada regra em uma frase.
+  - *Escopo:* botão "Cálculos" no cabeçalho da ficha, só para o mestre, que abre a gaveta de `src/ui/Gaveta.tsx` em modo não modal. Cada regra em uma frase, com os números vindos de `regras/tabelas.ts`, e "Nesta ficha" com a conta do personagem aberto. A Cola de mesa antiga (`ColaDeMesa.tsx`, sem uso desde a F13.4) volta como uma seção da gaveta.
+  - *Pronto quando:* o mestre abre qualquer ficha, aperta "Cálculos" e lê cada regra com o número certo e com a conta daquela ficha; a gaveta fica aberta enquanto ele edita; mudar um número nas tabelas muda o texto da cola.
+
+- [ ] **F17.8** Busca e paginação em todas as listas e seletores de personagens (item 18).
+  - *Escopo:* a busca e a página ficam guardadas ao abrir uma ficha e voltar. A `ListaPaginada` ganha a contagem, um texto extra de busca e filtros (em NPCs: "Todos | Liberados | Não liberados"). Seletor de personagem com busca em "Relacionar com" e no destino de item. A aba Contas ganha a lista das contas cadastradas. A lista de relações da ficha passa a usar a mesma peça. Completa a regra do começo deste arquivo: toda lista tem barra de pesquisa e paginação.
+  - *Pronto quando:* toda lista de personagens tem busca e paginação; voltar de uma ficha mantém a busca e a página; todo lugar em que se escolhe um personagem tem busca; a aba Contas mostra as contas cadastradas.
+
+- [ ] **F17.9** ⚠ Corrigir as regras de cálculo (item 19).
+  - *Depende de você:* o documento com as correções das regras, que o mestre está preparando (aviso de 23/12/2026). **Em espera até ele chegar.**
+  - *Escopo:* aplicar o documento no código (`src/features/fichas/regras/`), na spec, no playbook de importação e nos testes. Respondido pelo dono em 22/12/2026, a conferir com o documento: custo de Estamina das ações 100, 140 e 90; PM da classe Mágica 4 por nível, contando o primeiro; Estamina e PM contando os níveis de todos os ciclos, como a Vida (falta o número: a Estamina da Trafal iria de 8.280 para 15.730). O item 19 do plano lista onde cada regra mora.
+  - *Pronto quando:* o código, a spec, o playbook e os testes dizem o mesmo que o documento; o PR mostra o que muda nas fichas que já existem.
+
+## F18. Notificações e chat
+
+Pedidos do dono em 22/12/2026. O detalhe está nos itens 14 e 15 de `plano/proximas-atualizacoes.md`. A F18.3 é independente. A F18.1 vem depois do ícone (F16.3), que aparece na notificação.
+
+- [ ] **F18.1** ⚠ Notificações como coisa própria e aviso de sessão marcada (item 14, entrega 1).
+  - *Depende de:* F9.4 (os três passos manuais do push) e, de preferência, F16.3.
+  - *Escopo:* o código de push sai da pasta do chat. Data e hora opcionais no guia. Chave "Avisar os jogadores desta sessão", desligada por padrão, com título igual ao título do guia e corpo com a data e a hora; o guia guarda quando avisou. O service worker passa a ler título, corpo, assunto e destino. Cartão "Próxima sessão" para o jogador, por uma função do banco que devolve só o título, a data e a hora. Sistema > Notificações, com a chave do aparelho e uma chave por assunto (Sessão marcada, Lembrete da sessão e Chat), em `preferencias_usuario`.
+  - *Depende de você:* fazer os passos da F9.4 e testar no Android e no iPhone, com o app fechado.
+  - *Pronto quando:* o mestre cria guia com ou sem data; com data e hora, ele escolhe avisar e cada jogador com a chave ligada recebe o popup, com o título e o horário, mesmo com o app fechado; tocar abre o app na "Próxima sessão"; em Sistema cada um liga e desliga cada assunto; nada do conteúdo do guia aparece.
+
+- [ ] **F18.2** Lembrete automático 6 horas antes da sessão (item 14, entrega 2).
+  - *Depende de:* F18.1.
+  - *Escopo:* um agendador no servidor roda a cada 15 minutos e manda o lembrete das sessões avisadas que começam em 6 horas. A sessão é guardada com data, hora e fuso (horário de Brasília), e cada lembrete enviado fica marcado. Sessão avisada com menos de 6 horas não tem lembrete; se a hora mudar, o lembrete é refeito.
+  - *Pronto quando:* 6 horas antes da sessão avisada chega o lembrete, uma vez só, para quem tem a chave ligada.
+
+- [ ] **F18.3** Chat com o nome do personagem, aviso na tela e histórico de 2 dias (item 15).
+  - *Escopo:* a mensagem leva o nome de exibição (o PC vivo do jogador, ou "Mestre", em dourado) e o identificador do personagem; o e-mail deixa de aparecer e de ser enviado aos outros. O histórico é apagado do aparelho 2 dias depois do envio (ao abrir o app, a cada mensagem e de hora em hora), e as mensagens antigas, só com e-mail, saem na atualização. Aviso curto na tela quando chega mensagem com o app aberto em outra aba. O popup com o app fechado passa a dizer "Nova mensagem de *Nome*"; essa parte depende da F18.1.
+  - *Pronto quando:* no chat ninguém vê e-mail, só nomes de personagem e "Mestre"; mensagem com mais de 2 dias não está mais no aparelho; com o app aberto em outra aba aparece o aviso na tela; com o app fechado o popup diz quem enviou.
