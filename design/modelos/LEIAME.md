@@ -12,16 +12,18 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5 | as peças da Ficha foram aprovadas com ela; corações e marca de morto esperam os modelos de Familiares e Arquivados |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8 | as peças da Ficha e de Itens foram aprovadas com elas; os corações, o seletor e a lista com busca esperam o modelo dos Familiares, e a marca de morto, o de Arquivados |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
 | `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
 | `itens.html` | Aba Itens do jogador: cena no alto e peça de canto (desenho de marcação), lista com o botão Apagar e a confirmação, descrição com Editar e Visualizar | F16.7, F17.5, F16.9 | **aprovado em 23/12/2026** |
+| `familiares.html` | Aba Familiares da ficha, como o jogador vê: um cartão por familiar, com o vínculo, a Vida, a Estamina e o PM, o atalho e "Mudar afinidade"; e a ficha do familiar, só de leitura. Responde ao toque | F17.3 | espera aprovação |
+| `familiares-mestre.html` | Pílula Familiares nas Fichas do mestre: lista com busca, contagem e paginação, e os diálogos de criar, ligar, passar e desfazer o vínculo, com o seletor de personagem. Responde ao toque | F17.3, F17.8 | espera aprovação |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
 
-Próximos modelos, na ordem combinada: Familiares, Arquivados, Chat e Notificações.
+Próximos modelos, na ordem combinada: Arquivados, Chat e Notificações.
 
 ## O que é proposta nova
 
@@ -37,6 +39,13 @@ Próximos modelos, na ordem combinada: Familiares, Arquivados, Chat e Notificaç
 - **Diálogo de confirmação** (`.dialogo`): `<dialog>` nativo com a moldura; o foco começa no botão seguro e o perigoso fica em vermelho.
 - **Itens no computador em duas colunas:** o formulário à esquerda e a lista à direita (hoje é uma coluna só).
 - **Ações do item:** o menu "⋯" fica na linha do nome; Desativar, Transferir e Apagar ficam embaixo, numa linha (hoje ficam todos ao lado do nome).
+- **Cabeçalho da ficha e ajuste rápido como peças comuns** (`.cabecalho` e `.ajuste`, em `modelos.css`): o mesmo atalho de Vida, Estamina e PM vai no cabeçalho de toda ficha e em cada cartão de familiar.
+- **Cartão de familiar** (`familiares.html`): ícone, nome, nível, raça, o vínculo (corações e nota), os frascos, o atalho e "Abrir ficha". No computador, dois cartões por linha.
+- **"Mudar afinidade" no cartão:** abre ali mesmo um campo de 1 a 10. A nota do vínculo continua sendo mudada na aba Relações.
+- **Ficha do familiar em leitura:** o cabeçalho diz "Ligado a Fulano", com a nota e os corações, e tem o atalho; embaixo, só texto, sem nenhum campo.
+- **Familiares do mestre** (`familiares-mestre.html`): cada linha tem o ícone, o nome, a quem está ligado, os corações, a nota e duas ações, "Passar vínculo" e "Desfazer vínculo". "Apagar" fica dentro da ficha, como nos NPCs de hoje.
+- **Seletor de personagem** (`.seletor`): a lista abre por cima do que vem depois, ao tocar no campo ou digitar, e não empurra o resto. Mostra 5 resultados e pede para continuar digitando.
+- **Contagem da lista** (`.lista-contagem`): "12 familiares" sem busca e "2 de 12" com busca.
 - **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
 ## Decisões do dono sobre o modelo (23/12/2026)
@@ -47,12 +56,18 @@ Próximos modelos, na ordem combinada: Familiares, Arquivados, Chat e Notificaç
 - **Céu mais vivo:** entre o céu de três camadas e a versão com nuvens de luz e estrela cadente, o dono escolheu a mais viva.
 - **Itens aprovado:** com o computador em duas colunas e as ações do item numa linha, embaixo do nome. A cena continua sendo desenho de marcação até a arte vir da IA.
 
+## A confirmar com o dono
+
+- **Quem tem familiares não vira familiar.** Em "Ligar NPC", o seletor não oferece um NPC que já tem familiares. É consequência de "familiar não tem familiares", mas a regra não estava escrita no plano.
+
 ## O que é marcação
 
 - O **retrato** é um boneco genérico.
 - Os **números** da ficha são de exemplo.
 - A **cena** e a **peça de canto** de Itens (baú, velas, cristais e poção) são desenhos de marcação feitos por script: mostram o lugar e o tamanho. A arte de verdade vem da IA, pelo roteiro de fundos (F16.7).
 - Os **itens** da lista e as imagens deles (espadas cruzadas e poção) são de exemplo.
+- Os **ícones dos familiares** (um espírito de chama e um espírito da noite) são desenhos de marcação, e os **nomes** das listas são de exemplo.
+- Em `familiares.html` e `familiares-mestre.html`, um script liga os botões só para o modelo responder; no app isso é dos componentes. A lista do mestre é montada por esse script, com 5 linhas por página para caber (no app são 20).
 - Em `energia.html`, um script pequeno liga os campos ao desenho só para o modelo responder; no app isso é do componente. A conta que clareia a cor escura é um exemplo: a definitiva é da F16.11.
 
 ## Refazer a arte

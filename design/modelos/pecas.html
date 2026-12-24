@@ -36,6 +36,11 @@
       margin-bottom: 12px;
     }
     .peca__mostra--topo { align-items: flex-start; }
+    /* Na folha a lista do seletor fica aberta e parada, sem cobrir a nota de baixo. */
+    .seletor__lista--parada {
+      position: static;
+      box-shadow: none;
+    }
     .peca__nota {
       font-size: 0.8125rem;
       color: var(--texto-suave);
@@ -404,6 +409,41 @@
           A cena de cada aba fica numa faixa no alto, atrás do título (<code>.cena</code>), e numa peça de canto
           (<code>.cena-canto</code>): inteira no computador, bem fraca no fim da página no celular. O desenho daqui
           é marcação: a arte de verdade vem do roteiro de fundos. A Ficha não tem cena. Tarefa F16.7.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-seletor">
+        <h2 class="titulo" id="p-seletor">Seletor de personagem</h2>
+        <div class="campo seletor">
+          <span id="r-seletor">Ligar a</span>
+          <input type="text" class="em-foco" value="ca" readonly aria-labelledby="r-seletor" />
+          <ul class="seletor__lista seletor__lista--parada" role="listbox" aria-label="Resultados (exemplo parado)">
+            <li class="seletor__opcao" role="option" aria-selected="true"><span>Capitã Mirela</span><span class="seletor__tipo">NPC</span></li>
+            <li class="seletor__opcao" role="option" aria-selected="false"><span>Irmã Calla</span><span class="seletor__tipo">NPC · ligado a Lyra</span></li>
+            <li class="seletor__opcao" role="option" aria-selected="false"><span>Cassiano</span><span class="seletor__tipo">PC</span></li>
+            <li class="seletor__mais">Mais 4: continue digitando.</li>
+          </ul>
+        </div>
+        <p class="peca__nota">
+          Campo com busca (<code>.seletor</code>) para todo lugar em que se escolhe um personagem: digitar,
+          escolher com o toque ou com as setas e o Enter. Cada linha diz se é PC ou NPC e a quem está ligado.
+          Mostra os primeiros resultados e pede para continuar digitando. O modelo dos Familiares do mestre
+          tem um de verdade. Tarefas F17.8 e F17.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-lista">
+        <h2 class="titulo" id="p-lista">Lista com busca</h2>
+        <label class="campo">Buscar por nome <input type="search" value="tra" /></label>
+        <p class="lista-contagem">2 de 12</p>
+        <nav class="paginacao" aria-label="Paginação (exemplo parado)">
+          <button type="button" class="botao botao--secundario botao--menor" disabled>Anterior</button>
+          <span>Página 1 de 3</span>
+          <button type="button" class="botao botao--secundario botao--menor">Próxima</button>
+        </nav>
+        <p class="peca__nota">
+          Toda lista de personagens tem a busca, a contagem (<code>.lista-contagem</code>: quantos a busca achou,
+          de quantos) e a paginação (<code>.paginacao</code>). Tarefa F17.8.
         </p>
       </section>
 

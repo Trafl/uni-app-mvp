@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo de Familiares · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só o que é da aba Familiares; o cabeçalho, o ajuste rápido e o resto estão em modelos.css. */
+    .abas { margin-top: 14px; }
+
+    .familiares__topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 12px;
+    }
+    .familiares__topo .titulo { margin-bottom: 0; }
+    .ajuda {
+      margin-bottom: 14px;
+      font-size: 0.9375rem;
+    }
+    .familiares {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    /* cartão de familiar */
+    .familiar {
+      display: grid;
+      gap: 14px;
+    }
+    .familiar__topo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .familiar__icone {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--fio-ouro-fraco);
+      border-radius: var(--raio-pequeno);
+    }
+    .familiar__nome {
+      font: 700 1.25rem/1.2 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    .familiar__detalhes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .familiar__vinculo {
+      display: grid;
+      gap: 4px;
+    }
+    .familiar__vinculo-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .familiar__editar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .familiar__recursos {
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+    }
+    .familiar .ajuste {
+      padding-top: 14px;
+      border-top: 1px solid var(--fio-ouro-fraco);
+    }
+    .familiar__pe {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ficha do familiar, só de leitura */
+    .voltar { margin-top: 16px; }
+    .leitura-aviso {
+      margin: 14px 0 18px;
+      font-size: 0.9375rem;
+      color: var(--texto-suave);
+    }
+    .leitura {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .leitura__coluna {
+      display: grid;
+      gap: 18px;
+    }
+    .leitura__atributos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0;
+    }
+    .leitura__atributos dt {
+      font: 700 1.125rem/1.2 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    /* O nome vai embaixo da sigla: "Constituição" não cabe ao lado dela num cartão estreito. */
+    .leitura__atributos dt span {
+      display: block;
+      margin-top: 2px;
+      font: 400 0.75rem/1.2 var(--fonte-texto);
+      color: var(--texto-suave);
+      overflow-wrap: anywhere;
+    }
+    .leitura__atributos dd {
+      margin: 4px 0 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .leitura__atributos dd span {
+      margin-left: 6px;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--texto-suave);
+    }
+    .leitura__itens {
+      display: grid;
+      gap: 10px;
+    }
+    .leitura__itens strong { display: block; }
+    .leitura__itens span {
+      font-size: 0.875rem;
+      color: var(--texto-suave);
+    }
+
+    @media (min-width: 900px) {
+      .familiares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .leitura { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
+      .leitura__atributos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <!-- Formas que os frascos usam: a onda em degraus e o recorte redondo. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="onda" d="M-24 90V4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4V90Z" />
+      <clipPath id="vaso"><circle cx="43" cy="43" r="38.5" /></clipPath>
+    </defs>
+  </svg>
+
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <!-- 1. A aba Familiares, dentro da ficha do PC (o que o jogador vê). -->
+  <main class="pagina" id="vista-aba">
+    <header class="cabecalho moldura" data-recursos data-nome="Trafal">
+      <img class="cabecalho__estandarte px so-com-arte" src="arte/estandarte-sol.png" alt="Facção: Solares" />
+
+      <div class="retrato"><img class="px" src="arte/retrato.png" alt="Retrato de Trafal" /></div>
+
+      <div class="cabecalho__identidade">
+        <h1 class="cabecalho__nome">Trafal</h1>
+        <p class="cabecalho__detalhes">
+          <span class="pilula">Físico</span>
+          <span class="pilula">Nível 12</span>
+          <span class="pilula so-sem-arte">Solares</span>
+        </p>
+        <span class="resets" role="img" aria-label="2 de 7 resets">
+          <img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" />
+        </span>
+      </div>
+
+      <p class="cabecalho__poder">Poder total <strong>2.924</strong></p>
+
+      <div class="cabecalho__recursos">
+        <div class="frasco frasco--vida" data-recurso="vida" data-atual="1908" data-max="2650" style="--nivel: 72">
+          <div class="frasco__vaso" role="progressbar" aria-label="Vida atual de Trafal" aria-valuemin="0" aria-valuemax="2650" aria-valuenow="1908" aria-valuetext="1.908 de 2.650 (72%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <rect class="frasco__antes" width="86" height="90" />
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">72%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+          <span class="frasco__valores">1.908 / 2.650</span>
+        </div>
+        <div class="frasco frasco--estamina" data-recurso="estamina" data-atual="420" data-max="1050" style="--nivel: 40">
+          <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual de Trafal" aria-valuemin="0" aria-valuemax="1050" aria-valuenow="420" aria-valuetext="420 de 1.050 (40%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <rect class="frasco__antes" width="86" height="90" />
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">40%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+          <span class="frasco__valores">420 / 1.050</span>
+        </div>
+        <div class="frasco frasco--pm" data-recurso="pm" data-atual="310" data-max="310" style="--nivel: 100">
+          <div class="frasco__vaso" role="progressbar" aria-label="PM atual de Trafal" aria-valuemin="0" aria-valuemax="310" aria-valuenow="310" aria-valuetext="310 de 310 (100%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <rect class="frasco__antes" width="86" height="90" />
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">100%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+          <span class="frasco__valores">310 / 310</span>
+        </div>
+      </div>
+
+      <section class="ajuste" aria-label="Ajuste rápido de Trafal">
+        <div class="ajuste__seletor" role="group" aria-label="Escolher recurso de Trafal">
+          <button type="button" class="aba" aria-pressed="true" data-escolher="vida"><img class="px" src="arte/icone-vida.png" alt="" />Vida</button>
+          <button type="button" class="aba" aria-pressed="false" data-escolher="estamina"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</button>
+          <button type="button" class="aba" aria-pressed="false" data-escolher="pm"><img class="px" src="arte/icone-pm.png" alt="" />PM</button>
+        </div>
+        <div class="ajuste__linha">
+          <label class="campo">
+            <span class="visually-hidden">Valor a adicionar ou subtrair de Trafal</span>
+            <input type="number" inputmode="numeric" min="1" placeholder="Valor" />
+          </label>
+          <button type="button" class="botao botao--perigo botao--quadrado" data-op="-1" aria-label="Subtrair de Vida de Trafal">−</button>
+          <button type="button" class="botao botao--quadrado" data-op="1" aria-label="Adicionar a Vida de Trafal">+</button>
+        </div>
+      </section>
+    </header>
+
+    <div class="abas" role="tablist" aria-label="Partes da ficha">
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Resumo</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-habilidades-lua.png" alt="" />Habilidades</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-anotacoes-lua.png" alt="" />Anotações</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-versoes-lua.png" alt="" />Versões</button>
+      <button type="button" class="aba" role="tab" aria-selected="true"><img class="px" src="arte/icone-familiares-sol.png" alt="" />Familiares</button>
+    </div>
+
+    <section id="familiares" aria-labelledby="t-familiares">
+      <div class="familiares__topo">
+        <h2 class="titulo" id="t-familiares">Familiares</h2>
+        <button type="button" class="botao botao--secundario botao--quadrado" aria-label="O que são familiares?" aria-expanded="false" aria-controls="ajuda-familiares" data-ajuda>?</button>
+      </div>
+      <p class="cartao ajuda" id="ajuda-familiares" hidden>
+        Quem está ligado ao seu personagem e anda com ele. Cada um tem a própria ficha.
+      </p>
+
+      <ul class="familiares">
+        <li class="moldura familiar" data-recursos data-familiar data-nome="Brasa" data-icone="familiar-chama" data-classe="Mágico" data-nivel="6" data-raca="Salamandra" data-afinidade="8" data-nota="Pacto de fogo" data-poder="1.240">
+          <div class="familiar__topo">
+            <img class="familiar__icone px" src="arte/familiar-chama.png" alt="" />
+            <div>
+              <h3 class="familiar__nome">Brasa</h3>
+              <p class="familiar__detalhes"><span class="pilula">Nível 6</span><span class="pilula">Salamandra</span></p>
+            </div>
+          </div>
+
+          <div class="familiar__vinculo" data-vinculo>
+            <div class="familiar__vinculo-topo">
+              <span class="legenda">Vínculo</span>
+              <button type="button" class="botao botao--secundario botao--menor" data-mudar aria-label="Mudar a afinidade com Brasa">Mudar afinidade</button>
+            </div>
+            <p class="vinculo">
+              <span class="coracoes" role="img" aria-label="Afinidade 8 de 10">
+                <img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" />
+              </span>
+              <span class="vinculo__nota">Pacto de fogo</span>
+            </p>
+            <form class="familiar__editar" hidden>
+              <label class="campo">Afinidade (1 a 10)
+                <select><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select>
+              </label>
+              <button type="submit" class="botao botao--menor">Salvar</button>
+              <button type="button" class="botao botao--secundario botao--menor" data-cancelar>Cancelar</button>
+            </form>
+          </div>
+
+          <div class="familiar__recursos">
+            <div class="frasco frasco--vida" data-recurso="vida" data-atual="540" data-max="900" style="--nivel: 60">
+              <div class="frasco__vaso" role="progressbar" aria-label="Vida atual de Brasa" aria-valuemin="0" aria-valuemax="900" aria-valuenow="540" aria-valuetext="540 de 900 (60%)">
+                <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                  <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                  <g clip-path="url(#vaso)">
+                    <rect class="frasco__antes" width="86" height="90" />
+                    <g class="frasco__nivel">
+                      <use class="frasco__tras" href="#onda" x="-12" />
+                      <use class="frasco__frente" href="#onda" />
+                    </g>
+                  </g>
+                </svg>
+                <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+                <span class="frasco__pct" aria-hidden="true">60%</span>
+              </div>
+              <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+              <span class="frasco__valores">540 / 900</span>
+            </div>
+            <div class="frasco frasco--estamina" data-recurso="estamina" data-atual="310" data-max="400" style="--nivel: 78">
+              <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual de Brasa" aria-valuemin="0" aria-valuemax="400" aria-valuenow="310" aria-valuetext="310 de 400 (78%)">
+                <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                  <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                  <g clip-path="url(#vaso)">
+                    <rect class="frasco__antes" width="86" height="90" />
+                    <g class="frasco__nivel">
+                      <use class="frasco__tras" href="#onda" x="-12" />
+                      <use class="frasco__frente" href="#onda" />
+                    </g>
+                  </g>
+                </svg>
+                <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+                <span class="frasco__pct" aria-hidden="true">78%</span>
+              </div>
+              <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+              <span class="frasco__valores">310 / 400</span>
+            </div>
+            <div class="frasco frasco--pm" data-recurso="pm" data-atual="120" data-max="120" style="--nivel: 100">
+              <div class="frasco__vaso" role="progressbar" aria-label="PM atual de Brasa" aria-valuemin="0" aria-valuemax="120" aria-valuenow="120" aria-valuetext="120 de 120 (100%)">
+                <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                  <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                  <g clip-path="url(#vaso)">
+                    <rect class="frasco__antes" width="86" height="90" />
+                    <g class="frasco__nivel">
+                      <use class="frasco__tras" href="#onda" x="-12" />
+                      <use class="frasco__frente" href="#onda" />
+                    </g>
+                  </g>
+                </svg>
+                <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+                <span class="frasco__pct" aria-hidden="true">100%</span>
+              </div>
+              <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+              <span class="frasco__valores">120 / 120</span>
+            </div>
+          </div>
+
+          <section class="ajuste" aria-label="Ajuste rápido de Brasa">
+            <div class="ajuste__seletor" role="group" aria-label="Escolher recurso de Brasa">
+              <button type="button" class="aba" aria-pressed="true" data-escolher="vida"><img class="px" src="arte/icone-vida.png" alt="" />Vida</button>
+              <button type="button" class="aba" aria-pressed="false" data-escolher="estamina"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</button>
+              <button type="button" class="aba" aria-pressed="false" data-escolher="pm"><img class="px" src="arte/icone-pm.png" alt="" />PM</button>
+            </div>
+            <div class="ajuste__linha">
+              <label class="campo">
+                <span class="visually-hidden">Valor a adicionar ou subtrair de Brasa</span>
+                <input type="number" inputmode="numeric" min="1" placeholder="Valor" />
+              </label>
+              <button type="button" class="botao botao--perigo botao--quadrado" data-op="-1" aria-label="Subtrair de Vida de Brasa">−</button>
+              <button type="button" class="botao botao--quadrado" data-op="1" aria-label="Adicionar a Vida de Brasa">+</button>
+            </div>
+          </section>
+
+          <div class="familiar__pe">
+            <button type="button" class="botao botao--secundario" data-abrir-ficha aria-label="Abrir a ficha de Brasa">Abrir ficha</button>
+          </div>
+        </li>
+
+        <li class="moldura familiar" data-recursos data-familiar data-nome="Nix" data-icone="familiar-sombra" data-classe="Mágico" data-nivel="9" data-raca="Espírito da noite" data-afinidade="2" data-nota="Herança da avó" data-poder="2.010">
+          <div class="familiar__topo">
+            <img class="familiar__icone px" src="arte/familiar-sombra.png" alt="" />
+            <div>
+              <h3 class="familiar__nome">Nix</h3>
+              <p class="familiar__detalhes"><span class="pilula">Nível 9</span><span class="pilula">Espírito da noite</span></p>
+            </div>
+          </div>
+
+          <div class="familiar__vinculo" data-vinculo>
+            <div class="familiar__vinculo-topo">
+              <span class="legenda">Vínculo</span>
+              <button type="button" class="botao botao--secundario botao--menor" data-mudar aria-label="Mudar a afinidade com Nix">Mudar afinidade</button>
+            </div>
+            <p class="vinculo">
+              <span class="coracoes" role="img" aria-label="Afinidade 2 de 10">
+                <img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" />
+              </span>
+              <span class="vinculo__nota">Herança da avó</span>
+            </p>
+            <form class="familiar__editar" hidden>
+              <label class="campo">Afinidade (1 a 10)
+                <select><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+              </label>
+              <button type="submit" class="botao botao--menor">Salvar</button>
+              <button type="button" class="botao botao--secundario botao--menor" data-cancelar>Cancelar</button>
+            </form>
+          </div>
+
+          <div class="familiar__recursos">
+            <div class="frasco frasco--vida" data-recurso="vida" data-atual="1150" data-max="1400" style="--nivel: 82">
+              <div class="frasco__vaso" role="progressbar" aria-label="Vida atual de Nix" aria-valuemin="0" aria-valuemax="1400" aria-valuenow="1150" aria-valuetext="1.150 de 1.400 (82%)">
+                <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                  <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                  <g clip-path="url(#vaso)">
+                    <rect class="frasco__antes" width="86" height="90" />
+                    <g class="frasco__nivel">
+                      <use class="frasco__tras" href="#onda" x="-12" />
+                      <use class="frasco__frente" href="#onda" />
+                    </g>
+                  </g>
+                </svg>
+                <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+                <span class="frasco__pct" aria-hidden="true">82%</span>
+              </div>
+              <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+              <span class="frasco__valores">1.150 / 1.400</span>
+            </div>
+            <div class="frasco frasco--estamina" data-recurso="estamina" data-atual="90" data-max="600" style="--nivel: 15">
+              <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual de Nix" aria-valuemin="0" aria-valuemax="600" aria-valuenow="90" aria-valuetext="90 de 600 (15%)">
+                <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                  <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                  <g clip-path="url(#vaso)">
+                    <rect class="frasco__antes" width="86" height="90" />
+                    <g class="frasco__nivel">
+                      <use class="frasco__tras" href="#onda" x="-12" />
+                      <use class="frasco__frente" href="#onda" />
+                    </g>
+                  </g>
+                </svg>
+                <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+                <span class="frasco__pct" aria-hidden="true">15%</span>
+              </div>
+              <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+              <span class="frasco__valores">90 / 600</span>
+            </div>
+            <div class="frasco frasco--pm" data-recurso="pm" data-atual="260" data-max="480" style="--nivel: 54">
+              <div class="frasco__vaso" role="progressbar" aria-label="PM atual de Nix" aria-valuemin="0" aria-valuemax="480" aria-valuenow="260" aria-valuetext="260 de 480 (54%)">
+                <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                  <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                  <g clip-path="url(#vaso)">
+                    <rect class="frasco__antes" width="86" height="90" />
+                    <g class="frasco__nivel">
+                      <use class="frasco__tras" href="#onda" x="-12" />
+                      <use class="frasco__frente" href="#onda" />
+                    </g>
+                  </g>
+                </svg>
+                <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+                <span class="frasco__pct" aria-hidden="true">54%</span>
+              </div>
+              <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+              <span class="frasco__valores">260 / 480</span>
+            </div>
+          </div>
+
+          <section class="ajuste" aria-label="Ajuste rápido de Nix">
+            <div class="ajuste__seletor" role="group" aria-label="Escolher recurso de Nix">
+              <button type="button" class="aba" aria-pressed="true" data-escolher="vida"><img class="px" src="arte/icone-vida.png" alt="" />Vida</button>
+              <button type="button" class="aba" aria-pressed="false" data-escolher="estamina"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</button>
+              <button type="button" class="aba" aria-pressed="false" data-escolher="pm"><img class="px" src="arte/icone-pm.png" alt="" />PM</button>
+            </div>
+            <div class="ajuste__linha">
+              <label class="campo">
+                <span class="visually-hidden">Valor a adicionar ou subtrair de Nix</span>
+                <input type="number" inputmode="numeric" min="1" placeholder="Valor" />
+              </label>
+              <button type="button" class="botao botao--perigo botao--quadrado" data-op="-1" aria-label="Subtrair de Vida de Nix">−</button>
+              <button type="button" class="botao botao--quadrado" data-op="1" aria-label="Adicionar a Vida de Nix">+</button>
+            </div>
+          </section>
+
+          <div class="familiar__pe">
+            <button type="button" class="botao botao--secundario" data-abrir-ficha aria-label="Abrir a ficha de Nix">Abrir ficha</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Aba nova:</strong> "Familiares" entra depois de Versões e só aparece para quem tem familiar. No celular a fila de abas rola de lado e deixa a aba escolhida à vista (F17.3).</li>
+        <li><strong>Cartão:</strong> ícone, nome, nível, raça, o vínculo (corações e nota) e a Vida, a Estamina e o PM do familiar.</li>
+        <li><strong>Atalho:</strong> o mesmo ajuste rápido do cabeçalho, em cada cartão. Escolha o recurso, digite um valor e toque em − ou +. Vida e PM param em zero; a Estamina pode ficar negativa.</li>
+        <li><strong>Afinidade:</strong> "Mudar afinidade" troca os corações, e o mestre recebe o aviso que as Relações já mandam. A nota do vínculo continua sendo mudada na aba Relações.</li>
+        <li><strong>Abrir ficha:</strong> leva à ficha do familiar, que o jogador só lê. Toque para ver.</li>
+        <li><strong>"?":</strong> explica a palavra em uma linha. Toque para ver.</li>
+        <li><strong>Mestre:</strong> vê esta mesma aba ao abrir a ficha de um PC ou NPC que tem familiar. Com o PC morto, o atalho para de funcionar.</li>
+        <li><strong>Os ícones</strong> dos dois familiares são desenhos de marcação, e os números são de exemplo.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <!-- 2. A ficha do familiar: o jogador lê tudo e só mexe no atalho. -->
+  <main class="pagina" id="vista-ficha" hidden>
+    <p class="voltar"><button type="button" class="botao botao--secundario" data-voltar>Voltar para Trafal</button></p>
+
+    <header class="cabecalho cabecalho--sem-estandarte moldura" data-recursos data-nome="Brasa">
+      <div class="retrato"><img class="px" src="arte/familiar-chama.png" alt="Retrato de Brasa" data-campo="retrato" /></div>
+
+      <div class="cabecalho__identidade">
+        <h1 class="cabecalho__nome" data-campo="nome">Brasa</h1>
+        <p class="cabecalho__detalhes">
+          <span class="pilula" data-campo="classe">Mágico</span>
+          <span class="pilula" data-campo="nivel">Nível 6</span>
+          <span class="pilula" data-campo="raca">Salamandra</span>
+        </p>
+      </div>
+
+      <div class="cabecalho__poder">
+        <p class="vinculo">
+          <span>Ligado a <a href="#familiares" data-voltar>Trafal</a></span>
+          <span class="vinculo__nota" data-campo="nota">Pacto de fogo</span>
+          <span class="coracoes" role="img" aria-label="Afinidade 8 de 10">
+            <img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" />
+          </span>
+        </p>
+        <p>Poder total <strong data-campo="poder">1.240</strong></p>
+      </div>
+
+      <div class="cabecalho__recursos">
+        <div class="frasco frasco--vida" data-recurso="vida" data-atual="540" data-max="900" style="--nivel: 60">
+          <div class="frasco__vaso" role="progressbar" aria-label="Vida atual de Brasa" aria-valuemin="0" aria-valuemax="900" aria-valuenow="540" aria-valuetext="540 de 900 (60%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <rect class="frasco__antes" width="86" height="90" />
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">60%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+          <span class="frasco__valores">540 / 900</span>
+        </div>
+        <div class="frasco frasco--estamina" data-recurso="estamina" data-atual="310" data-max="400" style="--nivel: 78">
+          <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual de Brasa" aria-valuemin="0" aria-valuemax="400" aria-valuenow="310" aria-valuetext="310 de 400 (78%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <rect class="frasco__antes" width="86" height="90" />
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">78%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+          <span class="frasco__valores">310 / 400</span>
+        </div>
+        <div class="frasco frasco--pm" data-recurso="pm" data-atual="120" data-max="120" style="--nivel: 100">
+          <div class="frasco__vaso" role="progressbar" aria-label="PM atual de Brasa" aria-valuemin="0" aria-valuemax="120" aria-valuenow="120" aria-valuetext="120 de 120 (100%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <rect class="frasco__antes" width="86" height="90" />
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">100%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+          <span class="frasco__valores">120 / 120</span>
+        </div>
+      </div>
+
+      <section class="ajuste" aria-label="Ajuste rápido de Brasa">
+        <div class="ajuste__seletor" role="group" aria-label="Escolher recurso de Brasa">
+          <button type="button" class="aba" aria-pressed="true" data-escolher="vida"><img class="px" src="arte/icone-vida.png" alt="" />Vida</button>
+          <button type="button" class="aba" aria-pressed="false" data-escolher="estamina"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</button>
+          <button type="button" class="aba" aria-pressed="false" data-escolher="pm"><img class="px" src="arte/icone-pm.png" alt="" />PM</button>
+        </div>
+        <div class="ajuste__linha">
+          <label class="campo">
+            <span class="visually-hidden">Valor a adicionar ou subtrair de Brasa</span>
+            <input type="number" inputmode="numeric" min="1" placeholder="Valor" />
+          </label>
+          <button type="button" class="botao botao--perigo botao--quadrado" data-op="-1" aria-label="Subtrair de Vida de Brasa">−</button>
+          <button type="button" class="botao botao--quadrado" data-op="1" aria-label="Adicionar a Vida de Brasa">+</button>
+        </div>
+      </section>
+    </header>
+
+    <p class="cartao leitura-aviso">Só o mestre altera esta ficha. Você lê tudo e usa o atalho de Vida, Estamina e PM.</p>
+
+    <div class="leitura">
+      <section class="moldura" aria-labelledby="t-atributos">
+        <h2 class="titulo" id="t-atributos">Atributos</h2>
+        <dl class="leitura__atributos">
+          <div class="cartao"><dt>FOR<span>Força</span></dt><dd>18<span>D4</span></dd></div>
+          <div class="cartao"><dt>CON<span>Constituição</span></dt><dd>32<span>D6</span></dd></div>
+          <div class="cartao"><dt>DES<span>Destreza</span></dt><dd>41<span>D6</span></dd></div>
+          <div class="cartao"><dt>AGI<span>Agilidade</span></dt><dd>55<span>D8</span></dd></div>
+          <div class="cartao"><dt>INT<span>Inteligência</span></dt><dd>60<span>D8</span></dd></div>
+          <div class="cartao"><dt>VON<span>Vontade</span></dt><dd>47<span>D6</span></dd></div>
+          <div class="cartao"><dt>PER<span>Percepção</span></dt><dd>38<span>D6</span></dd></div>
+          <div class="cartao"><dt>CAR<span>Carisma</span></dt><dd>12<span>D4</span></dd></div>
+        </dl>
+      </section>
+
+      <div class="leitura__coluna">
+        <section class="moldura" aria-labelledby="t-itens-familiar">
+          <h2 class="titulo" id="t-itens-familiar">Itens</h2>
+          <ul class="leitura__itens">
+            <li class="cartao"><strong>Amuleto de Cinzas</strong><span>Equipamento · +10% de dano mágico</span></li>
+            <li class="cartao"><strong>Carvão que não apaga</strong><span>Item</span></li>
+          </ul>
+        </section>
+
+        <section class="moldura" aria-labelledby="t-anotacoes-familiar">
+          <h2 class="titulo" id="t-anotacoes-familiar">Anotações</h2>
+          <p>Nasceu na forja de Aster. Não gosta de chuva nem de quem fala alto.</p>
+        </section>
+      </div>
+    </div>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas-ficha">
+      <h2 id="t-notas-ficha">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Só leitura:</strong> nenhum campo para preencher. É a ficha de leitura que o app já tem para NPC, mostrando tudo ao jogador do PC ligado (F17.3).</li>
+        <li><strong>Atalho no cabeçalho:</strong> o único lugar em que o jogador muda algo: Vida, Estamina e PM.</li>
+        <li><strong>Vínculo:</strong> o cabeçalho diz a quem o familiar está ligado, com a nota e a afinidade. O nome e o botão de cima levam de volta.</li>
+        <li><strong>O que o jogador não vê:</strong> as Versões e as Notas do mestre. Ele vê os itens do familiar, mas não mexe neles.</li>
+        <li><strong>Mestre:</strong> abre a ficha completa de sempre, com tudo editável, e o mesmo "Ligado a".</li>
+        <li><strong>Atributos, itens e anotações</strong> são de exemplo.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var NOMES = { vida: 'Vida', estamina: 'Estamina', pm: 'PM' };
+      var VIDROS = { vida: 'frasco-vida', estamina: 'frasco-sol', pm: 'frasco-pm' };
+
+      function milhar(numero) { return numero.toLocaleString('pt-BR'); }
+
+      // Frasco: nível, números e texto para leitor de tela.
+      function pintar(frasco, atual) {
+        var maximo = Number(frasco.dataset.max);
+        var antes = Number(frasco.dataset.atual);
+        var pct = Math.max(0, Math.round((atual / maximo) * 100));
+        var vaso = frasco.querySelector('.frasco__vaso');
+        if (atual < antes) {
+          // marca do nível anterior: mostra quanto se perdeu e some depois de um instante
+          frasco.style.setProperty('--antes', Math.max(0, Math.round((antes / maximo) * 100)));
+          clearTimeout(frasco.apagarMarca);
+          frasco.apagarMarca = setTimeout(function () { frasco.style.setProperty('--antes', 0); }, 1600);
+        }
+        frasco.dataset.atual = atual;
+        frasco.style.setProperty('--nivel', Math.min(100, pct));
+        frasco.classList.toggle('frasco--alerta', atual < 0);
+        frasco.querySelector('.frasco__vidro').src = 'arte/' + (atual < 0 ? 'frasco-perigo' : VIDROS[frasco.dataset.recurso]) + '.png';
+        frasco.querySelector('.frasco__pct').textContent = pct + '%';
+        frasco.querySelector('.frasco__valores').textContent = milhar(atual) + ' / ' + milhar(maximo);
+        vaso.setAttribute('aria-valuemin', Math.min(0, atual));
+        vaso.setAttribute('aria-valuemax', maximo);
+        vaso.setAttribute('aria-valuenow', atual);
+        vaso.setAttribute('aria-valuetext', milhar(atual) + ' de ' + milhar(maximo) + ' (' + pct + '%)');
+      }
+
+      // Ajuste rápido: o mesmo no cabeçalho e em cada cartão de familiar.
+      function rotular(dono) {
+        var ajuste = dono.querySelector('.ajuste');
+        var recurso = NOMES[ajuste.dataset.escolhido || 'vida'];
+        ajuste.setAttribute('aria-label', 'Ajuste rápido de ' + dono.dataset.nome);
+        ajuste.querySelector('[data-op="-1"]').setAttribute('aria-label', 'Subtrair de ' + recurso + ' de ' + dono.dataset.nome);
+        ajuste.querySelector('[data-op="1"]').setAttribute('aria-label', 'Adicionar a ' + recurso + ' de ' + dono.dataset.nome);
+        dono.querySelectorAll('.frasco').forEach(function (frasco) {
+          frasco.querySelector('.frasco__vaso').setAttribute('aria-label', NOMES[frasco.dataset.recurso] + ' atual de ' + dono.dataset.nome);
+        });
+      }
+      document.querySelectorAll('[data-recursos]').forEach(function (dono) {
+        var ajuste = dono.querySelector('.ajuste');
+        var campo = ajuste.querySelector('input');
+        ajuste.querySelectorAll('[data-escolher]').forEach(function (botao) {
+          botao.addEventListener('click', function () {
+            ajuste.dataset.escolhido = botao.dataset.escolher;
+            ajuste.querySelectorAll('[data-escolher]').forEach(function (outro) {
+              outro.setAttribute('aria-pressed', String(outro === botao));
+            });
+            rotular(dono);
+          });
+        });
+        ajuste.querySelectorAll('[data-op]').forEach(function (botao) {
+          botao.addEventListener('click', function () {
+            var valor = parseInt(campo.value, 10);
+            if (!(valor > 0)) { campo.focus(); return; }
+            var recurso = ajuste.dataset.escolhido || 'vida';
+            var frasco = dono.querySelector('.frasco[data-recurso="' + recurso + '"]');
+            var novo = Number(frasco.dataset.atual) + Number(botao.dataset.op) * valor;
+            novo = Math.min(novo, Number(frasco.dataset.max)); // o teto é conferido na tela
+            if (recurso !== 'estamina') novo = Math.max(novo, 0); // Vida e PM param em zero
+            pintar(frasco, novo);
+            campo.value = '';
+          });
+        });
+      });
+
+      // Afinidade: os corações mudam ao salvar.
+      function pintarCoracoes(coracoes, afinidade) {
+        coracoes.setAttribute('aria-label', 'Afinidade ' + afinidade + ' de 10');
+        coracoes.querySelectorAll('img').forEach(function (imagem, indice) {
+          imagem.src = 'arte/' + (indice < afinidade ? 'coracao' : 'coracao-vazio') + '.png';
+        });
+      }
+      document.querySelectorAll('[data-vinculo]').forEach(function (bloco) {
+        var cartao = bloco.closest('[data-familiar]');
+        var formulario = bloco.querySelector('form');
+        var escolha = formulario.querySelector('select');
+        var abrir = bloco.querySelector('[data-mudar]');
+        function fechar() {
+          formulario.hidden = true;
+          abrir.hidden = false;
+          abrir.focus();
+        }
+        abrir.addEventListener('click', function () {
+          escolha.value = cartao.dataset.afinidade;
+          formulario.hidden = false;
+          abrir.hidden = true;
+          escolha.focus();
+        });
+        formulario.querySelector('[data-cancelar]').addEventListener('click', fechar);
+        formulario.addEventListener('submit', function (evento) {
+          evento.preventDefault();
+          cartao.dataset.afinidade = escolha.value;
+          pintarCoracoes(bloco.querySelector('.coracoes'), Number(escolha.value));
+          fechar();
+        });
+      });
+
+      // "?" da aba.
+      var botaoAjuda = document.querySelector('[data-ajuda]');
+      var ajuda = document.getElementById('ajuda-familiares');
+      botaoAjuda.addEventListener('click', function () {
+        ajuda.hidden = !ajuda.hidden;
+        botaoAjuda.setAttribute('aria-expanded', String(!ajuda.hidden));
+      });
+
+      // Abrir a ficha do familiar e voltar.
+      var vistaAba = document.getElementById('vista-aba');
+      var vistaFicha = document.getElementById('vista-ficha');
+      var cabecalho = vistaFicha.querySelector('[data-recursos]');
+      var aberto = null;
+      function campo(nome) { return vistaFicha.querySelector('[data-campo="' + nome + '"]'); }
+      function copiarFrascos(origem, destino) {
+        origem.querySelectorAll('.frasco').forEach(function (frasco) {
+          var alvo = destino.querySelector('.frasco[data-recurso="' + frasco.dataset.recurso + '"]');
+          alvo.dataset.max = frasco.dataset.max;
+          alvo.dataset.atual = frasco.dataset.atual;
+          pintar(alvo, Number(frasco.dataset.atual));
+        });
+      }
+      function abrirFicha(cartao) {
+        var dados = cartao.dataset;
+        aberto = cartao;
+        campo('retrato').src = 'arte/' + dados.icone + '.png';
+        campo('retrato').alt = 'Retrato de ' + dados.nome;
+        campo('nome').textContent = dados.nome;
+        campo('classe').textContent = dados.classe;
+        campo('nivel').textContent = 'Nível ' + dados.nivel;
+        campo('raca').textContent = dados.raca;
+        campo('nota').textContent = dados.nota;
+        campo('poder').textContent = dados.poder;
+        pintarCoracoes(vistaFicha.querySelector('.coracoes'), Number(dados.afinidade));
+        cabecalho.dataset.nome = dados.nome;
+        copiarFrascos(cartao, cabecalho);
+        rotular(cabecalho);
+        vistaAba.hidden = true;
+        vistaFicha.hidden = false;
+        window.scrollTo(0, 0);
+        vistaFicha.querySelector('[data-voltar]').focus();
+      }
+      function voltar(evento) {
+        evento.preventDefault();
+        copiarFrascos(cabecalho, aberto);
+        vistaFicha.hidden = true;
+        vistaAba.hidden = false;
+        aberto.scrollIntoView({ block: 'center' });
+        aberto.querySelector('[data-abrir-ficha]').focus();
+      }
+      document.querySelectorAll('[data-abrir-ficha]').forEach(function (botao) {
+        botao.addEventListener('click', function () { abrirFicha(botao.closest('[data-familiar]')); });
+      });
+      vistaFicha.querySelectorAll('[data-voltar]').forEach(function (botao) {
+        botao.addEventListener('click', voltar);
+      });
+
+      // No celular a aba Familiares é a sexta: a fila rola até ela.
+      var abas = document.querySelector('.abas');
+      function mostrarAbaEscolhida() { abas.scrollLeft = abas.scrollWidth; }
+      mostrarAbaEscolhida();
+      document.fonts.ready.then(mostrarAbaEscolhida); // a letra do título muda a largura das abas
+
+      if (location.hash === '#ficha') abrirFicha(document.querySelector('[data-familiar]'));
+      if (location.hash === '#ajuda') {
+        botaoAjuda.click();
+        document.getElementById('familiares').scrollIntoView();
+      }
+    })();
+  </script>
+</body>
+</html>

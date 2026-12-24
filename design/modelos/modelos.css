@@ -35,6 +35,9 @@ a { color: var(--lua-300); }
 
 .px { image-rendering: pixelated; }
 
+/* Quem tem display próprio (botão, grade) também some com o atributo hidden. */
+[hidden] { display: none !important; }
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -312,6 +315,13 @@ a { color: var(--lua-300); }
   font-size: 1.375rem;
 }
 
+/* Botão menor, para as ações de uma linha de lista. */
+.botao--menor {
+  padding: 0 12px;
+  font-size: 0.875rem;
+}
+.botao--quadrado.botao--menor { padding: 0; }
+
 /* ---------- campos ---------- */
 
 .campo {
@@ -400,6 +410,8 @@ a { color: var(--lua-300); }
   box-shadow: var(--botao-brilho);
   color: var(--sol-300);
 }
+/* Aba só com texto, sem ícone. */
+.aba--texto { padding: 0 14px; }
 
 /* ---------- pílulas de informação ---------- */
 
@@ -596,6 +608,162 @@ a { color: var(--lua-300); }
   height: 48px;
 }
 
+/* ---------- cabeçalho da ficha (F16.4) ---------- */
+
+.cabecalho {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-areas:
+    'retrato identidade'
+    'poder poder'
+    'recursos recursos'
+    'ajuste ajuste';
+  gap: 14px;
+  /* Sem cena no alto: só o céu. O espaço de cima é para o estandarte. */
+  margin-top: 26px;
+}
+.cabecalho .retrato { grid-area: retrato; }
+/* O estandarte da facção fica pendurado na moldura. */
+.cabecalho__estandarte {
+  position: absolute;
+  top: -14px;
+  right: 24px;
+  width: 56px;
+  height: 92px;
+}
+.cabecalho__identidade {
+  grid-area: identidade;
+  padding-right: 72px;
+}
+.cabecalho__nome {
+  font: 700 1.625rem/1.15 var(--fonte-titulo);
+  color: var(--sol-300);
+  text-shadow: 0 2px 0 rgba(12, 10, 29, 0.8);
+}
+.cabecalho__detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cabecalho .resets { margin-top: 6px; }
+.cabecalho__poder {
+  grid-area: poder;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.cabecalho__poder strong {
+  font-size: 1.125rem;
+  color: var(--texto);
+}
+.cabecalho__recursos {
+  grid-area: recursos;
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+/* ---------- ajuste rápido de Vida, Estamina e PM ---------- */
+
+/* Peça própria: vai no cabeçalho de toda ficha e em cada cartão de familiar (F17.3). */
+.ajuste {
+  display: grid;
+  gap: 8px;
+}
+.ajuste__seletor {
+  display: flex;
+  gap: 6px;
+}
+.ajuste__seletor .aba {
+  flex: 1;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 8px;
+}
+.ajuste__linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  gap: 8px;
+}
+.cabecalho .ajuste {
+  grid-area: ajuste;
+  padding-top: 14px;
+  border-top: 1px solid var(--fio-ouro-fraco);
+}
+
+@media (min-width: 900px) {
+  .cabecalho {
+    grid-template-columns: 128px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'retrato identidade recursos'
+      'retrato poder recursos'
+      'ajuste ajuste ajuste';
+    gap: 10px 24px;
+    margin-top: 36px;
+    padding: 22px 148px 22px 24px;
+  }
+  .cabecalho__estandarte {
+    right: 40px;
+    width: 84px;
+    height: 138px;
+  }
+  .cabecalho .retrato {
+    width: 128px;
+    height: 128px;
+  }
+  .cabecalho__identidade {
+    align-self: end;
+    padding-right: 0;
+  }
+  .cabecalho__nome { font-size: 2.25rem; }
+  .cabecalho__poder { align-self: start; }
+  .cabecalho__recursos { gap: 20px; }
+  /* No computador os frascos sobem para 3x. */
+  .cabecalho .frasco__vaso {
+    width: 129px;
+    height: 129px;
+  }
+  .cabecalho .frasco__pct { font-size: 1.5rem; }
+  .cabecalho .frasco__nome { font-size: 0.9375rem; }
+  .cabecalho .frasco__valores { font-size: 0.875rem; }
+  .cabecalho .ajuste {
+    grid-template-columns: auto minmax(0, 220px);
+    justify-content: start;
+    gap: 12px;
+    margin-top: 8px;
+    margin-right: -124px;
+  }
+  .cabecalho .ajuste__seletor .aba {
+    flex: none;
+    padding: 0 16px 0 12px;
+  }
+}
+
+/* Ficha sem estandarte (familiar, personagem sem facção): o cabeçalho usa a largura toda. */
+.cabecalho--sem-estandarte { margin-top: 16px; }
+.cabecalho--sem-estandarte .cabecalho__identidade { padding-right: 0; }
+@media (min-width: 900px) {
+  .cabecalho--sem-estandarte { padding-right: 24px; }
+  .cabecalho--sem-estandarte .ajuste { margin-right: 0; }
+}
+
+/* ---------- vínculo: a afinidade e a nota (F17.3) ---------- */
+
+.vinculo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.vinculo__nota { font-style: italic; }
+
 /* ---------- cena da aba: faixa do alto e peça de canto (F16.7) ---------- */
 
 /* A faixa fica atrás do título da aba. A arte (--cena) encosta na direita e no pé,
@@ -686,6 +854,89 @@ a { color: var(--lua-300); }
   margin-top: 16px;
 }
 
+/* ---------- lista com busca, contagem e paginação (F17.8) ---------- */
+
+.lista-contagem {
+  margin: 6px 0 12px;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- seletor de personagem com busca (F17.8) ---------- */
+
+/* A lista abre por cima do que vem depois, sem empurrar nada: se empurrasse, o botão
+   de baixo sairia do lugar quando ela fecha e o toque nele se perderia. */
+.seletor { position: relative; }
+.seletor__lista {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 4px) 0 auto 0;
+  box-shadow: 0 10px 24px rgba(5, 4, 14, 0.7);
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--fio-ouro);
+  border-radius: var(--raio-medio);
+  background: var(--noite-950);
+}
+.seletor__opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--alvo-toque);
+  padding: 4px 10px;
+  border-radius: var(--raio-pequeno);
+  color: var(--texto);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.seletor__opcao:hover { background: rgba(139, 108, 255, 0.14); }
+.seletor__opcao[aria-selected='true'] {
+  background: rgba(139, 108, 255, 0.26);
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+.seletor__tipo {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  text-align: right;
+}
+.seletor__mais {
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- notas do modelo: não fazem parte da tela ---------- */
+
+.notas-modelo {
+  padding: 14px 16px;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-medio);
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.notas-modelo h2 {
+  margin-bottom: 8px;
+  font: 600 0.875rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+}
+.notas-modelo ul {
+  display: grid;
+  gap: 6px;
+}
+.notas-modelo strong { color: var(--texto); }
+
 /* ---------- modo sóbrio e pouco movimento ---------- */
 
 /* O modo sóbrio tira a arte e deixa cor, letra e medidas (abra a página com #sobrio). */
@@ -714,6 +965,10 @@ html[data-sobrio='true'] .moldura {
 }
 html[data-sobrio='true'] .frasco__tras,
 html[data-sobrio='true'] .frasco__frente { animation: none; }
+/* Sem o estandarte, a facção vira texto e o cabeçalho sobe. */
+html[data-sobrio='true'] .cabecalho { margin-top: 16px; }
+html[data-sobrio='true'] .cabecalho__identidade { padding-right: 0; }
+html[data-sobrio='true'] .cabecalho .ajuste { margin-right: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .ceu__cadente { display: none; }

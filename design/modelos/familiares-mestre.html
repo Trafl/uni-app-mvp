@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo de Familiares do mestre · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só o que é da lista de familiares do mestre; o resto está em modelos.css. */
+    .espaco { padding: 14px 0 6px; }
+    .espaco__barra {
+      height: 6px;
+      margin-top: 4px;
+      border-radius: 999px;
+      background: rgba(139, 108, 255, 0.2);
+      overflow: hidden;
+    }
+    .espaco__barra i {
+      display: block;
+      width: 1%;
+      height: 100%;
+      background: var(--lua-300);
+    }
+    .abas { margin-top: 6px; }
+    .fichas-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fichas__lista { margin-bottom: 18px; }
+    .aviso-lista {
+      margin-bottom: 10px;
+      font-size: 0.875rem;
+      color: var(--sucesso-claro);
+    }
+    .aviso-lista:empty { display: none; }
+
+    .lista-familiares {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+    }
+    .linha {
+      display: grid;
+      gap: 8px;
+    }
+    .linha__abrir {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .linha__abrir:focus-visible {
+      outline: 2px solid var(--foco);
+      outline-offset: 4px;
+      border-radius: var(--raio-pequeno);
+    }
+    .linha__icone {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--fio-ouro-fraco);
+      border-radius: var(--raio-pequeno);
+    }
+    .linha__texto {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+    }
+    .linha__nome {
+      font: 600 1.0625rem/1.3 var(--fonte-texto);
+      color: var(--texto);
+    }
+    .linha__ligado {
+      font-size: 0.8125rem;
+      color: var(--texto-suave);
+    }
+    .linha__ligado strong {
+      font-weight: 600;
+      color: var(--texto);
+    }
+    .linha__seta {
+      flex: none;
+      width: 9px;
+      height: 9px;
+      margin-right: 6px;
+      border-top: 2px solid var(--sol-500);
+      border-right: 2px solid var(--sol-500);
+      transform: rotate(45deg);
+    }
+    .linha__acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* diálogo de criar, ligar e passar o vínculo */
+    .dialogo--alto {
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+    }
+    .dialogo__form {
+      display: grid;
+      gap: 12px;
+    }
+    .dialogo__form .titulo { margin-bottom: 2px; }
+    .dialogo__form p { margin-bottom: 0; }
+    .dialogo__afinidade {
+      display: grid;
+      gap: 6px;
+    }
+    .dialogo__form .dialogo__botoes { margin-top: 4px; }
+
+    @media (min-width: 900px) {
+      .lista-familiares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-guia-lua.png" alt="" />Guia</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <main class="pagina">
+    <section class="espaco" aria-label="Espaço usado do armazenamento">
+      <p class="legenda">12 MB de 1 GB usados (1%)</p>
+      <div class="espaco__barra" role="progressbar" aria-label="Espaço usado do armazenamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1"><i></i></div>
+    </section>
+
+    <div class="abas" role="tablist" aria-label="Fichas">
+      <button type="button" class="aba aba--texto" role="tab" aria-selected="false">PCs</button>
+      <button type="button" class="aba aba--texto" role="tab" aria-selected="false">NPCs</button>
+      <button type="button" class="aba aba--texto" role="tab" aria-selected="true">Familiares</button>
+      <button type="button" class="aba aba--texto" role="tab" aria-selected="false">Contas</button>
+    </div>
+
+    <div class="fichas-acoes">
+      <button type="button" class="botao botao--estrela" data-abrir="novo">Novo familiar</button>
+      <button type="button" class="botao botao--secundario" data-abrir="ligar">Ligar NPC</button>
+    </div>
+
+    <section class="moldura fichas__lista" aria-label="Familiares">
+      <label class="campo">Buscar por nome ou por quem está ligado <input type="search" id="busca" /></label>
+      <p class="lista-contagem" id="contagem" aria-live="polite"></p>
+      <p class="aviso-lista" id="aviso" role="status"></p>
+      <!-- As linhas são montadas pelo script no fim da página, a partir da lista de exemplo. -->
+      <ul class="lista-familiares" id="lista"></ul>
+      <p class="legenda" id="vazio" hidden>Nenhum resultado encontrado.</p>
+      <nav class="paginacao" id="paginacao" aria-label="Paginação">
+        <button type="button" class="botao botao--secundario botao--menor" id="anterior">Anterior</button>
+        <span id="pagina"></span>
+        <button type="button" class="botao botao--secundario botao--menor" id="proxima">Próxima</button>
+      </nav>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Pílula nova:</strong> "Familiares", entre NPCs e Contas. "NPCs" passa a mostrar só quem não tem vínculo (F17.3).</li>
+        <li><strong>Busca:</strong> acha pelo nome do familiar e pelo nome de quem ele está ligado. Digite "trafal" para ver.</li>
+        <li><strong>Contagem e paginação:</strong> a peça de lista da F17.8. Aqui a página tem 5 linhas, para caber; no app são 20.</li>
+        <li><strong>Novo familiar, Ligar NPC e Passar vínculo:</strong> abrem o mesmo diálogo, com o seletor de personagem, a nota do vínculo e a afinidade inicial.</li>
+        <li><strong>Seletor de personagem</strong> (F17.8): toque no campo ou digite, e escolha; as setas e o Enter também funcionam. Mostra 5 resultados e pede para continuar digitando. Não oferece quem já é familiar, porque familiar não tem familiares.</li>
+        <li><strong>Desfazer vínculo:</strong> pede confirmação. O familiar volta para a lista de NPCs, e a relação entre os dois continua nas Relações.</li>
+        <li><strong>Tocar na linha</strong> abre a ficha completa do familiar, que só o mestre edita. "Apagar" fica dentro da ficha, como nos NPCs de hoje.</li>
+        <li><strong>Nomes, vínculos e ícones</strong> são de exemplo.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-guia-lua.png" alt="" />Guia</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+
+  <!-- Criar, ligar e passar o vínculo: o mesmo diálogo, com campos diferentes. -->
+  <dialog class="dialogo dialogo--alto" id="dialogo-vinculo" aria-labelledby="dv-titulo">
+    <form class="moldura dialogo__caixa dialogo__form" method="dialog" novalidate>
+      <h2 class="titulo" id="dv-titulo"><span data-campo="titulo">Ligar NPC</span></h2>
+      <p class="legenda" data-campo="hoje" hidden></p>
+
+      <label class="campo" data-so="novo">Nome do familiar <input type="text" id="dv-nome" autocomplete="off" /></label>
+
+      <div class="campo seletor" data-so="ligar" id="seletor-npc">
+        <label for="dv-npc">NPC</label>
+        <input type="text" id="dv-npc" role="combobox" aria-expanded="false" aria-controls="dv-npc-lista" aria-autocomplete="list" autocomplete="off" placeholder="Digite o nome" />
+        <ul class="seletor__lista" id="dv-npc-lista" role="listbox" aria-label="NPCs sem vínculo" hidden></ul>
+      </div>
+
+      <div class="campo seletor" id="seletor-dono">
+        <label for="dv-dono">Ligar a</label>
+        <input type="text" id="dv-dono" role="combobox" aria-expanded="false" aria-controls="dv-dono-lista" aria-autocomplete="list" autocomplete="off" placeholder="Digite o nome" />
+        <ul class="seletor__lista" id="dv-dono-lista" role="listbox" aria-label="Personagens" hidden></ul>
+      </div>
+
+      <label class="campo">Nota do vínculo <input type="text" id="dv-nota" autocomplete="off" placeholder="Pacto de sangue" /></label>
+
+      <div class="dialogo__afinidade">
+        <label class="campo">Afinidade inicial (1 a 10)
+          <select id="dv-afinidade"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+        </label>
+        <span class="coracoes" role="img" aria-label="Afinidade 5 de 10">
+          <img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" />
+        </span>
+      </div>
+
+      <p class="campo__erro" id="dv-erro" role="alert" hidden></p>
+
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="submit" class="botao botao--estrela" data-campo="confirmar">Ligar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Desfazer o vínculo: o diálogo de confirmação da F17.5. -->
+  <dialog class="dialogo" id="dialogo-desfazer" aria-labelledby="dd-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="dd-titulo"><span>Desfazer o vínculo de <span data-campo="nome">Brasa</span>?</span></h2>
+      <p>
+        <span data-campo="nome">Brasa</span> deixa de ser familiar de <span data-campo="dono">Trafal</span> e volta
+        para a lista de NPCs. A relação entre os dois continua nas Relações de <span data-campo="dono">Trafal</span>.
+      </p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="button" class="botao" data-confirmar>Desfazer vínculo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var POR_PAGINA = 5; // no app são 20
+      var LIMITE_DO_SELETOR = 5;
+
+      // Familiares: NPCs com vínculo. "de" é a quem cada um está ligado.
+      var FAMILIARES = [
+        { nome: 'Brasa', icone: 'familiar-chama', de: 'Trafal', tipo: 'PC', afinidade: 8, nota: 'Pacto de fogo', liberado: true },
+        { nome: 'Nix', icone: 'familiar-sombra', de: 'Trafal', tipo: 'PC', afinidade: 2, nota: 'Herança da avó', liberado: false },
+        { nome: 'Corvo de Ferro', de: 'Capitã Mirela', tipo: 'NPC', afinidade: 9, nota: 'Criação da oficina', liberado: false },
+        { nome: 'Irmã Calla', de: 'Lyra', tipo: 'PC', afinidade: 6, nota: 'Irmã de criação', liberado: true },
+        { nome: 'Vigia do Poço', de: 'Dorn', tipo: 'PC', afinidade: 4, nota: 'Pacto de sangue', liberado: false },
+        { nome: 'Aprendiz Tomé', de: 'Velho Aster', tipo: 'NPC', afinidade: 7, nota: 'Aprendiz', liberado: true },
+        { nome: 'Fagulha', icone: 'familiar-chama', de: 'Lyra', tipo: 'PC', afinidade: 10, nota: 'Nasceu da mesma brasa', liberado: true },
+        { nome: 'Sombra de Sela', icone: 'familiar-sombra', de: 'Sela', tipo: 'PC', afinidade: 5, nota: 'Reflexo', liberado: false },
+        { nome: 'Lâmina Sussurrante', de: 'Dorn', tipo: 'PC', afinidade: 3, nota: 'Arma com vontade', liberado: false },
+        { nome: 'Dragão de Aster', de: 'Velho Aster', tipo: 'NPC', afinidade: 8, nota: 'Juramento antigo', liberado: true },
+        { nome: 'Eco', icone: 'familiar-sombra', de: 'Sela', tipo: 'PC', afinidade: 6, nota: 'Voz da caverna', liberado: false },
+        { nome: 'Pedra Viva', de: 'Capitã Mirela', tipo: 'NPC', afinidade: 1, nota: 'Preso por contrato', liberado: false }
+      ];
+      // Quem pode ter familiar: os PCs e os NPCs que não são familiares.
+      var PERSONAGENS = [
+        { nome: 'Trafal', tipo: 'PC' }, { nome: 'Lyra', tipo: 'PC' }, { nome: 'Dorn', tipo: 'PC' }, { nome: 'Sela', tipo: 'PC' },
+        { nome: 'Capitã Mirela', tipo: 'NPC' }, { nome: 'Velho Aster', tipo: 'NPC' }, { nome: 'Ferreiro Brom', tipo: 'NPC' },
+        { nome: 'Guarda do Portão', tipo: 'NPC' }, { nome: 'Lobo Cinzento', tipo: 'NPC' }, { nome: 'Mercadora Iza', tipo: 'NPC' },
+        { nome: 'Sábia Nuria', tipo: 'NPC' }, { nome: 'Taverneiro Olmo', tipo: 'NPC' }
+      ];
+
+      function normalizar(texto) {
+        return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      }
+      function criar(tag, classe, texto) {
+        var no = document.createElement(tag);
+        if (classe) no.className = classe;
+        if (texto != null) no.textContent = texto;
+        return no;
+      }
+      function pintarCoracoes(coracoes, afinidade) {
+        coracoes.setAttribute('aria-label', 'Afinidade ' + afinidade + ' de 10');
+        coracoes.querySelectorAll('img').forEach(function (imagem, indice) {
+          imagem.src = 'arte/' + (indice < afinidade ? 'coracao' : 'coracao-vazio') + '.png';
+        });
+      }
+      function coracoes(afinidade) {
+        var caixa = criar('span', 'coracoes');
+        caixa.setAttribute('role', 'img');
+        for (var i = 0; i < 10; i += 1) {
+          var imagem = criar('img', 'px');
+          imagem.alt = '';
+          caixa.append(imagem);
+        }
+        pintarCoracoes(caixa, afinidade);
+        return caixa;
+      }
+      function temFamiliar(nome) {
+        return FAMILIARES.some(function (familiar) { return familiar.de === nome; });
+      }
+
+      // ---------- lista com busca, contagem e paginação ----------
+      var busca = document.getElementById('busca');
+      var lista = document.getElementById('lista');
+      var aviso = document.getElementById('aviso');
+      var pagina = 1;
+
+      function linha(familiar) {
+        var item = criar('li', 'cartao linha');
+        var abrir = criar('button', 'linha__abrir');
+        abrir.type = 'button';
+        abrir.setAttribute('aria-label', 'Abrir a ficha de ' + familiar.nome);
+        var icone = criar('img', 'linha__icone px');
+        icone.src = 'arte/' + (familiar.icone || 'retrato') + '.png';
+        icone.alt = '';
+        var texto = criar('span', 'linha__texto');
+        var ligado = criar('span', 'linha__ligado', 'ligado a ');
+        ligado.append(criar('strong', '', familiar.de), ' · ' + familiar.tipo);
+        texto.append(criar('span', 'linha__nome', familiar.nome), ligado);
+        var seta = criar('span', 'linha__seta');
+        seta.setAttribute('aria-hidden', 'true');
+        abrir.append(icone, texto, seta);
+
+        var vinculo = criar('p', 'vinculo');
+        vinculo.append(coracoes(familiar.afinidade), criar('span', 'vinculo__nota', familiar.nota));
+
+        var acoes = criar('div', 'linha__acoes');
+        var passar = criar('button', 'botao botao--secundario botao--menor', 'Passar vínculo');
+        passar.type = 'button';
+        passar.setAttribute('aria-label', 'Passar o vínculo de ' + familiar.nome);
+        passar.addEventListener('click', function () { abrirVinculo('passar', familiar); });
+        var desfazer = criar('button', 'botao botao--secundario botao--menor', 'Desfazer vínculo');
+        desfazer.type = 'button';
+        desfazer.setAttribute('aria-label', 'Desfazer o vínculo de ' + familiar.nome);
+        desfazer.addEventListener('click', function () { abrirDesfazer(familiar); });
+        acoes.append(passar, desfazer);
+
+        item.append(abrir, vinculo, criar('p', 'legenda', familiar.liberado ? 'Liberado ao jogador' : 'Não liberado'), acoes);
+        return item;
+      }
+
+      function mostrar() {
+        var termo = normalizar(busca.value);
+        var achados = FAMILIARES.filter(function (familiar) {
+          return !termo || normalizar(familiar.nome).indexOf(termo) !== -1 || normalizar(familiar.de).indexOf(termo) !== -1;
+        });
+        var paginas = Math.max(1, Math.ceil(achados.length / POR_PAGINA));
+        pagina = Math.min(pagina, paginas);
+        lista.textContent = '';
+        achados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).forEach(function (familiar) {
+          lista.append(linha(familiar));
+        });
+        document.getElementById('vazio').hidden = achados.length > 0;
+        document.getElementById('contagem').textContent = termo
+          ? achados.length + ' de ' + FAMILIARES.length
+          : FAMILIARES.length + (FAMILIARES.length === 1 ? ' familiar' : ' familiares');
+        document.getElementById('paginacao').hidden = paginas < 2;
+        document.getElementById('pagina').textContent = 'Página ' + pagina + ' de ' + paginas;
+        document.getElementById('anterior').disabled = pagina === 1;
+        document.getElementById('proxima').disabled = pagina === paginas;
+      }
+      busca.addEventListener('input', function () { pagina = 1; mostrar(); });
+      document.getElementById('anterior').addEventListener('click', function () { pagina -= 1; mostrar(); });
+      document.getElementById('proxima').addEventListener('click', function () { pagina += 1; mostrar(); });
+
+      // ---------- seletor de personagem com busca ----------
+      function montarSeletor(caixa, opcoes) {
+        var campo = caixa.querySelector('input');
+        var resultados = caixa.querySelector('[role="listbox"]');
+        var visiveis = [];
+        var ativa = -1;
+
+        function marcar(indice) {
+          ativa = indice;
+          resultados.querySelectorAll('[role="option"]').forEach(function (opcao, n) {
+            opcao.setAttribute('aria-selected', String(n === indice));
+          });
+          if (indice >= 0) campo.setAttribute('aria-activedescendant', resultados.id + '-' + indice);
+          else campo.removeAttribute('aria-activedescendant');
+        }
+        function fechar() {
+          resultados.hidden = true;
+          campo.setAttribute('aria-expanded', 'false');
+          marcar(-1);
+        }
+        function escolher(indice) {
+          caixa.escolhido = visiveis[indice];
+          campo.value = visiveis[indice].nome;
+          fechar();
+        }
+        function abrir() {
+          var termo = normalizar(campo.value);
+          var achados = opcoes().filter(function (opcao) { return normalizar(opcao.nome).indexOf(termo) !== -1; });
+          visiveis = achados.slice(0, LIMITE_DO_SELETOR);
+          resultados.textContent = '';
+          visiveis.forEach(function (opcao, indice) {
+            var item = criar('li', 'seletor__opcao');
+            item.id = resultados.id + '-' + indice;
+            item.setAttribute('role', 'option');
+            item.append(criar('span', '', opcao.nome), criar('span', 'seletor__tipo', opcao.tipo));
+            // mousedown, e não click: o campo não perde o foco antes da escolha
+            item.addEventListener('mousedown', function (evento) { evento.preventDefault(); escolher(indice); });
+            resultados.append(item);
+          });
+          var resto = achados.length - visiveis.length;
+          if (!achados.length) resultados.append(criar('li', 'seletor__mais', 'Nenhum personagem encontrado.'));
+          else if (resto > 0) resultados.append(criar('li', 'seletor__mais', 'Mais ' + resto + ': continue digitando.'));
+          resultados.hidden = false;
+          campo.setAttribute('aria-expanded', 'true');
+          marcar(-1);
+        }
+        // A lista abre ao digitar ou ao tocar no campo, e não só por receber o foco:
+        // assim o diálogo não abre já com a lista por cima dos outros campos.
+        campo.addEventListener('input', function () { caixa.escolhido = null; abrir(); });
+        campo.addEventListener('click', abrir);
+        campo.addEventListener('blur', fechar);
+        campo.addEventListener('keydown', function (evento) {
+          if (evento.key === 'ArrowDown') {
+            evento.preventDefault();
+            if (resultados.hidden) abrir();
+            marcar(Math.min(ativa + 1, visiveis.length - 1));
+          } else if (evento.key === 'ArrowUp') {
+            evento.preventDefault();
+            marcar(Math.max(ativa - 1, 0));
+          } else if (evento.key === 'Enter' && !resultados.hidden && ativa >= 0) {
+            evento.preventDefault();
+            escolher(ativa);
+          } else if (evento.key === 'Escape' && !resultados.hidden) {
+            // o primeiro Esc fecha só a lista; o segundo fecha o diálogo
+            evento.preventDefault();
+            fechar();
+          }
+        });
+        return {
+          abrir: abrir,
+          limpar: function () { caixa.escolhido = null; campo.value = ''; fechar(); },
+          escolhido: function () { return caixa.escolhido && caixa.escolhido.nome === campo.value ? caixa.escolhido : null; }
+        };
+      }
+
+      // ---------- criar, ligar e passar o vínculo ----------
+      var dialogoVinculo = document.getElementById('dialogo-vinculo');
+      var formulario = dialogoVinculo.querySelector('form');
+      var erro = document.getElementById('dv-erro');
+      var afinidade = document.getElementById('dv-afinidade');
+      var modo = 'ligar';
+      var alvo = null;
+
+      var seletorNpc = montarSeletor(document.getElementById('seletor-npc'), function () {
+        // só NPC sem vínculo, e que não tenha familiares
+        return PERSONAGENS.filter(function (p) { return p.tipo === 'NPC' && !temFamiliar(p.nome); });
+      });
+      var seletorDono = montarSeletor(document.getElementById('seletor-dono'), function () {
+        var npc = seletorNpc.escolhido();
+        return PERSONAGENS.filter(function (p) {
+          if (modo === 'ligar' && npc && p.nome === npc.nome) return false; // nunca a si mesmo
+          if (modo === 'passar' && p.nome === alvo.de) return false; // já está com ele
+          return true;
+        });
+      });
+
+      var TEXTOS = {
+        novo: { titulo: 'Novo familiar', confirmar: 'Criar e ligar' },
+        ligar: { titulo: 'Ligar NPC', confirmar: 'Ligar' },
+        passar: { titulo: 'Passar o vínculo', confirmar: 'Passar vínculo' }
+      };
+      function abrirVinculo(qual, familiar) {
+        modo = qual;
+        alvo = familiar || null;
+        formulario.reset();
+        seletorNpc.limpar();
+        seletorDono.limpar();
+        erro.hidden = true;
+        pintarCoracoes(formulario.querySelector('.coracoes'), Number(afinidade.value));
+        formulario.querySelector('[data-campo="titulo"]').textContent =
+          TEXTOS[modo].titulo + (alvo ? ' de ' + alvo.nome : '');
+        formulario.querySelector('[data-campo="confirmar"]').textContent = TEXTOS[modo].confirmar;
+        formulario.querySelector('label[for="dv-dono"]').textContent = modo === 'passar' ? 'Passar para' : 'Ligar a';
+        var hoje = formulario.querySelector('[data-campo="hoje"]');
+        hoje.hidden = modo !== 'passar';
+        hoje.textContent = alvo ? 'Hoje: ligado a ' + alvo.de + ' (' + alvo.tipo + ').' : '';
+        formulario.querySelectorAll('[data-so]').forEach(function (parte) { parte.hidden = parte.dataset.so !== modo; });
+        dialogoVinculo.showModal();
+      }
+      afinidade.addEventListener('change', function () {
+        pintarCoracoes(formulario.querySelector('.coracoes'), Number(afinidade.value));
+      });
+      formulario.addEventListener('submit', function (evento) {
+        var nome = document.getElementById('dv-nome').value.trim();
+        var npc = seletorNpc.escolhido();
+        var dono = seletorDono.escolhido();
+        var falta = null;
+        if (modo === 'novo' && !nome) falta = 'Escreva o nome do familiar.';
+        else if (modo === 'ligar' && !npc) falta = 'Escolha o NPC na lista.';
+        else if (!dono) falta = 'Escolha na lista a quem ligar.';
+        if (falta) {
+          evento.preventDefault();
+          erro.textContent = falta;
+          erro.hidden = false;
+          return;
+        }
+        var vinculo = { de: dono.nome, tipo: dono.tipo, afinidade: Number(afinidade.value), nota: document.getElementById('dv-nota').value.trim() };
+        if (modo === 'passar') {
+          Object.assign(alvo, vinculo);
+          aviso.textContent = alvo.nome + ' agora está ligado a ' + dono.nome + '.';
+        } else {
+          var quem = modo === 'novo' ? nome : npc.nome;
+          FAMILIARES.unshift(Object.assign({ nome: quem, liberado: false }, vinculo));
+          // quem virou familiar sai da lista de quem pode ter familiares
+          PERSONAGENS = PERSONAGENS.filter(function (p) { return p.nome !== quem; });
+          aviso.textContent = quem + ' agora é familiar de ' + dono.nome + '.';
+        }
+        busca.value = '';
+        pagina = 1;
+        mostrar();
+      });
+      document.querySelectorAll('[data-abrir]').forEach(function (botao) {
+        botao.addEventListener('click', function () { abrirVinculo(botao.dataset.abrir); });
+      });
+
+      // ---------- desfazer o vínculo ----------
+      var dialogoDesfazer = document.getElementById('dialogo-desfazer');
+      function abrirDesfazer(familiar) {
+        alvo = familiar;
+        dialogoDesfazer.querySelectorAll('[data-campo="nome"]').forEach(function (no) { no.textContent = familiar.nome; });
+        dialogoDesfazer.querySelectorAll('[data-campo="dono"]').forEach(function (no) { no.textContent = familiar.de; });
+        dialogoDesfazer.showModal();
+      }
+      dialogoDesfazer.querySelector('[data-confirmar]').addEventListener('click', function () {
+        FAMILIARES = FAMILIARES.filter(function (familiar) { return familiar !== alvo; });
+        PERSONAGENS.push({ nome: alvo.nome, tipo: 'NPC' });
+        aviso.textContent = alvo.nome + ' voltou para a lista de NPCs.';
+        dialogoDesfazer.close();
+        mostrar();
+      });
+      document.querySelectorAll('[data-fechar]').forEach(function (botao) {
+        botao.addEventListener('click', function () { botao.closest('dialog').close(); });
+      });
+
+      mostrar();
+      if (location.hash === '#ligar') { abrirVinculo('ligar'); seletorNpc.abrir(); }
+      if (location.hash === '#passar') abrirVinculo('passar', FAMILIARES[0]);
+      if (location.hash === '#desfazer') abrirDesfazer(FAMILIARES[0]);
+    })();
+  </script>
+</body>
+</html>

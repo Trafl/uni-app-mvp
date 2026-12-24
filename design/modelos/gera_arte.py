@@ -11,7 +11,8 @@ ampliada, só para conferir o desenho.
 
 As formas usam as primitivas de design/pixel/gera_icones_v2.py e as cores dos
 tokens do app. As cenas de fundo de verdade não saem daqui: vêm do playbook de
-fundos (F16.7). A cena da aba Itens que está aqui é só marcação de lugar e tamanho.
+fundos (F16.7). A cena da aba Itens que está aqui é só marcação de lugar e tamanho,
+e os ícones dos familiares também são marcação.
 """
 import math
 import os
@@ -260,6 +261,13 @@ def icone(forma, familia):
     return t
 
 
+def icone_chapado(forma, familia):
+    """Ícone de traço fino (a estrela da Lore): sem contorno, senão sobra só a borda escura."""
+    t = Tela(24, 24)
+    t.chapado(forma, FAMILIAS[familia]["b"])
+    return t
+
+
 def estrelas(lado, quantas, semente, cores, grandes=0):
     """Ladrilho de céu: cada camada tem um tamanho, para a repetição não aparecer."""
     t = Tela(lado, lado)
@@ -431,6 +439,28 @@ def item_pocao():
     return t
 
 
+def familiar(tipo):
+    """Ícone de marcação de um familiar (F17.3), para o modelo não depender de imagem de ninguém.
+
+    Um espírito de chama e um espírito da noite: familiar não é só bicho.
+    """
+    t = Tela(24, 24)
+    t.chapado(rect(0, 0, 24, 24), "#2A1F55")
+    if tipo == "chama":
+        t.sombreado(uniao(circ(12, 15, 7), poli([(12, 2), (5.5, 13.5), (18.5, 13.5)])), SOL)
+        t.chapado(uniao(circ(12, 16.5, 3.8), poli([(12, 8.5), (8.6, 15.5), (15.4, 15.5)])), "#FFE7A8")
+        olhos = ((10, 15), (10, 16), (14, 15), (14, 16))
+        cor_olho = "#4E2606"
+    else:
+        barra_de_baixo = [poli([(x, 21.5), (x + 2.5, 17.5), (x + 5, 21.5)]) for x in (4.5, 9.5, 14.5)]
+        t.sombreado(menos(uniao(circ(12, 10.5, 7.5), rect(4.5, 10.5, 19.5, 21)), *barra_de_baixo), LUA)
+        olhos = ((9, 10), (9, 11), (14, 10), (14, 11))
+        cor_olho = "#1C1248"
+    for x, y in olhos:
+        t.ponto(x, y, cor_olho)
+    return t
+
+
 def slug(nome):
     sem_acento = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode("ascii")
     return "-".join("".join(c if c.isalnum() else " " for c in sem_acento.lower()).split())
@@ -455,6 +485,8 @@ def pecas():
     arte["cena-itens"] = cena_itens()
     arte["canto-itens"] = canto_itens()
     arte["item-pocao"] = item_pocao()
+    arte["familiar-chama"] = familiar("chama")
+    arte["familiar-sombra"] = familiar("sombra")
     arte["estrela-polar-p"] = estrela_polar(11)
     arte["estrela-polar-mini"] = estrela_polar(9)
     arte["reset"] = reset(True)
@@ -466,8 +498,9 @@ def pecas():
     formas = {nome: forma for nome, (forma, _) in icones().items()}
     for familia in ("lua", "sol"):
         for nome in ("Ficha", "Itens", "Conhecimentos", "Chat", "Mais", "Habilidades",
-                     "Anotações", "Versões"):
+                     "Anotações", "Versões", "Guia"):
             arte[f"icone-{slug(nome)}-{familia}"] = icone(formas[nome], familia)
+        arte[f"icone-lore-{familia}"] = icone_chapado(formas["Lore"], familia)
         arte[f"icone-familiares-{familia}"] = vinculo(familia)
     arte["icone-vida"] = icone(formas["Vida"], "vida")
     arte["icone-estamina"] = icone(formas["Estamina"], "sol")
@@ -480,7 +513,8 @@ def previa(arte, caminho):
     ordem = ["cena-itens", "canto-itens", "nebulosa-lua", "nebulosa-sol", "moldura", "estrela-polar", "estrela-polar-p", "estrela-polar-mini",
              "reset", "reset-apagado", "frasco-vida", "frasco-sol", "frasco-pm", "frasco-perigo",
              "icone-familiares-lua", "icone-familiares-sol", "icone-pm", "estandarte-sol",
-             "estandarte-lua", "caveira", "coracao", "coracao-vazio", "retrato"]
+             "estandarte-lua", "caveira", "coracao", "coracao-vazio", "retrato",
+             "familiar-chama", "familiar-sombra", "icone-lore-lua", "icone-guia-lua"]
     escala, margem = 4, 16
     largura = max(arte[n].largura for n in ordem) * escala + 2 * margem
     blocos = []

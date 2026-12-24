@@ -14,92 +14,7 @@
     if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
   </script>
   <style>
-    /* Só o que é da Ficha; o resto está em modelos.css. */
-    .cabecalho {
-      display: grid;
-      grid-template-columns: 72px minmax(0, 1fr);
-      grid-template-areas:
-        'retrato identidade'
-        'poder poder'
-        'recursos recursos'
-        'ajuste ajuste';
-      gap: 14px;
-      /* Sem cena no alto: só o céu. O espaço de cima é para o estandarte. */
-      margin-top: 26px;
-    }
-    .cabecalho .retrato { grid-area: retrato; }
-    /* O estandarte da facção fica pendurado na moldura. */
-    .cabecalho__estandarte {
-      position: absolute;
-      top: -14px;
-      right: 24px;
-      width: 56px;
-      height: 92px;
-    }
-    .cabecalho__identidade {
-      grid-area: identidade;
-      padding-right: 72px;
-    }
-    .cabecalho__nome {
-      font: 700 1.625rem/1.15 var(--fonte-titulo);
-      color: var(--sol-300);
-      text-shadow: 0 2px 0 rgba(12, 10, 29, 0.8);
-    }
-    .cabecalho__detalhes {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .cabecalho .resets { margin-top: 6px; }
-    .cabecalho__poder {
-      grid-area: poder;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.875rem;
-      color: var(--texto-suave);
-    }
-    .cabecalho__poder strong {
-      font-size: 1.125rem;
-      color: var(--texto);
-    }
-    .cabecalho__recursos {
-      grid-area: recursos;
-      display: flex;
-      justify-content: space-around;
-      gap: 8px;
-    }
-    .ajuste {
-      grid-area: ajuste;
-      display: grid;
-      gap: 8px;
-      padding-top: 14px;
-      border-top: 1px solid var(--fio-ouro-fraco);
-    }
-    .ajuste__seletor {
-      display: flex;
-      gap: 6px;
-    }
-    .ajuste__seletor .aba {
-      flex: 1;
-      justify-content: center;
-      gap: 4px;
-      padding: 0 8px;
-    }
-    .ajuste__linha {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 44px 44px;
-      gap: 8px;
-    }
-
-    /* Sem o estandarte, a facção vira texto e o cabeçalho sobe. */
-    html[data-sobrio='true'] .cabecalho { margin-top: 16px; }
-    html[data-sobrio='true'] .cabecalho__identidade { padding-right: 0; }
-    html[data-sobrio='true'] .ajuste { margin-right: 0; }
-
+    /* Só o que é da Ficha; o cabeçalho, o ajuste rápido e o resto estão em modelos.css. */
     .abas { margin-top: 14px; }
 
     .grade {
@@ -172,52 +87,6 @@
     }
 
     @media (min-width: 900px) {
-      .cabecalho {
-        grid-template-columns: 128px minmax(0, 1fr) auto;
-        grid-template-areas:
-          'retrato identidade recursos'
-          'retrato poder recursos'
-          'ajuste ajuste ajuste';
-        gap: 10px 24px;
-        margin-top: 36px;
-        padding: 22px 148px 22px 24px;
-      }
-      .cabecalho__estandarte {
-        right: 40px;
-        width: 84px;
-        height: 138px;
-      }
-      .cabecalho .retrato {
-        width: 128px;
-        height: 128px;
-      }
-      .cabecalho__identidade {
-        align-self: end;
-        padding-right: 0;
-      }
-      .cabecalho__nome { font-size: 2.25rem; }
-      .cabecalho__poder { align-self: start; }
-      .cabecalho__recursos { gap: 20px; }
-      /* No computador os frascos sobem para 3x. */
-      .cabecalho .frasco__vaso {
-        width: 129px;
-        height: 129px;
-      }
-      .cabecalho .frasco__pct { font-size: 1.5rem; }
-      .cabecalho .frasco__nome { font-size: 0.9375rem; }
-      .cabecalho .frasco__valores { font-size: 0.875rem; }
-      .ajuste {
-        grid-template-columns: auto minmax(0, 220px);
-        justify-content: start;
-        gap: 12px;
-        margin-top: 8px;
-        margin-right: -124px;
-      }
-      .ajuste__seletor .aba {
-        flex: none;
-        padding: 0 16px 0 12px;
-      }
-
       .grade { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
       .grade__larga { grid-column: 1 / -1; }
       .atributos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
