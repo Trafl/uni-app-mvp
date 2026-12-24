@@ -12,15 +12,15 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8 | as peças da Ficha, de Itens e dos Familiares foram aprovadas com eles; a marca de morto, o segundo nível de abas e a confirmação digitando o nome esperam a aprovação do modelo dos Arquivados |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8 | as peças foram aprovadas com os modelos da Ficha, de Itens, dos Familiares e dos Arquivados |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
 | `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
 | `itens.html` | Aba Itens do jogador: cena no alto e peça de canto (desenho de marcação), lista com o botão Apagar e a confirmação, descrição com Editar e Visualizar | F16.7, F17.5, F16.9 | **aprovado em 23/12/2026** |
 | `familiares.html` | Aba Familiares da ficha, como o jogador vê: um cartão por familiar, com o vínculo, a Vida, a Estamina e o PM, o atalho e "Mudar afinidade"; e a ficha do familiar, só de leitura. Responde ao toque | F17.3 | **aprovado em 24/12/2026** |
 | `familiares-mestre.html` | Pílula Familiares nas Fichas do mestre: lista com busca, contagem e paginação, e os diálogos de criar, ligar, passar e desfazer o vínculo, com o seletor de personagem. Responde ao toque | F17.3, F17.8 | **aprovado em 24/12/2026** |
-| `arquivados.html` | Personagens como o jogador vê: a pílula "Arquivados", a lista dos mortos com a marca, "Jogadores" só com os vivos e sem o PC de quem olha, a ficha de um morto em leitura e a marca nas Relações. Responde ao toque | F17.1, F17.6 | espera aprovação |
-| `arquivados-mestre.html` | Fichas de PC do mestre: "Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar. Responde ao toque | F17.1 | espera aprovação |
+| `arquivados.html` | Personagens como o jogador vê: a pílula "Arquivados", a lista dos mortos com a marca, "Jogadores" só com os vivos e sem o PC de quem olha, a ficha de um morto em leitura e a marca nas Relações. Responde ao toque | F17.1, F17.6 | **aprovado em 24/12/2026** |
+| `arquivados-mestre.html` | Fichas de PC do mestre: "Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar. Responde ao toque | F17.1 | **aprovado em 24/12/2026** |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
@@ -63,14 +63,7 @@ Próximos modelos, na ordem combinada: Chat e Notificações.
 - **Céu mais vivo:** entre o céu de três camadas e a versão com nuvens de luz e estrela cadente, o dono escolheu a mais viva.
 - **Itens aprovado:** com o computador em duas colunas e as ações do item numa linha, embaixo do nome. A cena continua sendo desenho de marcação até a arte vir da IA.
 - **Familiares aprovado (24/12/2026):** a aba da ficha e a lista do mestre, com "Passar vínculo" e "Desfazer vínculo" na linha, "Apagar" dentro da ficha, a nota do vínculo mudada na aba Relações e o seletor abrindo por cima. Com a aprovação entra a regra que o modelo já seguia: um NPC que já tem familiares não vira familiar de alguém.
-
-## A confirmar com o dono
-
-Escolhas do modelo dos Arquivados que não estavam no plano:
-
-- **A linha de um morto não leva o brasão de ameaça,** nem nas listas nem nas Relações: as caveiras do brasão se confundiriam com a caveira de morto.
-- **"Desarquivar" e "Apagar" ficam na linha das Arquivadas** e também dentro da ficha do morto. "Marcar como morto" continua só dentro da ficha aberta, onde já está hoje.
-- **A recusa de desarquivar aparece antes da confirmação:** se o jogador já tem um PC ativo, o app abre "Não dá para desarquivar Fulano" e diz qual é o PC ativo.
+- **Arquivados aprovado (24/12/2026):** Personagens do jogador e as fichas de PC do mestre. Com a aprovação ficam valendo as escolhas do modelo: a linha de um morto não leva o brasão de ameaça, nem nas listas nem nas Relações; "Desarquivar" e "Apagar" ficam na linha das Arquivadas e dentro da ficha do morto, e "Marcar como morto" continua só dentro da ficha aberta; e a recusa de desarquivar aparece antes da confirmação, dizendo qual é o PC ativo do jogador.
 
 ## O que é marcação
 

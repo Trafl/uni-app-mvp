@@ -145,9 +145,9 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 
 **Esforço:** M (uma migração com 3 RPCs, um ícone, 3 telas, testes).
 
-**Modelo (24/12/2026):** `design/modelos/arquivados.html` mostra Personagens como o jogador vê (as três pílulas, a lista dos arquivados com a marca de morto, a ficha de um morto e a marca nas Relações), e `design/modelos/arquivados-mestre.html`, as fichas de PC do mestre ("Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar). Esperam a aprovação do dono.
+**Modelo (24/12/2026):** `design/modelos/arquivados.html` mostra Personagens como o jogador vê (as três pílulas, a lista dos arquivados com a marca de morto, a ficha de um morto e a marca nas Relações), e `design/modelos/arquivados-mestre.html`, as fichas de PC do mestre ("Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar). Aprovados pelo dono em 24/12/2026.
 
-**Escolhas do modelo, a confirmar com o dono:**
+**Escolhas do modelo, aprovadas com ele:**
 - **A linha de um morto não leva o brasão de ameaça,** nem nas listas nem nas Relações: as caveiras do brasão se confundiriam com a caveira de morto.
 - **"Desarquivar" e "Apagar" ficam na linha das Arquivadas** e também dentro da ficha do morto. "Marcar como morto" continua só dentro da ficha aberta, onde já está hoje.
 - **A recusa de desarquivar aparece antes da confirmação:** se o jogador já tem um PC ativo, o app abre "Não dá para desarquivar Fulano", diz qual é o PC ativo e não oferece o botão de confirmar.
@@ -702,7 +702,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 **Esforço:** P. Pode ir na mesma tarefa do item 2.
 
-**Modelo (24/12/2026):** em `design/modelos/arquivados.html`, a lista "Jogadores" já aparece sem o PC de quem olha, e o PC morto dele aparece em "Arquivados", com "Seu personagem" ao lado. Espera a aprovação do dono, com o modelo dos Arquivados.
+**Modelo (24/12/2026):** em `design/modelos/arquivados.html`, a lista "Jogadores" já aparece sem o PC de quem olha, e o PC morto dele aparece em "Arquivados", com "Seu personagem" ao lado. Aprovado pelo dono em 24/12/2026, com o modelo dos Arquivados.
 
 ---
 
@@ -896,7 +896,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
-2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) estão prontos e esperam a sua aprovação, com as escolhas a confirmar no item 2. Faltam os de Chat e Notificações, um por vez.
+2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. Faltam os de Chat e Notificações, um por vez.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
