@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo das Notificações: Guia do mestre · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só a arrumação do Guia; a chave, o diálogo e o desenho do popup estão em modelos.css. */
+    .guia-pagina {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .guia__titulo { margin: 18px 0 0; }
+
+    /* Título, data e hora: no celular a data e a hora dividem a linha. */
+    .guia-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'titulo titulo'
+        'nota nota'
+        'data hora'
+        'erro erro'
+        'acoes acoes';
+      gap: 8px 12px;
+    }
+    /* O campo de data tem largura própria; sem isto ele empurra a hora no celular. */
+    .guia-form .campo input { min-width: 0; }
+    .guia-form__titulo { grid-area: titulo; }
+    .guia-form__nota { grid-area: nota; }
+    .guia-form__data { grid-area: data; }
+    .guia-form__hora { grid-area: hora; }
+    .guia-form__erro { grid-area: erro; font-size: 0.875rem; }
+    .guia-form__acoes {
+      grid-area: acoes;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .guia-form__salvo { font-size: 0.875rem; color: var(--sucesso-claro); }
+
+    .guia-busca { margin-bottom: 4px; }
+    .guia-lista {
+      display: grid;
+      gap: 10px;
+    }
+    .guia-linha {
+      display: grid;
+      gap: 8px;
+    }
+    .guia-linha--aberta { border-color: var(--fio-ouro); }
+    .guia-linha__pe {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .guia-linha__pe .botao { margin-left: auto; }
+    .guia-grupo {
+      margin: 16px 0 8px;
+      font: 600 0.75rem/1.3 var(--fonte-texto);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--texto-suave);
+    }
+
+    /* O aviso da sessão, dentro do guia aberto */
+    .aviso-sessao {
+      margin: 16px 0 14px;
+      border-color: var(--fio-ouro-fraco);
+    }
+    .aviso-sessao p {
+      margin-top: 4px;
+      font-size: 0.875rem;
+    }
+    .aviso-sessao__estado { color: var(--sucesso-claro); }
+    .aviso-sessao__lembrete { color: var(--texto-suave); }
+    .aviso-sessao__mudou {
+      display: grid;
+      justify-items: start;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--borda);
+    }
+    .aviso-sessao__mudou p {
+      margin: 0;
+      color: var(--aviso-claro);
+    }
+
+    .resto {
+      display: grid;
+      gap: 18px;
+      padding-top: 18px;
+    }
+    .controles__lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-top: 8px;
+    }
+    .controles__lista a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--alvo-toque);
+    }
+
+    /* Os atalhos de estado rolam até o guia aberto: sobra um respiro em cima. */
+    #detalhe { scroll-margin-top: 16px; }
+
+    @media (min-width: 700px) {
+      /* Com espaço, a marca e o botão Duplicar ficam na mesma linha do título. */
+      .guia-linha {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px 16px;
+      }
+      .guia-form {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+          'titulo data hora'
+          'nota nota nota'
+          'erro erro erro'
+          'acoes acoes acoes';
+      }
+    }
+    @media (min-width: 900px) {
+      .guia-pagina,
+      .resto { max-width: 880px; }
+      .guia__titulo { margin-top: 24px; }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-guia-sol.png" alt="" />Guia</a>
+    <a href="notificacoes.html#mestre"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <main class="pagina guia-pagina">
+    <h1 class="titulo titulo--pagina guia__titulo">Guia da aventura</h1>
+    <p class="legenda">
+      Um guia por sessão: sinopse, objetivos, cenas, NPCs, lore, itens e checklist. O jogador não vê os guias.
+    </p>
+
+    <section class="moldura" aria-labelledby="t-novo">
+      <h2 class="titulo" id="t-novo">Novo guia</h2>
+      <form class="guia-form" id="form-novo" novalidate autocomplete="off">
+        <label class="campo guia-form__titulo">
+          <span>Título</span>
+          <input type="text" id="n-titulo" placeholder="Sessão 13 — O moinho velho" aria-describedby="n-nota" />
+        </label>
+        <p class="legenda guia-form__nota" id="n-nota">Os jogadores veem este título no aviso da sessão.</p>
+        <label class="campo guia-form__data">
+          <span>Data (opcional)</span>
+          <input type="date" id="n-data" />
+        </label>
+        <label class="campo guia-form__hora">
+          <span>Hora (opcional)</span>
+          <input type="time" id="n-hora" />
+        </label>
+        <p class="campo__erro guia-form__erro" id="n-erro" role="alert" hidden></p>
+        <div class="guia-form__acoes">
+          <button type="submit" class="botao botao--estrela">Criar guia</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="moldura" aria-labelledby="t-guias">
+      <h2 class="titulo" id="t-guias">Guias</h2>
+      <label class="campo guia-busca">
+        <span>Buscar guia</span>
+        <input type="search" id="busca" placeholder="Título do guia" />
+      </label>
+      <p class="lista-contagem" id="contagem" role="status"></p>
+      <ul class="guia-lista" id="lista-com-data" aria-label="Guias com data"></ul>
+      <h3 class="guia-grupo" id="t-sem-data">Sem data</h3>
+      <ul class="guia-lista" id="lista-sem-data" aria-labelledby="t-sem-data"></ul>
+      <p class="legenda" id="lista-vazia" hidden>Nenhum guia encontrado para a busca.</p>
+    </section>
+
+    <!-- O guia aberto aparece abaixo da lista, como hoje. -->
+    <section class="moldura" id="detalhe" aria-labelledby="t-detalhe" hidden>
+      <h2 class="titulo" id="t-detalhe"></h2>
+      <form class="guia-form" id="form-guia" novalidate autocomplete="off">
+        <label class="campo guia-form__titulo">
+          <span>Título</span>
+          <input type="text" id="g-titulo" aria-describedby="g-nota" />
+        </label>
+        <p class="legenda guia-form__nota" id="g-nota">Os jogadores veem este título no aviso da sessão.</p>
+        <label class="campo guia-form__data">
+          <span>Data (opcional)</span>
+          <input type="date" id="g-data" />
+        </label>
+        <label class="campo guia-form__hora">
+          <span>Hora (opcional)</span>
+          <input type="time" id="g-hora" />
+        </label>
+        <p class="campo__erro guia-form__erro" id="g-erro" role="alert" hidden></p>
+        <div class="guia-form__acoes">
+          <button type="submit" class="botao botao--estrela">Salvar</button>
+          <button type="button" class="botao botao--perigo" id="apagar">Apagar guia</button>
+          <span class="guia-form__salvo" id="g-salvo" role="status" hidden>Guia salvo.</span>
+        </div>
+      </form>
+
+      <div class="cartao aviso-sessao">
+        <label class="chave" id="linha-aviso">
+          <span class="chave__texto">
+            <span class="chave__nome">Avisar os jogadores desta sessão</span>
+            <span class="chave__ajuda" id="aviso-ajuda"></span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" id="chave-aviso" aria-describedby="aviso-ajuda aviso-estado aviso-lembrete" />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <p class="aviso-sessao__estado" id="aviso-estado" role="status" hidden></p>
+        <p class="aviso-sessao__lembrete" id="aviso-lembrete" hidden></p>
+        <div class="aviso-sessao__mudou" id="aviso-mudou" hidden>
+          <p>A data mudou depois do aviso. O cartão dos jogadores já mostra a nova; o popup só sai se você avisar.</p>
+          <button type="button" class="botao botao--menor" id="avisar-mudanca">Avisar a mudança</button>
+        </div>
+      </div>
+
+      <p class="nao-desenhado">
+        Abaixo ficam as seções do guia (sinopse, objetivos, cenas, NPCs, lore, itens e checklist), como hoje.
+      </p>
+    </section>
+  </main>
+
+  <!-- Depois da tela: controles e notas. Nada daqui vai para o app. -->
+  <div class="pagina resto">
+    <aside class="notas-modelo" aria-labelledby="t-controles">
+      <h2 id="t-controles">Controles do modelo (não fazem parte da tela)</h2>
+      <p>
+        A tela responde ao toque: abra um guia, mude a data, salve e ligue a chave. Os atalhos abaixo abrem
+        cada estado pronto.
+      </p>
+      <div class="controles__lista">
+        <a href="notificacoes-mestre.html">Começo (sessão ainda sem aviso)</a>
+        <a href="#confirmar">A confirmação, com o texto exato</a>
+        <a href="#avisado">Jogadores avisados</a>
+        <a href="#mudou">A data mudou depois do aviso</a>
+        <a href="#desligar">Parar de avisar</a>
+        <a href="#sem-data">Guia sem data</a>
+        <a href="#passou">Sessão que já passou</a>
+        <a href="#sobrio">Modo sóbrio</a>
+        <a href="notificacoes.html">O que o jogador recebe</a>
+      </div>
+    </aside>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Data e hora opcionais:</strong> o guia salva sem data. A hora só vale com a data. Guia sem data é anotação do mestre e fica no grupo "Sem data" (F18.1).</li>
+        <li><strong>A chave:</strong> "Avisar os jogadores desta sessão" nasce desligada e não depende do botão Salvar. Só pode ser ligada com a data e a hora salvas e a sessão no futuro; fora disso fica parada, com a explicação ao lado.</li>
+        <li><strong>Confirmação:</strong> ligar abre a confirmação com o texto exato do popup: o título do guia e, embaixo, a data e a hora. O conteúdo do guia nunca sai.</li>
+        <li><strong>Depois de avisar:</strong> "Jogadores avisados em …" e a hora do lembrete. A lista marca o guia com "Jogadores avisados".</li>
+        <li><strong>Mudança:</strong> se a data ou a hora mudar depois do aviso, aparece "Avisar a mudança", com a própria confirmação. O texto do popup é "Nova data: …".</li>
+        <li><strong>Desligar:</strong> pede confirmação, porque a sessão sai de "Próxima sessão" e o lembrete é cancelado. Tirar a data ou a hora de uma sessão avisada pede a mesma confirmação. Apagar o guia avisado também avisa disso.</li>
+        <li><strong>Título:</strong> o lembrete "Os jogadores veem este título no aviso da sessão" fica embaixo do campo, no guia novo e no guia aberto.</li>
+        <li><strong>Duplicar:</strong> a cópia leva a data e a hora, mas nasce com o aviso desligado.</li>
+        <li><strong>Lembrete:</strong> a linha do lembrete entra com a F18.2. Sessão avisada a menos de 6 horas do começo não tem lembrete.</li>
+        <li><strong>Marcação:</strong> o relógio do modelo está parado em quinta, 24/12/2026, 18h30. A lista, a busca e as seções do guia seguem como hoje; aqui só mudam os campos de data e hora e o aviso. Títulos de exemplo.</li>
+      </ul>
+    </aside>
+  </div>
+
+  <!-- Ligar a chave ou avisar a mudança: mostra o texto exato que vai sair. -->
+  <dialog class="dialogo" id="dialogo-aviso" aria-labelledby="dv-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="dv-titulo"><span>Avisar os jogadores?</span></h2>
+      <p>Eles recebem este aviso no celular:</p>
+      <div class="popup-celular">
+        <img src="../../public/icon.svg" alt="" />
+        <div>
+          <p class="popup-celular__app">UniPolaris · agora</p>
+          <p class="popup-celular__titulo" id="dv-popup-titulo"></p>
+          <p class="popup-celular__corpo" id="dv-popup-corpo"></p>
+        </div>
+      </div>
+      <p class="legenda">Vai para os jogadores com "Sessão marcada" ligada. O conteúdo do guia não vai junto.</p>
+      <p class="legenda" id="dv-lembrete"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="button" class="botao botao--estrela" id="dv-confirmar">Avisar os jogadores</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Desligar a chave: a sessão sai do cartão dos jogadores. -->
+  <dialog class="dialogo" id="dialogo-desligar" aria-labelledby="dd-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="dd-titulo"><span>Parar de avisar esta sessão?</span></h2>
+      <p>Ela sai de "Próxima sessão" na Ficha dos jogadores, e o lembrete é cancelado.</p>
+      <p class="dialogo__aviso">Os jogadores não recebem aviso de que a sessão saiu.</p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Manter o aviso</button>
+        <button type="button" class="botao botao--perigo" id="dd-confirmar">Parar de avisar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Apagar o guia. -->
+  <dialog class="dialogo" id="dialogo-apagar" aria-labelledby="da-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="da-titulo"><span>Apagar este guia?</span></h2>
+      <p>O guia "<span id="da-nome"></span>" e as seções dele são apagados.</p>
+      <p class="dialogo__aviso" id="da-aviso" hidden>A sessão sai de "Próxima sessão" na Ficha dos jogadores, e o lembrete é cancelado.</p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="button" class="botao botao--perigo" id="da-confirmar">Apagar guia</button>
+      </div>
+    </div>
+  </dialog>
+
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-guia-sol.png" alt="" />Guia</a>
+    <a href="notificacoes.html#mestre"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var hash = location.hash;
+      // O relógio do modelo é fixo: quinta, 24/12/2026, 18h30.
+      var AGORA = new Date(2026, 11, 24, 18, 30);
+      var SEIS_HORAS = 6 * 60 * 60 * 1000;
+
+      var DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      function dois(n) { return (n < 10 ? '0' : '') + n; }
+      function horaCurta(d) { return d.getHours() + 'h' + (d.getMinutes() ? dois(d.getMinutes()) : ''); }
+      function diaMes(d) { return dois(d.getDate()) + '/' + dois(d.getMonth() + 1); }
+      // "Sábado, 26/12, às 20h": o corpo do popup de sessão marcada.
+      function quando(d) { return DIAS_SEMANA[d.getDay()] + ', ' + diaMes(d) + ', às ' + horaCurta(d); }
+      function quandoMinusculo(d) { return quando(d).charAt(0).toLowerCase() + quando(d).slice(1); }
+      function carimbo(d) { return diaMes(d) + ', às ' + horaCurta(d); }
+      // A data e a hora da sessão, ou null se faltar uma das duas.
+      function dataHora(g) {
+        if (!g.data || !g.hora) return null;
+        var d = g.data.split('-');
+        var h = g.hora.split(':');
+        return new Date(Number(d[0]), Number(d[1]) - 1, Number(d[2]), Number(h[0]), Number(h[1]));
+      }
+      function marca(g) { return g.data + 'T' + g.hora; }
+      function dataLista(g) {
+        if (!g.data) return '';
+        var d = g.data.split('-');
+        var q = dataHora(g);
+        return d[2] + '/' + d[1] + '/' + d[0] + (q ? ', às ' + horaCurta(q) : '');
+      }
+      function normalizar(texto) {
+        return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+      }
+
+      // Os guias de exemplo. "aviso" guarda quando o mestre avisou e para qual data e hora.
+      var ordem = 0;
+      function guia(id, titulo, data, hora, aviso) {
+        ordem += 1;
+        return { id: id, titulo: titulo, data: data, hora: hora, aviso: aviso || null, ordem: ordem };
+      }
+      var guias = [
+        guia('i1', 'Ideias para o arco do dragão', '', ''),
+        guia('g10', 'Sessão 10 — A ponte de névoa', '2026-12-12', ''),
+        guia('g11', 'Sessão 11 — O portão do norte', '2026-12-19', '20:00', { em: new Date(2026, 11, 15, 21, 10), para: '2026-12-19T20:00' }),
+        guia('i2', 'Cenas soltas', '', ''),
+        guia('g12', 'Sessão 12 — A queda da torre', '2026-12-26', '20:00')
+      ];
+      var abertoId = 'g12';
+      var avisoDesligado = false; // acabou de desligar: a tela diz o que aconteceu
+      var modoDialogo = 'novo';
+      var pendente = null; // o que salvar depois de confirmar que o aviso será desligado
+
+      var detalhe = document.getElementById('detalhe');
+      var chave = document.getElementById('chave-aviso');
+      var linhaAviso = document.getElementById('linha-aviso');
+      var gTitulo = document.getElementById('g-titulo');
+      var gData = document.getElementById('g-data');
+      var gHora = document.getElementById('g-hora');
+      var dialogoAviso = document.getElementById('dialogo-aviso');
+      var dialogoDesligar = document.getElementById('dialogo-desligar');
+      var dialogoApagar = document.getElementById('dialogo-apagar');
+
+      function aberto() {
+        return guias.filter(function (g) { return g.id === abertoId; })[0] || null;
+      }
+      function criar(tag, classe, texto) {
+        var e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (texto !== undefined) e.textContent = texto;
+        return e;
+      }
+      function mostrarTexto(id, texto) {
+        var e = document.getElementById(id);
+        e.hidden = !texto;
+        e.textContent = texto || '';
+      }
+
+      // ---------- a lista ----------
+      function ordenar(a, b) {
+        if (a.data !== b.data) return a.data < b.data ? 1 : -1;
+        if (a.hora !== b.hora) return a.hora < b.hora ? 1 : -1;
+        return b.ordem - a.ordem;
+      }
+
+      function linhaGuia(g, maisRecente) {
+        var li = criar('li', 'cartao guia-linha' + (g.id === abertoId ? ' guia-linha--aberta' : ''));
+        li.dataset.id = g.id;
+        var abrir = criar('button', 'linha__abrir');
+        abrir.type = 'button';
+        abrir.setAttribute('aria-expanded', g.id === abertoId ? 'true' : 'false');
+        abrir.setAttribute('aria-controls', 'detalhe');
+        var texto = criar('span', 'linha__texto');
+        texto.appendChild(criar('span', 'linha__nome', g.titulo));
+        var quandoTexto = dataLista(g);
+        if (quandoTexto) texto.appendChild(criar('span', 'linha__detalhe', quandoTexto + (maisRecente ? ' · mais recente' : '')));
+        abrir.appendChild(texto);
+        var seta = criar('span', 'linha__seta');
+        seta.setAttribute('aria-hidden', 'true');
+        abrir.appendChild(seta);
+        abrir.addEventListener('click', function () {
+          abertoId = abertoId === g.id ? null : g.id;
+          avisoDesligado = false;
+          mostrarTudo();
+          if (abertoId) detalhe.scrollIntoView({ block: 'start' });
+        });
+        li.appendChild(abrir);
+        var pe = criar('div', 'guia-linha__pe');
+        if (g.aviso) pe.appendChild(criar('span', 'pilula', 'Jogadores avisados'));
+        var duplicar = criar('button', 'botao botao--secundario botao--menor', 'Duplicar');
+        duplicar.type = 'button';
+        duplicar.setAttribute('aria-label', 'Duplicar ' + g.titulo);
+        duplicar.addEventListener('click', function () {
+          // A cópia leva a data e a hora, mas nasce com o aviso desligado.
+          var copia = guia('c' + (ordem + 1), g.titulo + ' (cópia)', g.data, g.hora);
+          guias.push(copia);
+          abertoId = copia.id;
+          avisoDesligado = false;
+          mostrarTudo();
+          detalhe.scrollIntoView({ block: 'start' });
+        });
+        pe.appendChild(duplicar);
+        li.appendChild(pe);
+        return li;
+      }
+
+      function mostrarLista() {
+        var termo = normalizar(document.getElementById('busca').value);
+        var filtrados = guias.filter(function (g) { return !termo || normalizar(g.titulo).indexOf(termo) !== -1; });
+        var comData = filtrados.filter(function (g) { return g.data; }).sort(ordenar);
+        var semData = filtrados.filter(function (g) { return !g.data; }).sort(function (a, b) { return b.ordem - a.ordem; });
+        var todosComData = guias.filter(function (g) { return g.data; }).sort(ordenar);
+        var maisRecente = todosComData.length ? todosComData[0].id : null;
+        var listaComData = document.getElementById('lista-com-data');
+        var listaSemData = document.getElementById('lista-sem-data');
+        listaComData.textContent = '';
+        listaSemData.textContent = '';
+        comData.forEach(function (g) { listaComData.appendChild(linhaGuia(g, g.id === maisRecente)); });
+        semData.forEach(function (g) { listaSemData.appendChild(linhaGuia(g, false)); });
+        listaComData.hidden = !comData.length;
+        listaSemData.hidden = !semData.length;
+        document.getElementById('t-sem-data').hidden = !semData.length;
+        document.getElementById('lista-vazia').hidden = filtrados.length > 0;
+        var total = guias.length;
+        document.getElementById('contagem').textContent = termo
+          ? filtrados.length + ' de ' + total + (total === 1 ? ' guia' : ' guias')
+          : total + (total === 1 ? ' guia' : ' guias');
+      }
+
+      // ---------- o guia aberto ----------
+      function sujo(g) {
+        return gTitulo.value.trim() !== g.titulo || gData.value !== g.data || gHora.value !== g.hora;
+      }
+
+      function mostrarAviso() {
+        var g = aberto();
+        if (!g) return;
+        var q = dataHora(g);
+        var passou = !!q && q <= AGORA;
+        var ligada = !!g.aviso;
+        var mudou = ligada && !!q && g.aviso.para !== marca(g);
+        var parada = false;
+        var ajuda;
+        if (ligada) {
+          parada = passou;
+          ajuda = passou ? 'Esta sessão já passou.' : 'Ligada: os jogadores veem esta sessão em "Próxima sessão".';
+        } else if (sujo(g)) {
+          parada = true;
+          ajuda = 'Salve as mudanças para poder avisar.';
+        } else if (!q) {
+          parada = true;
+          ajuda = 'Para avisar, preencha a data e a hora e salve.';
+        } else if (passou) {
+          parada = true;
+          ajuda = 'Esta sessão já passou.';
+        } else {
+          ajuda = 'Manda aos jogadores o título, a data e a hora. O conteúdo do guia não vai.';
+        }
+        chave.checked = ligada;
+        linhaAviso.classList.toggle('chave--parada', parada);
+        if (parada) chave.setAttribute('aria-disabled', 'true');
+        else chave.removeAttribute('aria-disabled');
+        document.getElementById('aviso-ajuda').textContent = ajuda;
+
+        var estado = '';
+        var lembrete = '';
+        if (ligada) {
+          estado = g.aviso.mudancaEm
+            ? 'Jogadores avisados da mudança em ' + carimbo(g.aviso.mudancaEm) + '.'
+            : 'Jogadores avisados em ' + carimbo(g.aviso.em) + '.';
+          if (q && !passou) lembrete = textoLembrete(q, 'Lembrete: ');
+        } else if (avisoDesligado) {
+          estado = 'Aviso desligado. A sessão saiu de "Próxima sessão" dos jogadores.';
+        }
+        mostrarTexto('aviso-estado', estado);
+        mostrarTexto('aviso-lembrete', lembrete);
+        document.getElementById('aviso-mudou').hidden = !(mudou && !passou);
+      }
+
+      // O lembrete sai 6 horas antes; se já faltar menos que isso, não há lembrete.
+      function textoLembrete(q, comeco) {
+        var em = new Date(q.getTime() - SEIS_HORAS);
+        return em > AGORA
+          ? comeco + quandoMinusculo(em) + ' (6 horas antes).'
+          : 'Sem lembrete: a sessão começa em menos de 6 horas.';
+      }
+
+      function mostrarDetalhe() {
+        var g = aberto();
+        detalhe.hidden = !g;
+        if (!g) return;
+        document.getElementById('t-detalhe').textContent = g.titulo;
+        gTitulo.value = g.titulo;
+        gData.value = g.data;
+        gHora.value = g.hora;
+        mostrarTexto('g-erro', '');
+        gData.parentElement.classList.remove('campo--erro');
+        gTitulo.parentElement.classList.remove('campo--erro');
+        mostrarAviso();
+      }
+
+      function mostrarTudo() {
+        mostrarLista();
+        mostrarDetalhe();
+      }
+
+      // Confere o que foi digitado. Devolve a mensagem de erro, ou '' se estiver certo.
+      function conferir(titulo, data, hora, campoTitulo, campoData) {
+        campoTitulo.parentElement.classList.remove('campo--erro');
+        campoData.parentElement.classList.remove('campo--erro');
+        if (!titulo) {
+          campoTitulo.parentElement.classList.add('campo--erro');
+          return 'O título do guia não pode ficar vazio.';
+        }
+        if (hora && !data) {
+          campoData.parentElement.classList.add('campo--erro');
+          return 'Preencha a data para guardar a hora.';
+        }
+        return '';
+      }
+
+      function salvar(g, novo) {
+        g.titulo = novo.titulo;
+        g.data = novo.data;
+        g.hora = novo.hora;
+        if (novo.desligar) {
+          g.aviso = null;
+          avisoDesligado = true;
+        }
+        mostrarTudo();
+        document.getElementById('g-salvo').hidden = false;
+      }
+
+      [gTitulo, gData, gHora].forEach(function (campo) {
+        campo.addEventListener('input', function () {
+          document.getElementById('g-salvo').hidden = true;
+          mostrarAviso();
+        });
+      });
+
+      document.getElementById('form-guia').addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var g = aberto();
+        var novo = { titulo: gTitulo.value.trim(), data: gData.value, hora: gHora.value };
+        var erro = conferir(novo.titulo, novo.data, novo.hora, gTitulo, gData);
+        mostrarTexto('g-erro', erro);
+        if (erro) return;
+        // Sessão avisada que fica sem data ou sem hora: o aviso desliga, com a mesma confirmação.
+        if (g.aviso && dataHora(g) > AGORA && (!novo.data || !novo.hora)) {
+          novo.desligar = true;
+          pendente = novo;
+          abrirDialogo(dialogoDesligar);
+          return;
+        }
+        salvar(g, novo);
+      });
+
+      // ---------- a chave e as confirmações ----------
+      function abrirDialogo(dialogo) {
+        dialogo.showModal();
+        // o foco começa no botão seguro
+        dialogo.querySelector('[data-fechar]').focus();
+      }
+      document.querySelectorAll('[data-fechar]').forEach(function (botao) {
+        botao.addEventListener('click', function () { botao.closest('dialog').close(); });
+      });
+      dialogoDesligar.addEventListener('close', function () { pendente = null; });
+
+      function prepararAviso(modo) {
+        var g = aberto();
+        var q = dataHora(g);
+        modoDialogo = modo;
+        document.querySelector('#dv-titulo span').textContent = modo === 'novo' ? 'Avisar os jogadores?' : 'Avisar a mudança?';
+        document.getElementById('dv-popup-titulo').textContent = g.titulo;
+        document.getElementById('dv-popup-corpo').textContent = modo === 'novo' ? quando(q) : 'Nova data: ' + quandoMinusculo(q);
+        document.getElementById('dv-lembrete').textContent = textoLembrete(q, 'Lembrete automático: ');
+        document.getElementById('dv-confirmar').textContent = modo === 'novo' ? 'Avisar os jogadores' : 'Avisar a mudança';
+      }
+
+      chave.addEventListener('click', function (evento) {
+        evento.preventDefault(); // a chave só muda depois da confirmação
+        if (chave.getAttribute('aria-disabled') === 'true') return;
+        if (aberto().aviso) {
+          abrirDialogo(dialogoDesligar);
+        } else {
+          prepararAviso('novo');
+          abrirDialogo(dialogoAviso);
+        }
+      });
+      document.getElementById('avisar-mudanca').addEventListener('click', function () {
+        prepararAviso('mudanca');
+        abrirDialogo(dialogoAviso);
+      });
+      document.getElementById('dv-confirmar').addEventListener('click', function () {
+        var g = aberto();
+        if (modoDialogo === 'novo') {
+          g.aviso = { em: AGORA, para: marca(g) };
+        } else {
+          g.aviso.para = marca(g);
+          g.aviso.mudancaEm = AGORA;
+        }
+        avisoDesligado = false;
+        dialogoAviso.close();
+        mostrarTudo();
+      });
+      document.getElementById('dd-confirmar').addEventListener('click', function () {
+        var g = aberto();
+        var novo = pendente;
+        dialogoDesligar.close();
+        if (novo) {
+          salvar(g, novo);
+          return;
+        }
+        g.aviso = null;
+        avisoDesligado = true;
+        mostrarTudo();
+      });
+
+      // ---------- apagar ----------
+      document.getElementById('apagar').addEventListener('click', function () {
+        var g = aberto();
+        var q = dataHora(g);
+        document.getElementById('da-nome').textContent = g.titulo;
+        document.getElementById('da-aviso').hidden = !(g.aviso && q && q > AGORA);
+        abrirDialogo(dialogoApagar);
+      });
+      document.getElementById('da-confirmar').addEventListener('click', function () {
+        guias = guias.filter(function (g) { return g.id !== abertoId; });
+        abertoId = null;
+        dialogoApagar.close();
+        mostrarTudo();
+      });
+
+      // ---------- guia novo e busca ----------
+      document.getElementById('form-novo').addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var nTitulo = document.getElementById('n-titulo');
+        var nData = document.getElementById('n-data');
+        var nHora = document.getElementById('n-hora');
+        var titulo = nTitulo.value.trim();
+        var erro = conferir(titulo, nData.value, nHora.value, nTitulo, nData);
+        mostrarTexto('n-erro', erro);
+        if (erro) return;
+        var novo = guia('n' + (ordem + 1), titulo, nData.value, nHora.value);
+        guias.push(novo);
+        nTitulo.value = '';
+        nData.value = '';
+        nHora.value = '';
+        abertoId = novo.id;
+        avisoDesligado = false;
+        mostrarTudo();
+        detalhe.scrollIntoView({ block: 'start' });
+      });
+      document.getElementById('busca').addEventListener('input', mostrarLista);
+      window.addEventListener('hashchange', function () { location.reload(); });
+
+      // Estado de partida, conforme o fim do endereço.
+      var g12 = guias.filter(function (g) { return g.id === 'g12'; })[0];
+      if (hash === '#sem-data') abertoId = 'i1';
+      if (hash === '#passou') abertoId = 'g11';
+      if (hash === '#avisado' || hash === '#desligar') g12.aviso = { em: AGORA, para: '2026-12-26T20:00' };
+      if (hash === '#mudou') {
+        g12.aviso = { em: new Date(2026, 11, 22, 21, 5), para: '2026-12-26T20:00' };
+        g12.data = '2026-12-27';
+        g12.hora = '19:00';
+      }
+      mostrarTudo();
+      if (hash === '#confirmar') {
+        prepararAviso('novo');
+        abrirDialogo(dialogoAviso);
+      }
+      if (hash === '#desligar') abrirDialogo(dialogoDesligar);
+      // Os atalhos de estado abrem já no guia aberto.
+      if (['#sem-data', '#passou', '#avisado', '#mudou', '#confirmar', '#desligar'].indexOf(hash) !== -1) {
+        var irAoGuia = function () { detalhe.scrollIntoView({ block: 'start' }); };
+        irAoGuia();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(irAoGuia);
+      }
+    })();
+  </script>
+</body>
+</html>

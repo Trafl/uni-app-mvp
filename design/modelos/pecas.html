@@ -60,6 +60,10 @@
       flex: 1 1 240px;
       max-width: 380px;
     }
+    /* Na folha, o cartão "Próxima sessão" e o popup ficam parados no meio da peça. */
+    .pecas .proxima { margin: 0 0 12px; }
+    .pecas .popup-celular { margin-bottom: 12px; }
+    .pecas .chave:last-of-type { margin-bottom: 8px; }
     .peca__mostra .nav-icone { margin: 0 8px; }
     .peca__mostra .nav-icone img {
       width: 24px;
@@ -533,6 +537,66 @@
           mensagem: acima do menu no celular, no canto de baixo no computador. Tocar leva ao Chat, e ele some
           sozinho. O contador de não lidas (<code>.nav-selo</code>) é o que o app já tem. O modelo do Chat mostra
           os dois funcionando. Tarefa F18.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-chave">
+        <h2 class="titulo" id="p-chave">Chave de liga e desliga</h2>
+        <label class="chave">
+          <span class="chave__texto">
+            <span class="chave__nome">Sessão marcada</span>
+            <span class="chave__ajuda">Quando o mestre marca uma sessão ou muda a data.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" checked />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <label class="chave">
+          <span class="chave__texto">
+            <span class="chave__nome">Chat</span>
+            <span class="chave__ajuda">Mensagem nova no chat da mesa, com o app fechado.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <label class="chave chave--parada">
+          <span class="chave__texto">
+            <span class="chave__nome">Avisar os jogadores desta sessão</span>
+            <span class="chave__ajuda" id="pc-ajuda">Para avisar, preencha a data e a hora e salve.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" aria-disabled="true" aria-describedby="pc-ajuda" onclick="return false" />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <p class="peca__nota">
+          Para o que vale na hora, sem botão de salvar (<code>.chave</code>); a caixa de marcar continua para o
+          que depende do Salvar. A linha inteira é o alvo do toque, e o estado aparece na posição da bolinha, não
+          só na cor. A chave que não pode ser usada (<code>.chave--parada</code>) fica apagada, com a explicação
+          ao lado, e continua no caminho do teclado. Tarefa F18.1.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-proxima">
+        <h2 class="titulo" id="p-proxima">Próxima sessão e popup do celular</h2>
+        <div class="proxima">
+          <img class="proxima__icone px" src="arte/icone-guia-sol.png" alt="" />
+          <div class="proxima__texto">
+            <p class="proxima__rotulo">Próxima sessão</p>
+            <p class="proxima__titulo">Sessão 12 — A queda da torre</p>
+            <p class="proxima__quando">Sábado, 26/12, às 20h</p>
+          </div>
+        </div>
+        <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Sessão 12 — A queda da torre: Sábado, 26/12, às 20h">
+          <img src="../../public/icon.svg" alt="" />
+          <div>
+            <p class="popup-celular__app">UniPolaris · agora</p>
+            <p class="popup-celular__titulo">Sessão 12 — A queda da torre</p>
+            <p class="popup-celular__corpo">Sábado, 26/12, às 20h</p>
+          </div>
+        </div>
+        <p class="peca__nota">
+          O cartão (<code>.proxima</code>) fica no alto da Ficha do jogador, com o título, a data e a hora da
+          próxima sessão que o mestre avisou; no dia, diz "Hoje" e acende (<code>.proxima--hoje</code>). O popup
+          (<code>.popup-celular</code>) é só um desenho do texto: quem desenha de verdade é o celular. O da sessão
+          leva o título do guia e, embaixo, a data e a hora; nada do conteúdo do guia. Tarefas F18.1 e F18.2.
         </p>
       </section>
 

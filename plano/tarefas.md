@@ -839,12 +839,14 @@ Pedidos do dono em 22/12/2026. O detalhe está nos itens 14 e 15 de `plano/proxi
 - [ ] **F18.1** ⚠ Notificações como coisa própria e aviso de sessão marcada (item 14, entrega 1).
   - *Depende de:* F9.4 (os três passos manuais do push) e, de preferência, F16.3.
   - *Escopo:* o código de push sai da pasta do chat. Data e hora opcionais no guia. Chave "Avisar os jogadores desta sessão", desligada por padrão, com título igual ao título do guia e corpo com a data e a hora; o guia guarda quando avisou. O service worker passa a ler título, corpo, assunto e destino. Cartão "Próxima sessão" para o jogador, por uma função do banco que devolve só o título, a data e a hora. Sistema > Notificações, com a chave do aparelho e uma chave por assunto (Sessão marcada, Lembrete da sessão e Chat), em `preferencias_usuario`.
+  - *Situação:* modelo pronto, esperando a aprovação do dono: `design/modelos/notificacoes.html` (Sistema > Notificações, o cartão "Próxima sessão" e o texto dos popups) e `design/modelos/notificacoes-mestre.html` (data e hora opcionais no guia, a chave de avisar com a confirmação, "Jogadores avisados em …" e "Avisar a mudança"). As escolhas do modelo estão no item 14 do plano, a confirmar com o dono. Nada mudou no app.
   - *Depende de você:* fazer os passos da F9.4 e testar no Android e no iPhone, com o app fechado.
   - *Pronto quando:* o mestre cria guia com ou sem data; com data e hora, ele escolhe avisar e cada jogador com a chave ligada recebe o popup, com o título e o horário, mesmo com o app fechado; tocar abre o app na "Próxima sessão"; em Sistema cada um liga e desliga cada assunto; nada do conteúdo do guia aparece.
 
 - [ ] **F18.2** Lembrete automático 6 horas antes da sessão (item 14, entrega 2).
   - *Depende de:* F18.1.
   - *Escopo:* um agendador no servidor roda a cada 15 minutos e manda o lembrete das sessões avisadas que começam em 6 horas. A sessão é guardada com data, hora e fuso (horário de Brasília), e cada lembrete enviado fica marcado. Sessão avisada com menos de 6 horas não tem lembrete; se a hora mudar, o lembrete é refeito.
+  - *Situação:* o modelo de Notificações já mostra o lembrete: o texto do popup ("Hoje às 20h" e o título do guia), a linha "Lembrete: …" no guia e na confirmação, e a chave "Lembrete da sessão" em Sistema. Espera a aprovação do dono, junto com a F18.1. Nada mudou no app.
   - *Pronto quando:* 6 horas antes da sessão avisada chega o lembrete, uma vez só, para quem tem a chave ligada.
 
 - [ ] **F18.3** Chat com o nome do personagem, aviso na tela e histórico de 2 dias (item 15).

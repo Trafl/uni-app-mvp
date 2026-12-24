@@ -641,6 +641,22 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 **Esforço:** M (entrega 1) + M (entrega 2).
 
+**Modelo (24/12/2026):** `design/modelos/notificacoes.html` mostra o que cada um recebe e configura (a seção Notificações em Mais > Sistema, o cartão "Próxima sessão" no alto da Ficha do jogador e o texto dos popups), e `design/modelos/notificacoes-mestre.html`, o Guia do mestre (data e hora opcionais, o grupo "Sem data", a chave "Avisar os jogadores desta sessão" com a confirmação do texto exato, "Jogadores avisados em …" e "Avisar a mudança"). Esperam a aprovação do dono. O modelo usa o calendário de 2026: a sessão de exemplo cai no sábado, 26/12.
+
+**Escolhas do modelo, a confirmar com o dono:**
+- **Notificações é uma seção de Sistema, antes de Aparência.** A chave do aparelho fica em cima; embaixo, "O que avisar", com as chaves por assunto, que valem para todos os aparelhos da pessoa e são guardadas na hora, sem botão de salvar.
+- **As três chaves por assunto nascem ligadas.** A de "Lembrete da sessão" só aparece quando a entrega 2 chegar.
+- **O mestre não recebe aviso de sessão:** em Sistema ele vê a chave do aparelho e só a chave do Chat.
+- **O cartão "Próxima sessão" fica no alto da Ficha,** acima do cabeçalho. No dia da sessão diz "Hoje, às 20h" e acende; sem sessão avisada não aparece; some no fim do dia da sessão.
+- **Aviso de mudança:** o título do guia e, embaixo, "Nova data: domingo, 27/12, às 19h". Usa a chave "Sessão marcada" e toma o lugar do aviso anterior no celular.
+- **Lembrete:** "Hoje às 20h" em cima e o título do guia embaixo. Em sessão de madrugada, o lembrete cai na véspera e diz "Amanhã às 2h".
+- **A chave do guia fica parada** sem data ou sem hora, com mudança por salvar e em sessão que já passou, sempre com a explicação ao lado.
+- **Desligar a chave pede confirmação.** Tirar a data ou a hora de uma sessão avisada pede a mesma confirmação, e apagar um guia avisado diz o que acontece.
+- **A hora só vale com a data:** guia com hora e sem data não salva.
+- **Duplicar:** a cópia leva a data e a hora, mas nasce com o aviso desligado.
+
+**Ponto em aberto que o modelo mostrou:** quando o mestre desliga a chave ou apaga o guia, os jogadores não recebem aviso de que a sessão saiu. O diálogo diz isso. Falta o dono decidir se quer um aviso de "sessão cancelada".
+
 ---
 
 ## 15. Chat com o nome do personagem, aviso na tela e histórico de 2 dias
@@ -909,7 +925,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
-2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. O do Chat (`design/modelos/chat.html`) foi aprovado em 24/12/2026, com as escolhas listadas no item 15. Falta o de Notificações.
+2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. O do Chat (`design/modelos/chat.html`) foi aprovado em 24/12/2026, com as escolhas listadas no item 15. O de Notificações (`design/modelos/notificacoes.html` e `design/modelos/notificacoes-mestre.html`) espera aprovação, com as escolhas listadas no item 14.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.

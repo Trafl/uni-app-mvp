@@ -1399,6 +1399,151 @@ html[data-sobrio='true'] .aviso-chat--fixo { animation: none; }
 }
 .popup-celular__corpo { font-size: 0.875rem; }
 
+/* ---------- chave de liga e desliga (F18.1) ---------- */
+
+/* Vale na hora, sem botão de salvar. A linha inteira é o alvo do toque. O estado aparece na
+   posição da bolinha, e não só na cor. */
+.chave {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--alvo-toque);
+  padding: 8px 0;
+  cursor: pointer;
+}
+.chave__texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.chave__nome {
+  font: 600 1rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+}
+.chave__ajuda {
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+/* A caixa de verdade fica invisível por cima do trilho: o teclado e o leitor de tela usam ela. */
+.chave__entrada {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  transform: translateY(-50%);
+  opacity: 0;
+  cursor: inherit;
+}
+.chave__trilho {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: rgba(12, 10, 29, 0.7);
+  transition: background-color 150ms, border-color 150ms;
+}
+.chave__trilho::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--texto-suave);
+  transition: transform 150ms, background-color 150ms;
+}
+.chave__entrada:checked + .chave__trilho {
+  border-color: var(--fio-ouro);
+  background: var(--botao-fundo);
+  box-shadow: var(--botao-brilho);
+}
+.chave__entrada:checked + .chave__trilho::after {
+  transform: translateX(22px);
+  background: var(--sol-300);
+}
+.chave__entrada:focus-visible + .chave__trilho {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+/* Chave que não pode ser usada agora: continua no caminho do teclado, para a explicação ser lida. */
+.chave--parada { cursor: not-allowed; }
+.chave--parada .chave__nome { color: var(--texto-suave); }
+.chave--parada .chave__trilho { opacity: 0.45; }
+@media (prefers-reduced-motion: reduce) {
+  .chave__trilho,
+  .chave__trilho::after { transition: none; }
+}
+
+/* ---------- cartão "Próxima sessão" (F18.1) ---------- */
+
+/* No alto da Ficha do jogador: o título, a data e a hora da próxima sessão avisada. */
+.proxima {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-left: 3px solid var(--sol-500);
+  border-radius: var(--raio-medio);
+  background: rgba(22, 18, 51, 0.9);
+}
+.proxima[hidden] { display: none; }
+.proxima__icone {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.proxima__texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.proxima__rotulo {
+  font: 600 0.75rem/1.3 var(--fonte-texto);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.proxima__titulo {
+  font: 600 1rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+.proxima__quando {
+  font-size: 0.875rem;
+  color: var(--sol-300);
+}
+/* No dia da sessão o cartão acende. */
+.proxima--hoje {
+  border-color: var(--fio-ouro);
+  box-shadow: var(--botao-brilho);
+}
+.proxima--hoje .proxima__quando { font-weight: 600; }
+
+/* O popup do celular dentro de um diálogo de confirmação: mostra o texto exato que vai sair. */
+.dialogo__caixa .popup-celular { margin-bottom: 12px; }
+.dialogo__caixa .popup-celular p { margin-bottom: 0; }
+.popup-celular__titulo,
+.popup-celular__corpo { overflow-wrap: anywhere; }
+
+/* Trecho da tela que o modelo não desenha (continua como hoje). Não faz parte da tela. */
+.nao-desenhado {
+  padding: 8px 12px;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-medio);
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
 /* ---------- notas do modelo: não fazem parte da tela ---------- */
 
 .notas-modelo {
