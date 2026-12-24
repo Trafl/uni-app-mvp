@@ -12,7 +12,7 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca, mensagem do chat, aviso de mensagem nova e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8, F18.3 | as peças foram aprovadas com os modelos da Ficha, de Itens, dos Familiares e dos Arquivados; a mensagem do chat e o aviso de mensagem nova esperam a aprovação do modelo do Chat |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca, mensagem do chat, aviso de mensagem nova e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8, F18.3 | as peças foram aprovadas com os modelos da Ficha, de Itens, dos Familiares, dos Arquivados e do Chat |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
 | `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
@@ -21,7 +21,7 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 | `familiares-mestre.html` | Pílula Familiares nas Fichas do mestre: lista com busca, contagem e paginação, e os diálogos de criar, ligar, passar e desfazer o vínculo, com o seletor de personagem. Responde ao toque | F17.3, F17.8 | **aprovado em 24/12/2026** |
 | `arquivados.html` | Personagens como o jogador vê: a pílula "Arquivados", a lista dos mortos com a marca, "Jogadores" só com os vivos e sem o PC de quem olha, a ficha de um morto em leitura e a marca nas Relações. Responde ao toque | F17.1, F17.6 | **aprovado em 24/12/2026** |
 | `arquivados-mestre.html` | Fichas de PC do mestre: "Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar. Responde ao toque | F17.1 | **aprovado em 24/12/2026** |
-| `chat.html` | Chat da mesa: a conversa com o ícone e o nome de cada personagem, o mestre como "Mestre", o fio dos dias e a frase dos 2 dias; e, fora do Chat, o aviso na tela, o contador do menu e o texto do popup. Responde ao toque | F18.3 | espera aprovação |
+| `chat.html` | Chat da mesa: a conversa com o ícone e o nome de cada personagem, o mestre como "Mestre", o fio dos dias e a frase dos 2 dias; e, fora do Chat, o aviso na tela, o contador do menu e o texto do popup. Responde ao toque | F18.3 | **aprovado em 24/12/2026** |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
@@ -70,16 +70,7 @@ Próximo modelo: Notificações.
 - **Itens aprovado:** com o computador em duas colunas e as ações do item numa linha, embaixo do nome. A cena continua sendo desenho de marcação até a arte vir da IA.
 - **Familiares aprovado (24/12/2026):** a aba da ficha e a lista do mestre, com "Passar vínculo" e "Desfazer vínculo" na linha, "Apagar" dentro da ficha, a nota do vínculo mudada na aba Relações e o seletor abrindo por cima. Com a aprovação entra a regra que o modelo já seguia: um NPC que já tem familiares não vira familiar de alguém.
 - **Arquivados aprovado (24/12/2026):** Personagens do jogador e as fichas de PC do mestre. Com a aprovação ficam valendo as escolhas do modelo: a linha de um morto não leva o brasão de ameaça, nem nas listas nem nas Relações; "Desarquivar" e "Apagar" ficam na linha das Arquivadas e dentro da ficha do morto, e "Marcar como morto" continua só dentro da ficha aberta; e a recusa de desarquivar aparece antes da confirmação, dizendo qual é o PC ativo do jogador.
-
-## A confirmar com o dono
-
-Escolhas do modelo do Chat que não estavam no plano:
-
-- **A conversa ocupa a tela inteira,** com o campo de escrever sempre embaixo. Hoje a lista é uma caixa de meia tela.
-- **Mensagens seguidas da mesma pessoa** dividem o nome e o ícone, e **um fio separa os dias**.
-- **Jogador sem personagem vivo:** além do nome do último personagem, a mensagem leva o selo de morto e o ícone sem cor.
-- **O aviso na tela** fica acima do menu no celular e no canto de baixo, à direita, no computador. Mostra um por vez e some em 6 segundos.
-- **O popup do celular** ganha o título "Chat da mesa" (hoje é "UniPolaris"), e a mensagem do mestre sai como "Nova mensagem do Mestre".
+- **Chat aprovado (24/12/2026):** a conversa com o ícone e o nome de cada personagem e o mestre como "Mestre". Com a aprovação ficam valendo as escolhas do modelo: a conversa ocupa a tela inteira, com o campo de escrever embaixo; mensagens seguidas da mesma pessoa dividem o nome e o ícone, e um fio separa os dias; o jogador sem personagem vivo fala com o selo de morto; o aviso na tela fica acima do menu no celular e no canto de baixo no computador, um por vez, por 6 segundos; e o popup do celular ganha o título "Chat da mesa", com "Nova mensagem do Mestre" para o mestre.
 
 ## O que é marcação
 

@@ -680,9 +680,9 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 **Esforço:** P a M. O nome e o histórico de 2 dias são pequenos e não dependem do item 14; o texto do popup depende.
 
-**Modelo (24/12/2026):** `design/modelos/chat.html` mostra a conversa com o ícone e o nome de cada personagem, o mestre como "Mestre" em dourado, a frase dos 2 dias e, fora do Chat, o aviso na tela, o contador do menu e o texto do popup. Espera a aprovação do dono. Para a implementação: o aviso parte do `Toast` que o app já tem (`src/ui/Estado.tsx`), com o corpo inteiro como botão, e o contador é o `shell__badge` de hoje.
+**Modelo (24/12/2026):** `design/modelos/chat.html` mostra a conversa com o ícone e o nome de cada personagem, o mestre como "Mestre" em dourado, a frase dos 2 dias e, fora do Chat, o aviso na tela, o contador do menu e o texto do popup. Aprovado pelo dono em 24/12/2026. Para a implementação: o aviso parte do `Toast` que o app já tem (`src/ui/Estado.tsx`), com o corpo inteiro como botão, e o contador é o `shell__badge` de hoje.
 
-**Escolhas do modelo, a confirmar com o dono:**
+**Escolhas do modelo, aprovadas com ele:**
 - **A conversa ocupa a tela inteira,** com o campo de escrever sempre embaixo, acima do menu. Hoje a lista é uma caixa de meia tela.
 - **As mensagens de quem olha ficam à direita,** em lilás, sem nome e sem ícone.
 - **Mensagens seguidas da mesma pessoa,** com até 5 minutos entre elas, dividem o nome e o ícone.
@@ -909,7 +909,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
-2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. O do Chat (`design/modelos/chat.html`) está pronto e espera a sua aprovação, com as escolhas a confirmar no item 15. Falta o de Notificações.
+2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. O do Chat (`design/modelos/chat.html`) foi aprovado em 24/12/2026, com as escolhas listadas no item 15. Falta o de Notificações.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
