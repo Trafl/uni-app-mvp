@@ -41,6 +41,8 @@ MADEIRA = {"o": "#2B1408", "b": "#8A4B1F", "s": "#5E2F10", "h": "#C27A3A"}
 PEDRA = {"o": "#120E2A", "b": "#2A1F55", "s": "#1C1640", "h": "#3B2C7A"}
 CERA = {"o": "#4A3F6B", "b": "#F4F0FF", "s": "#B7AED6", "h": "#FFFFFF"}
 CRISTAL = {"o": "#1C1248", "b": "#C4B5FF", "s": "#8B6CFF", "h": "#FFFFFF"}
+# só dos retratos de marcação
+MATA = {"o": "#0E3A1E", "b": "#7BD389", "s": "#3F9A55", "h": "#D8F7DD"}
 LUZ_OURO = ["#F5A6231F", "#F5A62338", "#FFD27A55", "#FFD27A7A"]
 LUZ_LUA = ["#8B6CFF1F", "#8B6CFF38", "#C4B5FF4D"]
 
@@ -246,12 +248,15 @@ def coracao(cheio):
     return t
 
 
-def retrato():
-    """Retrato de marcação, para o modelo não depender de imagem de ninguém."""
+def retrato(cores=None):
+    """Retrato de marcação, para o modelo não depender de imagem de ninguém.
+
+    Sem cores, é o lilás de sempre. O Chat usa outras quatro, para dar para ver quem fala.
+    """
     t = Tela(48, 48)
     t.chapado(rect(0, 0, 48, 48), "#2A1F55")
     busto = uniao(circ(24, 19, 9.5), intersecao(circ(24, 52, 21), rect(0, 31, 48, 48)))
-    t.sombreado(busto, {"o": "#1C1248", "b": "#8B6CFF", "s": "#5A3FC2", "h": "#C4B5FF"}, fora=True)
+    t.sombreado(busto, cores or {"o": "#1C1248", "b": "#8B6CFF", "s": "#5A3FC2", "h": "#C4B5FF"}, fora=True)
     return t
 
 
@@ -485,6 +490,9 @@ def pecas():
     arte["cena-itens"] = cena_itens()
     arte["canto-itens"] = canto_itens()
     arte["item-pocao"] = item_pocao()
+    # O mesmo retrato em outras cores, para o Chat mostrar quem é quem (F18.3).
+    for nome, cores in (("sol", SOL), ("vida", VIDA), ("mar", PM), ("mata", MATA)):
+        arte[f"retrato-{nome}"] = retrato(cores)
     arte["familiar-chama"] = familiar("chama")
     arte["familiar-sombra"] = familiar("sombra")
     arte["estrela-polar-p"] = estrela_polar(11)

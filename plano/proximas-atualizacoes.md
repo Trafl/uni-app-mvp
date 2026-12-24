@@ -680,6 +680,19 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 **Esforço:** P a M. O nome e o histórico de 2 dias são pequenos e não dependem do item 14; o texto do popup depende.
 
+**Modelo (24/12/2026):** `design/modelos/chat.html` mostra a conversa com o ícone e o nome de cada personagem, o mestre como "Mestre" em dourado, a frase dos 2 dias e, fora do Chat, o aviso na tela, o contador do menu e o texto do popup. Espera a aprovação do dono. Para a implementação: o aviso parte do `Toast` que o app já tem (`src/ui/Estado.tsx`), com o corpo inteiro como botão, e o contador é o `shell__badge` de hoje.
+
+**Escolhas do modelo, a confirmar com o dono:**
+- **A conversa ocupa a tela inteira,** com o campo de escrever sempre embaixo, acima do menu. Hoje a lista é uma caixa de meia tela.
+- **As mensagens de quem olha ficam à direita,** em lilás, sem nome e sem ícone.
+- **Mensagens seguidas da mesma pessoa,** com até 5 minutos entre elas, dividem o nome e o ícone.
+- **Um fio separa os dias** ("Hoje", "Ontem" e a data): com 2 dias de histórico, a hora sozinha não diz de quando é a mensagem.
+- **O ícone do mestre é a estrela polar,** e o balão dele tem o fio dourado.
+- **Jogador sem personagem vivo:** além do nome do último personagem, a mensagem leva o selo de morto e o ícone sem cor.
+- **Aviso na tela:** fica acima do menu no celular e no canto de baixo, à direita, no computador. Mostra um por vez (o mais novo troca o anterior), some sozinho em 6 segundos, e o corpo inteiro leva ao Chat.
+- **Popup do celular:** o título passa a ser "Chat da mesa" (hoje é "UniPolaris", que o celular já mostra em cima), e a mensagem do mestre sai como "Nova mensagem do Mestre".
+- **Textos pequenos:** a conversa vazia diz "Nenhuma mensagem nos últimos 2 dias.", e o texto de dentro do campo encurta para "Escreva para a mesa", que cabe no celular.
+
 ---
 
 ## 16. Jogador não vê o próprio PC na aba Personagens
@@ -896,7 +909,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
-2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. Faltam os de Chat e Notificações, um por vez.
+2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. O do Chat (`design/modelos/chat.html`) está pronto e espera a sua aprovação, com as escolhas a confirmar no item 15. Falta o de Notificações.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.

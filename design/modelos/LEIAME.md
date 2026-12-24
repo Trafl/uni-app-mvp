@@ -12,7 +12,7 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8 | as peças foram aprovadas com os modelos da Ficha, de Itens, dos Familiares e dos Arquivados |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca, mensagem do chat, aviso de mensagem nova e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8, F18.3 | as peças foram aprovadas com os modelos da Ficha, de Itens, dos Familiares e dos Arquivados; a mensagem do chat e o aviso de mensagem nova esperam a aprovação do modelo do Chat |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
 | `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
@@ -21,11 +21,12 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 | `familiares-mestre.html` | Pílula Familiares nas Fichas do mestre: lista com busca, contagem e paginação, e os diálogos de criar, ligar, passar e desfazer o vínculo, com o seletor de personagem. Responde ao toque | F17.3, F17.8 | **aprovado em 24/12/2026** |
 | `arquivados.html` | Personagens como o jogador vê: a pílula "Arquivados", a lista dos mortos com a marca, "Jogadores" só com os vivos e sem o PC de quem olha, a ficha de um morto em leitura e a marca nas Relações. Responde ao toque | F17.1, F17.6 | **aprovado em 24/12/2026** |
 | `arquivados-mestre.html` | Fichas de PC do mestre: "Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar. Responde ao toque | F17.1 | **aprovado em 24/12/2026** |
+| `chat.html` | Chat da mesa: a conversa com o ícone e o nome de cada personagem, o mestre como "Mestre", o fio dos dias e a frase dos 2 dias; e, fora do Chat, o aviso na tela, o contador do menu e o texto do popup. Responde ao toque | F18.3 | espera aprovação |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
 
-Próximos modelos, na ordem combinada: Chat e Notificações.
+Próximo modelo: Notificações.
 
 ## O que é proposta nova
 
@@ -53,6 +54,11 @@ Próximos modelos, na ordem combinada: Chat e Notificações.
 - **Diálogo com saídas empilhadas** (`.dialogo__botoes--pilha`): para "Marcar como morto", que tem duas saídas de texto longo e o "Cancelar".
 - **Confirmação forte:** para apagar um PC é preciso digitar o nome dele. O botão "Apagar de vez" fica apagado até o nome conferir, e tocar nele antes explica o que falta.
 - **Linha de lista e ficha de leitura como peças comuns** (`.linha`, `.lista-linhas` e `.leitura`, em `modelos.css`): são as mesmas dos Familiares aprovados, que não mudaram.
+- **Mensagem do chat** (`.msg`): o ícone e o nome do personagem em cima, o balão com o texto e a hora. As de quem olha ficam à direita, em lilás, sem nome. O mestre aparece em dourado, com a estrela polar no lugar do ícone.
+- **Mensagens seguidas e fio do dia** (`.msg--segue` e `.chat__dia`): as da mesma pessoa, com até 5 minutos entre elas, dividem o nome e o ícone; um fio separa "Hoje", "Ontem" e o dia anterior.
+- **Conversa ocupando a tela:** a lista rola por dentro e o campo de escrever fica sempre embaixo, acima do menu. No computador, uma coluna de até 880 px.
+- **Aviso de mensagem nova** (`.aviso-chat`): o nome e o começo da mensagem, acima do menu no celular e no canto de baixo no computador. O corpo inteiro leva ao Chat. Parte do `Toast` que o app já tem.
+- **Contador no menu lateral** (`.nav-selo`): no computador vai para o fim da linha do Chat; no celular continua em cima do ícone.
 - **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
 ## Decisões do dono sobre os modelos (23 e 24/12/2026)
@@ -65,6 +71,16 @@ Próximos modelos, na ordem combinada: Chat e Notificações.
 - **Familiares aprovado (24/12/2026):** a aba da ficha e a lista do mestre, com "Passar vínculo" e "Desfazer vínculo" na linha, "Apagar" dentro da ficha, a nota do vínculo mudada na aba Relações e o seletor abrindo por cima. Com a aprovação entra a regra que o modelo já seguia: um NPC que já tem familiares não vira familiar de alguém.
 - **Arquivados aprovado (24/12/2026):** Personagens do jogador e as fichas de PC do mestre. Com a aprovação ficam valendo as escolhas do modelo: a linha de um morto não leva o brasão de ameaça, nem nas listas nem nas Relações; "Desarquivar" e "Apagar" ficam na linha das Arquivadas e dentro da ficha do morto, e "Marcar como morto" continua só dentro da ficha aberta; e a recusa de desarquivar aparece antes da confirmação, dizendo qual é o PC ativo do jogador.
 
+## A confirmar com o dono
+
+Escolhas do modelo do Chat que não estavam no plano:
+
+- **A conversa ocupa a tela inteira,** com o campo de escrever sempre embaixo. Hoje a lista é uma caixa de meia tela.
+- **Mensagens seguidas da mesma pessoa** dividem o nome e o ícone, e **um fio separa os dias**.
+- **Jogador sem personagem vivo:** além do nome do último personagem, a mensagem leva o selo de morto e o ícone sem cor.
+- **O aviso na tela** fica acima do menu no celular e no canto de baixo, à direita, no computador. Mostra um por vez e some em 6 segundos.
+- **O popup do celular** ganha o título "Chat da mesa" (hoje é "UniPolaris"), e a mensagem do mestre sai como "Nova mensagem do Mestre".
+
 ## O que é marcação
 
 - O **retrato** é um boneco genérico.
@@ -73,6 +89,7 @@ Próximos modelos, na ordem combinada: Chat e Notificações.
 - Os **itens** da lista e as imagens deles (espadas cruzadas e poção) são de exemplo.
 - Os **ícones dos familiares** (um espírito de chama e um espírito da noite) são desenhos de marcação, e os **nomes** das listas são de exemplo.
 - Em `arquivados.html` e `arquivados-mestre.html`, os **nomes**, os **e-mails** e os **números** são de exemplo. O **brasão de ameaça** é o que o app já tem, redesenhado por cima só para mostrar onde ele fica. A **ficha aberta do mestre** aparece resumida: só o cabeçalho e as ações de arquivo.
+- Em `chat.html`, os **nomes** e as **mensagens** são de exemplo, e os **ícones** são o mesmo boneco de marcação em cinco cores. O **popup do celular** é um desenho: quem desenha de verdade é o sistema do aparelho. Um script faz a conversa responder, e os **controles** no fim da página fazem chegar mensagens. O modelo não toca o bipe.
 - Em `familiares.html`, `familiares-mestre.html`, `arquivados.html` e `arquivados-mestre.html`, um script liga os botões só para o modelo responder; no app isso é dos componentes. As listas são montadas por esse script, com 5 linhas por página para caber (no app são 20).
 - Em `energia.html`, um script pequeno liga os campos ao desenho só para o modelo responder; no app isso é do componente. A conta que clareia a cor escura é um exemplo: a definitiva é da F16.11.
 

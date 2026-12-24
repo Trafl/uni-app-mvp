@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo do Chat · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só a arrumação da tela do Chat; a mensagem, o fio do dia, o aviso na tela, o contador
+       do menu e o desenho do popup estão em modelos.css. */
+
+    /* A conversa ocupa a tela inteira: o título em cima, o campo de escrever sempre embaixo. */
+    .chat-pagina {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      padding-bottom: 73px; /* o menu de baixo */
+    }
+    .chat__titulo { margin: 14px 0 6px; }
+    .chat__frase { margin-bottom: 12px; }
+    .chat {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat__estado {
+      flex: none;
+      margin-bottom: 8px;
+      font-size: 0.875rem;
+      color: var(--aviso-claro);
+    }
+    .chat__mensagens {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 6px 4px 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--borda) transparent;
+    }
+    /* Com poucas mensagens, elas ficam encostadas no campo de escrever. */
+    .chat__mensagens > :first-child { margin-top: auto; }
+    .chat__mensagens:focus-visible {
+      outline: 2px solid var(--foco);
+      outline-offset: 2px;
+    }
+    .chat__vazio {
+      margin-bottom: auto;
+      text-align: center;
+    }
+    .chat__form {
+      flex: none;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--borda);
+    }
+    .chat__campo {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* outra aba qualquer, só para mostrar o aviso; ocupa a primeira tela, como o Chat */
+    .outra-pagina {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: 73px;
+    }
+    .outra__titulo { margin: 18px 0 8px; }
+    .outra__lista {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .outra__lista strong { display: block; }
+
+    /* o que fica depois da tela: exemplos, controles e notas do modelo */
+    .resto {
+      display: grid;
+      gap: 18px;
+      padding-top: 18px;
+    }
+    .fora__grade {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .fora__grade .cartao {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .fora__titulo { font: 600 0.9375rem/1.3 var(--fonte-texto); }
+    .menu-mostra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      padding: 8px 4px 0;
+    }
+    /* Como no menu de baixo do celular: o ícone em cima, o nome embaixo. */
+    .menu-mostra > span {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      font-size: 0.6875rem;
+      color: var(--texto-suave);
+    }
+    .menu-mostra img { width: 24px; height: 24px; }
+    .controles__botoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 900px) {
+      .chat-pagina {
+        max-width: 880px;
+        padding-bottom: 24px;
+      }
+      .chat__titulo { margin-top: 24px; }
+      .outra-pagina {
+        max-width: 880px;
+        padding-bottom: 24px;
+      }
+      .resto { max-width: 880px; }
+      .fora__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <!-- Os itens dos dois menus são montados pelo script, conforme quem está olhando. -->
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <!-- 1. A aba Chat. -->
+  <main class="pagina chat-pagina" id="vista-chat">
+    <h1 class="titulo titulo--pagina chat__titulo">Chat da mesa</h1>
+    <p class="legenda chat__frase">
+      Mensagens ao vivo para todos na campanha. O histórico fica só neste aparelho e some depois de 2 dias.
+    </p>
+
+    <section class="moldura chat" aria-label="Conversa">
+      <p class="chat__estado" id="estado" role="status" hidden>Chat desconectado. Tentando reconectar...</p>
+      <!-- As mensagens são montadas pelo script no fim da página, a partir da conversa de exemplo. -->
+      <ul class="chat__mensagens" id="mensagens" aria-label="Mensagens" aria-live="polite" tabindex="0"></ul>
+      <form class="chat__form" id="form" autocomplete="off">
+        <label class="campo chat__campo">
+          <span class="visually-hidden">Mensagem do chat</span>
+          <input type="text" id="texto" maxlength="500" placeholder="Escreva para a mesa" />
+        </label>
+        <button type="submit" class="botao botao--estrela" id="enviar" disabled>Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- 2. Outra aba qualquer do app, para mostrar o aviso de mensagem nova. -->
+  <main class="pagina outra-pagina" id="vista-outra" hidden>
+    <h1 class="titulo titulo--pagina outra__titulo" id="outra-titulo">Itens</h1>
+    <section class="moldura">
+      <p class="legenda">
+        Qualquer outra aba do app. Quando chega mensagem aqui, aparece o aviso, o contador do menu sobe e o
+        bipe de hoje toca.
+      </p>
+      <ul class="outra__lista">
+        <li class="cartao"><strong>Espada do Alvorecer</strong><span class="legenda">Lâmina longa. Ativo</span></li>
+        <li class="cartao"><strong>Corda de 15 metros</strong><span class="legenda">Cânhamo trançado. Ativo</span></li>
+        <li class="cartao"><strong>Poção de cura</strong><span class="legenda">Um gole só. Inativo</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- 3. Depois da tela: exemplos parados, controles e notas. Nada daqui vai para o app. -->
+  <div class="pagina resto">
+    <section class="moldura" aria-labelledby="t-fora">
+      <h2 class="titulo" id="t-fora">Quando chega mensagem</h2>
+      <p class="legenda">Três avisos, conforme onde a pessoa está. Aqui estão parados, para comparar.</p>
+      <div class="fora__grade">
+        <div class="cartao">
+          <h3 class="fora__titulo">Em outra aba do app</h3>
+          <div class="aviso-chat" role="img" aria-label="Exemplo de aviso na tela. Lyra: Alguém viu para onde o dragão foi depois da ponte?">
+            <span class="aviso-chat__abrir">
+              <img class="msg__icone px" src="arte/retrato-sol.png" alt="" />
+              <span class="aviso-chat__texto">
+                <span class="aviso-chat__nome">Lyra</span>
+                <span class="aviso-chat__comeco">Alguém viu para onde o dragão foi depois da ponte? Perdi ele de vista na névoa.</span>
+              </span>
+            </span>
+            <span class="aviso-chat__fechar" aria-hidden="true">×</span>
+          </div>
+          <div class="aviso-chat aviso-chat--mestre" role="img" aria-label="Exemplo de aviso na tela. Mestre: Dez minutos de pausa.">
+            <span class="aviso-chat__abrir">
+              <span class="msg__icone msg__icone--mestre"><img class="px" src="arte/estrela-polar.png" alt="" /></span>
+              <span class="aviso-chat__texto">
+                <span class="aviso-chat__nome">Mestre</span>
+                <span class="aviso-chat__comeco">Dez minutos de pausa.</span>
+              </span>
+            </span>
+            <span class="aviso-chat__fechar" aria-hidden="true">×</span>
+          </div>
+          <p class="legenda">O nome e o começo da mensagem. Tocar leva ao Chat; some sozinho em 6 segundos.</p>
+        </div>
+        <div class="cartao">
+          <h3 class="fora__titulo">No menu</h3>
+          <div class="menu-mostra" role="img" aria-label="Exemplo do menu: Chat com 2 mensagens não lidas e Chat com mais de 9">
+            <span><span class="nav-icone"><img class="px" src="arte/icone-chat-lua.png" alt="" /><span class="nav-selo">2</span></span>Chat</span>
+            <span><span class="nav-icone"><img class="px" src="arte/icone-chat-lua.png" alt="" /><span class="nav-selo">9+</span></span>Chat</span>
+          </div>
+          <p class="legenda">O contador que o app já tem. Mensagem que passou dos 2 dias sai da conta.</p>
+        </div>
+        <div class="cartao">
+          <h3 class="fora__titulo">Com o app fechado</h3>
+          <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Chat da mesa: Nova mensagem de Lyra">
+            <img src="../../public/icon.svg" alt="" />
+            <div>
+              <p class="popup-celular__app">UniPolaris · agora</p>
+              <p class="popup-celular__titulo">Chat da mesa</p>
+              <p class="popup-celular__corpo">Nova mensagem de Lyra</p>
+            </div>
+          </div>
+          <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Chat da mesa: Nova mensagem do Mestre">
+            <img src="../../public/icon.svg" alt="" />
+            <div>
+              <p class="popup-celular__app">UniPolaris · agora</p>
+              <p class="popup-celular__titulo">Chat da mesa</p>
+              <p class="popup-celular__corpo">Nova mensagem do Mestre</p>
+            </div>
+          </div>
+          <p class="legenda">O popup diz quem enviou, nunca o texto da mensagem. Tocar abre o app no Chat.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-controles">
+      <h2 id="t-controles">Controles do modelo (não fazem parte da tela)</h2>
+      <p>
+        Para ver uma mensagem chegando. No Chat, ela entra na conversa. Em outra aba, aparece o aviso e o
+        contador do menu sobe.
+      </p>
+      <div class="controles__botoes">
+        <button type="button" class="botao botao--secundario botao--menor" id="sim-jogador">Chega mensagem de um jogador</button>
+        <button type="button" class="botao botao--secundario botao--menor" id="sim-mestre">Chega mensagem do Mestre</button>
+        <button type="button" class="botao botao--secundario botao--menor" id="alternar">Ir para outra aba</button>
+      </div>
+    </aside>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Nomes:</strong> cada mensagem mostra o ícone e o nome do personagem. O mestre aparece como "Mestre", em dourado, com a estrela polar. Nenhum e-mail na tela (F18.3).</li>
+        <li><strong>Suas mensagens:</strong> à direita, em lilás, sem nome e sem ícone.</li>
+        <li><strong>Mensagens seguidas:</strong> as da mesma pessoa, com até 5 minutos entre elas, dividem o nome e o ícone.</li>
+        <li><strong>Dias:</strong> como o histórico guarda 2 dias, um fio separa "Hoje", "Ontem" e o dia anterior.</li>
+        <li><strong>Sem personagem vivo:</strong> o jogador fala com o nome do último personagem, com o selo de morto.</li>
+        <li><strong>A conversa ocupa a tela:</strong> o campo de escrever fica sempre embaixo. Hoje a lista é uma caixa de meia tela.</li>
+        <li><strong>Notificações:</strong> "Receber notificações neste aparelho" sai do pé do Chat e vai para Sistema (modelo de Notificações, o próximo). Enquanto a F18.1 não chega, continua onde está.</li>
+        <li><strong>Mestre:</strong> a tela é a mesma. Abra com <code>#mestre</code> no fim do endereço para ver as mensagens dele à direita.</li>
+        <li><strong>Campo de escrever:</strong> o texto de dentro encurta para "Escreva para a mesa", que cabe no celular. O limite continua em 500 letras.</li>
+        <li><strong>Marcação:</strong> os nomes e as mensagens são de exemplo, e os ícones são o mesmo boneco em cores diferentes. O popup é desenhado pelo celular. O modelo não toca o bipe.</li>
+      </ul>
+    </aside>
+  </div>
+
+  <!-- O aviso de mensagem nova, no lugar em que aparece no app. -->
+  <div class="aviso-chat aviso-chat--fixo" id="aviso" role="status" aria-live="polite" hidden>
+    <button type="button" class="aviso-chat__abrir" id="aviso-abrir">
+      <span id="aviso-icone"></span>
+      <span class="aviso-chat__texto">
+        <span class="aviso-chat__nome" id="aviso-nome"></span>
+        <span class="aviso-chat__comeco" id="aviso-comeco"></span>
+        <span class="visually-hidden">Abrir o chat</span>
+      </span>
+    </button>
+    <button type="button" class="aviso-chat__fechar" id="aviso-fechar" aria-label="Fechar aviso">×</button>
+  </div>
+
+  <nav class="inferior" aria-label="Navegação"></nav>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var hash = location.hash;
+      var EU = hash === '#mestre' ? 'mestre' : 'trafal';
+      var conectado = hash !== '#desconectado';
+      var TEMPO_AVISO = 6000;
+      var JUNTAR_MINUTOS = 5;
+
+      // Quem fala. Os ícones são o mesmo boneco em cores diferentes (marcação).
+      var PERSONAGENS = {
+        trafal: { nome: 'Trafal', retrato: 'retrato' },
+        lyra: { nome: 'Lyra', retrato: 'retrato-sol' },
+        dorn: { nome: 'Dorn', retrato: 'retrato-vida' },
+        sela: { nome: 'Sela', retrato: 'retrato-mar' },
+        bruma: { nome: 'Bruma', retrato: 'retrato-mata' },
+        aldric: { nome: 'Aldric', retrato: 'retrato', morto: true }, // o jogador está sem personagem vivo
+        mestre: { nome: 'Mestre', mestre: true }
+      };
+
+      var DIAS = ['Terça, 22/12', 'Ontem', 'Hoje'];
+      var HOJE = 2;
+
+      function m(dia, hora, de, texto) {
+        var partes = hora.split(':');
+        return { dia: dia, hora: hora, min: Number(partes[0]) * 60 + Number(partes[1]), de: de, texto: texto };
+      }
+
+      var mensagens = hash === '#vazio' ? [] : [
+        m(0, '21:05', 'mestre', 'Sessão no sábado, às 20h. Tragam as fichas atualizadas.'),
+        m(0, '21:12', 'sela', 'Fechado. Levo os mapas.'),
+        m(1, '19:30', 'dorn', 'Alguém ficou com a chave da torre?'),
+        m(1, '19:31', 'dorn', 'Não acho nos meus itens.'),
+        m(1, '19:34', 'trafal', 'Está comigo. Te passo no começo da sessão.'),
+        m(1, '19:40', 'aldric', 'Guardem um lugar na mesa: volto com personagem novo.'),
+        m(2, '20:02', 'lyra', 'Cheguei. O portão do norte está aberto?'),
+        m(2, '20:03', 'mestre', 'Está, mas há dois guardas, e nenhum parece amigo.'),
+        m(2, '20:03', 'mestre', 'Rolem Percepção.'),
+        m(2, '20:05', 'trafal', 'Tirei 17. Vejo alguma coisa na muralha?'),
+        m(2, '20:06', 'bruma', 'Enquanto isso eu fico de olho na ponte. Se alguém atravessar, aviso vocês pelo espelho e seguro o quanto der.'),
+        m(2, '20:07', 'trafal', 'Combinado.')
+      ];
+      var relogio = 20 * 60 + 8; // a próxima mensagem do modelo sai às 20:08
+
+      // Mensagens que os controles fazem chegar.
+      var CHEGAM = [
+        ['lyra', 'Alguém viu para onde o dragão foi depois da ponte? Perdi ele de vista na névoa.'],
+        ['dorn', 'Guardem uma poção para mim.'],
+        ['sela', 'O mapa mostra uma passagem atrás da cachoeira. Fica a meio dia de caminhada, pelo lado leste da muralha, depois do moinho velho.']
+      ];
+      var proximaChegada = 0;
+      var DO_MESTRE = 'Dez minutos de pausa. Voltamos com a cena da muralha.';
+
+      // O menu de cada papel, e a aba que o modelo usa como "outra aba".
+      var MENUS = {
+        jogador: { outra: 'itens', itens: [['ficha', 'Ficha'], ['itens', 'Itens'], ['conhecimentos', 'Conhecimentos'], ['chat', 'Chat'], ['mais', 'Mais']] },
+        mestre: { outra: 'ficha', itens: [['ficha', 'Fichas'], ['lore', 'Lore'], ['chat', 'Chat'], ['guia', 'Guia'], ['mais', 'Mais']] }
+      };
+      var menu = MENUS[EU === 'mestre' ? 'mestre' : 'jogador'];
+
+      var vista = 'chat';
+      var naoLidas = 0;
+      var relogioAviso = null;
+
+      var lista = document.getElementById('mensagens');
+      var campo = document.getElementById('texto');
+      var enviar = document.getElementById('enviar');
+      var aviso = document.getElementById('aviso');
+
+      function criar(tag, classe, texto) {
+        var e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (texto !== undefined) e.textContent = texto;
+        return e;
+      }
+
+      function icone(p) {
+        if (p.mestre) {
+          var caixa = criar('span', 'msg__icone msg__icone--mestre');
+          var estrela = criar('img', 'px');
+          estrela.src = 'arte/estrela-polar.png';
+          estrela.alt = '';
+          caixa.appendChild(estrela);
+          return caixa;
+        }
+        var img = criar('img', 'msg__icone px' + (p.morto ? ' msg__icone--morto' : ''));
+        img.src = 'arte/' + p.retrato + '.png';
+        img.alt = '';
+        return img;
+      }
+
+      function seloMorto() {
+        var selo = criar('span', 'pilula pilula--morto');
+        var caveira = criar('img', 'px');
+        caveira.src = 'arte/caveira.png';
+        caveira.alt = '';
+        selo.appendChild(caveira);
+        selo.appendChild(document.createTextNode('Morto'));
+        return selo;
+      }
+
+      function hora(min) {
+        var h = Math.floor(min / 60) % 24;
+        var mm = min % 60;
+        return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+      }
+
+      function itemMensagem(msg, anterior) {
+        var p = PERSONAGENS[msg.de];
+        var propria = msg.de === EU;
+        var segue = !!anterior && anterior.de === msg.de && anterior.dia === msg.dia && msg.min - anterior.min <= JUNTAR_MINUTOS;
+        var li = criar('li', 'msg ' + (propria ? 'msg--propria' : 'msg--outro') + (p.mestre ? ' msg--mestre' : '') + (segue ? ' msg--segue' : ''));
+        li.dataset.de = msg.de;
+        if (!propria && !segue) li.appendChild(icone(p));
+        var corpo = criar('div', 'msg__corpo');
+        if (!propria && !segue) {
+          var de = criar('p', 'msg__de');
+          de.appendChild(criar('span', 'msg__nome', p.nome));
+          if (p.morto) de.appendChild(seloMorto());
+          corpo.appendChild(de);
+        }
+        var balao = criar('div', 'msg__balao');
+        // Quem não vê a tela ouve de quem é cada mensagem, mesmo sem o nome escrito.
+        if (propria) balao.appendChild(criar('span', 'visually-hidden', 'Você:'));
+        else if (segue) balao.appendChild(criar('span', 'visually-hidden', p.nome + ':'));
+        balao.appendChild(criar('p', 'msg__texto', msg.texto));
+        var quando = criar('time', 'msg__hora', msg.hora);
+        quando.dateTime = msg.hora;
+        balao.appendChild(quando);
+        corpo.appendChild(balao);
+        li.appendChild(corpo);
+        return li;
+      }
+
+      function mostrarMensagens(irAoFim) {
+        lista.textContent = '';
+        if (!mensagens.length) {
+          lista.appendChild(criar('li', 'legenda chat__vazio', 'Nenhuma mensagem nos últimos 2 dias.'));
+          return;
+        }
+        var anterior = null;
+        mensagens.forEach(function (msg) {
+          if (!anterior || anterior.dia !== msg.dia) {
+            var dia = criar('li', 'chat__dia');
+            dia.appendChild(criar('span', '', DIAS[msg.dia]));
+            lista.appendChild(dia);
+          }
+          lista.appendChild(itemMensagem(msg, anterior));
+          anterior = msg;
+        });
+        if (irAoFim) lista.scrollTop = lista.scrollHeight;
+      }
+
+      function mostrarMenu() {
+        document.querySelectorAll('.lateral, .inferior').forEach(function (nav) {
+          nav.querySelectorAll('a').forEach(function (a) { a.remove(); });
+          var antes = nav.querySelector('.lateral__era');
+          menu.itens.forEach(function (item) {
+            var id = item[0];
+            var atual = (vista === 'chat' && id === 'chat') || (vista === 'outra' && id === menu.outra);
+            var a = criar('a', 'nav-item');
+            a.href = '#';
+            a.dataset.destino = id;
+            if (atual) a.setAttribute('aria-current', 'page');
+            var caixa = criar('span', 'nav-icone');
+            var img = criar('img', 'px');
+            img.src = 'arte/icone-' + id + '-' + (atual ? 'sol' : 'lua') + '.png';
+            img.alt = '';
+            caixa.appendChild(img);
+            if (id === 'chat' && naoLidas > 0) {
+              var selo = criar('span', 'nav-selo', naoLidas > 9 ? '9+' : String(naoLidas));
+              selo.setAttribute('aria-label', naoLidas + (naoLidas === 1 ? ' mensagem não lida' : ' mensagens não lidas'));
+              caixa.appendChild(selo);
+            }
+            a.appendChild(caixa);
+            a.appendChild(document.createTextNode(item[1]));
+            a.addEventListener('click', function (evento) {
+              evento.preventDefault();
+              if (id === 'chat') mostrarVista('chat');
+              else if (id === menu.outra) mostrarVista('outra');
+            });
+            nav.insertBefore(a, antes);
+          });
+        });
+      }
+
+      function fecharAviso() {
+        clearTimeout(relogioAviso);
+        aviso.hidden = true;
+      }
+
+      function mostrarAviso(msg, parado) {
+        var p = PERSONAGENS[msg.de];
+        var lugar = document.getElementById('aviso-icone');
+        lugar.textContent = '';
+        lugar.appendChild(icone(p));
+        aviso.classList.toggle('aviso-chat--mestre', !!p.mestre);
+        document.getElementById('aviso-nome').textContent = p.nome;
+        document.getElementById('aviso-comeco').textContent = msg.texto.length > 90 ? msg.texto.slice(0, 90).trim() + '…' : msg.texto;
+        aviso.hidden = false;
+        clearTimeout(relogioAviso);
+        if (!parado) relogioAviso = setTimeout(fecharAviso, TEMPO_AVISO);
+      }
+
+      function mostrarVista(nova) {
+        vista = nova;
+        document.getElementById('vista-chat').hidden = nova !== 'chat';
+        document.getElementById('vista-outra').hidden = nova !== 'outra';
+        document.getElementById('alternar').textContent = nova === 'chat' ? 'Ir para outra aba' : 'Voltar ao Chat';
+        if (nova === 'chat') {
+          // Abrir o Chat marca tudo como lido e tira o aviso da tela.
+          naoLidas = 0;
+          fecharAviso();
+          lista.scrollTop = lista.scrollHeight;
+        }
+        mostrarMenu();
+        window.scrollTo(0, 0);
+      }
+
+      function chegar(de, texto, parado) {
+        var msg = { dia: HOJE, min: relogio, hora: hora(relogio), de: de, texto: texto };
+        relogio += 1;
+        mensagens.push(msg);
+        mostrarMensagens(true);
+        if (de === EU) return;
+        if (vista === 'chat') {
+          window.scrollTo(0, 0);
+          return;
+        }
+        naoLidas += 1;
+        mostrarAviso(msg, parado);
+        mostrarMenu();
+      }
+
+      function atualizarEnvio() {
+        enviar.disabled = !conectado || !campo.value.trim();
+      }
+
+      campo.addEventListener('input', atualizarEnvio);
+      document.getElementById('form').addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var texto = campo.value.trim();
+        if (!texto || !conectado) return;
+        chegar(EU, texto);
+        campo.value = '';
+        atualizarEnvio();
+        campo.focus();
+      });
+
+      document.getElementById('sim-jogador').addEventListener('click', function () {
+        var c = CHEGAM[proximaChegada % CHEGAM.length];
+        proximaChegada += 1;
+        chegar(c[0], c[1]);
+      });
+      document.getElementById('sim-mestre').addEventListener('click', function () { chegar('mestre', DO_MESTRE); });
+      document.getElementById('alternar').addEventListener('click', function () {
+        mostrarVista(vista === 'chat' ? 'outra' : 'chat');
+      });
+      document.getElementById('aviso-abrir').addEventListener('click', function () { mostrarVista('chat'); });
+      document.getElementById('aviso-fechar').addEventListener('click', fecharAviso);
+      window.addEventListener('hashchange', function () { location.reload(); });
+
+      // Estado de partida, conforme o fim do endereço.
+      if (EU === 'mestre') {
+        document.getElementById('sim-mestre').hidden = true; // quem olha é o próprio mestre
+        document.getElementById('outra-titulo').textContent = 'Fichas';
+      }
+      if (!conectado) {
+        document.getElementById('estado').hidden = false;
+        campo.disabled = true;
+        campo.placeholder = 'Conectando...';
+      }
+      mostrarMensagens(hash !== '#inicio');
+      mostrarMenu();
+      atualizarEnvio();
+      // As fontes chegam depois e mudam a altura das mensagens: volta ao fim da conversa.
+      if (hash !== '#inicio' && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          if (vista === 'chat') lista.scrollTop = lista.scrollHeight;
+        });
+      }
+      if (hash === '#aviso') {
+        mostrarVista('outra');
+        chegar('lyra', CHEGAM[0][1], true);
+        proximaChegada = 1;
+      }
+    })();
+  </script>
+</body>
+</html>

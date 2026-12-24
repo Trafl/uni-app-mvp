@@ -1134,6 +1134,271 @@ a { color: var(--lua-300); }
   .leitura__atributos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* ---------- chat: mensagem, fio do dia, aviso na tela e contador (F18.3) ---------- */
+
+/* Cada mensagem: o ícone e o nome de quem fala, e o balão com o texto e a hora. */
+.msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* Mensagem seguida da mesma pessoa: sem o ícone e sem o nome, alinhada com a de cima. */
+.msg--segue { margin-top: 0; }
+.msg--outro.msg--segue { padding-left: 48px; }
+.msg--propria { justify-content: flex-end; }
+.msg__icone {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-radius: var(--raio-pequeno);
+}
+.msg__icone--morto {
+  border-color: var(--texto-suave);
+  filter: grayscale(1) brightness(0.8);
+}
+/* O mestre não tem personagem: o ícone dele é a estrela polar. */
+.msg__icone--mestre {
+  display: grid;
+  place-items: center;
+  border-color: var(--fio-ouro);
+  background: rgba(12, 10, 29, 0.82);
+}
+.msg__icone--mestre img {
+  width: 32px;
+  height: 32px;
+}
+.msg__corpo {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+  max-width: min(100%, 34rem);
+}
+.msg--propria .msg__corpo {
+  justify-items: end;
+  max-width: min(88%, 34rem);
+}
+.msg__de {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font: 600 0.8125rem/1.3 var(--fonte-texto);
+  color: var(--lua-300);
+}
+.msg--mestre .msg__de { color: var(--sol-300); }
+.msg__de .pilula {
+  padding: 0 8px 0 4px;
+  font-size: 0.75rem;
+}
+.msg__balao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 4px 14px 14px 14px;
+  background: rgba(33, 26, 70, 0.8);
+}
+.msg--segue .msg__balao { border-radius: 14px; }
+/* As mensagens de quem olha: à direita, em lilás. */
+.msg--propria .msg__balao {
+  border-radius: 14px 4px 14px 14px;
+  border-color: rgba(196, 181, 255, 0.5);
+  background: rgba(139, 108, 255, 0.26);
+}
+.msg--propria.msg--segue .msg__balao { border-radius: 14px; }
+/* O mestre, em dourado, para diferenciar de relance. */
+.msg--mestre .msg__balao {
+  border-color: var(--fio-ouro);
+  background: rgba(245, 166, 35, 0.1);
+}
+.msg__texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.msg__hora {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+/* Fio que separa os dias: o histórico guarda 2 dias. */
+.chat__dia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+.chat__dia::before,
+.chat__dia::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--borda);
+}
+
+/* Aviso de mensagem nova, com o app aberto em outra aba: o corpo inteiro leva ao Chat. */
+.aviso-chat {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-left: 4px solid var(--lua-300);
+  border-radius: var(--raio-medio);
+  background: rgba(22, 18, 51, 0.97);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.aviso-chat[hidden] { display: none; }
+.aviso-chat--mestre { border-left-color: var(--sol-500); }
+.aviso-chat__abrir {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 4px 8px 10px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.aviso-chat__texto {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.aviso-chat__nome {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--lua-300);
+}
+.aviso-chat--mestre .aviso-chat__nome { color: var(--sol-300); }
+.aviso-chat__comeco {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.aviso-chat__fechar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.aviso-chat__abrir:focus-visible,
+.aviso-chat__fechar:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -3px;
+}
+/* No lugar em que aparece: acima do menu no celular, no canto de baixo no computador. */
+.aviso-chat--fixo {
+  position: fixed;
+  z-index: 6;
+  right: 12px;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  left: 12px;
+  animation: aviso-chat-entra 250ms ease-out;
+}
+@keyframes aviso-chat-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (min-width: 900px) {
+  .aviso-chat--fixo {
+    right: 24px;
+    bottom: 24px;
+    left: auto;
+    width: 380px;
+  }
+}
+html[data-sobrio='true'] .aviso-chat--fixo { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .aviso-chat--fixo { animation: none; }
+}
+
+/* Contador de não lidas no ícone do Chat (o app já tem; passa de 9, mostra 9+). */
+.nav-icone {
+  position: relative;
+  display: grid;
+}
+.nav-selo {
+  position: absolute;
+  top: -5px;
+  left: 14px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--perigo);
+  color: var(--noite-950);
+  font: 700 0.6875rem/18px var(--fonte-texto);
+  text-align: center;
+}
+.nav-item { position: relative; }
+@media (min-width: 900px) {
+  /* No menu lateral o contador vai para o fim da linha, longe do nome. */
+  .lateral .nav-icone { position: static; }
+  .lateral .nav-selo {
+    top: 50%;
+    right: 12px;
+    left: auto;
+    transform: translateY(-50%);
+  }
+}
+
+/* Desenho do popup do celular. Quem desenha de verdade é o sistema do aparelho. */
+.popup-celular {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(244, 240, 255, 0.12);
+  color: var(--texto);
+}
+.popup-celular > img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.popup-celular__app {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+.popup-celular__titulo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.popup-celular__corpo { font-size: 0.875rem; }
+
 /* ---------- notas do modelo: não fazem parte da tela ---------- */
 
 .notas-modelo {

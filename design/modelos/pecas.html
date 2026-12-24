@@ -49,6 +49,22 @@
       font-size: 0.75rem;
       color: var(--lua-300);
     }
+    /* Na folha a conversa e o aviso ficam parados, no meio da página. */
+    .peca__conversa {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .peca__conversa > :first-child { margin-top: 0; }
+    .peca__mostra .aviso-chat {
+      flex: 1 1 240px;
+      max-width: 380px;
+    }
+    .peca__mostra .nav-icone { margin: 0 8px; }
+    .peca__mostra .nav-icone img {
+      width: 24px;
+      height: 24px;
+    }
     .cores {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
@@ -457,6 +473,66 @@
           Toda lista de personagens tem a busca, a contagem (<code>.lista-contagem</code>: quantos a busca achou,
           de quantos) e a paginação (<code>.paginacao</code>). Cada linha (<code>.linha</code>) é um botão que abre
           a ficha, com o ícone, o nome e uma linha de detalhe; embaixo vão as marcas e as ações. Tarefa F17.8.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-mensagem">
+        <h2 class="titulo" id="p-mensagem">Mensagem do chat</h2>
+        <ul class="peca__conversa" aria-label="Exemplo de conversa">
+          <li class="chat__dia"><span>Hoje</span></li>
+          <li class="msg msg--outro">
+            <img class="msg__icone px" src="arte/retrato-sol.png" alt="" />
+            <div class="msg__corpo">
+              <p class="msg__de"><span class="msg__nome">Lyra</span></p>
+              <div class="msg__balao"><p class="msg__texto">O portão do norte está aberto?</p><time class="msg__hora" datetime="20:02">20:02</time></div>
+            </div>
+          </li>
+          <li class="msg msg--outro msg--mestre">
+            <span class="msg__icone msg__icone--mestre"><img class="px" src="arte/estrela-polar.png" alt="" /></span>
+            <div class="msg__corpo">
+              <p class="msg__de"><span class="msg__nome">Mestre</span></p>
+              <div class="msg__balao"><p class="msg__texto">Está, mas há dois guardas.</p><time class="msg__hora" datetime="20:03">20:03</time></div>
+            </div>
+          </li>
+          <li class="msg msg--outro msg--mestre msg--segue">
+            <div class="msg__corpo">
+              <div class="msg__balao"><span class="visually-hidden">Mestre:</span><p class="msg__texto">Rolem Percepção.</p><time class="msg__hora" datetime="20:03">20:03</time></div>
+            </div>
+          </li>
+          <li class="msg msg--propria">
+            <div class="msg__corpo">
+              <div class="msg__balao"><span class="visually-hidden">Você:</span><p class="msg__texto">Tirei 17.</p><time class="msg__hora" datetime="20:05">20:05</time></div>
+            </div>
+          </li>
+        </ul>
+        <p class="peca__nota">
+          Cada mensagem (<code>.msg</code>) mostra o ícone e o nome do personagem, nunca o e-mail. O mestre aparece
+          como "Mestre", em dourado, com a estrela polar. As de quem olha ficam à direita, em lilás. Mensagens
+          seguidas da mesma pessoa dividem o nome e o ícone, e um fio (<code>.chat__dia</code>) separa os dias.
+          Tarefa F18.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-aviso">
+        <h2 class="titulo" id="p-aviso">Aviso de mensagem nova</h2>
+        <div class="peca__mostra">
+          <div class="aviso-chat" role="img" aria-label="Exemplo de aviso na tela. Lyra: Alguém viu para onde o dragão foi depois da ponte?">
+            <span class="aviso-chat__abrir">
+              <img class="msg__icone px" src="arte/retrato-sol.png" alt="" />
+              <span class="aviso-chat__texto">
+                <span class="aviso-chat__nome">Lyra</span>
+                <span class="aviso-chat__comeco">Alguém viu para onde o dragão foi depois da ponte?</span>
+              </span>
+            </span>
+            <span class="aviso-chat__fechar" aria-hidden="true">×</span>
+          </div>
+          <span class="nav-icone" role="img" aria-label="Ícone do Chat com 2 mensagens não lidas"><img class="px" src="arte/icone-chat-lua.png" alt="" /><span class="nav-selo">2</span></span>
+        </div>
+        <p class="peca__nota">
+          Com o app aberto em outra aba, um aviso curto (<code>.aviso-chat</code>) mostra o nome e o começo da
+          mensagem: acima do menu no celular, no canto de baixo no computador. Tocar leva ao Chat, e ele some
+          sozinho. O contador de não lidas (<code>.nav-selo</code>) é o que o app já tem. O modelo do Chat mostra
+          os dois funcionando. Tarefa F18.3.
         </p>
       </section>
 
