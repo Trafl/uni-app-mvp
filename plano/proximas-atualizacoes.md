@@ -464,7 +464,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 **Como fazer:**
 - **Banco:** uma coluna nova em `personagens`, `vinculado_a_id`, que aponta para o PC ou NPC a quem o NPC está ligado. Vazia = NPC comum. Sem tipo novo.
-- **Regras do vínculo:** só NPC pode ser ligado; a um PC ou a outro NPC; a um só por vez; nunca a si mesmo; quem já é familiar não tem familiares. Só o mestre liga e desfaz: `proteger_campos_pc` passa a proteger o vínculo também.
+- **Regras do vínculo:** só NPC pode ser ligado; a um PC ou a outro NPC; a um só por vez; nunca a si mesmo; quem já é familiar não tem familiares, e quem tem familiares não vira familiar. Só o mestre liga e desfaz: `proteger_campos_pc` passa a proteger o vínculo também.
 - **Aba do mestre:** uma quarta pílula em Fichas: **"PCs | NPCs | Familiares | Contas"**. "NPCs" mostra os que não têm vínculo; "Familiares", os ligados, com "ligado a Fulano". Ações: criar familiar (cria o NPC já ligado), **ligar** um NPC que já existe, **passar o vínculo** para outro, **desfazer o vínculo** (ele volta para a lista de NPCs) e apagar. A lista tem a busca e a paginação das outras, e a busca também acha pelo nome de quem o familiar está ligado. Para ligar um NPC que já existe e para passar o vínculo, o mestre escolhe o personagem num seletor com busca, e não numa lista suspensa (item 18).
 - **Medidor de afinidade:**
   - Ao ligar, o mestre informa a nota do vínculo e a afinidade inicial, de 1 a 10. Isso cria a Relação entre o personagem e o familiar, na tabela que já existe.
@@ -501,7 +501,7 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - **Quando o PC morre:** o familiar continua ligado a ele; o jogador segue lendo, mas o atalho para de funcionar. O mestre pode passar o vínculo para outro ou desfazer. **Quando o PC é apagado:** o vínculo some e o familiar volta a ser um NPC comum.
 - **Ícone:** não é uma pata, porque familiar não é só bicho (o dono reforçou em 23/12/2026: nada de patinha de pet). Sugestão: duas estrelas ligadas por uma órbita, uma maior e uma companheira, em pixel art. Combina com o céu do app. Desenho em `design/modelos/arte/icone-familiares-lua.png` e `-sol.png`, mostrado em `design/modelos/pecas.html`.
 - `preferencias_layout.aba` só precisa aceitar o nome da aba nova se o app gravar layout para ela. A spec ganha uma seção de familiares (precisa da aprovação do dono, pela regra do projeto).
-- Testes SQL: jogador não liga nem desfaz vínculo; o jogador do PC ligado lê a ficha inteira do familiar e **não consegue alterar nada nela** (atributos, nível, habilidades, itens, anotações, nem os valores atuais direto na tabela); pela função do atalho ele muda só Vida, Estamina e PM; outro jogador não lê além do liberado e não usa o atalho; com o PC morto, o atalho recusa; familiar de NPC, só o mestre ajusta; NPC não pode ser ligado a si mesmo nem a quem já é familiar; ao apagar o PC, o familiar volta a ser NPC. E2E: o mestre liga um NPC ao PC com nota e afinidade; o jogador abre a aba Familiares, vê os corações, desconta Vida pelo atalho, muda a afinidade, abre a ficha do familiar e não encontra nenhum campo editável; o mestre desfaz o vínculo e a aba some.
+- Testes SQL: jogador não liga nem desfaz vínculo; o jogador do PC ligado lê a ficha inteira do familiar e **não consegue alterar nada nela** (atributos, nível, habilidades, itens, anotações, nem os valores atuais direto na tabela); pela função do atalho ele muda só Vida, Estamina e PM; outro jogador não lê além do liberado e não usa o atalho; com o PC morto, o atalho recusa; familiar de NPC, só o mestre ajusta; NPC não pode ser ligado a si mesmo nem a quem já é familiar, e NPC que tem familiares não pode ser ligado a ninguém; ao apagar o PC, o familiar volta a ser NPC. E2E: o mestre liga um NPC ao PC com nota e afinidade; o jogador abre a aba Familiares, vê os corações, desconta Vida pelo atalho, muda a afinidade, abre a ficha do familiar e não encontra nenhum campo editável; o mestre desfaz o vínculo e a aba some.
 
 **Ideias dos jogos que ficam para depois:** dividir Vida ou PM com o personagem (Ni no Kuni); habilidades que só valem com o familiar por perto (Pathfinder); a afinidade mudar alguma conta.
 
@@ -511,9 +511,9 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 **Esforço:** M a G. Ficou menor: sem tipo novo, o que já vale para NPC vale para o familiar. A permissão ficou mais simples e mais segura: leitura, e uma função só para o atalho.
 
-**Modelo (23/12/2026):** `design/modelos/familiares.html` mostra a aba da ficha como o jogador vê (os cartões, o atalho, "Mudar afinidade" e a ficha do familiar em leitura), e `design/modelos/familiares-mestre.html`, a pílula do mestre (a lista e os diálogos de criar, ligar, passar e desfazer o vínculo). Esperam a aprovação do dono.
+**Modelo (23/12/2026):** `design/modelos/familiares.html` mostra a aba da ficha como o jogador vê (os cartões, o atalho, "Mudar afinidade" e a ficha do familiar em leitura), e `design/modelos/familiares-mestre.html`, a pílula do mestre (a lista e os diálogos de criar, ligar, passar e desfazer o vínculo). **Aprovados pelo dono em 24/12/2026.**
 
-**A confirmar (veio do modelo):** um NPC que já tem familiares não pode virar familiar de alguém, senão um familiar teria familiares. No modelo, "Ligar NPC" já não oferece esse NPC. Se o dono confirmar, a regra entra nas regras do vínculo e nos testes SQL.
+**Regra que veio do modelo, aceita com a aprovação (24/12/2026):** um NPC que já tem familiares não pode virar familiar de alguém, senão um familiar teria familiares. "Ligar NPC" não oferece esse NPC. A regra está nas regras do vínculo e nos testes SQL, acima.
 
 ---
 
@@ -805,7 +805,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 
 **Esforço:** P a M. Não mexe no banco.
 
-**Modelo (23/12/2026):** o seletor de personagem e a lista com busca, contagem e paginação estão em `design/modelos/familiares-mestre.html` e na folha de peças. Esperam a aprovação do dono, com o modelo dos Familiares.
+**Modelo (23/12/2026):** o seletor de personagem e a lista com busca, contagem e paginação estão em `design/modelos/familiares-mestre.html` e na folha de peças. **Aprovados pelo dono em 24/12/2026,** com o modelo dos Familiares.
 - **A lista do seletor abre por cima do que vem depois,** ao tocar no campo ou digitar, e não empurra o resto. No teste do modelo, uma lista que empurrava o conteúdo fazia o toque no botão de baixo se perder: a lista fechava, o botão saía do lugar e o toque caía fora.
 - **A contagem** diz "12 familiares" sem busca e "2 de 12" com busca.
 
@@ -883,7 +883,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
-2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) também estão prontos e esperam a sua aprovação, com um ponto a confirmar: quem tem familiares não vira familiar (item 11). Faltam os de Arquivados, Chat e Notificações, um por vez.
+2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Faltam os de Arquivados, Chat e Notificações, um por vez.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.

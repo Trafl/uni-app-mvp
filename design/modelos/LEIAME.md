@@ -12,13 +12,13 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8 | as peças da Ficha e de Itens foram aprovadas com elas; os corações, o seletor e a lista com busca esperam o modelo dos Familiares, e a marca de morto, o de Arquivados |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8 | as peças da Ficha, de Itens e dos Familiares foram aprovadas com eles; a marca de morto espera o modelo de Arquivados |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
 | `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
 | `itens.html` | Aba Itens do jogador: cena no alto e peça de canto (desenho de marcação), lista com o botão Apagar e a confirmação, descrição com Editar e Visualizar | F16.7, F17.5, F16.9 | **aprovado em 23/12/2026** |
-| `familiares.html` | Aba Familiares da ficha, como o jogador vê: um cartão por familiar, com o vínculo, a Vida, a Estamina e o PM, o atalho e "Mudar afinidade"; e a ficha do familiar, só de leitura. Responde ao toque | F17.3 | espera aprovação |
-| `familiares-mestre.html` | Pílula Familiares nas Fichas do mestre: lista com busca, contagem e paginação, e os diálogos de criar, ligar, passar e desfazer o vínculo, com o seletor de personagem. Responde ao toque | F17.3, F17.8 | espera aprovação |
+| `familiares.html` | Aba Familiares da ficha, como o jogador vê: um cartão por familiar, com o vínculo, a Vida, a Estamina e o PM, o atalho e "Mudar afinidade"; e a ficha do familiar, só de leitura. Responde ao toque | F17.3 | **aprovado em 24/12/2026** |
+| `familiares-mestre.html` | Pílula Familiares nas Fichas do mestre: lista com busca, contagem e paginação, e os diálogos de criar, ligar, passar e desfazer o vínculo, com o seletor de personagem. Responde ao toque | F17.3, F17.8 | **aprovado em 24/12/2026** |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
@@ -48,17 +48,14 @@ Próximos modelos, na ordem combinada: Arquivados, Chat e Notificações.
 - **Contagem da lista** (`.lista-contagem`): "12 familiares" sem busca e "2 de 12" com busca.
 - **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
-## Decisões do dono sobre o modelo (23/12/2026)
+## Decisões do dono sobre os modelos (23 e 24/12/2026)
 
 - **Sem o castelo com o Sol e a Lua** no alto da Ficha: o dono não gostou e escolheu só o céu.
 - **O símbolo de Familiares não é uma patinha de pet.** Familiar não é só bicho.
 - **A Ficha do PC não mostra "Equilibrado":** o jogador não precisa ver o próprio nível de ameaça (F17.2). O "Poder total" continua.
 - **Céu mais vivo:** entre o céu de três camadas e a versão com nuvens de luz e estrela cadente, o dono escolheu a mais viva.
 - **Itens aprovado:** com o computador em duas colunas e as ações do item numa linha, embaixo do nome. A cena continua sendo desenho de marcação até a arte vir da IA.
-
-## A confirmar com o dono
-
-- **Quem tem familiares não vira familiar.** Em "Ligar NPC", o seletor não oferece um NPC que já tem familiares. É consequência de "familiar não tem familiares", mas a regra não estava escrita no plano.
+- **Familiares aprovado (24/12/2026):** a aba da ficha e a lista do mestre, com "Passar vínculo" e "Desfazer vínculo" na linha, "Apagar" dentro da ficha, a nota do vínculo mudada na aba Relações e o seletor abrindo por cima. Com a aprovação entra a regra que o modelo já seguia: um NPC que já tem familiares não vira familiar de alguém.
 
 ## O que é marcação
 
