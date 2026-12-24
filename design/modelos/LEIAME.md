@@ -12,18 +12,20 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8 | as peças da Ficha, de Itens e dos Familiares foram aprovadas com eles; a marca de morto espera o modelo de Arquivados |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8 | as peças da Ficha, de Itens e dos Familiares foram aprovadas com eles; a marca de morto, o segundo nível de abas e a confirmação digitando o nome esperam a aprovação do modelo dos Arquivados |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
 | `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
 | `itens.html` | Aba Itens do jogador: cena no alto e peça de canto (desenho de marcação), lista com o botão Apagar e a confirmação, descrição com Editar e Visualizar | F16.7, F17.5, F16.9 | **aprovado em 23/12/2026** |
 | `familiares.html` | Aba Familiares da ficha, como o jogador vê: um cartão por familiar, com o vínculo, a Vida, a Estamina e o PM, o atalho e "Mudar afinidade"; e a ficha do familiar, só de leitura. Responde ao toque | F17.3 | **aprovado em 24/12/2026** |
 | `familiares-mestre.html` | Pílula Familiares nas Fichas do mestre: lista com busca, contagem e paginação, e os diálogos de criar, ligar, passar e desfazer o vínculo, com o seletor de personagem. Responde ao toque | F17.3, F17.8 | **aprovado em 24/12/2026** |
+| `arquivados.html` | Personagens como o jogador vê: a pílula "Arquivados", a lista dos mortos com a marca, "Jogadores" só com os vivos e sem o PC de quem olha, a ficha de um morto em leitura e a marca nas Relações. Responde ao toque | F17.1, F17.6 | espera aprovação |
+| `arquivados-mestre.html` | Fichas de PC do mestre: "Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar. Responde ao toque | F17.1 | espera aprovação |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
 
-Próximos modelos, na ordem combinada: Arquivados, Chat e Notificações.
+Próximos modelos, na ordem combinada: Chat e Notificações.
 
 ## O que é proposta nova
 
@@ -46,6 +48,11 @@ Próximos modelos, na ordem combinada: Arquivados, Chat e Notificações.
 - **Familiares do mestre** (`familiares-mestre.html`): cada linha tem o ícone, o nome, a quem está ligado, os corações, a nota e duas ações, "Passar vínculo" e "Desfazer vínculo". "Apagar" fica dentro da ficha, como nos NPCs de hoje.
 - **Seletor de personagem** (`.seletor`): a lista abre por cima do que vem depois, ao tocar no campo ou digitar, e não empurra o resto. Mostra 5 resultados e pede para continuar digitando.
 - **Contagem da lista** (`.lista-contagem`): "12 familiares" sem busca e "2 de 12" com busca.
+- **Selo de morto** (`.pilula--morto`): a caveira com a palavra "Morto". Na linha de lista, o ícone perde a cor (`.linha__icone--morto`). O retrato sem cor ficou um pouco mais claro do que na primeira folha de peças, para ainda dar para ver quem é.
+- **Segundo nível de abas** (`.segmento`): um trilho lilás, para não disputar com as pílulas douradas. "Ativas | Arquivadas" nas fichas de PC do mestre, com uma busca só para as duas.
+- **Diálogo com saídas empilhadas** (`.dialogo__botoes--pilha`): para "Marcar como morto", que tem duas saídas de texto longo e o "Cancelar".
+- **Confirmação forte:** para apagar um PC é preciso digitar o nome dele. O botão "Apagar de vez" fica apagado até o nome conferir, e tocar nele antes explica o que falta.
+- **Linha de lista e ficha de leitura como peças comuns** (`.linha`, `.lista-linhas` e `.leitura`, em `modelos.css`): são as mesmas dos Familiares aprovados, que não mudaram.
 - **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
 ## Decisões do dono sobre os modelos (23 e 24/12/2026)
@@ -57,6 +64,14 @@ Próximos modelos, na ordem combinada: Arquivados, Chat e Notificações.
 - **Itens aprovado:** com o computador em duas colunas e as ações do item numa linha, embaixo do nome. A cena continua sendo desenho de marcação até a arte vir da IA.
 - **Familiares aprovado (24/12/2026):** a aba da ficha e a lista do mestre, com "Passar vínculo" e "Desfazer vínculo" na linha, "Apagar" dentro da ficha, a nota do vínculo mudada na aba Relações e o seletor abrindo por cima. Com a aprovação entra a regra que o modelo já seguia: um NPC que já tem familiares não vira familiar de alguém.
 
+## A confirmar com o dono
+
+Escolhas do modelo dos Arquivados que não estavam no plano:
+
+- **A linha de um morto não leva o brasão de ameaça,** nem nas listas nem nas Relações: as caveiras do brasão se confundiriam com a caveira de morto.
+- **"Desarquivar" e "Apagar" ficam na linha das Arquivadas** e também dentro da ficha do morto. "Marcar como morto" continua só dentro da ficha aberta, onde já está hoje.
+- **A recusa de desarquivar aparece antes da confirmação:** se o jogador já tem um PC ativo, o app abre "Não dá para desarquivar Fulano" e diz qual é o PC ativo.
+
 ## O que é marcação
 
 - O **retrato** é um boneco genérico.
@@ -64,7 +79,8 @@ Próximos modelos, na ordem combinada: Arquivados, Chat e Notificações.
 - A **cena** e a **peça de canto** de Itens (baú, velas, cristais e poção) são desenhos de marcação feitos por script: mostram o lugar e o tamanho. A arte de verdade vem da IA, pelo roteiro de fundos (F16.7).
 - Os **itens** da lista e as imagens deles (espadas cruzadas e poção) são de exemplo.
 - Os **ícones dos familiares** (um espírito de chama e um espírito da noite) são desenhos de marcação, e os **nomes** das listas são de exemplo.
-- Em `familiares.html` e `familiares-mestre.html`, um script liga os botões só para o modelo responder; no app isso é dos componentes. A lista do mestre é montada por esse script, com 5 linhas por página para caber (no app são 20).
+- Em `arquivados.html` e `arquivados-mestre.html`, os **nomes**, os **e-mails** e os **números** são de exemplo. O **brasão de ameaça** é o que o app já tem, redesenhado por cima só para mostrar onde ele fica. A **ficha aberta do mestre** aparece resumida: só o cabeçalho e as ações de arquivo.
+- Em `familiares.html`, `familiares-mestre.html`, `arquivados.html` e `arquivados-mestre.html`, um script liga os botões só para o modelo responder; no app isso é dos componentes. As listas são montadas por esse script, com 5 linhas por página para caber (no app são 20).
 - Em `energia.html`, um script pequeno liga os campos ao desenho só para o modelo responder; no app isso é do componente. A conta que clareia a cor escura é um exemplo: a definitiva é da F16.11.
 
 ## Refazer a arte

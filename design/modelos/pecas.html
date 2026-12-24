@@ -229,10 +229,18 @@
           <img class="px" src="arte/icone-familiares-lua.png" width="72" height="72" alt="Ícone de Familiares, ampliado, na cor da Lua" />
           <img class="px" src="arte/icone-familiares-sol.png" width="72" height="72" alt="Ícone de Familiares, ampliado, na cor do Sol" />
         </div>
+        <div class="peca__mostra">
+          <div class="segmento" role="tablist" aria-label="Exemplo de segundo nível de abas">
+            <button type="button" class="segmento__opcao" role="tab" aria-selected="true">Ativas</button>
+            <button type="button" class="segmento__opcao" role="tab" aria-selected="false">Arquivadas</button>
+          </div>
+        </div>
         <p class="peca__nota">
           Pílulas (<code>.aba</code>): o ícone fica na cor da Lua parado e na do Sol quando a aba está ativa. O
           ícone da aba Familiares são duas estrelas ligadas por uma órbita, uma maior e a companheira dela (não é
-          pata: familiar não é só bicho; F17.3). No celular a fila rola para o lado.
+          pata: familiar não é só bicho; F17.3). No celular a fila rola para o lado. Quando uma aba tem duas
+          listas, o segundo nível é um trilho lilás (<code>.segmento</code>), para não disputar com as pílulas
+          douradas: "Ativas | Arquivadas" nas fichas de PC do mestre (F17.1).
         </p>
       </section>
 
@@ -371,12 +379,14 @@
           </div>
           <div>
             <h3>Dragão ancião</h3>
-            <span class="pilula"><img class="px" src="arte/caveira.png" alt="" />Morto</span>
+            <span class="pilula pilula--morto"><img class="px" src="arte/caveira.png" alt="" />Morto</span>
           </div>
         </div>
         <p class="peca__nota">
-          Retrato apagado com a caveira no canto (<code>.retrato--morto</code>) e a palavra "Morto" ao lado do nome:
-          a marca nunca depende só da imagem. Vale na ficha e na aba Arquivados. Tarefa F17.1.
+          Retrato sem cor com a caveira no canto (<code>.retrato--morto</code>) e o selo com a palavra "Morto"
+          (<code>.pilula--morto</code>): a marca nunca depende só da imagem. Vale no cabeçalho da ficha, nas
+          linhas dos Arquivados (<code>.linha__icone--morto</code>) e nas Relações. A linha de um morto não leva o
+          brasão de ameaça, para as caveiras não se confundirem. Tarefa F17.1.
         </p>
       </section>
 
@@ -396,7 +406,9 @@
         <p class="peca__nota">
           Toda exclusão pede confirmação no visual do app (<code>.dialogo</code>, com <code>&lt;dialog&gt;</code>
           nativo): foco preso, Esc fecha e o botão perigoso fica em vermelho. O modelo de Itens abre um de verdade.
-          Tarefas F17.5, F17.1 e F17.3.
+          Duas variações estão no modelo dos Arquivados do mestre: saídas de texto longo, uma embaixo da outra
+          (<code>.dialogo__botoes--pilha</code>), e a confirmação forte, em que é preciso digitar o nome do
+          personagem para apagar. Tarefas F17.5, F17.1 e F17.3.
         </p>
       </section>
 
@@ -443,7 +455,8 @@
         </nav>
         <p class="peca__nota">
           Toda lista de personagens tem a busca, a contagem (<code>.lista-contagem</code>: quantos a busca achou,
-          de quantos) e a paginação (<code>.paginacao</code>). Tarefa F17.8.
+          de quantos) e a paginação (<code>.paginacao</code>). Cada linha (<code>.linha</code>) é um botão que abre
+          a ficha, com o ícone, o nome e uma linha de detalhe; embaixo vão as marcas e as ações. Tarefa F17.8.
         </p>
       </section>
 

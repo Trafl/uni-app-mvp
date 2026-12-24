@@ -788,6 +788,7 @@ Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está
 - [ ] **F17.1** Aba de arquivados, marca de morto, desarquivar e apagar PC (item 2).
   - *Depende de:* F17.5 (diálogo de confirmação).
   - *Escopo:* ícone `caveira` em pixel art, sempre com a palavra "Morto" (cabeçalho da ficha, linhas das abas de arquivados e Relações). Jogador: pílula "Arquivados" em Personagens, e "Jogadores" só com os vivos. Mestre: pílulas "Ativas | Arquivadas". "Marcar como morto" pergunta na hora o que fazer com os itens, e uma RPC faz as duas coisas de uma vez. RPCs `desarquivar_pc` e `apagar_pc`, só do mestre; apagar só vale para arquivado, devolve os itens ao armazém e pede para digitar o nome do PC.
+  - *Situação:* modelo feito em 24/12/2026, à espera da aprovação do dono: `design/modelos/arquivados.html` (Personagens do jogador, com a pílula "Arquivados" e a marca de morto na linha, no cabeçalho da ficha e nas Relações) e `design/modelos/arquivados-mestre.html` ("Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar). As escolhas a confirmar com o dono estão no item 2 do plano. Nada mudou no app nem no banco.
   - *Pronto quando:* um PC morto não aparece mais junto dos vivos para ninguém e é reconhecido de relance pela caveira; o mestre responde sobre os itens no próprio ato; desarquivar devolve a ficha ao jogador; apagar um arquivado devolve os itens ao armazém. Testes SQL: jogador não marca morte, não desarquiva nem apaga; desarquivar com outro PC ativo falha; apagar PC ativo falha.
 
 - [ ] **F17.2** O PC não vê o próprio nível de ameaça (item 10).
@@ -813,6 +814,7 @@ Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está
 
 - [ ] **F17.6** O jogador não vê o próprio PC na aba Personagens (item 16).
   - *Escopo:* `listarPcsJogador` deixa de trazer o PC de quem está olhando. Vai na mesma branch da F17.1, que mexe na mesma consulta. A lista vazia diz "Nenhum outro personagem ainda".
+  - *Situação:* aparece no modelo dos Arquivados (`design/modelos/arquivados.html`), feito em 24/12/2026: "Jogadores" sem o PC de quem olha, e o PC morto dele em "Arquivados", com "Seu personagem" ao lado. Espera a aprovação do dono.
   - *Pronto quando:* o jogador abre Personagens e vê só os PCs dos outros jogadores e os NPCs liberados.
 
 - [ ] **F17.7** ⚠ Botão "Cálculos": a cola das contas da ficha (item 17).

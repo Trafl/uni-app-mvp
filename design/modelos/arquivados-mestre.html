@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo de Arquivados do mestre · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só o que é das fichas de PC do mestre; a linha de lista, o trilho de abas, o selo de
+       morto, o diálogo e o resto estão em modelos.css. */
+    .espaco { padding: 14px 0 6px; }
+    .espaco__barra {
+      height: 6px;
+      margin-top: 4px;
+      border-radius: 999px;
+      background: rgba(139, 108, 255, 0.2);
+      overflow: hidden;
+    }
+    .espaco__barra i {
+      display: block;
+      width: 1%;
+      height: 100%;
+      background: var(--lua-300);
+    }
+    .abas { margin-top: 6px; }
+    .fichas-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fichas__lista { margin-bottom: 18px; }
+    .fichas__lista .segmento { margin-bottom: 14px; }
+    .aviso-lista {
+      margin-bottom: 10px;
+      font-size: 0.875rem;
+      color: var(--sucesso-claro);
+    }
+    .aviso-lista:empty { display: none; }
+
+    /* ficha aberta: neste modelo, só o cabeçalho e as ações de arquivo */
+    .cabecalho--resumido {
+      grid-template-areas:
+        'retrato identidade'
+        'poder poder';
+    }
+    @media (min-width: 900px) {
+      .cabecalho--resumido {
+        grid-template-columns: 128px minmax(0, 1fr);
+        grid-template-areas:
+          'retrato identidade'
+          'retrato poder';
+      }
+    }
+    .ficha-arquivo {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0 18px;
+    }
+    .ficha-arquivo p { color: var(--texto-suave); }
+
+    /* confirmação forte: digitar o nome */
+    .dialogo__form {
+      display: grid;
+      gap: 12px;
+    }
+    .dialogo__form .titulo { margin-bottom: 2px; }
+    .dialogo__form p { margin-bottom: 0; }
+    .dialogo__form .campo strong { color: var(--texto); }
+    .dialogo__form .dialogo__botoes { margin-top: 4px; }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-guia-lua.png" alt="" />Guia</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <!-- 1. Fichas > PCs, com as ativas e as arquivadas em abas separadas. -->
+  <main class="pagina" id="vista-lista">
+    <section class="espaco" aria-label="Espaço usado do armazenamento">
+      <p class="legenda">12 MB de 1 GB usados (1%)</p>
+      <div class="espaco__barra" role="progressbar" aria-label="Espaço usado do armazenamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1"><i></i></div>
+    </section>
+
+    <div class="abas" role="tablist" aria-label="Fichas">
+      <button type="button" class="aba aba--texto" role="tab" aria-selected="true">PCs</button>
+      <button type="button" class="aba aba--texto" role="tab" aria-selected="false">NPCs</button>
+      <button type="button" class="aba aba--texto" role="tab" aria-selected="false">Familiares</button>
+      <button type="button" class="aba aba--texto" role="tab" aria-selected="false">Contas</button>
+    </div>
+
+    <div class="fichas-acoes">
+      <button type="button" class="botao botao--estrela">Nova ficha</button>
+      <button type="button" class="botao botao--secundario">Importar ficha</button>
+    </div>
+
+    <section class="moldura fichas__lista" aria-label="Fichas de PC">
+      <div class="segmento" role="tablist" aria-label="Ativas ou arquivadas">
+        <button type="button" class="segmento__opcao" role="tab" id="seg-ativas" aria-controls="painel" aria-selected="true" data-grupo="ativas">Ativas</button>
+        <button type="button" class="segmento__opcao" role="tab" id="seg-arquivadas" aria-controls="painel" aria-selected="false" data-grupo="arquivadas">Arquivadas</button>
+      </div>
+      <div id="painel" role="tabpanel" aria-labelledby="seg-ativas">
+        <label class="campo">Buscar por nome <input type="search" id="busca" /></label>
+        <p class="lista-contagem" id="contagem" aria-live="polite"></p>
+        <p class="aviso-lista" id="aviso" role="status"></p>
+        <!-- As linhas são montadas pelo script no fim da página, a partir da lista de exemplo. -->
+        <ul class="lista-linhas" id="lista"></ul>
+        <p class="legenda" id="vazio" hidden></p>
+        <nav class="paginacao" id="paginacao" aria-label="Paginação">
+          <button type="button" class="botao botao--secundario botao--menor" id="anterior">Anterior</button>
+          <span id="pagina"></span>
+          <button type="button" class="botao botao--secundario botao--menor" id="proxima">Próxima</button>
+        </nav>
+      </div>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>"Ativas | Arquivadas":</strong> segundo nível de abas, num trilho lilás, para não disputar com as pílulas douradas de cima. Entra no lugar das duas listas empilhadas, e sobra um campo de busca só (F17.1).</li>
+        <li><strong>Busca:</strong> o que foi digitado continua ao trocar de aba. Se não achar nada de um lado, a lista diz quantos há do outro. Busque "kael" para ver.</li>
+        <li><strong>Marcar como morto:</strong> continua dentro da ficha aberta. Toque numa ficha ativa para ver. O diálogo diz quantos itens o PC tem e pergunta na hora o que fazer com eles; sem itens, não pergunta (Dorn).</li>
+        <li><strong>Desarquivar:</strong> só nas Arquivadas. Avisa que os itens devolvidos ao armazém não voltam sozinhos. Se o jogador já tem um PC ativo, o app explica e não desarquiva (Kael).</li>
+        <li><strong>Apagar:</strong> só nas Arquivadas, e pede para digitar o nome do PC; maiúsculas e espaços a mais não atrapalham. Os itens voltam ao armazém, e os familiares ficam sem vínculo (Mirra).</li>
+        <li><strong>Marca de morto:</strong> a caveira com "Morto" e o ícone sem cor, em cada linha das Arquivadas e no cabeçalho da ficha.</li>
+        <li><strong>O que ficou de fora:</strong> a "Referência de ameaça" e o brasão continuam como hoje nas ativas, e a linha de um morto não leva o brasão. As pendências antigas de itens continuam na tela inicial.</li>
+        <li><strong>Nomes, e-mails e números</strong> são de exemplo. Aqui a página tem 5 linhas, para caber; no app são 20.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <!-- 2. A ficha aberta. Neste modelo, só o cabeçalho e as ações de arquivo. -->
+  <main class="pagina" id="vista-ficha" hidden>
+    <p class="voltar"><button type="button" class="botao botao--secundario" data-voltar>Voltar para a lista</button></p>
+
+    <header class="cabecalho cabecalho--sem-estandarte cabecalho--resumido moldura">
+      <div class="retrato" data-campo="retrato">
+        <img class="px" src="arte/retrato.png" alt="" />
+        <img class="retrato__caveira px" src="arte/caveira.png" alt="" data-so="morto" />
+      </div>
+      <div class="cabecalho__identidade">
+        <h1 class="cabecalho__nome" data-campo="nome">Trafal</h1>
+        <p class="cabecalho__detalhes">
+          <span class="pilula pilula--morto" data-so="morto"><img class="px" src="arte/caveira.png" alt="" />Morto</span>
+          <span class="pilula" data-campo="classe">Físico</span>
+          <span class="pilula" data-campo="nivel">Nível 12</span>
+        </p>
+      </div>
+      <p class="cabecalho__poder">Dono: <span data-campo="dono">ana@exemplo.com</span></p>
+    </header>
+
+    <section class="cartao ficha-arquivo" data-so="vivo" aria-label="Arquivar a ficha">
+      <p>Marcar como morto arquiva a ficha: ela sai da lista dos vivos, ganha a marca de morto e fica só para leitura.</p>
+      <div><button type="button" class="botao botao--perigo" data-acao="morte">Marcar como morto</button></div>
+    </section>
+
+    <section class="cartao ficha-arquivo" data-so="morto" aria-label="Ficha arquivada">
+      <p>Ficha arquivada. <span data-campo="itens">2 itens na ficha</span>.</p>
+      <div class="linha__acoes">
+        <button type="button" class="botao botao--secundario" data-acao="desarquivar">Desarquivar</button>
+        <button type="button" class="botao botao--perigo" data-acao="apagar">Apagar</button>
+      </div>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas-ficha">
+      <h2 id="t-notas-ficha">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Ficha resumida:</strong> aqui aparecem só o cabeçalho e as ações de arquivo. O resto da ficha do mestre é o de hoje.</li>
+        <li><strong>Vivo:</strong> "Marcar como morto", onde já está hoje.</li>
+        <li><strong>Morto:</strong> o selo e o retrato sem cor no cabeçalho, e as mesmas ações da linha: "Desarquivar" e "Apagar".</li>
+      </ul>
+    </aside>
+  </main>
+
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-guia-lua.png" alt="" />Guia</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+
+  <!-- Marcar como morto: pergunta na hora o que fazer com os itens. -->
+  <dialog class="dialogo" id="dialogo-morte" aria-labelledby="dm-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="dm-titulo"><span>Marcar <span data-campo="nome">Trafal</span> como morto?</span></h2>
+      <p>A ficha vai para as Arquivadas e fica só para leitura.</p>
+      <p data-campo="itens">Trafal tem 7 itens. O que fazer com eles?</p>
+      <div class="dialogo__botoes dialogo__botoes--pilha">
+        <button type="button" class="botao botao--perigo" data-morte="armazem" data-so="com-itens">Marcar como morto e devolver os itens ao armazém</button>
+        <button type="button" class="botao botao--perigo" data-morte="ficha" data-so="com-itens">Marcar como morto e deixar os itens na ficha</button>
+        <button type="button" class="botao botao--perigo" data-morte="nada" data-so="sem-itens">Marcar como morto</button>
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Desarquivar: confirmação simples, com o aviso dos itens. -->
+  <dialog class="dialogo" id="dialogo-desarquivar" aria-labelledby="dz-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="dz-titulo"><span>Desarquivar <span data-campo="nome">Aldric</span>?</span></h2>
+      <p>A ficha volta para as ativas, a marca de morto some e o jogador volta a editar.</p>
+      <p class="dialogo__aviso">Os itens que voltaram ao armazém não retornam sozinhos: entregue de novo.</p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="button" class="botao" data-confirmar>Desarquivar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Desarquivar recusado: o jogador já tem um PC ativo. -->
+  <dialog class="dialogo" id="dialogo-recusa" aria-labelledby="dr-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="dr-titulo"><span>Não dá para desarquivar <span data-campo="nome">Kael</span></span></h2>
+      <p>
+        <span data-campo="dono">ana@exemplo.com</span> já tem um PC ativo: <strong data-campo="ativo">Trafal</strong>.
+        Marque <span data-campo="ativo">Trafal</span> como morto antes.
+      </p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao" data-fechar>Entendi</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Apagar: confirmação forte, digitando o nome. -->
+  <dialog class="dialogo" id="dialogo-apagar" aria-labelledby="da-titulo">
+    <form class="moldura dialogo__caixa dialogo__form" method="dialog" novalidate>
+      <h2 class="titulo" id="da-titulo"><span>Apagar <span data-campo="nome">Aldric</span> de vez?</span></h2>
+      <p class="dialogo__aviso">Não tem volta: a ficha, as anotações e as versões somem.</p>
+      <p data-campo="consequencias">Os 4 itens da ficha voltam ao armazém.</p>
+      <label class="campo">
+        <span>Para confirmar, digite o nome do personagem: <strong data-campo="nome">Aldric</strong></span>
+        <input type="text" id="da-nome" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="da-erro" />
+      </label>
+      <p class="campo__erro" id="da-erro" role="alert" hidden></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="submit" class="botao botao--perigo" id="da-confirmar" aria-disabled="true">Apagar de vez</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var POR_PAGINA = 5; // no app são 20
+
+      // Fichas de PC. Cada jogador tem no máximo um PC ativo.
+      var FICHAS = [
+        { nome: 'Bruma', dono: 'fabi@exemplo.com', ativo: true, itens: 1, familiares: 0, classe: 'Mágico', nivel: 8 },
+        { nome: 'Corin', dono: 'gil@exemplo.com', ativo: true, itens: 2, familiares: 0, classe: 'Físico', nivel: 6 },
+        { nome: 'Dorn', dono: 'caio@exemplo.com', ativo: true, itens: 0, familiares: 0, classe: 'Físico', nivel: 10 },
+        { nome: 'Lyra', dono: 'bia@exemplo.com', ativo: true, itens: 3, familiares: 1, classe: 'Mágico', nivel: 11 },
+        { nome: 'Sela', dono: 'duda@exemplo.com', ativo: true, itens: 5, familiares: 0, classe: 'Mágico', nivel: 9 },
+        { nome: 'Trafal', dono: 'ana@exemplo.com', ativo: true, itens: 7, familiares: 2, classe: 'Físico', nivel: 12 },
+        { nome: 'Aldric', dono: 'edu@exemplo.com', ativo: false, itens: 4, familiares: 0, classe: 'Mágico', nivel: 5 },
+        { nome: 'Kael', dono: 'ana@exemplo.com', ativo: false, itens: 2, familiares: 0, classe: 'Físico', nivel: 9 },
+        { nome: 'Mirra', dono: 'bia@exemplo.com', ativo: false, itens: 3, familiares: 1, classe: 'Mágico', nivel: 14 },
+        { nome: 'Tobias Ferro', dono: 'caio@exemplo.com', ativo: false, itens: 0, familiares: 0, classe: 'Físico', nivel: 7 }
+      ];
+
+      function normalizar(texto) {
+        return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      }
+      function criar(tag, classe, texto) {
+        var no = document.createElement(tag);
+        if (classe) no.className = classe;
+        if (texto != null) no.textContent = texto;
+        return no;
+      }
+      function itensNaFicha(ficha) {
+        if (ficha.itens === 0) return 'Sem itens na ficha';
+        return ficha.itens === 1 ? '1 item na ficha' : ficha.itens + ' itens na ficha';
+      }
+      function itensVoltaram(quantos) {
+        return quantos === 1 ? 'O item voltou ao armazém.' : 'Os ' + quantos + ' itens voltaram ao armazém.';
+      }
+      function seloMorto() {
+        var selo = criar('span', 'pilula pilula--morto');
+        var caveira = criar('img', 'px');
+        caveira.src = 'arte/caveira.png';
+        caveira.alt = '';
+        selo.append(caveira, 'Morto');
+        return selo;
+      }
+      // O PC ativo do mesmo jogador, se houver.
+      function pcAtivoDe(dono) {
+        return FICHAS.filter(function (ficha) { return ficha.ativo && ficha.dono === dono; })[0] || null;
+      }
+      function abrirDialogo(dialogo) {
+        dialogo.showModal();
+        // o foco começa no botão seguro
+        dialogo.querySelector('[data-fechar]').focus();
+      }
+      function preencher(raiz, campo, texto) {
+        raiz.querySelectorAll('[data-campo="' + campo + '"]').forEach(function (no) { no.textContent = texto; });
+      }
+
+      // ---------- lista com as duas abas, busca, contagem e paginação ----------
+      var busca = document.getElementById('busca');
+      var lista = document.getElementById('lista');
+      var aviso = document.getElementById('aviso');
+      var vistaLista = document.getElementById('vista-lista');
+      var vistaFicha = document.getElementById('vista-ficha');
+      var grupo = 'ativas';
+      var pagina = 1;
+      var alvo = null;
+
+      function linha(ficha) {
+        var item = criar('li', 'cartao linha');
+        var abrir = criar('button', 'linha__abrir');
+        abrir.type = 'button';
+        abrir.setAttribute('aria-label', 'Abrir a ficha de ' + ficha.nome + (ficha.ativo ? '' : ', morto'));
+        var icone = criar('img', 'linha__icone px' + (ficha.ativo ? '' : ' linha__icone--morto'));
+        icone.src = 'arte/retrato.png';
+        icone.alt = '';
+        var texto = criar('span', 'linha__texto');
+        texto.append(criar('span', 'linha__nome', ficha.nome), criar('span', 'linha__detalhe', ficha.dono));
+        var seta = criar('span', 'linha__seta');
+        seta.setAttribute('aria-hidden', 'true');
+        abrir.append(icone, texto, seta);
+        abrir.addEventListener('click', function () { abrirFicha(ficha); });
+        item.append(abrir);
+        if (!ficha.ativo) {
+          var marcas = criar('p', 'linha__marcas');
+          marcas.append(seloMorto(), itensNaFicha(ficha));
+          var acoes = criar('div', 'linha__acoes');
+          var desarquivar = criar('button', 'botao botao--secundario botao--menor', 'Desarquivar');
+          desarquivar.type = 'button';
+          desarquivar.setAttribute('aria-label', 'Desarquivar ' + ficha.nome);
+          desarquivar.addEventListener('click', function () { abrirDesarquivar(ficha); });
+          var apagar = criar('button', 'botao botao--perigo botao--menor', 'Apagar');
+          apagar.type = 'button';
+          apagar.setAttribute('aria-label', 'Apagar ' + ficha.nome);
+          apagar.addEventListener('click', function () { abrirApagar(ficha); });
+          acoes.append(desarquivar, apagar);
+          item.append(marcas, acoes);
+        }
+        return item;
+      }
+
+      function mostrar() {
+        var ativas = grupo === 'ativas';
+        var termo = normalizar(busca.value);
+        var bate = function (ficha) { return !termo || normalizar(ficha.nome).indexOf(termo) !== -1; };
+        var doGrupo = FICHAS.filter(function (ficha) { return ficha.ativo === ativas; });
+        var achados = doGrupo.filter(bate);
+        var doOutroLado = FICHAS.filter(function (ficha) { return ficha.ativo !== ativas; }).filter(bate).length;
+        var paginas = Math.max(1, Math.ceil(achados.length / POR_PAGINA));
+        pagina = Math.min(pagina, paginas);
+        lista.textContent = '';
+        achados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).forEach(function (ficha) { lista.append(linha(ficha)); });
+
+        var vazio = document.getElementById('vazio');
+        vazio.hidden = achados.length > 0;
+        if (!doGrupo.length) vazio.textContent = ativas ? 'Nenhuma ficha ativa.' : 'Nenhuma ficha arquivada.';
+        else if (doOutroLado) vazio.textContent = 'Nada nas ' + (ativas ? 'ativas' : 'arquivadas') + '. Há ' + doOutroLado + ' nas ' + (ativas ? 'arquivadas' : 'ativas') + '.';
+        else vazio.textContent = 'Nenhum resultado encontrado.';
+
+        var total = doGrupo.length;
+        document.getElementById('contagem').textContent = termo
+          ? achados.length + ' de ' + total
+          : total + (total === 1 ? ' ficha ' : ' fichas ') + (ativas ? (total === 1 ? 'ativa' : 'ativas') : (total === 1 ? 'arquivada' : 'arquivadas'));
+        document.getElementById('paginacao').hidden = paginas < 2;
+        document.getElementById('pagina').textContent = 'Página ' + pagina + ' de ' + paginas;
+        document.getElementById('anterior').disabled = pagina === 1;
+        document.getElementById('proxima').disabled = pagina === paginas;
+      }
+      function escolherGrupo(qual) {
+        grupo = qual;
+        pagina = 1;
+        document.querySelectorAll('[data-grupo]').forEach(function (botao) {
+          botao.setAttribute('aria-selected', String(botao.dataset.grupo === qual));
+        });
+        document.getElementById('painel').setAttribute('aria-labelledby', 'seg-' + qual);
+        mostrar();
+      }
+      document.querySelectorAll('[data-grupo]').forEach(function (botao) {
+        botao.addEventListener('click', function () { aviso.textContent = ''; escolherGrupo(botao.dataset.grupo); });
+      });
+      busca.addEventListener('input', function () { pagina = 1; mostrar(); });
+      document.getElementById('anterior').addEventListener('click', function () { pagina -= 1; mostrar(); });
+      document.getElementById('proxima').addEventListener('click', function () { pagina += 1; mostrar(); });
+
+      // ---------- a ficha aberta ----------
+      function abrirFicha(ficha) {
+        alvo = ficha;
+        preencher(vistaFicha, 'nome', ficha.nome);
+        preencher(vistaFicha, 'classe', ficha.classe);
+        preencher(vistaFicha, 'nivel', 'Nível ' + ficha.nivel);
+        preencher(vistaFicha, 'dono', ficha.dono);
+        preencher(vistaFicha, 'itens', itensNaFicha(ficha));
+        vistaFicha.querySelector('[data-campo="retrato"]').classList.toggle('retrato--morto', !ficha.ativo);
+        vistaFicha.querySelectorAll('[data-so]').forEach(function (parte) {
+          parte.hidden = parte.dataset.so !== (ficha.ativo ? 'vivo' : 'morto');
+        });
+        vistaLista.hidden = true;
+        vistaFicha.hidden = false;
+        window.scrollTo(0, 0);
+        vistaFicha.querySelector('[data-voltar]').focus();
+      }
+      function voltar() {
+        vistaFicha.hidden = true;
+        vistaLista.hidden = false;
+        window.scrollTo(0, 0);
+      }
+      vistaFicha.querySelector('[data-voltar]').addEventListener('click', voltar);
+      vistaFicha.querySelector('[data-acao="morte"]').addEventListener('click', function () { abrirMorte(alvo); });
+      vistaFicha.querySelector('[data-acao="desarquivar"]').addEventListener('click', function () { abrirDesarquivar(alvo); });
+      vistaFicha.querySelector('[data-acao="apagar"]').addEventListener('click', function () { abrirApagar(alvo); });
+      // Depois de uma ação, a tela volta para a lista, na aba em que a ficha ficou.
+      function depois(mensagem, qualGrupo) {
+        voltar();
+        aviso.textContent = mensagem;
+        escolherGrupo(qualGrupo);
+      }
+
+      // ---------- marcar como morto ----------
+      var dialogoMorte = document.getElementById('dialogo-morte');
+      function abrirMorte(ficha) {
+        alvo = ficha;
+        preencher(dialogoMorte, 'nome', ficha.nome);
+        preencher(dialogoMorte, 'itens', ficha.itens === 0
+          ? ficha.nome + ' não tem itens.'
+          : ficha.nome + (ficha.itens === 1 ? ' tem 1 item. O que fazer com ele?' : ' tem ' + ficha.itens + ' itens. O que fazer com eles?'));
+        dialogoMorte.querySelectorAll('[data-so]').forEach(function (botao) {
+          botao.hidden = botao.dataset.so !== (ficha.itens ? 'com-itens' : 'sem-itens');
+        });
+        abrirDialogo(dialogoMorte);
+      }
+      dialogoMorte.querySelectorAll('[data-morte]').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+          var mensagem = 'A ficha de ' + alvo.nome + ' foi para as Arquivadas, com a marca de morto.';
+          if (botao.dataset.morte === 'armazem') {
+            mensagem += ' ' + itensVoltaram(alvo.itens);
+            alvo.itens = 0;
+          } else if (botao.dataset.morte === 'ficha') {
+            mensagem += alvo.itens === 1 ? ' O item ficou na ficha.' : ' Os ' + alvo.itens + ' itens ficaram na ficha.';
+          }
+          alvo.ativo = false;
+          dialogoMorte.close();
+          depois(mensagem, 'ativas');
+        });
+      });
+
+      // ---------- desarquivar ----------
+      var dialogoDesarquivar = document.getElementById('dialogo-desarquivar');
+      var dialogoRecusa = document.getElementById('dialogo-recusa');
+      function abrirDesarquivar(ficha) {
+        alvo = ficha;
+        var jaTem = pcAtivoDe(ficha.dono);
+        if (jaTem) {
+          preencher(dialogoRecusa, 'nome', ficha.nome);
+          preencher(dialogoRecusa, 'dono', ficha.dono);
+          preencher(dialogoRecusa, 'ativo', jaTem.nome);
+          abrirDialogo(dialogoRecusa);
+          return;
+        }
+        preencher(dialogoDesarquivar, 'nome', ficha.nome);
+        abrirDialogo(dialogoDesarquivar);
+      }
+      dialogoDesarquivar.querySelector('[data-confirmar]').addEventListener('click', function () {
+        alvo.ativo = true;
+        dialogoDesarquivar.close();
+        depois(alvo.nome + ' voltou para as fichas ativas.', 'arquivadas');
+      });
+
+      // ---------- apagar, digitando o nome ----------
+      var dialogoApagar = document.getElementById('dialogo-apagar');
+      var campoNome = document.getElementById('da-nome');
+      var erroNome = document.getElementById('da-erro');
+      var confirmarApagar = document.getElementById('da-confirmar');
+      function nomeConfere() {
+        return campoNome.value.trim().replace(/\s+/g, ' ').toLowerCase() === alvo.nome.toLowerCase();
+      }
+      function abrirApagar(ficha) {
+        alvo = ficha;
+        var partes = [];
+        if (ficha.itens) partes.push(ficha.itens === 1 ? 'O item da ficha volta ao armazém.' : 'Os ' + ficha.itens + ' itens da ficha voltam ao armazém.');
+        if (ficha.familiares) {
+          partes.push(ficha.familiares === 1
+            ? 'O familiar de ' + ficha.nome + ' fica sem vínculo e volta a ser um NPC comum.'
+            : 'Os ' + ficha.familiares + ' familiares de ' + ficha.nome + ' ficam sem vínculo e voltam a ser NPCs comuns.');
+        }
+        var consequencias = dialogoApagar.querySelector('[data-campo="consequencias"]');
+        consequencias.textContent = partes.join(' ');
+        consequencias.hidden = !partes.length;
+        preencher(dialogoApagar, 'nome', ficha.nome);
+        campoNome.value = '';
+        erroNome.hidden = true;
+        confirmarApagar.setAttribute('aria-disabled', 'true');
+        abrirDialogo(dialogoApagar);
+      }
+      campoNome.addEventListener('input', function () {
+        confirmarApagar.setAttribute('aria-disabled', String(!nomeConfere()));
+        if (nomeConfere()) erroNome.hidden = true;
+      });
+      dialogoApagar.querySelector('form').addEventListener('submit', function (evento) {
+        if (!nomeConfere()) {
+          evento.preventDefault();
+          erroNome.textContent = 'O nome não confere. Digite ' + alvo.nome + '.';
+          erroNome.hidden = false;
+          campoNome.focus();
+          return;
+        }
+        var mensagem = 'A ficha de ' + alvo.nome + ' foi apagada.';
+        if (alvo.itens) mensagem += ' ' + itensVoltaram(alvo.itens);
+        if (alvo.familiares) mensagem += alvo.familiares === 1 ? ' O familiar voltou a ser NPC comum.' : ' Os familiares voltaram a ser NPCs comuns.';
+        FICHAS = FICHAS.filter(function (ficha) { return ficha !== alvo; });
+        depois(mensagem, 'arquivadas');
+      });
+
+      document.querySelectorAll('dialog [data-fechar]').forEach(function (botao) {
+        botao.addEventListener('click', function () { botao.closest('dialog').close(); });
+      });
+
+      function ficha(nome) {
+        return FICHAS.filter(function (uma) { return uma.nome === nome; })[0];
+      }
+      mostrar();
+      var atalho = location.hash.slice(1);
+      if (['arquivadas', 'desarquivar', 'recusa', 'apagar'].indexOf(atalho) !== -1) escolherGrupo('arquivadas');
+      if (atalho === 'morte') { abrirFicha(ficha('Trafal')); abrirMorte(ficha('Trafal')); }
+      if (atalho === 'morte-sem-itens') { abrirFicha(ficha('Dorn')); abrirMorte(ficha('Dorn')); }
+      if (atalho === 'desarquivar') abrirDesarquivar(ficha('Aldric'));
+      if (atalho === 'recusa') abrirDesarquivar(ficha('Kael'));
+      if (atalho === 'apagar') abrirApagar(ficha('Mirra'));
+      if (atalho === 'ficha-morto') abrirFicha(ficha('Kael'));
+    })();
+  </script>
+</body>
+</html>
