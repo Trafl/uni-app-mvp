@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelos de tela · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <style>
+    .entrada {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px var(--margem-tela) 56px;
+    }
+    .entrada__abertura {
+      max-width: 68ch;
+      margin-bottom: 18px;
+      color: var(--texto-suave);
+    }
+    .entrada__atalhos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .entrada__atalhos .botao { text-decoration: none; }
+    .vitrine {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 28px;
+    }
+    .janela__nome {
+      margin-bottom: 8px;
+      font-size: 0.875rem;
+      color: var(--texto-suave);
+    }
+    .janela__quadro {
+      overflow: hidden;
+      border: 2px solid var(--fio-ouro);
+      border-radius: 18px;
+      background: var(--fundo);
+    }
+    .janela iframe {
+      display: block;
+      border: 0;
+    }
+    .janela--celular .janela__quadro,
+    .janela--celular iframe {
+      width: 390px;
+      height: 760px;
+    }
+    .janela--celular .janela__quadro {
+      width: 394px;
+      height: 764px;
+    }
+    /* O computador aparece a 60%: 1280 × 1266 vira 768 × 760. */
+    .janela--computador .janela__quadro {
+      width: 772px;
+      height: 764px;
+    }
+    .janela--computador iframe {
+      width: 1280px;
+      height: 1266px;
+      transform: scale(0.6);
+      transform-origin: 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <main class="entrada">
+    <h1 class="titulo titulo--pagina">Modelos de tela</h1>
+    <p class="entrada__abertura">
+      Cada modelo é uma página de exemplo, com as cores do app, vista no celular (390 px) e no computador.
+      O modelo aprovado vira a referência da tarefa de implementação. A Ficha, Itens, os Familiares, os
+      Arquivados, o Chat, as Notificações e a Energia já foram aprovados e o céu mais vivo foi escolhido. As
+      duas janelas abaixo rolam.
+    </p>
+    <div class="entrada__atalhos">
+      <a class="botao botao--estrela" href="ficha.html">Ficha (aprovada)</a>
+      <a class="botao botao--secundario" href="ceu.html">Céu</a>
+      <a class="botao botao--secundario" href="energia.html">Energia em movimento (aprovada)</a>
+      <a class="botao botao--secundario" href="itens.html">Itens (aprovado)</a>
+      <a class="botao botao--secundario" href="familiares.html">Familiares (aprovado)</a>
+      <a class="botao botao--secundario" href="familiares-mestre.html">Familiares do mestre (aprovado)</a>
+      <a class="botao botao--secundario" href="arquivados.html">Arquivados (aprovado)</a>
+      <a class="botao botao--secundario" href="arquivados-mestre.html">Arquivados do mestre (aprovado)</a>
+      <a class="botao botao--secundario" href="chat.html">Chat (aprovado)</a>
+      <a class="botao botao--secundario" href="notificacoes.html">Notificações (aprovado)</a>
+      <a class="botao botao--secundario" href="notificacoes-mestre.html">Notificações: Guia do mestre (aprovado)</a>
+      <a class="botao botao--secundario" href="pecas.html">Folha de peças</a>
+      <a class="botao botao--secundario" href="ficha.html#sobrio">Ficha no modo sóbrio</a>
+    </div>
+
+    <div class="vitrine">
+      <section class="janela janela--celular" aria-labelledby="j-celular">
+        <h2 class="janela__nome" id="j-celular">Ficha · celular, 390 px</h2>
+        <div class="janela__quadro"><iframe src="ficha.html" title="Modelo da Ficha no celular"></iframe></div>
+      </section>
+      <section class="janela janela--computador" aria-labelledby="j-computador">
+        <h2 class="janela__nome" id="j-computador">Ficha · computador, 1280 px (a 60%)</h2>
+        <div class="janela__quadro"><iframe src="ficha.html" title="Modelo da Ficha no computador"></iframe></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

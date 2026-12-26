@@ -316,7 +316,7 @@ Visão geral do funcionamento: [web.dev: push notifications overview](https://we
 
 ### Lembrete com hora marcada
 
-O dono quer o lembrete **6 horas antes** da hora marcada. Isso exige que o servidor acorde sozinho. O Supabase tem isso pronto: uma tarefa agendada no banco ([pg_cron](https://supabase.com/docs/guides/database/extensions/pg_cron)) chama a função de envio de tempos em tempos ([agendar funções](https://supabase.com/docs/guides/functions/schedule-functions)). Rodando a cada 15 minutos, o lembrete sai com no máximo 15 minutos de atraso. A sessão precisa ser guardada com data, hora e fuso (horário de Brasília), e cada lembrete enviado fica marcado para não repetir.
+O dono quer o lembrete antes da hora marcada, **no tempo que o mestre escolher para cada sessão**: um número de horas, que nasce em 6 (até 25/12/2026 o pedido era fixo em 6 horas). Isso exige que o servidor acorde sozinho. O Supabase tem isso pronto: uma tarefa agendada no banco ([pg_cron](https://supabase.com/docs/guides/database/extensions/pg_cron)) chama a função de envio de tempos em tempos ([agendar funções](https://supabase.com/docs/guides/functions/schedule-functions)). Rodando a cada 15 minutos, o lembrete sai com no máximo 15 minutos de atraso. A sessão precisa ser guardada com data, hora e fuso (horário de Brasília), e cada lembrete enviado fica marcado para não repetir.
 
 ---
 
@@ -379,10 +379,10 @@ Pedido do dono em 22/12/2026 (item 18 do plano): ver se toda lista de NPCs e tod
 - Markdown com Editar / Visualizar.
 - Cenas de fundo geradas pelo dono numa IA gratuita, seguindo um playbook; podem mudar com a era.
 - Ícone do app com o Sol e a Lua juntos, escolhido entre 3 rascunhos.
-- Notificação de sessão, separada do chat: leva o título do guia, a data e a hora; o guia continua só do mestre; o mestre escolhe se avisa; a data do guia é opcional; lembrete automático 6 horas antes; cada usuário configura em Sistema o que recebe (seção 10).
+- Notificação de sessão, separada do chat: leva o título do guia, a data e a hora; o guia continua só do mestre; o mestre escolhe se avisa; a data do guia é opcional; lembrete automático antes da sessão, com o número de horas escolhido pelo mestre em cada sessão (6 por padrão; decisão de 25/12/2026); cada usuário configura em Sistema o que recebe (seção 10).
 - Chat com o nome do personagem no lugar do e-mail, e o mestre como "Mestre". O histórico do chat some do aparelho depois de 2 dias.
-- A aba que se chamava "Pets" passa a se chamar "Familiares" (seção 11). O jogador vê os familiares no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão. Só o mestre altera a ficha do familiar; o jogador lê e usa o atalho. Os outros jogadores veem um familiar como qualquer NPC.
-- Toda lista de personagens e todo lugar em que se escolhe um personagem devem ter busca e paginação (seção 12).
+- A aba que se chamava "Pets" passa a se chamar "Familiares" (seção 11). O jogador vê os familiares no menu da ficha, com o atalho de Vida, Estamina e PM em cada cartão. Só o mestre altera a ficha do familiar; o jogador lê e usa o atalho. Os outros jogadores veem um familiar como qualquer NPC. Quem já é familiar não tem familiares.
+- Toda lista de personagens e todo lugar em que se escolhe um personagem devem ter busca e paginação (seção 12). A aba Contas ganha a lista das contas cadastradas.
 - O jogador não vê o próprio PC na aba Personagens.
 - Um botão "Cálculos" na ficha abre a cola das contas automáticas, para o mestre consultar enquanto cria um personagem ou NPC. Proposta aprovada.
 

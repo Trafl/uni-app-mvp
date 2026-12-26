@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo das Notificações · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só a arrumação desta página; a chave, o cartão "Próxima sessão" e o desenho do popup
+       estão em modelos.css. */
+
+    /* 1. Mais > Sistema */
+    .sistema-pagina {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .sistema__titulo { margin: 18px 0 0; }
+    .notif__frase { margin-bottom: 6px; }
+    .notif__aparelho {
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--borda);
+    }
+    .notif__estado {
+      margin-bottom: 8px;
+      font-size: 0.875rem;
+    }
+    .notif__estado--certo { color: var(--sucesso-claro); }
+    .notif__estado--aviso { color: var(--aviso-claro); }
+    .notif__passos { margin-bottom: 8px; }
+    .notif__passos ol {
+      display: grid;
+      gap: 2px;
+      margin: 6px 0;
+      padding-left: 22px;
+    }
+    .notif__subtitulo {
+      margin-top: 14px;
+      font: 600 1rem/1.3 var(--fonte-texto);
+      color: var(--sol-300);
+    }
+    .notif__assuntos { margin-top: 4px; }
+    .notif__assuntos .chave + .chave { border-top: 1px solid rgba(139, 108, 255, 0.2); }
+    .notif__salvo { margin-top: 6px; }
+
+    /* 2. A Ficha, com o cartão no alto */
+    .ficha-pagina {
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .ficha-pagina .abas { margin-top: 14px; }
+
+    /* Desenho da pergunta de permissão. Quem desenha de verdade é o sistema do aparelho. */
+    .pergunta-sistema {
+      padding: 18px 18px 14px;
+      border-radius: 18px;
+      background: var(--noite-800);
+      box-shadow: 0 0 0 1px var(--borda);
+    }
+    .pergunta-sistema__nota {
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+      color: var(--texto-suave);
+    }
+    .pergunta-sistema__titulo { font: 600 1.0625rem/1.35 var(--fonte-texto); }
+    .pergunta-sistema__botoes {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 14px;
+    }
+    .pergunta-sistema__botoes button {
+      min-width: 96px;
+      min-height: var(--alvo-toque);
+      padding: 0 14px;
+      border: 0;
+      border-radius: var(--raio-pequeno);
+      background: none;
+      color: var(--lua-300);
+      font: 600 0.9375rem/1 var(--fonte-texto);
+      cursor: pointer;
+    }
+    .pergunta-sistema__botoes button:focus-visible {
+      outline: 2px solid var(--foco);
+      outline-offset: 2px;
+    }
+
+    /* 3. Depois da tela: exemplos parados, controles e notas */
+    .resto {
+      display: grid;
+      gap: 18px;
+      padding-top: 18px;
+    }
+    .fora__grade {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .fora__grade .cartao {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .fora__titulo { font: 600 0.9375rem/1.3 var(--fonte-texto); }
+    .controles__lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-top: 8px;
+    }
+    .controles__lista a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--alvo-toque);
+    }
+
+    @media (min-width: 700px) {
+      .fora__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 900px) {
+      .sistema-pagina,
+      .resto { max-width: 880px; }
+      .sistema__titulo { margin-top: 24px; }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <!-- Formas que os frascos da Ficha usam: a onda em degraus e o recorte redondo. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="onda" d="M-24 90V4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4V90Z" />
+      <clipPath id="vaso"><circle cx="43" cy="43" r="38.5" /></clipPath>
+    </defs>
+  </svg>
+
+  <!-- Os itens dos dois menus são montados pelo script, conforme quem está olhando. -->
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <!-- 1. Mais > Sistema: a seção Notificações. -->
+  <main class="pagina sistema-pagina" id="vista-sistema">
+    <h1 class="titulo titulo--pagina sistema__titulo">Sistema de jogo</h1>
+    <p class="nao-desenhado">Acima ficam PDFs do sistema, Atalhos de referência e Backup, como hoje.</p>
+
+    <section class="moldura" aria-labelledby="t-notif">
+      <h2 class="titulo" id="t-notif">Notificações</h2>
+      <p class="legenda notif__frase">Avisos que chegam no celular, mesmo com o app fechado. Você escolhe o que recebe.</p>
+
+      <div class="notif__aparelho">
+        <label class="chave" id="linha-aparelho">
+          <span class="chave__texto">
+            <span class="chave__nome">Receber notificações neste aparelho</span>
+            <span class="chave__ajuda" id="aparelho-ajuda">Ao ligar, o celular pede a sua permissão.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" id="chave-aparelho" aria-describedby="aparelho-ajuda aparelho-estado" />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <p class="notif__estado" id="aparelho-estado" role="status" hidden></p>
+        <div class="cartao notif__passos" id="passos-iphone" hidden>
+          <strong>Como pôr o app na Tela de Início</strong>
+          <ol>
+            <li>Abra o UniPolaris no Safari.</li>
+            <li>Toque no botão Compartilhar.</li>
+            <li>Escolha "Adicionar à Tela de Início".</li>
+            <li>Abra o app pelo ícone novo e ligue esta chave.</li>
+          </ol>
+          <span class="legenda">Precisa do iOS 16.4 ou mais novo.</span>
+        </div>
+      </div>
+
+      <h3 class="notif__subtitulo" id="t-assuntos">O que avisar</h3>
+      <p class="legenda" id="assuntos-frase">Vale para todos os seus aparelhos.</p>
+      <div class="notif__assuntos" role="group" aria-labelledby="t-assuntos">
+        <label class="chave" id="assunto-sessao">
+          <span class="chave__texto">
+            <span class="chave__nome">Sessão marcada</span>
+            <span class="chave__ajuda">Quando o mestre marca uma sessão ou muda a data.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" data-assunto="sessao" checked />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <label class="chave" id="assunto-lembrete">
+          <span class="chave__texto">
+            <span class="chave__nome">Lembrete da sessão</span>
+            <span class="chave__ajuda">Antes da sessão, no tempo que o mestre escolher.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" data-assunto="lembrete" checked />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <label class="chave" id="assunto-chat">
+          <span class="chave__texto">
+            <span class="chave__nome">Chat</span>
+            <span class="chave__ajuda">Mensagem nova no chat da mesa, com o app fechado.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" data-assunto="chat" checked />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+      </div>
+      <p class="legenda" id="assuntos-nota">
+        Este aparelho está com as notificações desligadas. As escolhas ficam guardadas para os seus
+        outros aparelhos e para quando você ligar aqui.
+      </p>
+      <p class="legenda notif__salvo" id="salvo" role="status" hidden>Preferência salva.</p>
+    </section>
+
+    <p class="nao-desenhado">Abaixo ficam Aparência, Ajuda e Sair, como hoje.</p>
+  </main>
+
+  <!-- 2. A Ficha do jogador, com o cartão "Próxima sessão" no alto. -->
+  <main class="pagina ficha-pagina" id="vista-ficha" hidden>
+    <section class="proxima" id="proxima" aria-labelledby="t-proxima">
+      <img class="proxima__icone px" src="arte/icone-guia-sol.png" alt="" />
+      <div class="proxima__texto">
+        <p class="proxima__rotulo" id="t-proxima">Próxima sessão</p>
+        <p class="proxima__titulo" id="proxima-titulo"></p>
+        <p class="proxima__quando"><time id="proxima-quando"></time></p>
+      </div>
+    </section>
+
+    <!-- Daqui para baixo é a Ficha aprovada (ficha.html), sem mudança. -->
+    <header class="cabecalho moldura">
+      <img class="cabecalho__estandarte px so-com-arte" src="arte/estandarte-sol.png" alt="Facção: Solares" />
+
+      <div class="retrato"><img class="px" src="arte/retrato.png" alt="Retrato de Trafal" /></div>
+
+      <div class="cabecalho__identidade">
+        <h1 class="cabecalho__nome">Trafal</h1>
+        <p class="cabecalho__detalhes">
+          <span class="pilula">Físico</span>
+          <span class="pilula">Nível 12</span>
+          <span class="pilula so-sem-arte">Solares</span>
+        </p>
+        <span class="resets" role="img" aria-label="2 de 7 resets">
+          <img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" />
+        </span>
+      </div>
+
+      <p class="cabecalho__poder">Poder total <strong>2.924</strong></p>
+
+      <div class="cabecalho__recursos">
+        <div class="frasco frasco--vida" style="--nivel: 72; --antes: 86">
+          <div class="frasco__vaso" role="progressbar" aria-label="Vida atual" aria-valuemin="0" aria-valuemax="2650" aria-valuenow="1908" aria-valuetext="1.908 de 2.650 (72%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <rect class="frasco__antes" width="86" height="90" />
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">72%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+          <span class="frasco__valores">1.908 / 2.650</span>
+        </div>
+
+        <div class="frasco frasco--estamina" style="--nivel: 40">
+          <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual" aria-valuemin="0" aria-valuemax="1050" aria-valuenow="420" aria-valuetext="420 de 1.050 (40%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">40%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+          <span class="frasco__valores">420 / 1.050</span>
+        </div>
+
+        <div class="frasco frasco--pm" style="--nivel: 100">
+          <div class="frasco__vaso" role="progressbar" aria-label="PM atual" aria-valuemin="0" aria-valuemax="310" aria-valuenow="310" aria-valuetext="310 de 310 (100%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">100%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+          <span class="frasco__valores">310 / 310</span>
+        </div>
+      </div>
+
+      <section class="ajuste" aria-label="Ajuste rápido de recursos">
+        <div class="ajuste__seletor" role="group" aria-label="Escolher recurso">
+          <button type="button" class="aba" aria-pressed="true"><img class="px" src="arte/icone-vida.png" alt="" />Vida</button>
+          <button type="button" class="aba" aria-pressed="false"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</button>
+          <button type="button" class="aba" aria-pressed="false"><img class="px" src="arte/icone-pm.png" alt="" />PM</button>
+        </div>
+        <div class="ajuste__linha">
+          <label class="campo">
+            <span class="visually-hidden">Valor a adicionar ou subtrair</span>
+            <input type="number" inputmode="numeric" min="1" placeholder="Valor" />
+          </label>
+          <button type="button" class="botao botao--perigo botao--quadrado" aria-label="Subtrair de Vida">−</button>
+          <button type="button" class="botao botao--quadrado" aria-label="Adicionar a Vida">+</button>
+        </div>
+      </section>
+    </header>
+
+    <div class="abas" role="tablist" aria-label="Partes da ficha">
+      <button type="button" class="aba" role="tab" aria-selected="true"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Resumo</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-habilidades-lua.png" alt="" />Habilidades</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-anotacoes-lua.png" alt="" />Anotações</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-versoes-lua.png" alt="" />Versões</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-familiares-lua.png" alt="" />Familiares</button>
+    </div>
+    <p class="nao-desenhado">O resto da Ficha continua como no modelo aprovado (ficha.html).</p>
+  </main>
+
+  <!-- 3. Depois da tela: exemplos parados, controles e notas. Nada daqui vai para o app. -->
+  <div class="pagina resto">
+    <section class="moldura" aria-labelledby="t-fora">
+      <h2 class="titulo" id="t-fora">No celular, com o app fechado</h2>
+      <p class="legenda">Um popup por assunto. O texto nunca leva o conteúdo do guia nem o texto das mensagens.</p>
+      <div class="fora__grade">
+        <div class="cartao" id="ex-sessao">
+          <h3 class="fora__titulo">Sessão marcada</h3>
+          <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Sessão 12 — A queda da torre: Sábado, 26/12, às 20h">
+            <img src="../../public/icon.svg" alt="" />
+            <div>
+              <p class="popup-celular__app">UniPolaris · agora</p>
+              <p class="popup-celular__titulo">Sessão 12 — A queda da torre</p>
+              <p class="popup-celular__corpo">Sábado, 26/12, às 20h</p>
+            </div>
+          </div>
+          <p class="legenda">O título é o título do guia; embaixo, a data e a hora. Tocar abre a Ficha, com "Próxima sessão" no alto.</p>
+        </div>
+        <div class="cartao" id="ex-mudanca">
+          <h3 class="fora__titulo">A data mudou</h3>
+          <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Sessão 12 — A queda da torre: Nova data: domingo, 27/12, às 19h">
+            <img src="../../public/icon.svg" alt="" />
+            <div>
+              <p class="popup-celular__app">UniPolaris · agora</p>
+              <p class="popup-celular__titulo">Sessão 12 — A queda da torre</p>
+              <p class="popup-celular__corpo">Nova data: domingo, 27/12, às 19h</p>
+            </div>
+          </div>
+          <p class="legenda">Só sai quando o mestre toca em "Avisar a mudança". Usa a mesma chave de "Sessão marcada" e toma o lugar do aviso anterior.</p>
+        </div>
+        <div class="cartao" id="ex-lembrete">
+          <h3 class="fora__titulo">Lembrete, antes da sessão</h3>
+          <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Hoje às 20h: Sessão 12 — A queda da torre">
+            <img src="../../public/icon.svg" alt="" />
+            <div>
+              <p class="popup-celular__app">UniPolaris · 14:00</p>
+              <p class="popup-celular__titulo">Hoje às 20h</p>
+              <p class="popup-celular__corpo">Sessão 12 — A queda da torre</p>
+            </div>
+          </div>
+          <p class="legenda">Sai uma vez só, no tempo que o mestre escolheu para a sessão (aqui, 6 horas antes). Se cair na véspera, diz "Amanhã às 20h"; antes disso, o dia: "Sábado, 26/12, às 20h".</p>
+        </div>
+        <div class="cartao" id="ex-chat">
+          <h3 class="fora__titulo">Chat</h3>
+          <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Chat da mesa: Nova mensagem de Lyra">
+            <img src="../../public/icon.svg" alt="" />
+            <div>
+              <p class="popup-celular__app">UniPolaris · agora</p>
+              <p class="popup-celular__titulo">Chat da mesa</p>
+              <p class="popup-celular__corpo">Nova mensagem de Lyra</p>
+            </div>
+          </div>
+          <p class="legenda">Como no modelo do Chat: diz quem enviou, nunca o texto. Tocar abre o Chat.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-controles">
+      <h2 id="t-controles">Controles do modelo (não fazem parte da tela)</h2>
+      <p>
+        A chave do aparelho responde ao toque: ao ligar, aparece um desenho da pergunta do celular. Os
+        atalhos abaixo abrem os outros estados.
+      </p>
+      <div class="controles__lista">
+        <a href="notificacoes.html">Começo (aparelho desligado)</a>
+        <a href="#ligado">Aparelho ligado</a>
+        <a href="#bloqueado">Permissão bloqueada</a>
+        <a href="#iphone">iPhone sem o app instalado</a>
+        <a href="#sem-suporte">Navegador sem notificações</a>
+        <a href="#mestre">Como o mestre vê</a>
+        <a href="#ficha">Ficha com "Próxima sessão"</a>
+        <a href="#hoje">Ficha no dia da sessão</a>
+        <a href="#sem-sessao">Ficha sem sessão avisada</a>
+        <a href="#sobrio">Modo sóbrio</a>
+        <a href="notificacoes-mestre.html">Guia do mestre</a>
+      </div>
+    </aside>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Onde fica:</strong> Notificações é uma seção de Mais &gt; Sistema, antes de Aparência. A chave do aparelho sai do pé do Chat e vem para cá (F18.1).</li>
+        <li><strong>Chave do aparelho:</strong> vale só para o aparelho em uso. A permissão do celular é pedida ao ligar, nunca ao abrir o app.</li>
+        <li><strong>Chaves por assunto:</strong> Sessão marcada, Lembrete da sessão e Chat. Nascem ligadas, valem para todos os aparelhos da pessoa e ficam guardadas na hora, sem botão de salvar.</li>
+        <li><strong>Quando o aparelho não pode receber:</strong> permissão bloqueada, iPhone sem o app na Tela de Início ou navegador sem notificações. A chave do aparelho fica parada, com a explicação ao lado; as chaves por assunto continuam valendo para os outros aparelhos.</li>
+        <li><strong>Mestre:</strong> vê a chave do aparelho e só a chave do Chat. Os avisos de sessão vão para os jogadores.</li>
+        <li><strong>Próxima sessão:</strong> cartão no alto da Ficha do jogador, com o título, a data e a hora da próxima sessão que o mestre avisou. No dia, diz "Hoje" e acende. Sem sessão avisada, o cartão não aparece. Some no fim do dia da sessão.</li>
+        <li><strong>Mudança de data:</strong> o cartão mostra a data nova assim que o mestre salva; o popup só sai se ele avisar a mudança.</li>
+        <li><strong>Lembrete:</strong> chega antes da sessão, no tempo que o mestre escolhe em cada guia: de 1 a 72 horas; 6, se ele não mudar (F18.2). O jogador só liga ou desliga o lembrete. O título diz "Hoje às 20h", "Amanhã às 20h" ou o dia, conforme a distância. Até essa entrega, a chave "Lembrete da sessão" pode esperar fora da tela.</li>
+        <li><strong>Marcação:</strong> o relógio do modelo está parado em quinta, 24/12/2026, 18h30. Os popups e a pergunta de permissão são desenhados pelo celular; aqui são só uma ideia do texto. Nomes e títulos são de exemplo.</li>
+      </ul>
+    </aside>
+  </div>
+
+  <!-- Desenho da pergunta do celular. No app, quem mostra isto é o sistema do aparelho. -->
+  <dialog class="dialogo" id="dialogo-permissao" aria-labelledby="dp-titulo">
+    <div class="pergunta-sistema">
+      <p class="pergunta-sistema__nota">Desenho da pergunta do celular (quem desenha é o sistema)</p>
+      <h2 class="pergunta-sistema__titulo" id="dp-titulo">"UniPolaris" quer enviar notificações</h2>
+      <div class="pergunta-sistema__botoes">
+        <button type="button" id="dp-bloquear">Bloquear</button>
+        <button type="button" id="dp-permitir">Permitir</button>
+      </div>
+    </div>
+  </dialog>
+
+  <nav class="inferior" aria-label="Navegação"></nav>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var hash = location.hash;
+      var mestre = hash === '#mestre';
+      // O relógio do modelo é fixo. Com #hoje, é o dia da sessão.
+      var AGORA = hash === '#hoje' ? new Date(2026, 11, 26, 14, 5) : new Date(2026, 11, 24, 18, 30);
+      var SESSAO = hash === '#sem-sessao' ? null : { titulo: 'Sessão 12 — A queda da torre', quando: new Date(2026, 11, 26, 20, 0) };
+
+      var DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      function dois(n) { return (n < 10 ? '0' : '') + n; }
+      function horaCurta(d) { return d.getHours() + 'h' + (d.getMinutes() ? dois(d.getMinutes()) : ''); }
+      function quando(d) { return DIAS_SEMANA[d.getDay()] + ', ' + dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + ', às ' + horaCurta(d); }
+      function mesmoDia(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+      function iso(d) { return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate()) + 'T' + dois(d.getHours()) + ':' + dois(d.getMinutes()); }
+
+      // ---------- a chave do aparelho ----------
+      var ESTADOS = {
+        desligado: { ajuda: 'Ao ligar, o celular pede a sua permissão.' },
+        ligado: { ajuda: 'Ligada neste aparelho.', estado: 'Este aparelho recebe os avisos escolhidos abaixo.', tom: 'certo' },
+        bloqueado: { parada: true, ajuda: 'Bloqueada pelo celular.', estado: 'As notificações do UniPolaris estão bloqueadas neste aparelho. Libere nas configurações do celular ou do navegador e volte aqui.', tom: 'aviso' },
+        iphone: { parada: true, ajuda: 'Falta instalar o app.', estado: 'No iPhone, as notificações só chegam com o app na Tela de Início.', tom: 'aviso', passos: true },
+        'sem-suporte': { parada: true, ajuda: 'Não disponível aqui.', estado: 'Este navegador não recebe notificações.', tom: 'aviso' }
+      };
+      var aparelho = 'desligado';
+      var chave = document.getElementById('chave-aparelho');
+      var linha = document.getElementById('linha-aparelho');
+      var estadoEl = document.getElementById('aparelho-estado');
+      var dialogo = document.getElementById('dialogo-permissao');
+
+      function definirAparelho(novo) {
+        var e = ESTADOS[novo];
+        aparelho = novo;
+        chave.checked = novo === 'ligado';
+        linha.classList.toggle('chave--parada', !!e.parada);
+        if (e.parada) chave.setAttribute('aria-disabled', 'true');
+        else chave.removeAttribute('aria-disabled');
+        document.getElementById('aparelho-ajuda').textContent = e.ajuda;
+        estadoEl.hidden = !e.estado;
+        estadoEl.textContent = e.estado || '';
+        estadoEl.className = 'notif__estado' + (e.tom ? ' notif__estado--' + e.tom : '');
+        document.getElementById('passos-iphone').hidden = !e.passos;
+        document.getElementById('assuntos-nota').hidden = novo === 'ligado';
+      }
+
+      chave.addEventListener('click', function (evento) {
+        if (chave.getAttribute('aria-disabled') === 'true') {
+          evento.preventDefault();
+          return;
+        }
+        if (aparelho === 'ligado') {
+          definirAparelho('desligado'); // desligar é direto
+          return;
+        }
+        evento.preventDefault(); // só liga depois que o celular deixar
+        dialogo.showModal();
+      });
+      document.getElementById('dp-permitir').addEventListener('click', function () {
+        dialogo.close();
+        definirAparelho('ligado');
+      });
+      document.getElementById('dp-bloquear').addEventListener('click', function () {
+        dialogo.close();
+        definirAparelho('bloqueado');
+      });
+
+      // ---------- as chaves por assunto ----------
+      document.querySelectorAll('[data-assunto]').forEach(function (entrada) {
+        entrada.addEventListener('change', function () {
+          document.getElementById('salvo').hidden = false;
+        });
+      });
+
+      // ---------- o cartão "Próxima sessão" ----------
+      function mostrarProxima() {
+        var cartao = document.getElementById('proxima');
+        if (!SESSAO) {
+          cartao.hidden = true;
+          return;
+        }
+        var hoje = mesmoDia(SESSAO.quando, AGORA);
+        var quandoEl = document.getElementById('proxima-quando');
+        cartao.hidden = false;
+        cartao.classList.toggle('proxima--hoje', hoje);
+        document.getElementById('proxima-titulo').textContent = SESSAO.titulo;
+        quandoEl.textContent = hoje ? 'Hoje, às ' + horaCurta(SESSAO.quando) : quando(SESSAO.quando);
+        quandoEl.dateTime = iso(SESSAO.quando);
+      }
+
+      // ---------- o menu e as duas telas ----------
+      var MENUS = {
+        jogador: [['ficha', 'Ficha'], ['itens', 'Itens'], ['conhecimentos', 'Conhecimentos'], ['chat', 'Chat'], ['mais', 'Mais']],
+        mestre: [['ficha', 'Fichas'], ['lore', 'Lore'], ['chat', 'Chat'], ['guia', 'Guia'], ['mais', 'Mais']]
+      };
+      var vista = 'sistema';
+
+      function mostrarMenu() {
+        document.querySelectorAll('.lateral, .inferior').forEach(function (nav) {
+          nav.querySelectorAll('a').forEach(function (a) { a.remove(); });
+          var antes = nav.querySelector('.lateral__era');
+          MENUS[mestre ? 'mestre' : 'jogador'].forEach(function (item) {
+            var id = item[0];
+            var atual = (vista === 'sistema' && id === 'mais') || (vista === 'ficha' && id === 'ficha');
+            var a = document.createElement('a');
+            a.className = 'nav-item';
+            a.href = mestre && id === 'guia' ? 'notificacoes-mestre.html' : '#';
+            a.dataset.destino = id;
+            if (atual) a.setAttribute('aria-current', 'page');
+            var img = document.createElement('img');
+            img.className = 'px';
+            img.src = 'arte/icone-' + id + '-' + (atual ? 'sol' : 'lua') + '.png';
+            img.alt = '';
+            a.appendChild(img);
+            a.appendChild(document.createTextNode(item[1]));
+            a.addEventListener('click', function (evento) {
+              if (mestre && id === 'guia') return; // vai para o modelo do Guia
+              evento.preventDefault();
+              if (id === 'mais') mostrarVista('sistema');
+              else if (id === 'ficha' && !mestre) mostrarVista('ficha');
+            });
+            nav.insertBefore(a, antes);
+          });
+        });
+      }
+
+      function mostrarVista(nova) {
+        vista = nova;
+        document.getElementById('vista-sistema').hidden = nova !== 'sistema';
+        document.getElementById('vista-ficha').hidden = nova !== 'ficha';
+        mostrarMenu();
+        window.scrollTo(0, 0);
+      }
+
+      window.addEventListener('hashchange', function () { location.reload(); });
+
+      // Estado de partida, conforme o fim do endereço.
+      definirAparelho(ESTADOS[hash.slice(1)] ? hash.slice(1) : 'desligado');
+      if (mestre) {
+        definirAparelho('ligado');
+        document.getElementById('assunto-sessao').remove();
+        document.getElementById('assunto-lembrete').remove();
+        document.getElementById('assuntos-frase').textContent = 'Vale para todos os seus aparelhos. Os avisos de sessão vão para os jogadores: você marca e avisa pelo Guia.';
+      }
+      mostrarProxima();
+      mostrarVista(hash === '#ficha' || hash === '#hoje' || hash === '#sem-sessao' ? 'ficha' : 'sistema');
+    })();
+  </script>
+</body>
+</html>

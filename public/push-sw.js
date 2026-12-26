@@ -12,7 +12,8 @@ self.addEventListener('push', (evento) => {
     self.registration.showNotification('UniPolaris', {
       body: corpo || 'Nova mensagem no chat',
       icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      // F16.3: o Android pinta o badge de uma cor só; por isso a silhueta.
+      badge: '/badge-96.png',
     }),
   );
 });

@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo de Arquivados · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só o que é da aba Personagens; a linha de lista, o selo de morto, o cabeçalho e a
+       ficha de leitura estão em modelos.css. */
+    .personagens__titulo { margin: 18px 0 8px; }
+    .personagens__lista { margin-bottom: 18px; }
+    .aviso-lista {
+      margin-bottom: 10px;
+      font-size: 0.875rem;
+      color: var(--aviso-claro);
+    }
+    .aviso-lista:empty { display: none; }
+
+    /* Brasão de ameaça: já existe no app (F14.3). Aqui é só um desenho por cima dele,
+       para mostrar que a linha de um morto não leva o brasão. */
+    .brasao {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--faixa-claro);
+    }
+    .brasao svg { display: block; }
+    .brasao[data-faixa='inofensivo'] { --faixa: var(--ameaca-inofensivo); --faixa-claro: var(--ameaca-inofensivo-claro); }
+    .brasao[data-faixa='fraco'] { --faixa: var(--ameaca-fraco); --faixa-claro: var(--ameaca-fraco-claro); }
+    .brasao[data-faixa='equilibrado'] { --faixa: var(--ameaca-equilibrado); --faixa-claro: var(--ameaca-equilibrado-claro); }
+    .brasao[data-faixa='perigoso'] { --faixa: var(--ameaca-perigoso); --faixa-claro: var(--ameaca-perigoso-claro); }
+    .brasao[data-faixa='letal'] { --faixa: var(--ameaca-letal); --faixa-claro: var(--ameaca-letal-claro); }
+
+    /* trecho da aba Relações */
+    .relacoes-mostra { margin-bottom: 18px; }
+    .relacoes-mostra > .legenda { margin-bottom: 12px; }
+    .relacoes {
+      display: grid;
+      gap: 10px;
+    }
+    .relacao__linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+    .relacao__linha .linha__icone {
+      width: 40px;
+      height: 40px;
+    }
+    .relacao__nota {
+      margin-top: 6px;
+      font-size: 0.875rem;
+      font-style: italic;
+      color: var(--texto-suave);
+    }
+
+    @media (max-width: 420px) {
+      /* No celular o brasão fica só com o escudo: o nome da faixa vai no rótulo. */
+      .linha__abrir .brasao span { display: none; }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <!-- Formas que os frascos usam: a onda em degraus e o recorte redondo. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="onda" d="M-24 90V4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4V90Z" />
+      <clipPath id="vaso"><circle cx="43" cy="43" r="38.5" /></clipPath>
+    </defs>
+  </svg>
+
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-mais-sol.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <!-- 1. Personagens (em Mais), como o jogador vê. -->
+  <main class="pagina" id="vista-lista">
+    <h1 class="titulo titulo--pagina personagens__titulo">Personagens</h1>
+
+    <div class="abas" role="tablist" aria-label="Personagens">
+      <button type="button" class="aba aba--texto" role="tab" id="aba-jogadores" aria-controls="painel" aria-selected="true" data-aba="jogadores">Jogadores</button>
+      <button type="button" class="aba aba--texto" role="tab" id="aba-npcs" aria-controls="painel" aria-selected="false" data-aba="npcs">NPCs</button>
+      <button type="button" class="aba aba--texto" role="tab" id="aba-arquivados" aria-controls="painel" aria-selected="false" data-aba="arquivados">Arquivados</button>
+    </div>
+
+    <section class="moldura personagens__lista" id="painel" role="tabpanel" aria-labelledby="aba-jogadores">
+      <label class="campo">Buscar por nome <input type="search" id="busca" /></label>
+      <p class="lista-contagem" id="contagem" aria-live="polite"></p>
+      <p class="aviso-lista" id="aviso" role="status"></p>
+      <!-- As linhas são montadas pelo script no fim da página, a partir das listas de exemplo. -->
+      <ul class="lista-linhas" id="lista"></ul>
+      <p class="legenda" id="vazio" hidden></p>
+      <nav class="paginacao" id="paginacao" aria-label="Paginação">
+        <button type="button" class="botao botao--secundario botao--menor" id="anterior">Anterior</button>
+        <span id="pagina"></span>
+        <button type="button" class="botao botao--secundario botao--menor" id="proxima">Próxima</button>
+      </nav>
+    </section>
+
+    <section class="moldura relacoes-mostra" aria-labelledby="t-relacoes">
+      <h2 class="titulo" id="t-relacoes">Na aba Relações</h2>
+      <p class="legenda">A mesma marca aparece quando o outro lado da relação morreu.</p>
+      <ul class="relacoes">
+        <li class="cartao">
+          <div class="relacao__linha">
+            <img class="linha__icone px" src="arte/retrato.png" alt="" />
+            <strong>Lyra</strong>
+            <span class="legenda">PC</span>
+            <span class="coracoes" role="img" aria-label="Afinidade 7 de 10">
+              <img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" />
+            </span>
+            <span data-brasao="equilibrado"></span>
+          </div>
+          <p class="relacao__nota">Companheira de viagem.</p>
+        </li>
+        <li class="cartao" id="relacao-morta">
+          <div class="relacao__linha">
+            <img class="linha__icone linha__icone--morto px" src="arte/retrato.png" alt="" />
+            <strong>Mirra</strong>
+            <span class="legenda">PC</span>
+            <span class="pilula pilula--morto"><img class="px" src="arte/caveira.png" alt="" />Morto</span>
+            <span class="coracoes" role="img" aria-label="Afinidade 9 de 10">
+              <img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" />
+            </span>
+          </div>
+          <p class="relacao__nota">Mestra de esgrima.</p>
+        </li>
+      </ul>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Pílula nova:</strong> "Arquivados", a terceira. "Jogadores" passa a mostrar só os vivos (F17.1).</li>
+        <li><strong>Você não aparece em "Jogadores"</strong> (F17.6). O seu personagem morto continua em "Arquivados", com "Seu personagem" ao lado.</li>
+        <li><strong>Marca de morto:</strong> a caveira vai sempre com a palavra "Morto", e o ícone perde a cor. Vale na linha, no cabeçalho da ficha e nas Relações.</li>
+        <li><strong>Sem brasão de ameaça na linha de um morto:</strong> as caveiras do brasão se confundiriam com a caveira de morto. É uma escolha deste modelo.</li>
+        <li><strong>Busca, contagem e paginação:</strong> a peça de lista da F17.8. Aqui a página tem 5 linhas, para caber; no app são 20.</li>
+        <li><strong>Toque num arquivado</strong> para ver a ficha. As fichas dos vivos são as de hoje e não abrem neste modelo.</li>
+        <li><strong>Nomes e níveis de ameaça</strong> são de exemplo.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <!-- 2. A ficha de um morto, aberta a partir de Arquivados. -->
+  <main class="pagina" id="vista-ficha" hidden>
+    <p class="voltar"><button type="button" class="botao botao--secundario" data-voltar>Voltar para Personagens</button></p>
+
+    <header class="cabecalho moldura" id="cabecalho-morto">
+      <img class="cabecalho__estandarte px so-com-arte" src="arte/estandarte-lua.png" alt="Facção: Lunares" />
+
+      <div class="retrato retrato--morto">
+        <img class="px" src="arte/retrato.png" alt="Retrato de Kael" data-campo="retrato" />
+        <img class="retrato__caveira px" src="arte/caveira.png" alt="" />
+      </div>
+
+      <div class="cabecalho__identidade">
+        <h1 class="cabecalho__nome" data-campo="nome">Kael</h1>
+        <p class="cabecalho__detalhes">
+          <span class="pilula pilula--morto"><img class="px" src="arte/caveira.png" alt="" />Morto</span>
+          <span class="pilula" data-campo="classe">Físico</span>
+          <span class="pilula" data-campo="nivel">Nível 9</span>
+          <span class="pilula so-sem-arte">Lunares</span>
+        </p>
+        <span class="resets" role="img" aria-label="1 de 7 resets">
+          <img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" />
+        </span>
+      </div>
+
+      <p class="cabecalho__poder">Poder total <strong>1.870</strong></p>
+
+      <div class="cabecalho__recursos">
+        <div class="frasco frasco--vida" style="--nivel: 0">
+          <div class="frasco__vaso" role="progressbar" aria-label="Vida atual" aria-valuemin="0" aria-valuemax="1900" aria-valuenow="0" aria-valuetext="0 de 1.900 (0%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">0%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+          <span class="frasco__valores">0 / 1.900</span>
+        </div>
+
+        <div class="frasco frasco--estamina" style="--nivel: 38">
+          <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual" aria-valuemin="0" aria-valuemax="820" aria-valuenow="310" aria-valuetext="310 de 820 (38%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">38%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+          <span class="frasco__valores">310 / 820</span>
+        </div>
+
+        <div class="frasco frasco--pm" style="--nivel: 40">
+          <div class="frasco__vaso" role="progressbar" aria-label="PM atual" aria-valuemin="0" aria-valuemax="240" aria-valuenow="96" aria-valuetext="96 de 240 (40%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">40%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+          <span class="frasco__valores">96 / 240</span>
+        </div>
+      </div>
+    </header>
+
+    <p class="cartao leitura-aviso" data-campo="aviso">Este era o seu personagem. A ficha está arquivada: dá para ler, não para alterar.</p>
+
+    <div class="leitura">
+      <section class="moldura" aria-labelledby="t-atributos">
+        <h2 class="titulo" id="t-atributos">Atributos</h2>
+        <dl class="leitura__atributos">
+          <div class="cartao"><dt>FOR<span>Força</span></dt><dd>64<span>D8</span></dd></div>
+          <div class="cartao"><dt>CON<span>Constituição</span></dt><dd>58<span>D8</span></dd></div>
+          <div class="cartao"><dt>DES<span>Destreza</span></dt><dd>44<span>D6</span></dd></div>
+          <div class="cartao"><dt>AGI<span>Agilidade</span></dt><dd>39<span>D6</span></dd></div>
+          <div class="cartao"><dt>INT<span>Inteligência</span></dt><dd>21<span>D4</span></dd></div>
+          <div class="cartao"><dt>VON<span>Vontade</span></dt><dd>47<span>D6</span></dd></div>
+          <div class="cartao"><dt>PER<span>Percepção</span></dt><dd>33<span>D6</span></dd></div>
+          <div class="cartao"><dt>CAR<span>Carisma</span></dt><dd>26<span>D4</span></dd></div>
+        </dl>
+      </section>
+
+      <div class="leitura__coluna">
+        <section class="moldura" aria-labelledby="t-itens-morto">
+          <h2 class="titulo" id="t-itens-morto">Itens</h2>
+          <ul class="leitura__itens">
+            <li class="cartao"><strong>Espada do Alvorecer</strong><span>Equipamento · +12% de dano físico</span></li>
+            <li class="cartao"><strong>Corda de 15 metros</strong><span>Item</span></li>
+          </ul>
+        </section>
+
+        <section class="moldura" aria-labelledby="t-anotacoes-morto">
+          <h2 class="titulo" id="t-anotacoes-morto">Anotações</h2>
+          <p>Caiu na ponte de Aster, segurando a passagem para o grupo.</p>
+        </section>
+      </div>
+    </div>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas-ficha">
+      <h2 id="t-notas-ficha">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Cabeçalho de morto:</strong> o selo com a caveira e "Morto", e o retrato sem cor com a caveira no canto. O resto é o cabeçalho da Ficha aprovada, sem o ajuste rápido.</li>
+        <li><strong>Só leitura:</strong> todos os jogadores leem a ficha inteira, sem as Notas do mestre, como hoje. Nenhum campo para preencher.</li>
+        <li><strong>Itens:</strong> aparecem os que o mestre deixou na ficha ao marcar a morte.</li>
+        <li><strong>Mestre:</strong> vê o mesmo cabeçalho, com "Desarquivar" e "Apagar" (modelo dos Arquivados do mestre).</li>
+        <li><strong>Atributos, itens e anotações</strong> são de exemplo.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-mais-sol.png" alt="" />Mais</a>
+  </nav>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var POR_PAGINA = 5; // no app são 20
+
+      // Brasão de ameaça do app (F14.3): escudo com 1 a 5 caveiras.
+      var FAIXAS = {
+        inofensivo: { nome: 'Inofensivo', caveiras: 1 },
+        fraco: { nome: 'Fraco', caveiras: 2 },
+        equilibrado: { nome: 'Equilibrado', caveiras: 3 },
+        perigoso: { nome: 'Perigoso', caveiras: 4 },
+        letal: { nome: 'Letal', caveiras: 5 }
+      };
+      var POSICOES = {
+        1: [[23, 26]],
+        2: [[15, 26], [31, 26]],
+        3: [[15, 19], [31, 19], [23, 33]],
+        4: [[15, 19], [31, 19], [15, 33], [31, 33]],
+        5: [[15, 17], [31, 17], [23, 26], [15, 35], [31, 35]]
+      };
+
+      // Quem está olhando é o jogador de Trafal: ele não aparece em "Jogadores".
+      // Kael é o personagem antigo dele, que morreu.
+      var LISTAS = {
+        jogadores: {
+          contagem: ['jogador', 'jogadores'],
+          vazio: 'Nenhum outro personagem ainda.',
+          itens: [
+            { nome: 'Lyra', ameaca: 'equilibrado' }, { nome: 'Dorn', ameaca: 'perigoso' }, { nome: 'Sela', ameaca: 'fraco' },
+            { nome: 'Bruma', ameaca: 'equilibrado' }, { nome: 'Corin', ameaca: 'inofensivo' }
+          ]
+        },
+        npcs: {
+          contagem: ['NPC', 'NPCs'],
+          vazio: 'Nenhum NPC liberado ainda.',
+          itens: [
+            { nome: 'Capitã Mirela', ameaca: 'letal' }, { nome: 'Ferreiro Brom', ameaca: 'fraco' }, { nome: 'Guarda do Portão', ameaca: 'equilibrado' },
+            { nome: 'Mercadora Iza', ameaca: 'inofensivo' }, { nome: 'Sábia Nuria', ameaca: 'perigoso' }, { nome: 'Taverneiro Olmo', ameaca: 'inofensivo' },
+            { nome: 'Velho Aster', ameaca: 'letal' }
+          ]
+        },
+        arquivados: {
+          contagem: ['arquivado', 'arquivados'],
+          vazio: 'Nenhum personagem arquivado.',
+          itens: [
+            { nome: 'Aldric', classe: 'Mágico', nivel: 5 }, { nome: 'Kael', classe: 'Físico', nivel: 9, meu: true },
+            { nome: 'Mirra', classe: 'Mágico', nivel: 14 }, { nome: 'Tobias Ferro', classe: 'Físico', nivel: 7 }
+          ]
+        }
+      };
+
+      function normalizar(texto) {
+        return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      }
+      function criar(tag, classe, texto) {
+        var no = document.createElement(tag);
+        if (classe) no.className = classe;
+        if (texto != null) no.textContent = texto;
+        return no;
+      }
+      function rotuloAmeaca(chave) {
+        return 'Ameaça: ' + FAIXAS[chave].nome + ' (' + FAIXAS[chave].caveiras + ' de 5)';
+      }
+      function brasao(chave) {
+        var faixa = FAIXAS[chave];
+        var caixa = criar('span', 'brasao');
+        caixa.dataset.faixa = chave;
+        caixa.setAttribute('role', 'img');
+        caixa.setAttribute('aria-label', rotuloAmeaca(chave));
+        var caveiras = POSICOES[faixa.caveiras].map(function (p) {
+          var x = p[0];
+          var y = p[1];
+          return '<g fill="var(--noite-950)"><circle cx="' + x + '" cy="' + (y - 1) + '" r="4.2"/>' +
+            '<rect x="' + (x - 2.6) + '" y="' + (y + 1.5) + '" width="5.2" height="3.4" rx="0.8"/>' +
+            '<circle cx="' + (x - 1.6) + '" cy="' + (y - 1.2) + '" r="1.1" fill="var(--faixa)"/>' +
+            '<circle cx="' + (x + 1.6) + '" cy="' + (y - 1.2) + '" r="1.1" fill="var(--faixa)"/></g>';
+        }).join('');
+        caixa.innerHTML = '<svg width="26" height="29.4" viewBox="0 0 46 52" aria-hidden="true" focusable="false">' +
+          '<path d="M23 2l20 7v16c0 13-9 21-20 25C12 46 3 38 3 25V9z" fill="var(--faixa)" stroke="var(--faixa-claro)" stroke-width="2.5"/>' +
+          caveiras + '</svg>';
+        var nome = criar('span', '', faixa.nome);
+        nome.setAttribute('aria-hidden', 'true');
+        caixa.append(nome);
+        return caixa;
+      }
+      function seloMorto() {
+        var selo = criar('span', 'pilula pilula--morto');
+        var caveira = criar('img', 'px');
+        caveira.src = 'arte/caveira.png';
+        caveira.alt = '';
+        selo.append(caveira, 'Morto');
+        return selo;
+      }
+
+      // ---------- as três listas, com busca, contagem e paginação ----------
+      var busca = document.getElementById('busca');
+      var lista = document.getElementById('lista');
+      var aviso = document.getElementById('aviso');
+      var painel = document.getElementById('painel');
+      var vistaLista = document.getElementById('vista-lista');
+      var vistaFicha = document.getElementById('vista-ficha');
+      var aba = 'jogadores';
+      var pagina = 1;
+
+      function linha(personagem) {
+        var morto = aba === 'arquivados';
+        var item = criar('li', 'cartao linha');
+        var abrir = criar('button', 'linha__abrir');
+        abrir.type = 'button';
+        var icone = criar('img', 'linha__icone px' + (morto ? ' linha__icone--morto' : ''));
+        icone.src = 'arte/retrato.png';
+        icone.alt = '';
+        var texto = criar('span', 'linha__texto');
+        texto.append(criar('span', 'linha__nome', personagem.nome));
+        var rotulo = 'Abrir a ficha de ' + personagem.nome;
+        if (morto) {
+          var detalhe = criar('span', 'linha__detalhe linha__detalhe--marcas');
+          detalhe.append(seloMorto());
+          if (personagem.meu) detalhe.append(criar('span', '', 'Seu personagem'));
+          texto.append(detalhe);
+          rotulo += ', morto' + (personagem.meu ? ', seu personagem' : '');
+        }
+        abrir.append(icone, texto);
+        if (!morto && personagem.ameaca) {
+          abrir.append(brasao(personagem.ameaca));
+          rotulo += '. ' + rotuloAmeaca(personagem.ameaca);
+        }
+        var seta = criar('span', 'linha__seta');
+        seta.setAttribute('aria-hidden', 'true');
+        abrir.append(seta);
+        abrir.setAttribute('aria-label', rotulo);
+        abrir.addEventListener('click', function () {
+          if (morto) abrirFicha(personagem);
+          else aviso.textContent = 'Neste modelo só abrem as fichas dos arquivados. A de ' + personagem.nome + ' é a de hoje.';
+        });
+        item.append(abrir);
+        return item;
+      }
+
+      function mostrar() {
+        var dados = LISTAS[aba];
+        var termo = normalizar(busca.value);
+        var achados = dados.itens.filter(function (p) { return !termo || normalizar(p.nome).indexOf(termo) !== -1; });
+        var paginas = Math.max(1, Math.ceil(achados.length / POR_PAGINA));
+        pagina = Math.min(pagina, paginas);
+        lista.textContent = '';
+        achados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).forEach(function (p) { lista.append(linha(p)); });
+        var vazio = document.getElementById('vazio');
+        vazio.hidden = achados.length > 0;
+        vazio.textContent = dados.itens.length ? 'Nenhum resultado encontrado.' : dados.vazio;
+        var total = dados.itens.length;
+        document.getElementById('contagem').textContent = termo
+          ? achados.length + ' de ' + total
+          : total + ' ' + dados.contagem[total === 1 ? 0 : 1];
+        document.getElementById('paginacao').hidden = paginas < 2;
+        document.getElementById('pagina').textContent = 'Página ' + pagina + ' de ' + paginas;
+        document.getElementById('anterior').disabled = pagina === 1;
+        document.getElementById('proxima').disabled = pagina === paginas;
+      }
+      function escolherAba(qual) {
+        aba = qual;
+        pagina = 1;
+        busca.value = '';
+        aviso.textContent = '';
+        document.querySelectorAll('[data-aba]').forEach(function (botao) {
+          botao.setAttribute('aria-selected', String(botao.dataset.aba === qual));
+        });
+        painel.setAttribute('aria-labelledby', 'aba-' + qual);
+        mostrar();
+      }
+      document.querySelectorAll('[data-aba]').forEach(function (botao) {
+        botao.addEventListener('click', function () { escolherAba(botao.dataset.aba); });
+      });
+      busca.addEventListener('input', function () { pagina = 1; mostrar(); });
+      document.getElementById('anterior').addEventListener('click', function () { pagina -= 1; mostrar(); });
+      document.getElementById('proxima').addEventListener('click', function () { pagina += 1; mostrar(); });
+
+      // O brasão do trecho das Relações usa o mesmo desenho.
+      document.querySelectorAll('[data-brasao]').forEach(function (lugar) { lugar.replaceWith(brasao(lugar.dataset.brasao)); });
+
+      // ---------- a ficha de um morto ----------
+      function abrirFicha(personagem) {
+        vistaFicha.querySelector('[data-campo="nome"]').textContent = personagem.nome;
+        vistaFicha.querySelector('[data-campo="classe"]').textContent = personagem.classe;
+        vistaFicha.querySelector('[data-campo="nivel"]').textContent = 'Nível ' + personagem.nivel;
+        vistaFicha.querySelector('[data-campo="retrato"]').alt = 'Retrato de ' + personagem.nome;
+        vistaFicha.querySelector('[data-campo="aviso"]').textContent = personagem.meu
+          ? 'Este era o seu personagem. A ficha está arquivada: dá para ler, não para alterar.'
+          : 'Ficha arquivada: dá para ler, não para alterar.';
+        vistaLista.hidden = true;
+        vistaFicha.hidden = false;
+        window.scrollTo(0, 0);
+        vistaFicha.querySelector('[data-voltar]').focus();
+      }
+      vistaFicha.querySelector('[data-voltar]').addEventListener('click', function () {
+        vistaFicha.hidden = true;
+        vistaLista.hidden = false;
+        window.scrollTo(0, 0);
+      });
+
+      mostrar();
+      if (location.hash === '#npcs') escolherAba('npcs');
+      if (location.hash === '#arquivados') escolherAba('arquivados');
+      if (location.hash === '#ficha') {
+        escolherAba('arquivados');
+        abrirFicha(LISTAS.arquivados.itens[1]);
+      }
+    })();
+  </script>
+</body>
+</html>

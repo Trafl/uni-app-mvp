@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Folha de peças · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    .folha {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px var(--margem-tela) 56px;
+    }
+    .folha__abertura {
+      max-width: 62ch;
+      margin-bottom: 22px;
+      color: var(--texto-suave);
+    }
+    .pecas {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+    .peca__mostra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .peca__mostra--topo { align-items: flex-start; }
+    /* Na folha a lista do seletor fica aberta e parada, sem cobrir a nota de baixo. */
+    .seletor__lista--parada {
+      position: static;
+      box-shadow: none;
+    }
+    .peca__nota {
+      font-size: 0.8125rem;
+      color: var(--texto-suave);
+    }
+    .peca__nota code {
+      font-size: 0.75rem;
+      color: var(--lua-300);
+    }
+    /* Na folha a conversa e o aviso ficam parados, no meio da página. */
+    .peca__conversa {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .peca__conversa > :first-child { margin-top: 0; }
+    .peca__mostra .aviso-chat {
+      flex: 1 1 240px;
+      max-width: 380px;
+    }
+    /* Na folha, o cartão "Próxima sessão" e o popup ficam parados no meio da peça. */
+    .pecas .proxima { margin: 0 0 12px; }
+    .pecas .popup-celular { margin-bottom: 12px; }
+    .pecas .chave:last-of-type { margin-bottom: 8px; }
+    .peca__mostra .nav-icone { margin: 0 8px; }
+    .peca__mostra .nav-icone img {
+      width: 24px;
+      height: 24px;
+    }
+    .cores {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cor {
+      font-size: 0.6875rem;
+      line-height: 1.35;
+      color: var(--texto-suave);
+    }
+    .cor i {
+      display: block;
+      height: 36px;
+      margin-bottom: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--raio-pequeno);
+    }
+    .cor b {
+      display: block;
+      color: var(--texto);
+    }
+    .campos-mostra {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .campos-mostra .larga { grid-column: 1 / -1; }
+    .morto {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .morto h3 {
+      font: 700 1.25rem/1.2 var(--fonte-titulo);
+      color: var(--texto-suave);
+    }
+    .ceu-mostra {
+      height: 144px;
+      margin-bottom: 12px;
+      border: 1px solid var(--borda);
+      border-radius: var(--raio-medio);
+      background:
+        url('arte/estrelas-3.png') 120px 30px / 512px 512px,
+        url('arte/estrelas-2.png') 40px 90px / 384px 384px,
+        url('arte/estrelas-1.png') 0 0 / 256px 256px,
+        url('arte/estrelas-1.png') 96px 150px / 256px 256px,
+        url('arte/nebulosa-lua.png') left -80px top -120px / 640px 384px no-repeat,
+        url('arte/nebulosa-sol.png') right -120px top -90px / 640px 384px no-repeat,
+        var(--fundo);
+      image-rendering: pixelated;
+    }
+    .cena--mostra { margin: 0 0 12px; }
+    .dialogo__caixa { margin-bottom: 12px; }
+    @media (min-width: 900px) {
+      .cena--mostra { margin: 0 0 12px; }
+      .pecas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pecas__larga { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="onda" d="M-24 90V4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4V90Z" />
+      <clipPath id="vaso"><circle cx="43" cy="43" r="38.5" /></clipPath>
+    </defs>
+  </svg>
+
+  <main class="folha">
+    <h1 class="titulo titulo--pagina">Folha de peças</h1>
+    <p class="folha__abertura">
+      As peças que as telas novas usam, cada uma mostrada uma vez, com a classe em
+      <a href="modelos.css">modelos.css</a> e a tarefa em que entra. A arte fica em <code>arte/</code>
+      e é gerada por <code>gera_arte.py</code>. Veja as peças em uso no <a href="ficha.html">modelo da Ficha</a>.
+    </p>
+
+    <div class="pecas">
+      <section class="moldura pecas__larga" aria-labelledby="p-cores">
+        <h2 class="titulo" id="p-cores">Cores</h2>
+        <div class="cores">
+          <div class="cor"><i style="background: var(--sol-500)"></i><b>Sol 500</b>ação e destaque</div>
+          <div class="cor"><i style="background: var(--sol-300)"></i><b>Sol 300</b>títulos e foco</div>
+          <div class="cor"><i style="background: var(--sol-700)"></i><b>Sol 700</b>sombra do ouro</div>
+          <div class="cor"><i style="background: var(--lua-500)"></i><b>Lua 500</b>estrutura</div>
+          <div class="cor"><i style="background: var(--lua-300)"></i><b>Lua 300</b>links e avisos</div>
+          <div class="cor"><i style="background: var(--lua-800)"></i><b>Lua 800</b>fundo de botão</div>
+          <div class="cor"><i style="background: var(--noite-950)"></i><b>Noite 950</b>fundo da tela</div>
+          <div class="cor"><i style="background: var(--noite-900)"></i><b>Noite 900</b>painel</div>
+          <div class="cor"><i style="background: var(--noite-800)"></i><b>Noite 800</b>realce</div>
+          <div class="cor"><i style="background: var(--texto)"></i><b>Texto</b>texto principal</div>
+          <div class="cor"><i style="background: var(--texto-suave)"></i><b>Texto suave</b>rótulos</div>
+          <div class="cor"><i style="background: var(--vida)"></i><b>Vida</b>só a Vida</div>
+          <div class="cor"><i style="background: var(--perigo)"></i><b>Perigo</b>só erro e perigo</div>
+          <div class="cor"><i style="background: var(--sucesso)"></i><b>Sucesso</b>confirmações</div>
+          <div class="cor"><i style="background: var(--pm)"></i><b>PM <span class="pilula pilula--novo">novo</span></b>só o PM</div>
+        </div>
+        <p class="peca__nota">
+          A cor tem significado: dourado é ação, violeta é estrutura, vermelho só aparece em Vida e perigo,
+          azul só no PM. O azul do PM (<code>--pm</code>, #74A8FF) é o único token novo: a cor é a que o anel já usa
+          hoje, fixa no CSS. Os outros já estão em
+          <code>src/ui/tokens.css</code>. Títulos em Cinzel, texto em Inter.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-estrela">
+        <h2 class="titulo" id="p-estrela">Estrela polar</h2>
+        <div class="peca__mostra">
+          <img class="px" src="arte/estrela-polar.png" width="32" height="32" alt="Estrela polar de 32 px" />
+          <img class="px" src="arte/estrela-polar-p.png" width="22" height="22" alt="Estrela polar de 22 px" />
+          <img class="px" src="arte/estrela-polar-mini.png" width="18" height="18" alt="Estrela polar de 18 px" />
+          <span class="resets" role="img" aria-label="Estrelas de reset: 2 de 7">
+            <img class="px" src="arte/reset.png" width="18" height="18" alt="" /><img class="px" src="arte/reset.png" width="18" height="18" alt="" /><img class="px" src="arte/reset-apagado.png" width="18" height="18" alt="" /><img class="px" src="arte/reset-apagado.png" width="18" height="18" alt="" /><img class="px" src="arte/reset-apagado.png" width="18" height="18" alt="" /><img class="px" src="arte/reset-apagado.png" width="18" height="18" alt="" /><img class="px" src="arte/reset-apagado.png" width="18" height="18" alt="" />
+          </span>
+        </div>
+        <p class="peca__nota">
+          A Polaris do nome do app, com quatro pontas: 32 px no título da página, 22 px no título de cada seção
+          (<code>.titulo</code>) e 18 px no botão principal (<code>.botao--estrela</code>). A estrela de reset tem
+          cinco pontas, para não se confundir com ela. Tarefa F16.4.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-moldura">
+        <h2 class="titulo" id="p-moldura">Moldura <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <div class="peca__mostra">
+          <div class="cartao">Cartão de dentro: borda violeta fina.</div>
+        </div>
+        <p class="peca__nota">
+          Este painel é a moldura (<code>.moldura</code>): fio dourado fino, filigrana e joia nos cantos, em 9 fatias
+          (<code>arte/moldura.png</code>, 48 × 48, mostrada a 2x). O ouro fica só no painel de fora; o que está dentro
+          usa a borda violeta (<code>.cartao</code>). Tarefa F16.4.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-botoes">
+        <h2 class="titulo" id="p-botoes">Botões</h2>
+        <div class="peca__mostra">
+          <button type="button" class="botao botao--estrela">Salvar</button>
+          <button type="button" class="botao">Aplicar</button>
+          <button type="button" class="botao botao--secundario">Cancelar</button>
+          <button type="button" class="botao botao--perigo">Apagar</button>
+          <button type="button" class="botao" disabled>Aguarde</button>
+          <button type="button" class="botao botao--perigo botao--quadrado" aria-label="Subtrair">−</button>
+          <button type="button" class="botao botao--quadrado" aria-label="Adicionar">+</button>
+        </div>
+        <p class="peca__nota">
+          Pílula violeta com borda dourada (<code>.botao</code>). Só o botão principal de cada painel leva a estrela.
+          Secundário sem ouro; perigo em vermelho. Todos com 44 px de altura, o alvo de toque do app.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-campos">
+        <h2 class="titulo" id="p-campos">Campos</h2>
+        <div class="campos-mostra">
+          <label class="campo">Nome <input type="text" value="Trafal" /></label>
+          <label class="campo">Classe <select><option>Físico</option><option>Mágico</option></select></label>
+          <label class="campo">Em foco <input class="em-foco" type="number" value="435" /></label>
+          <label class="campo campo--erro">Com erro <input type="number" value="-3" /><span class="campo__erro">Informe um valor de 0 a 6.</span></label>
+          <label class="campo larga">Anotação <textarea>Texto livre.</textarea></label>
+          <label class="marcar"><input type="checkbox" checked />Principal</label>
+        </div>
+        <p class="peca__nota">
+          Fundo escuro e borda dourada fina (<code>.campo</code>). O foco é o anel dourado claro que o app já usa.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-abas">
+        <h2 class="titulo" id="p-abas">Abas</h2>
+        <div class="abas" role="tablist" aria-label="Exemplo de abas">
+          <button type="button" class="aba" role="tab" aria-selected="true"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Resumo</button>
+          <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-habilidades-lua.png" alt="" />Habilidades</button>
+          <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-familiares-lua.png" alt="" />Familiares</button>
+        </div>
+        <div class="peca__mostra">
+          <img class="px" src="arte/icone-familiares-lua.png" width="72" height="72" alt="Ícone de Familiares, ampliado, na cor da Lua" />
+          <img class="px" src="arte/icone-familiares-sol.png" width="72" height="72" alt="Ícone de Familiares, ampliado, na cor do Sol" />
+        </div>
+        <div class="peca__mostra">
+          <div class="segmento" role="tablist" aria-label="Exemplo de segundo nível de abas">
+            <button type="button" class="segmento__opcao" role="tab" aria-selected="true">Ativas</button>
+            <button type="button" class="segmento__opcao" role="tab" aria-selected="false">Arquivadas</button>
+          </div>
+        </div>
+        <p class="peca__nota">
+          Pílulas (<code>.aba</code>): o ícone fica na cor da Lua parado e na do Sol quando a aba está ativa. O
+          ícone da aba Familiares são duas estrelas ligadas por uma órbita, uma maior e a companheira dela (não é
+          pata: familiar não é só bicho; F17.3). No celular a fila rola para o lado. Quando uma aba tem duas
+          listas, o segundo nível é um trilho lilás (<code>.segmento</code>), para não disputar com as pílulas
+          douradas: "Ativas | Arquivadas" nas fichas de PC do mestre (F17.1).
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-estandarte">
+        <h2 class="titulo" id="p-estandarte">Estandarte da facção</h2>
+        <div class="peca__mostra peca__mostra--topo">
+          <img class="px" src="arte/estandarte-sol.png" width="56" height="92" alt="Estandarte dos Solares" />
+          <img class="px" src="arte/estandarte-lua.png" width="56" height="92" alt="Estandarte dos Lunares" />
+          <img class="px" src="arte/estandarte-sol.png" width="84" height="138" alt="Estandarte dos Solares, maior" />
+        </div>
+        <p class="peca__nota">
+          Fica pendurado na moldura do cabeçalho da ficha e diz a facção: Sol ou Lua. 2x no celular, 3x no
+          computador. Personagem sem facção não tem estandarte. Tarefa F16.4.
+        </p>
+      </section>
+
+      <section class="moldura pecas__larga" aria-labelledby="p-frascos">
+        <h2 class="titulo" id="p-frascos">Frascos de Vida, Estamina e PM</h2>
+        <div class="peca__mostra peca__mostra--topo">
+          <div class="frasco frasco--vida" style="--nivel: 72; --antes: 86">
+            <div class="frasco__vaso" role="progressbar" aria-label="Vida atual" aria-valuemin="0" aria-valuemax="2650" aria-valuenow="1908" aria-valuetext="1.908 de 2.650 (72%)">
+              <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                <g clip-path="url(#vaso)">
+                  <rect class="frasco__antes" width="86" height="90" />
+                  <g class="frasco__nivel">
+                    <use class="frasco__tras" href="#onda" x="-12" />
+                    <use class="frasco__frente" href="#onda" />
+                  </g>
+                </g>
+              </svg>
+              <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+              <span class="frasco__pct" aria-hidden="true">72%</span>
+            </div>
+            <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+            <span class="frasco__valores">1.908 / 2.650</span>
+          </div>
+
+          <div class="frasco frasco--estamina" style="--nivel: 40">
+            <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual" aria-valuemin="0" aria-valuemax="1050" aria-valuenow="420" aria-valuetext="420 de 1.050 (40%)">
+              <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                <g clip-path="url(#vaso)">
+                  <g class="frasco__nivel">
+                    <use class="frasco__tras" href="#onda" x="-12" />
+                    <use class="frasco__frente" href="#onda" />
+                  </g>
+                </g>
+              </svg>
+              <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+              <span class="frasco__pct" aria-hidden="true">40%</span>
+            </div>
+            <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+            <span class="frasco__valores">420 / 1.050</span>
+          </div>
+
+          <div class="frasco frasco--pm" style="--nivel: 100">
+            <div class="frasco__vaso" role="progressbar" aria-label="PM atual" aria-valuemin="0" aria-valuemax="310" aria-valuenow="310" aria-valuetext="310 de 310 (100%)">
+              <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                <g clip-path="url(#vaso)">
+                  <g class="frasco__nivel">
+                    <use class="frasco__tras" href="#onda" x="-12" />
+                    <use class="frasco__frente" href="#onda" />
+                  </g>
+                </g>
+              </svg>
+              <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+              <span class="frasco__pct" aria-hidden="true">100%</span>
+            </div>
+            <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+            <span class="frasco__valores">310 / 310</span>
+          </div>
+
+          <div class="frasco frasco--estamina frasco--alerta" style="--nivel: 0">
+            <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual" aria-valuemin="-120" aria-valuemax="1050" aria-valuenow="-120" aria-valuetext="-120 de 1.050 (0%)">
+              <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              </svg>
+              <img class="frasco__vidro" src="arte/frasco-perigo.png" alt="" />
+              <span class="frasco__pct" aria-hidden="true">0%</span>
+            </div>
+            <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+            <span class="frasco__valores">−120 / 1.050</span>
+          </div>
+
+          <div class="frasco frasco--vida frasco--grande" style="--nivel: 18; --antes: 55">
+            <div class="frasco__vaso" role="progressbar" aria-label="Vida atual" aria-valuemin="0" aria-valuemax="2650" aria-valuenow="477" aria-valuetext="477 de 2.650 (18%)">
+              <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+                <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+                <g clip-path="url(#vaso)">
+                  <rect class="frasco__antes" width="86" height="90" />
+                  <g class="frasco__nivel">
+                    <use class="frasco__tras" href="#onda" x="-12" />
+                    <use class="frasco__frente" href="#onda" />
+                  </g>
+                </g>
+              </svg>
+              <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+              <span class="frasco__pct" aria-hidden="true">18%</span>
+            </div>
+            <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+            <span class="frasco__valores">477 / 2.650</span>
+          </div>
+        </div>
+        <p class="peca__nota">
+          O anel de hoje vira um frasco redondo com líquido (<code>.frasco</code>): o vidro é pixel art, o líquido
+          são duas ondas em degraus que andam devagar, e <code>--nivel</code> (0 a 100) diz a altura. A faixa mais
+          clara acima do líquido (<code>--antes</code>) marca onde o nível estava antes do último ajuste. Estamina
+          negativa esvazia o frasco e deixa o vidro vermelho. O último exemplo é o tamanho do computador (3x). Com
+          pouco movimento ligado no aparelho, as ondas param. Continua sendo uma barra de progresso para leitor
+          de tela, com os mesmos nomes de hoje. Tarefa F16.6.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-afinidade">
+        <h2 class="titulo" id="p-afinidade">Afinidade</h2>
+        <div class="peca__mostra">
+          <span class="coracoes" role="img" aria-label="Afinidade 7 de 10">
+            <img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" /><img class="px" src="arte/coracao-vazio.png" alt="" />
+          </span>
+          <span class="legenda">Pacto de sangue</span>
+        </div>
+        <p class="peca__nota">
+          Dez corações (<code>.coracoes</code>): o medidor que as Relações já usam, agora em pixel art, no cartão
+          e no cabeçalho do familiar. Um coração só quer dizer que os dois se dão mal. Tarefa F17.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-morto">
+        <h2 class="titulo" id="p-morto">Personagem morto</h2>
+        <div class="peca__mostra morto">
+          <div class="retrato retrato--morto">
+            <img class="px" src="arte/retrato.png" alt="" />
+            <img class="retrato__caveira px" src="arte/caveira.png" alt="" />
+          </div>
+          <div>
+            <h3>Dragão ancião</h3>
+            <span class="pilula pilula--morto"><img class="px" src="arte/caveira.png" alt="" />Morto</span>
+          </div>
+        </div>
+        <p class="peca__nota">
+          Retrato sem cor com a caveira no canto (<code>.retrato--morto</code>) e o selo com a palavra "Morto"
+          (<code>.pilula--morto</code>): a marca nunca depende só da imagem. Vale no cabeçalho da ficha, nas
+          linhas dos Arquivados (<code>.linha__icone--morto</code>) e nas Relações. A linha de um morto não leva o
+          brasão de ameaça, para as caveiras não se confundirem. Tarefa F17.1.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-dialogo">
+        <h2 class="titulo" id="p-dialogo">Diálogo de confirmação</h2>
+        <div class="moldura dialogo__caixa">
+          <h3 class="titulo">Apagar Espada do Alvorecer?</h3>
+          <p>
+            O item sai da sua ficha e volta para o armazém do mestre. Para pegar de volta, use o ID
+            <code>K7M2Q9XA4T</code>.
+          </p>
+          <div class="dialogo__botoes">
+            <button type="button" class="botao botao--secundario">Cancelar</button>
+            <button type="button" class="botao botao--perigo">Apagar</button>
+          </div>
+        </div>
+        <p class="peca__nota">
+          Toda exclusão pede confirmação no visual do app (<code>.dialogo</code>, com <code>&lt;dialog&gt;</code>
+          nativo): foco preso, Esc fecha e o botão perigoso fica em vermelho. O modelo de Itens abre um de verdade.
+          Duas variações estão no modelo dos Arquivados do mestre: saídas de texto longo, uma embaixo da outra
+          (<code>.dialogo__botoes--pilha</code>), e a confirmação forte, em que é preciso digitar o nome do
+          personagem para apagar. Tarefas F17.5, F17.1 e F17.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-cena">
+        <h2 class="titulo" id="p-cena">Cena da aba</h2>
+        <div class="cena cena--mostra" style="--cena: url('arte/cena-itens.png')">
+          <div class="cena__arte" role="img" aria-label="Baú aberto com ouro, velas, cristais e uma poção"></div>
+        </div>
+        <p class="peca__nota">
+          A cena de cada aba fica numa faixa no alto, atrás do título (<code>.cena</code>), e numa peça de canto
+          (<code>.cena-canto</code>): inteira no computador, bem fraca no fim da página no celular. O desenho daqui
+          é marcação: a arte de verdade vem do roteiro de fundos. A Ficha não tem cena. Tarefa F16.7.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-seletor">
+        <h2 class="titulo" id="p-seletor">Seletor de personagem</h2>
+        <div class="campo seletor">
+          <span id="r-seletor">Ligar a</span>
+          <input type="text" class="em-foco" value="ca" readonly aria-labelledby="r-seletor" />
+          <ul class="seletor__lista seletor__lista--parada" role="listbox" aria-label="Resultados (exemplo parado)">
+            <li class="seletor__opcao" role="option" aria-selected="true"><span>Capitã Mirela</span><span class="seletor__tipo">NPC</span></li>
+            <li class="seletor__opcao" role="option" aria-selected="false"><span>Irmã Calla</span><span class="seletor__tipo">NPC · ligado a Lyra</span></li>
+            <li class="seletor__opcao" role="option" aria-selected="false"><span>Cassiano</span><span class="seletor__tipo">PC</span></li>
+            <li class="seletor__mais">Mais 4: continue digitando.</li>
+          </ul>
+        </div>
+        <p class="peca__nota">
+          Campo com busca (<code>.seletor</code>) para todo lugar em que se escolhe um personagem: digitar,
+          escolher com o toque ou com as setas e o Enter. Cada linha diz se é PC ou NPC e a quem está ligado.
+          Mostra os primeiros resultados e pede para continuar digitando. O modelo dos Familiares do mestre
+          tem um de verdade. Tarefas F17.8 e F17.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-lista">
+        <h2 class="titulo" id="p-lista">Lista com busca</h2>
+        <label class="campo">Buscar por nome <input type="search" value="tra" /></label>
+        <p class="lista-contagem">2 de 12</p>
+        <nav class="paginacao" aria-label="Paginação (exemplo parado)">
+          <button type="button" class="botao botao--secundario botao--menor" disabled>Anterior</button>
+          <span>Página 1 de 3</span>
+          <button type="button" class="botao botao--secundario botao--menor">Próxima</button>
+        </nav>
+        <p class="peca__nota">
+          Toda lista de personagens tem a busca, a contagem (<code>.lista-contagem</code>: quantos a busca achou,
+          de quantos) e a paginação (<code>.paginacao</code>). Cada linha (<code>.linha</code>) é um botão que abre
+          a ficha, com o ícone, o nome e uma linha de detalhe; embaixo vão as marcas e as ações. Tarefa F17.8.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-mensagem">
+        <h2 class="titulo" id="p-mensagem">Mensagem do chat</h2>
+        <ul class="peca__conversa" aria-label="Exemplo de conversa">
+          <li class="chat__dia"><span>Hoje</span></li>
+          <li class="msg msg--outro">
+            <img class="msg__icone px" src="arte/retrato-sol.png" alt="" />
+            <div class="msg__corpo">
+              <p class="msg__de"><span class="msg__nome">Lyra</span></p>
+              <div class="msg__balao"><p class="msg__texto">O portão do norte está aberto?</p><time class="msg__hora" datetime="20:02">20:02</time></div>
+            </div>
+          </li>
+          <li class="msg msg--outro msg--mestre">
+            <span class="msg__icone msg__icone--mestre"><img class="px" src="arte/estrela-polar.png" alt="" /></span>
+            <div class="msg__corpo">
+              <p class="msg__de"><span class="msg__nome">Mestre</span></p>
+              <div class="msg__balao"><p class="msg__texto">Está, mas há dois guardas.</p><time class="msg__hora" datetime="20:03">20:03</time></div>
+            </div>
+          </li>
+          <li class="msg msg--outro msg--mestre msg--segue">
+            <div class="msg__corpo">
+              <div class="msg__balao"><span class="visually-hidden">Mestre:</span><p class="msg__texto">Rolem Percepção.</p><time class="msg__hora" datetime="20:03">20:03</time></div>
+            </div>
+          </li>
+          <li class="msg msg--propria">
+            <div class="msg__corpo">
+              <div class="msg__balao"><span class="visually-hidden">Você:</span><p class="msg__texto">Tirei 17.</p><time class="msg__hora" datetime="20:05">20:05</time></div>
+            </div>
+          </li>
+        </ul>
+        <p class="peca__nota">
+          Cada mensagem (<code>.msg</code>) mostra o ícone e o nome do personagem, nunca o e-mail. O mestre aparece
+          como "Mestre", em dourado, com a estrela polar. As de quem olha ficam à direita, em lilás. Mensagens
+          seguidas da mesma pessoa dividem o nome e o ícone, e um fio (<code>.chat__dia</code>) separa os dias.
+          Tarefa F18.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-aviso">
+        <h2 class="titulo" id="p-aviso">Aviso de mensagem nova</h2>
+        <div class="peca__mostra">
+          <div class="aviso-chat" role="img" aria-label="Exemplo de aviso na tela. Lyra: Alguém viu para onde o dragão foi depois da ponte?">
+            <span class="aviso-chat__abrir">
+              <img class="msg__icone px" src="arte/retrato-sol.png" alt="" />
+              <span class="aviso-chat__texto">
+                <span class="aviso-chat__nome">Lyra</span>
+                <span class="aviso-chat__comeco">Alguém viu para onde o dragão foi depois da ponte?</span>
+              </span>
+            </span>
+            <span class="aviso-chat__fechar" aria-hidden="true">×</span>
+          </div>
+          <span class="nav-icone" role="img" aria-label="Ícone do Chat com 2 mensagens não lidas"><img class="px" src="arte/icone-chat-lua.png" alt="" /><span class="nav-selo">2</span></span>
+        </div>
+        <p class="peca__nota">
+          Com o app aberto em outra aba, um aviso curto (<code>.aviso-chat</code>) mostra o nome e o começo da
+          mensagem: acima do menu no celular, no canto de baixo no computador. Tocar leva ao Chat, e ele some
+          sozinho. O contador de não lidas (<code>.nav-selo</code>) é o que o app já tem. O modelo do Chat mostra
+          os dois funcionando. Tarefa F18.3.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-chave">
+        <h2 class="titulo" id="p-chave">Chave de liga e desliga</h2>
+        <label class="chave">
+          <span class="chave__texto">
+            <span class="chave__nome">Sessão marcada</span>
+            <span class="chave__ajuda">Quando o mestre marca uma sessão ou muda a data.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" checked />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <label class="chave">
+          <span class="chave__texto">
+            <span class="chave__nome">Chat</span>
+            <span class="chave__ajuda">Mensagem nova no chat da mesa, com o app fechado.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <label class="chave chave--parada">
+          <span class="chave__texto">
+            <span class="chave__nome">Avisar os jogadores desta sessão</span>
+            <span class="chave__ajuda" id="pc-ajuda">Para avisar, preencha a data e a hora e salve.</span>
+          </span>
+          <input type="checkbox" role="switch" class="chave__entrada" aria-disabled="true" aria-describedby="pc-ajuda" onclick="return false" />
+          <span class="chave__trilho" aria-hidden="true"></span>
+        </label>
+        <p class="peca__nota">
+          Para o que vale na hora, sem botão de salvar (<code>.chave</code>); a caixa de marcar continua para o
+          que depende do Salvar. A linha inteira é o alvo do toque, e o estado aparece na posição da bolinha, não
+          só na cor. A chave que não pode ser usada (<code>.chave--parada</code>) fica apagada, com a explicação
+          ao lado, e continua no caminho do teclado. Tarefa F18.1.
+        </p>
+      </section>
+
+      <section class="moldura" aria-labelledby="p-proxima">
+        <h2 class="titulo" id="p-proxima">Próxima sessão e popup do celular</h2>
+        <div class="proxima">
+          <img class="proxima__icone px" src="arte/icone-guia-sol.png" alt="" />
+          <div class="proxima__texto">
+            <p class="proxima__rotulo">Próxima sessão</p>
+            <p class="proxima__titulo">Sessão 12 — A queda da torre</p>
+            <p class="proxima__quando">Sábado, 26/12, às 20h</p>
+          </div>
+        </div>
+        <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Sessão 12 — A queda da torre: Sábado, 26/12, às 20h">
+          <img src="../../public/icon.svg" alt="" />
+          <div>
+            <p class="popup-celular__app">UniPolaris · agora</p>
+            <p class="popup-celular__titulo">Sessão 12 — A queda da torre</p>
+            <p class="popup-celular__corpo">Sábado, 26/12, às 20h</p>
+          </div>
+        </div>
+        <p class="peca__nota">
+          O cartão (<code>.proxima</code>) fica no alto da Ficha do jogador, com o título, a data e a hora da
+          próxima sessão que o mestre avisou; no dia, diz "Hoje" e acende (<code>.proxima--hoje</code>). O popup
+          (<code>.popup-celular</code>) é só um desenho do texto: quem desenha de verdade é o celular. O da sessão
+          leva o título do guia e, embaixo, a data e a hora; nada do conteúdo do guia. Tarefas F18.1 e F18.2.
+        </p>
+      </section>
+
+      <section class="moldura pecas__larga" aria-labelledby="p-ceu">
+        <h2 class="titulo" id="p-ceu">Céu</h2>
+        <div class="ceu-mostra" role="img" aria-label="Céu com nuvens de luz e três camadas de estrelas"></div>
+        <p class="peca__nota">
+          O fundo é o universo (<code>.ceu</code>): nuvens de luz em pixel, três camadas de estrelas em ladrilhos de
+          tamanhos diferentes, duas delas piscando, e uma estrela cadente de vez em quando. É o céu mais vivo,
+          escolhido pelo dono (<code>ceu.html</code> compara os três). No alto da Ficha fica só o céu, por escolha do dono (ele não gostou do
+          castelo com o Sol e a Lua). As cenas das outras abas vêm do roteiro de fundos. No modo sóbrio
+          o céu fica liso (abra qualquer modelo com <code>#sobrio</code> no fim do endereço). Tarefa F16.7.
+        </p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

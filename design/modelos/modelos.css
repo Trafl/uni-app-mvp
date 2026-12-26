@@ -1,0 +1,1607 @@
+/* Folha de estilo dos modelos de tela (F16.4).
+   Cores e medidas vêm dos tokens do app. O que é proposta nova está logo abaixo.
+   Toda arte em pixel fica em arte/ (gerada por gera_arte.py) e é ampliada em
+   múltiplos inteiros: 2x no celular, 2x ou 3x no computador. */
+@import url('../../src/ui/tokens.css');
+
+:root {
+  /* Tokens que os modelos propõem (ainda não existem no app). */
+  --pm: #74A8FF;
+  --pm-escuro: #4A78D6;
+  --fio-ouro: rgba(245, 166, 35, 0.62);
+  --fio-ouro-fraco: rgba(245, 166, 35, 0.3);
+  --painel: linear-gradient(180deg, rgba(27, 21, 60, 0.95), rgba(17, 13, 40, 0.97));
+  --botao-fundo: linear-gradient(180deg, #4A37B0, #2E2178);
+  --botao-brilho: 0 0 14px rgba(139, 108, 255, 0.28);
+  --campo-fundo: rgba(12, 10, 29, 0.72);
+  --texto-botao: #FFF3D6;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--fundo); }
+
+body {
+  margin: 0;
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: var(--lua-300); }
+
+.px { image-rendering: pixelated; }
+
+/* Quem tem display próprio (botão, grade) também some com o atributo hidden. */
+[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- céu: nuvens de luz e três camadas de estrelas (F16.7) ---------- */
+
+/* O céu "mais vivo", escolhido pelo dono em 23/12/2026 (ceu.html compara os três). */
+.ceu {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    url('arte/nebulosa-lua.png') left -80px top -60px / 640px 384px no-repeat,
+    url('arte/nebulosa-sol.png') right -120px top 40px / 640px 384px no-repeat,
+    var(--fundo);
+  image-rendering: pixelated;
+}
+
+/* Cada camada tem um ladrilho de tamanho diferente: a repetição não aparece. */
+.ceu::before,
+.ceu::after,
+.ceu > i {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ceu::before {
+  background:
+    url('arte/estrelas-1.png') 0 0 / 256px 256px,
+    url('arte/estrelas-1.png') 96px 150px / 256px 256px;
+}
+/* As duas camadas da frente piscam, cada uma no seu tempo. */
+.ceu::after {
+  background: url('arte/estrelas-2.png') 40px 90px / 384px 384px;
+  animation: cintila 7s steps(2) -3s infinite;
+}
+.ceu > i {
+  background: url('arte/estrelas-3.png') 120px 30px / 512px 512px;
+  animation: cintila 5s steps(2) infinite;
+}
+
+@keyframes cintila {
+  50% { opacity: 0.45; }
+}
+
+/* Uma estrela cadente de vez em quando. */
+.ceu__cadente {
+  position: absolute;
+  top: 12%;
+  left: 62%;
+  width: 36px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lua-300) 60%, #fff);
+  opacity: 0;
+  transform: rotate(-30deg);
+  animation: cadente 11s steps(30) 2s infinite;
+}
+@keyframes cadente {
+  0%, 90% { opacity: 0; translate: 0 0; }
+  91% { opacity: 1; }
+  100% { opacity: 0; translate: -200px 115px; }
+}
+
+/* A primeira versão do céu, aprovada com a Ficha: fica só para a comparação em ceu.html. */
+.ceu--simples { background: var(--ceu-nebulosa), var(--fundo); }
+.ceu--simples::before { background: url('arte/estrelas-1.png') 0 0 / 256px 256px; }
+.ceu--simples::after { animation: none; }
+
+/* ---------- casca: navegação e página ---------- */
+
+.tela { min-height: 100vh; }
+
+.pagina {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--margem-tela) 104px;
+}
+
+.lateral { display: none; }
+
+.inferior {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--fio-ouro-fraco);
+  background: rgba(12, 10, 29, 0.95);
+}
+.inferior a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+  border-top: 2px solid transparent;
+  color: var(--texto-suave);
+  font-size: 0.6875rem;
+  text-decoration: none;
+}
+.inferior a[aria-current] {
+  border-top-color: var(--sol-500);
+  color: var(--sol-300);
+  font-weight: 600;
+}
+.inferior img { width: 24px; height: 24px; }
+
+@media (min-width: 900px) {
+  .tela { padding-left: var(--sidebar-largura); }
+  .inferior { display: none; }
+
+  .lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: var(--sidebar-largura);
+    padding: 20px 12px;
+    border-right: 1px solid var(--fio-ouro-fraco);
+    background: rgba(12, 10, 29, 0.9);
+  }
+  .lateral__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 18px;
+    font: 700 1.25rem/1 var(--fonte-titulo);
+    color: var(--sol-300);
+  }
+  .lateral__marca img { width: 40px; height: 40px; }
+  .lateral a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--alvo-toque);
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--texto-suave);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .lateral a[aria-current] {
+    border-color: var(--fio-ouro);
+    background: var(--botao-fundo);
+    box-shadow: var(--botao-brilho);
+    color: var(--sol-300);
+  }
+  .lateral img { width: 24px; height: 24px; }
+  .lateral__era {
+    margin-top: auto;
+    padding: 0 12px;
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+  }
+
+  .pagina { padding: 0 32px 56px; }
+}
+
+/* ---------- painel com moldura ---------- */
+
+.moldura {
+  position: relative;
+  padding: 18px 18px 20px;
+  background: var(--painel);
+  background-clip: padding-box;
+  /* 9 fatias de 16 px de arte, mostradas a 32 px. As joias saem um pouco do painel. */
+  border: 6px solid transparent;
+  border-image: url('arte/moldura.png') 16 / 32px / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font: 700 var(--texto-xl) / 1.2 var(--fonte-titulo);
+  color: var(--sol-300);
+}
+
+/* A estrela polar marca todo título de seção. */
+.titulo::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: url('arte/estrela-polar-p.png') center / 22px 22px no-repeat;
+  image-rendering: pixelated;
+}
+
+.titulo--pagina { font-size: var(--texto-2xl); }
+.titulo--pagina::before {
+  width: 32px;
+  height: 32px;
+  background: url('arte/estrela-polar.png') center / 32px 32px no-repeat;
+}
+
+/* Seta de recolher, à direita do título (continua como hoje). */
+.titulo__recolher {
+  width: 12px;
+  height: 8px;
+  margin-left: auto;
+  background: var(--sol-500);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.legenda {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-suave);
+}
+
+/* ---------- botões ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  padding: 0 20px;
+  border: 1px solid var(--fio-ouro);
+  border-radius: 999px;
+  background: var(--botao-fundo);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px var(--noite-950), var(--botao-brilho);
+  color: var(--texto-botao);
+  font: 600 0.9375rem/1 var(--fonte-texto);
+  cursor: pointer;
+}
+.botao:hover { filter: brightness(1.12); }
+.botao:focus-visible,
+.aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.botao[disabled],
+.botao[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* O botão principal de cada painel leva a estrela polar. */
+.botao--estrela::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: url('arte/estrela-polar-mini.png') center / 18px 18px no-repeat;
+  image-rendering: pixelated;
+}
+
+.botao--secundario {
+  border-color: var(--borda);
+  background: rgba(33, 26, 70, 0.55);
+  box-shadow: none;
+  color: var(--texto);
+}
+
+.botao--perigo {
+  border-color: rgba(255, 107, 107, 0.6);
+  background: var(--erro-fraco);
+  box-shadow: none;
+  color: var(--erro-claro);
+}
+
+.botao--quadrado {
+  width: var(--alvo-toque);
+  padding: 0;
+  font-size: 1.375rem;
+}
+
+/* Botão menor, para as ações de uma linha de lista. */
+.botao--menor {
+  padding: 0 12px;
+  font-size: 0.875rem;
+}
+.botao--quadrado.botao--menor { padding: 0; }
+
+/* ---------- campos ---------- */
+
+.campo {
+  display: grid;
+  gap: 4px;
+  align-content: end;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  min-height: var(--alvo-toque);
+  padding: 8px 12px;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-radius: var(--raio-pequeno);
+  background: var(--campo-fundo);
+  color: var(--texto);
+  font: 400 1rem/1.4 var(--fonte-texto);
+}
+.campo textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus,
+.campo .em-foco {
+  outline: 2px solid var(--foco);
+  outline-offset: 1px;
+  border-color: var(--sol-300);
+}
+
+.campo--erro input { border-color: var(--erro); }
+.campo__erro { color: var(--erro-claro); }
+
+.marcar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  font-size: 0.875rem;
+  color: var(--texto);
+}
+.marcar input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--sol-500);
+}
+
+/* ---------- abas em pílula ---------- */
+
+.abas {
+  display: flex;
+  gap: 8px;
+  padding: 4px 2px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.aba {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: rgba(22, 18, 51, 0.82);
+  color: var(--texto-suave);
+  font: 600 0.9375rem/1 var(--fonte-texto);
+  cursor: pointer;
+}
+.aba img {
+  width: 24px;
+  height: 24px;
+}
+.aba[aria-selected='true'],
+.aba[aria-pressed='true'] {
+  border-color: var(--fio-ouro);
+  background: var(--botao-fundo);
+  box-shadow: var(--botao-brilho);
+  color: var(--sol-300);
+}
+/* Aba só com texto, sem ícone. */
+.aba--texto { padding: 0 14px; }
+
+/* Segundo nível de abas: um trilho lilás, para não disputar com as pílulas douradas (F17.1). */
+.segmento {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: rgba(12, 10, 29, 0.5);
+}
+.segmento__opcao {
+  flex: 1;
+  min-height: var(--alvo-toque);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--texto-suave);
+  font: 600 0.9375rem/1 var(--fonte-texto);
+  cursor: pointer;
+}
+.segmento__opcao[aria-selected='true'] {
+  background: rgba(139, 108, 255, 0.26);
+  box-shadow: inset 0 0 0 1px var(--lua-300);
+  color: var(--texto);
+}
+.segmento__opcao:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+@media (min-width: 600px) {
+  .segmento { display: inline-flex; }
+  .segmento__opcao {
+    flex: none;
+    min-width: 132px;
+  }
+}
+
+/* ---------- pílulas de informação ---------- */
+
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: rgba(12, 10, 29, 0.5);
+  color: var(--texto);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.pilula img { width: 24px; height: 24px; }
+.pilula--novo {
+  border-color: var(--fio-ouro);
+  color: var(--sol-300);
+  font-size: 0.6875rem;
+  padding: 1px 7px;
+}
+/* Selo de morto: a caveira vai sempre com a palavra "Morto" (F17.1). */
+.pilula--morto {
+  border-color: var(--texto-suave);
+  background: rgba(12, 10, 29, 0.82);
+  font-weight: 600;
+}
+
+/* ---------- cartão de dentro e tabela ---------- */
+
+.cartao {
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: rgba(12, 10, 29, 0.45);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.tabela th,
+.tabela td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(139, 108, 255, 0.2);
+  text-align: left;
+}
+.tabela th {
+  font-size: 0.8125rem;
+  color: var(--sol-300);
+}
+.tabela td:not(:first-child),
+.tabela th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.tabela td:last-child { font-weight: 700; }
+
+/* ---------- frasco: Vida, Estamina e PM como líquido (F16.6) ---------- */
+
+.frasco {
+  --liquido: var(--vida);
+  --liquido-tras: #A62443;
+  --espuma: #FFB3C4;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.frasco--estamina {
+  --liquido: var(--sol-500);
+  --liquido-tras: var(--sol-700);
+  --espuma: #FFE7A8;
+}
+.frasco--pm {
+  --liquido: var(--pm);
+  --liquido-tras: var(--pm-escuro);
+  --espuma: #DCE9FF;
+}
+
+.frasco__vaso {
+  position: relative;
+  width: 86px;
+  height: 86px;
+}
+.frasco__vaso svg,
+.frasco__vidro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.frasco__vidro { image-rendering: pixelated; }
+.frasco__fundo { fill: rgba(12, 10, 29, 0.88); }
+
+/* O nível sobe e desce com uma transição; --nivel vai de 0 a 100. */
+.frasco__nivel {
+  transform: translateY(calc(2px + (100 - var(--nivel)) * 0.78px));
+  transition: transform 500ms ease-out;
+}
+.frasco__tras {
+  fill: var(--liquido-tras);
+  animation: onda 4.8s steps(12) infinite reverse;
+}
+.frasco__frente {
+  fill: var(--liquido);
+  stroke: var(--espuma);
+  stroke-width: 2;
+  animation: onda 3.2s steps(12) infinite;
+}
+
+/* As ondas andam em degraus, para combinar com o pixel art. */
+@keyframes onda {
+  to { transform: translateX(24px); }
+}
+
+/* Marca do nível anterior: mostra quanto se perdeu; some depois de um instante. */
+.frasco__antes {
+  fill: var(--liquido);
+  opacity: 0.38;
+  transform: translateY(calc(4px + (100 - var(--antes, 0)) * 0.78px));
+}
+
+.frasco__pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 1.0625rem/1 var(--fonte-texto);
+  color: #fff;
+  text-shadow: 0 1px 0 var(--noite-950), 1px 0 0 var(--noite-950), 0 -1px 0 var(--noite-950),
+    -1px 0 0 var(--noite-950), 0 2px 4px rgba(12, 10, 29, 0.8);
+}
+
+.frasco__nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 0.8125rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+}
+.frasco__nome img { width: 16px; height: 16px; }
+.frasco__valores {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+.frasco--alerta .frasco__pct,
+.frasco--alerta .frasco__valores { color: var(--erro-claro); }
+
+/* Frasco a 3x, para o computador. */
+.frasco--grande .frasco__vaso {
+  width: 129px;
+  height: 129px;
+}
+.frasco--grande .frasco__pct { font-size: 1.5rem; }
+.frasco--grande .frasco__nome { font-size: 0.9375rem; }
+.frasco--grande .frasco__valores { font-size: 0.875rem; }
+
+/* ---------- estrelas de reset (0 a 7) ---------- */
+
+.resets { display: inline-flex; }
+.resets img { width: 18px; height: 18px; }
+
+/* ---------- afinidade em corações (F17.3) ---------- */
+
+.coracoes {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+.coracoes img { width: 24px; height: 24px; }
+
+/* ---------- retrato e personagem morto (F17.1) ---------- */
+
+.retrato {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--sol-500);
+  border-radius: var(--raio-medio);
+  box-shadow: 0 0 0 2px var(--noite-950), 0 0 0 3px var(--fio-ouro-fraco);
+}
+.retrato > img:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+.retrato--morto { border-color: var(--texto-suave); }
+.retrato--morto > img:first-child { filter: grayscale(1) brightness(0.8); }
+.retrato__caveira {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 48px;
+  height: 48px;
+}
+
+/* ---------- cabeçalho da ficha (F16.4) ---------- */
+
+.cabecalho {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-areas:
+    'retrato identidade'
+    'poder poder'
+    'recursos recursos'
+    'ajuste ajuste';
+  gap: 14px;
+  /* Sem cena no alto: só o céu. O espaço de cima é para o estandarte. */
+  margin-top: 26px;
+}
+.cabecalho .retrato { grid-area: retrato; }
+/* O estandarte da facção fica pendurado na moldura. */
+.cabecalho__estandarte {
+  position: absolute;
+  top: -14px;
+  right: 24px;
+  width: 56px;
+  height: 92px;
+}
+.cabecalho__identidade {
+  grid-area: identidade;
+  padding-right: 72px;
+}
+.cabecalho__nome {
+  font: 700 1.625rem/1.15 var(--fonte-titulo);
+  color: var(--sol-300);
+  text-shadow: 0 2px 0 rgba(12, 10, 29, 0.8);
+}
+.cabecalho__detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cabecalho .resets { margin-top: 6px; }
+.cabecalho__poder {
+  grid-area: poder;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.cabecalho__poder strong {
+  font-size: 1.125rem;
+  color: var(--texto);
+}
+.cabecalho__recursos {
+  grid-area: recursos;
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+/* ---------- ajuste rápido de Vida, Estamina e PM ---------- */
+
+/* Peça própria: vai no cabeçalho de toda ficha e em cada cartão de familiar (F17.3). */
+.ajuste {
+  display: grid;
+  gap: 8px;
+}
+.ajuste__seletor {
+  display: flex;
+  gap: 6px;
+}
+.ajuste__seletor .aba {
+  flex: 1;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 8px;
+}
+.ajuste__linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  gap: 8px;
+}
+.cabecalho .ajuste {
+  grid-area: ajuste;
+  padding-top: 14px;
+  border-top: 1px solid var(--fio-ouro-fraco);
+}
+
+@media (min-width: 900px) {
+  .cabecalho {
+    grid-template-columns: 128px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'retrato identidade recursos'
+      'retrato poder recursos'
+      'ajuste ajuste ajuste';
+    gap: 10px 24px;
+    margin-top: 36px;
+    padding: 22px 148px 22px 24px;
+  }
+  .cabecalho__estandarte {
+    right: 40px;
+    width: 84px;
+    height: 138px;
+  }
+  .cabecalho .retrato {
+    width: 128px;
+    height: 128px;
+  }
+  .cabecalho__identidade {
+    align-self: end;
+    padding-right: 0;
+  }
+  .cabecalho__nome { font-size: 2.25rem; }
+  .cabecalho__poder { align-self: start; }
+  .cabecalho__recursos { gap: 20px; }
+  /* No computador os frascos sobem para 3x. */
+  .cabecalho .frasco__vaso {
+    width: 129px;
+    height: 129px;
+  }
+  .cabecalho .frasco__pct { font-size: 1.5rem; }
+  .cabecalho .frasco__nome { font-size: 0.9375rem; }
+  .cabecalho .frasco__valores { font-size: 0.875rem; }
+  .cabecalho .ajuste {
+    grid-template-columns: auto minmax(0, 220px);
+    justify-content: start;
+    gap: 12px;
+    margin-top: 8px;
+    margin-right: -124px;
+  }
+  .cabecalho .ajuste__seletor .aba {
+    flex: none;
+    padding: 0 16px 0 12px;
+  }
+}
+
+/* Ficha sem estandarte (familiar, personagem sem facção): o cabeçalho usa a largura toda. */
+.cabecalho--sem-estandarte { margin-top: 16px; }
+.cabecalho--sem-estandarte .cabecalho__identidade { padding-right: 0; }
+@media (min-width: 900px) {
+  .cabecalho--sem-estandarte { padding-right: 24px; }
+  .cabecalho--sem-estandarte .ajuste { margin-right: 0; }
+}
+
+/* ---------- vínculo: a afinidade e a nota (F17.3) ---------- */
+
+.vinculo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.vinculo__nota { font-style: italic; }
+
+/* ---------- cena da aba: faixa do alto e peça de canto (F16.7) ---------- */
+
+/* A faixa fica atrás do título da aba. A arte (--cena) encosta na direita e no pé,
+   a 2x no celular e a 3x no computador, e se esfuma à esquerda e embaixo. */
+.cena {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: flex-end;
+  height: 124px;
+  margin: 0 calc(-1 * var(--margem-tela)) 16px;
+  padding: 0 var(--margem-tela) 8px;
+}
+.cena .titulo {
+  margin-bottom: 0;
+  text-shadow: 0 2px 0 var(--noite-950), 0 0 12px var(--noite-950);
+}
+.cena__arte {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cena) right bottom / auto 128px no-repeat;
+  image-rendering: pixelated;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(0deg, transparent, #000 18%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(0deg, transparent, #000 18%);
+  mask-composite: intersect;
+}
+.cena__aviso {
+  position: absolute;
+  top: 10px;
+  left: var(--margem-tela);
+  color: var(--texto-suave);
+  font-size: 0.6875rem;
+}
+
+/* Peça de canto (--canto): bem fraca no fim da página no celular, inteira no computador. */
+.cena-canto {
+  height: 112px;
+  background: var(--canto) center bottom / auto 112px no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.35;
+}
+
+/* No tablet a peça de canto já aparece inteira. */
+@media (min-width: 600px) {
+  .cena-canto { opacity: 1; }
+}
+
+@media (min-width: 900px) {
+  .cena {
+    height: 196px;
+    margin: 0 -32px 20px;
+    padding: 0 32px 12px;
+  }
+  .cena__arte { background-size: auto 192px; }
+  .cena__aviso { left: 32px; }
+  .cena-canto {
+    height: 168px;
+    background-size: auto 168px;
+  }
+}
+
+/* ---------- diálogo de confirmação (F17.5) ---------- */
+
+.dialogo {
+  width: min(440px, calc(100vw - 2 * var(--margem-tela)));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  overflow: visible;
+}
+.dialogo::backdrop { background: rgba(5, 4, 14, 0.74); }
+.dialogo__caixa { background-color: var(--noite-900); }
+.dialogo__caixa p { margin-bottom: 10px; }
+.dialogo__caixa code {
+  color: var(--sol-300);
+  font-size: 0.9375rem;
+}
+.dialogo__aviso { color: var(--aviso-claro); }
+.dialogo__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+/* Saídas com texto longo: uma embaixo da outra, e o texto pode quebrar (F17.1). */
+.dialogo__botoes--pilha {
+  flex-direction: column;
+  align-items: stretch;
+}
+.dialogo__botoes--pilha .botao {
+  padding: 10px 16px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ---------- lista com busca, contagem e paginação (F17.8) ---------- */
+
+.lista-contagem {
+  margin: 6px 0 12px;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- seletor de personagem com busca (F17.8) ---------- */
+
+/* A lista abre por cima do que vem depois, sem empurrar nada: se empurrasse, o botão
+   de baixo sairia do lugar quando ela fecha e o toque nele se perderia. */
+.seletor { position: relative; }
+.seletor__lista {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 4px) 0 auto 0;
+  box-shadow: 0 10px 24px rgba(5, 4, 14, 0.7);
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--fio-ouro);
+  border-radius: var(--raio-medio);
+  background: var(--noite-950);
+}
+.seletor__opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--alvo-toque);
+  padding: 4px 10px;
+  border-radius: var(--raio-pequeno);
+  color: var(--texto);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.seletor__opcao:hover { background: rgba(139, 108, 255, 0.14); }
+.seletor__opcao[aria-selected='true'] {
+  background: rgba(139, 108, 255, 0.26);
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+.seletor__tipo {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  text-align: right;
+}
+.seletor__mais {
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- linha de lista de personagem (F17.8) ---------- */
+
+/* Uma linha por personagem: o botão que abre a ficha (ícone, nome, uma linha de detalhe e a
+   seta) e, embaixo, o que a lista precisar: marcas e ações. */
+.lista-linhas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.linha {
+  display: grid;
+  gap: 8px;
+}
+.linha__abrir {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.linha__abrir:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 4px;
+  border-radius: var(--raio-pequeno);
+}
+.linha__icone {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-radius: var(--raio-pequeno);
+}
+.linha__texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.linha__nome {
+  font: 600 1.0625rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+}
+.linha__ligado,
+.linha__detalhe {
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+.linha__ligado strong,
+.linha__detalhe strong {
+  font-weight: 600;
+  color: var(--texto);
+}
+.linha__seta {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-top: 2px solid var(--sol-500);
+  border-right: 2px solid var(--sol-500);
+  transform: rotate(45deg);
+}
+.linha__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.linha__marcas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+/* Personagem morto: o ícone perde a cor, e a linha leva o selo "Morto" (F17.1). */
+.linha__icone--morto {
+  border-color: var(--texto-suave);
+  filter: grayscale(1) brightness(0.8);
+}
+/* Detalhe com selo: o selo e o texto ficam alinhados, e cada um quebra inteiro. */
+.linha__detalhe--marcas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 2px;
+}
+.linha__detalhe--marcas > span { white-space: nowrap; }
+
+@media (min-width: 900px) {
+  .lista-linhas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- ficha de leitura: tudo em texto, nenhum campo (F17.3, F17.1) ---------- */
+
+.voltar { margin-top: 16px; }
+.leitura-aviso {
+  margin: 14px 0 18px;
+  font-size: 0.9375rem;
+  color: var(--texto-suave);
+}
+.leitura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.leitura__coluna {
+  display: grid;
+  gap: 18px;
+}
+.leitura__atributos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.leitura__atributos dt {
+  font: 700 1.125rem/1.2 var(--fonte-titulo);
+  color: var(--sol-300);
+}
+/* O nome vai embaixo da sigla: "Constituição" não cabe ao lado dela num cartão estreito. */
+.leitura__atributos dt span {
+  display: block;
+  margin-top: 2px;
+  font: 400 0.75rem/1.2 var(--fonte-texto);
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+.leitura__atributos dd {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.leitura__atributos dd span {
+  margin-left: 6px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+.leitura__itens {
+  display: grid;
+  gap: 10px;
+}
+.leitura__itens strong { display: block; }
+.leitura__itens span {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+@media (min-width: 900px) {
+  .leitura { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
+  .leitura__atributos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- chat: mensagem, fio do dia, aviso na tela e contador (F18.3) ---------- */
+
+/* Cada mensagem: o ícone e o nome de quem fala, e o balão com o texto e a hora. */
+.msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* Mensagem seguida da mesma pessoa: sem o ícone e sem o nome, alinhada com a de cima. */
+.msg--segue { margin-top: 0; }
+.msg--outro.msg--segue { padding-left: 48px; }
+.msg--propria { justify-content: flex-end; }
+.msg__icone {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-radius: var(--raio-pequeno);
+}
+.msg__icone--morto {
+  border-color: var(--texto-suave);
+  filter: grayscale(1) brightness(0.8);
+}
+/* O mestre não tem personagem: o ícone dele é a estrela polar. */
+.msg__icone--mestre {
+  display: grid;
+  place-items: center;
+  border-color: var(--fio-ouro);
+  background: rgba(12, 10, 29, 0.82);
+}
+.msg__icone--mestre img {
+  width: 32px;
+  height: 32px;
+}
+.msg__corpo {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+  max-width: min(100%, 34rem);
+}
+.msg--propria .msg__corpo {
+  justify-items: end;
+  max-width: min(88%, 34rem);
+}
+.msg__de {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font: 600 0.8125rem/1.3 var(--fonte-texto);
+  color: var(--lua-300);
+}
+.msg--mestre .msg__de { color: var(--sol-300); }
+.msg__de .pilula {
+  padding: 0 8px 0 4px;
+  font-size: 0.75rem;
+}
+.msg__balao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 4px 14px 14px 14px;
+  background: rgba(33, 26, 70, 0.8);
+}
+.msg--segue .msg__balao { border-radius: 14px; }
+/* As mensagens de quem olha: à direita, em lilás. */
+.msg--propria .msg__balao {
+  border-radius: 14px 4px 14px 14px;
+  border-color: rgba(196, 181, 255, 0.5);
+  background: rgba(139, 108, 255, 0.26);
+}
+.msg--propria.msg--segue .msg__balao { border-radius: 14px; }
+/* O mestre, em dourado, para diferenciar de relance. */
+.msg--mestre .msg__balao {
+  border-color: var(--fio-ouro);
+  background: rgba(245, 166, 35, 0.1);
+}
+.msg__texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.msg__hora {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+/* Fio que separa os dias: o histórico guarda 2 dias. */
+.chat__dia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+.chat__dia::before,
+.chat__dia::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--borda);
+}
+
+/* Aviso de mensagem nova, com o app aberto em outra aba: o corpo inteiro leva ao Chat. */
+.aviso-chat {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-left: 4px solid var(--lua-300);
+  border-radius: var(--raio-medio);
+  background: rgba(22, 18, 51, 0.97);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.aviso-chat[hidden] { display: none; }
+.aviso-chat--mestre { border-left-color: var(--sol-500); }
+.aviso-chat__abrir {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 4px 8px 10px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.aviso-chat__texto {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.aviso-chat__nome {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--lua-300);
+}
+.aviso-chat--mestre .aviso-chat__nome { color: var(--sol-300); }
+.aviso-chat__comeco {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.aviso-chat__fechar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.aviso-chat__abrir:focus-visible,
+.aviso-chat__fechar:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -3px;
+}
+/* No lugar em que aparece: acima do menu no celular, no canto de baixo no computador. */
+.aviso-chat--fixo {
+  position: fixed;
+  z-index: 6;
+  right: 12px;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  left: 12px;
+  animation: aviso-chat-entra 250ms ease-out;
+}
+@keyframes aviso-chat-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (min-width: 900px) {
+  .aviso-chat--fixo {
+    right: 24px;
+    bottom: 24px;
+    left: auto;
+    width: 380px;
+  }
+}
+html[data-sobrio='true'] .aviso-chat--fixo { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .aviso-chat--fixo { animation: none; }
+}
+
+/* Contador de não lidas no ícone do Chat (o app já tem; passa de 9, mostra 9+). */
+.nav-icone {
+  position: relative;
+  display: grid;
+}
+.nav-selo {
+  position: absolute;
+  top: -5px;
+  left: 14px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--perigo);
+  color: var(--noite-950);
+  font: 700 0.6875rem/18px var(--fonte-texto);
+  text-align: center;
+}
+.nav-item { position: relative; }
+@media (min-width: 900px) {
+  /* No menu lateral o contador vai para o fim da linha, longe do nome. */
+  .lateral .nav-icone { position: static; }
+  .lateral .nav-selo {
+    top: 50%;
+    right: 12px;
+    left: auto;
+    transform: translateY(-50%);
+  }
+}
+
+/* Desenho do popup do celular. Quem desenha de verdade é o sistema do aparelho. */
+.popup-celular {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(244, 240, 255, 0.12);
+  color: var(--texto);
+}
+.popup-celular > img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.popup-celular__app {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+.popup-celular__titulo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.popup-celular__corpo { font-size: 0.875rem; }
+
+/* ---------- chave de liga e desliga (F18.1) ---------- */
+
+/* Vale na hora, sem botão de salvar. A linha inteira é o alvo do toque. O estado aparece na
+   posição da bolinha, e não só na cor. */
+.chave {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--alvo-toque);
+  padding: 8px 0;
+  cursor: pointer;
+}
+.chave__texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.chave__nome {
+  font: 600 1rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+}
+.chave__ajuda {
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+/* A caixa de verdade fica invisível por cima do trilho: o teclado e o leitor de tela usam ela. */
+.chave__entrada {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  transform: translateY(-50%);
+  opacity: 0;
+  cursor: inherit;
+}
+.chave__trilho {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: rgba(12, 10, 29, 0.7);
+  transition: background-color 150ms, border-color 150ms;
+}
+.chave__trilho::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--texto-suave);
+  transition: transform 150ms, background-color 150ms;
+}
+.chave__entrada:checked + .chave__trilho {
+  border-color: var(--fio-ouro);
+  background: var(--botao-fundo);
+  box-shadow: var(--botao-brilho);
+}
+.chave__entrada:checked + .chave__trilho::after {
+  transform: translateX(22px);
+  background: var(--sol-300);
+}
+.chave__entrada:focus-visible + .chave__trilho {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+/* Chave que não pode ser usada agora: continua no caminho do teclado, para a explicação ser lida. */
+.chave--parada { cursor: not-allowed; }
+.chave--parada .chave__nome { color: var(--texto-suave); }
+.chave--parada .chave__trilho { opacity: 0.45; }
+@media (prefers-reduced-motion: reduce) {
+  .chave__trilho,
+  .chave__trilho::after { transition: none; }
+}
+
+/* ---------- cartão "Próxima sessão" (F18.1) ---------- */
+
+/* No alto da Ficha do jogador: o título, a data e a hora da próxima sessão avisada. */
+.proxima {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-left: 3px solid var(--sol-500);
+  border-radius: var(--raio-medio);
+  background: rgba(22, 18, 51, 0.9);
+}
+.proxima[hidden] { display: none; }
+.proxima__icone {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.proxima__texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.proxima__rotulo {
+  font: 600 0.75rem/1.3 var(--fonte-texto);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.proxima__titulo {
+  font: 600 1rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+.proxima__quando {
+  font-size: 0.875rem;
+  color: var(--sol-300);
+}
+/* No dia da sessão o cartão acende. */
+.proxima--hoje {
+  border-color: var(--fio-ouro);
+  box-shadow: var(--botao-brilho);
+}
+.proxima--hoje .proxima__quando { font-weight: 600; }
+
+/* O popup do celular dentro de um diálogo de confirmação: mostra o texto exato que vai sair. */
+.dialogo__caixa .popup-celular { margin-bottom: 12px; }
+.dialogo__caixa .popup-celular p { margin-bottom: 0; }
+.popup-celular__titulo,
+.popup-celular__corpo { overflow-wrap: anywhere; }
+
+/* Trecho da tela que o modelo não desenha (continua como hoje). Não faz parte da tela. */
+.nao-desenhado {
+  padding: 8px 12px;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-medio);
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- notas do modelo: não fazem parte da tela ---------- */
+
+.notas-modelo {
+  padding: 14px 16px;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-medio);
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.notas-modelo h2 {
+  margin-bottom: 8px;
+  font: 600 0.875rem/1.3 var(--fonte-texto);
+  color: var(--texto);
+}
+.notas-modelo ul {
+  display: grid;
+  gap: 6px;
+}
+.notas-modelo strong { color: var(--texto); }
+
+/* ---------- modo sóbrio e pouco movimento ---------- */
+
+/* O modo sóbrio tira a arte e deixa cor, letra e medidas (abra a página com #sobrio). */
+html[data-sobrio='true'] .ceu { background: var(--fundo); }
+html[data-sobrio='true'] .ceu__cadente { display: none; }
+html[data-sobrio='true'] .cena {
+  height: auto;
+  padding-top: 24px;
+}
+html[data-sobrio='true'] .cena__arte,
+html[data-sobrio='true'] .cena__aviso,
+html[data-sobrio='true'] .cena-canto { display: none; }
+html[data-sobrio='true'] .ceu::before,
+html[data-sobrio='true'] .ceu::after,
+html[data-sobrio='true'] .ceu > i,
+html[data-sobrio='true'] .titulo::before,
+html[data-sobrio='true'] .botao--estrela::before,
+html[data-sobrio='true'] .so-com-arte { display: none; }
+.so-sem-arte { display: none; }
+html[data-sobrio='true'] .so-sem-arte { display: inline-flex; }
+html[data-sobrio='true'] .moldura {
+  border: 1px solid var(--moldura-borda);
+  border-image: none;
+  border-radius: var(--moldura-raio);
+  padding: 23px 23px 25px;
+}
+html[data-sobrio='true'] .frasco__tras,
+html[data-sobrio='true'] .frasco__frente { animation: none; }
+/* Sem o estandarte, a facção vira texto e o cabeçalho sobe. */
+html[data-sobrio='true'] .cabecalho { margin-top: 16px; }
+html[data-sobrio='true'] .cabecalho__identidade { padding-right: 0; }
+html[data-sobrio='true'] .cabecalho .ajuste { margin-right: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ceu__cadente { display: none; }
+  .ceu::after,
+  .ceu > i,
+  .frasco__tras,
+  .frasco__frente { animation: none; }
+  .frasco__nivel { transition: none; }
+}
