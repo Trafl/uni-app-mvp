@@ -750,7 +750,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.5** Energia em movimento (item 4a).
   - *Escopo:* só CSS, sem lib. Cada planeta gira em volta do centro com período próprio (os de dentro mais rápidos), a galáxia gira mais rápido, o núcleo "respira", a órbita acesa ganha um traço de luz e o planeta novo entra com um brilho curto. Muda a decisão da F16.1, que deixava órbitas e planetas parados.
-  - *Situação:* modelo feito em 23/12/2026, em `design/modelos/energia.html` (montado por `gera_energia.py` em cima do desenho real da galáxia): planetas em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s. Espera a aprovação do dono. Nada mudou no app.
+  - *Situação:* modelo aprovado pelo dono em 26/12/2026, em `design/modelos/energia.html` (montado por `gera_energia.py` em cima do desenho real da galáxia): planetas em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s. Esses tempos são a referência da implementação. Nada mudou no app.
   - *Pronto quando:* os planetas e a galáxia se movem na ficha; com "reduzir movimento" o desenho é idêntico ao de hoje; o texto acessível não muda; 390 px sem rolagem; o E2E `energiaGalaxia.spec.ts` continua passando.
 
 - [ ] **F16.6** Vida, Estamina e PM como líquido, no anel (item 5).
@@ -778,7 +778,7 @@ Pedido do dono em 20/12/2026.
 
 - [ ] **F16.11** Cores de energia: a galáxia como núcleo do personagem (item 4b).
   - *Escopo:* três campos de cor em `ficha_sistema` (código hexadecimal, conferido pelo banco; vazios dão a galáxia de hoje): núcleo, braços e brilho. No painel de Energia da ficha de PC, três seletores com o desenho mudando ao vivo e "Voltar ao padrão". Cor escura demais é clareada só no desenho. Com cores próprias, a polaridade muda só o sentido do giro. Versões e backup levam as cores.
-  - *Situação:* os três seletores, os atalhos e o "Voltar ao padrão" estão no modelo da F16.5 (`design/modelos/energia.html`), feito em 23/12/2026. Espera a aprovação do dono. Nada mudou no app nem no banco.
+  - *Situação:* os três seletores, os atalhos e o "Voltar ao padrão" estão no modelo da F16.5 (`design/modelos/energia.html`), aprovado pelo dono em 26/12/2026. No modelo, a conta que clareia a cor escura é só um exemplo; a definitiva é desta tarefa. Nada mudou no app nem no banco.
   - *Pronto quando:* o dono de um PC escolhe até 3 cores e a galáxia muda na hora; a escolha fica guardada e volta ao reabrir; dois PCs com cores diferentes têm galáxias diferentes; nenhuma escolha deixa a galáxia invisível.
 
 ## F17. Conteúdo da ficha

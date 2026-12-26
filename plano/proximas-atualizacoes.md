@@ -216,7 +216,7 @@ O modo sóbrio continua desligando ornamentos e movimento.
 
 **Falta decidir:** nada. A velocidade fica "visível mas calma" e se ajusta com o dono vendo.
 
-**Modelo (23/12/2026):** `design/modelos/energia.html`, com os tempos do exemplo acima, a galáxia em 75 s por volta e o núcleo respirando a cada 5 s. Espera a aprovação do dono.
+**Modelo, aprovado pelo dono em 26/12/2026:** `design/modelos/energia.html`, com os tempos do exemplo acima (20, 32, 48, 70 e 100 s por volta), a galáxia em 75 s por volta e o núcleo respirando a cada 5 s. Com a aprovação, esses tempos são a referência da implementação.
 
 ---
 
@@ -244,7 +244,7 @@ O modo sóbrio continua desligando ornamentos e movimento.
 
 **Esforço:** M (uma migração, seletores, testes).
 
-**Modelo (23/12/2026):** os seletores, os atalhos e o "Voltar ao padrão" estão em `design/modelos/energia.html`, no mesmo painel da energia em movimento. Espera a aprovação do dono.
+**Modelo, aprovado pelo dono em 26/12/2026:** os seletores, os atalhos (Sol, Lua, Vida e Mar) e o "Voltar ao padrão" estão em `design/modelos/energia.html`, no mesmo painel da energia em movimento. No modelo, a conta que clareia a cor escura é só um exemplo: a definitiva é da implementação.
 
 ---
 
@@ -935,7 +935,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
-2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) está pronto e espera a sua aprovação. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. O do Chat (`design/modelos/chat.html`) foi aprovado em 24/12/2026, com as escolhas listadas no item 15. Os de Notificações (`design/modelos/notificacoes.html` e `design/modelos/notificacoes-mestre.html`) foram aprovados em 25/12/2026, com as escolhas listadas no item 14; o campo do lembrete editável foi confirmado em 26/12/2026.
+2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) foi aprovado em 26/12/2026. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. O do Chat (`design/modelos/chat.html`) foi aprovado em 24/12/2026, com as escolhas listadas no item 15. Os de Notificações (`design/modelos/notificacoes.html` e `design/modelos/notificacoes-mestre.html`) foram aprovados em 25/12/2026, com as escolhas listadas no item 14; o campo do lembrete editável foi confirmado em 26/12/2026. Com isso, todos os modelos combinados estão aprovados.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
 4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
