@@ -1,6 +1,6 @@
 # Próximas atualizações do UniPolaris
 
-Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. **Em 23/12/2026 o dono avisou que as regras dos cálculos automáticos estão sendo revisadas pelo mestre e que vem um documento com as correções: os itens 17 e 19 esperam por ele.** Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
+Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodadas, a última em 22/12/2026)**. Este documento só anota e planeja: nada do app mudou. **Em 26/12/2026 chegou o documento do mestre com as regras dos cálculos (o Códice, versão dos jogadores) e, no mesmo dia, as respostas dele às dúvidas que sobraram: os itens 17 e 19 foram refeitos com isso.** Cada item diz o que foi decidido, onde está no código hoje, como fazer, quando está pronto e o esforço.
 
 - Pesquisa de interface e direção visual: [`design/pesquisa-ui-ux.md`](../design/pesquisa-ui-ux.md).
 - Imagens que o dono mandou como referência: [`design/referencias/`](../design/referencias/).
@@ -24,15 +24,16 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodad
 | 8 | Markdown com Editar / Visualizar | F16.9 | M | Não | |
 | 9 | Tirar o castelo e o planeta do cabeçalho | F16.10 | P | Não | |
 | 10 | PC não vê a própria ameaça | F17.2 | P | Não | |
-| 11 | Familiares (antes "Pets"): quem está ligado ao personagem | F17.3 | M a G | Sim | Depois do 12, do 13 e do 18. O familiar é um NPC com vínculo, sem tipo novo. Só o mestre edita a ficha dele |
+| 11 | Familiares (antes "Pets"): quem está ligado ao personagem | F17.3 | M a G | Sim | Depois do 12, do 13 e do 18. O familiar é um NPC com vínculo, sem tipo novo. Um PC também pode ser ligado. Só o mestre edita a ficha do familiar NPC. Revisado pelo mestre em 26/12; os pedidos novos são a F17.10, já com as regras dele e com o modelo aprovado em 26/12 |
 | 12 | Campo Raça (texto livre) | F17.4 | P a M | Sim | Liberado: a F12.7, que mexia na importação, entrou em `develop` em 23/12 |
 | 13 | Apagar itens e equipamentos | F17.5 | M | Sim | Cria o diálogo de confirmação |
 | 14 | Notificações no celular: sessão marcada e lembrete | F18.1 e F18.2 | M + M | Sim | Novo (22/12). Separadas do chat |
 | 15 | Chat com o nome do personagem, aviso na tela e histórico de 2 dias | F18.3 | P a M | Não | Novo (22/12) |
 | 16 | Jogador não vê o próprio PC na aba Personagens | F17.6 | P | Não | Novo (22/12). Mesma lista do item 2 |
-| 17 | Botão "Cálculos": a cola das contas da ficha | F17.7 | M | Não | Proposta aprovada em 22/12. Traz de volta a Cola de mesa, que sumiu da tela. **Espera o documento de correções das regras** |
+| 17 | Botão "Cálculos": a cola das contas da ficha | F17.7 | M | Não | Proposta aprovada em 22/12. Traz de volta a Cola de mesa, que sumiu da tela. Entra depois do item 19, já com as regras do Códice |
 | 18 | Busca e paginação em todas as listas e seletores de personagens | F17.8 | P a M | Não | Novo (22/12). Revisão pedida pelo dono |
-| 19 | Corrigir duas regras: custo de Estamina das ações e PM da classe Mágica | F17.9 | P | Não | **Em espera (23/12):** o mestre está revisando as regras, e vem um documento com as correções. O item vale como mapa de onde cada regra mora |
+| 19 | Corrigir as regras de cálculo pelo Códice | F17.9 | G | Sim | Refeito em 26/12 com o documento e as respostas do mestre. Muda Estamina, PM, reduções, carga, velocidade e custos; o teto e o excedente de PM passam a ser calculados. As regras estão fechadas |
+| 20 | Origem de cada modificador em destaque na ficha | F17.11 | M | Não | Novo (26/12). A pílula com a origem, de que o dono gostou no modelo dos Familiares, passa a valer para equipamento, maestria e bônus manual. Modelo aprovado em 26/12/2026 (`design/modelos/ficha-origens.html`) |
 
 ## O que o dono decidiu
 
@@ -41,20 +42,21 @@ Pedidos do dono em 21 e 22/12/2026, **revisados com as respostas dele (dez rodad
 | 1 | O ícone junta o Sol e a Lua do app: "aqui é UniPolaris". O caminho dos 3 rascunhos está aprovado. Em 23/12/2026 o dono escolheu o **Abraço**, com o Sol maior. |
 | 2 | Arquivado e morto são a mesma coisa. O morto ainda aparece como vivo e confunde os jogadores: quer uma aba só de arquivados. O botão continua "Marcar como morto". A ficha de um morto ganha uma marca visual, como uma caveira. Ao arquivar, o mestre responde na hora se tira os itens. **Precisa existir a opção de desarquivar.** Ao apagar um arquivado, os itens voltam ao armazém. |
 | 3 | Direção visual aprovada, em pixel art, viva e com artes, como o exemplo enviado. |
-| 4 | Os planetas podem girar. A galáxia é o núcleo de energia do personagem. As cores são livres, até 3, podendo repetir; o sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC; NPC e familiar ficam com as cores padrão. |
+| 4 | Os planetas podem girar. A galáxia é o núcleo de energia do personagem. As cores são livres, até 3, podendo repetir; o sistema guarda o código de cada cor e a tela monta o desenho. A forma é a padrão. A polaridade diferente inverte o giro. Por enquanto a cor de energia fica no próprio PC; NPC e familiar ficam com as cores padrão. Em 26/12/2026 o mestre pediu cores próprias também para o familiar, no mesmo esquema (item 11, segunda entrega). |
 | 5 | Quer o líquido. Fica no anel por enquanto. |
 | 6 | Fundos em pixel art, como o exemplo, que foi feito numa IA gratuita (Claude ou GPT). As cenas podem mudar com a era. |
 | 8 | Padrão do Obsidian: um botão para editar e outro para visualizar. |
 | 9 | A "lua" é o desenho que aparece ao lado dos anéis de Vida, Estamina e PM. |
-| 11 | **A aba se chama "Familiares", não "Pets":** a palavra diz mais sobre a relação do PC com quem está ligado a ele. O dono gostou da leitura do familiar na temática do jogo. O familiar é outro ser, como outro NPC: tem vida, objetivos e atributos próprios. **Há um medidor de afinidade entre o personagem e o familiar,** porque nem sempre os dois se dão bem; o dono aprovou o medidor como proposto. **Um NPC pode ser ligado a outro personagem da mesma forma,** por exemplo por um pacto. **O familiar aparece nos links,** porque pode ser alguém que participa da Lore, como um dragão famoso. Só o mestre tem a lista de todos os familiares, e é ele quem liga. PC e NPC podem ter familiar, e mais de um. **Só o mestre altera a ficha do familiar** (revisto em 22/12/2026, por segurança): o jogador do PC ligado **lê a ficha** e usa **o atalho de Vida, Estamina e PM**, por causa da dinâmica da mesa, e só isso. **Os outros jogadores veem um familiar como veem qualquer NPC.** **Quem já é familiar não tem familiares.** O jogador continua ajustando a afinidade, que fica nas Relações do PC. O jogador vê os itens do familiar, mas só o mestre mexe neles. As Versões do familiar ficam só com o mestre. O familiar tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. O jogador vê os familiares numa aba "Familiares" no menu da ficha, com o atalho para descontar Vida, Estamina e PM. |
+| 11 | **A aba se chama "Familiares", não "Pets":** a palavra diz mais sobre a relação do PC com quem está ligado a ele. O dono gostou da leitura do familiar na temática do jogo. O familiar é outro ser, como outro NPC: tem vida, objetivos e atributos próprios. **Há um medidor de afinidade entre o personagem e o familiar,** porque nem sempre os dois se dão bem; o dono aprovou o medidor como proposto. **Um NPC pode ser ligado a outro personagem da mesma forma,** por exemplo por um pacto. **O familiar aparece nos links,** porque pode ser alguém que participa da Lore, como um dragão famoso. Só o mestre tem a lista de todos os familiares, e é ele quem liga. PC e NPC podem ter familiar, e mais de um. **Só o mestre altera a ficha do familiar** (revisto em 22/12/2026, por segurança): o jogador do PC ligado **lê a ficha** e usa **o atalho de Vida, Estamina e PM**, por causa da dinâmica da mesa, e só isso. **Os outros jogadores veem um familiar como veem qualquer NPC.** **Um familiar pode ter os próprios familiares** (o dono abriu em 26/12/2026, a pedido do mestre; em 22/12 a regra era a contrária), e o vínculo só não pode fechar um círculo. **Só o mestre muda a afinidade com o familiar** (decisão de 26/12/2026; antes o jogador também ajustava). Ela continua guardada nas Relações do PC. O jogador vê os itens do familiar, mas só o mestre mexe neles. As Versões do familiar ficam só com o mestre. O familiar tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões. O jogador vê os familiares numa aba "Familiares" no menu da ficha, com o atalho para descontar Vida, Estamina e PM. **O mestre revisou as regras em 26/12/2026** e confirmou as da primeira entrega. Pediu quatro coisas novas: bônus de afinidade em ações conjuntas, divisão de status entre o familiar e quem ele acompanha, cores de energia próprias para o familiar e aviso no celular. Pediu também para deixar aberto se um familiar pode ter familiares, e o dono abriu no mesmo dia (item 11). **As regras da segunda entrega chegaram em 26/12/2026:** a divisão de status é uma porcentagem que o mestre informa em cada vínculo (com 20%, o app calcula 20% dos status de quem o familiar acompanha e passa para o familiar, ou o contrário); a afinidade dá, a cada dois níveis, 1,5% de dano em habilidades conjuntas e 2% sobre os multiplicadores de dano e de defesa em combate juntos. Os dois crescem com a afinidade, e os bônus de familiares diferentes não somam: vale o de um só (mestre, 26/12/2026). **Todo bônus que vem de um familiar aparece na ficha com a origem em destaque.** **Um PC também pode ser ligado como familiar:** o controle forçado é narrativa do jogo, e no app é um vínculo normal. **Respostas do dono no mesmo dia:** Vida, Estamina e PM também podem entrar na divisão, por opção em cada vínculo; a porcentagem sai do valor base de cada atributo; quem cede não perde; a CON recebida pode aumentar Vida e Estamina; o que cada familiar aumenta aparece marcado na ficha, como um bônus manual; o jogador do personagem a quem um PC está ligado tem acesso à ficha dele, como num pacto forçado. **Pedido do dono depois de ver o modelo (26/12/2026):** em cada vínculo o mestre escolhe o que entra na divisão, entre qualquer atributo e qualquer status (Vida, Estamina e PM), no lugar das duas opções fixas. |
 | 12 | Raça é texto livre. |
 | 13 | O jogador pode ativar, inativar ou apagar o próprio item. Quando ele apaga, o item vai para o armazém, e ele pode pegar de volta. O mestre não precisa de aviso. |
 | 14 | Notificações de popup no celular, **separadas do chat** (são coisas diferentes). O guia de aventura é só do mestre. O mestre **escolhe** se avisa ou não os jogadores de uma sessão; quem é avisado recebe o título da sessão (o título do guia), a data e a hora, e nada do conteúdo. **A data do guia passa a ser opcional.** Lembrete automático antes da hora marcada, **no tempo que o mestre escolher para cada sessão**, em número de horas (6, se ele não mexer; decisão de 25/12/2026, antes era fixo em 6 horas). Cartão "Próxima sessão" no app: pode ser. Em Sistema, cada usuário configura quais notificações quer receber. |
 | 15 | O chat mostra o **nome do personagem** de cada jogador, no lugar do e-mail, e o mestre aparece como "Mestre". As mensagens guardadas no aparelho são apagadas depois de **2 dias**, para não ocupar a memória do celular. O dono perguntou se o chat também pode ter notificação de popup, e se dá para resolver pela CLI do Supabase. |
 | 16 | O jogador não deve ver o próprio personagem na aba Personagens. |
-| 17 | Um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **Proposta aprovada em 22/12/2026.** Das três regras em dúvida, o dono respondeu duas (linha 19); na terceira, a dos níveis depois de um reset, falta confirmar o número. |
+| 17 | Um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **Proposta aprovada em 22/12/2026.** As três regras que estavam em dúvida foram fechadas pelo Códice em 26/12/2026 (linha 19). |
 | 18 | Revisar as listas de NPCs e os lugares onde se liga um personagem a outro, e ver se todos têm barra de busca e paginação. **A aba Contas ganha a lista das contas cadastradas.** |
-| 19 | **Custo de Estamina das ações: vale a ficha V2, 100, 140 e 90.** **PM da classe Mágica: 4 por nível, contando o primeiro.** Sobre os níveis depois de um reset, o dono indicou que a Estamina e o PM deveriam contar os de todos os ciclos, como a Vida. **Em 23/12/2026 o dono avisou que o mestre está revisando as regras dos cálculos automáticos e que vai acrescentar um documento com as correções;** as regras deste plano esperam esse documento. |
+| 19 | **Vale o Códice (documento do mestre, recebido em 26/12/2026), com as respostas dele do mesmo dia.** A Estamina não sobe por nível: base + 8 por ponto de CON + 500 por reset. PM da classe Mágica: base de 600 + INT + VON + 4 por nível **acima do 1º**, como diz o Códice e como fecha a ficha original do Luca; a resposta de 22/12 ("contando o primeiro") fica sem efeito. PM da classe Física: o maior entre INT + VON e 300. Custo de Estamina: 100, 140 e 90, mais 50 para defesa ou esquiva. **Os passivos contam só centenas fechadas,** nada proporcional. Reduções de dano: 0,5% a cada 100, com teto de 60% (física, na classe Física) e de 40% (mágica, na classe Mágica). Níveis de reset: 150, 300, 450, 600, 750, 900 e 999. **O multiplicador é ×130, nunca ×1,30.** Bônus temporário de CON não altera Vida nem Estamina, a não ser no equipamento marcado para isso. As bases novas valem para fichas novas. **Os níveis dos ciclos anteriores ficam na base, como no Códice.** Nas fichas que já existem, a Vida base é a do cálculo reverso, e a Vida não muda. **A Estamina é a do Códice para todos** (base 600 ou 300, conforme a classe), para ficar equivalente e justa, e por isso muda. A base de PM é 600 na classe Mágica; na Física vale o piso do Códice, o maior entre INT + VON e 300 (o dono mandou seguir o Códice em 26/12/2026). O app passa a calcular o teto de PM e o bônus do excedente; o bônus de sacrifício de maestria fica de fora. |
+| 20 | O aviso de onde veio cada valor a mais, de que o dono gostou no modelo dos Familiares (a pílula "+4 de Brasa"), vale para tudo o que modifica ou dá atributos: equipamentos, maestrias e o resto. **Pedido em 26/12/2026.** |
 
 ## Suposições adotadas (corrija se alguma estiver errada)
 
@@ -67,15 +69,16 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 - **8:** o campo abre em Visualizar quando já tem texto e em Editar quando está vazio.
 - **9:** o desenho sai nas duas eras (o castelo da medieval e o planeta com anel da cósmica).
 - **10:** some só o nível e a cor de ameaça do próprio PC; o número "Poder total" continua.
-- **11:** o familiar é um NPC com vínculo, e não um tipo novo de personagem (o motivo está no item). Só o mestre cria, liga, desfaz e apaga. Só NPC pode ser ligado, a um PC ou a outro NPC, a um só por vez. O medidor é um só, de 1 a 10, e o mestre é avisado quando o jogador muda. O jogador do PC ligado lê tudo da ficha do familiar, menos as Notas do mestre. O atalho só funciona com o PC vivo. Se o PC morre, o familiar continua ligado a ele, só para leitura; se o PC é apagado, o familiar volta a ser um NPC comum. O familiar não fala no chat. A aba "Familiares" da ficha só aparece quando o personagem tem familiar.
-- **12:** Raça vale para PC, NPC e familiar, aparece como pílula ao lado da Classe e não dá bônus.
+- **11:** o familiar é um NPC com vínculo, e não um tipo novo de personagem (o motivo está no item). Só o mestre cria, liga, desfaz e apaga. NPC ou PC pode ser ligado (até 26/12/2026, só NPC), a um PC ou a um NPC, a um só por vez. O medidor é um só, de 1 a 10, e só o mestre muda (decisão de 26/12/2026; antes o jogador também mudava, com aviso ao mestre). O jogador do PC ligado lê tudo da ficha do familiar, menos as Notas do mestre. O atalho só funciona com o PC vivo. Se o PC morre, o familiar continua ligado a ele, só para leitura; se o PC é apagado, o familiar volta a ser um NPC comum. O familiar não fala no chat. A aba "Familiares" da ficha só aparece quando o personagem tem familiar. **Confirmado pelo mestre em 26/12/2026:** cada familiar fica ligado a um personagem por vez, sem limite de familiares por personagem; o atalho só funciona com o PC vivo; o familiar continua ligado ao PC morto até o mestre desfazer o vínculo ou a ficha ser apagada; o familiar não fala no chat, porque o mestre fala por ele. Continua como suposição só a aba aparecer quando há familiar. **Suposição nova (26/12/2026):** o jogador não ganha a aba Familiares na ficha do familiar; os familiares de um familiar ele vê como qualquer NPC, pelo que o mestre liberar. **Segunda entrega, respondido pelo dono em 26/12/2026:** a divisão vale para os atributos e, por opção em cada vínculo, também para Vida, Estamina e PM; a porcentagem sai do valor base de cada atributo, sem equipamento e sem bônus; quem cede não perde nada; a CON recebida pode aumentar Vida e Estamina. **Continuam como suposição:** a CON recebida não muda a Vida nem a Estamina sozinha, como manda o Códice para bônus, e quando o vínculo deve aumentar os dois o mestre marca Vida e Estamina no que divide (leitura do plano, depois que o dono trocou as duas opções pela escolha do que divide); a porcentagem é uma só para o vínculo, e não uma para cada atributo; em Vida, Estamina e PM a porcentagem sai do máximo próprio de quem dá; o que foi recebido não é repassado; o sentido da divisão é escolhido em cada vínculo (o familiar recebe, o familiar dá, ou os dois); o app mostra os bônus de afinidade e não os soma sozinho, porque não sabe quando a habilidade é conjunta nem quando os dois lutam juntos; com dois familiares no combate, quem diz qual bônus vale é o mestre, na mesa. **Confirmado em 26/12/2026:** Vida, Estamina e PM nascem fora da divisão (dono; ele respondeu quando eram duas opções, e continua valendo com a escolha do que divide); os 2% dos multiplicadores crescem a cada dois níveis de afinidade, como o 1,5%, e os bônus de familiares diferentes não somam (mestre). **PC ligado como familiar (26/12/2026):** ele continua sendo PC, e o jogador dele continua editando a ficha; o jogador do personagem a quem ele está ligado lê a ficha inteira, com as Anotações, e usa o atalho, como em qualquer familiar. Na linha da Relação com um familiar, o jogador não muda a afinidade nem apaga a linha; a nota ele continua mudando.
+- **12:** Raça vale para PC, NPC e familiar, aparece como pílula ao lado da Classe e não dá bônus sozinha. Quando a raça dá bônus (em 26/12/2026 o mestre citou um familiar que tem e outro que não), ele lança como bônus manual, com a nota.
 - **13:** o mestre apaga de vez no armazém; um equipamento ativo pode ser apagado direto, com aviso de que os efeitos deixam de valer.
 - **14:** o guia ganha um campo de hora, também opcional. O lembrete só sai para a sessão que o mestre escolheu avisar. As preferências valem por usuário; ligar o recebimento é por aparelho, e começa desligado, porque depende da permissão do celular. As chaves de cada assunto começam ligadas, e cada um desliga o que não quer. O mestre não recebe os avisos de sessão.
 - **15:** a notificação do chat diz quem enviou, sem o texto da mensagem. Quem não tem personagem vivo aparece com o nome do último personagem. Os 2 dias contam da hora em que a mensagem foi enviada. Na atualização, as mensagens antigas, que só têm o e-mail, são apagadas de uma vez.
 - **16:** vale só para a lista de Personagens. O PC morto do próprio jogador continua na aba Arquivados, que é onde ele revê a ficha antiga.
-- **17:** só o mestre vê o botão, em toda ficha (PC, NPC e, depois, familiar). A cola mostra a regra como está no código hoje.
+- **17:** só o mestre vê o botão, em toda ficha (PC, NPC e, depois, familiar). A cola mostra as regras do Códice, que o item 19 leva para o código.
 - **18:** a busca continua por nome, com 20 por página. Na lista de relações da ficha, o campo de busca só aparece com mais de 8 relações. A lista da aba Contas mostra o e-mail de cada conta e busca por ele.
-- **19:** o PM atual de quem tem valor gravado não muda sozinho. A ação puramente mágica continua custando 0. Se os níveis de todos os ciclos passarem a contar, o primeiro nível do PM da classe Mágica conta uma vez só, e não uma vez por ciclo.
+- **19:** a Estamina base de toda ficha que já existe, de jogador ou de NPC, passa a ser a do Códice, conforme a classe; o campo continua editável, para o mestre ajustar um NPC. Toda ficha de classe Mágica recebe a base de PM de 600, sem os níveis dos ciclos anteriores: é o que mantém o PM das fichas originais do Luca e do Thorne. O equipamento que já existe começa sem a marca, então a CON dele deixa de aumentar a Vida até o mestre marcar. INT e VON vindos de equipamento continuam contando para o PM (o Códice só fala da CON). A redução mágica tira a média de INT e VON e só então conta as centenas fechadas. O bônus do excedente conta a cada 5% completos do teto. As reduções sem teto próprio não são cortadas. Um valor atual gravado acima do máximo novo aparece no máximo. A ação puramente mágica continua custando 0.
+- **20:** a pílula mostra a origem que o app já conhece: o nome do item, a nota do bônus manual, o nome da maestria e o nome do familiar. O app não tem bônus de raça calculado; quando a raça dá bônus, ele entra como bônus manual, e a nota é a origem. As parcelas da própria conta (base, nível, CON, reset) continuam em texto. Quem não pode ver um item de um NPC não lê o nome dele na pílula.
 
 ## Ordem sugerida
 
@@ -85,7 +88,7 @@ Pontos que o dono não respondeu; o plano segue com a opção mais simples.
 4. **Visual:** 8 (markdown), 5 (líquido), 4a (energia em movimento), 3 e 6 (rascunho da Ficha, céu, cenas).
 5. **Grandes:** 4b (cores de energia) e 11 (familiares, depois do 12, do 13 e do 18).
 6. **Independente:** 18 (busca e paginação), a qualquer momento antes do 11, que usa o seletor com busca.
-7. **Em espera:** 19 (regras de cálculo) e 17 (cola de cálculos), até chegar o documento de correções do mestre. O 19 vem antes do 17, para a cola já nascer com os números certos.
+7. **Regras de cálculo:** 19 e depois 17. O documento do mestre chegou em 26/12/2026. O 19 vem antes, para a cola já nascer com os números certos. As regras foram fechadas com o mestre no mesmo dia. O 20 (origem dos modificadores) vem depois do 19 e pode ir junto do 17 ou do 11, que usam a mesma pílula.
 
 ---
 
@@ -430,8 +433,11 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - **Só o mestre altera a ficha do familiar** (revisto em 22/12/2026, por segurança). Antes o dono do PC também alterava.
 - O jogador do PC ligado **lê a ficha** do familiar e usa **o atalho de Vida, Estamina e PM**, por causa da dinâmica da mesa. Só isso.
 - Os outros jogadores veem um familiar como veem qualquer NPC: pelo que o mestre liberar.
-- **Quem já é familiar não tem familiares** (confirmado em 22/12/2026).
-- Confirmado em 22/12/2026: o jogador continua ajustando a afinidade; ele vê os itens do familiar, mas só o mestre mexe neles; as Versões do familiar ficam só com o mestre.
+- **Um familiar pode ter os próprios familiares** (decidido pelo dono em 26/12/2026, a pedido do mestre; em 22/12 a regra era a contrária). O vínculo só não pode fechar um círculo.
+- **Um PC também pode ser ligado como familiar** (decidido pelo dono em 26/12/2026). O controle forçado é narrativa do jogo; no app é um vínculo normal. O PC ligado continua sendo PC. O jogador do personagem a quem ele está ligado tem acesso à ficha dele, como em qualquer familiar.
+- **Segunda entrega (regras do mestre, 26/12/2026):** a divisão de status é uma porcentagem que o mestre informa em cada vínculo, sobre o que ele marcar no vínculo, entre qualquer atributo e Vida, Estamina e PM; a afinidade dá bônus a cada dois níveis. **Todo bônus que vem de um familiar aparece marcado na ficha, como um bônus manual** (pedido do dono).
+- **Só o mestre muda a afinidade com o familiar** (decidido pelo dono em 26/12/2026; em 22/12 o jogador também ajustava).
+- Confirmado em 22/12/2026: o jogador vê os itens do familiar, mas só o mestre mexe neles; as Versões do familiar ficam só com o mestre.
 - O familiar tem todos os atributos, energia, habilidades, nível, raça, retrato e ícone, e também itens, anotações e versões.
 - O jogador vê os familiares numa aba "Familiares" no menu da ficha, ao lado de Resumo, Habilidades, Itens e as outras, **com o atalho para descontar Vida, Estamina e PM do familiar**.
 
@@ -445,15 +451,15 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 2. **O centro é o vínculo, não a posse.** O app diz "ligado a Fulano" e "vínculo"; não diz "dono" nem "dar". O mestre **liga**, **passa o vínculo** para outro personagem e **desfaz o vínculo**.
 3. **O vínculo tem natureza e força.** A natureza é uma nota curta ("Pacto de sangue", "Irmão de criação"). A força é o medidor de afinidade, de 1 a 10, em corações.
 4. **O familiar tem vontade própria.** Tem a ficha dele e objetivos dele, e pode não se dar bem com o personagem. O que o jogador não deve saber, o mestre guarda nas Notas do mestre, que só ele lê.
-5. **Cada um tem os seus números.** Vida, Estamina e PM do familiar são dele, e não divididos com o personagem. O atalho no cartão resolve o uso em combate.
+5. **Cada um tem os seus números.** Vida, Estamina e PM do familiar são dele, e não divididos com o personagem. O atalho no cartão resolve o uso em combate. Alguns familiares vão dividir status com quem acompanham, por escolha do mestre (segunda entrega, abaixo).
 6. **Familiares não são Relações.** Relações são quem o personagem conhece. Familiares são quem anda com ele: o jogador lê a ficha deles e acompanha a Vida, a Estamina e o PM na mesa.
 7. **A palavra pede uma explicação curta.** No dia a dia, "familiares" quer dizer parentes. O "?" da aba define em uma linha: "Quem está ligado ao seu personagem e anda com ele. Cada um tem a própria ficha."
 
 **Mudança de desenho: o familiar é um NPC com vínculo, e não um tipo novo de personagem.**
 - Antes o plano criava um tipo só para o familiar, para as listas e as regras não se misturarem com as de NPC.
 - As respostas do dono mudam isso: um NPC que já existe pode ser ligado a alguém, e o familiar aparece nos links e na Lore como qualquer personagem. O que separa um familiar de um NPC é só o vínculo.
-- Então **familiar = NPC ligado a um personagem.** Ligar e desfazer é marcar e desmarcar o vínculo; nada é convertido.
-- **Já funciona sem mexer, porque o familiar é um NPC:** links por "/" e Lore, alvos de Relações, entrega de item pelo mestre e a liberação de partes da ficha aos jogadores. O backup e a importação já levam NPCs; falta só levarem o vínculo.
+- Então **familiar = NPC ligado a um personagem.** Ligar e desfazer é marcar e desmarcar o vínculo; nada é convertido. Desde 26/12/2026 um PC também pode ser ligado, pelo mesmo vínculo; ele continua sendo PC.
+- **Já funciona sem mexer, porque o familiar é um NPC:** links por "/" e Lore, alvos de Relações, entrega de item pelo mestre e a liberação de partes da ficha aos jogadores. O backup e a importação já levam NPCs; falta só levarem o vínculo. Como um familiar pode estar ligado a outro familiar, a importação cria todos os personagens antes de refazer os vínculos.
 - **O que muda de verdade:** o que o jogador do PC ligado pode fazer (ler a ficha inteira e usar o atalho) e onde o familiar aparece (aba do mestre e aba da ficha).
 
 **Onde está hoje:**
@@ -474,57 +480,149 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - **O medidor já é do PC:** a relação fica na ficha do personagem, e quem pode editar a ficha dele pode mudar a afinidade (`relacoes_escrever`, `20261212100300_rls.sql:195-198`).
 
 **Como fazer:**
-- **Banco:** uma coluna nova em `personagens`, `vinculado_a_id`, que aponta para o PC ou NPC a quem o NPC está ligado. Vazia = NPC comum. Sem tipo novo.
-- **Regras do vínculo:** só NPC pode ser ligado; a um PC ou a outro NPC; a um só por vez; nunca a si mesmo; quem já é familiar não tem familiares, e quem tem familiares não vira familiar. Só o mestre liga e desfaz: `proteger_campos_pc` passa a proteger o vínculo também.
-- **Aba do mestre:** uma quarta pílula em Fichas: **"PCs | NPCs | Familiares | Contas"**. "NPCs" mostra os que não têm vínculo; "Familiares", os ligados, com "ligado a Fulano". Ações: criar familiar (cria o NPC já ligado), **ligar** um NPC que já existe, **passar o vínculo** para outro, **desfazer o vínculo** (ele volta para a lista de NPCs) e apagar. A lista tem a busca e a paginação das outras, e a busca também acha pelo nome de quem o familiar está ligado. Para ligar um NPC que já existe e para passar o vínculo, o mestre escolhe o personagem num seletor com busca, e não numa lista suspensa (item 18).
+- **Banco:** uma coluna nova em `personagens`, `vinculado_a_id`, que aponta para o PC ou NPC a quem o personagem está ligado. Vazia = sem vínculo. Sem tipo novo.
+- **Regras do vínculo:** NPC ou PC pode ser ligado (até 26/12/2026, só NPC); a um PC ou a um NPC, que pode ser um familiar; a um só por vez; nunca a si mesmo, nem a quem já está ligado a ele, direto ou por outro familiar (o vínculo não fecha um círculo). Um familiar pode ter familiares, e quem tem familiares pode virar familiar. O banco confere o círculo ao ligar e ao passar o vínculo, subindo de vínculo em vínculo a partir do personagem escolhido. Só o mestre liga e desfaz: `proteger_campos_pc` passa a proteger o vínculo também.
+- **Aba do mestre:** uma quarta pílula em Fichas: **"PCs | NPCs | Familiares | Contas"**. "NPCs" mostra os que não têm vínculo; "Familiares", os ligados, com "ligado a Fulano". O PC ligado aparece em "PCs" e em "Familiares". Ações: criar familiar (cria o NPC já ligado), **ligar** um personagem que já existe (NPC ou PC), **passar o vínculo** para outro, **desfazer o vínculo** (o NPC volta para a lista de NPCs; o PC continua na de PCs) e apagar. A lista tem a busca e a paginação das outras, e a busca também acha pelo nome de quem o familiar está ligado. Para ligar um personagem que já existe e para passar o vínculo, o mestre escolhe o personagem num seletor com busca, e não numa lista suspensa (item 18). O seletor oferece PCs, NPCs e familiares, menos quem fecharia um círculo. O familiar de um familiar aparece na mesma lista, com "ligado a Fulano".
 - **Medidor de afinidade:**
   - Ao ligar, o mestre informa a nota do vínculo e a afinidade inicial, de 1 a 10. Isso cria a Relação entre o personagem e o familiar, na tabela que já existe.
   - O cartão do familiar e o cabeçalho da ficha dele mostram os corações e a nota.
-  - O jogador e o mestre ajustam depois. Quando o jogador muda, o mestre recebe o aviso que as Relações já mandam.
-  - O medidor é uma linha das Relações do PC, que o jogador já edita hoje. Ajustá-lo não dá acesso à ficha do familiar.
-  - Um coração só quer dizer que os dois se dão mal. O medidor não muda nenhuma conta; é informação para a mesa.
-  - Na aba Relações, a linha aparece com a marca "familiar". Ao desfazer o vínculo, ela continua como uma relação comum.
+  - **Só o mestre ajusta depois** (decisão do dono em 26/12/2026; antes o jogador também ajustava). O jogador vê os corações e a nota, e não muda a afinidade.
+  - O medidor é uma linha das Relações do PC. Nessa linha, o banco só aceita do mestre a mudança da afinidade e a exclusão; a nota o jogador continua mudando, como nas outras relações.
+  - Um coração só quer dizer que os dois se dão mal. Nesta primeira entrega o medidor não muda nenhuma conta; é informação para a mesa. Na segunda entrega a afinidade passa a dar bônus aos dois, pela regra do mestre (abaixo).
+  - Na aba Relações, a linha aparece com a marca "familiar". Ao desfazer o vínculo, ela continua como uma relação comum, e o jogador volta a poder mudar a afinidade.
 - **Aba "Familiares" no menu da ficha:** entra depois de Versões. O jogador não tem lista geral: vê só os familiares do próprio PC.
   - Cada familiar é um cartão: ícone, nome, o vínculo (corações e nota), nível, raça e os três anéis de Vida, Estamina e PM.
   - **Atalho no cartão:** o mesmo ajuste rápido do cabeçalho (escolher Vida, Estamina ou PM, digitar o valor, apertar − ou +). Desconta do familiar sem abrir a ficha dele.
   - "Abrir ficha" leva à ficha completa do familiar. Para o jogador ela é **só de leitura**, com o atalho no cabeçalho; para o mestre, editável.
   - O mestre vê a mesma aba ao abrir a ficha de um PC ou NPC que tem familiar.
   - É uma lista de cartões, sem painéis para reorganizar.
-- **Ficha do familiar:** para o mestre, a ficha completa que já existe (`FichaCompleta`), com cabeçalho (retrato, nome, nível, raça, anéis e atalho), Resumo, Habilidades, Itens, Anotações e Versões. Para o jogador do PC ligado, a ficha de leitura que já existe para NPC (`FichaNpcLeitura`), mostrando tudo e com o atalho no cabeçalho. O cabeçalho mostra "Ligado a Fulano", com a afinidade e o caminho de volta. A ficha do familiar não tem a aba Familiares.
+  - Quando quem está ligado é um PC, o cartão é igual ao dos outros familiares, com os anéis e o atalho, e "Abrir ficha" leva à ficha dele em leitura.
+  - O mestre vê o mesmo cartão com "Mudar afinidade"; o jogador, não.
+- **Ficha do familiar:** para o mestre, a ficha completa que já existe (`FichaCompleta`), com cabeçalho (retrato, nome, nível, raça, anéis e atalho), Resumo, Habilidades, Itens, Anotações e Versões. Para o jogador do PC ligado, a ficha de leitura que já existe para NPC (`FichaNpcLeitura`), mostrando tudo e com o atalho no cabeçalho. O cabeçalho mostra "Ligado a Fulano", com a afinidade e o caminho de volta. Quando o familiar tem os próprios familiares, a ficha dele ganha a aba Familiares para o mestre. Para o jogador ela não aparece: os familiares de um familiar ele vê como qualquer NPC, pelo que o mestre liberar.
 - **Atalho reaproveitado:** os anéis e o ajuste rápido saem do cabeçalho e viram uma peça própria, usada no cabeçalho de toda ficha e em cada cartão de familiar. A conta não muda: Vida e PM param em zero, a Estamina pode ficar negativa.
-- **Quem edita: só o mestre.** `eh_dono` e `pode_editar_ficha` **não mudam**: o familiar é um NPC, e NPC só o mestre edita. O jogador não altera atributos, nível, habilidades, energia, itens, anotações nem versões do familiar.
+- **Quem edita: só o mestre.** `eh_dono` e `pode_editar_ficha` **não mudam**: o familiar é um NPC, e NPC só o mestre edita. Quando quem está ligado é um PC, também não mudam: a ficha dele continua com o jogador dele e com o mestre. O jogador não altera atributos, nível, habilidades, energia, itens, anotações nem versões do familiar.
 - **O atalho é a única porta de escrita do jogador:**
   - Uma função nova no banco, `ajustar_recurso_familiar`, recebe o familiar, o recurso (Vida, Estamina ou PM) e o valor novo.
   - Ela confere quem chama: o mestre, ou o dono de um PC vivo ao qual o familiar está ligado. Fora isso, recusa.
   - Ela grava só `hp_atual`, `estamina_atual` ou `pm_atual`. Nenhum outro campo passa por ela.
   - A regra de escrita da tabela (`sistema_editar`) continua só com o mestre: o jogador não escreve na tabela direto.
   - Limites: Vida e PM não ficam abaixo de zero; a Estamina pode ficar negativa. **O teto é conferido na tela,** como já é no PC, porque o máximo é calculado no app e o banco não o conhece.
-  - Familiar de NPC: só o mestre usa o atalho.
+  - Familiar de NPC, o que inclui o familiar de um familiar: só o mestre usa o atalho. PC ligado como familiar: vale a regra de qualquer familiar, e o jogador do próprio PC continua mexendo na ficha dele.
 - **Quem lê:**
   - O mestre, tudo.
-  - O jogador do PC ligado, a ficha inteira do familiar: atributos, recursos, energia, habilidades, itens e anotações, mesmo que o mestre não tenha liberado o NPC aos jogadores. Uma função nova, `eh_familiar_meu`, entra em `personagens_ler` e nas regras de leitura dessas tabelas.
+  - O jogador do PC ligado, a ficha inteira do familiar: atributos, recursos, energia, habilidades, itens e anotações, mesmo que o mestre não tenha liberado o NPC aos jogadores. Uma função nova, `eh_familiar_meu`, entra em `personagens_ler` e nas regras de leitura dessas tabelas. Ela olha só o vínculo direto com o PC: o familiar de um familiar não entra. O PC ligado como familiar entra, como qualquer familiar (decidido em 26/12/2026).
   - Os outros jogadores veem o familiar como veem qualquer NPC: pelo que o mestre liberar (**decidido** em 22/12/2026).
   - As Notas do mestre continuam só do mestre. É onde ele guarda o que o jogador não deve saber.
   - As Versões da ficha do familiar ficam só com o mestre: restaurar uma versão é alterar a ficha.
 - **Links e Lore:** nada a fazer. O familiar aparece nos links por "/" como qualquer NPC, para quem pode vê-lo.
 - **Ameaça:** segue a regra de NPC (o mestre libera o nível de ameaça, se quiser).
 - **Itens do familiar:** quem mexe é o mestre. A entrega pelo mestre já funciona para NPC, e "Apagar" devolve ao armazém (item 13). O jogador vê os itens do familiar, mas não transfere, não reivindica, não ativa e não apaga. Saiu do plano a transferência entre o PC e os próprios familiares.
-- **Quando o PC morre:** o familiar continua ligado a ele; o jogador segue lendo, mas o atalho para de funcionar. O mestre pode passar o vínculo para outro ou desfazer. **Quando o PC é apagado:** o vínculo some e o familiar volta a ser um NPC comum.
+- **Quando o PC morre:** o familiar continua ligado a ele; o jogador segue lendo, mas o atalho para de funcionar. O mestre pode passar o vínculo para outro ou desfazer. **Quando o PC é apagado:** o vínculo some e o familiar volta a ser um NPC comum. O mesmo vale quando um familiar é apagado: quem estava ligado a ele volta a ser um NPC comum. Passar ou desfazer o vínculo de um familiar não mexe em quem está ligado a ele.
 - **Ícone:** não é uma pata, porque familiar não é só bicho (o dono reforçou em 23/12/2026: nada de patinha de pet). Sugestão: duas estrelas ligadas por uma órbita, uma maior e uma companheira, em pixel art. Combina com o céu do app. Desenho em `design/modelos/arte/icone-familiares-lua.png` e `-sol.png`, mostrado em `design/modelos/pecas.html`.
 - `preferencias_layout.aba` só precisa aceitar o nome da aba nova se o app gravar layout para ela. A spec ganha uma seção de familiares (precisa da aprovação do dono, pela regra do projeto).
-- Testes SQL: jogador não liga nem desfaz vínculo; o jogador do PC ligado lê a ficha inteira do familiar e **não consegue alterar nada nela** (atributos, nível, habilidades, itens, anotações, nem os valores atuais direto na tabela); pela função do atalho ele muda só Vida, Estamina e PM; outro jogador não lê além do liberado e não usa o atalho; com o PC morto, o atalho recusa; familiar de NPC, só o mestre ajusta; NPC não pode ser ligado a si mesmo nem a quem já é familiar, e NPC que tem familiares não pode ser ligado a ninguém; ao apagar o PC, o familiar volta a ser NPC. E2E: o mestre liga um NPC ao PC com nota e afinidade; o jogador abre a aba Familiares, vê os corações, desconta Vida pelo atalho, muda a afinidade, abre a ficha do familiar e não encontra nenhum campo editável; o mestre desfaz o vínculo e a aba some.
+- Testes SQL: jogador não liga nem desfaz vínculo; o jogador do PC ligado lê a ficha inteira do familiar e **não consegue alterar nada nela** (atributos, nível, habilidades, itens, anotações, nem os valores atuais direto na tabela); pela função do atalho ele muda só Vida, Estamina e PM; outro jogador não lê além do liberado e não usa o atalho; com o PC morto, o atalho recusa; familiar de NPC, só o mestre ajusta; NPC não pode ser ligado a si mesmo, nem a quem está ligado a ele, direto ou por outro familiar; um familiar pode ter familiares, e um NPC que tem familiares pode ser ligado a alguém; um PC pode ser ligado, e o jogador dele continua editando a ficha; o jogador do personagem a quem um PC está ligado lê a ficha inteira dele e usa o atalho, e não altera mais nada; o jogador não muda a afinidade nem apaga a Relação com um familiar do PC dele, e o mestre muda; o jogador do PC não lê a ficha inteira nem usa o atalho no familiar de um familiar; ao apagar o PC, o familiar volta a ser NPC, e ao apagar um familiar, os familiares dele voltam a ser NPCs. E2E: o mestre liga um NPC ao PC com nota e afinidade; o jogador abre a aba Familiares, vê os corações, desconta Vida pelo atalho, não encontra como mudar a afinidade, abre a ficha do familiar e não encontra nenhum campo editável; o mestre desfaz o vínculo e a aba some.
 
-**Ideias dos jogos que ficam para depois:** dividir Vida ou PM com o personagem (Ni no Kuni); habilidades que só valem com o familiar por perto (Pathfinder); a afinidade mudar alguma conta.
+**Revisão do mestre (26/12/2026).** O dono mandou a ele o PDF das regras (`plano/familiares-regras-revisao-mestre.pdf`, que não está no repositório). Ele devolveu as cinco perguntas marcadas e comentários por escrito.
+
+| Ponto | Resposta do mestre | O que muda |
+|---|---|---|
+| O que é um familiar | De acordo com tudo | Nada |
+| Só NPC pode ser familiar, ligado a um personagem por vez | Está certo. Perguntou se um PC viraria familiar de alguém por controle forçado, ou se isso não se encaixa | **O dono decidiu em 26/12/2026:** um PC também pode ser ligado, por um vínculo normal; o controle forçado é só a narrativa |
+| Limite de familiares por personagem | Sem limite | Nada |
+| Familiar ter familiares | Quer deixar aberto: um familiar com filhotes não deveria ter de se desligar deles, e o mestre decide caso a caso | **O dono abriu em 26/12/2026:** um familiar pode ter familiares |
+| A afinidade muda alguma conta | Muda: quer um sistema de recompensas, com bônus para os dois em ações e habilidades conjuntas, para valer a pena buscar a afinidade máxima | Segunda entrega. A regra chegou em 26/12/2026 (abaixo) |
+| O atalho só com o PC vivo | Faz sentido. Pensou em deixar os jogadores mexerem na ficha para ajudar, mas prefere mexer ele mesmo | Nada: só o mestre edita |
+| O familiar fala no chat | Não precisa: ele mesmo fala pelos familiares | Nada |
+| PC marcado como morto | Está ok: o familiar continua ligado até o mestre desfazer ou a ficha ser apagada | Nada |
+| As contas da ficha do familiar | São as de qualquer ficha. Alguns familiares dividem atributos e habilidades com quem acompanham, e a raça dá bônus para alguns | A divisão vai para a segunda entrega. O bônus de raça usa o bônus manual que já existe |
+| Dividir status | Quer um botão na ficha do familiar para ligar a divisão, dizer de quanto ela é, e o app calcular sozinho | Segunda entrega. A conta chegou em 26/12/2026 (abaixo) |
+| Habilidades só com o familiar | Vão existir | Nada no app: são habilidades escritas na ficha |
+| Aviso no celular ao receber um familiar | Gostaria, se não der trabalho; os jogadores já saberiam pela mesa | Segunda entrega, depois das notificações (item 14) |
+| Cores de energia do familiar | O mesmo esquema dos PCs: cada um com as suas | Segunda entrega, depois do item 4b |
+
+**Familiar com familiares: decidido em 26/12/2026.** Em 22/12/2026 o dono tinha decidido que quem já é familiar não tem familiares. O mestre pediu para deixar aberto, e o dono abriu.
+- **Regras do vínculo:** saíram duas ("quem já é familiar não tem familiares" e "quem tem familiares não vira familiar") e entrou uma: o vínculo não pode fechar um círculo (A ligado a B e B ligado a A, direto ou por outros).
+- **Quem vê:** o jogador continua lendo a ficha inteira e usando o atalho só nos familiares ligados direto ao PC dele. Os familiares de um familiar ele vê como qualquer NPC. Se o mestre quiser que o jogador use o atalho num deles, liga esse direto ao PC.
+- **Modelo:** `design/modelos/familiares-mestre.html` foi ajustado no mesmo dia. "Ligar NPC" oferece também o NPC que já tem familiares, e "Ligar a" oferece também quem já é familiar. Fica de fora só quem fecharia um círculo. O exemplo é Fagulha, familiar de Brasa.
+
+**Segunda entrega dos Familiares** (tarefa F17.10). As regras da divisão de status e do bônus de afinidade chegaram do mestre em 26/12/2026.
+
+**Divisão de status.**
+- **Regra do mestre:** ele liga a divisão no vínculo e escreve a porcentagem. Com 20%, o app calcula 20% de todos os status de quem o familiar acompanha e passa para o familiar. O contrário também existe: há familiar que passa status. Cada vínculo tem a sua porcentagem.
+- **Na ficha do familiar, só para o mestre:** a chave "Divide status com quem acompanha", a porcentagem (de 1 a 100), o sentido (o familiar recebe, o familiar dá, ou os dois) e "O que divide": um botão para cada atributo (FOR, CON, DES, AGI, INT, VON, PER e CAR) e um para Vida, um para Estamina e um para PM. O mestre marca só o que aquele vínculo divide. Ao ligar a divisão, vêm marcados os oito atributos, e Vida, Estamina e PM vêm desmarcados.
+- **Pedido do dono em 26/12/2026, depois de ver o modelo:** ele não gostou das duas opções fixas ("Também divide Vida, Estamina e PM" e "A CON recebida conta para Vida e Estamina") e pediu algo mais personalizável, para escolher qualquer atributo e qualquer status a dividir. As duas opções saíram, e entrou "O que divide".
+- **Respondido pelo dono em 26/12/2026:**
+  - A divisão vale para os atributos. **Vida, Estamina e PM também podem entrar,** por opção em cada vínculo. Com "O que divide", cada um dos três é marcado à parte.
+  - A porcentagem sai do valor base de cada atributo de quem dá, sem equipamento e sem bônus, arredondada de meio para cima. É a regra que o efeito percentual de equipamento já segue.
+  - Quem cede não perde nada.
+  - A CON recebida pode aumentar Vida e Estamina. O dono respondeu que talvez aumente. **Leitura do plano, depois do pedido de 26/12/2026:** a opção própria saiu junto com as duas chaves. A CON recebida não muda a Vida nem a Estamina sozinha, como manda o Códice para bônus. Quando o vínculo deve aumentar os dois, o mestre marca Vida e Estamina em "O que divide". Se o mestre quiser a conta pela CON (500 de Vida a cada 100 pontos fechados e 8 de Estamina por ponto), ela volta como uma marca a mais.
+  - O que cada familiar aumenta aparece marcado na ficha, como um bônus manual (abaixo).
+- **Leituras do plano, ainda a conferir:**
+  - Em Vida, Estamina e PM, a porcentagem sai do máximo próprio de quem dá, sem contar o que ele recebeu de outra divisão, e soma no máximo de quem recebe. O valor atual não muda sozinho.
+  - A porcentagem é uma só para o vínculo, como o mestre descreveu. Uma porcentagem para cada atributo não está no plano; se ele precisar, entra depois.
+  - O que foi recebido não é repassado. Como a conta parte sempre do valor próprio de quem dá, não há círculo nem efeito em cadeia, mesmo com a divisão nos dois sentidos ou com o familiar de um familiar.
+- **Onde o valor entra na conta:** os atributos recebidos entram junto dos efeitos de atributo, antes dos recursos e dos passivos. Contam para os passivos e, no caso de INT e VON, para o PM, como os de equipamento. Vida, Estamina e PM recebidos somam por cima do máximo calculado, como um bônus manual, antes dos tetos. O Poder total e a ameaça não mudam, porque somam só os valores base.
+- **Exemplo, com números redondos:** o personagem tem 480 de FOR base, e o familiar recebe 20%: o familiar ganha 96 de FOR. No outro sentido, com o familiar em 150 de FOR base, o personagem ganha 30. Com a Vida marcada, um personagem com 10.000 de Vida máxima passa 2.000 ao máximo do familiar. Com só FOR e DES marcados, os outros atributos ficam como estão.
+- **Banco:** colunas novas em `personagens`, ao lado de `vinculado_a_id`: a divisão ligada ou não, a porcentagem, o sentido e a lista do que divide (os atributos e os status marcados). Só o mestre altera. Uma função nova devolve, para a ficha aberta, quanto ela recebe de cada vínculo nos atributos (o atributo, o valor e de quem veio); assim quem vê a ficha não precisa ler os atributos do outro personagem. O máximo de Vida, Estamina e PM é calculado no app, e o banco não o conhece. Proposta para esses três: o app grava no vínculo o resultado da conta sempre que a ficha de quem dá é salva, e todo mundo lê o mesmo número. Passar ou desfazer o vínculo desliga a divisão.
+
+**Bônus de afinidade.**
+- **Regra do mestre:** a cada dois níveis de afinidade, os dois ganham 1,5% de dano nas habilidades conjuntas e 2% sobre os multiplicadores de dano e de defesa quando estão em combate juntos.
+
+| Afinidade | Dano em habilidade conjunta | Multiplicadores de dano e de defesa, em combate juntos |
+|---|---|---|
+| 1 | nada | nada |
+| 2 e 3 | +1,5% | +2% |
+| 4 e 5 | +3% | +4% |
+| 6 e 7 | +4,5% | +6% |
+| 8 e 9 | +6% | +8% |
+| 10 | +7,5% | +10% |
+
+- **Confirmado pelo mestre em 26/12/2026:** os 2% também crescem a cada dois níveis, como o 1,5%. É a tabela acima.
+- **O app mostra o bônus e não o soma sozinho.** Ele não calcula dano, e não sabe quando a habilidade é conjunta nem quando os dois estão no mesmo combate. O bônus aparece no vínculo (no cartão do familiar e no cabeçalho da ficha dele) e na cola (item 17), que mostra o multiplicador de cada atributo já com o bônus, arredondado de meio para cima: ×650 com 8% vira ×702.
+- **Os bônus de familiares diferentes não somam** (mestre, 26/12/2026): com dois familiares no combate, vale o bônus de um só. O mestre disse que mais adiante pode criar um sistema para combinar mais de um. O app mostra o bônus de cada vínculo em separado e avisa, na aba Familiares, que eles não somam. Qual dos dois vale, o mestre diz na mesa (leitura do plano).
+- **Só o mestre muda a afinidade com o familiar** (decidido pelo dono em 26/12/2026). O jogador vê os corações e o bônus, e não muda o número. Vale desde a primeira entrega (F17.3).
+
+**Origem dos bônus em destaque** (pedido do dono em 26/12/2026). Todo bônus que vem de um familiar aparece marcado na ficha como um bônus manual: o valor e a nota de onde veio, com o nome do familiar e o ícone de Familiares. A diferença é que o app preenche a linha sozinho, e ninguém a edita.
+- **No atributo:** a parcela aparece ao lado do valor, como "+30 de Brasa".
+- **Em Vida, Estamina e PM:** a parcela entra na conta do máximo, como "+2.000 de Brasa". A INT e a VON recebidas aparecem no PM em linha própria, como "+21 pela INT e VON de Brasa".
+- **Na aba Familiares:** cada cartão diz o que aquele vínculo dá ao personagem: os atributos e os recursos da divisão e os bônus de afinidade.
+- **Na cola (item 17):** uma seção Familiares, com a regra e a conta "Nesta ficha", vínculo por vínculo.
+- Vale igual na ficha do familiar, para o que vem de quem ele acompanha.
+- **Vale para toda origem** (pedido do dono em 26/12/2026): a mesma pílula passa a marcar o que vem de equipamento, de maestria e de bônus manual. É o item 20 (tarefa F17.11).
+
+**Também na segunda entrega:**
+- **Cores de energia do familiar.** O mestre escolhe as cores de cada familiar, no mesmo esquema do PC. Depende do item 4b.
+- **Aviso no celular** quando um familiar é ligado ao personagem. Vira um assunto a mais nas notificações. Depende do item 14.
+- **Modelo (26/12/2026):** `design/modelos/familiares-divisao.html`, feito a pedido do dono. O bloco da divisão foi refeito no mesmo dia, também a pedido dele: saíram as duas opções e entrou "O que divide". **Aprovado pelo dono em 26/12/2026,** depois do bloco refeito.
+  - **O que mostra:** na ficha do familiar, o bloco "Divisão de status", que só o mestre vê (a chave, a porcentagem, o sentido e "O que divide"); na ficha de quem recebe, a parcela com a origem em cada atributo e na conta de Vida, Estamina e PM; e, no cartão da aba Familiares, "O que este vínculo dá", com o bônus de afinidade e o que a divisão dá ao personagem. A barra "Ver como", no alto, é só do modelo e troca entre o mestre e o jogador.
+  - **Escolhas do modelo, aprovadas junto:**
+    - A divisão fica numa moldura própria, no alto da ficha do familiar. O sentido é um trilho com "Recebe", "Dá" e "Os dois".
+    - "O que divide" tem um botão de apertar para cada atributo e para cada status. O marcado fica dourado, com o sinal de conferido. São quatro por linha no celular e oito no computador. "Marcar tudo" e "Limpar" são atalhos.
+    - Tudo vale na hora, sem botão de salvar. A porcentagem só vale com um número inteiro de 1 a 100; com outro valor, a tela avisa e a divisão continua como estava.
+    - Uma frase embaixo dos controles diz a regra como ficou, por exemplo "Brasa e Trafal recebem um do outro 20% dos atributos base. Quem cede não perde nada.". Com só alguns marcados, a frase lista quais. O jogador vê só essa frase, na ficha do familiar, e não vê os controles.
+    - A parcela é uma pílula dourada com o ícone de Familiares, o valor e o nome de quem veio ("+4 de Brasa"). Fica embaixo do total do atributo, junto do valor base, e na conta de cada máximo, junto do valor próprio.
+    - A INT e a VON recebidas aparecem no PM como "+21 pela INT e VON de Brasa". A CON recebida não gera linha na Vida nem na Estamina.
+    - O cabeçalho da ficha do familiar mostra o bônus de afinidade, abaixo dos corações.
+    - A aba Familiares avisa que os bônus de familiares diferentes não somam e traz a tabela das faixas, recolhida.
+  - **Fora do modelo:** a seção de Familiares na cola (F17.7), as cores de energia do familiar e o aviso no celular.
+
+**PC ligado como familiar: decidido em 26/12/2026.** O mestre tinha perguntado se um PC viraria familiar de alguém por controle forçado. A resposta do dono: o controle forçado é narrativa do jogo; no app é um vínculo normal, como o de qualquer familiar com um PC ou NPC.
+- **Não existe um vínculo "forçado" à parte.** O mestre liga o PC pelo mesmo diálogo e escreve a natureza do vínculo na nota ("Controle forçado").
+- **Regras do vínculo:** as mesmas. A um personagem por vez, sem fechar um círculo; só o mestre liga, passa e desfaz; nota e afinidade. O PC ligado pode ter os próprios familiares.
+- **O PC continua sendo PC.** Tem conta e jogador, que continua editando a ficha; aparece na lista de PCs e fala no chat. Ele passa a aparecer também na pílula Familiares do mestre e na aba Familiares de quem ele está ligado. Ao desfazer o vínculo, só deixa de aparecer como familiar.
+- **A divisão de status e o bônus de afinidade** valem para ele como para qualquer familiar.
+- **O jogador do outro personagem tem acesso à ficha do PC ligado** (decidido pelo dono em 26/12/2026): como num pacto forçado, ele lê a ficha inteira e usa o atalho de Vida, Estamina e PM, como em qualquer familiar, e não altera mais nada. A leitura inclui as Anotações do PC ligado (leitura do plano: é o que vale para o familiar NPC); as Notas do mestre continuam só do mestre.
+- **Modelo:** `design/modelos/familiares-mestre.html` foi ajustado no mesmo dia. "Ligar NPC" virou "Ligar personagem" e oferece NPCs e PCs sem vínculo. O exemplo é Kael, um PC ligado a Capitã Mirela. No modelo do jogador (`familiares.html`), o cartão de um PC ligado é igual ao dos outros familiares.
 
 **Depende de:** item 12 (o familiar usa o campo Raça), item 13 (diálogo de confirmação e devolução de item) e item 18 (lista com busca e seletor de personagem).
 
-**Pronto quando:** o mestre liga um NPC a um PC ou a outro NPC, com a nota e a afinidade do vínculo; o jogador vê os familiares do seu PC na aba Familiares da ficha, com os corações, e desconta Vida, Estamina e PM por ali; só o mestre edita a ficha do familiar; o jogador do PC ligado lê a ficha inteira e não altera mais nada; o familiar aparece nos links e na Lore; desfazer o vínculo devolve o familiar à lista de NPCs.
+**Pronto quando:** o mestre liga um NPC ou um PC a outro personagem, com a nota e a afinidade do vínculo; o jogador vê os familiares do seu PC na aba Familiares da ficha, com os corações, e desconta Vida, Estamina e PM por ali; só o mestre edita a ficha do familiar; o jogador do PC ligado lê a ficha inteira e não altera mais nada; o familiar aparece nos links e na Lore; desfazer o vínculo devolve o familiar à lista de NPCs; um familiar pode ter os próprios familiares, e o banco recusa o vínculo que fecha um círculo; um PC ligado continua sendo PC, com a ficha editada pelo jogador dele.
 
 **Esforço:** M a G. Ficou menor: sem tipo novo, o que já vale para NPC vale para o familiar. A permissão ficou mais simples e mais segura: leitura, e uma função só para o atalho.
 
-**Modelo (23/12/2026):** `design/modelos/familiares.html` mostra a aba da ficha como o jogador vê (os cartões, o atalho, "Mudar afinidade" e a ficha do familiar em leitura), e `design/modelos/familiares-mestre.html`, a pílula do mestre (a lista e os diálogos de criar, ligar, passar e desfazer o vínculo). **Aprovados pelo dono em 24/12/2026.**
+**Modelo (23/12/2026):** `design/modelos/familiares.html` mostra a aba da ficha como o jogador vê (os cartões, o atalho e a ficha do familiar em leitura; "Mudar afinidade" saiu da visão do jogador em 26/12/2026), e `design/modelos/familiares-mestre.html`, a pílula do mestre (a lista e os diálogos de criar, ligar, passar e desfazer o vínculo). **Aprovados pelo dono em 24/12/2026.** O do mestre foi ajustado em 26/12/2026, duas vezes: um familiar pode ter familiares, e um PC também pode ser ligado ("Ligar personagem"). A segunda entrega tem modelo próprio desde 26/12/2026, `design/modelos/familiares-divisao.html`, aprovado pelo dono no mesmo dia.
 
-**Regra que veio do modelo, aceita com a aprovação (24/12/2026):** um NPC que já tem familiares não pode virar familiar de alguém, senão um familiar teria familiares. "Ligar NPC" não oferece esse NPC. A regra está nas regras do vínculo e nos testes SQL, acima.
+**Regra que veio do modelo e saiu em 26/12/2026:** na aprovação de 24/12/2026 ficou valendo que um NPC que já tem familiares não podia virar familiar de alguém. Com a decisão de 26/12/2026 (um familiar pode ter familiares), ela saiu das regras do vínculo, dos testes SQL e do modelo.
 
 ---
 
@@ -747,9 +845,9 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 
 ## 17. Botão "Cálculos": a cola das contas da ficha
 
-**Decidido:** um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **A proposta abaixo foi aprovada pelo dono em 22/12/2026.** Das três regras em dúvida, ele respondeu duas no mesmo dia (item 19); na terceira, a dos níveis depois de um reset, falta confirmar o número.
+**Decidido:** um botão na ficha que explica todos os cálculos automáticos, para o mestre ter uma cola e uma noção ao criar um personagem ou NPC. **A proposta abaixo foi aprovada pelo dono em 22/12/2026.** As três regras que estavam em dúvida foram fechadas pelo Códice em 26/12/2026 (item 19).
 
-**Em espera (23/12/2026):** o mestre está revisando as regras dos cálculos automáticos, e o dono vai acrescentar um documento com as correções. A cola descreve cada regra em uma frase; se a regra muda, a frase muda. Convém fazer este item depois que as correções entrarem (item 19).
+**Liberado em 26/12/2026:** o documento do mestre chegou (o Códice, versão dos jogadores), e ele respondeu às dúvidas que sobraram. A cola descreve cada regra em uma frase; se a regra muda, a frase muda. Por isso este item entra depois do item 19, que leva as regras novas para o código.
 
 **Onde está hoje:**
 - **A conta toda mora num lugar só:** `src/features/fichas/regras/`. Os números ficam em `tabelas.ts`; as regras, em `recursos.ts`, `passivos.ts`, `efeitos.ts`, `bonus.ts`, `maestrias.ts` e `aritmetica.ts`. `montarVisaoCalculo` junta tudo (`src/features/fichas/calculo.ts:215-287`).
@@ -758,31 +856,33 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - O botão "?" da ficha explica como usar a aba, não as contas (`AbasFicha.tsx:33-38`, `src/features/ajuda/guias.ts`).
 - Já existe uma gaveta pronta em `src/ui/Gaveta.tsx`: abre de lado ou de baixo e pode ficar aberta sem travar o resto da tela.
 
-**Os cálculos que a cola precisa cobrir** (como estão no código hoje):
+**Os cálculos que a cola precisa cobrir** (a regra que vale, pelo Códice e pelas respostas do mestre de 26/12/2026; o que o código tem de diferente hoje está no item 19):
 
 | O que | Regra | Onde |
 |---|---|---|
-| Multiplicador e bônus efetivo | Pelo dado do atributo: D4 ×1,30 e +1; D6 ×2,00 e +2; D8 ×2,60 e +2; D10 ×3,30 e +2; D12 ×3,90 e +3; D20 ×6,50 e +4; D100 ×13,00 e +20. O bônus efetivo só vale com maestria no atributo. | `regras/tabelas.ts:15-33`, `regras/passivos.ts:66-74` |
-| Vida máxima | Vida base + 200 (Físico) ou 75 (Mágico) por nível ganho + 500 a cada 100 de CON + 1.000 por reset. Os níveis dos ciclos anteriores contam. | `regras/recursos.ts:44-59` |
-| Estamina máxima | Estamina base + 50 (Físico) ou 40 (Mágico) por nível acima do 1º, **só do ciclo atual**, + 500 por reset. **O dono indicou que deveria contar todos os ciclos; ver o item 19.** | `regras/recursos.ts:61-64` |
-| PM máximo | INT + VON. A classe Mágica soma 4 por nível, contando o primeiro. **Hoje o código soma só acima do 1º; o item 19 corrige.** | `regras/recursos.ts:66-68` |
-| Carga | 75 kg a cada 100 de FOR. | `regras/passivos.ts:83` |
-| Velocidade | 4 m/s a cada 100 de AGI. | `regras/passivos.ts:84` |
-| Redução física | 3% a cada 100 de CON, com teto de 80%. | `regras/passivos.ts:85`, `calculo.ts:266-273` |
-| Redução mágica | 4% a cada 100 da média de INT e VON, com teto de 80%. | `regras/passivos.ts:86-91` |
+| Multiplicador e bônus efetivo | Pelo dado do atributo: D4 ×130 e +1; D6 ×200 e +2; D8 ×260 e +2; D10 ×330 e +2; D12 ×390 e +3; D20 ×650 e +4; D100 ×1.300 e +20. O multiplicador aparece inteiro, nunca como ×1,30. O bônus efetivo só vale com maestria no atributo. | `regras/tabelas.ts:15-33`, `regras/passivos.ts:66-74` |
+| Vida máxima | Vida base + 200 (Físico) ou 75 (Mágico) por nível acima do 1º + 500 a cada 100 pontos fechados de CON + 1.000 por reset. Os níveis dos ciclos anteriores ficam na Vida base: entram nela na hora do reset. | `regras/recursos.ts:44-59` |
+| Estamina máxima | Estamina base (600 na classe Física, 300 na Mágica) + 8 por ponto de CON + 500 por reset. Não sobe por nível. | `regras/recursos.ts:61-64` |
+| PM máximo | Classe Física: o maior entre INT + VON e 300. Classe Mágica: base de PM (começa em 600) + INT + VON + 4 por nível acima do 1º. No reset, o PM por nível do ciclo que terminou entra na base. | `regras/recursos.ts:66-68` |
+| Teto e excedente de PM | O PM utilizável para no teto do nível energético e da categoria (tabela do Códice, de 100 a 20.000). O que passa do teto vira bônus na ação de energia: +1% a cada 5% do teto, até +50%. | Novo: hoje os dois são digitados (`BlocoEnergia.tsx`) |
+| Carga | 75 kg a cada 100 pontos fechados de FOR. | `regras/passivos.ts:83` |
+| Velocidade | 4 m/s a cada 100 pontos fechados de AGI. | `regras/passivos.ts:84` |
+| Redução física | 0,5% a cada 100 pontos fechados de CON. Teto de 60% na classe Física; a classe Mágica não tem teto próprio. | `regras/passivos.ts:85`, `calculo.ts:266-273` |
+| Redução mágica | 0,5% a cada 100 pontos fechados da média de INT e VON. Teto de 40% na classe Mágica; a classe Física não tem teto próprio. | `regras/passivos.ts:86-91` |
 | Ações rápidas | 1 a cada 200 de DES, no máximo 5. | `regras/passivos.ts:92-95` |
 | Ações por turno | Pelo dado de AGI (D4: 1; D6 e D8: 2; D10 e D12: 3; D20: 4; D100: 5), mais as ações extras das maestrias de AGI. | `regras/passivos.ts:97-101` |
-| Equipamento ativo | Efeito fixo soma o valor; efeito percentual é uma porcentagem da base sem equipamento. Efeito de dano não entra na ficha. | `regras/efeitos.ts:6-11` e `:55-63` |
+| Equipamento ativo | Efeito fixo soma o valor; efeito percentual é uma porcentagem da base sem equipamento. Efeito de dano não entra na ficha. A CON que vem de equipamento só aumenta Vida e Estamina se o efeito estiver marcado para isso. | `regras/efeitos.ts:6-11` e `:55-63` |
 | Bônus manual | Soma por cima do calculado, com a nota de onde veio. | `regras/bonus.ts:42-61` |
+| Familiares (segunda entrega, item 11) | Divisão de status: a porcentagem do vínculo sobre o valor base de cada atributo marcado de quem dá, somada ao atributo de quem recebe; com Vida, Estamina ou PM marcados, também sobre o máximo de cada um. Bônus de afinidade: a cada dois níveis, +1,5% de dano em habilidade conjunta e +2% sobre os multiplicadores de dano e de defesa em combate juntos; os bônus de familiares diferentes não somam. Sempre com o nome do familiar de onde veio. | Novo, na F17.10 |
 | Ordem da conta | Atributo base + efeitos de atributo; depois recursos e passivos; depois efeitos de passivo; depois bônus manuais; por último os tetos. | `calculo.ts:227-228` |
-| Arredondamento | Meio para cima. | `regras/aritmetica.ts:1-10` |
+| Arredondamento | Os passivos contam centenas fechadas, então não sobra fração. O arredondamento de meio para cima continua nos efeitos percentuais de equipamento. | `regras/aritmetica.ts:1-10` |
 | Poder total | Soma dos valores de todos os atributos, sem equipamento. | `regras/passivos.ts:103`, `calculo.ts:257-260` |
 | Ameaça | Compara o Poder total do alvo com o do PC de referência, em escala logarítmica. O "fator extremo" da mesa (padrão 3) diz quantas vezes mais forte já é o extremo. | `supabase/migrations/20261212100500_funcoes_operacao.sql:211-266` |
 | Maestria | Subir de nível custa 100, 200, 400 e 800 pontos. Nível máximo 5; até 5 maestrias por atributo; maestria de reset não sobe. | `regras/maestrias.ts:27-51`, `regras/tabelas.ts:46-53` |
-| Resets | Nos níveis 150, 300, 450, 600, 750, 900 e 999; de 0 a 7. | `regras/tabelas.ts:56` |
-| Consulta de mesa | Fórmula de dano e custo de Estamina por tipo de ação: 100, 140, 90 e 0. **Hoje o código tem 50, 70, 45 e 0; o item 19 corrige.** | `ColaDeMesa.tsx:35-38`, `regras/tabelas.ts:50` |
+| Resets | Nos níveis 150, 300, 450, 600, 750, 900 e 999; de 0 a 7. Confirmado pelo mestre em 26/12/2026. | `regras/tabelas.ts:56` |
+| Consulta de mesa | Fórmula de dano e custo de Estamina por ação: física 100; mágica de origem física 140; mágica de origem externa 90; defesa ou esquiva 50; ação mágica que não usa o corpo 0 (gasta só PM). Proposta: mais três tabelas do Códice, só para consulta (custo real de PM por categoria, Fator do Nível e recuperação de PM por turno). | `ColaDeMesa.tsx:35-38`, `regras/tabelas.ts:50` |
 
-**Digitado à mão, sem conta:** Vida base, Estamina base, os valores atuais, Bônus de Sorte (0 a 6), pontos físicos reservados e os campos de energia (nível energético, categoria, teto e excedente de PM, refinamento). A cola diz isso também, para o mestre saber o que precisa preencher.
+**Digitado à mão, sem conta:** Vida base, Estamina base, base de PM (classe Mágica), os valores atuais, Bônus de Sorte (0 a 6), pontos físicos reservados e, na energia, o nível energético, a categoria e o refinamento. O teto e o excedente de PM deixam de ser digitados (item 19). A cola diz isso também, para o mestre saber o que precisa preencher.
 
 **Como fazer:**
 - **Botão "Cálculos"** no cabeçalho da ficha, ao lado do "?", com ícone em pixel art. Abre a gaveta que já existe: de lado no computador, de baixo no celular.
@@ -794,10 +894,10 @@ Antes chamado de "Pets". O dono trocou o nome em 22/12/2026 e aprovou o conceito
 - O guia "?" e o manual do app ganham uma linha apontando para o botão.
 - Testes: o texto montado bate com as tabelas e com uma ficha de exemplo; no E2E, o mestre abre uma ficha, aperta "Cálculos", vê a regra da Vida e a conta daquela ficha.
 
-**As três regras que estavam em dúvida** (marcadas como "a confirmar com o dono" em `plano/plano-reforma-ficha.md:221-227`):
-1. **Níveis depois de um reset: o dono indicou todos os ciclos.** Hoje a Estamina e o PM da classe Mágica usam só os níveis do ciclo atual; a Vida usa os de todos. Em 22/12/2026 o dono disse que deveria ser de todos os ciclos. Falta ele confirmar o número, que muda bastante (item 19). Até lá, a cola mostra a regra como está no código.
-2. **Custo de Estamina das ações: respondido.** Vale a ficha V2: 100, 140 e 90. O código tem a metade; a correção é o item 19.
-3. **PM da classe Mágica: respondido.** 4 por nível, contando o primeiro. O código conta só acima do 1º; a correção é o item 19.
+**As três regras que estavam em dúvida** (marcadas como "a confirmar com o dono" em `plano/plano-reforma-ficha.md:221-227`) **foram fechadas pelo Códice em 26/12/2026:**
+1. **Níveis depois de um reset.** A Estamina não conta nível nenhum. Na Vida e no PM da classe Mágica, os níveis do ciclo que terminou continuam valendo: o Códice soma esses níveis à base na hora do reset.
+2. **Custo de Estamina das ações.** 100, 140 e 90, mais 50 para defesa ou esquiva. O código tem a metade.
+3. **PM da classe Mágica.** 4 por nível acima do 1º, como o código já faz, mais a base de 600, que o código não tem. A resposta de 22/12 ("contando o primeiro") fica sem efeito.
 
 Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19) já corrige a cola, em qualquer ordem. O melhor é o item 19 entrar antes.
 
@@ -865,55 +965,203 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 
 ---
 
-## 19. Corrigir duas regras de cálculo: custo de Estamina e PM da classe Mágica
+## 19. Corrigir as regras de cálculo pelo Códice
 
-**Em espera (23/12/2026):** o dono avisou que as regras dos cálculos automáticos estão sendo revisadas pelo mestre e que vai acrescentar um documento com as correções. Este item fica parado até lá, e é refeito a partir do documento. O que está abaixo continua valendo como mapa: onde cada regra mora no código, na spec, no playbook e nos testes.
+**Fonte (26/12/2026):** o Códice do UniPolaris, versão dos jogadores, que é o documento do mestre com as regras, e as respostas dele às dúvidas que sobraram, no mesmo dia. O Códice não marca o que mudou, então a comparação foi feita regra por regra com as contas do app. Este item substitui o que havia aqui até 23/12/2026 (duas regras respondidas e uma terceira em dúvida).
 
-**Respondido em 22/12/2026** (a conferir com o documento):
-- **Custo de Estamina das ações:** vale a ficha V2: **100, 140 e 90**.
-- **PM da classe Mágica:** **4 por nível, contando o primeiro.**
+**O que o mestre respondeu em 26/12/2026:**
+1. **Níveis de reset:** 150, 300, 450, 600, 750, 900 e 999. Soma 150 a cada um, e o último é mais curto para o nível não passar de 999. O app já está assim; o "150, 250, 400" que aparece no Códice é engano do texto.
+2. **Passivos:** só a cada 100 pontos fechados. Nada proporcional: 10, 50 ou 99 pontos não dão nada.
+3. **Bases novas** (Vida 1.200 ou 500, Estamina 600 ou 300, PM 600): valem para fichas novas. Nas que já existem, podem valer também se não mudarem muito os números, e aí valeriam também para os NPCs.
+4. **Bônus temporário de CON** não altera Vida nem Estamina, e o app somar isso hoje está errado. O app pode fazer a conta, desde que dê para dizer quando conta e quando não: há equipamento em que faz sentido ganhar Vida ou Estamina com a CON, e outros em que não.
+5. **Multiplicador:** é ×130, ×200 e assim por diante, nunca com fração (×1,30). Com fração, o dano ficaria irrisório.
+6. **Contas do Códice que o app não faz:** ele quer o teto de PM por nível e categoria e a porcentagem do excedente que vira bônus, porque a tabela é fixa e o resultado é sempre exato. O bônus de sacrifício de maestria não precisa ficar no app: só existe quando uma maestria é sacrificada.
+7. **Ciclos anteriores e fichas que já existem** (segunda rodada, no mesmo dia): segue o Códice. Ele já ajustou o Códice com as bases das fichas novas e definiu bases diferentes para os jogadores que já têm ficha, para a ficha deles não mudar. O PM do Luca segue a mesma regra.
+8. **Vida, Estamina e PM das fichas que já existem** (terceira rodada, no mesmo dia): as bases foram atualizadas no Códice, e não no app. A Vida usa a base do cálculo reverso, que fecha com o total da ficha. A Estamina é pelo Códice para todos, sem base própria, para ficar equivalente e justa à classe de cada personagem. A base de PM é 600 na classe Mágica e 300 na Física.
+
+**As regras, uma a uma:**
+
+| Regra | Hoje no app | Passa a ser | Onde |
+|---|---|---|---|
+| Estamina máxima | Base + 50 (Físico) ou 40 (Mágico) por nível do ciclo atual + 500 por reset | Base (600 na classe Física, 300 na Mágica) + 8 por ponto de CON + 500 por reset. Não sobe por nível | `regras/recursos.ts:61-64`, `regras/tabelas.ts:59` |
+| PM, classe Física | INT + VON | O maior entre INT + VON e 300 | `regras/recursos.ts:66-68` |
+| PM, classe Mágica | INT + VON + 4 por nível acima do 1º | Base de PM (começa em 600) + INT + VON + 4 por nível acima do 1º | `regras/recursos.ts:66-68`, `regras/tabelas.ts:62` |
+| Vida máxima | Base + 200 ou 75 por nível ganho + 500 a cada 100 fechados de CON + 1.000 por reset. O app soma sozinho os níveis dos ciclos anteriores | A mesma conta, mas os níveis dos ciclos anteriores passam a ficar na Vida base, e o app deixa de somar | `regras/recursos.ts:44-59` |
+| Carga | 75 kg a cada 100 de FOR, proporcional | 75 kg a cada 100 fechados | `regras/passivos.ts:83` |
+| Velocidade | 4 m/s a cada 100 de AGI, proporcional | 4 m/s a cada 100 fechados | `regras/passivos.ts:84` |
+| Redução física | 3% a cada 100 de CON, proporcional, com teto de 80% | 0,5% a cada 100 fechados. Teto de 60% na classe Física; sem teto próprio na Mágica | `regras/passivos.ts:85`, `regras/tabelas.ts:67`, `calculo.ts:266-273` |
+| Redução mágica | 4% a cada 100 da média de INT e VON, proporcional, com teto de 80% | 0,5% a cada 100 fechados da média. Teto de 40% na classe Mágica; sem teto próprio na Física | `regras/passivos.ts:86-91`, `regras/tabelas.ts:68` |
+| CON de equipamento | Aumenta a Vida, como a CON da ficha | Não aumenta Vida nem Estamina, a não ser que o efeito esteja marcado | `calculo.ts:229-253`, `regras/efeitos.ts:84-100` |
+| Custo de Estamina | 50, 70, 45 e 0 | 100, 140, 90 e 0, mais 50 para defesa ou esquiva | `regras/tabelas.ts:48-50` |
+| Multiplicador na tela | ×1,30 a ×13,00 | ×130 a ×1.300 | `EditorAtributos.tsx:39-41` e `:186`, `ColaDeMesa.tsx:26-27` |
+| Teto de PM | Digitado | Pela tabela do Códice, por nível energético e categoria | `BlocoEnergia.tsx:29` e `:90` |
+| Excedente de PM | Digitado | Calculado: o PM que passa do teto, e o bônus que ele dá | `BlocoEnergia.tsx:30` e `:91` |
+
+**Não muda:** bônus efetivo, ações por turno, ações rápidas, os valores da Vida (200 ou 75 por nível, 500 a cada 100 de CON, 1.000 por reset), os 500 de Estamina por reset, os níveis de reset, os custos e limites de maestria e o Poder total.
+
+**Teto de PM por nível energético e categoria** (Códice, capítulo 6):
+
+| Nível | D | C | B | A | S |
+|---|---|---|---|---|---|
+| 0 | 100 | 120 | 140 | 170 | 210 |
+| 1 | 250 | 300 | 360 | 430 | 520 |
+| 2 | 620 | 750 | 900 | 1.080 | 1.290 |
+| 3 | 1.550 | 1.860 | 2.230 | 2.680 | 3.220 |
+| 4 | 3.860 | 4.640 | 5.560 | 6.680 | 8.020 |
+| 5 | 9.630 | 11.560 | 13.870 | 16.650 | 20.000 |
+
+**Excedente:** o PM utilizável para no teto. O que passa vira bônus na ação de energia: +1% a cada 5% do teto, até +50%. Na classe Física conta só INT + VON (o piso de 300 não gera excedente); na Mágica conta o PM inteiro. Exemplo do Códice: nível 1, categoria C (teto 300), com 360 de PM. Sobram 60, que são 20% do teto, e o bônus é de +4%.
+
+**Em números.** Nas fichas que já existem, a Vida não muda: a base do cálculo reverso mantém o total. A Estamina muda, porque passa a ser a do Códice para todos. O PM do Luca volta ao valor da ficha original.
+
+| Campo | Trafal hoje | Trafal depois | Luca hoje | Luca depois |
+|---|---|---|---|---|
+| Vida | 60.700 | 60.700 | 21.650 | 21.650 |
+| Estamina | 8.280 | 5.340 | 5.020 | 2.952 |
+| PM | 305 | 305 | 1.609 | 2.209 |
+| Carga | 326 kg | 300 kg | 62 kg | 0 kg |
+| Velocidade | 24,1 m/s | 24 m/s | 23,4 m/s | 20 m/s |
+| Redução física | 15,9% | 2,5% | 8,1% | 1,0% |
+| Redução mágica | 6,1% | 0,5% | 23,2% | 2,5% |
+
+Trafal: classe Física, nível 127, 1 reset, FOR 435, CON 530, AGI 603, INT 124, VON 181. Luca: classe Mágica, nível 113, 1 reset, FOR 83, CON 269, AGI 586, INT 795, VON 366.
+
+**As bases das duas fichas:**
+
+| Ficha | Vida base | Estamina base | Base de PM |
+|---|---|---|---|
+| Trafal | 32.000 (hoje 2.200) | 600 (hoje 1.480) | Classe Física: vale o piso de 300 |
+| Luca | 11.250 (hoje 75) | 300 (hoje 40) | 600 (hoje não existe) |
+
+- **Vida, pelo cálculo reverso,** que o mestre confirmou em 26/12/2026. Trafal: 32.000 + 200 × 126 + 500 × 5 + 1.000 = 60.700. Luca: 11.250 + 75 × 112 + 500 × 2 + 1.000 = 21.650.
+- **Estamina, pelo Códice.** Trafal: 600 + 8 × 530 + 500 = 5.340. Luca: 300 + 8 × 269 + 500 = 2.952.
+- **PM.** Trafal: INT + VON dão 305, acima do piso de 300. Luca: 600 + 795 + 366 + 4 × 112 = 2.209, o valor da ficha original dele. O mesmo vale para o Thorne (4.402).
+
+**Decidido em 26/12/2026 (mestre): os níveis dos ciclos anteriores ficam na base, como no Códice.**
+- Na hora do reset, a Vida ganha por nível (200 ou 75 × (nível − 1)) entra na Vida base, e na classe Mágica o PM por nível (4 × (nível − 1)) entra na base de PM. O app deixa de somar os ciclos anteriores (`niveisGanhos`, `regras/recursos.ts:44-49`; `spec/spec-rpg-mvp-v1.39.md:325`).
+- **Por que hoje conta duas vezes em algumas fichas:** não é a regra, é a soma de duas formas. O app soma sozinho os níveis do ciclo anterior, e algumas fichas foram digitadas com a base já somada. No Thorne, a Vida base é 11.250 (75 × 150): o app soma mais 75 × 149 e mostra 111.175, em vez de 100.000. O Icarus parece o mesmo caso (Vida base 32.000; hoje 74.700, e seriam 44.900).
+- Com a regra do Códice, o Thorne e o Icarus ficam certos sem mexer na ficha. As fichas com reset em que a base ainda é a do começo (a Trafal, com 2.200, e o Luca, com 75) recebem os níveis do ciclo anterior na base, uma vez.
+
+**Fichas que já existem (mestre, 26/12/2026):** as bases foram atualizadas no Códice, e não no app.
+- **Vida:** vale a base do cálculo reverso, que fecha com o total da ficha. A Vida de ninguém muda.
+- **Estamina:** é a do Códice para todos, sem base própria: 600 na classe Física e 300 na Mágica, mais 8 por ponto de CON e 500 por reset. O mestre quer a Estamina equivalente e justa para a classe de cada personagem, então ela muda nas fichas que já existem.
+- **PM:** a base é 600 na classe Mágica e 300 na Física. Na Física, os 300 são o piso do Códice (o maior entre INT + VON e 300), e não uma soma: o dono mandou seguir o Códice em 26/12/2026.
+- A Estamina base continua sendo um campo da ficha, para o mestre ajustar um NPC à mão.
 
 **Onde está hoje:**
-- `CUSTOS_ESTAMINA = [50, 70, 45, 0]` (`src/features/fichas/regras/tabelas.ts:48-50`). A ordem é: ação física, ação mágica de origem física, ação mágica de origem externa que envolve o corpo, ação puramente mágica.
-- O único uso desses custos é a Cola de mesa (`src/features/fichas/ColaDeMesa.tsx:71`), que hoje não aparece em nenhuma tela (item 17). **Nenhuma conta da ficha usa esses custos:** eles são só consulta.
-- PM: `PM_POR_NIVEL_MAGICO * Math.max(0, nivel - 1)` (`src/features/fichas/regras/recursos.ts:67`), com a constante 4 em `tabelas.ts:62`. Um Mágico de nível 1 ganha 0; de nível 10, 36.
-- **A spec diz o contrário das duas respostas:**
-  - a decisão 107 manda seguir o Códice (50, 70, 45 e 0) e diz que a cola da ficha antiga, com o dobro, não vale (`spec/spec-rpg-mvp-v1.39.md:1058`);
-  - a seção 5.13 repete esses custos (`:342`);
-  - a tabela de recursos diz "+4 por nível acima do 1º" (`:321`).
+- Os números moram em `src/features/fichas/regras/tabelas.ts`; as contas, em `recursos.ts` e `passivos.ts`; a ordem e os tetos, em `calculo.ts:227-287`.
+- **A conta proporcional** está em `porCem` (`regras/passivos.ts:83-91`), e a spec a descreve em `spec/spec-rpg-mvp-v1.39.md:323` ("435 pontos de FOR são 4,35 centenas"). Só as ações rápidas e a Vida por CON já contam por centena fechada.
+- **O teto de 80%** vale hoje para as duas reduções, depois dos efeitos e dos bônus manuais (`calculo.ts:266-273`, `TETO_PERCENTUAL` em `regras/tabelas.ts:76`; spec `:324`).
+- **O multiplicador** está guardado como 130, 200 e assim por diante (`regras/tabelas.ts:14-23`), mas o comentário diz "centésimos" e a tela divide por 100 (`EditorAtributos.tsx:39-41`, `ColaDeMesa.tsx:26-27`). A spec já escreve ×130 (`:318`). Nenhuma conta do app usa o multiplicador: ele é só mostrado.
+- **Os custos de Estamina** só aparecem na Cola de mesa (`ColaDeMesa.tsx:71`), que hoje não está em nenhuma tela (item 17). Nenhuma conta da ficha usa esses custos.
+- **O equipamento** soma no atributo antes de tudo (`aplicarEfeitosAtributos`, `regras/efeitos.ts:84-100`), e a Vida é calculada com a CON já somada (`calculo.ts:229-253`). Os efeitos ficam na tabela `efeitos_item` (`supabase/migrations/20261227000000_efeitos_equipamento.sql:21`).
+- **O teto e o excedente de PM** são digitados (`BlocoEnergia.tsx`). A spec deixa o cálculo no backlog (seção 5.12, `:335-337`).
+- **O reset** é um número digitado, de 0 a 7 (`BlocoRecursos.tsx:86-95`). Não existe a ação de resetar.
+- **A spec traz as regras antigas:** a tabela dos campos calculados (`:310-321`), a conta proporcional (`:323`), o teto de 80% (`:324`), os níveis ganhos (`:325`), o arredondamento (`:326`), a Cola de mesa com 50, 70, 45 e 0 (`:342`) e as decisões 107 (custos, `:1058`), 108 (Estamina base da Trafal, `:1059`) e 117 (Vida dos ciclos anteriores, `:1060`).
 - O playbook de importação repete a regra antiga do PM (`public/playbook-importacao-ficha.md:116`).
-- O teste da regra espera a conta antiga (`src/features/fichas/regras/regras.test.ts:156-162`: nível 10, 305 + 36).
-- `plano/plano-reforma-ficha.md:142`, `:224` e `:227` guardam as duas dúvidas como abertas.
-- O banco não repete essas contas: o PM máximo é calculado no app. O banco guarda só o PM atual, e vazio quer dizer "no máximo" (`supabase/migrations/20261216091000_ficha_sistema_bonus.sql:11-13`).
+- Os testes esperam as contas antigas: a ficha da Trafal (60.700, 8.280 e 305) e o PM da classe Mágica (`src/features/fichas/regras/regras.test.ts:127-137` e `:156-162`).
+- `plano/plano-reforma-ficha.md:142`, `:224` e `:227` guardam as dúvidas como abertas.
+- O banco guarda só as bases e os valores atuais (`supabase/migrations/20261216091000_ficha_sistema_bonus.sql:9-13`). Os máximos são calculados no app.
 
 **Como fazer:**
-- `CUSTOS_ESTAMINA` passa a `[100, 140, 90, 0]`. A ação puramente mágica continua 0.
-- PM: `PM_POR_NIVEL_MAGICO * nivel`. Um Mágico de nível 1 passa a ganhar 4; de nível 10, 40.
-- **Spec:** versão nova, revendo a decisão 107, a seção 5.13 e a tabela de recursos. A regra do projeto pede a aprovação do dono para mudar a spec: as duas respostas de 22/12 são a decisão, e a tarefa mostra o texto novo a ele antes de fechar.
-- Playbook de importação e `plano-reforma-ficha.md`: trocar o texto e marcar as duas dúvidas como respondidas.
-- Testes: ajustar o caso da classe Mágica (nível 10: 305 + 40) e acrescentar o do nível 1 (305 + 4).
+- **Tabelas (`regras/tabelas.ts`):** sai a Estamina por nível e entra a Estamina por ponto de CON (8). Entram a base de PM da classe Mágica (600) e o piso da Física (300). As reduções passam a 0,5% a cada 100, com o teto por classe (60% e 40%). Os custos de Estamina passam a 100, 140, 90 e 0, com a linha nova de defesa ou esquiva (50). Entram a tabela do teto de PM, os números do excedente (5%, 1% e 50%) e as bases de ficha nova por classe. O comentário do multiplicador é corrigido.
+- **Contas:** carga, velocidade e reduções passam a contar centenas fechadas (`regras/passivos.ts`). Estamina, PM, teto e excedente ficam em `regras/recursos.ts`. O teto por classe fica em `calculo.ts`.
+- **CON de equipamento:** cada efeito de equipamento sobre a CON ganha a marca "Conta para Vida e Estamina", desligada por padrão. Desligada, a CON do efeito continua valendo para o resto (o total do atributo e a redução física), mas fica fora da Vida e da Estamina. Ligada, conta para tudo. O efeito direto em Vida ou Estamina e o bônus manual continuam como são. A marca é uma coluna nova em `efeitos_item` e aparece no editor de efeitos só quando o alvo é a CON.
+- **Base de PM:** coluna nova em `ficha_sistema`, digitada como a Vida base, só para a classe Mágica. Começa em 600.
+- **Ficha nova:** já nasce com as bases do Códice, conforme a classe (Vida 1.200 ou 500, Estamina 600 ou 300, PM 600).
+- **Energia:** o teto de PM sai da tabela, pelo nível energético e pela categoria da ficha. O excedente e o bônus são calculados e mostrados no bloco de energia. O PM máximo da ficha para no teto. Os campos digitados `teto_pm` e `excedente_pm` deixam de ser usados.
+- **Multiplicador:** a tela mostra o número inteiro, com ponto de milhar (×1.300).
+- **Reset:** `niveisGanhos` deixa de somar os ciclos anteriores, e a base passa a carregá-los. Proposta: botão "Registrar reset" na ficha, só para quem edita, com confirmação, que soma à base, acrescenta o reset e volta o nível para 1.
+- **Conversão das fichas que já existem,** uma vez, na publicação: toda ficha com reset recebe na Vida base os níveis dos ciclos anteriores (menos o Thorne, que já está assim, e o Icarus, se a ficha original confirmar o mesmo caso); a Estamina base de toda ficha passa a ser a do Códice, conforme a classe (600 ou 300); toda ficha de classe Mágica recebe a base de PM de 600; o bônus manual de 600 de PM do Thorne sai. A tarefa entrega o antes e o depois de cada ficha, e o dono roda a conversão no banco real, depois de guardar um backup.
+- **O que a conversão não toca:** atributos, nível, resets, maestrias, itens, anotações, relações, imagens e os valores atuais de Vida, Estamina e PM. Nenhuma coluna é apagada: `teto_pm` e `excedente_pm` ficam no banco, sem uso.
+- **Sem a conversão, o código novo sozinho derruba a Vida** de quem tem reset e está com a base do começo. Na Trafal, de 60.700 para 30.900. Por isso o código e a conversão são publicados juntos.
+- **Versões guardadas antes da conversão** trazem as bases antigas. Restaurar uma delas devolve a base antiga à ficha (`supabase/migrations/20261224000000_faccao_ficha.sql:51-67`). A tarefa converte a base ao restaurar uma versão antiga, ou avisa na tela de Versões.
+- **Spec:** versão nova, com a tabela dos campos calculados, a regra das centenas fechadas, os tetos por classe, a seção de energia (teto e excedente calculados), a Cola de mesa e as decisões 107, 108 e 117 revistas. A regra do projeto pede a aprovação do dono para mudar a spec: a tarefa mostra o texto novo a ele antes de fechar.
+- Playbook de importação e `plano-reforma-ficha.md`: trocar o texto e marcar as dúvidas como respondidas. A importação passa a aceitar a base de PM e a marca do efeito.
+- **Testes:** a Trafal e o Luca com a Vida base do cálculo reverso e a Estamina do Códice, fechando com a tabela "Em números"; centena fechada (99 pontos não dão nada, 100 dão um degrau); o piso de 300 da classe Física; o teto por classe; o teto de PM e o excedente com o exemplo do Códice (teto 300, PM 360, bônus de 4%); CON de equipamento com a marca e sem a marca.
 
-**Terceira regra: quais níveis contam depois de um reset.** Em 22/12/2026 o dono indicou que a Estamina e o PM deveriam contar os níveis de todos os ciclos, como a Vida. **Falta ele confirmar o número,** porque a mudança é grande. Ela só entra na tarefa depois disso.
-- **Por que hoje é só o ciclo atual:** a ficha da Trafal marca 8.280 de Estamina (base 1.480, nível 127, 1 reset). Esse número só fecha contando os 126 níveis do ciclo atual: 1.480 + 50 × 126 + 500. A spec guarda isso como ponto a confirmar (decisão 108 e seção 16.2, `spec/spec-rpg-mvp-v1.39.md:1059` e `:1079`).
-- **A Vida já passou por isso:** a ficha marcava 30.900 e passou a 60.700 quando os 149 níveis do ciclo anterior entraram na conta (decisão 117, `:1060`).
-- **Contando todos os ciclos:** Estamina = base + 50 (Físico) ou 40 (Mágico) por nível ganho + 500 por reset, com os mesmos "níveis ganhos" da Vida (`niveisGanhos`, `recursos.ts:44-49`). Na Trafal: 1.480 + 50 × 275 + 500 = **15.730**, ou 7.450 a mais.
-- **Se o total de 8.280 é que está certo,** a saída é outra: a regra passa a contar todos os ciclos e o mestre baixa a Estamina base da ficha, que é digitada à mão.
-- **PM da classe Mágica:** 4 × (níveis ganhos + 1). Um Mágico de nível 10 com 1 reset teria 4 × 159 = 636 de PM por nível, em vez de 40.
-- Fichas sem reset não mudam.
-- A conta de níveis ganhos supõe que cada ciclo vai do nível 1 até o nível de reset. Só o primeiro reset foi conferido com uma ficha real (`spec/spec-rpg-mvp-v1.39.md:1080`).
-- **Onde mexer:** `recursos.ts:61-62` e `:67`; o teste da Trafal (`regras.test.ts:127-137`, 8.280 e a parcela de 6.300); na spec, a linha da Estamina na tabela de recursos (`:320`), a decisão 108 e o ponto da seção 16.2. As tarefas antigas de `plano/tarefas.md` que citam 8.280 ficam como histórico.
+**O que o Códice traz e o app continua sem calcular:**
+- **Fica de fora, por resposta do mestre:** o bônus de sacrifício de maestria.
+- **Proposta, só como tabela de consulta na cola (item 17),** sem conta nova: custo real de PM por categoria (D 100%, C 90%, B 80%, A 70%, S 60%), Fator do Nível do dano mágico (800% a 2.800%) e recuperação de PM por turno.
+- **Não pedido, fica para depois:** os 10% dos Atributos Principais, o efeito de PER e CAR, a tabela de CD, os pontos de maestria por uso, as penalidades de Estamina em 0 e negativa, e o teto de 80% para bônus percentuais sobre atributos (hoje o app não corta o efeito percentual de equipamento).
 
-**O que muda para quem já joga:**
-- **Toda ficha de classe Mágica ganha 4 de PM máximo.** Quem está com o PM "no máximo" acompanha. Quem tem um valor atual gravado fica como está, 4 abaixo do máximo novo.
-- Fichas de classe Física não mudam.
-- O custo de Estamina não muda nenhum número de ficha. Ele volta a aparecer quando a Cola de mesa voltar (item 17).
-- Se a terceira regra entrar: toda ficha com reset ganha Estamina máxima (50 ou 40 por nível dos ciclos anteriores), e as de classe Mágica ganham PM.
+**O que muda para quem já joga** (o dono concordou em 26/12/2026 que Vida, Estamina, PM e os outros campos calculados mudem por causa das contas do Códice):
+- **A Vida não muda** nas fichas que já existem: a base do cálculo reverso mantém o total.
+- **A Estamina máxima muda em toda ficha:** passa a ser a do Códice, igual para todos da mesma classe. Trafal: de 8.280 para 5.340. Luca: de 5.020 para 2.952.
+- **As reduções de dano caem muito.** Trafal: a física vai de 15,9% para 2,5%.
+- **Carga e velocidade perdem o que passava da centena.** Quem tem menos de 100 de FOR fica com 0 kg de carga (o Luca, com 83).
+- **Classe Mágica:** o PM máximo ganha a base de 600. Quem tinha um bônus manual de 600 fazendo esse papel (o Thorne) precisa tirar o bônus, para não contar duas vezes.
+- **Classe Física** com INT + VON abaixo de 300 passa a ter 300 de PM.
+- **PM acima do teto** deixa de ser utilizável e vira bônus. Uma ficha sem nível energético preenchido fica com o teto de 100 (nível 0, categoria D).
+- **Item com CON** deixa de aumentar a Vida, até o mestre marcar o efeito.
+- **No Thorne e no Icarus, a Vida cai para o valor certo,** porque o ciclo anterior deixa de contar duas vezes (Thorne: de 111.175 para 100.000).
+- O custo de Estamina e o multiplicador não mudam nenhum número de ficha: são consulta e tela.
+- **A tarefa entrega o antes e o depois de cada ficha** (Vida, Estamina, PM, carga, velocidade e reduções), para o mestre conferir antes da publicação.
 
-**Pronto quando:** um Mágico de nível 1 tem INT + VON + 4 de PM máximo; a tabela de custos mostra 100, 140, 90 e 0; a spec, o playbook e os testes dizem o mesmo que o código.
+**Fichas para conferir com o mestre** (números do app em 22/12/2026):
+- **Thorne:** Vida base 11.250, já com o ciclo anterior. Hoje o app mostra 111.175; com a regra do Códice, 100.000, sem mexer na base. Tem um bônus manual de 600 de PM, anotado como "Diferença da ficha original", que sai quando a base de PM entrar (o PM fica em 4.402, igual ao da ficha original).
+- **Icarus:** Vida base 32.000, que parece já ter o ciclo anterior (2.200 + 29.800). Hoje o app mostra 74.700; com a regra do Códice, 44.900. Estamina base 0. Confirmar com a ficha original.
+- **Trafal:** no app, a Estamina base está em 500, com máximo de 7.300 (a regra foi conferida antes com base 1.480 e máximo de 8.280). A diferença deixa de importar: a base passa a 600, e o máximo, a 5.340.
+- **Luca:** PM de 2.209 na ficha original, contra 1.609 no app.
+- **Black, Glacies, Salazar, Varg e Lykaon:** Vida base e Estamina base em 0. A Estamina base passa a ser a do Códice; a Vida base continua para o mestre preencher.
+- **Salazar:** teto de PM de 8.020, que bate com a tabela (nível 4, categoria S).
 
-**Esforço:** P. Não mexe no banco.
+**Pronto quando:** os testes da Trafal e do Luca fecham com a tabela "Em números"; 99 pontos de FOR não dão carga e 100 dão 75 kg; um Físico com INT + VON abaixo de 300 tem 300 de PM; o bloco de energia mostra o teto da tabela, o excedente e o bônus; a CON de um equipamento só aumenta Vida e Estamina com a marca ligada; a tela mostra o multiplicador de ×130 a ×1.300; a cola mostra 100, 140, 90, 50 e 0; a spec, o playbook e os testes dizem o mesmo que o código.
 
-**Falta:** o documento de correções do mestre. A pergunta do número da terceira regra (a Estamina da Trafal em 8.280 ou em 15.730) fica para ele responder.
+**Esforço:** G. Mexe no banco: duas colunas novas (a base de PM em `ficha_sistema` e a marca em `efeitos_item`) e a conversão das fichas que já existem. Dá para dividir em duas entregas: as contas da ficha (Estamina, PM, passivos, reduções, CON de equipamento, multiplicador e custos) e a energia (teto e excedente de PM).
+
+**Falta:** nada do mestre: as três rodadas de 26/12/2026 fecharam as regras. Fica com o dono aprovar o texto novo da spec e rodar a conversão das fichas no banco real, dentro da tarefa.
+
+---
+
+## 20. Origem de cada modificador em destaque na ficha
+
+**Decidido:** o dono gostou de como o modelo dos Familiares avisa de onde veio o valor a mais (a pílula "+4 de Brasa") e pediu, em 26/12/2026, que isso valha para tudo o que modifica ou dá atributos: equipamentos, maestrias e o resto.
+
+**Onde está hoje:**
+- **A conta já guarda a origem de quase tudo.** Cada efeito de equipamento sai da conta com o nome do item e a quantia (`ParcelaEfeito`, em `src/features/fichas/regras/efeitos.ts`). `montarVisaoCalculo` devolve essas parcelas por atributo e por passivo (`src/features/fichas/calculo.ts:215-287`). Cada bônus manual tem o valor e a nota (`regras/bonus.ts`).
+- **A tela mostra em texto corrido, e cada bloco de um jeito:**
+  - No atributo: "Equipado: 735 (+300 Espada, …)" (`EditorAtributos.tsx:173-183`).
+  - Nos passivos: "Anel do Vigor +6.070 · …" (`BlocoPassivos.tsx:44-47`).
+  - Em Vida, Estamina e PM, a conta escrita embaixo do máximo traz só as parcelas próprias ("base … + nível … + CON … + reset …"), sem o bônus manual nem o efeito de item (`BlocoRecursos.tsx:193-222`).
+- **A maestria soma sem dizer o nome.** As ações extras das maestrias de AGI entram nas ações por turno (`regras/passivos.ts:97-101`), e a consulta traz só o atributo e o número (`calculo.ts:151-163`).
+- **O familiar** já nasce com a pílula, no modelo da segunda entrega (item 11).
+
+**Como fazer:**
+- **Uma peça só.** A pílula dos modelos (`.parcela`, em `design/modelos/modelos.css`, mostrada na folha de peças) vira um componente de `src/ui`: o ícone do tipo de origem (`IconePixel`), o valor com sinal e o nome de onde veio. Só tokens, sem emoji.
+- **As origens:**
+
+| Origem | O que modifica | O que a pílula diz | De onde vem o nome |
+|---|---|---|---|
+| Equipamento | Atributos e passivos, com valor fixo ou porcentagem | "+300 de Espada longa"; na porcentagem, "+53 (10%) de Anel do Vigor" | O nome do item, que a conta já devolve |
+| Bônus manual | Vida, Estamina, PM, carga, velocidade, reduções e ações | "+500 de Bênção do templo" | A nota do bônus; sem nota, "bônus manual". O bônus de raça entra aqui |
+| Maestria | Ações por turno (maestrias de AGI) | "+1 de Passo leve" | O nome da maestria, que a consulta passa a trazer |
+| Familiar | Os atributos e os status marcados na divisão (item 11) | "+4 de Brasa" | O nome do familiar |
+
+- **Onde aparece:**
+  - No cartão de cada atributo, numa linha "Total" embaixo dos campos, no lugar do "Equipado: …". Sem nada a mais, a linha não aparece.
+  - Na tabela de Passivos, numa linha embaixo de cada valor que tem algo a mais, no lugar do texto com "·". Vida, Estamina e PM usam essa mesma tabela, onde já têm linha; os três máximos de Recursos mostram só o total.
+  - Na leitura da ficha de NPC e de familiar.
+  - Em "Nesta ficha", na cola (item 17).
+- **A conta devolve tudo pronto.** `montarVisaoCalculo` passa a devolver, para cada atributo, recurso e passivo, a lista de parcelas com o tipo de origem, o nome e a quantia. A tela só desenha. O efeito de item já vem quase assim; faltam o tipo de origem, o bônus manual na mesma lista, o nome da maestria e a parte que vem pelo atributo (quanto do valor subiu porque um atributo recebeu algo, e de quem).
+- **O que não vira pílula:** as parcelas da própria conta (base, nível, CON, reset). Continuam em texto, e a regra delas fica na cola.
+- **Valor negativo:** a mesma pílula, sem o ouro e com o sinal de menos escrito. A cor não é o único aviso.
+- **Modelo:** `design/modelos/ficha-origens.html`, pedido pelo dono e feito em 26/12/2026: a aba Resumo da Ficha aprovada, com a origem de cada valor a mais. O modelo da Ficha (`ficha.html`) não mudou. **Aprovado pelo dono em 26/12/2026.**
+- **Escolhas do modelo, aprovadas junto:**
+  - **"Calculado" e "Bônus" mudam de sentido.** Hoje o "Calculado" já conta o atributo com o equipamento, o efeito direto de item vem à parte e o "Bônus" é só o manual (`calculo.ts:215-287`). No modelo, "Calculado" é o que a ficha dá sozinha, com os atributos base, e "Bônus" é tudo o que vem de fora: equipamento, familiar, maestria e bônus manual. Assim o calculado mais as pílulas dá o total. O total não muda.
+  - **O que vem pelo atributo** ganha pílula própria: "+640 pela CON de Anel do Vigor". Se o atributo recebeu de mais de uma origem, a pílula diz "pela FOR a mais" (ou "a menos"), com o ícone da Ficha; os nomes estão no cartão do atributo.
+  - **Vida, Estamina e PM** mostram a origem na tabela de Passivos, não nos três máximos de Recursos.
+  - **Muitas origens:** todas aparecem, e as pílulas quebram a linha. Não há "mais N". Nome comprido quebra dentro da pílula.
+  - **Quem não vê os itens** (o jogador que abre um NPC com item escondido) lê uma pílula só, "de equipamento", com a soma e sem a porcentagem.
+  - **Ícones:** equipamento (bolsa), familiar (duas estrelas), maestria (espadas) e bônus manual (lápis). Os dois últimos reaproveitam desenhos que já existem; o desenho próprio fica para a tarefa.
+  - **Números de exemplo:** a ficha do modelo usa os da tabela "Em números" do item 19 (nível 127, um reset), diferentes dos de `ficha.html`.
+- **Testes:** a base mais as parcelas dá o total, em cada atributo, recurso e passivo; cada parcela sai com o tipo e o nome certos; desequipar o item tira a parcela; quem não vê o item não lê o nome dele. E2E: a pílula aparece na ficha depois de equipar um item com efeito.
+
+**Pronto quando:** em qualquer ficha, todo valor que não é só a base mostra de onde veio cada parte. O mestre equipa um item com +300 de FOR e lê "+300 de" com o nome do item no cartão de FOR; lança um bônus manual de Vida com nota e lê a nota na conta da Vida; uma maestria de AGI com ação extra aparece nas ações por turno com o nome; desequipar o item tira a pílula.
+
+**Esforço:** M. Não mexe no banco: muda a conta, uma consulta e a tela.
+
+**Depende de:** item 19 (as regras do Códice mudam o que o equipamento soma). Usa a mesma pílula do item 11 (segunda entrega dos Familiares) e do item 17 (a cola): o primeiro que entrar cria o componente.
 
 ---
 
@@ -923,7 +1171,7 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 - `EditorCabecalho.tsx` está sem uso (item 12).
 - `ColaDeMesa.tsx` também está sem uso desde a F13.4: a Cola de mesa da spec 5.13 sumiu da tela (item 17).
 - A aba Contas não lista as contas cadastradas, e a busca das listas de personagens se perde ao abrir uma ficha (item 18).
-- A spec contradiz duas respostas do dono sobre regras de cálculo: a decisão 107 e a tabela de recursos (item 19).
+- A spec está diferente do Códice em várias regras de cálculo: Estamina, PM, reduções, conta proporcional e custos (item 19).
 - A notificação do chat provavelmente aparece com o texto cru, em JSON (item 14). Vale conferir num aparelho antes mesmo da tarefa, depois de cadastrar as chaves de push (F9.4).
 - No print do chat enviado pelo dono, o chat estava desconectado ("Tentando reconectar..."). Se isso acontece com frequência, vale investigar à parte.
 - O E2E `desempenho.spec` (LCP da ficha) já falha na rodada completa e passa sozinho (2,1 s, limite 2,5 s). Fundos e animações não podem entrar no carregamento inicial.
@@ -932,12 +1180,13 @@ Os números da cola vêm das tabelas da conta. Então corrigir a conta (item 19)
 
 ## O que ainda depende do dono
 
-Ficou uma pendência: o documento com as correções das regras de cálculo (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
+O documento do mestre com as regras de cálculo chegou em 26/12/2026. As regras foram fechadas com ele no mesmo dia (número 6 abaixo). O resto fica com o dono dentro das próprias tarefas:
 
 1. **Ícone (1):** escolhido o Abraço em 23/12/2026, e a F16.3 foi feita. Falta conferir no celular: reinstalar o app e ver o ícone na tela inicial, na aba do navegador e numa notificação.
 2. **Direção visual (3):** o rascunho da Ficha foi aprovado em 23/12/2026 (`design/modelos/ficha.html`). O céu mais vivo foi escolhido em 23/12/2026 (`design/modelos/ceu.html`). O modelo de Itens foi aprovado em 23/12/2026 (`design/modelos/itens.html`). O da Energia em movimento com as cores do núcleo (`design/modelos/energia.html`) foi aprovado em 26/12/2026. Os dos Familiares (`design/modelos/familiares.html` e `familiares-mestre.html`) foram aprovados em 24/12/2026. Os dos Arquivados (`design/modelos/arquivados.html` e `arquivados-mestre.html`) foram aprovados em 24/12/2026, com as escolhas listadas no item 2. O do Chat (`design/modelos/chat.html`) foi aprovado em 24/12/2026, com as escolhas listadas no item 15. Os de Notificações (`design/modelos/notificacoes.html` e `design/modelos/notificacoes-mestre.html`) foram aprovados em 25/12/2026, com as escolhas listadas no item 14; o campo do lembrete editável foi confirmado em 26/12/2026. Com isso, todos os modelos combinados estão aprovados.
 3. **Fundos (6):** gerar as cenas na IA, seguindo o playbook, e aprovar cada uma.
-4. **Familiares (11):** aprovar a seção de familiares na spec. Quem vê e quem edita já estão decididos.
+4. **Familiares (11):** aprovar a seção de familiares na spec. As regras da segunda entrega chegaram em 26/12/2026, e o dono respondeu às leituras da divisão de status no mesmo dia. O mestre respondeu às duas leituras do bônus de afinidade em 26/12/2026: os 2% crescem com a afinidade, e só vale o bônus de um familiar por vez. O modelo da segunda entrega, `design/modelos/familiares-divisao.html`, foi aprovado em 26/12/2026, com o bloco da divisão refeito a pedido do dono.
 5. **Notificações (14):** fazer os três passos do push, se ainda não fez (chave pública na Vercel; segredos e publicação da função no Supabase, pelo painel ou pela CLI); testar no Android e no iPhone; conferir no celular se a notificação do chat de hoje aparece com o texto cru.
-6. **Regras de cálculo (17 e 19):** acrescentar o documento com as correções que o mestre está preparando. Com ele, o item 19 é refeito, a spec ganha o texto novo e a cola de cálculos pode entrar.
-7. Conferir as suposições do começo deste documento.
+6. **Regras de cálculo (17 e 19):** aprovar o texto novo da spec e rodar a conversão das fichas no banco real, dentro da tarefa. As fichas listadas no item 19 são conferidas nessa hora.
+7. **Origem dos modificadores (20):** aprovar, dentro da tarefa, o texto da spec que muda o sentido de "Calculado" e "Bônus" nos passivos. O modelo, `design/modelos/ficha-origens.html`, foi aprovado em 26/12/2026, com as escolhas listadas no item 20.
+8. Conferir as suposições do começo deste documento.
