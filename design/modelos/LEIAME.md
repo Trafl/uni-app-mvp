@@ -23,7 +23,7 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 | `arquivados-mestre.html` | Fichas de PC do mestre: "Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar. Responde ao toque | F17.1 | **aprovado em 24/12/2026** |
 | `chat.html` | Chat da mesa: a conversa com o ícone e o nome de cada personagem, o mestre como "Mestre", o fio dos dias e a frase dos 2 dias; e, fora do Chat, o aviso na tela, o contador do menu e o texto do popup. Responde ao toque | F18.3 | **aprovado em 24/12/2026** |
 | `notificacoes.html` | Notificações, o que cada um recebe e configura: a seção em Mais > Sistema (a chave do aparelho e uma chave por assunto), o cartão "Próxima sessão" no alto da Ficha do jogador e o texto dos popups. Responde ao toque | F18.1, F18.2 | **aprovado em 25/12/2026** |
-| `notificacoes-mestre.html` | Notificações no Guia do mestre: data e hora opcionais, o grupo "Sem data", a chave "Avisar os jogadores desta sessão" com a confirmação do texto exato, "Jogadores avisados em …", "Avisar a mudança" e o campo com o tempo do lembrete. Responde ao toque | F18.1, F18.2 | **aprovado em 25/12/2026**; o campo do lembrete entrou depois, a pedido do dono |
+| `notificacoes-mestre.html` | Notificações no Guia do mestre: data e hora opcionais, o grupo "Sem data", a chave "Avisar os jogadores desta sessão" com a confirmação do texto exato, "Jogadores avisados em …", "Avisar a mudança" e o campo com o tempo do lembrete. Responde ao toque | F18.1, F18.2 | **aprovado em 25/12/2026**; o campo do lembrete, pedido pelo dono, foi confirmado em 26/12/2026 |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
@@ -69,7 +69,7 @@ Todos os modelos combinados estão desenhados. Só a Energia ainda espera a apro
 - **Tempo do lembrete no guia:** no mesmo cartão, abaixo da chave, o campo "Lembrete (horas antes da sessão)", curto, com a frase embaixo dizendo o dia e a hora em que o lembrete sai. Vale ao sair do campo, sem o botão Salvar.
 - **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
-## Decisões do dono sobre os modelos (23 a 25/12/2026)
+## Decisões do dono sobre os modelos (23 a 26/12/2026)
 
 - **Sem o castelo com o Sol e a Lua** no alto da Ficha: o dono não gostou e escolheu só o céu.
 - **O símbolo de Familiares não é uma patinha de pet.** Familiar não é só bicho.
@@ -81,19 +81,14 @@ Todos os modelos combinados estão desenhados. Só a Energia ainda espera a apro
 - **Chat aprovado (24/12/2026):** a conversa com o ícone e o nome de cada personagem e o mestre como "Mestre". Com a aprovação ficam valendo as escolhas do modelo: a conversa ocupa a tela inteira, com o campo de escrever embaixo; mensagens seguidas da mesma pessoa dividem o nome e o ícone, e um fio separa os dias; o jogador sem personagem vivo fala com o selo de morto; o aviso na tela fica acima do menu no celular e no canto de baixo no computador, um por vez, por 6 segundos; e o popup do celular ganha o título "Chat da mesa", com "Nova mensagem do Mestre" para o mestre.
 
 - **Notificações aprovado (25/12/2026):** a seção em Sistema, o cartão "Próxima sessão" e o aviso no Guia do mestre. Com a aprovação ficam valendo as escolhas do modelo: o cartão "Próxima sessão" fica no alto da Ficha, acima do cabeçalho, não aparece sem sessão avisada e some no fim do dia da sessão; o mestre não recebe aviso de sessão e vê em Sistema só a chave do aparelho e a do Chat; o aviso de mudança leva o título do guia e "Nova data: domingo, 27/12, às 19h", na mesma chave de "Sessão marcada"; desligar pede confirmação, e os jogadores não recebem aviso de que a sessão saiu; a chave do guia fica parada sem data ou sem hora, com mudança por salvar e em sessão que já passou; a hora só vale com a data; a cópia de "Duplicar" nasce com o aviso desligado; e a chave "Lembrete da sessão" só aparece em Sistema quando o lembrete (F18.2) chegar.
-- **Lembrete com tempo editável (25/12/2026):** junto com a aprovação, o dono pediu que o lembrete deixasse de ser fixo em 6 horas. Quem escolhe é o mestre, em cada sessão, digitando o número de horas. O jogador continua só ligando e desligando o lembrete em Sistema.
-
-## A confirmar com o dono (lembrete editável)
-
-O dono decidiu quem escolhe o tempo (o mestre, por sessão) e como (um número de horas). O resto é do modelo:
-
-- **Limites:** horas inteiras, de 1 a 72 (três dias). Nasce em 6. Não há a opção "sem lembrete".
-- **Onde fica:** no cartão do aviso, abaixo da chave. Só aparece quando o guia tem data e hora e a sessão ainda não passou.
-- **Vale ao sair do campo,** sem o botão Salvar. Mudar o tempo não manda nada aos jogadores, mesmo com a sessão já avisada.
-- **Sem tempo para o lembrete:** se a sessão começar em menos horas do que o escolhido, não há lembrete, e a tela diz isso.
-- **Depois que o lembrete sai,** o campo dá lugar à frase "O lembrete saiu …". Se a data ou a hora mudar, o lembrete é refeito e o campo volta.
-- **Duplicar** leva também o tempo do lembrete.
-- **Texto do lembrete conforme a distância:** no mesmo dia, "Hoje às 20h"; na véspera, "Amanhã às 20h"; antes disso, o dia ("Sábado, 26/12, às 20h"). O título do guia vai embaixo.
+- **Lembrete com tempo editável (25/12/2026):** junto com a aprovação, o dono pediu que o lembrete deixasse de ser fixo em 6 horas. Quem escolhe é o mestre, em cada sessão, digitando o número de horas. O jogador continua só ligando e desligando o lembrete em Sistema. Em 26/12/2026 o dono confirmou o campo como está no modelo:
+  - **Limites:** horas inteiras, de 1 a 72 (três dias). Nasce em 6. Não há a opção "sem lembrete".
+  - **Onde fica:** no cartão do aviso, abaixo da chave. Só aparece quando o guia tem data e hora e a sessão ainda não passou.
+  - **Vale ao sair do campo,** sem o botão Salvar. Mudar o tempo não manda nada aos jogadores, mesmo com a sessão já avisada.
+  - **Sem tempo para o lembrete:** se a sessão começar em menos horas do que o escolhido, não há lembrete, e a tela diz isso.
+  - **Depois que o lembrete sai,** o campo dá lugar à frase "O lembrete saiu …". Se a data ou a hora mudar, o lembrete é refeito e o campo volta.
+  - **Duplicar** leva também o tempo do lembrete.
+  - **Texto do lembrete conforme a distância:** no mesmo dia, "Hoje às 20h"; na véspera, "Amanhã às 20h"; antes disso, o dia ("Sábado, 26/12, às 20h"). O título do guia vai embaixo.
 - **Aviso de "sessão cancelada":** o modelo foi aprovado sem ele. Fica como ideia para depois, se o dono quiser.
 
 ## O que é marcação
