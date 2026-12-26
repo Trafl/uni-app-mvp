@@ -12,7 +12,7 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 
 | Arquivo | O que é | Tarefa | Situação |
 |---|---|---|---|
-| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca, mensagem do chat, aviso de mensagem nova, chave de liga e desliga, cartão "Próxima sessão" com o popup do celular e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8, F18.1, F18.3 | as peças foram aprovadas com os modelos da Ficha, de Itens, dos Familiares, dos Arquivados e do Chat; a chave e o cartão "Próxima sessão" esperam aprovação com o modelo de Notificações |
+| `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca, mensagem do chat, aviso de mensagem nova, chave de liga e desliga, cartão "Próxima sessão" com o popup do celular e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8, F18.1, F18.3 | as peças foram aprovadas com os modelos da Ficha, de Itens, dos Familiares, dos Arquivados, do Chat e das Notificações |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
 | `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | espera aprovação |
@@ -22,13 +22,13 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 | `arquivados.html` | Personagens como o jogador vê: a pílula "Arquivados", a lista dos mortos com a marca, "Jogadores" só com os vivos e sem o PC de quem olha, a ficha de um morto em leitura e a marca nas Relações. Responde ao toque | F17.1, F17.6 | **aprovado em 24/12/2026** |
 | `arquivados-mestre.html` | Fichas de PC do mestre: "Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar. Responde ao toque | F17.1 | **aprovado em 24/12/2026** |
 | `chat.html` | Chat da mesa: a conversa com o ícone e o nome de cada personagem, o mestre como "Mestre", o fio dos dias e a frase dos 2 dias; e, fora do Chat, o aviso na tela, o contador do menu e o texto do popup. Responde ao toque | F18.3 | **aprovado em 24/12/2026** |
-| `notificacoes.html` | Notificações, o que cada um recebe e configura: a seção em Mais > Sistema (a chave do aparelho e uma chave por assunto), o cartão "Próxima sessão" no alto da Ficha do jogador e o texto dos popups. Responde ao toque | F18.1, F18.2 | espera aprovação |
-| `notificacoes-mestre.html` | Notificações no Guia do mestre: data e hora opcionais, o grupo "Sem data", a chave "Avisar os jogadores desta sessão" com a confirmação do texto exato, "Jogadores avisados em …" e "Avisar a mudança". Responde ao toque | F18.1, F18.2 | espera aprovação |
+| `notificacoes.html` | Notificações, o que cada um recebe e configura: a seção em Mais > Sistema (a chave do aparelho e uma chave por assunto), o cartão "Próxima sessão" no alto da Ficha do jogador e o texto dos popups. Responde ao toque | F18.1, F18.2 | **aprovado em 25/12/2026** |
+| `notificacoes-mestre.html` | Notificações no Guia do mestre: data e hora opcionais, o grupo "Sem data", a chave "Avisar os jogadores desta sessão" com a confirmação do texto exato, "Jogadores avisados em …", "Avisar a mudança" e o campo com o tempo do lembrete. Responde ao toque | F18.1, F18.2 | **aprovado em 25/12/2026**; o campo do lembrete entrou depois, a pedido do dono |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
 
-Todos os modelos combinados estão desenhados. Esperam aprovação do dono: a Energia e as Notificações.
+Todos os modelos combinados estão desenhados. Só a Energia ainda espera a aprovação do dono.
 
 ## O que é proposta nova
 
@@ -66,9 +66,10 @@ Todos os modelos combinados estão desenhados. Esperam aprovação do dono: a En
 - **Cartão "Próxima sessão"** (`.proxima`): uma faixa no alto da Ficha do jogador, acima do cabeçalho, com o título, a data e a hora. No dia da sessão diz "Hoje" e acende.
 - **Data e hora no guia** (`notificacoes-mestre.html`): os dois campos são opcionais e dividem a linha no celular; a lista ganha o grupo "Sem data" e a marca "Jogadores avisados".
 - **Aviso da sessão no guia aberto:** a chave "Avisar os jogadores desta sessão" fica num cartão próprio, logo abaixo do Salvar, e não depende dele. Ligar, avisar a mudança e desligar têm confirmação; a de ligar mostra o popup como ele vai sair.
+- **Tempo do lembrete no guia:** no mesmo cartão, abaixo da chave, o campo "Lembrete (horas antes da sessão)", curto, com a frase embaixo dizendo o dia e a hora em que o lembrete sai. Vale ao sair do campo, sem o botão Salvar.
 - **Cores do núcleo:** três seletores (núcleo, braços e brilho), os atalhos Sol, Lua, Vida e Mar, e "Voltar ao padrão".
 
-## Decisões do dono sobre os modelos (23 e 24/12/2026)
+## Decisões do dono sobre os modelos (23 a 25/12/2026)
 
 - **Sem o castelo com o Sol e a Lua** no alto da Ficha: o dono não gostou e escolheu só o céu.
 - **O símbolo de Familiares não é uma patinha de pet.** Familiar não é só bicho.
@@ -79,19 +80,21 @@ Todos os modelos combinados estão desenhados. Esperam aprovação do dono: a En
 - **Arquivados aprovado (24/12/2026):** Personagens do jogador e as fichas de PC do mestre. Com a aprovação ficam valendo as escolhas do modelo: a linha de um morto não leva o brasão de ameaça, nem nas listas nem nas Relações; "Desarquivar" e "Apagar" ficam na linha das Arquivadas e dentro da ficha do morto, e "Marcar como morto" continua só dentro da ficha aberta; e a recusa de desarquivar aparece antes da confirmação, dizendo qual é o PC ativo do jogador.
 - **Chat aprovado (24/12/2026):** a conversa com o ícone e o nome de cada personagem e o mestre como "Mestre". Com a aprovação ficam valendo as escolhas do modelo: a conversa ocupa a tela inteira, com o campo de escrever embaixo; mensagens seguidas da mesma pessoa dividem o nome e o ícone, e um fio separa os dias; o jogador sem personagem vivo fala com o selo de morto; o aviso na tela fica acima do menu no celular e no canto de baixo no computador, um por vez, por 6 segundos; e o popup do celular ganha o título "Chat da mesa", com "Nova mensagem do Mestre" para o mestre.
 
-## A confirmar com o dono (modelo de Notificações)
+- **Notificações aprovado (25/12/2026):** a seção em Sistema, o cartão "Próxima sessão" e o aviso no Guia do mestre. Com a aprovação ficam valendo as escolhas do modelo: o cartão "Próxima sessão" fica no alto da Ficha, acima do cabeçalho, não aparece sem sessão avisada e some no fim do dia da sessão; o mestre não recebe aviso de sessão e vê em Sistema só a chave do aparelho e a do Chat; o aviso de mudança leva o título do guia e "Nova data: domingo, 27/12, às 19h", na mesma chave de "Sessão marcada"; desligar pede confirmação, e os jogadores não recebem aviso de que a sessão saiu; a chave do guia fica parada sem data ou sem hora, com mudança por salvar e em sessão que já passou; a hora só vale com a data; a cópia de "Duplicar" nasce com o aviso desligado; e a chave "Lembrete da sessão" só aparece em Sistema quando o lembrete (F18.2) chegar.
+- **Lembrete com tempo editável (25/12/2026):** junto com a aprovação, o dono pediu que o lembrete deixasse de ser fixo em 6 horas. Quem escolhe é o mestre, em cada sessão, digitando o número de horas. O jogador continua só ligando e desligando o lembrete em Sistema.
 
-O plano (item 14) decide o que as notificações fazem. Estas escolhas são do modelo e valem se o dono aprovar:
+## A confirmar com o dono (lembrete editável)
 
-- **Onde fica o cartão "Próxima sessão":** no alto da Ficha, acima do cabeçalho. Sem sessão avisada ele não aparece; some no fim do dia da sessão.
-- **O mestre não recebe aviso de sessão:** em Sistema ele vê a chave do aparelho e só a chave do Chat.
-- **Texto do aviso de mudança:** o título do guia e, embaixo, "Nova data: domingo, 27/12, às 19h". Usa a mesma chave de "Sessão marcada".
-- **Texto do lembrete:** "Hoje às 20h" em cima e o título do guia embaixo. Em sessão de madrugada, o lembrete cai na véspera e diz "Amanhã às 2h".
-- **Desligar pede confirmação,** porque a sessão sai do cartão dos jogadores e o lembrete é cancelado. Os jogadores não recebem aviso de que a sessão saiu. Fica a pergunta: vale um aviso de "sessão cancelada"?
-- **Quando a chave do guia fica parada:** sem data ou sem hora (decidido no plano), com mudança por salvar e em sessão que já passou.
-- **A hora só vale com a data:** guia com hora e sem data não salva.
-- **Duplicar:** a cópia leva a data e a hora, mas nasce com o aviso desligado.
-- **Chave "Lembrete da sessão":** a proposta é ela só aparecer em Sistema quando o lembrete (F18.2) chegar.
+O dono decidiu quem escolhe o tempo (o mestre, por sessão) e como (um número de horas). O resto é do modelo:
+
+- **Limites:** horas inteiras, de 1 a 72 (três dias). Nasce em 6. Não há a opção "sem lembrete".
+- **Onde fica:** no cartão do aviso, abaixo da chave. Só aparece quando o guia tem data e hora e a sessão ainda não passou.
+- **Vale ao sair do campo,** sem o botão Salvar. Mudar o tempo não manda nada aos jogadores, mesmo com a sessão já avisada.
+- **Sem tempo para o lembrete:** se a sessão começar em menos horas do que o escolhido, não há lembrete, e a tela diz isso.
+- **Depois que o lembrete sai,** o campo dá lugar à frase "O lembrete saiu …". Se a data ou a hora mudar, o lembrete é refeito e o campo volta.
+- **Duplicar** leva também o tempo do lembrete.
+- **Texto do lembrete conforme a distância:** no mesmo dia, "Hoje às 20h"; na véspera, "Amanhã às 20h"; antes disso, o dia ("Sábado, 26/12, às 20h"). O título do guia vai embaixo.
+- **Aviso de "sessão cancelada":** o modelo foi aprovado sem ele. Fica como ideia para depois, se o dono quiser.
 
 ## O que é marcação
 

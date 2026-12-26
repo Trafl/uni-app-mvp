@@ -87,6 +87,18 @@
     }
     .aviso-sessao__estado { color: var(--sucesso-claro); }
     .aviso-sessao__lembrete { color: var(--texto-suave); }
+    /* O tempo do lembrete: um campo curto, com o resultado escrito embaixo. */
+    .aviso-sessao__tempo {
+      display: grid;
+      justify-items: start;
+      gap: 4px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--borda);
+    }
+    .aviso-sessao__tempo[hidden] { display: none; }
+    .aviso-sessao__horas input { width: 7.5rem; }
+    .aviso-sessao__salvo { color: var(--sucesso-claro); }
     .aviso-sessao__mudou {
       display: grid;
       justify-items: start;
@@ -233,6 +245,15 @@
           <span class="chave__trilho" aria-hidden="true"></span>
         </label>
         <p class="aviso-sessao__estado" id="aviso-estado" role="status" hidden></p>
+        <!-- O mestre escolhe quantas horas antes o lembrete sai. Vale para esta sessão, sem o botão Salvar. -->
+        <div class="aviso-sessao__tempo" id="linha-lembrete" hidden>
+          <label class="campo aviso-sessao__horas">
+            <span>Lembrete (horas antes da sessão)</span>
+            <input type="number" id="g-lembrete" inputmode="numeric" min="1" max="72" step="1" aria-describedby="aviso-lembrete lembrete-erro" />
+          </label>
+          <p class="campo__erro" id="lembrete-erro" role="alert" hidden></p>
+          <p class="aviso-sessao__salvo" id="lembrete-salvo" role="status" hidden>Lembrete salvo.</p>
+        </div>
         <p class="aviso-sessao__lembrete" id="aviso-lembrete" hidden></p>
         <div class="aviso-sessao__mudou" id="aviso-mudou" hidden>
           <p>A data mudou depois do aviso. O cartão dos jogadores já mostra a nova; o popup só sai se você avisar.</p>
@@ -259,6 +280,7 @@
         <a href="#confirmar">A confirmação, com o texto exato</a>
         <a href="#avisado">Jogadores avisados</a>
         <a href="#mudou">A data mudou depois do aviso</a>
+        <a href="#lembrado">O lembrete já saiu</a>
         <a href="#desligar">Parar de avisar</a>
         <a href="#sem-data">Guia sem data</a>
         <a href="#passou">Sessão que já passou</a>
@@ -277,8 +299,9 @@
         <li><strong>Mudança:</strong> se a data ou a hora mudar depois do aviso, aparece "Avisar a mudança", com a própria confirmação. O texto do popup é "Nova data: …".</li>
         <li><strong>Desligar:</strong> pede confirmação, porque a sessão sai de "Próxima sessão" e o lembrete é cancelado. Tirar a data ou a hora de uma sessão avisada pede a mesma confirmação. Apagar o guia avisado também avisa disso.</li>
         <li><strong>Título:</strong> o lembrete "Os jogadores veem este título no aviso da sessão" fica embaixo do campo, no guia novo e no guia aberto.</li>
-        <li><strong>Duplicar:</strong> a cópia leva a data e a hora, mas nasce com o aviso desligado.</li>
-        <li><strong>Lembrete:</strong> a linha do lembrete entra com a F18.2. Sessão avisada a menos de 6 horas do começo não tem lembrete.</li>
+        <li><strong>Duplicar:</strong> a cópia leva a data, a hora e o tempo do lembrete, mas nasce com o aviso desligado.</li>
+        <li><strong>Lembrete:</strong> o mestre escolhe, em cada sessão, quantas horas antes o lembrete sai. É um número inteiro de 1 a 72, que nasce em 6 e é guardado ao sair do campo, sem o botão Salvar. A linha embaixo diz o dia e a hora em que ele sai. Mudar esse tempo não manda nada aos jogadores. Entra com a F18.2.</li>
+        <li><strong>Sem lembrete:</strong> se a sessão começar em menos tempo do que o escolhido, não há lembrete, e a tela diz isso. Depois que o lembrete sai, o campo dá lugar à frase "O lembrete saiu …"; se a data ou a hora mudar, o lembrete é refeito e o campo volta.</li>
         <li><strong>Marcação:</strong> o relógio do modelo está parado em quinta, 24/12/2026, 18h30. A lista, a busca e as seções do guia seguem como hoje; aqui só mudam os campos de data e hora e o aviso. Títulos de exemplo.</li>
       </ul>
     </aside>
@@ -346,7 +369,10 @@
       var hash = location.hash;
       // O relógio do modelo é fixo: quinta, 24/12/2026, 18h30.
       var AGORA = new Date(2026, 11, 24, 18, 30);
-      var SEIS_HORAS = 6 * 60 * 60 * 1000;
+      // O tempo do lembrete é do mestre, por sessão: horas inteiras, de 1 a 72. Nasce em 6.
+      var HORA = 60 * 60 * 1000;
+      var LEMBRETE_PADRAO = 6;
+      var LEMBRETE_MAXIMO = 72;
 
       var DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
       function dois(n) { return (n < 10 ? '0' : '') + n; }
@@ -374,11 +400,12 @@
         return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
       }
 
-      // Os guias de exemplo. "aviso" guarda quando o mestre avisou e para qual data e hora.
+      // Os guias de exemplo. "aviso" guarda quando o mestre avisou e para qual data e hora;
+      // "lembrete" são as horas antes da sessão; "lembrado" é quando o lembrete saiu.
       var ordem = 0;
-      function guia(id, titulo, data, hora, aviso) {
+      function guia(id, titulo, data, hora, aviso, lembrete) {
         ordem += 1;
-        return { id: id, titulo: titulo, data: data, hora: hora, aviso: aviso || null, ordem: ordem };
+        return { id: id, titulo: titulo, data: data, hora: hora, aviso: aviso || null, lembrete: lembrete || LEMBRETE_PADRAO, lembrado: null, ordem: ordem };
       }
       var guias = [
         guia('i1', 'Ideias para o arco do dragão', '', ''),
@@ -398,6 +425,7 @@
       var gTitulo = document.getElementById('g-titulo');
       var gData = document.getElementById('g-data');
       var gHora = document.getElementById('g-hora');
+      var gLembrete = document.getElementById('g-lembrete');
       var dialogoAviso = document.getElementById('dialogo-aviso');
       var dialogoDesligar = document.getElementById('dialogo-desligar');
       var dialogoApagar = document.getElementById('dialogo-apagar');
@@ -452,8 +480,8 @@
         duplicar.type = 'button';
         duplicar.setAttribute('aria-label', 'Duplicar ' + g.titulo);
         duplicar.addEventListener('click', function () {
-          // A cópia leva a data e a hora, mas nasce com o aviso desligado.
-          var copia = guia('c' + (ordem + 1), g.titulo + ' (cópia)', g.data, g.hora);
+          // A cópia leva a data, a hora e o tempo do lembrete, mas nasce com o aviso desligado.
+          var copia = guia('c' + (ordem + 1), g.titulo + ' (cópia)', g.data, g.hora, null, g.lembrete);
           guias.push(copia);
           abertoId = copia.id;
           avisoDesligado = false;
@@ -524,26 +552,41 @@
         document.getElementById('aviso-ajuda').textContent = ajuda;
 
         var estado = '';
-        var lembrete = '';
         if (ligada) {
           estado = g.aviso.mudancaEm
             ? 'Jogadores avisados da mudança em ' + carimbo(g.aviso.mudancaEm) + '.'
             : 'Jogadores avisados em ' + carimbo(g.aviso.em) + '.';
-          if (q && !passou) lembrete = textoLembrete(q, 'Lembrete: ');
         } else if (avisoDesligado) {
           estado = 'Aviso desligado. A sessão saiu de "Próxima sessão" dos jogadores.';
         }
         mostrarTexto('aviso-estado', estado);
+
+        // O tempo do lembrete só faz sentido com a data e a hora salvas e a sessão no futuro.
+        // Depois que o lembrete sai, o campo dá lugar à frase que diz quando ele saiu.
+        var temLembrete = !!q && !passou;
+        var jaSaiu = temLembrete && ligada && !!g.lembrado;
+        document.getElementById('linha-lembrete').hidden = !temLembrete || jaSaiu;
+        var lembrete = '';
+        if (jaSaiu) lembrete = 'O lembrete saiu ' + quandoMinusculo(g.lembrado) + '.';
+        else if (temLembrete) lembrete = textoLembrete(g, q, ligada ? 'O lembrete sai ' : 'Com o aviso ligado, o lembrete sai ', '.');
         mostrarTexto('aviso-lembrete', lembrete);
         document.getElementById('aviso-mudou').hidden = !(mudou && !passou);
       }
 
-      // O lembrete sai 6 horas antes; se já faltar menos que isso, não há lembrete.
-      function textoLembrete(q, comeco) {
-        var em = new Date(q.getTime() - SEIS_HORAS);
+      function horas(n) { return n === 1 ? '1 hora' : n + ' horas'; }
+      // O lembrete sai tantas horas antes quanto o mestre escolheu; se a sessão começar antes disso, não há lembrete.
+      function textoLembrete(g, q, comeco, fim) {
+        var em = new Date(q.getTime() - g.lembrete * HORA);
         return em > AGORA
-          ? comeco + quandoMinusculo(em) + ' (6 horas antes).'
-          : 'Sem lembrete: a sessão começa em menos de 6 horas.';
+          ? comeco + quandoMinusculo(em) + fim
+          : 'Sem lembrete: a sessão começa em menos de ' + horas(g.lembrete) + '.';
+      }
+
+      function mostrarErroLembrete(erro) {
+        mostrarTexto('lembrete-erro', erro);
+        gLembrete.parentElement.classList.toggle('campo--erro', !!erro);
+        if (erro) gLembrete.setAttribute('aria-invalid', 'true');
+        else gLembrete.removeAttribute('aria-invalid');
       }
 
       function mostrarDetalhe() {
@@ -554,6 +597,9 @@
         gTitulo.value = g.titulo;
         gData.value = g.data;
         gHora.value = g.hora;
+        gLembrete.value = g.lembrete;
+        mostrarErroLembrete('');
+        document.getElementById('lembrete-salvo').hidden = true;
         mostrarTexto('g-erro', '');
         gData.parentElement.classList.remove('campo--erro');
         gTitulo.parentElement.classList.remove('campo--erro');
@@ -581,16 +627,40 @@
       }
 
       function salvar(g, novo) {
+        // Data ou hora nova: o lembrete é refeito, mesmo que o anterior já tenha saído.
+        if (g.data !== novo.data || g.hora !== novo.hora) g.lembrado = null;
         g.titulo = novo.titulo;
         g.data = novo.data;
         g.hora = novo.hora;
         if (novo.desligar) {
           g.aviso = null;
+          g.lembrado = null;
           avisoDesligado = true;
         }
         mostrarTudo();
         document.getElementById('g-salvo').hidden = false;
       }
+
+      // O tempo do lembrete vale ao sair do campo (ou no Enter), sem o botão Salvar.
+      gLembrete.addEventListener('input', function () {
+        document.getElementById('lembrete-salvo').hidden = true;
+      });
+      gLembrete.addEventListener('change', function () {
+        var g = aberto();
+        var digitado = gLembrete.value.trim();
+        var n = Number(digitado);
+        if (!/^\d+$/.test(digitado) || n < 1 || n > LEMBRETE_MAXIMO) {
+          mostrarErroLembrete('Digite um número inteiro de 1 a ' + LEMBRETE_MAXIMO + '.');
+          return;
+        }
+        mostrarErroLembrete('');
+        gLembrete.value = n;
+        if (n !== g.lembrete) {
+          g.lembrete = n;
+          document.getElementById('lembrete-salvo').hidden = false;
+        }
+        mostrarAviso();
+      });
 
       [gTitulo, gData, gHora].forEach(function (campo) {
         campo.addEventListener('input', function () {
@@ -634,7 +704,7 @@
         document.querySelector('#dv-titulo span').textContent = modo === 'novo' ? 'Avisar os jogadores?' : 'Avisar a mudança?';
         document.getElementById('dv-popup-titulo').textContent = g.titulo;
         document.getElementById('dv-popup-corpo').textContent = modo === 'novo' ? quando(q) : 'Nova data: ' + quandoMinusculo(q);
-        document.getElementById('dv-lembrete').textContent = textoLembrete(q, 'Lembrete automático: ');
+        document.getElementById('dv-lembrete').textContent = textoLembrete(g, q, 'Lembrete automático: ', ' (' + horas(g.lembrete) + ' antes).');
         document.getElementById('dv-confirmar').textContent = modo === 'novo' ? 'Avisar os jogadores' : 'Avisar a mudança';
       }
 
@@ -673,6 +743,7 @@
           return;
         }
         g.aviso = null;
+        g.lembrado = null;
         avisoDesligado = true;
         mostrarTudo();
       });
@@ -725,6 +796,13 @@
         g12.data = '2026-12-27';
         g12.hora = '19:00';
       }
+      // A sessão é hoje às 22h; o lembrete, de 6 horas, saiu às 16h.
+      if (hash === '#lembrado') {
+        g12.data = '2026-12-24';
+        g12.hora = '22:00';
+        g12.aviso = { em: new Date(2026, 11, 22, 21, 5), para: '2026-12-24T22:00' };
+        g12.lembrado = new Date(2026, 11, 24, 16, 0);
+      }
       mostrarTudo();
       if (hash === '#confirmar') {
         prepararAviso('novo');
@@ -732,7 +810,7 @@
       }
       if (hash === '#desligar') abrirDialogo(dialogoDesligar);
       // Os atalhos de estado abrem já no guia aberto.
-      if (['#sem-data', '#passou', '#avisado', '#mudou', '#confirmar', '#desligar'].indexOf(hash) !== -1) {
+      if (['#sem-data', '#passou', '#avisado', '#mudou', '#lembrado', '#confirmar', '#desligar'].indexOf(hash) !== -1) {
         var irAoGuia = function () { detalhe.scrollIntoView({ block: 'start' }); };
         irAoGuia();
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(irAoGuia);

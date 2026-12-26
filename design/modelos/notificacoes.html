@@ -194,7 +194,7 @@
         <label class="chave" id="assunto-lembrete">
           <span class="chave__texto">
             <span class="chave__nome">Lembrete da sessão</span>
-            <span class="chave__ajuda">6 horas antes da hora marcada.</span>
+            <span class="chave__ajuda">Antes da sessão, no tempo que o mestre escolher.</span>
           </span>
           <input type="checkbox" role="switch" class="chave__entrada" data-assunto="lembrete" checked />
           <span class="chave__trilho" aria-hidden="true"></span>
@@ -365,7 +365,7 @@
           <p class="legenda">Só sai quando o mestre toca em "Avisar a mudança". Usa a mesma chave de "Sessão marcada" e toma o lugar do aviso anterior.</p>
         </div>
         <div class="cartao" id="ex-lembrete">
-          <h3 class="fora__titulo">Lembrete, 6 horas antes</h3>
+          <h3 class="fora__titulo">Lembrete, antes da sessão</h3>
           <div class="popup-celular" role="img" aria-label="Exemplo do popup do celular. UniPolaris, Hoje às 20h: Sessão 12 — A queda da torre">
             <img src="../../public/icon.svg" alt="" />
             <div>
@@ -374,7 +374,7 @@
               <p class="popup-celular__corpo">Sessão 12 — A queda da torre</p>
             </div>
           </div>
-          <p class="legenda">Sai uma vez só. Em sessão de madrugada, o lembrete cai na véspera e diz "Amanhã às 2h".</p>
+          <p class="legenda">Sai uma vez só, no tempo que o mestre escolheu para a sessão (aqui, 6 horas antes). Se cair na véspera, diz "Amanhã às 20h"; antes disso, o dia: "Sábado, 26/12, às 20h".</p>
         </div>
         <div class="cartao" id="ex-chat">
           <h3 class="fora__titulo">Chat</h3>
@@ -422,7 +422,7 @@
         <li><strong>Mestre:</strong> vê a chave do aparelho e só a chave do Chat. Os avisos de sessão vão para os jogadores.</li>
         <li><strong>Próxima sessão:</strong> cartão no alto da Ficha do jogador, com o título, a data e a hora da próxima sessão que o mestre avisou. No dia, diz "Hoje" e acende. Sem sessão avisada, o cartão não aparece. Some no fim do dia da sessão.</li>
         <li><strong>Mudança de data:</strong> o cartão mostra a data nova assim que o mestre salva; o popup só sai se ele avisar a mudança.</li>
-        <li><strong>Lembrete:</strong> chega 6 horas antes (F18.2). Até essa entrega, a chave "Lembrete da sessão" pode esperar fora da tela.</li>
+        <li><strong>Lembrete:</strong> chega antes da sessão, no tempo que o mestre escolhe em cada guia: de 1 a 72 horas; 6, se ele não mudar (F18.2). O jogador só liga ou desliga o lembrete. O título diz "Hoje às 20h", "Amanhã às 20h" ou o dia, conforme a distância. Até essa entrega, a chave "Lembrete da sessão" pode esperar fora da tela.</li>
         <li><strong>Marcação:</strong> o relógio do modelo está parado em quinta, 24/12/2026, 18h30. Os popups e a pergunta de permissão são desenhados pelo celular; aqui são só uma ideia do texto. Nomes e títulos são de exemplo.</li>
       </ul>
     </aside>
