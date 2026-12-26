@@ -72,13 +72,6 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .familiar__editar {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      align-items: end;
-      gap: 8px;
-      margin-top: 6px;
-    }
     .familiar__recursos {
       display: flex;
       justify-content: space-around;
@@ -245,7 +238,6 @@
           <div class="familiar__vinculo" data-vinculo>
             <div class="familiar__vinculo-topo">
               <span class="legenda">Vínculo</span>
-              <button type="button" class="botao botao--secundario botao--menor" data-mudar aria-label="Mudar a afinidade com Brasa">Mudar afinidade</button>
             </div>
             <p class="vinculo">
               <span class="coracoes" role="img" aria-label="Afinidade 8 de 10">
@@ -253,13 +245,6 @@
               </span>
               <span class="vinculo__nota">Pacto de fogo</span>
             </p>
-            <form class="familiar__editar" hidden>
-              <label class="campo">Afinidade (1 a 10)
-                <select><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select>
-              </label>
-              <button type="submit" class="botao botao--menor">Salvar</button>
-              <button type="button" class="botao botao--secundario botao--menor" data-cancelar>Cancelar</button>
-            </form>
           </div>
 
           <div class="familiar__recursos">
@@ -352,7 +337,6 @@
           <div class="familiar__vinculo" data-vinculo>
             <div class="familiar__vinculo-topo">
               <span class="legenda">Vínculo</span>
-              <button type="button" class="botao botao--secundario botao--menor" data-mudar aria-label="Mudar a afinidade com Nix">Mudar afinidade</button>
             </div>
             <p class="vinculo">
               <span class="coracoes" role="img" aria-label="Afinidade 2 de 10">
@@ -360,13 +344,6 @@
               </span>
               <span class="vinculo__nota">Herança da avó</span>
             </p>
-            <form class="familiar__editar" hidden>
-              <label class="campo">Afinidade (1 a 10)
-                <select><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
-              </label>
-              <button type="submit" class="botao botao--menor">Salvar</button>
-              <button type="button" class="botao botao--secundario botao--menor" data-cancelar>Cancelar</button>
-            </form>
           </div>
 
           <div class="familiar__recursos">
@@ -455,7 +432,8 @@
         <li><strong>Aba nova:</strong> "Familiares" entra depois de Versões e só aparece para quem tem familiar. No celular a fila de abas rola de lado e deixa a aba escolhida à vista (F17.3).</li>
         <li><strong>Cartão:</strong> ícone, nome, nível, raça, o vínculo (corações e nota) e a Vida, a Estamina e o PM do familiar.</li>
         <li><strong>Atalho:</strong> o mesmo ajuste rápido do cabeçalho, em cada cartão. Escolha o recurso, digite um valor e toque em − ou +. Vida e PM param em zero; a Estamina pode ficar negativa.</li>
-        <li><strong>Afinidade:</strong> "Mudar afinidade" troca os corações, e o mestre recebe o aviso que as Relações já mandam. A nota do vínculo continua sendo mudada na aba Relações.</li>
+        <li><strong>Afinidade:</strong> o jogador vê os corações e não muda a afinidade: só o mestre muda (26/12/2026). O mestre vê este mesmo cartão com "Mudar afinidade". A nota do vínculo continua sendo mudada na aba Relações.</li>
+        <li><strong>PC ligado como familiar</strong> (26/12/2026): aparece aqui com o mesmo cartão, os anéis e o atalho. A ficha dele continua com o jogador dele.</li>
         <li><strong>Abrir ficha:</strong> leva à ficha do familiar, que o jogador só lê. Toque para ver.</li>
         <li><strong>"?":</strong> explica a palavra em uma linha. Toque para ver.</li>
         <li><strong>Mestre:</strong> vê esta mesma aba ao abrir a ficha de um PC ou NPC que tem familiar. Com o PC morto, o atalho para de funcionar.</li>
@@ -689,37 +667,13 @@
         });
       });
 
-      // Afinidade: os corações mudam ao salvar.
+      // Afinidade: os corações seguem o número do vínculo. Só o mestre muda (26/12/2026).
       function pintarCoracoes(coracoes, afinidade) {
         coracoes.setAttribute('aria-label', 'Afinidade ' + afinidade + ' de 10');
         coracoes.querySelectorAll('img').forEach(function (imagem, indice) {
           imagem.src = 'arte/' + (indice < afinidade ? 'coracao' : 'coracao-vazio') + '.png';
         });
       }
-      document.querySelectorAll('[data-vinculo]').forEach(function (bloco) {
-        var cartao = bloco.closest('[data-familiar]');
-        var formulario = bloco.querySelector('form');
-        var escolha = formulario.querySelector('select');
-        var abrir = bloco.querySelector('[data-mudar]');
-        function fechar() {
-          formulario.hidden = true;
-          abrir.hidden = false;
-          abrir.focus();
-        }
-        abrir.addEventListener('click', function () {
-          escolha.value = cartao.dataset.afinidade;
-          formulario.hidden = false;
-          abrir.hidden = true;
-          escolha.focus();
-        });
-        formulario.querySelector('[data-cancelar]').addEventListener('click', fechar);
-        formulario.addEventListener('submit', function (evento) {
-          evento.preventDefault();
-          cartao.dataset.afinidade = escolha.value;
-          pintarCoracoes(bloco.querySelector('.coracoes'), Number(escolha.value));
-          fechar();
-        });
-      });
 
       // "?" da aba.
       var botaoAjuda = document.querySelector('[data-ajuda]');

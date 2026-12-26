@@ -99,7 +99,7 @@
 
     <div class="fichas-acoes">
       <button type="button" class="botao botao--estrela" data-abrir="novo">Novo familiar</button>
-      <button type="button" class="botao botao--secundario" data-abrir="ligar">Ligar NPC</button>
+      <button type="button" class="botao botao--secundario" data-abrir="ligar">Ligar personagem</button>
     </div>
 
     <section class="moldura fichas__lista" aria-label="Familiares">
@@ -122,10 +122,12 @@
         <li><strong>Pílula nova:</strong> "Familiares", entre NPCs e Contas. "NPCs" passa a mostrar só quem não tem vínculo (F17.3).</li>
         <li><strong>Busca:</strong> acha pelo nome do familiar e pelo nome de quem ele está ligado. Digite "trafal" para ver.</li>
         <li><strong>Contagem e paginação:</strong> a peça de lista da F17.8. Aqui a página tem 5 linhas, para caber; no app são 20.</li>
-        <li><strong>Novo familiar, Ligar NPC e Passar vínculo:</strong> abrem o mesmo diálogo, com o seletor de personagem, a nota do vínculo e a afinidade inicial.</li>
-        <li><strong>Seletor de personagem</strong> (F17.8): toque no campo ou digite, e escolha; as setas e o Enter também funcionam. Mostra 5 resultados e pede para continuar digitando. Não oferece quem já é familiar, porque familiar não tem familiares.</li>
-        <li><strong>Desfazer vínculo:</strong> pede confirmação. O familiar volta para a lista de NPCs, e a relação entre os dois continua nas Relações.</li>
-        <li><strong>Tocar na linha</strong> abre a ficha completa do familiar, que só o mestre edita. "Apagar" fica dentro da ficha, como nos NPCs de hoje.</li>
+        <li><strong>Novo familiar, Ligar personagem e Passar vínculo:</strong> abrem o mesmo diálogo, com o seletor de personagem, a nota do vínculo e a afinidade inicial.</li>
+        <li><strong>Seletor de personagem</strong> (F17.8): toque no campo ou digite, e escolha; as setas e o Enter também funcionam. Mostra 5 resultados e pede para continuar digitando. "Ligar a" oferece PCs, NPCs e familiares. Fica de fora só quem fecharia um círculo: o próprio personagem e quem já está ligado a ele, direto ou por outro familiar.</li>
+        <li><strong>Familiar com familiares</strong> (26/12/2026): um familiar pode ter os próprios familiares. Fagulha é familiar de Brasa, que é familiar de Trafal. Digite "brasa" na busca para ver as duas linhas.</li>
+        <li><strong>PC ligado como familiar</strong> (26/12/2026): um PC também pode ser ligado, pelo mesmo vínculo; o controle forçado é só a narrativa. "Ligar personagem" oferece NPCs e PCs sem vínculo. Kael é um PC ligado a Capitã Mirela: digite "kael" na busca. A ficha dele continua com o jogador dele.</li>
+        <li><strong>Desfazer vínculo:</strong> pede confirmação. O NPC volta para a lista de NPCs, e o PC continua na lista de PCs. A relação entre os dois continua nas Relações.</li>
+        <li><strong>Tocar na linha</strong> abre a ficha completa do familiar, que só o mestre edita; a de um PC ligado continua também com o jogador dele. "Apagar" fica dentro da ficha, como nos NPCs de hoje.</li>
         <li><strong>Nomes, vínculos e ícones</strong> são de exemplo.</li>
       </ul>
     </aside>
@@ -142,15 +144,15 @@
   <!-- Criar, ligar e passar o vínculo: o mesmo diálogo, com campos diferentes. -->
   <dialog class="dialogo dialogo--alto" id="dialogo-vinculo" aria-labelledby="dv-titulo">
     <form class="moldura dialogo__caixa dialogo__form" method="dialog" novalidate>
-      <h2 class="titulo" id="dv-titulo"><span data-campo="titulo">Ligar NPC</span></h2>
+      <h2 class="titulo" id="dv-titulo"><span data-campo="titulo">Ligar personagem</span></h2>
       <p class="legenda" data-campo="hoje" hidden></p>
 
       <label class="campo" data-so="novo">Nome do familiar <input type="text" id="dv-nome" autocomplete="off" /></label>
 
       <div class="campo seletor" data-so="ligar" id="seletor-npc">
-        <label for="dv-npc">NPC</label>
+        <label for="dv-npc">Personagem</label>
         <input type="text" id="dv-npc" role="combobox" aria-expanded="false" aria-controls="dv-npc-lista" aria-autocomplete="list" autocomplete="off" placeholder="Digite o nome" />
-        <ul class="seletor__lista" id="dv-npc-lista" role="listbox" aria-label="NPCs sem vínculo" hidden></ul>
+        <ul class="seletor__lista" id="dv-npc-lista" role="listbox" aria-label="Personagens sem vínculo" hidden></ul>
       </div>
 
       <div class="campo seletor" id="seletor-dono">
@@ -184,9 +186,10 @@
     <div class="moldura dialogo__caixa">
       <h2 class="titulo" id="dd-titulo"><span>Desfazer o vínculo de <span data-campo="nome">Brasa</span>?</span></h2>
       <p>
-        <span data-campo="nome">Brasa</span> deixa de ser familiar de <span data-campo="dono">Trafal</span> e volta
-        para a lista de NPCs. A relação entre os dois continua nas Relações de <span data-campo="dono">Trafal</span>.
+        <span data-campo="nome">Brasa</span> deixa de ser familiar de <span data-campo="dono">Trafal</span>
+        <span data-campo="destino">e volta para a lista de NPCs</span>. A relação entre os dois continua nas Relações de <span data-campo="dono">Trafal</span>.
       </p>
+      <p class="legenda" data-campo="ligados" hidden></p>
       <div class="dialogo__botoes">
         <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
         <button type="button" class="botao" data-confirmar>Desfazer vínculo</button>
@@ -200,22 +203,24 @@
       var POR_PAGINA = 5; // no app são 20
       var LIMITE_DO_SELETOR = 5;
 
-      // Familiares: NPCs com vínculo. "de" é a quem cada um está ligado.
+      // Familiares: quem tem vínculo. Quase sempre um NPC; "tipo: 'PC'" marca o PC ligado.
+      // "de" é a quem cada um está ligado: um PC, um NPC ou outro familiar.
       var FAMILIARES = [
-        { nome: 'Brasa', icone: 'familiar-chama', de: 'Trafal', tipo: 'PC', afinidade: 8, nota: 'Pacto de fogo', liberado: true },
-        { nome: 'Nix', icone: 'familiar-sombra', de: 'Trafal', tipo: 'PC', afinidade: 2, nota: 'Herança da avó', liberado: false },
-        { nome: 'Corvo de Ferro', de: 'Capitã Mirela', tipo: 'NPC', afinidade: 9, nota: 'Criação da oficina', liberado: false },
-        { nome: 'Irmã Calla', de: 'Lyra', tipo: 'PC', afinidade: 6, nota: 'Irmã de criação', liberado: true },
-        { nome: 'Vigia do Poço', de: 'Dorn', tipo: 'PC', afinidade: 4, nota: 'Pacto de sangue', liberado: false },
-        { nome: 'Aprendiz Tomé', de: 'Velho Aster', tipo: 'NPC', afinidade: 7, nota: 'Aprendiz', liberado: true },
-        { nome: 'Fagulha', icone: 'familiar-chama', de: 'Lyra', tipo: 'PC', afinidade: 10, nota: 'Nasceu da mesma brasa', liberado: true },
-        { nome: 'Sombra de Sela', icone: 'familiar-sombra', de: 'Sela', tipo: 'PC', afinidade: 5, nota: 'Reflexo', liberado: false },
-        { nome: 'Lâmina Sussurrante', de: 'Dorn', tipo: 'PC', afinidade: 3, nota: 'Arma com vontade', liberado: false },
-        { nome: 'Dragão de Aster', de: 'Velho Aster', tipo: 'NPC', afinidade: 8, nota: 'Juramento antigo', liberado: true },
-        { nome: 'Eco', icone: 'familiar-sombra', de: 'Sela', tipo: 'PC', afinidade: 6, nota: 'Voz da caverna', liberado: false },
-        { nome: 'Pedra Viva', de: 'Capitã Mirela', tipo: 'NPC', afinidade: 1, nota: 'Preso por contrato', liberado: false }
+        { nome: 'Brasa', icone: 'familiar-chama', de: 'Trafal', afinidade: 8, nota: 'Pacto de fogo', liberado: true },
+        { nome: 'Fagulha', icone: 'familiar-chama', de: 'Brasa', afinidade: 10, nota: 'Filhote de Brasa', liberado: true },
+        { nome: 'Nix', icone: 'familiar-sombra', de: 'Trafal', afinidade: 2, nota: 'Herança da avó', liberado: false },
+        { nome: 'Corvo de Ferro', de: 'Capitã Mirela', afinidade: 9, nota: 'Criação da oficina', liberado: false },
+        { nome: 'Irmã Calla', de: 'Lyra', afinidade: 6, nota: 'Irmã de criação', liberado: true },
+        { nome: 'Vigia do Poço', de: 'Dorn', afinidade: 4, nota: 'Pacto de sangue', liberado: false },
+        { nome: 'Aprendiz Tomé', de: 'Velho Aster', afinidade: 7, nota: 'Aprendiz', liberado: true },
+        { nome: 'Sombra de Sela', icone: 'familiar-sombra', de: 'Sela', afinidade: 5, nota: 'Reflexo', liberado: false },
+        { nome: 'Lâmina Sussurrante', de: 'Dorn', afinidade: 3, nota: 'Arma com vontade', liberado: false },
+        { nome: 'Dragão de Aster', de: 'Velho Aster', afinidade: 8, nota: 'Juramento antigo', liberado: true },
+        { nome: 'Eco', icone: 'familiar-sombra', de: 'Sela', afinidade: 6, nota: 'Voz da caverna', liberado: false },
+        { nome: 'Pedra Viva', de: 'Capitã Mirela', afinidade: 1, nota: 'Preso por contrato', liberado: false },
+        { nome: 'Kael', tipo: 'PC', de: 'Capitã Mirela', afinidade: 3, nota: 'Controle forçado' }
       ];
-      // Quem pode ter familiar: os PCs e os NPCs que não são familiares.
+      // Quem não tem vínculo: os PCs e os NPCs comuns.
       var PERSONAGENS = [
         { nome: 'Trafal', tipo: 'PC' }, { nome: 'Lyra', tipo: 'PC' }, { nome: 'Dorn', tipo: 'PC' }, { nome: 'Sela', tipo: 'PC' },
         { nome: 'Capitã Mirela', tipo: 'NPC' }, { nome: 'Velho Aster', tipo: 'NPC' }, { nome: 'Ferreiro Brom', tipo: 'NPC' },
@@ -252,6 +257,23 @@
       function temFamiliar(nome) {
         return FAMILIARES.some(function (familiar) { return familiar.de === nome; });
       }
+      function vinculoDe(nome) {
+        return FAMILIARES.filter(function (familiar) { return familiar.nome === nome; })[0] || null;
+      }
+      // PC, NPC ou Familiar: é o que a linha e o seletor mostram ao lado do nome. O PC ligado continua sendo PC.
+      function tipoDe(nome) {
+        var elo = vinculoDe(nome);
+        if (elo) return elo.tipo === 'PC' ? 'PC' : 'Familiar';
+        var achado = PERSONAGENS.filter(function (p) { return p.nome === nome; })[0];
+        return achado ? achado.tipo : 'NPC';
+      }
+      // O vínculo não fecha um círculo: sobe de vínculo em vínculo e vê se chega ao topo.
+      function estaAbaixoDe(nome, topo) {
+        for (var elo = vinculoDe(nome); elo; elo = vinculoDe(elo.de)) {
+          if (elo.de === topo) return true;
+        }
+        return false;
+      }
 
       // ---------- lista com busca, contagem e paginação ----------
       var busca = document.getElementById('busca');
@@ -259,6 +281,10 @@
       var aviso = document.getElementById('aviso');
       var pagina = 1;
 
+      function legendaDe(familiar) {
+        if (familiar.tipo === 'PC') return 'PC: a ficha continua com o jogador dele';
+        return familiar.liberado ? 'Liberado ao jogador' : 'Não liberado';
+      }
       function linha(familiar) {
         var item = criar('li', 'cartao linha');
         var abrir = criar('button', 'linha__abrir');
@@ -269,7 +295,7 @@
         icone.alt = '';
         var texto = criar('span', 'linha__texto');
         var ligado = criar('span', 'linha__ligado', 'ligado a ');
-        ligado.append(criar('strong', '', familiar.de), ' · ' + familiar.tipo);
+        ligado.append(criar('strong', '', familiar.de), ' · ' + tipoDe(familiar.de));
         texto.append(criar('span', 'linha__nome', familiar.nome), ligado);
         var seta = criar('span', 'linha__seta');
         seta.setAttribute('aria-hidden', 'true');
@@ -289,7 +315,7 @@
         desfazer.addEventListener('click', function () { abrirDesfazer(familiar); });
         acoes.append(passar, desfazer);
 
-        item.append(abrir, vinculo, criar('p', 'legenda', familiar.liberado ? 'Liberado ao jogador' : 'Não liberado'), acoes);
+        item.append(abrir, vinculo, criar('p', 'legenda', legendaDe(familiar)), acoes);
         return item;
       }
 
@@ -401,21 +427,35 @@
       var alvo = null;
 
       var seletorNpc = montarSeletor(document.getElementById('seletor-npc'), function () {
-        // só NPC sem vínculo, e que não tenha familiares
-        return PERSONAGENS.filter(function (p) { return p.tipo === 'NPC' && !temFamiliar(p.nome); });
+        // NPCs e PCs sem vínculo, os NPCs primeiro; quem é escolhido pode já ter os próprios familiares
+        return PERSONAGENS.filter(function (p) { return p.tipo === 'NPC'; })
+          .concat(PERSONAGENS.filter(function (p) { return p.tipo === 'PC'; }));
       });
+      // Quem está sendo ligado: o personagem escolhido, ou o familiar que muda de vínculo.
+      function quemSeLiga() {
+        if (modo === 'passar') return alvo;
+        return modo === 'ligar' ? seletorNpc.escolhido() : null;
+      }
+      // Diz por que "quem" não pode ser ligado a "dono"; vazio quando pode.
+      function impedimento(quem, dono) {
+        if (!quem) return '';
+        if (dono.nome === quem.nome) return 'Um personagem não pode ser ligado a ele mesmo.';
+        if (modo === 'passar' && dono.nome === quem.de) return quem.nome + ' já está com ' + dono.nome + '.';
+        if (estaAbaixoDe(dono.nome, quem.nome)) {
+          return dono.nome + ' já está ligado a ' + quem.nome + ', direto ou por outro familiar. Escolha outro personagem.';
+        }
+        return '';
+      }
       var seletorDono = montarSeletor(document.getElementById('seletor-dono'), function () {
-        var npc = seletorNpc.escolhido();
-        return PERSONAGENS.filter(function (p) {
-          if (modo === 'ligar' && npc && p.nome === npc.nome) return false; // nunca a si mesmo
-          if (modo === 'passar' && p.nome === alvo.de) return false; // já está com ele
-          return true;
-        });
+        // PCs, NPCs e familiares: um familiar também pode ter familiares
+        var quem = quemSeLiga();
+        var todos = PERSONAGENS.concat(FAMILIARES.map(function (familiar) { return { nome: familiar.nome, tipo: tipoDe(familiar.nome) }; }));
+        return todos.filter(function (p) { return !impedimento(quem, p); });
       });
 
       var TEXTOS = {
         novo: { titulo: 'Novo familiar', confirmar: 'Criar e ligar' },
-        ligar: { titulo: 'Ligar NPC', confirmar: 'Ligar' },
+        ligar: { titulo: 'Ligar personagem', confirmar: 'Ligar' },
         passar: { titulo: 'Passar o vínculo', confirmar: 'Passar vínculo' }
       };
       function abrirVinculo(qual, familiar) {
@@ -432,7 +472,9 @@
         formulario.querySelector('label[for="dv-dono"]').textContent = modo === 'passar' ? 'Passar para' : 'Ligar a';
         var hoje = formulario.querySelector('[data-campo="hoje"]');
         hoje.hidden = modo !== 'passar';
-        hoje.textContent = alvo ? 'Hoje: ligado a ' + alvo.de + ' (' + alvo.tipo + ').' : '';
+        hoje.textContent = alvo
+          ? 'Hoje: ligado a ' + alvo.de + ' (' + tipoDe(alvo.de) + ').' + (temFamiliar(alvo.nome) ? ' Quem está ligado a ' + alvo.nome + ' continua ligado.' : '')
+          : '';
         formulario.querySelectorAll('[data-so]').forEach(function (parte) { parte.hidden = parte.dataset.so !== modo; });
         dialogoVinculo.showModal();
       }
@@ -445,22 +487,24 @@
         var dono = seletorDono.escolhido();
         var falta = null;
         if (modo === 'novo' && !nome) falta = 'Escreva o nome do familiar.';
-        else if (modo === 'ligar' && !npc) falta = 'Escolha o NPC na lista.';
+        else if (modo === 'ligar' && !npc) falta = 'Escolha o personagem na lista.';
         else if (!dono) falta = 'Escolha na lista a quem ligar.';
+        else falta = impedimento(quemSeLiga(), dono) || null;
         if (falta) {
           evento.preventDefault();
           erro.textContent = falta;
           erro.hidden = false;
           return;
         }
-        var vinculo = { de: dono.nome, tipo: dono.tipo, afinidade: Number(afinidade.value), nota: document.getElementById('dv-nota').value.trim() };
+        var vinculo = { de: dono.nome, afinidade: Number(afinidade.value), nota: document.getElementById('dv-nota').value.trim() };
         if (modo === 'passar') {
           Object.assign(alvo, vinculo);
           aviso.textContent = alvo.nome + ' agora está ligado a ' + dono.nome + '.';
         } else {
           var quem = modo === 'novo' ? nome : npc.nome;
-          FAMILIARES.unshift(Object.assign({ nome: quem, liberado: false }, vinculo));
-          // quem virou familiar sai da lista de quem pode ter familiares
+          var ligouPc = modo === 'ligar' && npc.tipo === 'PC';
+          FAMILIARES.unshift(Object.assign({ nome: quem, liberado: false }, ligouPc ? { tipo: 'PC' } : {}, vinculo));
+          // quem virou familiar sai da lista dos sem vínculo; continua podendo ter familiares
           PERSONAGENS = PERSONAGENS.filter(function (p) { return p.nome !== quem; });
           aviso.textContent = quem + ' agora é familiar de ' + dono.nome + '.';
         }
@@ -478,12 +522,18 @@
         alvo = familiar;
         dialogoDesfazer.querySelectorAll('[data-campo="nome"]').forEach(function (no) { no.textContent = familiar.nome; });
         dialogoDesfazer.querySelectorAll('[data-campo="dono"]').forEach(function (no) { no.textContent = familiar.de; });
+        dialogoDesfazer.querySelector('[data-campo="destino"]').textContent =
+          familiar.tipo === 'PC' ? 'e continua na lista de PCs' : 'e volta para a lista de NPCs';
+        var ligados = dialogoDesfazer.querySelector('[data-campo="ligados"]');
+        ligados.hidden = !temFamiliar(familiar.nome);
+        ligados.textContent = 'Quem está ligado a ' + familiar.nome + ' continua ligado.';
         dialogoDesfazer.showModal();
       }
       dialogoDesfazer.querySelector('[data-confirmar]').addEventListener('click', function () {
         FAMILIARES = FAMILIARES.filter(function (familiar) { return familiar !== alvo; });
-        PERSONAGENS.push({ nome: alvo.nome, tipo: 'NPC' });
-        aviso.textContent = alvo.nome + ' voltou para a lista de NPCs.';
+        var eraPc = alvo.tipo === 'PC';
+        PERSONAGENS.push({ nome: alvo.nome, tipo: eraPc ? 'PC' : 'NPC' });
+        aviso.textContent = alvo.nome + (eraPc ? ' deixou de ser familiar e continua na lista de PCs.' : ' voltou para a lista de NPCs.');
         dialogoDesfazer.close();
         mostrar();
       });
