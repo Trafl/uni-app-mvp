@@ -1,15 +1,6 @@
 import { type PainelProps } from './registro';
 import { BlocoEnergia } from '../BlocoEnergia';
-import { buscarAtributos } from '../atributos';
-import {
-  buscarBonus,
-  buscarEfeitosAtivos,
-  buscarFichaSistema,
-  buscarMaestriasResumo,
-  montarVisaoCalculo,
-  type EnergiaCalculada,
-  type FichaSistema,
-} from '../calculo';
+import { buscarCalculo, type EnergiaCalculada, type FichaSistema } from '../calculo';
 import { useVersaoItens } from '../versaoItens';
 import { useEffect, useState } from 'react';
 
@@ -20,17 +11,10 @@ export function PainelEnergia({ personagemId, tipoPersonagem, papel, onRecarrega
 
   useEffect(() => {
     let ativo = true;
-    // O excedente depende do PM, que vem dos atributos, do equipamento e dos bônus.
-    Promise.all([
-      buscarFichaSistema(personagemId),
-      buscarAtributos(personagemId),
-      buscarBonus(personagemId),
-      buscarMaestriasResumo(personagemId),
-      buscarEfeitosAtivos(personagemId),
-    ])
-      .then(([sistema, atributos, bonus, maestrias, efeitos]) => {
-        if (!ativo || !sistema) return;
-        setDados({ sistema, energia: montarVisaoCalculo({ sistema, atributos, bonus, maestrias, efeitos }).energia });
+    // O excedente depende do PM, que vem dos atributos, do equipamento, dos familiares e dos bônus.
+    buscarCalculo(personagemId)
+      .then((lido) => {
+        if (ativo && lido) setDados({ sistema: lido.sistema, energia: lido.visao.energia });
       })
       .catch((falha: unknown) => { if (ativo) setErro(falha instanceof Error ? falha.message : String(falha)); });
     return () => { ativo = false; };

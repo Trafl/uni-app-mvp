@@ -1,6 +1,6 @@
 import { supabase } from '../../shared/supabase';
 import type { Database } from '../../tipos/database';
-import type { AtributoFicha } from './atributos';
+import { buscarAtributos, type AtributoFicha } from './atributos';
 import { aplicarBonus, CAMPOS_BONUS, escalaDoCampo, type CampoBonus } from './regras/bonus';
 import {
   aplicarEfeitosAtributos,
@@ -8,6 +8,7 @@ import {
   parcelasDoPassivo,
   type EfeitoEquipamento,
 } from './regras/efeitos';
+import { parcelasRecebidas, recebidosPorDoador, somarRecebidos, type Recebido } from './regras/divisao';
 import {
   ATRIBUTOS_DO_CAMPO,
   parcelaPeloAtributo,
@@ -18,6 +19,7 @@ import {
 import { calcularPassivos, type Passivos } from './regras/passivos';
 
 export type { EfeitoEquipamento } from './regras/efeitos';
+export type { Recebido } from './regras/divisao';
 import { calcularRecursos, excedentePm, tetoPm, type Recursos } from './regras/recursos';
 import type { AtributoEntrada, ClasseTipo, MaestriaEntrada } from './regras/tipos';
 import { TETO_REDUCAO, type CodigoAtributo } from './regras/tabelas';
@@ -173,6 +175,47 @@ export function buscarMaestriasResumo(personagemId: string): Promise<MaestriaRes
   });
 }
 
+// O que a ficha recebe pela divisão de status (F17.10). O banco faz a
+// porcentagem: quem vê esta ficha não precisa ler a de quem dá.
+export function buscarRecebidos(personagemId: string): Promise<Recebido[]> {
+  return compartilharLeitura(`divisao_recebida:${personagemId}`, async () => {
+    // Por GET, para o service worker guardar a resposta: sem ela, a ficha não abre offline.
+    const { data, error } = await supabase.rpc('divisao_recebida', { p_personagem: personagemId }, { get: true });
+    if (error) throw error;
+    return (data ?? []).map((linha) => ({
+      alvo: linha.alvo as Recebido['alvo'],
+      quantia: linha.valor,
+      deId: linha.de_id,
+      nome: linha.de_nome,
+    }));
+  });
+}
+
+export type LeituraCalculo = {
+  sistema: FichaSistema;
+  atributos: AtributoFicha[];
+  bonus: BonusFicha[];
+  maestrias: MaestriaResumo[];
+  efeitos: EfeitoEquipamento[];
+  recebidos: Recebido[];
+  visao: VisaoCalculo;
+};
+
+/** Tudo o que entra na conta de uma ficha, e a conta pronta. Nulo sem ficha de sistema. */
+export async function buscarCalculo(personagemId: string): Promise<LeituraCalculo | null> {
+  const [sistema, atributos, bonus, maestrias, efeitos, recebidos] = await Promise.all([
+    buscarFichaSistema(personagemId),
+    buscarAtributos(personagemId),
+    buscarBonus(personagemId),
+    buscarMaestriasResumo(personagemId),
+    buscarEfeitosAtivos(personagemId),
+    buscarRecebidos(personagemId),
+  ]);
+  if (!sistema) return null;
+  const dados = { sistema, atributos, bonus, maestrias, efeitos, recebidos };
+  return { ...dados, visao: montarVisaoCalculo(dados) };
+}
+
 export function atributosParaCalculo(atributos: readonly AtributoFicha[]): AtributoEntrada[] {
   return atributos.map((a) => ({ codigo: a.codigo, valor: a.valor, dado: a.dado }));
 }
@@ -253,12 +296,15 @@ export function montarVisaoCalculo(entrada: {
   maestrias: readonly MaestriaEntrada[];
   // Efeitos dos equipamentos ativos na ficha (F15.1). Sem eles, nada muda.
   efeitos?: readonly EfeitoEquipamento[];
+  // O que vem da divisão de status com um familiar (F17.10).
+  recebidos?: readonly Recebido[];
 }): VisaoCalculo {
-  const { sistema, atributos, bonus, maestrias, efeitos = [] } = entrada;
+  const { sistema, atributos, bonus, maestrias, efeitos = [], recebidos = [] } = entrada;
   const atributosBase = atributosParaCalculo(atributos);
   const classeTipo = sistema.classe_tipo as ClasseTipo;
 
-  // Ordem (spec 5.11): atributo base + efeitos de atributo → recursos e passivos
+  // Ordem (spec 5.11): atributo base + efeitos de atributo + o que vem de
+  // familiar → recursos e passivos
   // → efeitos de recurso e de passivo → bônus manuais → tetos.
   const comEquipamento = aplicarEfeitosAtributos(atributosBase, efeitos);
   // Vida e Estamina só veem a CON dos efeitos marcados para isso (spec 6.10).
@@ -291,7 +337,15 @@ export function montarVisaoCalculo(entrada: {
     };
     return { recursos, passivos, calculados };
   };
-  const completo = camposDe(comEquipamento.atributos, paraRecursos.atributos, maestrias);
+  // A CON recebida não muda a Vida nem a Estamina: por isso ela sai de paraRecursos.
+  const paraRecursosRecebidos = recebidos.filter((r) => r.alvo !== 'CON');
+  const comRecebidos = (lista: readonly Recebido[], daLista: readonly Recebido[]) =>
+    camposDe(
+      somarRecebidos(comEquipamento.atributos, lista),
+      somarRecebidos(paraRecursos.atributos, daLista),
+      maestrias,
+    );
+  const completo = comRecebidos(recebidos, paraRecursosRecebidos);
   const { recursos } = completo;
   // Base do percentual de passivo: os atributos base e as maestrias, sem bônus.
   const semEquipamento = camposDe(atributosBase, atributosBase, maestrias);
@@ -304,8 +358,8 @@ export function montarVisaoCalculo(entrada: {
     ({ codigo, base, total, parcelas }): AtributoVisao => ({
       codigo,
       base,
-      total,
-      parcelas: parcelasDeEquipamento(parcelas),
+      total: total + somarParcelas(parcelasRecebidas(recebidos, codigo)),
+      parcelas: [...parcelasDeEquipamento(parcelas), ...parcelasRecebidas(recebidos, codigo)],
     }),
   );
   // As parcelas de atributo que contam para o campo: na Vida e na Estamina, só
@@ -316,6 +370,27 @@ export function montarVisaoCalculo(entrada: {
       : visaoAtributos
     ).filter((a) => ATRIBUTOS_DO_CAMPO[campo].includes(a.codigo));
 
+  // No PM, o que vem pela INT e VON de cada familiar tem linha própria (F17.10):
+  // a conta é uma soma, e dá para dizer quanto veio de cada um.
+  const pmPorDoador: ParcelaOrigem[] = [];
+  let recebidosAteAqui: Recebido[] = [];
+  let pmAteAqui = comRecebidos([], []).recursos.pmMaximo;
+  for (const doDoador of recebidosPorDoador(paraRecursosRecebidos)) {
+    recebidosAteAqui = [...recebidosAteAqui, ...doDoador];
+    const pm = comRecebidos([], recebidosAteAqui).recursos.pmMaximo;
+    pmPorDoador.push(
+      ...parcelaPeloAtributo(
+        pm - pmAteAqui,
+        ATRIBUTOS_DO_CAMPO.pm.map((codigo) => ({ codigo, parcelas: parcelasRecebidas(doDoador, codigo) })),
+      ),
+    );
+    pmAteAqui = pm;
+  }
+  // O resto do PM é do equipamento.
+  const fontesDoPm = comEquipamento.detalhe
+    .filter((a) => ATRIBUTOS_DO_CAMPO.pm.includes(a.codigo))
+    .map((a) => ({ codigo: a.codigo, parcelas: parcelasDeEquipamento(a.parcelas) }));
+
   const teto = tetoPm(sistema.nivel_energetico, sistema.categoria_energia);
   const tetos: Partial<Record<CampoBonus, number>> = { ...TETO_REDUCAO[classeTipo], pm: teto };
 
@@ -325,8 +400,11 @@ export function montarVisaoCalculo(entrada: {
     const extras = campo === 'acoes_turno' && calculado !== null ? parcelasDeMaestria(maestrias) : [];
     const peloAtributo = (completo.calculados[campo] ?? 0) - (calculado ?? 0) - somarParcelas(extras);
     const parcelas = [
-      ...parcelaPeloAtributo(peloAtributo, fontesDoCampo(campo)),
+      ...(campo === 'pm'
+        ? [...parcelaPeloAtributo(peloAtributo - somarParcelas(pmPorDoador), fontesDoPm), ...pmPorDoador]
+        : parcelaPeloAtributo(peloAtributo, fontesDoCampo(campo))),
       ...parcelasDeEquipamento(parcelasDoPassivo(campo, semEquipamento.calculados[campo], efeitos)),
+      ...parcelasRecebidas(recebidos, campo),
       ...extras,
       ...parcelasManuais(bonus, campo),
     ];

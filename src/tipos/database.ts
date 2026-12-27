@@ -585,14 +585,14 @@ isOneToOne: false
                   ]
                 },"personagens": {
                   Row: {
-                    "ativo": boolean,"atributos_liberados_ao_jogador": boolean,"criado_em": string,"dono_email": string | null,"id": string,"liberado_ao_jogador": boolean,"nivel_ameaca_liberado": boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id": string | null
+                    "ativo": boolean,"atributos_liberados_ao_jogador": boolean,"criado_em": string,"divisao_alvos": string[],"divisao_dono_estamina": number | null,"divisao_dono_hp": number | null,"divisao_dono_pm": number | null,"divisao_familiar_estamina": number | null,"divisao_familiar_hp": number | null,"divisao_familiar_pm": number | null,"divisao_ligada": boolean,"divisao_porcentagem": number,"divisao_sentido": string,"dono_email": string | null,"id": string,"liberado_ao_jogador": boolean,"nivel_ameaca_liberado": boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id"?: string | null
+                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"divisao_alvos"?: string[],"divisao_dono_estamina"?: number | null,"divisao_dono_hp"?: number | null,"divisao_dono_pm"?: number | null,"divisao_familiar_estamina"?: number | null,"divisao_familiar_hp"?: number | null,"divisao_familiar_pm"?: number | null,"divisao_ligada"?: boolean,"divisao_porcentagem"?: number,"divisao_sentido"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id"?: string | null
                   }
                   Update: {
-                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome"?: string,"tipo"?: Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id"?: string | null
+                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"divisao_alvos"?: string[],"divisao_dono_estamina"?: number | null,"divisao_dono_hp"?: number | null,"divisao_dono_pm"?: number | null,"divisao_familiar_estamina"?: number | null,"divisao_familiar_hp"?: number | null,"divisao_familiar_pm"?: number | null,"divisao_ligada"?: boolean,"divisao_porcentagem"?: number,"divisao_sentido"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome"?: string,"tipo"?: Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -807,6 +807,15 @@ isOneToOne: false
 "importar_ficha":
 { Args: { "p_ficha": Json }; Returns: string
                            },
+"divisao_recebida":
+{ Args: { "p_personagem": string }; Returns: { "alvo": string,"de_id": string | null,"de_nome": string | null,"valor": number }[]
+                           },
+"gravar_maximos_divisao":
+{ Args: { "p_estamina": number,"p_hp": number,"p_personagem": string,"p_pm": number }; Returns: boolean
+                           },
+"salvar_divisao":
+{ Args: { "p_alvos": string[],"p_familiar": string,"p_ligada": boolean,"p_porcentagem": number,"p_sentido": string }; Returns: undefined
+                           },
 "ligar_familiar":
 { Args: { "p_afinidade": number,"p_nota"?: string,"p_personagem": string,"p_vinculado_a": string }; Returns: undefined
                            },
@@ -877,7 +886,7 @@ isOneToOne: false
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined
                            },
 "vinculos_visiveis":
-{ Args: Record<PropertyKey, never>; Returns: { "personagem_id": string,"vinculado_a_id": string }[]
+{ Args: Record<PropertyKey, never>; Returns: { "divisao_alvos": string[],"divisao_ligada": boolean,"divisao_porcentagem": number,"divisao_sentido": string,"personagem_id": string,"vinculado_a_id": string }[]
                            }
           }
           Enums: {

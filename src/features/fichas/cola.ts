@@ -1,14 +1,21 @@
 import { formatarInteiro, formatarMultiplicador, formatarPassivo, type VisaoCalculo } from './calculo';
 import type { FichaSistema } from './calculo';
+import { fraseDivisao, formatarPorcento } from './divisaoVinculo';
 import { FAIXAS_AMEACA, FATOR_EXTREMO_PADRAO, LIMITES_AMEACA } from './faixaAmeaca';
+import type { Familiar, VinculosDaFicha } from './familiares';
 import { centenas } from './regras/aritmetica';
 import { type CampoBonus } from './regras/bonus';
-import { type ParcelaOrigem, type TipoOrigem } from './regras/origens';
+import { bonusAfinidade } from './regras/divisao';
+import { somarParcelas, type ParcelaOrigem, type TipoOrigem } from './regras/origens';
 import { contarPorAtributo } from './regras/maestrias';
 import {
   ACOES_POR_TURNO_DADO,
   ACOES_RAPIDAS_A_CADA,
   ACOES_RAPIDAS_MAX,
+  AFINIDADE_A_CADA,
+  AFINIDADE_DANO,
+  AFINIDADE_MAX,
+  AFINIDADE_MULTIPLICADOR,
   BASES_FICHA_NOVA,
   BONUS_EFETIVO,
   BONUS_SORTE_MAX,
@@ -18,6 +25,7 @@ import {
   CODIGOS_ATRIBUTO,
   CUSTO_PROXIMO_NIVEL,
   DADOS,
+  DIVISAO_MAX,
   ESTAMINA_POR_CON,
   ESTAMINA_POR_RESET,
   EXCEDENTE_BONUS_MAX,
@@ -59,6 +67,9 @@ export type FichaCola = {
   maestrias: readonly MaestriaEntrada[];
   visao: VisaoCalculo;
   ameaca?: AmeacaCola;
+  /** O nome da ficha e os vínculos dela, para a seção Familiares (F17.10). */
+  nome?: string;
+  vinculos?: VinculosDaFicha;
 };
 
 // Uma linha de "Nesta ficha": o que a ficha dá sozinha, as pílulas do que veio
@@ -113,6 +124,61 @@ function porTipo(visao: VisaoCalculo, tipo: TipoOrigem): LinhaConta[] {
     .map((l) => ({ inicio: `${l.rotulo}:`, de: l.rotulo, campo: l.campo, parcelas: l.parcelas }));
 }
 
+// O que um tipo de origem soma em cada atributo, a partir do valor base.
+function porAtributo(visao: VisaoCalculo, tipo: TipoOrigem): LinhaConta[] {
+  return visao.atributos
+    .map((a) => ({ ...a, parcelas: a.parcelas.filter((p) => p.tipo === tipo) }))
+    .filter((a) => a.parcelas.length > 0)
+    .map((a) => ({
+      inicio: `${a.codigo}: ${n(a.base)}`,
+      de: a.codigo,
+      parcelas: a.parcelas,
+      fim: `= ${n(a.base + somarParcelas(a.parcelas))}`,
+    }));
+}
+
+function contasFamiliares({ visao, nome = 'Esta ficha', vinculos }: FichaCola) {
+  const familiares = vinculos?.familiares ?? [];
+  const dono = vinculos?.ligadoA ?? null;
+  const frases = [
+    ...familiares.map((f) =>
+      f.divisao.ligada ? fraseDivisao(f.nome, nome, f.divisao) : `${nome} e ${f.nome} não dividem status.`,
+    ),
+    ...(dono
+      ? [dono.divisao.ligada ? fraseDivisao(nome, dono.nome, dono.divisao) : `${nome} e ${dono.nome} não dividem status.`]
+      : []),
+  ];
+
+  const bonusDe = ({ nome: outro, afinidade }: Familiar): string[] => {
+    if (afinidade === null) return [];
+    const inicio = `Com ${outro}, afinidade ${n(afinidade)}`;
+    const bonus = bonusAfinidade(afinidade);
+    if (!bonus) return [`${inicio}: ainda sem bônus.`];
+    // Meio para cima, como as outras porcentagens da ficha.
+    const multiplicadores = visao.passivos.porAtributo
+      .filter((a) => a.multiplicador)
+      .map((a) => {
+        const comBonus = Math.floor(((a.multiplicador ?? 0) * (100 + bonus.multiplicador) + 50) / 100);
+        return `${a.codigo} ${formatarMultiplicador(comBonus)}`;
+      });
+    return [
+      `${inicio}: ${formatarPorcento(bonus.dano)} na habilidade conjunta e ${formatarPorcento(bonus.multiplicador)} nos multiplicadores${
+        multiplicadores.length > 0 ? `: ${multiplicadores.join(', ')}` : ''
+      }.`,
+    ];
+  };
+  const bonus = [...familiares, ...(dono ? [dono] : [])].flatMap(bonusDe);
+
+  return {
+    divisao: [
+      ...(frases.length > 0 ? frases : ['Nenhum vínculo nesta ficha.']).map(texto),
+      ...porAtributo(visao, 'familiar'),
+      ...porTipo(visao, 'familiar'),
+    ],
+    afinidade: bonus.map(texto),
+  };
+}
+
 function contas(ficha: FichaCola) {
   const { sistema, atributos, maestrias, visao, ameaca } = ficha;
   const { recursos, recursosBase, passivos, energia } = visao;
@@ -126,9 +192,20 @@ function contas(ficha: FichaCola) {
 
   const porNivel = (cada: number) => ` + ${n(cada)} × ${plural(niveis, 'nível', 'níveis')}`;
   const porReset = (cada: number) => ` + ${n(cada)} × ${plural(sistema.resets, 'reset', 'resets')}`;
+  const conDeFamiliar = somarParcelas(
+    (visao.atributos.find((a) => a.codigo === 'CON')?.parcelas ?? []).filter((p) => p.tipo === 'familiar'),
+  );
+  const foraDaCon = [
+    ...(total('CON') - recursos.con !== conDeFamiliar ? ['de efeito sem a marca'] : []),
+    ...(conDeFamiliar !== 0 ? ['de familiar'] : []),
+  ];
   const conFora =
     total('CON') !== recursos.con
-      ? [texto(`A CON do atributo é ${n(total('CON'))}, e só ${n(recursos.con)} entram aqui: o resto vem de efeito sem a marca.`)]
+      ? [
+          texto(
+            `A CON do atributo é ${n(total('CON'))}, e só ${n(recursos.con)} entram aqui: o resto vem ${enumerar(foraDaCon)}.`,
+          ),
+        ]
       : [];
 
   const dados = passivos.porAtributo.map((a) => {
@@ -154,9 +231,7 @@ function contas(ficha: FichaCola) {
   const dadoAgi = dadoDe('AGI');
 
   const equipamento: LinhaConta[] = [
-    ...visao.atributos
-      .filter((a) => a.parcelas.length > 0)
-      .map((a) => ({ inicio: `${a.codigo}: ${n(a.base)}`, de: a.codigo, parcelas: a.parcelas, fim: `= ${n(a.total)}` })),
+    ...porAtributo(visao, 'equipamento'),
     ...porTipo(visao, 'equipamento'),
   ];
   const manuais = porTipo(visao, 'manual');
@@ -223,6 +298,7 @@ function contas(ficha: FichaCola) {
         : texto('AGI sem dado: preencha o dado para a conta aparecer'),
     ],
     equipamento: equipamento.length > 0 ? equipamento : [texto('Nenhum equipamento ativo muda esta ficha.')],
+    familiares: contasFamiliares(ficha),
     manuais: manuais.length > 0 ? manuais : [texto('Nenhum bônus manual.')],
     poder: [`${visao.atributos.map((a) => n(a.base)).join(' + ')} = ${n(passivos.poderTotal)}`].map(texto),
     ameaca: contaAmeaca.map(texto),
@@ -338,7 +414,7 @@ export function montarCola(ficha: FichaCola | null): SecaoCola[] {
         regra('Bônus manual', 'Soma por cima do calculado, com a nota de onde veio.', c?.manuais),
         regra(
           'Ordem da conta',
-          'Atributo base e efeitos de atributo; depois recursos e passivos; depois os efeitos sobre eles; depois os bônus manuais; por último os tetos.',
+          'Atributo base, efeitos de atributo e o que veio de familiares; depois recursos e passivos; depois os efeitos e o recebido de familiares sobre eles; depois os bônus manuais; por último os tetos.',
         ),
         regra(
           'Arredondamento',
@@ -347,10 +423,26 @@ export function montarCola(ficha: FichaCola | null): SecaoCola[] {
       ],
     },
     {
+      id: 'familiares',
+      titulo: 'Familiares',
+      regras: [
+        regra(
+          'Divisão de status',
+          `O mestre liga por vínculo e escolhe de 1% a ${n(DIVISAO_MAX)}%, quem recebe e o que divide. A porcentagem é do valor base de quem dá, sem equipamento, e arredonda meio para cima. Vida, Estamina e PM usam o máximo de quem dá, sem o que ele recebeu de outro vínculo. A CON recebida não aumenta Vida nem Estamina. Quem cede não perde nada, e o recebido não é repassado.`,
+          c?.familiares.divisao,
+        ),
+        regra(
+          'Bônus de afinidade',
+          `A cada ${n(AFINIDADE_A_CADA)} de afinidade, até ${n(AFINIDADE_MAX)}: ${formatarPorcento(AFINIDADE_DANO)} de dano em habilidade conjunta e ${formatarPorcento(AFINIDADE_MULTIPLICADOR)} nos multiplicadores de dano e de defesa, em combate juntos. O app mostra e não soma. Os bônus de familiares diferentes não somam: vale o de um só.`,
+          c?.familiares.afinidade,
+        ),
+      ],
+    },
+    {
       id: 'poder',
       titulo: 'Poder e ameaça',
       regras: [
-        regra('Poder total', 'Soma dos valores de todos os atributos, sem equipamento.', c?.poder),
+        regra('Poder total', 'Soma dos valores de todos os atributos, sem equipamento nem o que veio de familiares.', c?.poder),
         regra(
           'Nível de ameaça',
           `Compara o Poder total com o do PC de referência, em escala logarítmica. O fator extremo da mesa, ${fator.toLocaleString('pt-BR')} (padrão ${n(FATOR_EXTREMO_PADRAO)}), diz quantas vezes mais forte já é o extremo. Limites aproximados: ${faixas}.`,

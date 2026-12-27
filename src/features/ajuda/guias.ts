@@ -25,7 +25,8 @@ export const GUIA_ABAS = {
     'Familiar é quem está ligado a um personagem e anda com ele: um NPC ou ' +
     'outro PC. "Novo familiar" cria um NPC já ligado, e "Ligar personagem" ' +
     'liga quem já existe. Em cada linha, passe o vínculo para outro ou ' +
-    'desfaça. A busca acha pelo nome e por quem está ligado.',
+    'desfaça. A busca acha pelo nome e por quem está ligado. Na ficha do ' +
+    'familiar, "Divisão de status" faz um receber parte dos atributos do outro.',
   armazem:
     'O armazém guarda os itens da campanha. Cadastre itens aqui e ' +
     'distribua-os para as fichas pela aba Itens de cada personagem. ' +
@@ -54,7 +55,7 @@ export const GUIA_ABAS = {
     'relações e anotações. Use as sub-abas para navegar entre os blocos. ' +
     'As pílulas dizem de onde veio cada valor a mais ou a menos. ' +
     'Se alguém estiver ligado ao seu personagem, aparece também a sub-aba ' +
-    'Familiares.',
+    'Familiares, com o que cada vínculo dá.',
   'itens-jogador':
     'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades. ' +
     'A CON de um equipamento só aumenta Vida e Estamina com a marca ligada no efeito. ' +

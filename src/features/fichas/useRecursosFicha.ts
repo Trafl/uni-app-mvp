@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  buscarBonus,
-  buscarEfeitosAtivos,
-  buscarFichaSistema,
-  buscarMaestriasResumo,
-  montarVisaoCalculo,
-  type FichaSistema,
-} from './calculo';
-import { buscarAtributos } from './atributos';
+import { buscarCalculo, type FichaSistema } from './calculo';
 import { useVersaoItens } from './versaoItens';
 import { CAMPO_RECURSO, type RecursoAjuste } from './ajusteRapido';
 
@@ -22,19 +14,13 @@ export function useRecursosFicha(personagemId: string, recarga?: number) {
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([
-      buscarFichaSistema(personagemId),
-      buscarAtributos(personagemId),
-      buscarBonus(personagemId),
-      buscarMaestriasResumo(personagemId),
-      buscarEfeitosAtivos(personagemId),
-    ])
-      .then(([dados, atributos, bonus, maestrias, efeitos]) => {
+    buscarCalculo(personagemId)
+      .then((dados) => {
         if (!ativo || !dados) return;
-        const visao = montarVisaoCalculo({ sistema: dados, atributos, bonus, maestrias, efeitos });
+        const { sistema: lido, visao } = dados;
         const total = (campo: RecursoAjuste) => visao.linhas.find((l) => l.campo === campo)?.total ?? 0;
         setErro(null);
-        setSistema(dados);
+        setSistema(lido);
         setMaximos({ hp: total('hp'), estamina: total('estamina'), pm: total('pm') });
       })
       .catch((falha: unknown) => {

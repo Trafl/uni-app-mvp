@@ -9,9 +9,11 @@ import { CitadoEm } from '../links/CitadoEm';
 import { EditorSecoes } from './EditorSecoes';
 import { EditorImagensFicha } from './EditorImagensFicha';
 import { AbaFamiliares } from './AbaFamiliares';
+import { DivisaoLeitura, DivisaoStatus } from './DivisaoStatus';
 import { FichaFamiliarLeitura } from './FichaFamiliarLeitura';
 import { VinculoFicha } from './VinculoFicha';
 import type { Familiar, VinculosDaFicha } from './familiares';
+import { useMaximosDivisao } from './useMaximosDivisao';
 import { useVinculosFicha } from './useVinculosFicha';
 import { type AbaFichaId, type SubAbaId, obterPainelsComLayout } from './widgets/registro';
 import { criarTravaAutomatica, type Tamanho } from './layoutFicha';
@@ -141,13 +143,14 @@ function FichaPrincipal({
   referenciaAmeacaId,
   morto,
   onVoltarAoDono,
-  vinculos: { familiares, ligadoA },
+  vinculos,
   recarregarVinculos,
   abaInicial,
   focarFamiliar,
   onAbrirFamiliar,
 }: PropsPrincipal) {
   const [abaEscolhida, setSubAbaAtiva] = useState<AbaFichaId>(abaInicial);
+  const { familiares, ligadoA } = vinculos;
   const temFamiliares = familiares.length > 0;
   // Sem o último familiar, a aba some e a ficha volta ao Resumo.
   const abaAtiva: AbaFichaId = abaEscolhida === 'familiares' && !temFamiliares ? 'resumo' : abaEscolhida;
@@ -241,6 +244,8 @@ function FichaPrincipal({
   const handleRecarregar = useCallback(() => {
     setRecarga((v) => v + 1);
   }, []);
+
+  useMaximosDivisao({ personagemId: personagem.id, papel, vinculos, recarga, onMudou: handleRecarregar });
 
   // Cadeado: começa travado (inclusive ao recarregar) e volta a travar após
   // 5 minutos sem interação no modo liberado.
@@ -365,6 +370,21 @@ function FichaPrincipal({
             // O jogador só abre esta ficha no próprio PC.
             ocultarNivel={papel !== 'mestre' && tipoPersonagem === 'PC'}
           />
+          {ligadoA &&
+            (papel === 'mestre' ? (
+              <DivisaoStatus
+                key={ligadoA.id}
+                familiar={personagem}
+                dono={ligadoA}
+                divisao={ligadoA.divisao}
+                onMudou={() => {
+                  recarregarVinculos();
+                  handleRecarregar();
+                }}
+              />
+            ) : (
+              <DivisaoLeitura familiar={personagem.nome} dono={ligadoA.nome} divisao={ligadoA.divisao} />
+            ))}
         </div>
 
         <Gaveta
@@ -396,6 +416,8 @@ function FichaPrincipal({
             personagemId={personagem.id}
             referenciaAmeacaId={referenciaAmeacaId}
             recarga={recarga}
+            nome={personagem.nome}
+            vinculos={vinculos}
           />
         )}
 
@@ -432,6 +454,8 @@ function FichaPrincipal({
             {naAbaFamiliares ? (
               <AbaFamiliares
                 donoId={personagem.id}
+                donoNome={personagem.nome}
+                recarga={recarga}
                 familiares={familiares}
                 papel={papel}
                 donoVivo={!morto}

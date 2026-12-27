@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CabecalhoFicha } from './CabecalhoFicha';
 import { CorAmeacaChip } from './CorAmeaca';
 import { ajustarRecursoFamiliar, type Familiar } from './familiares';
+import { DivisaoLeitura } from './DivisaoStatus';
 import { FichaNpcLeitura } from './FichaNpcLeitura';
 import { VinculoFicha } from './VinculoFicha';
 
@@ -49,6 +50,7 @@ export function FichaFamiliarLeitura({ familiar, dono, onVoltar }: Props) {
               ? `Só ${familiar.tipo === 'PC' ? 'o mestre e o jogador deste personagem alteram' : 'o mestre altera'} esta ficha. Você lê tudo e usa o atalho de Vida, Estamina e PM.`
               : 'Só o mestre altera esta ficha. Você lê tudo.'}
           </p>
+          <DivisaoLeitura familiar={familiar.nome} dono={dono.nome} divisao={familiar.divisao} />
           {familiar.ativo && <CorAmeacaChip alvoId={familiar.id} />}
         </>
       }

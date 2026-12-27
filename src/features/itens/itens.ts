@@ -1,6 +1,7 @@
 import { supabase } from '../../shared/supabase';
 import { buscarImagensItens, type ImagemItem } from './imagensItem';
 import { buscarEfeitosDosItens, type EfeitoItem } from './efeitosItem';
+import { gravarMaximos } from '../fichas/divisaoVinculo';
 import { descartarLeiturasFicha } from '../fichas/leiturasFicha';
 
 // Itens (spec 6): ID aleatório de 10 caracteres, gerado no cliente e
@@ -66,12 +67,18 @@ export async function reivindicarItem(itemId: string, personagemId: string): Pro
 
 // Transferência entre PCs (spec 6.4): direta, sem confirmação do recebedor.
 // O banco valida a permissão na origem e exige PC ativo no destino.
+// O item chega ativo e pode mudar o máximo que o destino divide com um familiar
+// (F17.10), e a ficha dele não está aberta para gravar isso. Quem não edita o
+// destino não consegue: a conta se acerta quando a ficha dele abrir.
+const acertarDivisao = (destinoId: string) => gravarMaximos(destinoId).catch(() => {});
+
 export async function transferirItem(itemId: string, destinoId: string): Promise<void> {
   const { error } = await supabase.rpc('transferir_item', {
     p_item: itemId,
     p_destino: destinoId,
   });
   if (error) throw error;
+  await acertarDivisao(destinoId);
 }
 
 // Retirada (spec 6.5): só o mestre; o item volta ao armazém.
@@ -111,6 +118,7 @@ export async function entregarItem(itemId: string, destinoId: string): Promise<v
     p_destino: destinoId,
   });
   if (error) throw error;
+  await acertarDivisao(destinoId);
 }
 
 // Ativar/desativar (spec 6.6): update direto — o RLS já limita ao dono da

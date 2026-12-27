@@ -1,6 +1,7 @@
 import { supabase } from '../../shared/supabase';
 import type { OpcaoPersonagem } from '../../ui/buscaPersonagem';
 import type { RecursoAjuste } from './ajusteRapido';
+import type { Divisao } from './divisaoVinculo';
 import { descartarLeiturasFicha } from './leiturasFicha';
 
 // Familiares (spec 5.14): PC ou NPC ligado a outro personagem. A coluna do
@@ -23,22 +24,40 @@ type Relacao = {
   nota: string | null;
 };
 
-export type Familiar = PersonagemDoVinculo & Relacao;
+export type Familiar = PersonagemDoVinculo & Relacao & { divisao: Divisao };
 
 export type VinculosDaFicha = {
   familiares: Familiar[];
-  ligadoA: (PersonagemDoVinculo & Relacao) | null;
+  ligadoA: Familiar | null;
 };
 
-export type FamiliarMestre = Familiar & {
+export type FamiliarMestre = PersonagemDoVinculo & Relacao & {
   liberadoAoJogador: boolean;
   dono: PersonagemDoVinculo;
 };
 
-export async function listarVinculos(): Promise<Vinculos> {
+/** Cada vínculo que quem olha conhece, com a divisão de status dele (F17.10). */
+export async function listarVinculosComDivisao(): Promise<ReadonlyMap<string, { donoId: string; divisao: Divisao }>> {
   const { data, error } = await supabase.rpc('vinculos_visiveis');
   if (error) throw error;
-  return new Map((data ?? []).map((linha) => [linha.personagem_id, linha.vinculado_a_id]));
+  return new Map(
+    (data ?? []).map((linha) => [
+      linha.personagem_id,
+      {
+        donoId: linha.vinculado_a_id,
+        divisao: {
+          ligada: linha.divisao_ligada,
+          porcentagem: linha.divisao_porcentagem,
+          sentido: linha.divisao_sentido as Divisao['sentido'],
+          alvos: linha.divisao_alvos as Divisao['alvos'],
+        },
+      },
+    ]),
+  );
+}
+
+export async function listarVinculos(): Promise<Vinculos> {
+  return new Map([...(await listarVinculosComDivisao())].map(([id, { donoId }]) => [id, donoId]));
 }
 
 const CAMPOS = 'id, nome, tipo, ativo' as const;
@@ -47,9 +66,10 @@ const SEM_RELACAO: Relacao = { afinidade: null, nota: null };
 
 /** Os familiares de uma ficha e a quem ela está ligada, com nota e afinidade. */
 export async function buscarVinculosDaFicha(personagemId: string): Promise<VinculosDaFicha> {
-  const vinculos = await listarVinculos();
-  const idsFamiliares = [...vinculos].filter(([, dono]) => dono === personagemId).map(([id]) => id);
-  const idDono = vinculos.get(personagemId);
+  const vinculos = await listarVinculosComDivisao();
+  const idsFamiliares = [...vinculos].filter(([, v]) => v.donoId === personagemId).map(([id]) => id);
+  const daFicha = vinculos.get(personagemId);
+  const idDono = daFicha?.donoId;
   const ids = idDono ? [...idsFamiliares, idDono] : idsFamiliares;
   if (ids.length === 0) return { familiares: [], ligadoA: null };
 
@@ -71,10 +91,13 @@ export async function buscarVinculosDaFicha(personagemId: string): Promise<Vincu
   const lista = personagens.data ?? [];
   const dono = lista.find((p) => p.id === idDono);
   return {
-    familiares: lista
-      .filter((p) => vinculos.get(p.id) === personagemId)
-      .map((p) => ({ ...p, ...relacaoDe(personagemId, p.id) })),
-    ligadoA: dono ? { ...dono, ...relacaoDe(dono.id, personagemId) } : null,
+    familiares: lista.flatMap((p) => {
+      const vinculo = vinculos.get(p.id);
+      return vinculo?.donoId === personagemId
+        ? [{ ...p, ...relacaoDe(personagemId, p.id), divisao: vinculo.divisao }]
+        : [];
+    }),
+    ligadoA: dono && daFicha ? { ...dono, ...relacaoDe(dono.id, personagemId), divisao: daFicha.divisao } : null,
   };
 }
 

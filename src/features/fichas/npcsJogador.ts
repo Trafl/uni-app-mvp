@@ -6,6 +6,7 @@ import { lerCamposEntrada, type CampoEntrada } from './camposEntrada';
 import { CODIGOS_ATRIBUTO, type AtributoFicha } from './atributos';
 import {
   buscarEfeitosAtivos,
+  buscarRecebidos,
   montarVisaoCalculo,
   type BonusFicha,
   type FichaSistema,
@@ -107,7 +108,7 @@ export async function listarPcsJogador(email: string): Promise<PcListaItem[]> {
 }
 
 export async function buscarFichaNpcLeitura(personagemId: string): Promise<FichaNpcLeitura> {
-  const [atributos, cabecalho, secoes, textos, sistema, bonus, maestrias, pericias, caminhos, efeitos] =
+  const [atributos, cabecalho, secoes, textos, sistema, bonus, maestrias, pericias, caminhos, efeitos, recebidos] =
     await Promise.all([
       supabase
         .from('atributos_personagem')
@@ -141,6 +142,7 @@ export async function buscarFichaNpcLeitura(personagemId: string): Promise<Ficha
       buscarCaminhos(personagemId),
       // Só os efeitos de equipamentos que o jogador pode ver (RLS do item).
       buscarEfeitosAtivos(personagemId),
+      buscarRecebidos(personagemId),
     ]);
 
   if (atributos.error) throw atributos.error;
@@ -179,6 +181,7 @@ export async function buscarFichaNpcLeitura(personagemId: string): Promise<Ficha
           atributos: atributosFicha,
           bonus: bonusLista,
           efeitos,
+          recebidos,
           maestrias: maestrias.map((m) => ({
             atributo: m.atributo as AtributoFicha['codigo'],
             acoesExtras: m.acoes_extras,

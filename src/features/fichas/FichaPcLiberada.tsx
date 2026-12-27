@@ -231,6 +231,7 @@ export function FichaPcLiberada({
           {proprio && arquivada && familiares.length > 0 && (
             <AbaFamiliares
               donoId={personagem.id}
+              donoNome={personagem.nome}
               familiares={familiares}
               papel="jogador"
               donoVivo={false}

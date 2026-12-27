@@ -401,7 +401,20 @@ Não existe um tipo de personagem novo. Familiar é um NPC, ou um PC, com um ví
 - As duas ficam na relação entre o personagem e o familiar (5.4), criada ao ligar. Se essa relação já existe, ela recebe a nota e a afinidade novas.
 - **Só o mestre muda a afinidade e apaga essa relação** enquanto o vínculo existir. O jogador vê os corações e pode mudar a nota, na aba Relações, onde a linha traz a marca "familiar".
 - Ao desfazer ou passar o vínculo, a relação anterior continua como uma relação comum, e o jogador volta a poder mudar a afinidade dela.
-- A afinidade não muda nenhuma conta da ficha.
+- A afinidade dá um bônus em combate, que o app mostra e não soma (ver "Bônus de afinidade").
+
+**Divisão de status**
+
+- Só o mestre liga, por vínculo, na ficha do familiar. Ele escolhe a porcentagem (1 a 100), se o familiar recebe, dá ou os dois, e o que divide: qualquer atributo, a Vida, a Estamina e o PM. Ao ligar, vêm marcados os oito atributos. A porcentagem começa em 0, e nada é dividido até o mestre escolher.
+- Quem recebe ganha a porcentagem do valor base de cada atributo de quem dá, sem equipamento, arredondada de meio para cima. Na Vida, na Estamina e no PM, vale o máximo de quem dá, sem o que ele recebeu de outro vínculo.
+- Quem cede não perde nada, e o recebido não é repassado. A CON recebida não aumenta a Vida nem a Estamina. O Poder total não muda.
+- Cada valor recebido aparece na ficha com o nome de quem deu. Quem vê a ficha sem conhecer o vínculo lê "de familiar", sem o nome.
+- O jogador lê a divisão e não a altera. Passar ou desfazer o vínculo desliga a divisão; a morte não desliga.
+
+**Bônus de afinidade**
+
+- A cada 2 de afinidade: +1,5% de dano em habilidade conjunta e +2% nos multiplicadores de dano e de defesa, em combate juntos. Com afinidade 10, são 7,5% e 10%.
+- O app mostra o bônus no vínculo e na gaveta Cálculos, e não soma sozinho. Os bônus de familiares diferentes não somam: vale o de um só.
 
 **O jogador e os familiares do próprio PC**
 

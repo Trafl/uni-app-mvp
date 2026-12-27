@@ -12,6 +12,8 @@ export type ParcelaOrigem = {
   tipo: TipoOrigem;
   // Nulo: bônus sem nota, item que quem olha não vê, ou mais de uma origem.
   nome: string | null;
+  // Só no familiar: de quem veio. Falta quando quem olha não conhece o vínculo.
+  deId?: string;
   // Na unidade interna do campo (décimos em velocidade e reduções).
   quantia: number;
   // Só no efeito percentual: o número escrito no item (10 = 10%).
@@ -71,8 +73,8 @@ export function parcelaPeloAtributo(
   const comParcelas = fontes.filter((f) => f.parcelas.length > 0);
   const atributos = comParcelas.map((f) => f.codigo);
   const [primeira, ...outras] = comParcelas.flatMap((f) => f.parcelas);
-  const mesma = outras.every((p) => p.tipo === primeira.tipo && p.nome === primeira.nome);
+  const mesma = outras.every((p) => p.tipo === primeira.tipo && p.nome === primeira.nome && p.deId === primeira.deId);
   return mesma
-    ? [{ tipo: primeira.tipo, nome: primeira.nome, quantia, atributos }]
+    ? [{ ...(primeira.deId ? { deId: primeira.deId } : {}), tipo: primeira.tipo, nome: primeira.nome, quantia, atributos }]
     : [{ tipo: 'atributo', nome: null, quantia, atributos }];
 }
