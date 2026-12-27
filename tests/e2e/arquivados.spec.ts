@@ -46,7 +46,7 @@ async function criar(headers: Headers, tabela: string, corpo: object): Promise<{
 }
 
 const criarPc = (headers: Headers, nome: string, dono: string, ativo = true) =>
-  criar(headers, 'personagens', { tipo: 'PC', nome, dono_email: dono, ativo });
+  criar(headers, 'personagens?select=id,nome', { tipo: 'PC', nome, dono_email: dono, ativo });
 
 let contadorItens = 0;
 const criarItem = (headers: Headers, nome: string, personagemId: string) =>

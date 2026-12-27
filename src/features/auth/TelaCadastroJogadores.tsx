@@ -15,6 +15,9 @@ import { EstadoCarregando } from '../../ui/Estado';
 
 // Destinos fora de Fichas > PCs carregam sob demanda (aba inativa não monta; UI.10).
 const AbaNpcsMestre = lazy(() => import('../fichas/AbaNpcsMestre').then((m) => ({ default: m.AbaNpcsMestre })));
+const AbaFamiliaresMestre = lazy(() =>
+  import('../fichas/AbaFamiliaresMestre').then((m) => ({ default: m.AbaFamiliaresMestre })),
+);
 const AbaArmazemMestre = lazy(() => import('../itens/AbaArmazemMestre').then((m) => ({ default: m.AbaArmazemMestre })));
 const AbaLoreMestre = lazy(() => import('../lore/AbaLoreMestre').then((m) => ({ default: m.AbaLoreMestre })));
 const AbaGuiaMestre = lazy(() => import('../guia/AbaGuiaMestre').then((m) => ({ default: m.AbaGuiaMestre })));
@@ -32,11 +35,12 @@ const GUIA_POR_DESTINO: Record<DestinoMestre, ChaveGuiaAba> = {
 
 // Sub-abas de Fichas (spec de interface 4.1: "Fichas, com NPCs dentro").
 // O cadastro de jogadores também fica aqui (decisão do dono, 19/12/2026).
-type SubAbaFichas = 'fichas-pcs' | 'fichas-npcs' | 'fichas-jogadores';
+type SubAbaFichas = 'fichas-pcs' | 'fichas-npcs' | 'fichas-familiares' | 'fichas-jogadores';
 
 const GUIA_POR_SUBABA: Record<SubAbaFichas, ChaveGuiaAba> = {
   'fichas-pcs': 'fichas',
   'fichas-npcs': 'npcs',
+  'fichas-familiares': 'familiares',
   'fichas-jogadores': 'jogadores',
 };
 
@@ -224,6 +228,15 @@ export function TelaCadastroJogadores({
       conteudo: (
         <Suspense fallback={<EstadoCarregando mensagem="Carregando..." />}>
           <AbaNpcsMestre email={email} />
+        </Suspense>
+      ),
+    },
+    {
+      id: 'fichas-familiares',
+      rotulo: 'Familiares',
+      conteudo: (
+        <Suspense fallback={<EstadoCarregando mensagem="Carregando..." />}>
+          <AbaFamiliaresMestre email={email} />
         </Suspense>
       ),
     },

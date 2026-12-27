@@ -58,7 +58,7 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
   // O destinatário cria o próprio PC via REST (política: PC próprio ativo).
   const sessaoDestino = await sessaoLocal(DESTINATARIO);
   const tokenDestino = String(sessaoDestino.access_token);
-  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
     method: 'POST',
     headers: { ...headersRest(tokenDestino), Prefer: 'return=representation' },
     body: JSON.stringify({

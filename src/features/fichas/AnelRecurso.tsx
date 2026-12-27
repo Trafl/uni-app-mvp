@@ -4,6 +4,8 @@ import type { RecursoAjuste } from './ajusteRapido';
 type Props = {
   recurso: RecursoAjuste;
   rotulo: string;
+  /** De quem é, quando há mais de um personagem na tela. */
+  de?: string;
   atual: number;
   maximo: number;
 };
@@ -19,7 +21,7 @@ export function porcentagemRecurso(atual: number, maximo: number): number {
 
 // Anel de Vida, Estamina ou PM com a porcentagem no meio (proposta D, F14.2).
 // Mantém o papel de barra de progresso, com o mesmo nome acessível de antes.
-export function AnelRecurso({ recurso, rotulo, atual, maximo }: Props) {
+export function AnelRecurso({ recurso, rotulo, de, atual, maximo }: Props) {
   const pct = porcentagemRecurso(atual, maximo);
   const preenchido = (pct / 100) * CIRCUNFERENCIA;
 
@@ -32,7 +34,7 @@ export function AnelRecurso({ recurso, rotulo, atual, maximo }: Props) {
         aria-valuemin={Math.min(0, atual)}
         aria-valuemax={maximo}
         aria-valuetext={`${formatarInteiro(atual)} de ${formatarInteiro(maximo)} (${pct}%)`}
-        aria-label={`${rotulo} atual`}
+        aria-label={`${rotulo} atual${de ? ` de ${de}` : ''}`}
       >
         <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
           <circle className="anel-recurso__trilho" cx="43" cy="43" r={RAIO} />

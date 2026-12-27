@@ -48,7 +48,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     corpoNpc(nomeLiberado, true, true),
     corpoNpc(nomeOculto, false, false),
   ]) {
-    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
       method: 'POST',
       headers: { ...headersRest(tokenMestre), Prefer: 'return=representation' },
       body: JSON.stringify(npc),

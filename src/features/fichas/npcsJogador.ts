@@ -81,6 +81,9 @@ export async function listarNpcsJogador(): Promise<NpcListaItem[]> {
     .from('personagens')
     .select('id, nome')
     .eq('tipo', 'NPC')
+    // O familiar do próprio PC também vem do banco, mesmo não liberado; ele
+    // aparece na aba Familiares, e não aqui (spec 5.14).
+    .eq('liberado_ao_jogador', true)
     .order('nome');
 
   if (error) throw error;

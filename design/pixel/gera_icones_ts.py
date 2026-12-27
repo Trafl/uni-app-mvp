@@ -29,6 +29,7 @@ IDS = {
     "Anotações": "anotacoes",
     "Versões": "versoes",
     "Caveira": "caveira",
+    "Familiares": "familiares",
 }
 
 

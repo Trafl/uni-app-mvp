@@ -28,7 +28,7 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
     { tipo: 'NPC', nome: `E2E Alvo Liberado ${SUFIXO}`, liberado_ao_jogador: true },
     { tipo: 'NPC', nome: `E2E Alvo Oculto ${SUFIXO}`, liberado_ao_jogador: false },
   ]) {
-    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
       method: 'POST',
       headers: { ...headersRest(tokenMestre), Prefer: 'return=representation' },
       body: JSON.stringify(npc),

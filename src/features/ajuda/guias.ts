@@ -16,7 +16,13 @@ export const GUIA_ABAS = {
   npcs:
     'Cadastre e edite os NPCs da mesa. Use o painel de liberação para ' +
     'mostrar um NPC (ou partes dele) para um jogador específico. ' +
-    'Os filtros separam os liberados dos não liberados.',
+    'Os filtros separam os liberados dos não liberados. Quem está ligado a ' +
+    'um personagem fica na aba Familiares.',
+  familiares:
+    'Familiar é quem está ligado a um personagem e anda com ele: um NPC ou ' +
+    'outro PC. "Novo familiar" cria um NPC já ligado, e "Ligar personagem" ' +
+    'liga quem já existe. Em cada linha, passe o vínculo para outro ou ' +
+    'desfaça. A busca acha pelo nome e por quem está ligado.',
   armazem:
     'O armazém guarda os itens da campanha. Cadastre itens aqui e ' +
     'distribua-os para as fichas pela aba Itens de cada personagem. ' +
@@ -42,7 +48,9 @@ export const GUIA_ABAS = {
   // ---- jogador ----
   'ficha-jogador':
     'Sua ficha de personagem: atributos, passivos, recursos, itens, ' +
-    'relações e anotações. Use as sub-abas para navegar entre os blocos.',
+    'relações e anotações. Use as sub-abas para navegar entre os blocos. ' +
+    'Se alguém estiver ligado ao seu personagem, aparece também a sub-aba ' +
+    'Familiares.',
   'itens-jogador':
     'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades. ' +
     'Os efeitos de um equipamento ativo (pílulas no item) entram sozinhos na ficha; ' +
@@ -52,7 +60,8 @@ export const GUIA_ABAS = {
     'Sua aba Lore: conhecimentos que você anotou e os documentos da lore que o mestre liberou para a sua ficha.',
   'relacoes-jogador':
     'Relações do personagem com NPCs e outros PCs liberados. Para criar ' +
-    'uma, digite parte do nome em "Relacionar com" e escolha na lista.',
+    'uma, digite parte do nome em "Relacionar com" e escolha na lista. ' +
+    'A afinidade com um familiar só o mestre muda.',
   'anotacoes-jogador':
     'Anotações livres do jogador sobre o personagem e a aventura.',
   'npcs-jogador':

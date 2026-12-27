@@ -61,7 +61,7 @@ test.beforeEach(async () => {
   ]);
   await garantirUsuarioTeste(DONA);
   await garantirUsuarioTeste(LEITOR);
-  const [pc] = await rest('personagens', 'POST', { tipo: 'PC', nome: NOME, dono_email: DONA, ativo: true });
+  const [pc] = await rest('personagens?select=id,nome', 'POST', { tipo: 'PC', nome: NOME, dono_email: DONA, ativo: true });
   pcId = String(pc.id);
 });
 
@@ -137,7 +137,7 @@ test('raça: outro jogador lê só com os atributos liberados, e na ficha arquiv
   await expect(pagina.getByText('Meio-elfa', { exact: true })).toBeVisible();
 
   // Arquivada: pílula no cabeçalho, e o campo antigo do cabeçalho não repete.
-  await rest(`personagens?id=eq.${pcId}`, 'PATCH', { ativo: false });
+  await rest(`personagens?id=eq.${pcId}&select=id`, 'PATCH', { ativo: false });
   await pagina.reload();
   await abrirPc('Arquivados');
   await expect(pagina.locator('.cabecalho-ficha__raca')).toHaveText('Raça Meio-elfa');

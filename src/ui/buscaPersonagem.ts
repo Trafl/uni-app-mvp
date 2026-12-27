@@ -3,7 +3,7 @@ import { filtrarPorNome } from '../shared/paginacaoLista';
 export type OpcaoPersonagem = {
   id: string;
   nome: string;
-  tipo: 'PC' | 'NPC';
+  tipo: 'PC' | 'NPC' | 'Familiar';
   /** Texto extra ao lado do tipo (ex.: "morto", "ligado a Lyra"). */
   detalhe?: string;
 };

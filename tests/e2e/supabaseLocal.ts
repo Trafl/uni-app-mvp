@@ -63,7 +63,7 @@ export async function garantirPcAtivo(email: string, nome: string): Promise<stri
   ).json()) as { id: string }[];
   if (existentes[0]) return existentes[0].id;
 
-  const criacao = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+  const criacao = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
     method: 'POST',
     headers: { ...headersRest(token), Prefer: 'return=representation' },
     body: JSON.stringify({ tipo: 'PC', nome, dono_email: email, ativo: true }),
