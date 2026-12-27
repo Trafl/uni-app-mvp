@@ -9,6 +9,9 @@ export { Secao, SubSecao, DivisorSecao, type PropsSecao, type VarianteSecao, typ
 // Gaveta
 export { Gaveta, useGaveta, type PropsGaveta, type LadoGaveta, type TamanhoGaveta } from './Gaveta';
 
+// DialogoConfirmacao
+export { DialogoConfirmacao, type PropsDialogoConfirmacao } from './DialogoConfirmacao';
+
 // MenuAcoes
 export { MenuAcoes, type PropsMenuAcoes, type GrupoMenuAcoes, type ItemMenuAcoes } from './MenuAcoes';
 

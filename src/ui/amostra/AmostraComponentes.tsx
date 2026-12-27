@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Abas, AbasSimples, type Aba } from '../Abas';
+import { DialogoConfirmacao } from '../DialogoConfirmacao';
 import { Estado, EstadoCarregando } from '../Estado';
 import { Gaveta, useGaveta } from '../Gaveta';
 import { Secao } from '../Secao';
@@ -23,6 +24,8 @@ const ABAS_SIMPLES: Aba[] = [
 export function AmostraComponentes() {
   const [simples, setSimples] = useState('simples-a');
   const gaveta = useGaveta();
+  const [dialogo, setDialogo] = useState(false);
+  const [tentativas, setTentativas] = useState(0);
 
   return (
     <section aria-labelledby="amostra-componentes" data-amostra="componentes">
@@ -62,6 +65,27 @@ export function AmostraComponentes() {
           Salvar
         </button>
       </Gaveta>
+
+      <h3>Diálogo de confirmação</h3>
+      <button type="button" className="botao--perigo" onClick={() => setDialogo(true)}>
+        Abrir confirmação
+      </button>
+      <DialogoConfirmacao
+        aberto={dialogo}
+        titulo="Apagar Espada do Alvorecer?"
+        rotuloConfirmar="Apagar"
+        // A primeira tentativa falha, para mostrar a mensagem de erro.
+        onConfirmar={() => {
+          setTentativas((n) => n + 1);
+          if (tentativas === 0) throw new Error('Sem conexão.');
+        }}
+        onFechar={() => setDialogo(false)}
+      >
+        <p>
+          O item sai da sua ficha e volta para o armazém do mestre. Para pegar de volta, use o ID{' '}
+          <code>K7M2Q9XA4T</code>.
+        </p>
+      </DialogoConfirmacao>
 
       <h3>Estados</h3>
       <div data-amostra="estados">

@@ -75,7 +75,14 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
     await efeitos.getByLabel('Tipo').selectOption('fixo');
     await efeitos.getByLabel('Valor').fill('5');
     await efeitos.getByRole('button', { name: 'Adicionar efeito' }).click();
+    // Remover pede confirmação (F17.5): cancelar mantém o efeito.
+    const confirmacao = mestre.getByRole('dialog', { name: 'Remover +5 kg Carga?' });
     await efeitos.getByRole('button', { name: 'Remover +5 kg Carga' }).click();
+    await confirmacao.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(confirmacao).toHaveCount(0);
+    await expect(efeitos.getByText('+5 kg Carga')).toBeVisible();
+    await efeitos.getByRole('button', { name: 'Remover +5 kg Carga' }).click();
+    await confirmacao.getByRole('button', { name: 'Remover' }).click();
     await expect(efeitos.getByText('+5 kg Carga')).toHaveCount(0);
 
     await item.getByRole('button', { name: 'Entregar' }).click();
@@ -113,6 +120,10 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
     await efeitosJogador.getByRole('button', { name: 'Adicionar efeito' }).click();
     await expect(efeitosJogador.getByText('+7 kg Carga')).toBeVisible();
     await efeitosJogador.getByRole('button', { name: 'Remover +7 kg Carga' }).click();
+    await jogador
+      .getByRole('dialog', { name: 'Remover +7 kg Carga?' })
+      .getByRole('button', { name: 'Remover' })
+      .click();
     await expect(efeitosJogador.getByText('+7 kg Carga')).toHaveCount(0);
     await efeitosJogador.getByRole('button', { name: 'Fechar efeitos' }).click();
 

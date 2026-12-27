@@ -131,6 +131,7 @@ export function TelaInicialJogador({
             personagemId={pcAtivo.id}
             podeEditar
             podeTransferir
+            podeApagar
             podeAlternarAtivo
             papel={papel}
             email={email}

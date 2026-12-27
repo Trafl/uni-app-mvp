@@ -10,6 +10,7 @@ import {
   rotuloAlvo,
   type EfeitoItem,
 } from './efeitosItem';
+import { DialogoConfirmacao } from '../../ui/DialogoConfirmacao';
 import { jaTemEfeito, lerBonus, type EfeitoSugerido } from './leituraBonus';
 
 type Props = {
@@ -42,6 +43,7 @@ export function EfeitosEquipamento({
   const [valor, setValor] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [removendo, setRemovendo] = useState<EfeitoItem | null>(null);
   const id = useId().replace(/:/g, '');
 
   const vazio = efeitos.length === 0 && !atributoDano;
@@ -99,7 +101,8 @@ export function EfeitosEquipamento({
                   className="botao--secundario botao--pequeno"
                   disabled={salvando}
                   aria-label={`Remover ${descreverEfeito(efeito)}`}
-                  onClick={() => void executar(() => apagarEfeito(efeito.id))}
+                  aria-haspopup="dialog"
+                  onClick={() => setRemovendo(efeito)}
                 >
                   Remover
                 </button>
@@ -215,6 +218,20 @@ export function EfeitosEquipamento({
         </div>
       )}
       {erro && <p role="alert">{erro}</p>}
+      <DialogoConfirmacao
+        aberto={removendo !== null}
+        titulo={`Remover ${removendo ? descreverEfeito(removendo) : ''}?`}
+        rotuloConfirmar="Remover"
+        rotuloOcupado="Removendo..."
+        onConfirmar={async () => {
+          if (!removendo) return;
+          await apagarEfeito(removendo.id);
+          aoMudar();
+        }}
+        onFechar={() => setRemovendo(null)}
+      >
+        <p>O efeito sai de {nomeItem} e deixa de valer na ficha. Para ter de volta, adicione de novo.</p>
+      </DialogoConfirmacao>
     </div>
   );
 }

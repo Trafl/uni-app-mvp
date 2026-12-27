@@ -22,7 +22,7 @@ Em **Fichas > PCs** ou **NPCs**, **Importar JSON** cria uma ficha nova a partir 
 Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. O nível de ameaça aparece para o jogador só se você liberar.
 
 ### Armazém
-Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha.
+Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha. O item que um jogador apaga volta para cá. No menu **⋯** do item, **Apagar de vez** remove para sempre, com confirmação.
 
 ### Lore
 A árvore de documentos do mundo. Crie pastas e documentos, use a linha do tempo, imagens de ícone/capa e o comando \`/\` para linkar nós, fichas e itens. **Liberar** uma pasta ou documento para uma ficha faz o conteúdo aparecer na aba Lore do jogador — revogar remove na hora. Use **Buscar na lore** para achar documentos pelo título.
@@ -57,7 +57,7 @@ As relações de afinidade que você cria aparecem para o mestre em tempo real.
 Documentos da lore que o mestre liberou para a sua ficha, sempre com o conteúdo atual, e os seus conhecimentos com imagens.
 
 ### Itens
-Crie itens, reivindique um item pelo código e veja os ativos e inativos, com busca. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido.
+Crie itens, reivindique um item pelo código e veja os ativos e inativos, com busca. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido. **Apagar** devolve o item ao armazém do mestre; para pegar de volta, use o ID que aparece na confirmação.
 
 ### Sistema
 PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Aparência**, escolha a era Medieval (castelo) ou Cósmica (planeta) e o modo sóbrio, que tira o céu, as ilustrações e os brilhos.
