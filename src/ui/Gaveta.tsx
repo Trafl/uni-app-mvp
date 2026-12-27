@@ -50,8 +50,11 @@ export function Gaveta({
 
     refAnterior.current = document.activeElement as HTMLElement;
 
-    document.body.style.overflow = 'hidden';
-    document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
+    // Não modal: o resto da página continua em uso, então a rolagem não trava.
+    if (modal) {
+      document.body.style.overflow = 'hidden';
+      document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
+    }
 
     // A gaveta só fica visível no quadro em que ganha `gaveta--aberta` (efeito abaixo).
     // Elemento com visibility: hidden não recebe foco, então espera dois quadros.
@@ -65,8 +68,10 @@ export function Gaveta({
 
     return () => {
       cancelAnimationFrame(quadro);
-      document.body.style.overflow = '';
-      document.body.style.paddingRight = '';
+      if (modal) {
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+      }
 
       if (idGatilho) {
         const gatilho = document.getElementById(idGatilho);
@@ -77,12 +82,14 @@ export function Gaveta({
 
       anunciar('fechada');
     };
-  }, [aberta, idGatilho]);
+  }, [aberta, idGatilho, modal]);
 
   useEffect(() => {
     if (!aberta || !fecharNoEscape) return;
 
     function handleKeyDown(e: KeyboardEvent) {
+      // Não modal: o Esc de um campo ou diálogo da página não fecha a gaveta.
+      if (!modal && !ref.current?.contains(e.target as Node)) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onFechar();
@@ -91,7 +98,7 @@ export function Gaveta({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [aberta, fecharNoEscape, onFechar]);
+  }, [aberta, fecharNoEscape, modal, onFechar]);
 
   useEffect(() => {
     if (!aberta || !modal || !ref.current) return;

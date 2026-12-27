@@ -3,6 +3,7 @@ import {
   ESTAMINA_POR_CON,
   ESTAMINA_POR_RESET,
   EXCEDENTE_BONUS_MAX,
+  EXCEDENTE_BONUS_POR_DEGRAU,
   EXCEDENTE_DEGRAU_PERCENTUAL,
   HP_CON_POR_DEGRAU,
   HP_POR_NIVEL,
@@ -32,6 +33,8 @@ export type Recursos = {
   estaminaMaxima: number;
   // Antes do teto do nível energético.
   pmMaximo: number;
+  // CON usada na Vida e na Estamina.
+  con: number;
   hp: {
     base: number;
     porNivel: number;
@@ -92,6 +95,7 @@ export function calcularRecursos(entrada: EntradaRecursos): Recursos {
     hpMaximo: hp.base + hp.porNivel + hp.porConstituicao + hp.porReset,
     estaminaMaxima: estamina.base + estamina.porConstituicao + estamina.porReset,
     pmMaximo: pm.noPiso ? PISO_PM_FISICO : pm.base + pm.atributos + pm.porNivelMagico,
+    con,
     hp,
     estamina,
     pm,
@@ -109,7 +113,7 @@ export function excedentePm(pm: number, teto: number): { quantia: number; bonus:
   const quantia = Math.max(0, pm - teto);
   const bonus = Math.min(
     EXCEDENTE_BONUS_MAX,
-    Math.floor((quantia * 100) / (teto * EXCEDENTE_DEGRAU_PERCENTUAL)),
+    EXCEDENTE_BONUS_POR_DEGRAU * Math.floor((quantia * 100) / (teto * EXCEDENTE_DEGRAU_PERCENTUAL)),
   );
   return { quantia, bonus };
 }

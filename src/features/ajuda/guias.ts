@@ -12,12 +12,14 @@ export const GUIA_ABAS = {
   fichas:
     'Gerencie as fichas de PC e NPC: crie, arquive e abra cada ficha. ' +
     'Dentro da ficha você edita atributos, passivos, itens, relações, ' +
-    'anotações e libera partes dela para os jogadores.',
+    'anotações e libera partes dela para os jogadores. O botão "Cálculos", ' +
+    'no cabeçalho, abre as regras e a conta daquela ficha.',
   npcs:
     'Cadastre e edite os NPCs da mesa. Use o painel de liberação para ' +
     'mostrar um NPC (ou partes dele) para um jogador específico. ' +
     'Os filtros separam os liberados dos não liberados. Quem está ligado a ' +
-    'um personagem fica na aba Familiares.',
+    'um personagem fica na aba Familiares. Dentro da ficha, "Cálculos" abre ' +
+    'as regras e a conta daquele NPC.',
   familiares:
     'Familiar é quem está ligado a um personagem e anda com ele: um NPC ou ' +
     'outro PC. "Novo familiar" cria um NPC já ligado, e "Ligar personagem" ' +

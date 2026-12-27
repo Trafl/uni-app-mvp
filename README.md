@@ -223,6 +223,13 @@ Perigoso e Letal), e o cartão da ficha ganha a cor da faixa.
 Preencha o nível energético e a categoria no painel **Energia**: sem eles, o teto
 de PM da ficha é 100.
 
+**Cálculos**, no cabeçalho de qualquer ficha, abre a cola das contas: cada regra
+do Códice numa frase e, em **Nesta ficha**, a conta com os números daquele
+personagem. A gaveta fica aberta enquanto você edita, e a conta muda a cada vez
+que você salva. No fim está a **Consulta de mesa**, com os dados, os custos de
+Estamina, o custo real de PM, o dano mágico com o Fator do Nível e a recuperação
+de PM. Só você vê o botão.
+
 ## Familiares
 
 Familiar é quem está ligado a um personagem e anda com ele: um NPC ou outro

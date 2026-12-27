@@ -18,14 +18,20 @@ export const FAIXAS_AMEACA: readonly FaixaAmeaca[] = [
   { chave: 'letal', nome: 'Letal', caveiras: 5 },
 ];
 
+// Limites entre as faixas, em valor do banco (-1 a 1).
+export const LIMITES_AMEACA = [-0.5, -0.15, 0.25, 0.6] as const;
+
+// Fator extremo de uma mesa nova (configuracao_mesa, spec 5.8).
+export const FATOR_EXTREMO_PADRAO = 3;
+
 // Limites: até -0,5 Inofensivo; até -0,15 (exclusive) Fraco; até 0,25
 // (exclusive) Equilibrado; até 0,6 Perigoso; acima de 0,6 Letal.
 export function faixaParaNivelAmeaca(nivel: number | null): FaixaAmeaca | null {
   if (nivel === null || !Number.isFinite(nivel)) return null;
-  if (nivel <= -0.5) return FAIXAS_AMEACA[0];
-  if (nivel < -0.15) return FAIXAS_AMEACA[1];
-  if (nivel < 0.25) return FAIXAS_AMEACA[2];
-  if (nivel <= 0.6) return FAIXAS_AMEACA[3];
+  if (nivel <= LIMITES_AMEACA[0]) return FAIXAS_AMEACA[0];
+  if (nivel < LIMITES_AMEACA[1]) return FAIXAS_AMEACA[1];
+  if (nivel < LIMITES_AMEACA[2]) return FAIXAS_AMEACA[2];
+  if (nivel <= LIMITES_AMEACA[3]) return FAIXAS_AMEACA[3];
   return FAIXAS_AMEACA[4];
 }
 

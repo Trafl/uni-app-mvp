@@ -20,6 +20,7 @@ import { sincronizadorLayout } from './layout/armazemLayout';
 import type { Papel } from '../auth/papel';
 import type { PainelProps } from './widgets/registro';
 import { Gaveta } from '../../ui/Gaveta';
+import { BotaoCalculos, GavetaCalculos } from './Calculos';
 import './FichaCompleta.css';
 
 type Props = {
@@ -164,6 +165,9 @@ function FichaPrincipal({
   const [recarga, setRecarga] = useState(0);
   // Pop-up "Imagens da ficha", aberto pelo botão ao lado do nome.
   const [imagensAbertas, setImagensAbertas] = useState(false);
+  // Gaveta "Cálculos" (F17.7), só do mestre: fica aberta enquanto ele edita.
+  const [calculosAbertos, setCalculosAbertos] = useState(false);
+  const fecharCalculos = useCallback(() => setCalculosAbertos(false), []);
   const [mostrarDica, setMostrarDica] = useState(false);
   const fichaRef = useRef<HTMLDivElement>(null);
   const cabecalhoRef = useRef<HTMLDivElement>(null);
@@ -328,6 +332,11 @@ function FichaPrincipal({
           onRecarregar={handleRecarregar}
           recarga={recarga}
           onEditarImagens={() => setImagensAbertas(true)}
+          calculos={
+            papel === 'mestre' && (
+              <BotaoCalculos aberta={calculosAbertos} onAlternar={() => setCalculosAbertos((aberta) => !aberta)} />
+            )
+          }
           morto={morto}
           vinculo={
             ligadoA && (
@@ -379,6 +388,16 @@ function FichaPrincipal({
             />
           )}
         </Gaveta>
+
+        {papel === 'mestre' && (
+          <GavetaCalculos
+            aberta={calculosAbertos}
+            onFechar={fecharCalculos}
+            personagemId={personagem.id}
+            referenciaAmeacaId={referenciaAmeacaId}
+            recarga={recarga}
+          />
+        )}
 
         {/* Sub-abas + Grade de painéis */}
         <div ref={subAbasRef}>
