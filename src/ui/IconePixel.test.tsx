@@ -8,8 +8,8 @@ const NOMES = Object.keys(PIXEL_ARTE) as NomePixelArte[];
 const TAMANHOS = [96, 48, 24];
 
 describe('IconePixel', () => {
-  it('tem os 24 ícones e os 2 emblemas aprovados', () => {
-    expect(NOMES).toHaveLength(26);
+  it('tem os 25 ícones e os 2 emblemas aprovados', () => {
+    expect(NOMES).toHaveLength(27);
     expect(PIXEL_ARTE.sol.grade).toBe(48);
     expect(PIXEL_ARTE.lua.grade).toBe(48);
   });
@@ -18,7 +18,8 @@ describe('IconePixel', () => {
     it(`${nome} renderiza em 96, 48 e 24 px`, () => {
       const arte = PIXEL_ARTE[nome];
       // O contorno é obrigatório; as outras camadas podem faltar em desenhos simples.
-      expect(arte.camadas.o.length, `${nome}: sem contorno`).toBeGreaterThan(0);
+      // Só a estrela polar não tem: o modelo aprovado a mostra chapada, para brilhar (F18.3).
+      if (nome !== 'estrela-polar') expect(arte.camadas.o.length, `${nome}: sem contorno`).toBeGreaterThan(0);
       for (const tamanho of TAMANHOS) {
         const html = renderToStaticMarkup(<IconePixel nome={nome} tamanho={tamanho} />);
         expect(html).toContain(`width:${tamanho}px;height:${tamanho}px`);

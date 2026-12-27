@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from gera_icones_v2 import caminhos, forma_lua, forma_sol, icones  # noqa: E402
+from gera_icones_v2 import caminhos, caminhos_estrela_polar, forma_lua, forma_sol, icones  # noqa: E402
 
 IDS = {
     "Ficha": "ficha",
@@ -55,6 +55,7 @@ def main():
         linhas.append(f"  '{IDS[nome]}': {bloco(24, caminhos(fn, 24))},")
     linhas.append(f"  sol: {bloco(48, caminhos(forma_sol(48), 48))},")
     linhas.append(f"  lua: {bloco(48, caminhos(forma_lua(48), 48))},")
+    linhas.append(f"  'estrela-polar': {bloco(16, caminhos_estrela_polar())},")
     linhas += ["} as const;", "", "export type NomePixelArte = keyof typeof PIXEL_ARTE;", ""]
     with open(destino, "w", encoding="utf-8") as arquivo:
         arquivo.write("\n".join(linhas))

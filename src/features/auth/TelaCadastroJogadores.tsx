@@ -56,7 +56,7 @@ type Props = {
 export function TelaCadastroJogadores({
   email,
   destinoAtual,
-  onNavegar: _onNavegar,
+  onNavegar,
   onSair,
   onAbrirImagens,
   imagemSelecionada,
@@ -130,7 +130,7 @@ export function TelaCadastroJogadores({
   function renderConteudo() {
     switch (destinoAtual) {
       case 'chat':
-        return <AbaChat email={email} />;
+        return <AbaChat email={email} papel="mestre" />;
       case 'sistema':
         return <AbaSistema papel="mestre" onSair={onSair} />;
       case 'lore':
@@ -278,7 +278,12 @@ export function TelaCadastroJogadores({
 
   return (
     <>
-      <OuvinteChat email={email} />
+      <OuvinteChat
+        email={email}
+        papel="mestre"
+        chatNaTela={destinoAtual === 'chat'}
+        onAbrirChat={() => onNavegar('chat')}
+      />
       <div className="ajuda-aba__topo">
         <BotaoAjudaAba guia={guiaAtual ?? 'fichas'} />
       </div>

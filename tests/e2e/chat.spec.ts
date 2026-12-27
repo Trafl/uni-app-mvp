@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   chaveSessao,
   envLocal,
+  garantirPcAtivo,
   sessaoLocal,
 } from './supabaseLocal';
 import { irPara } from './navegacao';
@@ -18,6 +19,9 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
   const emailJogador = envLocal('UNI_EMAIL');
   test.skip(!emailJogador, 'UNI_EMAIL não configurado.');
 
+  // Quem escreve no chat é o personagem (F18.3).
+  await garantirPcAtivo(emailJogador!, 'PC de teste E2E');
+
   const contextoJogador = await browser.newContext();
   const paginaJogador = await contextoJogador.newPage();
 
@@ -25,7 +29,7 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
     // Os dois abrem a aba Chat: o jogador primeiro, para já estar ouvindo.
     await entrarComo(paginaJogador, emailJogador!);
     await paginaJogador.goto('/');
-    await paginaJogador.getByRole('button', { name: 'Chat' }).click();
+    await paginaJogador.getByRole('button', { name: 'Chat', exact: true }).click();
     await expect(
       paginaJogador.getByRole('heading', { name: 'Chat da mesa' }),
     ).toBeVisible({ timeout: 30_000 });
@@ -36,7 +40,7 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
     const paginaMestre = await browser.newPage();
     await entrarComo(paginaMestre, EMAIL_MESTRE);
     await paginaMestre.goto('/');
-    await paginaMestre.getByRole('button', { name: 'Chat' }).click();
+    await paginaMestre.getByRole('button', { name: 'Chat', exact: true }).click();
     await expect(
       paginaMestre.getByRole('heading', { name: 'Chat da mesa' }),
     ).toBeVisible({ timeout: 30_000 });
@@ -51,7 +55,8 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
 
     const msgJogador = paginaJogador.locator('.chat-msg', { hasText: texto });
     await expect(msgJogador).toBeVisible({ timeout: 20_000 });
-    await expect(msgJogador).toContainText(EMAIL_MESTRE);
+    await expect(msgJogador.locator('.chat-msg__nome')).toHaveText('Mestre');
+    await expect(paginaJogador.locator('.aba-chat')).not.toContainText(EMAIL_MESTRE);
 
     // E o próprio mestre também vê a sua mensagem (broadcast ecoa).
     await expect(
@@ -74,7 +79,7 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
     await expect(badgeJogador).toHaveText('1', { timeout: 20_000 });
 
     // Abrir o chat zera o contador e mostra a mensagem nova.
-    await paginaJogador.getByRole('button', { name: 'Chat' }).click();
+    await paginaJogador.getByRole('button', { name: 'Chat', exact: true }).click();
     await expect(
       paginaJogador.locator('.chat-msg', { hasText: 'Fora do chat' }),
     ).toBeVisible({ timeout: 20_000 });
@@ -83,7 +88,7 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
     // F9.2 — o histórico é local (Dexie): sobrevive a um recarregamento
     // sem ir ao servidor.
     await paginaJogador.reload();
-    await paginaJogador.getByRole('button', { name: 'Chat' }).click();
+    await paginaJogador.getByRole('button', { name: 'Chat', exact: true }).click();
     await expect(
       paginaJogador.locator('.chat-msg', { hasText: texto }),
     ).toBeVisible({ timeout: 20_000 });

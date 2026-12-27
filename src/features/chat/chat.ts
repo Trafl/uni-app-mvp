@@ -14,15 +14,26 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 export const TOPICO_CHAT = 'mesa-chat';
 export const EVENTO_MENSAGEM_CHAT = 'mensagem';
 
-export type MensagemChat = {
+/** O `autor` das mensagens do mestre, que não tem personagem. */
+export const AUTOR_MESTRE = 'mestre';
+export const NOME_MESTRE = 'Mestre';
+
+/** Quem fala (F18.3): nunca o e-mail, que iria para a mesa inteira. */
+export type AutorChat = {
+  /** Id do personagem, ou AUTOR_MESTRE. */
+  autor: string;
+  nome: string;
+  /** O jogador está sem personagem vivo e fala com o nome do último. */
+  morto: boolean;
+};
+
+export type MensagemChat = AutorChat & {
   id: string;
-  de: string;
   texto: string;
   em: string; // ISO 8601
 };
 
 export type ConexaoChat = {
-  enviar: (de: string, texto: string) => Promise<MensagemChat>;
   desconectar: () => void;
 };
 
@@ -36,6 +47,29 @@ let canal: RealtimeChannel | null = null;
 let ouvintes = new Set<Ouvinte>();
 let pronto = false;
 
+/**
+ * Confere o que chegou pelo canal. Mensagem sem autor ou sem nome vem do app
+ * antigo, que mandava o e-mail: fica de fora.
+ */
+export function lerMensagemRecebida(bruto: unknown, agora = new Date()): MensagemChat | null {
+  if (typeof bruto !== 'object' || bruto === null) return null;
+  const { id, autor, nome, morto, texto, em } = bruto as Record<string, unknown>;
+  if (typeof id !== 'string' || !id || typeof autor !== 'string' || !autor) return null;
+  if (typeof nome !== 'string' || !nome.trim() || typeof texto !== 'string' || !texto.trim()) return null;
+
+  // Relógio adiantado de quem enviou não pode esticar os 2 dias do histórico.
+  const enviada = typeof em === 'string' ? Date.parse(em) : Number.NaN;
+  const quando = Number.isNaN(enviada) ? agora.getTime() : Math.min(enviada, agora.getTime());
+  return {
+    id,
+    autor,
+    nome: autor === AUTOR_MESTRE ? NOME_MESTRE : nome.trim(),
+    morto: morto === true,
+    texto,
+    em: new Date(quando).toISOString(),
+  };
+}
+
 function garantirCanal() {
   if (canal) return;
   canal = supabase.channel(TOPICO_CHAT, {
@@ -45,10 +79,9 @@ function garantirCanal() {
     },
   });
   canal.on('broadcast', { event: EVENTO_MENSAGEM_CHAT }, (bruto) => {
-    const payload = bruto.payload as MensagemChat | undefined;
-
-    if (payload?.texto && payload.de) {
-      for (const ouvinte of ouvintes) ouvinte.aoReceber(payload);
+    const mensagem = lerMensagemRecebida(bruto.payload);
+    if (mensagem) {
+      for (const ouvinte of ouvintes) ouvinte.aoReceber(mensagem);
     }
   });
   canal.subscribe((estado) => {
@@ -64,13 +97,15 @@ function garantirCanal() {
 }
 
 // Envio pelo canal do módulo: não depende de a aba ter guardado a conexão.
-export async function enviarMensagemChat(de: string, texto: string): Promise<MensagemChat> {
+export async function enviarMensagemChat(quem: AutorChat, texto: string): Promise<MensagemChat> {
   const conteudo = texto.trim();
   if (!conteudo) throw new Error('Escreva uma mensagem antes de enviar.');
   if (!canal || !pronto) throw new Error('Chat desconectado. Aguarde a reconexão e tente de novo.');
   const mensagem: MensagemChat = {
     id: crypto.randomUUID(),
-    de,
+    autor: quem.autor,
+    nome: quem.nome,
+    morto: quem.morto,
     texto: conteudo,
     em: new Date().toISOString(),
   };
@@ -100,7 +135,6 @@ export function conectarChat(
   if (pronto) aoPronto?.();
 
   return {
-    enviar: enviarMensagemChat,
     desconectar() {
       ouvintes.delete(ouvinte);
       if (ouvintes.size === 0 && canal) {

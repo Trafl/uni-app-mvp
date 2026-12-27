@@ -46,9 +46,11 @@ export const GUIA_ABAS = {
     'PDFs do sistema de jogo e links de atalhos ficam aqui — o jogador ' +
     'só lê, quem envia e organiza é o mestre. No fim da página está o ' +
     'manual completo de uso do app.',
-  chat: 'Conversa em tempo real com os jogadores. As mensagens ficam ' +
-    'salvas só no seu aparelho e não são entregues a quem estava offline. ' +
-    'Ative as notificações para receber aviso de mensagem nova.',
+  chat: 'Conversa em tempo real com os jogadores. Cada um aparece com o nome ' +
+    'do personagem, e você, como "Mestre". As mensagens ficam só no seu ' +
+    'aparelho, somem depois de 2 dias e não são entregues a quem estava ' +
+    'offline. Em outra aba, um aviso mostra a mensagem nova; toque nele para ' +
+    'abrir o Chat. Com o app fechado, só avisa quem ativou as notificações.',
   // ---- jogador ----
   'ficha-jogador':
     'Sua ficha de personagem: atributos, passivos, recursos, itens, ' +
@@ -79,9 +81,11 @@ export const GUIA_ABAS = {
     'e abre — quem organiza é o mestre. No fim da página está o manual ' +
     'de uso do app.',
   'chat-jogador':
-    'Conversa em tempo real com o mestre e os outros jogadores. O ' +
-    'histórico fica salvo só neste aparelho. Ative as notificações ' +
-    'para receber aviso de mensagem nova.',
+    'Conversa em tempo real com o mestre e os outros jogadores. Você aparece ' +
+    'com o nome do seu personagem. O histórico fica só neste aparelho e some ' +
+    'depois de 2 dias. Em outra aba, um aviso mostra a mensagem nova; toque ' +
+    'nele para abrir o Chat. Com o app fechado, só avisa quem ativou as ' +
+    'notificações.',
 } as const;
 
 export type ChaveGuiaAba = keyof typeof GUIA_ABAS;

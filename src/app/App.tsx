@@ -213,7 +213,6 @@ export function App() {
     <Suspense fallback={<main style={estilo}><p>Carregando...</p></main>}>
       <Shell
         papel={estado.papel}
-        email={email}
         destinoAtual={destinoAtual}
         onNavegar={handleNavegar}
       >

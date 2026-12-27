@@ -11,7 +11,7 @@ não apenas escondidas na interface.
 - **Backend:** Supabase (Postgres + RLS, Auth Google, Storage,
   Realtime, Edge Functions)
 - **Markdown:** react-markdown + rehype-sanitize (sem HTML embutido)
-- **Histórico do chat:** Dexie (IndexedDB), só no aparelho
+- **Histórico do chat:** Dexie (IndexedDB), só no aparelho, por 2 dias
 - **Backup:** ZIP gerado no navegador (`fflate`)
 
 ## Rodando localmente
@@ -165,9 +165,17 @@ imagens, só suas).
 
 Canal único da mesa, em tempo real, para todos os conectados. O
 histórico fica **só no aparelho** (IndexedDB) — nada é gravado no
-servidor. O botão **Chat** mostra um contador de mensagens não lidas e
-toca um aviso sonoro quando chega mensagem com o chat fechado. Você
-pode ligar/desligar **notificações push** neste aparelho pela aba Chat.
+servidor — e cada mensagem some **2 dias** depois de enviada.
+
+Cada jogador aparece com o **nome e o ícone do personagem**, e o mestre
+como **Mestre**, em dourado; o e-mail não aparece nem é enviado. Sem
+personagem vivo, vale o nome do último, com o selo de morto. Para
+escrever, é preciso já ter criado um personagem.
+
+Em outra aba do app, a mensagem nova toca um som, soma no contador do
+botão **Chat** e mostra um aviso com o começo do texto; toque nele para
+abrir o Chat. Você pode ligar/desligar **notificações push** neste
+aparelho pela aba Chat.
 
 ## Sistema (em Mais)
 

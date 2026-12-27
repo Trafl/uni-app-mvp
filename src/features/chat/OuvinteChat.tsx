@@ -1,7 +1,14 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { supabase } from '../../shared/supabase';
-import { conectarChat } from './chat';
-import { chatEstaAberto, salvarMensagemChat } from './historico';
+import { Toast } from '../../ui/Estado';
+import type { Papel } from '../auth/papel';
+import { AUTOR_MESTRE, conectarChat, type MensagemChat } from './chat';
+import { comecoDaMensagem } from './conversa';
+import { apagarVencidas, chatEstaAberto, salvarMensagemChat } from './historico';
+import { IconeAutor } from './IconeAutor';
+import { buscarIdentidadeChat } from './identidade';
+import './Chat.css';
 
 // F9.3 — bipe curto via WebAudio quando chega mensagem de outra pessoa
 // com o chat fechado. Sem permissão/áudio disponível, falha em silêncio.
@@ -28,32 +35,87 @@ function tocarAvisoChat(): void {
   }
 }
 
+const LIMPEZA_MS = 60 * 60 * 1000;
+const DURACAO_AVISO_MS = 6000;
+
+type Props = {
+  email: string;
+  papel: Papel;
+  /** A aba Chat está na tela: abrir o Chat tira o aviso. */
+  chatNaTela: boolean;
+  onAbrirChat: () => void;
+};
+
 // F9.2 — ouvinte global do chat: conectado em qualquer aba, grava cada
 // mensagem no Dexie do aparelho (nada vai ao servidor). É o que permite
 // o histórico sobreviver a recarregamentos e o contador de não lidas
 // da F9.3 contar mensagens recebidas com o chat fechado.
-export function OuvinteChat({ email }: { email: string }) {
+// F18.3 — também apaga o que passou dos 2 dias (ao abrir o app, a cada
+// mensagem e de hora em hora) e mostra o aviso de mensagem nova.
+export function OuvinteChat({ email, papel, chatNaTela, onAbrirChat }: Props) {
+  // Um por vez: a mensagem mais nova troca o aviso anterior.
+  const [aviso, setAviso] = useState<MensagemChat | null>(null);
+  const fecharAviso = useCallback(() => setAviso(null), []);
+
+  useEffect(() => {
+    if (chatNaTela) setAviso(null);
+  }, [chatNaTela]);
+
+  useEffect(() => {
+    void apagarVencidas();
+    const relogio = setInterval(() => void apagarVencidas(), LIMPEZA_MS);
+    return () => clearInterval(relogio);
+  }, []);
+
   useEffect(() => {
     let ativo = true;
     let conexao: ReturnType<typeof conectarChat> | null = null;
+
+    async function receber(mensagem: MensagemChat) {
+      // Sem saber quem é a pessoa (sem rede), a mensagem conta como de outro.
+      const meus = await buscarIdentidadeChat(email, papel).then(
+        (identidade) => identidade.meus,
+        () => null,
+      );
+      const propria = meus?.has(mensagem.autor) ?? false;
+      await salvarMensagemChat(mensagem, propria);
+      void apagarVencidas();
+      if (ativo && !propria && !chatEstaAberto()) {
+        tocarAvisoChat();
+        setAviso(mensagem);
+      }
+    }
+
     void (async () => {
       const { data: sessao } = await supabase.auth.getSession();
       if (sessao.session?.access_token) {
         await supabase.realtime.setAuth(sessao.session.access_token);
       }
       if (!ativo) return;
-      conexao = conectarChat((mensagem) => {
-        void salvarMensagemChat(mensagem, email);
-        if (mensagem.de !== email && !chatEstaAberto()) {
-          tocarAvisoChat();
-        }
-      });
+      conexao = conectarChat((mensagem) => void receber(mensagem));
     })();
     return () => {
       ativo = false;
       conexao?.desconectar();
     };
-  }, [email]);
+  }, [email, papel]);
 
-  return null;
+  if (!aviso) return null;
+  // Fora da tela atual, para nenhuma aba prender ou cobrir o aviso.
+  return createPortal(
+    <Toast
+      key={aviso.id}
+      id={aviso.id}
+      tipo="info"
+      titulo={aviso.nome}
+      mensagem={comecoDaMensagem(aviso.texto)}
+      duracao={DURACAO_AVISO_MS}
+      icone={<IconeAutor autor={aviso.autor} morto={aviso.morto} />}
+      className={`aviso-chat${aviso.autor === AUTOR_MESTRE ? ' aviso-chat--mestre' : ''}`}
+      onAbrir={onAbrirChat}
+      rotuloAbrir="Abrir o chat"
+      onFechar={fecharAviso}
+    />,
+    document.body,
+  );
 }
