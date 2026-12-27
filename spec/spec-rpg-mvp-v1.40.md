@@ -132,7 +132,7 @@ Os blocos de sistema seguem o Códice UniPolaris. Modelos prontos de seções po
 
 A ficha de cada personagem tem estas abas:
 
-1. **Ficha:** nome, cabeçalho, imagem, recursos, atributos, passivos, energia, maestrias e perícias (seções 5.8 a 5.12), equipamentos ativos em leitura (vêm da aba Itens), cola de mesa (5.13), seções, anotações livres e cor de ameaça (5.8). Conteúdo principal. Os passivos são um bloco desta aba, não uma aba nova.
+1. **Ficha:** nome, cabeçalho, imagem, recursos, atributos, passivos, energia, maestrias e perícias (seções 5.8 a 5.12), equipamentos ativos em leitura (vêm da aba Itens), cola de mesa (5.13, só para o mestre), seções, anotações livres e cor de ameaça (5.8). Conteúdo principal. Os passivos são um bloco desta aba, não uma aba nova.
 2. **Itens:** itens e equipamentos do personagem, em dois grupos, com aba separada para os inativos (ver seção 6).
 3. **Conhecimentos:** dois grupos:
    - *Liberados pelo mestre* (somente leitura, vindos da lore, ver seção 7). São referências vivas ao nó da lore: o jogador sempre vê o texto atual. Podem trazer texto e imagens.
@@ -379,7 +379,7 @@ Regras do Códice (versão de 26/12/2026), capítulos 1, 4, 5, 6 e 7. O app calc
 
 ### 5.13 Cola de mesa
 
-Bloco de leitura, igual para todos, sem dado do personagem, com as tabelas do Códice que a ficha usa: fórmula de dano, multiplicadores por dado, bônus efetivo por dado e custos de Estamina. Fórmula de dano: (rolagem do ataque + rolagem da arma) × multiplicador. Sem maestria de ataque, usa FOR. Multiplicadores: D4 ×130, D6 ×200, D8 ×260, D10 ×330, D12 ×390, D20 ×650 e D100 ×1.300, sempre inteiros. Custos de Estamina (Códice 5.3): ação física 100; ação mágica de origem física 140; ação mágica de origem externa que envolve o corpo 90; defesa ou esquiva 50; ação puramente mágica 0.
+Botão "Cálculos" no cabeçalho de toda ficha, só para o mestre. Abre uma gaveta que fica aberta durante a edição, com cada regra de cálculo em uma frase e, em "Nesta ficha", a conta do personagem aberto, atualizada quando a ficha é salva. Ficha zerada mostra só as regras. A última seção, "Consulta de mesa", não tem dado do personagem e traz as tabelas do Códice: fórmula de dano, multiplicadores, bônus efetivo e ações por turno por dado, custos de Estamina e custo real de PM por categoria (D 100%, C 90%, B 80%, A 70%, S 60%). Fórmula de dano: (rolagem do ataque + rolagem da arma) × multiplicador. Sem maestria de ataque, usa FOR. Multiplicadores: D4 ×130, D6 ×200, D8 ×260, D10 ×330, D12 ×390, D20 ×650 e D100 ×1.300, sempre inteiros. Custos de Estamina (Códice 5.3): ação física 100; ação mágica de origem física 140; ação mágica de origem externa que envolve o corpo 90; defesa ou esquiva 50; ação puramente mágica 0.
 
 ### 5.14 Familiares
 
@@ -1027,7 +1027,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 | Recursos, passivos, energia, caminhos e bônus de PC | Dono e mestre; outros jogadores só se o dono liberar a parte atributos (5.10) |
 | Recursos, passivos, energia, caminhos e bônus de NPC | Mestre; jogadores, se o mestre liberar os atributos |
 | Equipamento | Mesma regra do item (de PC ou de NPC) |
-| Cola de mesa | Todos |
+| Cola de mesa (botão "Cálculos") | Mestre |
 | Marcar morte de PC e decidir sobre os itens dele | Mestre |
 | Sistema de jogo (PDF e links) | Mestre gerencia; todos veem |
 | Lore (pastas e documentos) | Mestre; jogadores, só o que for liberado para a sua ficha |
@@ -1169,7 +1169,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 112. **Teto de PM e excedente (revista na v1.40):** calculados pela tabela do Códice (5.12).
 113. **Passivos:** bloco da aba Ficha. As abas da seção 5.3 não mudam.
 114. **Ações extras:** campo da maestria. É o único efeito mecânico de maestria no MVP.
-115. **Cola de mesa:** bloco fixo de leitura, com as tabelas do Códice.
+115. **Cola de mesa (revista na F17.7):** gaveta aberta pelo botão "Cálculos", só para o mestre, com as regras, a conta da ficha e as tabelas do Códice (5.13).
 116. **Mãos Relâmpago:** na ficha nova é perícia comum, e não maestria. Aceito.
 119. **Contas pelo Códice (mestre, 26/12/2026):** na dúvida entre uma resposta resumida e o texto do Códice, vale o Códice.
 120. **Centenas fechadas:** nenhum passivo conta de forma proporcional.

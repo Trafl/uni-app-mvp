@@ -43,7 +43,7 @@ import { IconePixel } from '../ui/IconePixel';
 <IconePixel nome="vida" familia="vida" tamanho={24} titulo="Vida" />
 ```
 
-- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), `caveira` (marca de morto, F17.1; sempre com a palavra "Morto", pelo `SeloMorto`), e os emblemas `sol` e `lua` (grade 48).
+- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), `caveira` (marca de morto, F17.1; sempre com a palavra "Morto", pelo `SeloMorto`), `calculos` (calculadora, no botão "Cálculos" da ficha, F17.7), e os emblemas `sol` e `lua` (grade 48).
 - **Famílias:** `sol`, `lua`, `vida` e `osso` (só da caveira). A escolha de família por item é uma sugestão. Se o dono quiser outra, ele decide.
 - **Emblemas `sol` e `lua`:** para cabeçalho, estado vazio e a barra lateral do desktop (Lunares no alto, Solares no pé). Desde a F14.2 (aprovada pelo dono em 20/12/2026) a regra de uma ilustração por tela caiu: céu, cabeçalho ilustrado da ficha e os emblemas da barra lateral convivem. O modo sóbrio tira todos.
 - **Proibido em telas novas:** emoji como ícone, e os ícones de contorno de `src/ui/icones-nav.svg`. Eles são legado da barra atual e devem sair à medida que cada tela migrar.
@@ -67,6 +67,8 @@ import { IconePixel } from '../ui/IconePixel';
 | `src/features/fichas/FichaCompleta.tsx` | Montagem da ficha e troca para a ficha de um familiar (F17.3): o mestre abre outra `FichaCompleta`, o jogador abre `FichaFamiliarLeitura`. |
 | `src/features/fichas/AneisRecursos.tsx`, `AtalhoRecursos.tsx` e `useRecursosFicha.ts` | Anéis e ajuste rápido de Vida, Estamina e PM, com a leitura dos máximos (F17.3). Servem ao cabeçalho e aos cartões; `de` põe o nome do personagem nos rótulos quando há mais de um na tela. |
 | `src/features/fichas/regras/` | As contas do Códice (F17.9, spec 5.11). Os números moram só em `tabelas.ts`; `calculo.ts` junta tudo em `montarVisaoCalculo`. Para mostrar o valor atual de um recurso, use `valorAtual`. |
+| `src/features/fichas/cola.ts` e `Calculos.tsx` | A gaveta "Cálculos", só do mestre (F17.7). `cola.ts` monta o texto das regras e a conta da ficha; os números vêm de `regras/tabelas.ts`, nunca digitados. Regra ou tabela nova entra aqui também: `colaNumeros.test.tsx` falha se um número de `tabelas.ts` não aparecer na cola. `ColaDeMesa.tsx` é a seção "Consulta de mesa". |
+| `src/ui/Gaveta.tsx` com `modal={false}` | A página atrás continua em uso: rola, recebe cliques, e o Esc só fecha com o foco na gaveta. Quem abre reserva o espaço dela (veja `Calculos.css`). |
 | `src/features/fichas/RegistrarReset.tsx` | Botão e diálogo de reset, no painel Recursos (F17.9). |
 | `scripts/relatorio-codice.ts` e `supabase/conversoes/` | Antes e depois de cada ficha, a partir do backup do app, e a conversão única das bases (F17.9). |
 | `src/features/fichas/Coracoes.tsx` | Afinidade de 1 a 10 em corações, com nome para o leitor de tela. |

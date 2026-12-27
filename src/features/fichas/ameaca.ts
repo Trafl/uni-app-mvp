@@ -20,6 +20,13 @@ export async function buscarCorAmeaca(
   return data;
 }
 
+// Quantas vezes mais forte já é o extremo da escala (configuração da mesa).
+export async function buscarFatorExtremo(): Promise<number | null> {
+  const { data, error } = await supabase.from('configuracao_mesa').select('fator_extremo').maybeSingle();
+  if (error) throw error;
+  return data ? Number(data.fator_extremo) : null;
+}
+
 export type PcReferencia = {
   id: string;
   nome: string;

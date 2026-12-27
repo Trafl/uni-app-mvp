@@ -30,6 +30,7 @@ IDS = {
     "Versões": "versoes",
     "Caveira": "caveira",
     "Familiares": "familiares",
+    "Cálculos": "calculos",
 }
 
 

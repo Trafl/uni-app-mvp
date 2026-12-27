@@ -71,6 +71,9 @@ export const BASES_FICHA_NOVA = {
 } as const;
 export const PM_BASE_NOVA = 600;
 
+// Centena fechada: os benefícios contam a cada 100 pontos completos.
+export const CENTENA = 100;
+
 // Por 100 pontos fechados, na unidade interna do campo: kg inteiros na carga,
 // décimos na velocidade (4 m/s = 40) e nas reduções (0,5% = 5).
 export const CARGA_POR_100 = 75;
@@ -92,7 +95,36 @@ export const TETO_PM: readonly Record<CategoriaEnergia, number>[] = [
 
 // Excedente: +1% na ação de energia a cada 5% completos do teto, até +50%.
 export const EXCEDENTE_DEGRAU_PERCENTUAL = 5;
+export const EXCEDENTE_BONUS_POR_DEGRAU = 1;
 export const EXCEDENTE_BONUS_MAX = 50;
+
+// Quanto do custo em PM cada categoria paga, em %. Só consulta: nenhuma conta usa.
+export const CUSTO_REAL_PM: Record<CategoriaEnergia, number> = { D: 100, C: 90, B: 80, A: 70, S: 60 };
+
+// Dano mágico com 100% do PM, em %, por nível energético (0 a 5). Só consulta.
+export const FATOR_NIVEL = [800, 1200, 1600, 2000, 2400, 2800] as const;
+
+// Recuperação de PM fora de batalha, em % do PM Total (Códice, capítulo 6). Só
+// consulta. Por turno: porNivel × nível energético + dado de VON + dado de INT.
+export const RECUPERACAO_PM_DADO: Record<Dado, number> = {
+  D4: 0.5,
+  D6: 1,
+  D8: 1.5,
+  D10: 2,
+  D12: 2.5,
+  D20: 4,
+  D100: 10,
+};
+export const RECUPERACAO_PM = {
+  porNivel: 2.5,
+  turnosDeEspera: 2,
+  descansoCurto: 25,
+  turnosDescansoCurto: 4,
+  sessoesParaTudo: 2,
+} as const;
+
+// Bônus de Sorte: D6 rolado na criação (0 = sem bônus).
+export const BONUS_SORTE_MAX = 6;
 
 export const ACOES_RAPIDAS_A_CADA = 200;
 export const ACOES_RAPIDAS_MAX = 5;

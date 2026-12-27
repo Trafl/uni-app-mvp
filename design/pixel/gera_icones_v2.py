@@ -213,6 +213,9 @@ def icones():
     grande, pequena = estrela4(9.5, 14.5, 7.4, 2.6), estrela4(17.5, 6.5, 5.0, 1.9)
     orbita = menos(circ(9.5, 14.5, 10.7), circ(9.5, 14.5, 9.3), circ(17.5, 6.5, 4.2))
     f["Familiares"] = (com_fio(uniao(grande, pequena), orbita), "sol")
+    # Botão "Cálculos" da ficha (F17.7): uma calculadora, com visor e teclas.
+    teclas = [rect(x, y, x + 2, y + 2) for x in (7, 11, 15) for y in (11, 14, 17)]
+    f["Cálculos"] = (menos(rect(4, 2, 20, 22), rect(7, 5, 17, 8), *teclas), "sol")
     return f
 
 

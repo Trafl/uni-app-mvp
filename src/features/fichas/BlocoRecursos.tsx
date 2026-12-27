@@ -4,7 +4,7 @@ import { EstrelasReset } from './EstrelasReset';
 import { formatarInteiro } from './calculo';
 import { LIMITE_RACA, normalizarRaca } from './raca';
 import { RegistrarReset } from './RegistrarReset';
-import { BASES_FICHA_NOVA, PISO_PM_FISICO } from './regras/tabelas';
+import { BASES_FICHA_NOVA, BONUS_SORTE_MAX, NIVEIS_RESET, PISO_PM_FISICO } from './regras/tabelas';
 import type { ClasseTipo } from './regras/tipos';
 
 type Props = {
@@ -109,8 +109,8 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
     const bonusSorte = Number.parseInt(rascunho.bonusSorte, 10);
     if (nivel < 1) return setErro('O nível começa em 1.');
     if (CAMPOS_BASE.some((c) => Number.parseInt(rascunho[c], 10) < 0)) return setErro('As bases não podem ser negativas.');
-    if (resets < 0 || resets > 7) return setErro('Resets vão de 0 a 7.');
-    if (bonusSorte < 0 || bonusSorte > 6) return setErro('Bônus de Sorte vai de 0 a 6.');
+    if (resets < 0 || resets > NIVEIS_RESET.length) return setErro(`Resets vão de 0 a ${NIVEIS_RESET.length}.`);
+    if (bonusSorte < 0 || bonusSorte > BONUS_SORTE_MAX) return setErro(`Bônus de Sorte vai de 0 a ${BONUS_SORTE_MAX}.`);
 
     // A facção (UI.8) e a raça (F17.4) são salvas com os recursos: quem edita
     // um edita os outros.
@@ -224,7 +224,7 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
             onChange={(e) => atualizar('pmAtual', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
-          <span>Bônus de Sorte (0–6)</span>
+          <span>{`Bônus de Sorte (0–${BONUS_SORTE_MAX})`}</span>
           <input type="text" inputMode="numeric" value={rascunho.bonusSorte}
             onChange={(e) => atualizar('bonusSorte', e.target.value)} disabled={readOnly} />
         </label>

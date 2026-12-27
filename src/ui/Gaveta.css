@@ -63,6 +63,11 @@
   pointer-events: auto;
 }
 
+/* Não modal: só o painel recebe toque; a página atrás continua em uso. */
+.gaveta--aberta:not(.gaveta--modal) {
+  pointer-events: none;
+}
+
 .gaveta--aberta .gaveta__container {
   transform: translate(0);
 }

@@ -22,6 +22,8 @@ type Props = {
   recarga?: number;
   // Abre o pop-up de ícone e retrato (botão pequeno ao lado do nome).
   onEditarImagens?: () => void;
+  /** Botão "Cálculos" (F17.7): só quem é mestre recebe. */
+  calculos?: ReactNode;
   /** PC arquivado: selo "Morto" e retrato sem cor (F17.1). */
   morto?: boolean;
   /** Sem ajuste rápido, para quem só lê a ficha. */
@@ -40,6 +42,7 @@ export function CabecalhoFicha({
   onRecarregar,
   recarga,
   onEditarImagens,
+  calculos,
   morto = false,
   somenteLeitura = false,
   vinculo,
@@ -94,6 +97,7 @@ export function CabecalhoFicha({
               </svg>
             </button>
           )}
+          {calculos}
           <SeloFaccao faccao={sistema.faccao} />
         </div>
         <div className="cabecalho-ficha__detalhes">

@@ -8,8 +8,8 @@ const NOMES = Object.keys(PIXEL_ARTE) as NomePixelArte[];
 const TAMANHOS = [96, 48, 24];
 
 describe('IconePixel', () => {
-  it('tem os 21 ícones e os 2 emblemas aprovados', () => {
-    expect(NOMES).toHaveLength(23);
+  it('tem os 22 ícones e os 2 emblemas aprovados', () => {
+    expect(NOMES).toHaveLength(24);
     expect(PIXEL_ARTE.sol.grade).toBe(48);
     expect(PIXEL_ARTE.lua.grade).toBe(48);
   });
