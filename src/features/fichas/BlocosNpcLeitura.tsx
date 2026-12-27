@@ -1,5 +1,5 @@
 import { MarkdownTexto } from '../texto/MarkdownTexto';
-import { formatarInteiro, formatarPassivo, ROTULOS_BONUS, type VisaoCalculo } from './calculo';
+import { formatarInteiro, formatarPassivo, ROTULOS_BONUS, valorAtual, type VisaoCalculo } from './calculo';
 import type { BonusFicha, FichaSistema } from './calculo';
 import { EstrelasReset } from './EstrelasReset';
 import {
@@ -17,7 +17,7 @@ import './Personagens.css';
 const fmt = formatarPassivo;
 
 function atualOuMaximo(atual: number | null, maximo: number | null): string {
-  return formatarInteiro(atual ?? maximo);
+  return formatarInteiro(maximo === null ? atual : valorAtual(atual, maximo));
 }
 
 export function RecursosNpc({ sistema, visao }: { sistema: FichaSistema; visao: VisaoCalculo }) {
@@ -130,7 +130,16 @@ export function BonusNpc({ bonus }: { bonus: readonly BonusFicha[] }) {
   );
 }
 
-export function EnergiaNpc({ sistema, caminhos }: { sistema: FichaSistema; caminhos: CaminhoFicha[] }) {
+export function EnergiaNpc({
+  sistema,
+  visao,
+  caminhos,
+}: {
+  sistema: FichaSistema;
+  visao: VisaoCalculo;
+  caminhos: CaminhoFicha[];
+}) {
+  const { energia } = visao;
   const comDados = caminhos.filter(
     (c) => c.nivel_dominio > 0 || c.anotacoes.trim() !== '',
   );
@@ -146,16 +155,16 @@ export function EnergiaNpc({ sistema, caminhos }: { sistema: FichaSistema; camin
           <dt>Categoria</dt>
           <dd>{sistema.categoria_energia}</dd>
         </div>
-        {sistema.teto_pm !== null && (
-          <div className="ficha-npc-leitura__campo">
-            <dt>Teto de PM</dt>
-            <dd>{formatarInteiro(sistema.teto_pm)}</dd>
-          </div>
-        )}
-        {sistema.excedente_pm !== null && sistema.excedente_pm !== 0 && (
+        <div className="ficha-npc-leitura__campo">
+          <dt>Teto de PM</dt>
+          <dd>{formatarInteiro(energia.teto)}</dd>
+        </div>
+        {energia.excedente > 0 && (
           <div className="ficha-npc-leitura__campo">
             <dt>Excedente de PM</dt>
-            <dd>{formatarInteiro(sistema.excedente_pm)}</dd>
+            <dd>
+              {formatarInteiro(energia.excedente)} (+{energia.bonus}% na ação de energia)
+            </dd>
           </div>
         )}
         {sistema.pontos_refinamento > 0 && (

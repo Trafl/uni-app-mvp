@@ -5,6 +5,7 @@ import {
   apagarEfeito,
   criarEfeito,
   definirAtributoDano,
+  definirContaRecursos,
   descreverEfeito,
   OPCOES_ALVO,
   rotuloAlvo,
@@ -41,6 +42,7 @@ export function EfeitosEquipamento({
   const [alvo, setAlvo] = useState<AlvoEfeito>('FOR');
   const [tipo, setTipo] = useState<TipoEfeito>('fixo');
   const [valor, setValor] = useState('');
+  const [contaRecursos, setContaRecursos] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [removendo, setRemovendo] = useState<EfeitoItem | null>(null);
@@ -78,8 +80,9 @@ export function EfeitosEquipamento({
       return;
     }
     void executar(async () => {
-      await criarEfeito(itemId, { alvo, tipo, valor: numero }, proximaOrdem());
+      await criarEfeito(itemId, { alvo, tipo, valor: numero, contaRecursos }, proximaOrdem());
       setValor('');
+      setContaRecursos(false);
     });
   }
 
@@ -94,7 +97,27 @@ export function EfeitosEquipamento({
           )}
           {efeitos.map((efeito) => (
             <li key={efeito.id} className="efeitos-equipamento__efeito">
-              <span>{descreverEfeito(efeito)}</span>
+              <span>
+                {descreverEfeito(efeito)}
+                {efeito.contaRecursos && !editando && (
+                  <small className="efeitos-equipamento__conta"> conta para Vida e Estamina</small>
+                )}
+              </span>
+              {podeEditar && editando && efeito.alvo === 'CON' && (
+                <label className="efeitos-equipamento__marca">
+                  <input
+                    type="checkbox"
+                    checked={efeito.contaRecursos}
+                    disabled={salvando}
+                    aria-label={`${descreverEfeito(efeito)}: conta para Vida e Estamina`}
+                    onChange={(evento) => {
+                      const marcado = evento.target.checked;
+                      void executar(() => definirContaRecursos(efeito.id, marcado));
+                    }}
+                  />
+                  Conta para Vida e Estamina
+                </label>
+              )}
               {podeEditar && editando && (
                 <button
                   type="button"
@@ -207,13 +230,24 @@ export function EfeitosEquipamento({
                 onChange={(evento) => setValor(evento.target.value)}
               />
             </label>
+            {alvo === 'CON' && (
+              <label className="efeitos-equipamento__marca">
+                <input
+                  type="checkbox"
+                  checked={contaRecursos}
+                  onChange={(evento) => setContaRecursos(evento.target.checked)}
+                />
+                Conta para Vida e Estamina
+              </label>
+            )}
             <button className="botao--primario" type="submit" disabled={salvando || valor.trim() === ''}>
               Adicionar efeito
             </button>
           </form>
           <p className="efeitos-equipamento__ajuda">
             Fixo soma o valor; % da base usa o valor sem equipamento. Reduções em pontos percentuais
-            (2 = 2%). Efeitos de dano só valem na ação com a arma.
+            (2 = 2%). Efeitos de dano só valem na ação com a arma. A CON do equipamento só aumenta Vida e
+            Estamina com a marca ligada.
           </p>
         </div>
       )}

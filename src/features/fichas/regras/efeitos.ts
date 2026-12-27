@@ -22,7 +22,14 @@ export type EfeitoEquipamento = {
   valor: number;
   // Nome do equipamento, para mostrar a origem.
   origem: string;
+  // Só em CON: conta também para Vida e Estamina (spec 6.10).
+  contaRecursos?: boolean;
 };
+
+// A CON de equipamento fica fora da Vida e da Estamina, salvo efeito marcado.
+export function contaParaRecursos(efeito: EfeitoEquipamento): boolean {
+  return efeito.alvo !== 'CON' || efeito.contaRecursos === true;
+}
 
 // Quanto um efeito somou, já na unidade interna do campo.
 export type ParcelaEfeito = {

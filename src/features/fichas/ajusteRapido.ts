@@ -34,13 +34,13 @@ export function lerValorAjuste(texto: string): number | null {
 
 /**
  * Novo valor atual, ou nulo quando o ajuste não muda nada (campo vazio ou zero,
- * ou o recurso já está no limite). Um valor que já passou do máximo (o máximo
- * caiu depois) não é reduzido pelo "+": o valor atual não muda sozinho.
+ * ou o recurso já está no limite). Um valor gravado acima do máximo (o máximo
+ * caiu depois) aparece no máximo, e o ajuste parte dali (spec 5.11).
  */
 export function aplicarAjuste({ recurso, atual, maximo, valor, operacao }: EntradaAjuste): number | null {
   const quantia = lerValorAjuste(valor);
   if (quantia === null) return null;
-  const base = atual ?? maximo;
+  const base = Math.min(atual ?? maximo, maximo);
 
   let novo: number;
   if (operacao === 'mais') {

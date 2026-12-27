@@ -49,8 +49,8 @@ describe('aplicarAjuste', () => {
     expect(aplicarAjuste({ recurso: 'pm', atual: null, maximo: 30, valor: '5', operacao: 'mais' })).toBeNull();
   });
 
-  it('não reduz pelo "+" um valor que já passou do máximo', () => {
+  it('valor gravado acima do máximo aparece no máximo, e o ajuste parte dali', () => {
     expect(aplicarAjuste({ recurso: 'hp', atual: 120, maximo: 100, valor: '5', operacao: 'mais' })).toBeNull();
-    expect(aplicarAjuste({ recurso: 'hp', atual: 120, maximo: 100, valor: '5', operacao: 'menos' })).toBe(115);
+    expect(aplicarAjuste({ recurso: 'hp', atual: 120, maximo: 100, valor: '5', operacao: 'menos' })).toBe(95);
   });
 });

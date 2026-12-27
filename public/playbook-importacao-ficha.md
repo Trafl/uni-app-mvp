@@ -98,8 +98,9 @@ Antes de mandar, passe pela checklist da seção 8. Depois, mande:
 | `raca` | Raça do personagem, em texto livre. Aparece ao lado da classe no cabeçalho. Não vai em `cabecalho`. | texto de até 40 letras, ou `null` (sem raça) |
 | `nivel` | Nível atual. | inteiro, a partir de 1 |
 | `resets` | Quantos resets o personagem já fez. Na ficha original podem aparecer como estrelas. | inteiro de 0 a 7 |
-| `hp_base` | HP base digitado (o da criação), **não** o máximo. | inteiro ≥ 0 |
-| `estamina_base` | Estamina base digitada, **não** a máxima. | inteiro ≥ 0 |
+| `hp_base` | HP base, **não** o máximo. Em ficha nova, 1.200 na classe Física e 500 na Mágica. Em ficha com reset, já inclui o HP ganho por nível nos ciclos anteriores. | inteiro ≥ 0 |
+| `estamina_base` | Estamina base, **não** a máxima: 600 na classe Física e 300 na Mágica. | inteiro ≥ 0 |
+| `pm_base` | Base de PM, só da classe Mágica: começa em 600. Em ficha com reset, já inclui o PM ganho por nível nos ciclos anteriores. | inteiro ≥ 0 |
 | `hp_atual` | HP atual. `null` = "no máximo". | inteiro ou `null` |
 | `estamina_atual` | Estamina atual. Pode ser negativa. `null` = "no máximo". | inteiro ou `null` |
 | `pm_atual` | PM (pontos de mana) atual. `null` = "no máximo". | inteiro ≥ 0 ou `null` |
@@ -107,14 +108,21 @@ Antes de mandar, passe pela checklist da seção 8. Depois, mande:
 | `pontos_fisicos_reservados` | Pontos físicos reservados. | inteiro ≥ 0 |
 | `nivel_energetico` | Nível energético. | inteiro de 0 a 5 |
 | `categoria_energia` | Categoria de energia. | `"D"`, `"C"`, `"B"`, `"A"` ou `"S"` |
-| `teto_pm` | Teto de PM digitado. `null` = não informado. | inteiro ou `null` |
-| `excedente_pm` | Excedente de PM. `null` = não informado. | inteiro ou `null` |
 | `pontos_refinamento` | Pontos de refinamento. | inteiro ≥ 0 |
 | `polaridade` | Polaridade da energia, em texto livre. | texto |
 
-**Calculados pelo app (não têm chave):** HP máximo, Estamina máxima, PM máximo, poder total, carga, velocidade, redução física, redução mágica, ações rápidas, ações por turno, bônus efetivo e multiplicador. Se a ficha só traz o HP **máximo** e não o base, **não** coloque o máximo em `hp_base`. Pergunte ao mestre.
+**Calculados pelo app (não têm chave):** HP máximo, Estamina máxima, PM máximo, teto e excedente de PM, poder total, carga, velocidade, redução física, redução mágica, ações rápidas, ações por turno, bônus efetivo e multiplicador. Se a ficha só traz o HP **máximo** e não o base, **não** coloque o máximo em `hp_base`. Pergunte ao mestre.
 
-Para conferência: HP máximo = HP base + HP por nível ganho (Físico 200, Mágico 75) + 500 a cada 100 pontos cheios de CON + 1.000 por reset. PM máximo = INT + VON (Mágico soma ainda +4 por nível acima do 1º). Se o total da ficha não bater com essas contas, avise o mestre em vez de ajustar números.
+Para conferência, pelo Códice:
+
+- HP máximo = HP base + 200 (Físico) ou 75 (Mágico) por nível acima do 1º + 500 a cada 100 pontos fechados de CON + 1.000 por reset.
+- Estamina máxima = Estamina base + 8 por ponto de CON + 500 por reset. Não sobe por nível.
+- PM do Físico = o maior entre INT + VON e 300. PM do Mágico = base de PM + INT + VON + 4 por nível acima do 1º. O que passa do teto do nível energético e da categoria vira excedente.
+- Carga, velocidade e reduções contam só centenas fechadas: 75 kg, 4 m/s e 0,5%.
+
+**Ficha com reset:** os níveis dos ciclos anteriores ficam na base. Some a `hp_base` 200 (Físico) ou 75 (Mágico) × (nível do reset − 1) de cada reset feito, se a base da ficha ainda for a da criação. Os níveis de reset são 150, 300, 450, 600, 750, 900 e 999. Exemplo: Físico com base 2.200 e 1 reset → 2.200 + 200 × 149 = 32.000. Se não der para saber se a base já inclui os ciclos, **pergunte**.
+
+Se o total da ficha não bater com essas contas, avise o mestre em vez de ajustar números.
 
 ### 3.2 Atributos (`atributos`)
 
@@ -215,10 +223,11 @@ Exemplos de seção: Habilidades, Passivas, Tatuagens, Selos, Livros, Magias, De
 - `dado_arma`: só em equipamento; um dos dados da lista, ou vazio.
 - `bonus`: só em equipamento; texto livre, como está na ficha (`"+300 CON, +10% HP"`). Fica guardado como texto.
 - `atributo_dano`: só em equipamento (arma); o atributo do dano, um de `FOR`, `CON`, `DES`, `AGI`, `INT`, `VON`, `PER`, `CAR`.
-- `efeitos`: só em equipamento; lista dos bônus que o app calcula. Cada efeito é `{ "alvo", "tipo", "valor" }`:
+- `efeitos`: só em equipamento; lista dos bônus que o app calcula. Cada efeito é `{ "alvo", "tipo", "valor" }`, e o de CON aceita também `"conta_recursos"`:
   - `alvo`: um dos oito atributos (`"CON"`), um dos campos da seção 3.3 (`"hp"`, `"reducao_fisica"`…) ou `"dano"`.
   - `tipo`: `"fixo"` soma o valor; `"percentual"` é o valor em % da base (sem nenhum equipamento).
   - `valor`: número diferente de zero, positivo ou negativo. Nas reduções e na velocidade, na unidade da tela: `2` em `reducao_fisica` é +2%, com `tipo: "fixo"`.
+  - `conta_recursos`: só com `alvo: "CON"`. `true` faz essa CON contar também para HP e Estamina. O padrão é `false`: a CON de equipamento não aumenta os dois. Só use `true` se o mestre disser.
   - Exemplos: "+300 CON" → `{ "alvo": "CON", "tipo": "fixo", "valor": 300 }`; "+10% de HP" → `{ "alvo": "hp", "tipo": "percentual", "valor": 10 }`; "+25% de dano" → `{ "alvo": "dano", "tipo": "percentual", "valor": 25 }`.
   - Se não der para saber o alvo ("+25%" sozinho, "+3 defesa"), deixe só no `bonus` e **pergunte**. Os efeitos de dano só valem na ação com a arma e não mudam a ficha.
 - `descricao_md`: descrição em markdown.
@@ -332,8 +341,9 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
     "raca": "Humana",
     "nivel": 1,
     "resets": 0,
-    "hp_base": 0,
-    "estamina_base": 0,
+    "hp_base": 1200,
+    "estamina_base": 600,
+    "pm_base": 600,
     "hp_atual": null,
     "estamina_atual": null,
     "pm_atual": null,
@@ -341,8 +351,6 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
     "pontos_fisicos_reservados": 0,
     "nivel_energetico": 0,
     "categoria_energia": "D",
-    "teto_pm": null,
-    "excedente_pm": null,
     "pontos_refinamento": 0,
     "polaridade": ""
   },

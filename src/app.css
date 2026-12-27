@@ -1361,6 +1361,10 @@ img.imagem-ficha--retrato {
   color: var(--sol-300);
 }
 
+.registrar-reset {
+  margin-top: var(--espaco-3);
+}
+
 .recursos-maximos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

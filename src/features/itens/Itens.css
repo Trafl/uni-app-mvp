@@ -190,17 +190,34 @@
 
 .efeitos-equipamento__efeito {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--espaco-2);
   padding: 2px 10px;
   border: 1px solid var(--redondo-borda);
-  border-radius: 999px;
+  border-radius: 24px;
   background: var(--fundo-elevado);
   font-size: 0.85rem;
 }
 
 .efeitos-equipamento__efeito--dano {
   border-color: var(--sol-500);
+}
+
+.efeitos-equipamento__conta {
+  color: var(--texto-suave);
+}
+
+/* Marca "Conta para Vida e Estamina", só em efeito de CON (F17.9). */
+.efeitos-equipamento__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 44px;
+}
+
+.efeitos-equipamento__novo .efeitos-equipamento__marca {
+  grid-column: 1 / -1;
 }
 
 .efeitos-equipamento__alternar {
