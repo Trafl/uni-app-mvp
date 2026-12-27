@@ -14,7 +14,8 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 |---|---|---|---|
 | `pecas.html` | Folha de peças: cores, estrela polar, moldura, botões, campos, abas, estandarte, frascos, corações, marca de morto, diálogo de confirmação, cena da aba, seletor de personagem, lista com busca, mensagem do chat, aviso de mensagem nova, chave de liga e desliga, cartão "Próxima sessão" com o popup do celular e céu | F16.4, F16.6, F16.7, F17.1, F17.3, F17.5, F17.8, F18.1, F18.3 | as peças foram aprovadas com os modelos da Ficha, de Itens, dos Familiares, dos Arquivados, do Chat e das Notificações |
 | `ficha.html` | Ficha do personagem (aba Resumo), no celular e no computador | F16.4 | **aprovado em 23/12/2026** |
-| `ceu.html` | Céu: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | **o dono escolheu o mais vivo em 23/12/2026** |
+| `ceu.html` | Céu, primeira rodada: o de hoje, a primeira versão (aprovada com a Ficha) e o mais vivo, lado a lado | F16.7 | o dono escolheu o mais vivo em 23/12/2026; em 26/12/2026 o céu profundo entrou no lugar dele |
+| `ceu-referencias.html` | Céu, segunda rodada, com a direção das seis referências do dono: o céu escolhido em 23/12, o céu profundo (nebulosa em blocos e estrelas em cruz), o céu profundo com planetas na borda e o céu profundo com a espiral, em janelas de celular; e o céu com planetas numa janela de computador | F16.7 | **aprovado em 26/12/2026** |
 | `energia.html` | Painel de Energia em movimento, com as três cores do personagem. Responde aos campos | F16.5, F16.11 | **aprovado em 26/12/2026** |
 | `itens.html` | Aba Itens do jogador: cena no alto e peça de canto (desenho de marcação), lista com o botão Apagar e a confirmação, descrição com Editar e Visualizar | F16.7, F17.5, F16.9 | **aprovado em 23/12/2026** |
 | `familiares.html` | Aba Familiares da ficha, como o jogador vê: um cartão por familiar, com o vínculo, a Vida, a Estamina e o PM, e o atalho; e a ficha do familiar, só de leitura. Responde ao toque | F17.3 | **aprovado em 24/12/2026**; ajustado em 26/12/2026 (só o mestre muda a afinidade) |
@@ -28,9 +29,10 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 | `notificacoes-mestre.html` | Notificações no Guia do mestre: data e hora opcionais, o grupo "Sem data", a chave "Avisar os jogadores desta sessão" com a confirmação do texto exato, "Jogadores avisados em …", "Avisar a mudança" e o campo com o tempo do lembrete. Responde ao toque | F18.1, F18.2 | **aprovado em 25/12/2026**; o campo do lembrete, pedido pelo dono, foi confirmado em 26/12/2026 |
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
+| `gera_ceu.py` | Script que desenha a arte do céu da segunda rodada (`arte/ceu-*.png`) | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
 
-Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem dos modificadores (F17.11), pedido e aprovado em 26/12/2026.
+Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem dos modificadores (F17.11), pedido e aprovado em 26/12/2026. A segunda rodada do céu (`ceu-referencias.html`), feita em 26/12/2026 com as referências do dono, foi aprovada no mesmo dia.
 
 ## O que é proposta nova
 
@@ -40,7 +42,9 @@ Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem
 - **Estrela polar** de quatro pontas nos títulos e no botão principal; a estrela de reset fica com cinco pontas.
 - **Abas em pílula** e o **ícone da aba Familiares**: duas estrelas ligadas por uma órbita, uma maior e a companheira dela.
 - **Moldura** em 9 fatias com filigrana e joia nos cantos, igual em todas as eras por enquanto.
-- **Céu mais vivo** (`ceu.html`, opção 3; escolhido pelo dono): nuvens de luz em pixel, mais estrelas ao fundo, duas camadas piscando e uma estrela cadente de vez em quando. Todos os modelos usam esse céu; a opção 2 é o que a Ficha tinha quando foi aprovada.
+- **Céu mais vivo** (`ceu.html`, opção 3; escolhido pelo dono em 23/12/2026): nuvens de luz em pixel, mais estrelas ao fundo, duas camadas piscando e uma estrela cadente de vez em quando. Valeu até 26/12/2026. A opção 2 é o que a Ficha tinha quando foi aprovada. Os dois ficam em `modelos.css` (`.ceu--vivo` e `.ceu--simples`) só para a comparação.
+- **Céu profundo, planetas e espiral** (`ceu-referencias.html`; aprovado pelo dono em 26/12/2026): a base escura com nebulosa em blocos de pixel, violeta e azul, estrelas miúdas em várias cores e poucas estrelas em cruz, com raios, do formato da estrela polar. Por cima, na era cósmica, planetas na borda (na faixa do alto e no fim da página no celular, nas margens no computador); e, nas telas com espaço livre, a espiral e o clarão. Só as estrelas piscam. O céu profundo é o `.ceu` de `modelos.css`, e todos os modelos usam esse céu; o lugar de cada planeta fica na página do modelo.
+- **Ciano na arte do céu** (#3CC6C9 e os tons vizinhos): cor nova, que aparece só nas estrelas, no planeta com anel e na espiral. Não é token: fica dentro das imagens.
 - **Energia em movimento** (`energia.html`): planetas girando em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s e um traço de luz nas órbitas acesas. Tudo em CSS; parado com "reduzir movimento" e no modo sóbrio.
 - **Cena da aba** (`.cena` e `.cena-canto`, em `itens.html`): faixa de 124 px no alto no celular (196 px no computador), atrás do título, com a arte encostada à direita e esfumada à esquerda e embaixo; e peça de canto, inteira no computador e bem fraca no fim da página no celular.
 - **Diálogo de confirmação** (`.dialogo`): `<dialog>` nativo com a moldura; o foco começa no botão seguro e o perigoso fica em vermelho.
@@ -87,6 +91,7 @@ Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem
 - **O símbolo de Familiares não é uma patinha de pet.** Familiar não é só bicho.
 - **A Ficha do PC não mostra "Equilibrado":** o jogador não precisa ver o próprio nível de ameaça (F17.2). O "Poder total" continua.
 - **Céu mais vivo:** entre o céu de três camadas e a versão com nuvens de luz e estrela cadente, o dono escolheu a mais viva.
+- **Referências para o fundo (26/12/2026):** o dono mandou seis imagens do espaço, em pixel art (`design/referencias/2026-12-26-fundo-*.jpg`), e pediu o modelo com essa direção. `ceu-referencias.html` foi feito no mesmo dia, e o dono aprovou: o céu profundo fica atrás de todas as telas, no lugar do mais vivo, com os planetas na borda na era cósmica e a espiral nas telas com espaço livre. Com a aprovação ficam valendo as escolhas do modelo (item 6 do plano). Os modelos já aprovados ganharam o céu novo sem nenhuma outra mudança: a caixa e o estilo de todos os elementos foram comparados antes e depois.
 - **Itens aprovado:** com o computador em duas colunas e as ações do item numa linha, embaixo do nome. A cena continua sendo desenho de marcação até a arte vir da IA.
 - **Familiares aprovado (24/12/2026):** a aba da ficha e a lista do mestre, com "Passar vínculo" e "Desfazer vínculo" na linha, "Apagar" dentro da ficha, a nota do vínculo mudada na aba Relações e o seletor abrindo por cima. Com a aprovação entrou a regra que o modelo seguia: um NPC que já tem familiares não virava familiar de alguém.
 - **Um familiar pode ter familiares (26/12/2026):** a pedido do mestre, o dono tirou essa regra. No modelo do mestre, "Ligar NPC" oferece também o NPC que já tem familiares, e "Ligar a" oferece também quem já é familiar. Fica de fora só quem fecharia um círculo. Ao passar ou desfazer o vínculo de quem tem familiares, o diálogo avisa que eles continuam ligados. O exemplo é Fagulha, familiar de Brasa.
@@ -122,15 +127,17 @@ Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem
 - Em `familiares.html`, `familiares-mestre.html`, `arquivados.html` e `arquivados-mestre.html`, um script liga os botões só para o modelo responder; no app isso é dos componentes. As listas são montadas por esse script, com 5 linhas por página para caber (no app são 20).
 - Em `familiares-divisao.html`, os **nomes** e os **números** são de exemplo: os máximos próprios são os dos outros modelos, e as parcelas seguem as contas do Códice (item 19 do plano). A barra **"Ver como"**, no alto, é só do modelo: troca entre o que o mestre vê e o que o jogador vê. Um script faz as contas e liga os controles só para o modelo responder; no app isso é das contas da ficha e dos componentes. O ajuste rápido, os frascos do cartão e os campos de editar a ficha aparecem só como uma linha tracejada ("como no modelo aprovado").
 - Em `ficha-origens.html`, os **itens**, a **maestria** e os **bônus** são inventados, e a ficha usa os números da tabela "Em números" do item 19 do plano (nível 127, um reset), diferentes dos de `ficha.html`. Os **ícones** de maestria (espadas) e de bônus manual (lápis) reaproveitam desenhos que já existem; o desenho próprio fica para a tarefa. A **barra tracejada** do alto é só do modelo: liga e desliga cada origem e troca para a visão de quem não vê os itens. Um script faz as contas só para o modelo responder; no app isso é das contas da ficha. Os campos da ficha estão parados, como em `ficha.html`.
+- Em `ceu-referencias.html`, os **painéis** de cada janela servem só para mostrar o céu atrás de texto, e a **posição dos planetas** é um exemplo: no app ela depende do tamanho da tela. A arte é própria, desenhada por script; as seis imagens de referência não aparecem na página.
 - Em `energia.html`, um script pequeno liga os campos ao desenho só para o modelo responder; no app isso é do componente. A conta que clareia a cor escura é um exemplo: a definitiva é da F16.11.
 
 ## Refazer a arte
 
 ```
 python design/modelos/gera_arte.py design/modelos/arte
+python design/modelos/gera_ceu.py design/modelos/arte
 python design/modelos/gera_energia.py design/modelos/energia.html
 ```
 
-O segundo comando monta a página da Energia de novo; ela não é editada à mão.
+O segundo comando desenha a arte do céu da segunda rodada. O terceiro monta a página da Energia de novo; ela não é editada à mão.
 
-Os PNG saem no tamanho da arte (1 pixel do desenho = 1 pixel do arquivo). As páginas ampliam em múltiplos inteiros com `image-rendering: pixelated`: 2x no celular, 2x ou 3x no computador.
+Os PNG saem no tamanho da arte (1 pixel do desenho = 1 pixel do arquivo). As páginas ampliam em múltiplos inteiros com `image-rendering: pixelated`: 2x no celular, 2x ou 3x no computador. No céu da segunda rodada, a nebulosa, a espiral e o clarão são ampliados 4x, para o bloco ficar grosso.

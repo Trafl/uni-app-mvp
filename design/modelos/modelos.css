@@ -47,16 +47,18 @@ a { color: var(--lua-300); }
   white-space: nowrap;
 }
 
-/* ---------- céu: nuvens de luz e três camadas de estrelas (F16.7) ---------- */
+/* ---------- céu: nebulosa em blocos e três camadas de estrelas (F16.7) ---------- */
 
-/* O céu "mais vivo", escolhido pelo dono em 23/12/2026 (ceu.html compara os três). */
+/* O céu profundo, aprovado pelo dono em 26/12/2026 (ceu-referencias.html mostra a rodada).
+   A nebulosa tem o pixel mais grosso que o das estrelas: é ampliada 4 vezes, e elas, 2. */
 .ceu {
   position: fixed;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
   background:
-    url('arte/nebulosa-lua.png') left -80px top -60px / 640px 384px no-repeat,
-    url('arte/nebulosa-sol.png') right -120px top 40px / 640px 384px no-repeat,
+    url('arte/ceu-nebulosa-violeta.png') left -150px top -70px / 480px 600px no-repeat,
+    url('arte/ceu-nebulosa-azul.png') right -110px top 300px / 336px 256px no-repeat,
     var(--fundo);
   image-rendering: pixelated;
 }
@@ -69,18 +71,15 @@ a { color: var(--lua-300); }
   position: absolute;
   inset: 0;
 }
-.ceu::before {
-  background:
-    url('arte/estrelas-1.png') 0 0 / 256px 256px,
-    url('arte/estrelas-1.png') 96px 150px / 256px 256px;
-}
-/* As duas camadas da frente piscam, cada uma no seu tempo. */
+/* Ao fundo, estrelas miúdas e apagadas. */
+.ceu::before { background: url('arte/ceu-estrelas-longe.png') 0 0 / 320px 320px; }
+/* As duas camadas da frente piscam, cada uma no seu tempo: as miúdas coloridas e as em cruz. */
 .ceu::after {
-  background: url('arte/estrelas-2.png') 40px 90px / 384px 384px;
+  background: url('arte/ceu-estrelas-perto.png') 60px 110px / 448px 448px;
   animation: cintila 7s steps(2) -3s infinite;
 }
 .ceu > i {
-  background: url('arte/estrelas-3.png') 120px 30px / 512px 512px;
+  background: url('arte/ceu-estrelas-cruz.png') -210px -170px / 576px 576px;
   animation: cintila 5s steps(2) infinite;
 }
 
@@ -106,7 +105,31 @@ a { color: var(--lua-300); }
   100% { opacity: 0; translate: -200px 115px; }
 }
 
-/* A primeira versão do céu, aprovada com a Ficha: fica só para a comparação em ceu.html. */
+/* Planetas, espiral e clarão: arte parada, por cima das estrelas. O lugar de cada um é da tela:
+   na era cósmica, nas bordas; a espiral e o clarão, só em tela com espaço livre. */
+.ceu > img {
+  position: absolute;
+  z-index: 1;
+}
+
+/* Os dois céus de antes ficam só para a comparação em ceu.html e ceu-referencias.html. */
+/* O "mais vivo", escolhido em 23/12/2026 e trocado pelo céu profundo em 26/12/2026. */
+.ceu--vivo {
+  background:
+    url('arte/nebulosa-lua.png') left -80px top -60px / 640px 384px no-repeat,
+    url('arte/nebulosa-sol.png') right -120px top 40px / 640px 384px no-repeat,
+    var(--fundo);
+}
+.ceu--vivo::before {
+  background:
+    url('arte/estrelas-1.png') 0 0 / 256px 256px,
+    url('arte/estrelas-1.png') 96px 150px / 256px 256px;
+}
+.ceu--vivo::after,
+.ceu--simples::after { background: url('arte/estrelas-2.png') 40px 90px / 384px 384px; }
+.ceu--vivo > i,
+.ceu--simples > i { background: url('arte/estrelas-3.png') 120px 30px / 512px 512px; }
+/* A primeira versão do céu, aprovada com a Ficha. */
 .ceu--simples { background: var(--ceu-nebulosa), var(--fundo); }
 .ceu--simples::before { background: url('arte/estrelas-1.png') 0 0 / 256px 256px; }
 .ceu--simples::after { animation: none; }
@@ -1620,6 +1643,7 @@ html[data-sobrio='true'] .cena-canto { display: none; }
 html[data-sobrio='true'] .ceu::before,
 html[data-sobrio='true'] .ceu::after,
 html[data-sobrio='true'] .ceu > i,
+html[data-sobrio='true'] .ceu > img,
 html[data-sobrio='true'] .titulo::before,
 html[data-sobrio='true'] .botao--estrela::before,
 html[data-sobrio='true'] .so-com-arte { display: none; }

@@ -113,12 +113,11 @@
       border: 1px solid var(--borda);
       border-radius: var(--raio-medio);
       background:
-        url('arte/estrelas-3.png') 120px 30px / 512px 512px,
-        url('arte/estrelas-2.png') 40px 90px / 384px 384px,
-        url('arte/estrelas-1.png') 0 0 / 256px 256px,
-        url('arte/estrelas-1.png') 96px 150px / 256px 256px,
-        url('arte/nebulosa-lua.png') left -80px top -120px / 640px 384px no-repeat,
-        url('arte/nebulosa-sol.png') right -120px top -90px / 640px 384px no-repeat,
+        url('arte/ceu-estrelas-cruz.png') -210px -170px / 576px 576px,
+        url('arte/ceu-estrelas-perto.png') 60px 110px / 448px 448px,
+        url('arte/ceu-estrelas-longe.png') 0 0 / 320px 320px,
+        url('arte/ceu-nebulosa-violeta.png') left -150px top -230px / 480px 600px no-repeat,
+        url('arte/ceu-nebulosa-azul.png') right -60px top -70px / 336px 256px no-repeat,
         var(--fundo);
       image-rendering: pixelated;
     }
@@ -625,11 +624,13 @@
 
       <section class="moldura pecas__larga" aria-labelledby="p-ceu">
         <h2 class="titulo" id="p-ceu">Céu</h2>
-        <div class="ceu-mostra" role="img" aria-label="Céu com nuvens de luz e três camadas de estrelas"></div>
+        <div class="ceu-mostra" role="img" aria-label="Céu com nebulosa em blocos e três camadas de estrelas"></div>
         <p class="peca__nota">
-          O fundo é o universo (<code>.ceu</code>): nuvens de luz em pixel, três camadas de estrelas em ladrilhos de
-          tamanhos diferentes, duas delas piscando, e uma estrela cadente de vez em quando. É o céu mais vivo,
-          escolhido pelo dono (<code>ceu.html</code> compara os três). No alto da Ficha fica só o céu, por escolha do dono (ele não gostou do
+          O fundo é o universo (<code>.ceu</code>): nebulosa em blocos de pixel, três camadas de estrelas em ladrilhos de
+          tamanhos diferentes (as miúdas ao fundo, as coloridas e as em cruz, com raios), duas delas piscando, e uma
+          estrela cadente de vez em quando. É o céu profundo, aprovado pelo dono em 26/12/2026
+          (<code>ceu-referencias.html</code> mostra a rodada, com os planetas da era cósmica e a espiral;
+          <code>ceu.html</code> guarda a primeira). No alto da Ficha fica só o céu, por escolha do dono (ele não gostou do
           castelo com o Sol e a Lua). As cenas das outras abas vêm do roteiro de fundos. No modo sóbrio
           o céu fica liso (abra qualquer modelo com <code>#sobrio</code> no fim do endereço). Tarefa F16.7.
         </p>
