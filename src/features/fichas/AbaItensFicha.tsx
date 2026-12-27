@@ -3,6 +3,7 @@ import { supabase } from '../../shared/supabase';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { FormularioItem } from '../itens/FormularioItem';
 import { AcoesItemFicha } from '../itens/AcoesItemFicha';
+import { ApagarItemFicha } from '../itens/ApagarItemFicha';
 import { GradeItens } from '../itens/GradeItens';
 import { ImagemItemEditor } from '../itens/ImagemItemEditor';
 import { EfeitosEquipamento } from '../itens/EfeitosEquipamento';
@@ -186,6 +187,7 @@ export function AbaItensFicha({
   podeEditar = false,
   podeTransferir = false,
   podeRetirar = false,
+  podeApagar = false,
   podeAlternarAtivo = false,
   podeMarcarVisivel = false,
   papel,
@@ -201,6 +203,8 @@ export function AbaItensFicha({
   podeTransferir?: boolean;
   // Retirada para o armazém (só o mestre, spec 6.5).
   podeRetirar?: boolean;
+  // "Apagar" do jogador na própria ficha: o item volta ao armazém (F17.5).
+  podeApagar?: boolean;
   // Ativar/desativar (spec 6.6): dono da ficha ou mestre.
   podeAlternarAtivo?: boolean;
   // Flag "visível ao jogador" por item (spec 6.7): só mestre em NPC.
@@ -318,6 +322,7 @@ export function AbaItensFicha({
         {podeRetirar && (
           <AcoesItemFicha itemId={item.id} modo="retirar" aoConcluir={carregar} />
         )}
+        {podeApagar && <ApagarItemFicha item={item} aoConcluir={carregar} />}
       </>
     );
   }

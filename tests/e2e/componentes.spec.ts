@@ -71,6 +71,42 @@ test('abas simples (sub-abas da Ficha): setas trocam de aba e movem o foco', asy
   await expect(grupo.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
 });
 
+test('diálogo de confirmação: foco preso e devolvido, Esc fecha e o erro fica nele', async ({ page }) => {
+  await abrirAmostra(page);
+  const gatilho = page.getByRole('button', { name: 'Abrir confirmação' });
+  const dialogo = page.getByRole('dialog', { name: 'Apagar Espada do Alvorecer?' });
+  const cancelar = dialogo.getByRole('button', { name: 'Cancelar' });
+  const apagar = dialogo.getByRole('button', { name: 'Apagar' });
+
+  await gatilho.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialogo).toBeVisible();
+  // O foco começa no botão que não faz nada.
+  await expect(cancelar).toBeFocused();
+  // Tab nunca chega à página de trás.
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('Tab');
+    expect(
+      await page.evaluate(() => {
+        const foco = document.activeElement;
+        return foco === document.body || foco?.closest('dialog') !== null;
+      }),
+    ).toBe(true);
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(dialogo).toHaveCount(0);
+  await expect(gatilho).toBeFocused();
+
+  // Falha: a mensagem aparece e o diálogo continua aberto para tentar de novo.
+  await gatilho.click();
+  await apagar.click();
+  await expect(dialogo.getByRole('alert')).toHaveText('Sem conexão.');
+  await apagar.click();
+  await expect(dialogo).toHaveCount(0);
+  await expect(gatilho).toBeFocused();
+});
+
 test('seção expansível: Enter e Espaço recolhem e expandem, com aria-expanded', async ({ page }) => {
   await abrirAmostra(page);
   const secao = page.locator('section.secao', { has: page.getByRole('heading', { name: 'Anotações do mestre' }) });

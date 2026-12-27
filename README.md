@@ -107,6 +107,12 @@ busca e transferência para outro PC seu ou para um NPC, quando
 permitido. Transferências geram aviso para o destinatário e para o
 mestre, sem expor o nome do item.
 
+**Apagar** tira o item da sua ficha e o manda de volta para o armazém do
+mestre, depois de uma confirmação. Ela mostra o ID do item: com ele, você
+pega o item de volta em **ID do item para reivindicar**, enquanto ele
+estiver no armazém. Se o equipamento estiver ativo, os efeitos dele deixam
+de valer.
+
 **Efeitos de equipamento:** você (na aba Itens, com **Editar efeitos**)
 e o mestre cadastram os bônus de cada equipamento ("+300 CON", "+10% de HP", "+2% Redução física"). Eles
 aparecem em pílulas no item e entram sozinhos na ficha enquanto o
@@ -271,6 +277,11 @@ links `/` ressincronizados.
 O armazém guarda itens sem dono. Entregue itens do armazém para fichas,
 retire itens de PCs arquivados quando decidir a pendência, e transfira
 entre fichas. Transferências avisam os envolvidos sem nomear o item.
+
+O item que um jogador apaga volta para o armazém. Para apagar um item para
+sempre, abra o menu **⋯** dele no armazém e escolha **Apagar de vez**: o app
+pede confirmação, e não tem volta. Só o mestre apaga de vez. Um item que
+está numa ficha precisa antes de **Retirar**.
 
 Em cada equipamento (no armazém ou na aba Itens da ficha), **Editar
 efeitos** abre o editor: atributo do dano, alvo (atributo, passivo ou

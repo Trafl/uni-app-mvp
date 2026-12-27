@@ -1,6 +1,7 @@
 import { supabase } from '../../shared/supabase';
 import { buscarImagensItens, type ImagemItem } from './imagensItem';
 import { buscarEfeitosDosItens, type EfeitoItem } from './efeitosItem';
+import { descartarLeiturasFicha } from '../fichas/leiturasFicha';
 
 // Itens (spec 6): ID aleatório de 10 caracteres, gerado no cliente e
 // validado no banco (itens.id: text check '^[A-Za-z0-9]{10}$', primary key).
@@ -77,6 +78,28 @@ export async function transferirItem(itemId: string, destinoId: string): Promise
 export async function retirarItem(itemId: string): Promise<void> {
   const { error } = await supabase.rpc('retirar_item', { p_item: itemId });
   if (error) throw error;
+}
+
+// "Apagar" do jogador (F17.5): o item sai da própria ficha e volta ao armazém.
+// O banco só aceita do dono, com a ficha ativa. Pega de volta pelo ID.
+export async function devolverItem(itemId: string): Promise<void> {
+  descartarLeiturasFicha();
+  const { error } = await supabase.rpc('devolver_item', { p_item: itemId });
+  if (error) throw error;
+}
+
+// Apagar de vez (F17.5): só o mestre, e só o que está no armazém. O filtro
+// protege o item que um jogador pegou enquanto a tela do mestre estava aberta.
+// Os efeitos vão junto; a imagem continua na biblioteca.
+export async function apagarItemDeVez(itemId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('itens')
+    .delete()
+    .eq('id', itemId)
+    .is('personagem_id', null)
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Este item não está mais no armazém.');
 }
 
 // Entrega do mestre: item do armazém ou de NPC vai para um PC ativo ou para

@@ -20,10 +20,12 @@ vi.mock('./imagensItem', () => ({
 }));
 
 import {
+  apagarItemDeVez,
   buscarItensArmazem,
   criarItem,
   definirAtivoItem,
   definirVisivelItem,
+  devolverItem,
   entregarItem,
   gerarIdItem,
   listarPcsDestino,
@@ -107,6 +109,35 @@ describe('operações de posse', () => {
   it('erro da RPC (destino inativo, sem permissão) chega a quem chamou', async () => {
     estado.falso.responderRpc('transferir_item', { error: new Error('PC de destino inativo') });
     await expect(transferirItem('item-1', 'pc-2')).rejects.toThrow('PC de destino inativo');
+  });
+});
+
+describe('apagar', () => {
+  it('o do jogador devolve ao armazém pela RPC e não apaga a linha', async () => {
+    await devolverItem('item-1');
+    expect(estado.falso.rpcs).toEqual([{ nome: 'devolver_item', args: { p_item: 'item-1' } }]);
+    expect(estado.falso.consultas).toHaveLength(0);
+  });
+
+  it('recusa do banco chega a quem chamou', async () => {
+    estado.falso.responderRpc('devolver_item', { error: new Error('Este item não está na sua ficha ativa') });
+    await expect(devolverItem('item-1')).rejects.toThrow('Este item não está na sua ficha ativa');
+  });
+
+  it('o do mestre apaga de vez só o que está no armazém', async () => {
+    estado.falso.responder('itens', { data: [{ id: 'item-1' }] });
+    await apagarItemDeVez('item-1');
+    expect(estado.falso.passos(estado.falso.consultas[0])).toEqual([
+      ['delete'],
+      ['eq', 'id', 'item-1'],
+      ['is', 'personagem_id', null],
+      ['select', 'id'],
+    ]);
+  });
+
+  it('item que saiu do armazém nesse meio tempo vira erro', async () => {
+    estado.falso.responder('itens', { data: [] });
+    await expect(apagarItemDeVez('item-1')).rejects.toThrow('Este item não está mais no armazém.');
   });
 });
 

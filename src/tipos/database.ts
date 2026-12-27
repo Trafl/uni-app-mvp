@@ -756,6 +756,9 @@ isOneToOne: false
 "decidir_pendencia_itens":
 { Args: { "p_decisao": string,"p_pendencia": string }; Returns: undefined
                            },
+"devolver_item":
+{ Args: { "p_item": string }; Returns: undefined
+                           },
 "eh_dono":
 { Args: { "p_personagem": string }; Returns: boolean
                            },

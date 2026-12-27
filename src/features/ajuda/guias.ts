@@ -19,7 +19,8 @@ export const GUIA_ABAS = {
     'O armazém guarda os itens da campanha. Cadastre itens aqui e ' +
     'distribua-os para as fichas pela aba Itens de cada personagem. ' +
     'Em cada equipamento, "Editar efeitos" cadastra os bônus que a ficha ' +
-    'calcula; o editor sugere efeitos lidos do texto do bônus.',
+    'calcula; o editor sugere efeitos lidos do texto do bônus. ' +
+    'No menu "⋯", "Apagar de vez" remove o item para sempre.',
   lore:
     'A lore é a enciclopedia do mundo: monte a árvore de pastas e ' +
     'documentos, use a linha do tempo para ordenar por ano, busque ' +
@@ -43,7 +44,8 @@ export const GUIA_ABAS = {
   'itens-jogador':
     'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades. ' +
     'Os efeitos de um equipamento ativo (pílulas no item) entram sozinhos na ficha; ' +
-    'use "Editar efeitos" no equipamento para cadastrá-los.',
+    'use "Editar efeitos" no equipamento para cadastrá-los. ' +
+    '"Apagar" devolve o item ao armazém do mestre; pelo ID você pega de volta.',
   'conhecimentos-jogador':
     'Sua aba Lore: conhecimentos que você anotou e os documentos da lore que o mestre liberou para a sua ficha.',
   'relacoes-jogador':
