@@ -847,7 +847,7 @@ Visibilidade do seletor:
 - **PWA:** instalável na tela inicial, com abertura rápida pelo cache.
 - **Mobile first:** layout pensado para celular, com compatibilidade para PC. Os controles de toque têm tamanho adequado para uso com o dedo. Textos com imagens quebram bem em telas estreitas.
 - **Desempenho:** a lore e as fichas são carregadas sob demanda, para que o app abra rápido mesmo com muitos documentos.
-- **Busca e paginação:** as listas de NPCs, fichas, itens, lore, guias e biblioteca de imagens têm barra de pesquisa e paginação, com 20 itens por página.
+- **Busca e paginação:** as listas de NPCs, fichas, itens, lore, guias e biblioteca de imagens têm barra de pesquisa e paginação, com 20 itens por página. As contas cadastradas e as relações da ficha seguem a mesma regra; nas relações, a pesquisa só aparece com mais de 8. Nas listas de personagens, a pesquisa e a página continuam ao abrir uma ficha e voltar. Todo campo em que se escolhe um personagem tem pesquisa pelo nome (F17.8).
 - **Compatibilidade de navegadores:** as duas últimas versões de Chrome, Edge e Firefox, no computador e no Android, e o Safari do macOS. O iPhone fica fora do escopo do MVP.
 - **Idioma:** interface em português do Brasil.
 - **Testes:** unitários para a lógica de permissão, de itens, de imagens, da cor de ameaça, do poder total e do cálculo de passivos e recursos, e fluxos completos no navegador para login, criação de ficha, upload de imagem (incluindo casos de formato inválido), texto com imagem na lore, liberação de lore, versões da ficha e chat.

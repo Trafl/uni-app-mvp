@@ -8,7 +8,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 
 // Itens (F4.2–F4.4): jogador cria e reivindica na própria ficha; mestre cria
 // no armazém, entrega a um PC e retira de volta. Limpeza via REST no fim.
@@ -92,7 +92,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     const itemEntrega = paginaMestre.locator('.aba-itens__item', { hasText: nomeEntrega });
     await expect(itemEntrega).toBeVisible();
     await itemEntrega.getByRole('button', { name: 'Entregar' }).click();
-    await itemEntrega.getByLabel(/Destino para entrega/).selectOption(pc.id);
+    await escolherPersonagem(itemEntrega.getByLabel(/Destino para entrega/), pc.nome);
     await itemEntrega.getByRole('button', { name: 'Confirmar entrega' }).click();
     await expect(paginaMestre.locator('.aba-itens__item', { hasText: nomeEntrega })).toHaveCount(0);
 
@@ -102,7 +102,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     const itemLoot = paginaMestre.locator('.aba-itens__item', { hasText: nomeLoot });
     await expect(itemLoot).toBeVisible();
     await itemLoot.getByRole('button', { name: 'Entregar' }).click();
-    await itemLoot.getByLabel(/Destino para entrega/).selectOption(idNpc);
+    await escolherPersonagem(itemLoot.getByLabel(/Destino para entrega/), nomeNpc);
     await itemLoot.getByRole('button', { name: 'Confirmar entrega' }).click();
     await expect(paginaMestre.locator('.aba-itens__item', { hasText: nomeLoot })).toHaveCount(0);
     await contextoMestre.close();

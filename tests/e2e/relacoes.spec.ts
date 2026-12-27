@@ -7,7 +7,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 
 // Tela de relações (F5.2): o jogador relaciona a própria ficha a um NPC
 // liberado, vê nome/ícone/afinidade e edita; NPC não liberado não aparece
@@ -63,11 +63,12 @@ test('relações: jogador adiciona, vê e edita relação com NPC liberado', asy
     // O seletor de alvo mostra o NPC liberado e esconde o não liberado.
     const formulario = pagina.locator('.relacao-nova');
     const seletorAlvo = formulario.getByLabel('Relacionar com');
-    await expect(seletorAlvo.locator('option', { hasText: `E2E Alvo Liberado ${SUFIXO}` })).toHaveCount(1);
-    await expect(seletorAlvo.locator('option', { hasText: `E2E Alvo Oculto ${SUFIXO}` })).toHaveCount(0);
+    await seletorAlvo.fill(String(SUFIXO));
+    await expect(pagina.getByRole('listbox').getByRole('option')).toHaveCount(1);
+    await expect(pagina.getByRole('listbox').getByRole('option')).toContainText(`E2E Alvo Liberado ${SUFIXO}`);
 
     // Adiciona a relação com afinidade 7 e nota.
-    await seletorAlvo.selectOption({ label: `E2E Alvo Liberado ${SUFIXO} (NPC)` });
+    await escolherPersonagem(seletorAlvo, `E2E Alvo Liberado ${SUFIXO}`);
     await formulario.getByLabel('Afinidade').selectOption('7');
     await formulario.getByLabel('Nota curta').fill('amigo de farra');
     await pagina.getByRole('button', { name: 'Adicionar relação' }).click();

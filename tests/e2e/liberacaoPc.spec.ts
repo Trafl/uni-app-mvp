@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
@@ -107,9 +107,7 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
     // No celular e no tablet, Relações fica no menu Mais.
     await irPara(paginaDono, 'Relações');
     const formulario = paginaDono.locator('.relacao-nova');
-    await formulario.getByLabel('Relacionar com').selectOption({
-      label: `E2E PC Destino ${SUFIXO} (PC)`,
-    });
+    await escolherPersonagem(formulario.getByLabel('Relacionar com'), `E2E PC Destino ${SUFIXO}`);
     await paginaDono.getByRole('button', { name: 'Adicionar relação' }).click();
 
     // O dono não é destinatário da liberação: para ele não há "Ver ficha".

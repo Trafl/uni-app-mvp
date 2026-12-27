@@ -5,8 +5,10 @@ import { CorAmeacaChip } from './CorAmeaca';
 import { SeloMorto } from './SeloMorto';
 import { listarIdsMeusPcs } from './pcAtivo';
 import { enviarAviso, fraseAvisoAfinidade } from './avisos';
+import { ListaPaginada, LISTA_INICIAL } from '../../shared/ListaPaginada';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
+import { SeletorPersonagem } from '../../ui/SeletorPersonagem';
 import './Relacoes.css';
 import type { Papel } from '../auth/papel';
 import { listarLiberacoesParaMim } from './liberacaoPc';
@@ -126,7 +128,7 @@ function LinhaRelacao({
   const icone = <ImagemFichaOuPadrao personagemId={relacao.alvoId} papel="icone" />;
 
   return (
-    <li className="aba-relacoes__item">
+    <div className="aba-relacoes__item">
       <div className="aba-relacoes__linha">
         {morto ? <span className="imagem-morto">{icone}</span> : icone}
         <strong>{relacao.alvoNome}</strong>
@@ -199,7 +201,7 @@ function LinhaRelacao({
           {erro && <p role="alert">{erro}</p>}
         </div>
       )}
-    </li>
+    </div>
   );
 }
 
@@ -219,6 +221,7 @@ export function AbaRelacoesFicha({
   const [fichaAberta, setFichaAberta] = useState<{ id: string; nome: string } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
+  const [lista, setLista] = useState(LISTA_INICIAL);
 
   const recarregar = useCallback(() => setRecarga((valor) => valor + 1), []);
 
@@ -230,10 +233,10 @@ export function AbaRelacoesFicha({
       listarLiberacoesParaMim(),
       papel === 'jogador' ? listarIdsMeusPcs(email) : new Set<string>(),
     ])
-      .then(([lista, listaAlvos, liberacoes, meus]) => {
+      .then(([listaRelacoes, listaAlvos, liberacoes, meus]) => {
         if (!ativo) return;
         setMeusPcs(meus);
-        setRelacoes(lista);
+        setRelacoes(listaRelacoes);
         setAlvos(listaAlvos);
         setPcsLiberados(
           new Set(
@@ -264,7 +267,7 @@ export function AbaRelacoesFicha({
     evento.preventDefault();
     const afinidade = afinidadeValida(afinidadeNova);
     if (!alvoNovo || afinidade === null) {
-      setErroNovo('Escolha um alvo e uma afinidade de 1 a 10.');
+      setErroNovo('Escolha um personagem da lista e uma afinidade de 1 a 10.');
       return;
     }
     setErroNovo(null);
@@ -329,10 +332,16 @@ export function AbaRelacoesFicha({
         />
       )}
       {relacoes.length > 0 && (
-        <ul className="aba-relacoes__lista">
-          {relacoes.map((relacao) => (
+        <ListaPaginada
+          itens={relacoes.map((relacao) => ({ ...relacao, nome: relacao.alvoNome }))}
+          chave={(relacao) => relacao.id}
+          estado={lista}
+          onMudar={setLista}
+          nome={{ um: 'relação', varios: 'relações' }}
+          // Numa ficha com poucas relações, o campo só ocuparia espaço.
+          buscaAcimaDe={8}
+          renderizarItem={(relacao) => (
             <LinhaRelacao
-              key={relacao.id}
               relacao={relacao}
               podeEditar={podeEditar}
               mostrarAmeaca={!meusPcs.has(relacao.alvoId)}
@@ -349,22 +358,23 @@ export function AbaRelacoesFicha({
               }
               onMudou={recarregar}
             />
-          ))}
-        </ul>
+          )}
+        />
       )}
       {podeEditar && (
         <form className="relacao-nova" onSubmit={(evento) => void handleAdicionar(evento)}>
-          <label className="campo">
-            <span>Relacionar com</span>
-            <select value={alvoNovo} onChange={(evento) => setAlvoNovo(evento.target.value)} required>
-              <option value="">Escolher...</option>
-              {alvosDisponiveis.map((alvo) => (
-                <option key={alvo.id} value={alvo.id}>
-                  {alvo.nome} ({alvo.tipo === 'NPC' ? 'NPC' : alvo.ativo ? 'PC' : 'PC, morto'})
-                </option>
-              ))}
-            </select>
-          </label>
+          <SeletorPersonagem
+            rotulo="Relacionar com"
+            opcoes={alvosDisponiveis.map((alvo) => ({
+              id: alvo.id,
+              nome: alvo.nome,
+              tipo: alvo.tipo,
+              detalhe: alvo.tipo === 'PC' && !alvo.ativo ? 'morto' : undefined,
+            }))}
+            valor={alvoNovo}
+            onMudar={setAlvoNovo}
+            obrigatorio
+          />
           <label className="campo">
             <span>Afinidade</span>
             <select value={afinidadeNova} onChange={(evento) => setAfinidadeNova(evento.target.value)}>

@@ -14,6 +14,7 @@ export function Paginacao({
     <nav className="paginacao" aria-label="Paginação">
       <button
         type="button"
+        className="botao--secundario botao--pequeno"
         disabled={pagina === 1}
         onClick={() => aoMudar(pagina - 1)}
       >
@@ -22,6 +23,7 @@ export function Paginacao({
       <span>Página {pagina} de {totalPaginas}</span>
       <button
         type="button"
+        className="botao--secundario botao--pequeno"
         disabled={pagina === totalPaginas}
         onClick={() => aoMudar(pagina + 1)}
       >

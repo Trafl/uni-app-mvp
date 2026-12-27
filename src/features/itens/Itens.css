@@ -45,9 +45,17 @@
   font-weight: 400;
 }
 
-.acoes-item--aberto select {
-  width: auto;
-  min-width: 140px;
+/* Escolha do destino: uma linha só dela, com espaço para digitar o nome. */
+.acoes-item--aberto:has(> .seletor-personagem) {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-3);
+  margin-left: 0;
+}
+
+.acoes-item--aberto > .seletor-personagem {
+  flex: 1 1 220px;
+  max-width: 360px;
 }
 
 .item-inativo {

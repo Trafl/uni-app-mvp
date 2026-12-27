@@ -521,6 +521,21 @@ button:disabled {
   gap: 14px;
 }
 
+/* Contas cadastradas, embaixo do cadastro (F17.8). */
+.contas-cadastradas {
+  max-width: 520px;
+  margin-top: var(--espaco-6);
+}
+
+.contas-cadastradas__conta {
+  margin: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--redondo-borda);
+  border-radius: var(--redondo-raio);
+  background: var(--redondo-fundo);
+  overflow-wrap: anywhere;
+}
+
 .seletor-imagens__abas {
   display: flex;
   flex-wrap: wrap;
@@ -1214,14 +1229,8 @@ img.imagem-ficha--retrato {
 }
 
 .ameaca-seletor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 10px;
-}
-
-.ameaca-seletor select {
-  width: auto;
+  max-width: 420px;
+  margin: 0 0 var(--espaco-3);
 }
 
 .editor-cabecalho {

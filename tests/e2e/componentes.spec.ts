@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 // UI.3 — componentes de seção (src/ui): navegação por teclado, atributos aria e
@@ -105,6 +106,86 @@ test('diálogo de confirmação: foco preso e devolvido, Esc fecha e o erro fica
   await apagar.click();
   await expect(dialogo).toHaveCount(0);
   await expect(gatilho).toBeFocused();
+});
+
+test('seletor de personagem: digitar, setas, Enter e Esc, com a lista por cima do resto', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirAmostra(page);
+  const amostra = page.locator('[data-amostra="seletor"]');
+  const campo = amostra.getByRole('combobox', { name: 'Ligar a' });
+  const opcoes = amostra.getByRole('option');
+  const escolhido = amostra.getByText(/^Escolhido:/);
+
+  // O foco sozinho não abre; a seta abre e marca a primeira.
+  await campo.focus();
+  await expect(campo).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('ArrowDown');
+  await expect(campo).toHaveAttribute('aria-expanded', 'true');
+  await expect(opcoes).toHaveCount(5);
+  await expect(opcoes.first()).toHaveAttribute('aria-selected', 'true');
+  await expect(campo).toHaveAttribute('aria-activedescendant', (await opcoes.first().getAttribute('id'))!);
+  await expect(campo).toHaveAttribute('aria-controls', (await amostra.getByRole('listbox').getAttribute('id'))!);
+  await expect(amostra.getByRole('status')).toHaveText('5 na lista. Mais 2: continue digitando.');
+  const axe = await new AxeBuilder({ page }).include('[data-amostra="seletor"]').analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
+
+  // Digitar reduz a lista, sem empurrar o botão de baixo.
+  await page.keyboard.press('Escape');
+  await expect(opcoes).toHaveCount(0);
+  const botao = amostra.getByRole('button', { name: 'Limpar escolha' });
+  const antes = await botao.boundingBox();
+  await page.keyboard.type('irma');
+  await expect(opcoes).toHaveText(['Irmã Calla NPC · ligado a Lyra']);
+  expect(await botao.boundingBox()).toEqual(antes);
+
+  // Com um resultado só, o Enter escolhe.
+  await page.keyboard.press('Enter');
+  await expect(campo).toHaveValue('Irmã Calla');
+  await expect(escolhido).toHaveText('Escolhido: calla');
+  await expect(opcoes).toHaveCount(0);
+  await expect(campo).toBeFocused();
+
+  // Tocar de novo mostra todos; mudar o texto desfaz a escolha.
+  await campo.click();
+  await expect(opcoes).toHaveCount(5);
+  await page.keyboard.type('zzz');
+  await expect(escolhido).toHaveText('Escolhido: ninguém');
+  await expect(amostra.getByRole('status')).toHaveText('Nenhum personagem encontrado.');
+
+  // Setas e Enter; depois o toque.
+  await campo.fill('ca');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(escolhido).toHaveText('Escolhido: calla');
+  await campo.fill('cad');
+  await opcoes.filter({ hasText: 'Cadmo' }).click();
+  await expect(escolhido).toHaveText('Escolhido: cadmo');
+  await expect(campo).toHaveValue('Cadmo');
+
+  // Quem usa a peça pode limpar, e sair do campo fecha a lista.
+  await botao.click();
+  await expect(campo).toHaveValue('');
+  await campo.click();
+  await expect(opcoes).toHaveCount(5);
+  await page.keyboard.press('Tab');
+  await expect(opcoes).toHaveCount(0);
+});
+
+test('lista com busca: contagem, texto extra e filtros em pílulas', async ({ page }) => {
+  await abrirAmostra(page);
+  const lista = page.locator('[data-amostra="lista"]');
+  const itens = lista.getByRole('listitem');
+  const contagem = lista.locator('.lista-paginada__contagem');
+  await expect(contagem).toHaveText('7 personagens');
+  await lista.getByLabel('Buscar por nome').fill('lyra');
+  await expect(contagem).toHaveText('2 de 7');
+  await lista.getByRole('button', { name: 'NPCs', exact: true }).click();
+  await expect(lista.getByRole('button', { name: 'NPCs', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(itens).toHaveText(['Irmã Calla']);
+  await expect(contagem).toHaveText('1 de 7');
 });
 
 test('seção expansível: Enter e Espaço recolhem e expandem, com aria-expanded', async ({ page }) => {

@@ -6,6 +6,7 @@ import {
   fraseAvisoTransferencia,
   topicoTransferencia,
 } from '../fichas/avisos';
+import { SeletorPersonagem } from '../../ui/SeletorPersonagem';
 import {
   entregarItem,
   listarDestinosEntrega,
@@ -133,19 +134,15 @@ export function AcoesItemFicha({
 
   return (
     <span className="acoes-item acoes-item--aberto">
-      <select
-        aria-label={`Destino para ${ROTULOS[modo].acao.toLowerCase()}`}
-        value={destino}
-        onChange={(evento) => setDestino(evento.target.value)}
-      >
-        <option value="">{modo === 'entregar' ? 'Escolher PC ou NPC...' : 'Escolher PC...'}</option>
-        {(pcs ?? []).map((pc) => (
-          <option key={pc.id} value={pc.id}>
-            {pc.nome}
-            {pc.tipo === 'NPC' ? ' (NPC)' : ''}
-          </option>
-        ))}
-      </select>
+      <SeletorPersonagem
+        rotulo={`Destino para ${ROTULOS[modo].acao.toLowerCase()}`}
+        rotuloOculto
+        dica={modo === 'entregar' ? 'Nome do PC ou NPC' : 'Nome do PC'}
+        opcoes={(pcs ?? []).map((pc) => ({ id: pc.id, nome: pc.nome, tipo: pc.tipo ?? 'PC' }))}
+        desabilitado={pcs === null}
+        valor={destino}
+        onMudar={setDestino}
+      />
       <button
         type="button"
         className="botao--primario botao--pequeno"

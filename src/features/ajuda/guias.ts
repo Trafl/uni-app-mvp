@@ -6,7 +6,8 @@ export const GUIA_ABAS = {
   // ---- mestre ----
   jogadores:
     'Cadastre aqui o e-mail Google de cada jogador. Quem não estiver ' +
-    'cadastrado não entra no app. Use "Biblioteca de imagens" no topo ' +
+    'cadastrado não entra no app. Embaixo ficam as contas já cadastradas, ' +
+    'com busca pelo e-mail. Use "Biblioteca de imagens" no topo ' +
     'para gerenciar as imagens da campanha.',
   fichas:
     'Gerencie as fichas de PC e NPC: crie, arquive e abra cada ficha. ' +
@@ -14,7 +15,8 @@ export const GUIA_ABAS = {
     'anotações e libera partes dela para os jogadores.',
   npcs:
     'Cadastre e edite os NPCs da mesa. Use o painel de liberação para ' +
-    'mostrar um NPC (ou partes dele) para um jogador específico.',
+    'mostrar um NPC (ou partes dele) para um jogador específico. ' +
+    'Os filtros separam os liberados dos não liberados.',
   armazem:
     'O armazém guarda os itens da campanha. Cadastre itens aqui e ' +
     'distribua-os para as fichas pela aba Itens de cada personagem. ' +
@@ -49,7 +51,8 @@ export const GUIA_ABAS = {
   'conhecimentos-jogador':
     'Sua aba Lore: conhecimentos que você anotou e os documentos da lore que o mestre liberou para a sua ficha.',
   'relacoes-jogador':
-    'Relações do personagem com NPCs e outros PCs liberados.',
+    'Relações do personagem com NPCs e outros PCs liberados. Para criar ' +
+    'uma, digite parte do nome em "Relacionar com" e escolha na lista.',
   'anotacoes-jogador':
     'Anotações livres do jogador sobre o personagem e a aventura.',
   'npcs-jogador':

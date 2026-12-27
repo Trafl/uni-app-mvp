@@ -1,52 +1,109 @@
-import { useState, type ReactNode } from 'react';
-import { filtrarPorNome, obterPagina, type ItemComNome } from './paginacaoLista';
+import type { ReactNode } from 'react';
+import {
+  filtrarPorNome,
+  normalizar,
+  obterPagina,
+  textoContagem,
+  type ItemComNome,
+  type NomeDaLista,
+} from './paginacaoLista';
+import { Paginacao } from './Paginacao';
 import { Estado } from '../ui/Estado';
 import './ListaPaginada.css';
+
+/** Busca, página e filtro. Ficam com quem usa a lista, e não dentro dela: a
+ * lista sai da tela quando uma ficha abre, e na volta tudo continua igual. */
+export type EstadoLista = {
+  busca: string;
+  pagina: number;
+  /** Id do filtro escolhido; vazio = o primeiro. */
+  filtro: string;
+};
+
+export const LISTA_INICIAL: EstadoLista = { busca: '', pagina: 1, filtro: '' };
+
+export type FiltroLista<T> = {
+  id: string;
+  rotulo: string;
+  /** Sem isto, o filtro mostra todos. */
+  aceita?: (item: T) => boolean;
+};
 
 type Props<T extends ItemComNome> = {
   itens: readonly T[];
   chave: (item: T) => string;
   renderizarItem: (item: T) => ReactNode;
+  estado: EstadoLista;
+  onMudar: (estado: EstadoLista) => void;
+  /** Nome do que a lista mostra, para a contagem. */
+  nome: NomeDaLista;
+  rotuloBusca?: string;
+  /** Outro texto em que a busca procura, além do nome. */
+  textoExtra?: (item: T) => string | null | undefined;
+  /** Pílulas de filtro; a primeira é a que vale no começo. */
+  filtros?: readonly FiltroLista<T>[];
+  /** O campo de busca só aparece com mais itens do que isto. */
+  buscaAcimaDe?: number;
   /** Texto da lista sem nenhum item (sem busca). */
   mensagemVazia?: string;
-  /** Texto da busca que não achou nada. */
+  /** Texto da busca ou do filtro que não achou nada. */
   mensagemSemResultado?: string;
-  /** Busca guardada por quem usa a lista (ex.: uma só para duas abas). */
-  busca?: string;
-  onMudarBusca?: (busca: string) => void;
 };
 
 export function ListaPaginada<T extends ItemComNome>({
   itens,
   chave,
   renderizarItem,
+  estado,
+  onMudar,
+  nome,
+  rotuloBusca = 'Buscar por nome',
+  textoExtra,
+  filtros = [],
+  buscaAcimaDe = 0,
   mensagemVazia = 'Nenhum item cadastrado.',
   mensagemSemResultado = 'Nenhum resultado encontrado.',
-  busca: buscaDeFora,
-  onMudarBusca,
 }: Props<T>) {
-  const [buscaPropria, setBuscaPropria] = useState('');
-  const busca = buscaDeFora ?? buscaPropria;
-  const [pagina, setPagina] = useState(1);
-  const filtrados = filtrarPorNome(itens, busca);
-  const resultado = obterPagina(filtrados, pagina);
-
-  function alterarBusca(valor: string) {
-    setBuscaPropria(valor);
-    onMudarBusca?.(valor);
-    setPagina(1);
-  }
+  const { busca } = estado;
+  const filtro = filtros.find((opcao) => opcao.id === estado.filtro) ?? filtros[0];
+  const aceita = filtro?.aceita;
+  const filtrados = filtrarPorNome(aceita ? itens.filter(aceita) : itens, busca, textoExtra);
+  const resultado = obterPagina(filtrados, estado.pagina);
+  const reduzida = normalizar(busca) !== '' || aceita !== undefined;
+  // Com algo digitado o campo fica, mesmo que a lista encolha: sem ele não
+  // haveria como desfazer a busca.
+  const comBusca = buscaAcimaDe === 0 || itens.length > buscaAcimaDe || busca !== '';
 
   return (
     <section className="lista-paginada">
-      <label className="campo lista-paginada__busca">
-        <span>Buscar por nome</span>
-        <input
-          type="search"
-          value={busca}
-          onChange={(evento) => alterarBusca(evento.target.value)}
-        />
-      </label>
+      {comBusca && (
+        <label className="campo lista-paginada__busca">
+          <span>{rotuloBusca}</span>
+          <input
+            type="search"
+            value={busca}
+            onChange={(evento) => onMudar({ ...estado, busca: evento.target.value, pagina: 1 })}
+          />
+        </label>
+      )}
+      {filtros.length > 0 && (
+        <div className="lista-paginada__filtros" role="group" aria-label="Mostrar">
+          {filtros.map((opcao) => (
+            <button
+              key={opcao.id}
+              type="button"
+              className="lista-paginada__filtro"
+              aria-pressed={opcao === filtro}
+              onClick={() => onMudar({ ...estado, filtro: opcao.id, pagina: 1 })}
+            >
+              {opcao.rotulo}
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="lista-paginada__contagem" aria-live="polite">
+        {itens.length > 0 && textoContagem(filtrados.length, itens.length, reduzida, nome)}
+      </p>
       {resultado.itens.length > 0 ? (
         <ul className="lista-paginada__lista">
           {resultado.itens.map((item) => (
@@ -58,25 +115,14 @@ export function ListaPaginada<T extends ItemComNome>({
           tipo="vazio"
           titulo=""
           tamanho="pequeno"
-          mensagem={busca && itens.length > 0 ? mensagemSemResultado : mensagemVazia}
+          mensagem={itens.length > 0 ? mensagemSemResultado : mensagemVazia}
         />
       )}
-      {resultado.totalPaginas > 1 && (
-        <nav className="lista-paginada__paginacao" aria-label="Paginação">
-          <button type="button" className="botao--secundario botao--pequeno" disabled={resultado.pagina === 1} onClick={() => setPagina(resultado.pagina - 1)}>
-            Anterior
-          </button>
-          <span>Página {resultado.pagina} de {resultado.totalPaginas}</span>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            disabled={resultado.pagina === resultado.totalPaginas}
-            onClick={() => setPagina(resultado.pagina + 1)}
-          >
-            Próxima
-          </button>
-        </nav>
-      )}
+      <Paginacao
+        pagina={resultado.pagina}
+        totalPaginas={resultado.totalPaginas}
+        aoMudar={(pagina) => onMudar({ ...estado, pagina })}
+      />
     </section>
   );
 }

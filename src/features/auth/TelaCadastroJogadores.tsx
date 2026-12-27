@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { cadastrarJogador } from './usuariosAutorizados';
+import { ContasCadastradas } from './ContasCadastradas';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } from '../../shared/espacoStorage';
 import { buscarPendenciasAbertas, decidirPendenciaItens, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
@@ -60,6 +61,7 @@ export function TelaCadastroJogadores({
   const [cadastrando, setCadastrando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
+  const [cadastros, setCadastros] = useState(0);
   const [espacoUsado, setEspacoUsado] = useState<number | null>(null);
   const [pendencias, setPendencias] = useState<PendenciaMestre[]>([]);
   const [subAbaFichas, setSubAbaFichas] = useState<SubAbaFichas>('fichas-pcs');
@@ -112,6 +114,7 @@ export function TelaCadastroJogadores({
     try {
       const emailCadastrado = await cadastrarJogador(emailCampo);
       setEmailCampo('');
+      setCadastros((total) => total + 1);
       setSucesso(`${emailCadastrado} cadastrado como jogador. A pessoa já pode entrar com essa conta Google.`);
     } catch (falha: unknown) {
       setErro(falha instanceof Error ? falha.message : String(falha));
@@ -229,27 +232,30 @@ export function TelaCadastroJogadores({
       // "Contas": cadastro dos e-mails dos jogadores (não confundir com a aba PCs).
       rotulo: 'Contas',
       conteudo: (
-        <section className="cadastro-jogadores">
-          <p>Informe o e-mail usado na conta Google. O papel será Jogador.</p>
-          <form onSubmit={handleCadastrar}>
-            <label className="campo" htmlFor="email-jogador">
-              <span>E-mail do jogador</span>
-              <input
-                id="email-jogador"
-                type="email"
-                autoComplete="email"
-                required
-                value={emailCampo}
-                onChange={(evento) => setEmailCampo(evento.target.value)}
-              />
-            </label>
-            <button className="botao--primario" type="submit" disabled={cadastrando}>
-              {cadastrando ? 'Cadastrando...' : 'Cadastrar jogador'}
-            </button>
-            {erro && <p role="alert">{erro}</p>}
-            {sucesso && <p role="status">{sucesso}</p>}
-          </form>
-        </section>
+        <>
+          <section className="cadastro-jogadores">
+            <p>Informe o e-mail usado na conta Google. O papel será Jogador.</p>
+            <form onSubmit={handleCadastrar}>
+              <label className="campo" htmlFor="email-jogador">
+                <span>E-mail do jogador</span>
+                <input
+                  id="email-jogador"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={emailCampo}
+                  onChange={(evento) => setEmailCampo(evento.target.value)}
+                />
+              </label>
+              <button className="botao--primario" type="submit" disabled={cadastrando}>
+                {cadastrando ? 'Cadastrando...' : 'Cadastrar jogador'}
+              </button>
+              {erro && <p role="alert">{erro}</p>}
+              {sucesso && <p role="status">{sucesso}</p>}
+            </form>
+          </section>
+          <ContasCadastradas recarga={cadastros} />
+        </>
       ),
     },
   ];

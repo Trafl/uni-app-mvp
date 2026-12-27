@@ -22,11 +22,47 @@
   min-width: 0;
 }
 
-.lista-paginada__paginacao {
+/* Sem margem própria: o espaço vem do gap da lista. */
+.lista-paginada__contagem {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.lista-paginada__contagem:empty {
+  display: none;
+}
+
+.lista-paginada__filtros {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-3);
+  gap: var(--espaco-2);
+}
+
+.lista-paginada__filtro {
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-3);
+  border-radius: 22px;
+  color: var(--texto-suave);
+  background: transparent;
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+
+.lista-paginada__filtro[aria-pressed='true'],
+.lista-paginada__filtro[aria-pressed='true']:hover {
+  border-color: var(--lua-300);
+  color: var(--texto);
+  background: rgba(139, 108, 255, 0.26);
+}
+
+.lista-paginada .paginacao {
+  justify-content: space-between;
+  margin-top: 0;
   color: var(--texto-suave);
   font-size: var(--texto-pequeno);
+}
+
+.lista-paginada .paginacao button {
+  min-height: var(--alvo-toque);
 }
