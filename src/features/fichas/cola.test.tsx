@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ConteudoCalculos } from './Calculos';
-import { montarVisaoCalculo, type BonusFicha, type EfeitoEquipamento, type FichaSistema } from './calculo';
-import { fichaZerada, montarCola, type AmeacaCola, type FichaCola } from './cola';
+import { formatarBonus, montarVisaoCalculo, type BonusFicha, type EfeitoEquipamento, type FichaSistema } from './calculo';
+import { fichaZerada, montarCola, type AmeacaCola, type FichaCola, type LinhaConta } from './cola';
+import { textoOrigem } from './OrigensBonus';
 import { CODIGOS_ATRIBUTO, FATOR_NIVEL, MULTIPLICADOR, type CodigoAtributo } from './regras/tabelas';
 import type { MaestriaEntrada } from './regras/tipos';
 
@@ -53,13 +54,16 @@ function regra(dados: FichaCola | null, titulo: string) {
     .flatMap((s) => s.regras)
     .find((r) => r.titulo === titulo)!;
 }
-const conta = (dados: FichaCola | null, titulo: string) => regra(dados, titulo).conta;
+// A linha como se lê, com cada pílula entre colchetes.
+const lida = ({ inicio, campo, parcelas = [], fim }: LinhaConta) =>
+  [inicio, ...parcelas.map((p) => `[${formatarBonus(campo ?? '', p.quantia)} ${textoOrigem(p)}]`), fim].filter(Boolean).join(' ');
+const conta = (dados: FichaCola | null, titulo: string) => regra(dados, titulo).conta.map(lida);
 
 // As duas fichas conferidas com o mestre (spec 5.11).
 const trafal: Opcoes = {
   sistema: { nivel: 127, resets: 1, hp_base: 32000, nivel_energetico: 1, categoria_energia: 'A' },
   pontos: { FOR: 435, CON: 530, DES: 620, AGI: 603, INT: 124, VON: 181, PER: 374, CAR: 57 },
-  maestrias: [{ atributo: 'AGI', acoesExtras: 1 }, { atributo: 'AGI' }, { atributo: 'DES' }],
+  maestrias: [{ atributo: 'AGI', acoesExtras: 1, nome: 'Passo leve' }, { atributo: 'AGI' }, { atributo: 'DES' }],
 };
 const luca: Opcoes = {
   sistema: {
@@ -121,7 +125,7 @@ describe('Nesta ficha', () => {
     expect(conta(f, 'Carga')).toEqual(['75 kg × 4 (FOR 435) = 300 kg']);
     expect(conta(f, 'Redução mágica')).toEqual(['0,5% × 1 (média de INT 124 e VON 181: 152,5) = 0,5%']);
     expect(conta(f, 'Ações rápidas')).toEqual(['1 × 3 (DES 620) = 3']);
-    expect(conta(f, 'Ações por turno')).toEqual(['2 (AGI D6) + 1 (maestrias de AGI) = 3']);
+    expect(conta(f, 'Ações por turno')).toEqual(['2 (AGI D6) [+1 de Passo leve] = 3']);
     expect(conta(f, 'Bônus efetivo')).toContain('AGI 603, D6: ×200, +2');
     expect(conta(f, 'Bônus efetivo')).toContain('FOR 435, D6: ×200, sem maestria, o +2 não vale');
     expect(conta(f, 'Poder total')).toEqual(['435 + 530 + 620 + 603 + 124 + 181 + 374 + 57 = 2.924']);
@@ -159,15 +163,18 @@ describe('Nesta ficha', () => {
       bonus: [{ campo: 'estamina', valor: 350, nota: 'Anel do Vigor' }, { campo: 'hp', valor: -100, nota: '' }],
     });
     expect(conta(f, 'Vida máxima')).toEqual([
-      '32.000 de base + 200 × 126 níveis + 500 × 5 (CON 530) + 1.000 × 1 reset − 100 (bônus manual) = 60.600',
+      '32.000 de base + 200 × 126 níveis + 500 × 5 (CON 530) + 1.000 × 1 reset = 60.700 [−100 de bônus manual] = 60.600',
       'A CON do atributo é 830, e só 530 entram aqui: o resto vem de efeito sem a marca.',
     ]);
     expect(conta(f, 'Estamina máxima')[0]).toBe(
-      '600 de base + 8 × 530 de CON + 500 × 1 reset + 350 (Anel do Vigor) = 5.690',
+      '600 de base + 8 × 530 de CON + 500 × 1 reset = 5.340 [+350 de Anel do Vigor] = 5.690',
     );
-    expect(conta(f, 'Redução física')).toEqual(['0,5% × 8 (CON 830) = 4,0%']);
-    expect(conta(f, 'Equipamento ativo')).toEqual(['CON: 530 + 300 (Anel) = 830', 'Velocidade: + 1,5 m/s (Botas)']);
-    expect(conta(f, 'Bônus manual')).toEqual(['HP máximo: − 100 (bônus manual)', 'Estamina máxima: + 350 (Anel do Vigor)']);
+    expect(conta(f, 'Redução física')).toEqual(['0,5% × 5 (CON 530) = 2,5% [+1,5% pela CON de Anel] = 4,0%']);
+    expect(conta(f, 'Equipamento ativo')).toEqual(['CON: 530 [+300 de Anel] = 830', 'Velocidade: [+1,5 m/s de Botas]']);
+    const html = renderToStaticMarkup(<ConteudoCalculos ficha={f} />);
+    expect(html).toContain('De onde vem o bônus de Estamina máxima');
+    expect(html.match(/class="parcela(?: |")/g)!.length).toBeGreaterThan(6);
+    expect(conta(f, 'Bônus manual')).toEqual(['HP máximo: [−100 de bônus manual]', 'Estamina máxima: [+350 de Anel do Vigor]']);
   });
 
   it('compara a ameaça com o PC de referência', () => {

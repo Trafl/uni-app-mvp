@@ -216,6 +216,12 @@ def icones():
     # Botão "Cálculos" da ficha (F17.7): uma calculadora, com visor e teclas.
     teclas = [rect(x, y, x + 2, y + 2) for x in (7, 11, 15) for y in (11, 14, 17)]
     f["Cálculos"] = (menos(rect(4, 2, 20, 22), rect(7, 5, 17, 8), *teclas), "sol")
+    # Origem dos valores a mais na ficha (F17.11): maestria é uma espada com uma
+    # estrela; bônus manual, um lápis com o sinal de mais.
+    f["Maestria"] = (uniao(espada(True), estrela4(6.5, 6.5, 6.5, 2.4)), "lua")
+    f["Bônus manual"] = (uniao(barra(8, 17, 19, 6, 5.6),
+                               poli([(4.6, 14.4), (10.4, 20.2), (2.4, 22.2)]),
+                               rect(1, 5, 11, 9), rect(4, 2, 8, 12)), "lua")
     return f
 
 

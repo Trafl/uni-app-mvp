@@ -1,5 +1,5 @@
 import { MarkdownTexto } from '../texto/MarkdownTexto';
-import { formatarInteiro, formatarPassivo, ROTULOS_BONUS, valorAtual, type VisaoCalculo } from './calculo';
+import { formatarInteiro, ROTULOS_BONUS, valorAtual, type VisaoCalculo } from './calculo';
 import type { BonusFicha, FichaSistema } from './calculo';
 import { EstrelasReset } from './EstrelasReset';
 import {
@@ -12,9 +12,8 @@ import {
   type PericiaFicha,
 } from './maestriasPericias';
 import { CAMINHOS_ENERGETICOS } from './maestriasPericias';
+import { TabelaPassivos } from './TabelaPassivos';
 import './Personagens.css';
-
-const fmt = formatarPassivo;
 
 function atualOuMaximo(atual: number | null, maximo: number | null): string {
   return formatarInteiro(maximo === null ? atual : valorAtual(atual, maximo));
@@ -80,30 +79,7 @@ export function PassivosNpc({ visao }: { visao: VisaoCalculo }) {
   return (
     <section className="ficha-npc-leitura__secao">
       <h2>Passivos</h2>
-      <table className="tabela-passivos" tabIndex={0} aria-label="Passivos">
-        <thead>
-          <tr>
-            <th>Campo</th>
-            <th>Calculado</th>
-            <th>Bônus</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Poder total</td>
-            <td colSpan={3}>{formatarInteiro(visao.passivos.poderTotal)}</td>
-          </tr>
-          {visao.linhas.map((linha) => (
-            <tr key={linha.campo}>
-              <td>{linha.rotulo}</td>
-              <td>{fmt(linha.campo, linha.calculado)}</td>
-              <td>{linha.bonus === 0 ? '—' : fmt(linha.campo, linha.bonus)}</td>
-              <td>{fmt(linha.campo, linha.total)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <TabelaPassivos visao={visao} />
     </section>
   );
 }

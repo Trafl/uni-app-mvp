@@ -31,6 +31,8 @@ IDS = {
     "Caveira": "caveira",
     "Familiares": "familiares",
     "Cálculos": "calculos",
+    "Maestria": "maestria",
+    "Bônus manual": "bonus-manual",
 }
 
 

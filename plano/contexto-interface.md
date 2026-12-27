@@ -43,7 +43,7 @@ import { IconePixel } from '../ui/IconePixel';
 <IconePixel nome="vida" familia="vida" tamanho={24} titulo="Vida" />
 ```
 
-- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), `caveira` (marca de morto, F17.1; sempre com a palavra "Morto", pelo `SeloMorto`), `calculos` (calculadora, no botão "Cálculos" da ficha, F17.7), e os emblemas `sol` e `lua` (grade 48).
+- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), `caveira` (marca de morto, F17.1; sempre com a palavra "Morto", pelo `SeloMorto`), `calculos` (calculadora, no botão "Cálculos" da ficha, F17.7), `maestria` (espada com estrela) e `bonus-manual` (lápis com sinal de mais), os dois das pílulas de origem (F17.11), e os emblemas `sol` e `lua` (grade 48).
 - **Famílias:** `sol`, `lua`, `vida` e `osso` (só da caveira). A escolha de família por item é uma sugestão. Se o dono quiser outra, ele decide.
 - **Emblemas `sol` e `lua`:** para cabeçalho, estado vazio e a barra lateral do desktop (Lunares no alto, Solares no pé). Desde a F14.2 (aprovada pelo dono em 20/12/2026) a regra de uma ilustração por tela caiu: céu, cabeçalho ilustrado da ficha e os emblemas da barra lateral convivem. O modo sóbrio tira todos.
 - **Proibido em telas novas:** emoji como ícone, e os ícones de contorno de `src/ui/icones-nav.svg`. Eles são legado da barra atual e devem sair à medida que cada tela migrar.
@@ -53,7 +53,7 @@ import { IconePixel } from '../ui/IconePixel';
 | Caminho | O que é |
 |---|---|
 | `src/ui/amostra/` | Página de amostra em `/amostra`, em `npm run dev` e no build do E2E (`--mode e2e`), nunca em produção: tokens, contraste, emblemas, ícones e os componentes da UI.3. Testada em `tests/e2e/componentes.spec.ts`. |
-| `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`. Exportados em `src/ui/index.ts`. |
+| `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`, `Parcela`. Exportados em `src/ui/index.ts`. |
 | `src/ui/SeletorPersonagem.tsx` | Campo com busca para escolher um personagem (F17.8). Use em todo lugar em que se escolhe um PC ou NPC; `detalhe` é o texto extra da linha ("morto", "ligado a Lyra"). |
 | `src/shared/ListaPaginada.tsx` | Lista com busca, contagem, filtros em pílulas e páginas de 20 (F17.8). O estado (`LISTA_INICIAL`) fica na aba que usa a lista, para continuar ao abrir uma ficha e voltar. |
 | `src/ui/tokens.*`, `src/ui/pixel.css`, `src/ui/pixelArte.ts` | Tokens, estilo pixel e arte gerada. |
@@ -68,6 +68,8 @@ import { IconePixel } from '../ui/IconePixel';
 | `src/features/fichas/AneisRecursos.tsx`, `AtalhoRecursos.tsx` e `useRecursosFicha.ts` | Anéis e ajuste rápido de Vida, Estamina e PM, com a leitura dos máximos (F17.3). Servem ao cabeçalho e aos cartões; `de` põe o nome do personagem nos rótulos quando há mais de um na tela. |
 | `src/features/fichas/regras/` | As contas do Códice (F17.9, spec 5.11). Os números moram só em `tabelas.ts`; `calculo.ts` junta tudo em `montarVisaoCalculo`. Para mostrar o valor atual de um recurso, use `valorAtual`. |
 | `src/features/fichas/cola.ts` e `Calculos.tsx` | A gaveta "Cálculos", só do mestre (F17.7). `cola.ts` monta o texto das regras e a conta da ficha; os números vêm de `regras/tabelas.ts`, nunca digitados. Regra ou tabela nova entra aqui também: `colaNumeros.test.tsx` falha se um número de `tabelas.ts` não aparecer na cola. `ColaDeMesa.tsx` é a seção "Consulta de mesa". |
+| `src/ui/Parcela.tsx` | A pílula de origem (F17.11): ícone do tipo, valor com sinal e nome. Negativa, perde o ouro. `Parcelas` junta várias, com nome para o leitor de tela. |
+| `src/features/fichas/regras/origens.ts`, `OrigensBonus.tsx` e `TabelaPassivos.tsx` | De onde veio cada valor (F17.11). `montarVisaoCalculo` devolve `parcelas` em cada atributo e campo; calculado + parcelas = total, antes do teto. Todo modificador novo entra como parcela. O tipo `familiar` já existe e espera a F17.10. Origem com nome nulo vira "de equipamento", sem a porcentagem. |
 | `src/ui/Gaveta.tsx` com `modal={false}` | A página atrás continua em uso: rola, recebe cliques, e o Esc só fecha com o foco na gaveta. Quem abre reserva o espaço dela (veja `Calculos.css`). |
 | `src/features/fichas/RegistrarReset.tsx` | Botão e diálogo de reset, no painel Recursos (F17.9). |
 | `scripts/relatorio-codice.ts` e `supabase/conversoes/` | Antes e depois de cada ficha, a partir do backup do app, e a conversão única das bases (F17.9). |

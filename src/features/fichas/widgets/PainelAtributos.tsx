@@ -46,7 +46,7 @@ export function PainelAtributos({ personagemId, tipoPersonagem, papel, onRecarre
         personagemId={personagemId}
         atributos={atributos}
         passivos={visao.passivos}
-        comEquipamento={visao.atributos}
+        totais={visao.atributos}
         onSalvo={(novosAtributos) => {
           setAtributos(novosAtributos);
           onRecarregar?.();

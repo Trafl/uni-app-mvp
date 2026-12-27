@@ -76,7 +76,8 @@ describe('montarVisaoCalculo', () => {
     expect(linha('reducao_fisica')).toMatchObject({ calculado: 25, total: 25 });
     expect(linha('reducao_magica')).toMatchObject({ calculado: 5, total: 5 });
     expect(linha('acoes_rapidas')).toMatchObject({ calculado: 3, total: 3 });
-    expect(linha('acoes_turno')).toMatchObject({ calculado: 3, total: 3 });
+    // A ação extra da maestria vem de fora (F17.11).
+    expect(linha('acoes_turno')).toMatchObject({ calculado: 2, bonus: 1, total: 3 });
   });
 
   it('mostra calculado, bônus e total (Estamina 5.340 + 350 = 5.690)', () => {
@@ -88,7 +89,7 @@ describe('montarVisaoCalculo', () => {
     });
     const est = v.linhas.find((l) => l.campo === 'estamina')!;
     expect(est).toMatchObject({ calculado: 5340, bonus: 350, total: 5690 });
-    expect(est.bonusItens[0].nota).toBe('Anel do Vigor');
+    expect(est.parcelas).toEqual([{ tipo: 'manual', nome: 'Anel do Vigor', quantia: 350 }]);
   });
 
   it('cada classe só tem teto na própria redução: 60% e 40%', () => {

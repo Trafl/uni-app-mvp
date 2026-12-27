@@ -12,9 +12,10 @@ import {
   formatarInteiro,
   montarVisaoCalculo,
 } from './calculo';
-import { montarCola, type AmeacaCola, type FichaCola } from './cola';
+import { montarCola, type AmeacaCola, type FichaCola, type LinhaConta } from './cola';
 import { ColaDeMesa } from './ColaDeMesa';
 import { faixaParaNivelAmeaca } from './faixaAmeaca';
+import { OrigensBonus } from './OrigensBonus';
 import { CATEGORIAS_ENERGIA, TETO_PM } from './regras/tabelas';
 import { useVersaoItens } from './versaoItens';
 import './Calculos.css';
@@ -141,8 +142,8 @@ export function ConteudoCalculos({ ficha }: { ficha: FichaCola | null }) {
               {regra.conta.length > 0 && (
                 <div className="calculos__conta" role="group" aria-label={`Nesta ficha: ${regra.titulo}`}>
                   <span className="calculos__rotulo">Nesta ficha</span>
-                  {regra.conta.map((linha) => (
-                    <p key={linha}>{linha}</p>
+                  {regra.conta.map((linha, i) => (
+                    <LinhaDaConta key={i} linha={linha} />
                   ))}
                 </div>
               )}
@@ -154,6 +155,18 @@ export function ConteudoCalculos({ ficha }: { ficha: FichaCola | null }) {
       <Secao titulo="Consulta de mesa" nivelTitulo={3} variante="borda" tamanho="fluido" recolhivel>
         <ColaDeMesa />
       </Secao>
+    </div>
+  );
+}
+
+function LinhaDaConta({ linha }: { linha: LinhaConta }) {
+  const { inicio, de, campo, parcelas, fim } = linha;
+  if (!de || !parcelas) return <p>{inicio}</p>;
+  return (
+    <div className="calculos__linha">
+      <p>{inicio}</p>
+      <OrigensBonus de={de} parcelas={parcelas} campo={campo} />
+      {fim && <p>{fim}</p>}
     </div>
   );
 }

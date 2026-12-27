@@ -101,12 +101,12 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
 
     const passivos = jogador.getByRole('list', { name: 'Passivos' });
     const hp = passivos.locator('.passivo-cartao--hp');
-    await expect(hp).toContainText('de equipamento');
-    await expect(hp).toContainText(nome);
+    await expect(hp).toContainText('de bônus');
+    await expect(hp).toContainText(`(10%) de ${nome}`);
     const con = jogador
       .locator('.atributo-card')
       .filter({ has: jogador.locator('.atributo-card__codigo', { hasText: /^CON$/ }) });
-    await expect(con).toContainText(`+300 ${nome}`);
+    await expect(con).toContainText(`+300 de ${nome}`);
 
     // Na aba Itens, o jogador lê e edita os efeitos do próprio equipamento.
     await irPara(jogador, 'Itens');

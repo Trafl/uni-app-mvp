@@ -17,6 +17,7 @@ import {
 } from './npcsJogador';
 import { CorAmeacaChip } from './CorAmeaca';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { TotalAtributo } from './OrigensBonus';
 import './Personagens.css';
 import { AbaItensFicha, buscarItensFicha, type ItemFicha } from './AbaItensFicha';
 
@@ -123,6 +124,7 @@ export function FichaNpcLeitura({
                       {atributo.valor}
                       {atributo.dado && <small> {atributo.dado}</small>}
                     </p>
+                    <TotalAtributo atributo={dados.visao?.atributos.find((a) => a.codigo === atributo.codigo)} />
                   </div>
                 ))}
               </div>

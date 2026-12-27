@@ -110,16 +110,16 @@ describe('parcelasDoPassivo', () => {
 describe('montarVisaoCalculo com efeitos de equipamento', () => {
   it('sem efeitos, nada muda', () => {
     const { v, linha } = visao([]);
-    expect(linha('hp')).toMatchObject({ calculado: 60700, efeitos: 0, total: 60700 });
-    expect(v.atributos.find((a) => a.codigo === 'CON')).toMatchObject({ base: 530, efeitos: 0, total: 530 });
+    expect(linha('hp')).toMatchObject({ calculado: 60700, bonus: 0, total: 60700 });
+    expect(v.atributos.find((a) => a.codigo === 'CON')).toMatchObject({ base: 530, total: 530, parcelas: [] });
   });
 
   it('+300 CON sem a marca aumenta a redução física, mas não Vida nem Estamina', () => {
     const { v, linha } = visao([ef('CON', 'fixo', 300)]);
     expect(linha('hp')).toMatchObject({ calculado: 60700, total: 60700 });
     expect(linha('estamina')).toMatchObject({ calculado: 5340, total: 5340 });
-    expect(linha('reducao_fisica')).toMatchObject({ calculado: 40, total: 40 }); // 4%
-    expect(v.atributos.find((a) => a.codigo === 'CON')).toMatchObject({ base: 530, efeitos: 300, total: 830 });
+    expect(linha('reducao_fisica')).toMatchObject({ calculado: 25, bonus: 15, total: 40 }); // 4%
+    expect(v.atributos.find((a) => a.codigo === 'CON')).toMatchObject({ base: 530, total: 830 });
   });
 
   it('+300 CON com a marca conta para tudo, mesmo ao lado de outra sem ela', () => {
@@ -142,13 +142,17 @@ describe('montarVisaoCalculo com efeitos de equipamento', () => {
 
   it('+10% de HP é sobre o HP sem equipamento, mesmo com +CON de outro', () => {
     const { linha } = visao([{ ...ef('CON', 'fixo', 300, 'Armadura'), contaRecursos: true }, ef('hp', 'percentual', 10, 'Anel')]);
-    expect(linha('hp')).toMatchObject({ calculado: 62200, efeitos: 6070, bonus: 0, total: 68270 });
-    expect(linha('hp').efeitosItens).toEqual([{ origem: 'Anel', tipo: 'percentual', valor: 10, quantia: 6070 }]);
+    expect(linha('hp')).toMatchObject({ calculado: 60700, bonus: 7570, total: 68270 });
+    expect(linha('hp').parcelas).toEqual([
+      { tipo: 'equipamento', nome: 'Armadura', quantia: 1500, atributos: ['CON'] },
+      { tipo: 'equipamento', nome: 'Anel', quantia: 6070, percentual: 10 },
+    ]);
   });
 
-  it('efeitos e bônus manuais somam separados no mesmo total', () => {
+  it('efeitos e bônus manuais somam juntos, cada um com a sua parcela', () => {
     const { linha } = visao([ef('estamina', 'fixo', 350)], [{ campo: 'estamina', valor: 100 }]);
-    expect(linha('estamina')).toMatchObject({ calculado: 5340, efeitos: 350, bonus: 100, total: 5790 });
+    expect(linha('estamina')).toMatchObject({ calculado: 5340, bonus: 450, total: 5790 });
+    expect(linha('estamina').parcelas.map((p) => [p.tipo, p.quantia])).toEqual([['equipamento', 350], ['manual', 100]]);
   });
 
   it('percentual de atributo muda os passivos dele (AGI +10% → velocidade)', () => {
@@ -159,14 +163,15 @@ describe('montarVisaoCalculo com efeitos de equipamento', () => {
 
   it('redução física da classe Física respeita o teto de 60% com efeitos', () => {
     const { linha } = visao([ef('reducao_fisica', 'fixo', 70)]);
-    expect(linha('reducao_fisica')).toMatchObject({ calculado: 25, efeitos: 700, total: 600 });
+    expect(linha('reducao_fisica')).toMatchObject({ calculado: 25, bonus: 700, total: 600, cortadoEm: 600 });
   });
 
   it('efeitos de dano não entram na ficha', () => {
     const efeitos = [ef('dano', 'percentual', 25, 'Espada'), ef('dano', 'fixo', 1, 'Espada')];
     const { v } = visao(efeitos);
-    expect(v.linhas.every((l) => l.efeitos === 0)).toBe(true);
-    expect(v.atributos.every((a) => a.efeitos === 0)).toBe(true);
+    // Só a ação extra da maestria vem de fora.
+    expect(v.linhas.filter((l) => l.bonus !== 0).map((l) => l.campo)).toEqual(['acoes_turno']);
+    expect(v.atributos.every((a) => a.parcelas.length === 0)).toBe(true);
     expect(efeitosDeDano(efeitos)).toHaveLength(2);
   });
 });
