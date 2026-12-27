@@ -348,19 +348,6 @@
   color: var(--perigo, #ff6b6b);
 }
 
-/* Visually hidden */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* Celular: retrato e nome em cima, anéis em linha, ajuste rápido embaixo. */
 @media (max-width: 767px) {
   .cabecalho-ficha {

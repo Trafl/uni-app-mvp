@@ -43,7 +43,7 @@ import { IconePixel } from '../ui/IconePixel';
 <IconePixel nome="vida" familia="vida" tamanho={24} titulo="Vida" />
 ```
 
-- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), `caveira` (marca de morto, F17.1; sempre com a palavra "Morto", pelo `SeloMorto`), `calculos` (calculadora, no botão "Cálculos" da ficha, F17.7), `maestria` (espada com estrela) e `bonus-manual` (lápis com sinal de mais), os dois das pílulas de origem (F17.11), e os emblemas `sol` e `lua` (grade 48).
+- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), `caveira` (marca de morto, F17.1; sempre com a palavra "Morto", pelo `SeloMorto`), `calculos` (calculadora, no botão "Cálculos" da ficha, F17.7), `maestria` (espada com estrela) e `bonus-manual` (lápis com sinal de mais), os dois das pílulas de origem (F17.11), `estrela-polar` (o mestre e o título do Chat, F18.3; grade 16 e sem contorno, como no modelo aprovado), e os emblemas `sol` e `lua` (grade 48).
 - **Famílias:** `sol`, `lua`, `vida` e `osso` (só da caveira). A escolha de família por item é uma sugestão. Se o dono quiser outra, ele decide.
 - **Emblemas `sol` e `lua`:** para cabeçalho, estado vazio e a barra lateral do desktop (Lunares no alto, Solares no pé). Desde a F14.2 (aprovada pelo dono em 20/12/2026) a regra de uma ilustração por tela caiu: céu, cabeçalho ilustrado da ficha e os emblemas da barra lateral convivem. O modo sóbrio tira todos.
 - **Proibido em telas novas:** emoji como ícone, e os ícones de contorno de `src/ui/icones-nav.svg`. Eles são legado da barra atual e devem sair à medida que cada tela migrar.
@@ -78,6 +78,9 @@ import { IconePixel } from '../ui/IconePixel';
 | `src/features/fichas/regras/divisao.ts`, `divisaoVinculo.ts` e `useMaximosDivisao.ts` | A conta do que é recebido, a frase e a gravação. O banco tira a porcentagem (`divisao_recebida`), mas não sabe o máximo de Vida, Estamina e PM: o app grava o de quem dá, sem o recebido, quando a ficha dele muda. |
 | `src/features/fichas/Coracoes.tsx` | Afinidade de 1 a 10 em corações, com nome para o leitor de tela. |
 | `src/features/fichas/familiares.ts` | Leitura e escrita dos vínculos (spec 5.14). Peça colunas explícitas em `personagens`: `select('*')` é recusado pelo banco. |
+| `src/features/chat/` | Chat da mesa (F18.3). A mensagem leva `autor` (id do personagem ou `mestre`) e o nome, nunca o e-mail: `identidade.ts` diz quem é a pessoa do aparelho. `historico.ts` guarda 2 dias no Dexie; `conversa.ts` separa os dias e junta as mensagens seguidas; `IconeAutor.tsx` é o ícone de quem fala. `OuvinteChat.tsx` fica montado em toda aba: grava, apaga as vencidas e mostra o aviso na tela. |
+| `Toast` de `src/ui/Estado.tsx` com `onAbrir` | O corpo inteiro vira botão, que abre e fecha o aviso (F18.3). Aceita `icone` e `className`. |
+| `.shell--chat` em `src/ui/Shell.css` | No Chat, a tela tem a altura da janela e só a lista de mensagens rola. |
 | `src/ui/DialogoConfirmacao.tsx` | Diálogo de confirmação. Com `formulario`, leva campos: o foco começa no primeiro, e o Enter confirma (F17.3). |
 | `src/features/fichas/regras/` e `calculo.ts` | Cálculo da ficha. **Não mexer nesta fase.** |
 

@@ -2,8 +2,8 @@ import Dexie, { type Table } from 'dexie';
 import type { MensagemChat } from './chat';
 
 // F9.2 — histórico do chat por aparelho (IndexedDB via Dexie). Nada
-// disso vai ao servidor: a tabela `mensagens` do banco é só local.
-// O flag `lida` prepara o contador de não lidas da F9.3.
+// disso vai ao servidor. F18.3: cada mensagem é apagada 2 dias depois de
+// enviada.
 
 export type MensagemChatLocal = MensagemChat & { lida: boolean };
 
@@ -15,12 +15,25 @@ class BancoChat extends Dexie {
     this.version(1).stores({
       mensagens: 'id, em, lida',
     });
+    // F18.3: as mensagens antigas só têm o e-mail de quem enviou. Saem todas
+    // na atualização; venceriam em 2 dias de qualquer jeito.
+    this.version(2)
+      .stores({ mensagens: 'id, em' })
+      .upgrade((transacao) => transacao.table('mensagens').clear());
   }
 }
 
 const banco = new BancoChat();
 
+export const VALIDADE_MS = 2 * 24 * 60 * 60 * 1000;
 const ULTIMAS_CARREGADAS = 200;
+
+/** Mensagem enviada neste instante, ou antes dele, já venceu. */
+export function limiteDoHistorico(agora = Date.now()): string {
+  return new Date(agora - VALIDADE_MS).toISOString();
+}
+
+const validas = () => banco.mensagens.where('em').above(limiteDoHistorico());
 
 // Quantas telas de chat estão abertas agora — mensagem recebida com o
 // chat aberto já nasce lida.
@@ -37,64 +50,52 @@ export function chatEstaAberto(): boolean {
   return chatsAbertos > 0;
 }
 
-// F9.3 — avisa quem exibe o contador de não lidas que o número mudou
-// (mensagem nova gravada ou tudo marcado como lido).
-type OuvinteContador = () => void;
-const ouvintesContador = new Set<OuvinteContador>();
+// Avisa a conversa e o contador de não lidas de que o histórico mudou.
+type OuvinteHistorico = () => void;
+const ouvintes = new Set<OuvinteHistorico>();
 
-export function ouvirMudancaNaoLidas(ouvinte: OuvinteContador): () => void {
-  ouvintesContador.add(ouvinte);
-  return () => ouvintesContador.delete(ouvinte);
-}
-
-function avisarContador(): void {
-  for (const ouvinte of ouvintesContador) ouvinte();
-}
-
-// Ouvintes locais avisados a cada mensagem gravada (a UI aberta no chat
-// acompanha em tempo real sem abrir outro canal).
-type OuvinteMensagem = (mensagem: MensagemChatLocal) => void;
-const ouvintes = new Set<OuvinteMensagem>();
-
-export function ouvirMensagensChat(ouvinte: OuvinteMensagem): () => void {
+export function ouvirHistoricoChat(ouvinte: OuvinteHistorico): () => void {
   ouvintes.add(ouvinte);
-  return () => ouvintes.delete(ouvinte);
+  return () => {
+    ouvintes.delete(ouvinte);
+  };
 }
 
-function avisar(mensagem: MensagemChatLocal): void {
-  for (const ouvinte of ouvintes) ouvinte(mensagem);
+function avisar(): void {
+  for (const ouvinte of ouvintes) ouvinte();
 }
 
-// Grava (ou atualiza) a mensagem. O id é único por mensagem, então um
-// eco repetido do broadcast não duplica.
-export async function salvarMensagemChat(
-  mensagem: MensagemChat,
-  meuEmail: string,
-): Promise<void> {
-  // Se o chat estiver aberto, a mensagem já é lida na hora.
-  const lida = mensagem.de === meuEmail || chatsAbertos > 0;
-  const local: MensagemChatLocal = { ...mensagem, lida };
-  await banco.mensagens.put(local);
-  avisar(local);
-  avisarContador();
+/** Tira do aparelho o que passou dos 2 dias, lido ou não. */
+export async function apagarVencidas(): Promise<void> {
+  const apagadas = await banco.mensagens.where('em').belowOrEqual(limiteDoHistorico()).delete();
+  if (apagadas > 0) avisar();
+}
+
+// Grava a mensagem. O id é único, então o eco do broadcast não duplica; e o que
+// já estava lido continua lido.
+export async function salvarMensagemChat(mensagem: MensagemChat, propria: boolean): Promise<void> {
+  const lida = propria || chatEstaAberto();
+  await banco.transaction('rw', banco.mensagens, async () => {
+    const guardada = await banco.mensagens.get(mensagem.id);
+    await banco.mensagens.put({ ...mensagem, lida: lida || guardada?.lida === true });
+  });
+  avisar();
 }
 
 export async function carregarHistoricoChat(): Promise<MensagemChatLocal[]> {
-  const todas = await banco.mensagens.orderBy('em').toArray();
-  return todas.slice(-ULTIMAS_CARREGADAS);
+  const ultimas = await validas().reverse().limit(ULTIMAS_CARREGADAS).toArray();
+  return ultimas.reverse();
 }
 
 // F9.3 — conta mensagens recebidas enquanto o chat estava fechado.
 // Filtra em memória: booleano não é chave válida de índice no Dexie.
-export async function contarNaoLidas(meuEmail: string): Promise<number> {
-  const todas = await banco.mensagens.toArray();
-  return todas.filter((m) => !m.lida && m.de !== meuEmail).length;
+export async function contarNaoLidas(): Promise<number> {
+  return validas()
+    .filter((mensagem) => !mensagem.lida)
+    .count();
 }
 
-export async function marcarTudoLido(meuEmail: string): Promise<void> {
-  const naoLidas = (await banco.mensagens.toArray()).filter(
-    (m) => !m.lida && m.de !== meuEmail,
-  );
-  await banco.mensagens.bulkPut(naoLidas.map((m) => ({ ...m, lida: true })));
-  avisarContador();
+export async function marcarTudoLido(): Promise<void> {
+  const mudadas = await banco.mensagens.filter((mensagem) => !mensagem.lida).modify({ lida: true });
+  if (mudadas > 0) avisar();
 }

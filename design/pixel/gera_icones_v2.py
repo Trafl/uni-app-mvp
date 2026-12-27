@@ -36,6 +36,12 @@ def poli(pts):
     return dentro
 
 
+def estrela4(cx, cy, r, q):
+    """Estrela de quatro pontas."""
+    return poli([(cx, cy - r), (cx + q, cy - q), (cx + r, cy), (cx + q, cy + q),
+                 (cx, cy + r), (cx - q, cy + q), (cx - r, cy), (cx - q, cy - q)])
+
+
 def uniao(*fs):
     return lambda x, y: any(f(x, y) for f in fs)
 
@@ -207,9 +213,6 @@ def icones():
                                      rect(13.5, 17.5, 14.5, 21))), "osso")
     # Sub-aba Familiares (F17.3): duas estrelas ligadas por uma órbita. Nunca pata:
     # familiar não é só bicho.
-    def estrela4(cx, cy, r, q):
-        return poli([(cx, cy - r), (cx + q, cy - q), (cx + r, cy), (cx + q, cy + q),
-                     (cx, cy + r), (cx - q, cy + q), (cx - r, cy), (cx - q, cy - q)])
     grande, pequena = estrela4(9.5, 14.5, 7.4, 2.6), estrela4(17.5, 6.5, 5.0, 1.9)
     orbita = menos(circ(9.5, 14.5, 10.7), circ(9.5, 14.5, 9.3), circ(17.5, 6.5, 4.2))
     f["Familiares"] = (com_fio(uniao(grande, pequena), orbita), "sol")
@@ -240,6 +243,32 @@ def caminhos(fn, n):
             for classe in ("o", "b", "s", "h")}
 
 
+def grupos_estrela_polar():
+    """Estrela polar, o ícone do mestre no Chat (F18.3), em grade de 16.
+
+    Tem o desenho do modelo aprovado (design/modelos/gera_arte.py): miolo claro,
+    sem contorno escuro, para brilhar no fundo de noite.
+    """
+    n, c = 16, 8
+    fora = mascara(estrela4(c, c, c - 0.4, n * 0.2), n)
+    miolo = mascara(uniao(estrela4(c, c, c * 0.55, n * 0.12), rect(c - 1, c - 1, c + 1, c + 1)), n)
+    pontos = [(x, y) for y in range(n) for x in range(n) if fora[y][x]]
+    return {"b": [(x, y) for x, y in pontos if not miolo[y][x]],
+            "h": [(x, y) for x, y in pontos if miolo[y][x]]}
+
+
+def caminhos_estrela_polar():
+    grupos = grupos_estrela_polar()
+    return {classe: "".join(f"M{x} {y}h1v1h-1z" for x, y in grupos.get(classe, []))
+            for classe in ("o", "b", "s", "h")}
+
+
+def svg_estrela_polar():
+    camadas = "".join(f'<path class="{classe}" d="{d}"/>'
+                      for classe, d in caminhos_estrela_polar().items() if d)
+    return f'<svg viewBox="0 0 16 16" shape-rendering="crispEdges">{camadas}</svg>'
+
+
 def pagina():
     cartoes = []
     for nome, (fn, familia) in icones().items():
@@ -250,6 +279,7 @@ def pagina():
             f'<figcaption>{html.escape(nome)}</figcaption></figure>')
     emblema_sol = svg_forma(forma_sol(48), 48)
     emblema_lua = svg_forma(forma_lua(48), 48)
+    estrela_polar = svg_estrela_polar()
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -299,6 +329,7 @@ próprios, no estilo dos emblemas de referência, sem cópia das imagens.</p>
 <div class="emblemas">
   <div class="emblema sol">{emblema_sol}<span>Sol (Solares)</span></div>
   <div class="emblema lua">{emblema_lua}<span>Lua (Lunares)</span></div>
+  <div class="emblema sol">{estrela_polar}<span>Estrela polar (o mestre, no Chat)</span></div>
 </div>
 
 <h2>Ícones de interface</h2>

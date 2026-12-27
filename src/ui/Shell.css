@@ -611,6 +611,24 @@
   }
 }
 
+/* Chat (F18.3): a tela tem a altura da janela e só a conversa rola. Em janela
+   muito baixa, o resto rola junto. */
+.shell--chat {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.shell--mobile.shell--chat {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.shell--chat .shell__main {
+  min-height: 0;
+  overflow-y: auto;
+}
+
 /* ===== Reduced motion ===== */
 @media (prefers-reduced-motion: reduce) {
   .shell__sidebar,

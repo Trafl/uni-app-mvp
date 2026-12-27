@@ -60,17 +60,16 @@ function getIcone(destino: Destino): ReactNode {
 
 type Props = {
   papel: Papel;
-  email: string;
   destinoAtual: Destino;
   onNavegar: (destino: Destino) => void;
   children: ReactNode;
 };
 
-export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props) {
+export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
   const [sidebarAberta, setSidebarAberta] = useState(false);
   const [mostraMais, setMostraMais] = useState(false);
   const [larguraTela, setLarguraTela] = useState(typeof window !== 'undefined' ? window.innerWidth : 1280);
-  const naoLidasChat = useNaoLidasChat(email);
+  const naoLidasChat = useNaoLidasChat();
 
   useEffect(() => {
     const handleResize = () => setLarguraTela(window.innerWidth);
@@ -111,6 +110,17 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
     return () => document.removeEventListener('click', handleClickFora);
   }, [mostraMais, isDesktop]);
 
+  const seloChat = naoLidasChat > 0 && (
+    <span
+      className="shell__badge"
+      aria-label={`${naoLidasChat} ${naoLidasChat === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`}
+    >
+      {naoLidasChat > 9 ? '9+' : naoLidasChat}
+    </span>
+  );
+  // No Chat, a conversa ocupa a tela: só a lista de mensagens rola (F18.3).
+  const classeChat = destinoAtual === 'chat' ? ' shell--chat' : '';
+
   const renderItem = (destino: Destino, ativo: boolean, classNameExtra = '') => (
     <button
       key={destino}
@@ -124,17 +134,13 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
         {getIcone(destino)}
       </span>
       <span className="shell__rotulo">{ROTULOS[destino]}</span>
-      {destino === 'chat' && naoLidasChat > 0 && (
-        <span className="shell__badge" aria-label={`${naoLidasChat} mensagens não lidas`}>
-          {naoLidasChat > 9 ? '9+' : naoLidasChat}
-        </span>
-      )}
+      {destino === 'chat' && seloChat}
     </button>
   );
 
   if (isDesktop) {
     return (
-      <div className="shell shell--desktop">
+      <div className={`shell shell--desktop${classeChat}`}>
         <aside
           className={`shell__sidebar ${sidebarAberta ? 'shell__sidebar--aberta' : 'shell__sidebar--fechada'}`}
           aria-label="Navegação principal"
@@ -172,7 +178,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
 
   if (isTablet) {
     return (
-      <div className="shell shell--tablet">
+      <div className={`shell shell--tablet${classeChat}`}>
         <aside className="shell__rail" aria-label="Navegação principal">
           <nav className="shell__nav" aria-label="Destinos principais">
             {destinosPrincipais.map((destino) => renderItem(destino, destinoAtual === destino))}
@@ -217,7 +223,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
 
   // Mobile
   return (
-    <div className="shell shell--mobile">
+    <div className={`shell shell--mobile${classeChat}`}>
       <main className="shell__main" role="main">
         {children}
       </main>
@@ -233,11 +239,7 @@ export function Shell({ papel, email, destinoAtual, onNavegar, children }: Props
           >
             <span className="shell__icone" aria-hidden="true">{getIcone(destino)}</span>
             <span className="shell__rotulo">{ROTULOS[destino]}</span>
-            {destino === 'chat' && naoLidasChat > 0 && (
-              <span className="shell__badge" aria-label={`${naoLidasChat} mensagens não lidas`}>
-                {naoLidasChat > 9 ? '9+' : naoLidasChat}
-              </span>
-            )}
+            {destino === 'chat' && seloChat}
           </button>
         ))}
         <div className="shell__mais-wrapper">

@@ -64,7 +64,7 @@ export function TelaInicialJogador({
   email,
   papel,
   destinoAtual,
-  onNavegar: _onNavegar,
+  onNavegar,
   onSair,
   onAbrirImagens,
   imagemSelecionada,
@@ -116,7 +116,7 @@ export function TelaInicialJogador({
 
     switch (destinoAtual) {
       case 'chat':
-        return <AbaChat email={email} />;
+        return <AbaChat email={email} papel={papel} />;
       case 'sistema':
         return <AbaSistema papel={papel} onSair={onSair} />;
       case 'personagens':
@@ -227,7 +227,12 @@ export function TelaInicialJogador({
 
   return (
     <>
-      <OuvinteChat email={email} />
+      <OuvinteChat
+        email={email}
+        papel={papel}
+        chatNaTela={destinoAtual === 'chat'}
+        onAbrirChat={() => onNavegar('chat')}
+      />
       <div className="ajuda-aba__topo">
         <BotaoAjudaAba guia={GUIA_POR_DESTINO[destinoAtual] ?? 'ficha-jogador'} />
       </div>

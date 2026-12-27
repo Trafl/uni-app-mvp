@@ -669,15 +669,17 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 ### 9.1 Escopo
 - Um único canal de chat para toda a mesa.
 - Sem conversas privadas no MVP.
+- Cada mensagem mostra o nome e o ícone do personagem de quem enviou; o mestre aparece como "Mestre". O e-mail não aparece nem é enviado. O jogador sem personagem vivo aparece com o nome do último, com o selo de morto.
 - Avisos automáticos (transferência de item e afinidade) não vão para o chat. Eles seguem os canais privados das seções 5.4 e 6.4.
 
 ### 9.2 Armazenamento
 - As mensagens **não são gravadas no servidor**. Elas são retransmitidas em tempo real.
 - Cada aparelho guarda o próprio histórico no navegador (IndexedDB).
+- Cada mensagem é apagada do aparelho 2 dias depois de enviada.
 - Quem estiver offline quando a mensagem é enviada não a recebe depois. Isso deve constar no manual.
 
 ### 9.3 Notificações
-- **Com o app aberto:** contador de mensagens não lidas e aviso visual ou sonoro.
+- **Com o app aberto:** contador de mensagens não lidas e aviso visual ou sonoro. Em outra aba, um aviso na tela mostra o nome e o começo da mensagem; tocar nele abre o Chat.
 - **Com o app fechado ou em segundo plano:** notificação push pelo navegador (Chrome, Edge ou Firefox, no computador ou no Android).
   - O iPhone fica fora do escopo do MVP, sem notificação push nem testes no iOS.
   - O conteúdo da mensagem não vai na notificação por padrão. A notificação diz só "Nova mensagem no chat".

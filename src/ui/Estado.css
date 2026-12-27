@@ -350,6 +350,27 @@
   min-width: 0;
 }
 
+/* Corpo inteiro como botão (onAbrir). */
+.toast__abrir {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--espaco-3, 12px);
+  min-width: 0;
+  min-height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toast__abrir:hover:not(:disabled) {
+  background: none;
+}
+
 .toast__titulo {
   display: block;
   font-size: var(--texto-base, 0.875rem);
