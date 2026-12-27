@@ -57,13 +57,13 @@ A barra (no celular, embaixo; no computador, na lateral) tem **Ficha**,
 ## Ficha
 
 Na primeira entrada, sem personagem, você cria a sua ficha só com o
-nome. No topo ficam o nome, o retrato, a facção e as barras de
+nome. No topo ficam o nome, o retrato, a facção, a classe, a raça e as barras de
 **Vida**, **Estamina** e **PM**, com botões para somar ou tirar valor.
 O botão pequeno ao lado do nome troca o ícone e o retrato.
 
 A ficha tem sub-abas:
 
-- **Resumo:** recursos, atributos, passivos (calculados), bônus
+- **Resumo:** recursos (com a **Raça**, texto livre de até 40 letras), atributos, passivos (calculados), bônus
   manuais e energia.
 - **Habilidades:** maestrias, perícias e caminhos.
 - **Itens:** itens e equipamentos da ficha.
@@ -190,7 +190,8 @@ Aba **Fichas > Contas**: cadastre pelo e-mail Google.
 
 Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas, com busca; o
 topo mostra o espaço usado no armazenamento. Crie e edite fichas. Na ficha, a **facção** (Solar
-ou Lunar) aparece como selo no cabeçalho. Em NPCs, controle a
+ou Lunar) aparece como selo no cabeçalho, e a **raça** (texto livre, até 40
+letras) como pílula ao lado da classe. A raça segue a liberação dos atributos. Em NPCs, controle a
 visibilidade de nome, cor de ameaça, atributos, cada seção, anotação,
 imagem e item. O **nível de ameaça** é calculado por ficha contra a
 **Referência de ameaça** (um PC que você escolhe) e pode ser liberado. Ele

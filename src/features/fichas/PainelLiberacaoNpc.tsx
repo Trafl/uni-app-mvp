@@ -235,7 +235,7 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
           ))}
         </fieldset>
       )}
-      <p className="liberacao-npc__dica">Recursos, passivos, energia e bônus seguem a marcação "Atributos". Maestrias e perícias têm marcação própria em cada item.</p>
+      <p className="liberacao-npc__dica">Raça, recursos, passivos, energia e bônus seguem a marcação "Atributos". Maestrias e perícias têm marcação própria em cada item.</p>
       <p className="liberacao-npc__dica">Ícone e retrato são liberados individualmente nos cartões de imagem abaixo.</p>
     </section>
   );

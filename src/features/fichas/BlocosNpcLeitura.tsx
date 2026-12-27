@@ -40,6 +40,12 @@ export function RecursosNpc({ sistema, visao }: { sistema: FichaSistema; visao: 
           <dt>Classe</dt>
           <dd>{sistema.classe_tipo === 'magico' ? 'Mágico' : 'Físico'}</dd>
         </div>
+        {sistema.raca && (
+          <div className="ficha-npc-leitura__campo">
+            <dt>Raça</dt>
+            <dd>{sistema.raca}</dd>
+          </div>
+        )}
         <div className="ficha-npc-leitura__campo">
           <dt>HP</dt>
           <dd>

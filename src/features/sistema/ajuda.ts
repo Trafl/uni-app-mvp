@@ -13,7 +13,7 @@ A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armaz
 Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
 
 ### Fichas
-Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas. Em **PCs**, **Ativas** e **Arquivadas** separam os vivos dos mortos, com uma busca só para as duas. Crie e gerencie fichas de PC e NPC. O nível de ameaça é calculado contra a **Referência de ameaça**, um PC que você escolhe, e aparece como um brasão com 1 a 5 caveiras: Inofensivo, Fraco, Equilibrado, Perigoso ou Letal. O cartão da ficha ganha a cor da faixa.
+Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas. Em **PCs**, **Ativas** e **Arquivadas** separam os vivos dos mortos, com uma busca só para as duas. Crie e gerencie fichas de PC e NPC. O nível de ameaça é calculado contra a **Referência de ameaça**, um PC que você escolhe, e aparece como um brasão com 1 a 5 caveiras: Inofensivo, Fraco, Equilibrado, Perigoso ou Letal. O cartão da ficha ganha a cor da faixa. No painel **Recursos** da ficha, a **Raça** é um texto livre de até 40 letras, que aparece ao lado da classe; o jogador a vê quando os atributos estão liberados.
 
 **Marcar como morto**, dentro da ficha do PC, leva a ficha para **Arquivadas**, com a caveira e a palavra **Morto**, e ela fica só para leitura do jogador. Se o PC tiver itens, o app pergunta na hora: devolver ao armazém ou deixar na ficha. Em **Arquivadas**, **Desarquivar** devolve a ficha ao jogador, se ele não tiver outro PC ativo, e **Apagar** some com ela para sempre: os itens voltam ao armazém, e você confirma digitando o nome do PC.
 
@@ -44,7 +44,7 @@ export const MANUAL_JOGADOR = `## Manual do jogador
 A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Ficha
-Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
+Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). A **Raça** é um texto livre de até 40 letras, no painel **Recursos**, e aparece ao lado da classe. Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
 
 ### Importar sua ficha
 Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o playbook pelo link, mande para uma IA com sua ficha e cole o JSON que ela devolver. Você importa só o seu próprio PC, nunca NPC.

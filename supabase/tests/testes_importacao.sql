@@ -56,7 +56,7 @@ insert into personagens (tipo, nome, dono_email, ativo)
 select as_('imp.mestre@exemplo.com');
 select importar_ficha($j${
   "formato": "unipolaris-ficha", "versao": 1, "tipo": "NPC", "nome": "IMP Vigia do Farol",
-  "sistema": {"classe_tipo": "magico", "faccao": "lunar", "nivel": 12, "resets": 1, "hp_base": 300,
+  "sistema": {"classe_tipo": "magico", "faccao": "lunar", "raca": "Humano", "nivel": 12, "resets": 1, "hp_base": 300,
               "estamina_base": 100, "bonus_sorte": 4, "nivel_energetico": 2, "categoria_energia": "C",
               "teto_pm": 900, "polaridade": "Lunar"},
   "atributos": {"FOR": {"valor": 120, "dado": "D6"}, "INT": {"valor": 340, "dado": "D10", "principal": true},
@@ -81,7 +81,7 @@ select como_postgres();
 
 select check_((select tipo::text = 'NPC' and dono_email is null and not liberado_ao_jogador
                from personagens where nome = 'IMP Vigia do Farol'), 'NPC criado, sem dono e não liberado');
-select check_((select classe_tipo = 'magico' and faccao = 'lunar' and nivel = 12 and resets = 1 and hp_base = 300
+select check_((select classe_tipo = 'magico' and faccao = 'lunar' and raca = 'Humano' and nivel = 12 and resets = 1 and hp_base = 300
                       and bonus_sorte = 4 and categoria_energia = 'C' and teto_pm = 900 and excedente_pm is null
                from ficha_sistema join personagens p on p.id = personagem_id where p.nome = 'IMP Vigia do Farol'),
   'sistema importado; chaves ausentes ficam no padrão');

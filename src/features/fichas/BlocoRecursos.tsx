@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { salvarFichaSistema, type CamposRecursos, type FichaSistema, type VisaoCalculo } from './calculo';
 import { EstrelasReset } from './EstrelasReset';
 import { formatarInteiro } from './calculo';
+import { LIMITE_RACA, normalizarRaca } from './raca';
 
 type Props = {
   personagemId: string;
@@ -25,6 +26,7 @@ type Rascunho = {
   bonusSorte: string;
   pontosReservados: string;
   faccao: string;
+  raca: string;
 };
 
 function inteiroOuNulo(texto: string): number | null {
@@ -46,6 +48,7 @@ function paraRascunho(s: FichaSistema): Rascunho {
     bonusSorte: String(s.bonus_sorte),
     pontosReservados: String(s.pontos_fisicos_reservados),
     faccao: s.faccao ?? '',
+    raca: s.raca ?? '',
   };
 }
 
@@ -89,8 +92,9 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
     if (resets < 0 || resets > 7) return setErro('Resets vão de 0 a 7.');
     if (bonusSorte < 0 || bonusSorte > 6) return setErro('Bônus de Sorte vai de 0 a 6.');
 
-    // A facção (UI.8) é salva com os recursos: quem edita um edita o outro.
-    const campos: Partial<CamposRecursos> & Pick<FichaSistema, 'faccao'> = {
+    // A facção (UI.8) e a raça (F17.4) são salvas com os recursos: quem edita
+    // um edita os outros.
+    const campos: Partial<CamposRecursos> & Pick<FichaSistema, 'faccao' | 'raca'> = {
       nivel,
       resets,
       classe_tipo: rascunho.classeTipo as FichaSistema['classe_tipo'],
@@ -102,6 +106,7 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
       bonus_sorte: bonusSorte,
       pontos_fisicos_reservados: Number.parseInt(rascunho.pontosReservados, 10),
       faccao: rascunho.faccao === 'solar' || rascunho.faccao === 'lunar' ? rascunho.faccao : null,
+      raca: normalizarRaca(rascunho.raca),
     };
     setErro(null);
     setSalvando(true);
@@ -152,6 +157,11 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
             <option value="solar">Solar</option>
             <option value="lunar">Lunar</option>
           </select>
+        </label>
+        <label className="recurso-campo">
+          <span>Raça</span>
+          <input type="text" maxLength={LIMITE_RACA} value={rascunho.raca}
+            onChange={(e) => atualizar('raca', e.target.value)} disabled={readOnly} />
         </label>
         <label className="recurso-campo">
           <span>HP base</span>

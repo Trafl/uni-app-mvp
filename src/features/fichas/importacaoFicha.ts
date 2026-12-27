@@ -1,6 +1,7 @@
 import { supabase } from '../../shared/supabase';
 import type { Json } from '../../tipos/database';
 import { CODIGOS_ATRIBUTO, type CodigoAtributo } from './atributos';
+import { LIMITE_RACA, normalizarRaca } from './raca';
 
 // Importação de ficha por JSON (sempre cria ficha nova). O mestre importa PC
 // (atrelado ao e-mail de um jogador) ou NPC; o jogador sem PC ativo importa
@@ -303,13 +304,15 @@ function validarSistema(sistema: unknown, erro: (m: string) => void) {
       erro(`sistema.${chave}: inteiro ${min === null ? '' : faixa}${podeNulo ? ', ou null para "no máximo"/"não informado"' : ''}.`.replace(' .', '.'));
   };
   const permitidas = new Set([
-    'classe_tipo', 'faccao', 'nivel', 'resets', 'hp_base', 'estamina_base', 'hp_atual', 'estamina_atual', 'pm_atual',
+    'classe_tipo', 'faccao', 'raca', 'nivel', 'resets', 'hp_base', 'estamina_base', 'hp_atual', 'estamina_atual', 'pm_atual',
     'bonus_sorte', 'pontos_fisicos_reservados', 'nivel_energetico', 'categoria_energia', 'teto_pm', 'excedente_pm',
     'pontos_refinamento', 'polaridade',
   ]);
   for (const chave of Object.keys(sistema)) if (!permitidas.has(chave)) erro(`Chave desconhecida em "sistema": "${chave}".`);
   opcional(sistema, 'classe_tipo', (v) => v === 'fisico' || v === 'magico', 'sistema.classe_tipo é "fisico" ou "magico".', erro);
   opcional(sistema, 'faccao', (v) => v === null || v === 'solar' || v === 'lunar', 'sistema.faccao é "solar", "lunar" ou null.', erro);
+  opcional(sistema, 'raca', (v) => v === null || (ehTexto(v) && [...(normalizarRaca(v as string) ?? '')].length <= LIMITE_RACA),
+    `sistema.raca é texto de até ${LIMITE_RACA} letras, ou null.`, erro);
   inteiro('nivel', 1, null);
   inteiro('resets', 0, 7);
   inteiro('hp_base', 0, null);
