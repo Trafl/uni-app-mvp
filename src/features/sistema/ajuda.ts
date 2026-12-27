@@ -28,6 +28,10 @@ Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos
 ### Familiares
 Familiar é quem está ligado a um personagem e anda com ele: um NPC ou outro PC. Em **Fichas > Familiares**, **Novo familiar** cria um NPC já ligado, e **Ligar personagem** liga quem já existe, com uma nota e a afinidade de 1 a 10. **Passar vínculo** liga a outro; **Desfazer vínculo** devolve o NPC à lista de **NPCs**. Um familiar pode ter os próprios familiares. O jogador lê a ficha inteira do familiar do PC dele, mesmo sem você liberar o NPC, e mexe só na Vida, na Estamina e no PM. Na ficha do personagem, a sub-aba **Familiares** mostra todos, e só você tem **Mudar afinidade**.
 
+No alto da ficha do familiar, só você vê a **Divisão de status**. Ligue a chave, escolha a porcentagem de 1 a 100 (ela começa em 0, sem dividir nada) e se o familiar recebe, dá ou os dois. Em **O que divide**, marque os atributos e, se quiser, a Vida, a Estamina e o PM. Vale na hora, e quem cede não perde nada. Os atributos usam o valor base; a CON recebida não aumenta Vida nem Estamina. Cada valor recebido aparece na ficha com o nome de quem deu. Passar ou desfazer o vínculo desliga a divisão.
+
+O **bônus de afinidade** aparece no cartão, na ficha do familiar e em **Cálculos**. O app mostra e não soma: aplique na mesa. Com vários familiares, vale o bônus de um só.
+
 ### Armazém
 Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha: toque em **Entregar** e digite o nome do PC ou NPC. O item que um jogador apaga volta para cá. No menu **⋯** do item, **Apagar de vez** remove para sempre, com confirmação.
 
@@ -52,7 +56,7 @@ A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** fica
 Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). O que soma ou tira de um valor aparece numa pílula com a origem (equipamento, maestria ou a nota do bônus manual): no atributo, embaixo do **Total**, e nos passivos, em que **Calculado** é o que a ficha dá sozinha e **Bônus**, tudo o que vem de fora. A **Raça** é um texto livre de até 40 letras, no painel **Recursos**, e aparece ao lado da classe. **Registrar reset**, no mesmo painel, guarda na base o que você ganhou por nível, soma um reset e volta para o nível 1. O teto e o excedente de PM são calculados pelo nível energético e pela categoria. Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
 
 ### Familiares
-Se o mestre ligar alguém ao seu personagem, a ficha ganha a sub-aba **Familiares**, com um cartão para cada um: os corações da afinidade, a nota do vínculo e a Vida, a Estamina e o PM, que você ajusta ali mesmo. **Abrir ficha** mostra a ficha inteira dele, só para leitura. A afinidade é o mestre quem muda; a nota você muda em **Relações**.
+Se o mestre ligar alguém ao seu personagem, a ficha ganha a sub-aba **Familiares**, com um cartão para cada um: os corações da afinidade, a nota do vínculo e a Vida, a Estamina e o PM, que você ajusta ali mesmo. **Abrir ficha** mostra a ficha inteira dele, só para leitura. A afinidade é o mestre quem muda; a nota você muda em **Relações**. O cartão mostra também o bônus de afinidade, que vale em combate juntos e que o app não soma sozinho, e o que o seu personagem recebe dele, se o mestre ligou a divisão de status. Os bônus de familiares diferentes não somam.
 
 ### Importar sua ficha
 Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o playbook pelo link, mande para uma IA com sua ficha e cole o JSON que ela devolver. Você importa só o seu próprio PC, nunca NPC.

@@ -3,8 +3,10 @@ import { EstadoCarregando } from '../../ui/Estado';
 import { AneisRecursos } from './AneisRecursos';
 import { AtalhoRecursos } from './AtalhoRecursos';
 import type { RecursoAjuste } from './ajusteRapido';
+import type { VisaoCalculo } from './calculo';
 import { ajustarRecursoFamiliar, mudarAfinidadeFamiliar, type Familiar } from './familiares';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
+import { OqueVinculoDa } from './OqueVinculoDa';
 import { PilulaRaca } from './PilulaRaca';
 import { SeloMorto } from './SeloMorto';
 import { useRecursosFicha } from './useRecursosFicha';
@@ -15,6 +17,9 @@ import './Familiares.css';
 type Props = {
   familiar: Familiar;
   donoId: string;
+  donoNome: string;
+  /** A conta da ficha do dono: o que ela recebe deste familiar. */
+  visaoDono: VisaoCalculo | null;
   podeAjustar: boolean;
   podeMudarAfinidade: boolean;
   onAbrir: () => void;
@@ -26,7 +31,16 @@ export function idBotaoAbrir(familiarId: string): string {
 }
 
 // Cartão de um familiar na aba Familiares (spec 5.14).
-export function FamiliarCartao({ familiar, donoId, podeAjustar, podeMudarAfinidade, onAbrir, onMudou }: Props) {
+export function FamiliarCartao({
+  familiar,
+  donoId,
+  donoNome,
+  visaoDono,
+  podeAjustar,
+  podeMudarAfinidade,
+  onAbrir,
+  onMudou,
+}: Props) {
   const { sistema, maximos, erro, definirAtual } = useRecursosFicha(familiar.id);
   const [novaAfinidade, setNovaAfinidade] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -124,6 +138,8 @@ export function FamiliarCartao({ familiar, donoId, podeAjustar, podeMudarAfinida
       ) : (
         <EstadoCarregando mensagem="Carregando..." />
       )}
+
+      <OqueVinculoDa familiar={familiar} dono={donoNome} visao={visaoDono} />
 
       <div className="familiar__pe">
         <button

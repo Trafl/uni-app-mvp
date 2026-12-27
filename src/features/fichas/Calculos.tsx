@@ -3,18 +3,11 @@ import { Gaveta } from '../../ui/Gaveta';
 import { IconePixel } from '../../ui/IconePixel';
 import { Secao } from '../../ui/Secao';
 import { buscarCorAmeaca, buscarFatorExtremo, buscarPoderTotal } from './ameaca';
-import { buscarAtributos } from './atributos';
-import {
-  buscarBonus,
-  buscarEfeitosAtivos,
-  buscarFichaSistema,
-  buscarMaestriasResumo,
-  formatarInteiro,
-  montarVisaoCalculo,
-} from './calculo';
+import { buscarCalculo, formatarInteiro } from './calculo';
 import { montarCola, type AmeacaCola, type FichaCola, type LinhaConta } from './cola';
 import { ColaDeMesa } from './ColaDeMesa';
 import { faixaParaNivelAmeaca } from './faixaAmeaca';
+import type { VinculosDaFicha } from './familiares';
 import { OrigensBonus } from './OrigensBonus';
 import { CATEGORIAS_ENERGIA, TETO_PM } from './regras/tabelas';
 import { useVersaoItens } from './versaoItens';
@@ -44,6 +37,8 @@ type Props = {
   referenciaAmeacaId?: string;
   /** Sobe a cada mudança salva na ficha: a conta acompanha. */
   recarga: number;
+  nome: string;
+  vinculos: VinculosDaFicha;
 };
 
 // A gaveta de lado só cabe junto da ficha no computador; abaixo disso, vem de baixo.
@@ -90,7 +85,7 @@ async function buscarAmeaca(personagemId: string, referenciaId?: string): Promis
 }
 
 // Monta só com a gaveta aberta, então só aí lê a ficha.
-function Calculos({ personagemId, referenciaAmeacaId, recarga }: Props) {
+function Calculos({ personagemId, referenciaAmeacaId, recarga, nome, vinculos }: Props) {
   const [ficha, setFicha] = useState<FichaCola | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const versaoItens = useVersaoItens(personagemId);
@@ -98,19 +93,13 @@ function Calculos({ personagemId, referenciaAmeacaId, recarga }: Props) {
   useEffect(() => {
     let ativo = true;
     Promise.all([
-      buscarFichaSistema(personagemId),
-      buscarAtributos(personagemId),
-      buscarBonus(personagemId),
-      buscarMaestriasResumo(personagemId),
-      buscarEfeitosAtivos(personagemId),
+      buscarCalculo(personagemId),
       buscarAmeaca(personagemId, referenciaAmeacaId),
     ])
-      .then(([sistema, atributos, bonus, maestrias, efeitos, ameaca]) => {
+      .then(([dados, ameaca]) => {
         if (!ativo) return;
-        setErro(sistema ? null : 'Ficha de sistema não encontrada para este personagem.');
-        if (!sistema) return;
-        const visao = montarVisaoCalculo({ sistema, atributos, bonus, maestrias, efeitos });
-        setFicha({ sistema, atributos, maestrias, visao, ameaca });
+        setErro(dados ? null : 'Ficha de sistema não encontrada para este personagem.');
+        if (dados) setFicha({ ...dados, ameaca });
       })
       .catch((falha: unknown) => {
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
@@ -123,7 +112,7 @@ function Calculos({ personagemId, referenciaAmeacaId, recarga }: Props) {
   return (
     <>
       {erro && <p role="alert">Não foi possível atualizar as contas desta ficha: {erro}</p>}
-      <ConteudoCalculos ficha={ficha} />
+      <ConteudoCalculos ficha={ficha && { ...ficha, nome, vinculos }} />
     </>
   );
 }

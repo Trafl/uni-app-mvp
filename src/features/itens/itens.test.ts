@@ -19,6 +19,9 @@ vi.mock('./imagensItem', () => ({
     )),
 }));
 
+const gravarMaximos = vi.hoisted(() => vi.fn(async () => false));
+vi.mock('../fichas/divisaoVinculo', () => ({ gravarMaximos }));
+
 import {
   apagarItemDeVez,
   buscarItensArmazem,
@@ -99,6 +102,8 @@ describe('operações de posse', () => {
     await transferirItem('item-1', 'pc-2');
     await retirarItem('item-1');
     await entregarItem('item-1', 'npc-1');
+    // Quem recebeu o item pode dividir o máximo com um familiar (F17.10).
+    expect(gravarMaximos.mock.calls).toEqual([['pc-2'], ['npc-1']]);
     expect(estado.falso.rpcs).toEqual([
       { nome: 'transferir_item', args: { p_item: 'item-1', p_destino: 'pc-2' } },
       { nome: 'retirar_item', args: { p_item: 'item-1' } },

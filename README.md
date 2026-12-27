@@ -75,7 +75,9 @@ A ficha tem sub-abas:
   aparece quando há alguém. Cada cartão mostra os corações da afinidade, a
   nota do vínculo e a Vida, a Estamina e o PM, que você ajusta ali.
   **Abrir ficha** mostra a ficha inteira, só para leitura. A afinidade é o
-  mestre quem muda.
+  mestre quem muda. O cartão mostra também o bônus de afinidade, que vale em
+  combate juntos e que o app não soma sozinho, e o que você recebe do
+  familiar, se o mestre ligou a divisão de status.
 
 O app calcula tudo pelo Códice. A Vida e o PM sobem por nível; a Estamina, só
 com CON e resets. Carga, velocidade e reduções contam centenas fechadas: 99
@@ -253,6 +255,20 @@ círculo. O jogador lê a ficha inteira do familiar do PC dele, mesmo com o
 NPC não liberado, e mexe só na Vida, na Estamina e no PM. Na ficha do
 personagem, a sub-aba **Familiares** mostra todos, e só você tem **Mudar
 afinidade**. Um PC ligado continua com o jogador dele.
+
+**Divisão de status**, no alto da ficha do familiar, só para você: ligue a
+chave, escolha a porcentagem (1 a 100), se o familiar recebe, dá ou os dois, e
+**O que divide**. A porcentagem começa em 0, e nada passa até você escolher. Vêm
+marcados os oito atributos; Vida, Estamina e PM você marca se quiser. Quem
+recebe ganha a porcentagem do valor base de quem dá, e quem cede não perde nada.
+A CON recebida não aumenta Vida nem Estamina, e o recebido não é repassado. Cada
+valor aparece na ficha com o nome de quem deu. Passar ou desfazer o vínculo
+desliga a divisão.
+
+**Bônus de afinidade:** a cada 2 de afinidade, +1,5% de dano em habilidade
+conjunta e +2% nos multiplicadores de dano e de defesa, em combate juntos. O app
+mostra no vínculo e em **Cálculos**, e não soma. Os bônus de familiares
+diferentes não somam: vale o de um só.
 
 ## Importar ficha por JSON
 

@@ -123,6 +123,17 @@ export const RECUPERACAO_PM = {
   sessoesParaTudo: 2,
 } as const;
 
+// Bônus de afinidade do vínculo (regra do mestre, 26/12/2026), em %: a cada dois
+// níveis de afinidade, dano em habilidade conjunta e, em combate juntos, os
+// multiplicadores de dano e de defesa. O app mostra; nenhuma conta usa.
+export const AFINIDADE_MAX = 10;
+export const AFINIDADE_A_CADA = 2;
+export const AFINIDADE_DANO = 1.5;
+export const AFINIDADE_MULTIPLICADOR = 2;
+
+// Divisão de status: o maior valor da porcentagem do vínculo. O banco repete.
+export const DIVISAO_MAX = 100;
+
 // Bônus de Sorte: D6 rolado na criação (0 = sem bônus).
 export const BONUS_SORTE_MAX = 6;
 

@@ -157,6 +157,34 @@
   }
 }
 
+/* Tela de 1024 px ou pouco mais, com a gaveta: os anéis passam para baixo do nome,
+   e o bônus de afinidade sai do cabeçalho, porque a gaveta já o mostra. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body:has(.gaveta-calculos) .cabecalho-ficha {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  body:has(.gaveta-calculos) .cabecalho-ficha__retrato,
+  body:has(.gaveta-calculos) .cabecalho-ficha__identidade {
+    grid-row: 1;
+  }
+
+  body:has(.gaveta-calculos) .cabecalho-ficha__recursos {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  body:has(.gaveta-calculos) .cabecalho-ficha__ajuste-rapido {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+
+  body:has(.gaveta-calculos) .bonus-vinculo {
+    display: none;
+  }
+}
+
 /* A faixa compacta do celular só tem o nome e os anéis. */
 @media (max-width: 767px) {
   .ficha-completa__cabecalho--compacto .botao-calculos {

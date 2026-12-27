@@ -1,6 +1,6 @@
 import { supabase } from '../../shared/supabase';
 import type { Papel } from '../auth/papel';
-import { listarVinculos } from '../fichas/familiares';
+import { listarVinculosComDivisao } from '../fichas/familiares';
 
 // F10.1 — backup em JSON com o escopo do papel. A mágica é o RLS:
 // cada select abaixo já devolve só o que o usuário pode ver (o
@@ -54,18 +54,30 @@ export type BackupJson = {
 
 type Linha = Record<string, unknown>;
 
-// O banco recusa select('*') em personagens: a coluna do vínculo só sai pela
-// função que confere quem pode vê-lo (spec 5.14).
+// O banco recusa select('*') em personagens: o vínculo e a divisão de
+// status só saem pela função que confere quem pode vê-los (spec 5.14).
 const COLUNAS_PERSONAGENS =
   'id, tipo, nome, dono_email, liberado_ao_jogador, nivel_ameaca_liberado, atributos_liberados_ao_jogador, ativo, criado_em';
 
 async function buscarPersonagens(): Promise<Linha[]> {
   const [{ data, error }, vinculos] = await Promise.all([
     supabase.from('personagens').select(COLUNAS_PERSONAGENS),
-    listarVinculos(),
+    listarVinculosComDivisao(),
   ]);
   if (error) throw new Error(`personagens: ${error.message}`);
-  return (data ?? []).map((linha) => ({ ...linha, vinculado_a_id: vinculos.get(linha.id) ?? null }));
+  return (data ?? []).map((linha) => {
+    const vinculo = vinculos.get(linha.id);
+    if (!vinculo) return { ...linha, vinculado_a_id: null };
+    const { ligada, porcentagem, sentido, alvos } = vinculo.divisao;
+    return {
+      ...linha,
+      vinculado_a_id: vinculo.donoId,
+      divisao_ligada: ligada,
+      divisao_porcentagem: porcentagem,
+      divisao_sentido: sentido,
+      divisao_alvos: alvos,
+    };
+  });
 }
 
 // select('*') em tabela dinâmica perde a tipagem do client — o cast

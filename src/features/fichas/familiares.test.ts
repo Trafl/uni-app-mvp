@@ -38,7 +38,17 @@ const VINCULOS = new Map([
   ['brasa', 'trafal'],
   ['kael', 'mirela'],
 ]);
-const LINHAS = [...VINCULOS].map(([personagem_id, vinculado_a_id]) => ({ personagem_id, vinculado_a_id }));
+const LINHAS = [...VINCULOS].map(([personagem_id, vinculado_a_id], indice) => ({
+  personagem_id,
+  vinculado_a_id,
+  divisao_ligada: indice === 0,
+  divisao_porcentagem: 20 + indice,
+  divisao_sentido: 'recebe',
+  divisao_alvos: ['FOR'],
+}));
+const divisao = (indice: number) => ({
+  ligada: indice === 0, porcentagem: 20 + indice, sentido: 'recebe', alvos: ['FOR'],
+});
 const ids = (opcoes: { id: string }[]) => opcoes.map((opcao) => opcao.id);
 
 beforeEach(() => {
@@ -86,8 +96,8 @@ describe('leituras', () => {
       ],
     });
     await expect(buscarVinculosDaFicha('brasa')).resolves.toEqual({
-      familiares: [{ ...p('fagulha', 'NPC'), afinidade: 10, nota: null }],
-      ligadoA: { ...p('trafal', 'PC'), afinidade: 8, nota: 'Pacto' },
+      familiares: [{ ...p('fagulha', 'NPC'), afinidade: 10, nota: null, divisao: divisao(0) }],
+      ligadoA: { ...p('trafal', 'PC'), afinidade: 8, nota: 'Pacto', divisao: divisao(1) },
     });
   });
 
@@ -96,7 +106,7 @@ describe('leituras', () => {
     estado.falso.responder('personagens', { data: [p('mirela', 'NPC')] });
     estado.falso.responder('relacoes', { data: [] });
     const { ligadoA } = await buscarVinculosDaFicha('kael');
-    expect(ligadoA).toEqual({ ...p('mirela', 'NPC'), afinidade: null, nota: null });
+    expect(ligadoA).toEqual({ ...p('mirela', 'NPC'), afinidade: null, nota: null, divisao: divisao(2) });
   });
 
   it('lista do mestre: cada familiar com a quem está ligado', async () => {
