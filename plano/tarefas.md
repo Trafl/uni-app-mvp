@@ -7,7 +7,7 @@
 **Regras que valem para todas as fases:**
 - Toda funcionalidade com permissão tem teste automatizado para os quatro casos: mestre, jogador, NPC liberado e NPC não liberado (spec 12.5).
 - Cada PR que muda uma funcionalidade atualiza o manual correspondente no README (spec 11).
-- Toda lista (NPCs, fichas, itens, lore, guias e biblioteca) tem barra de pesquisa e paginação de 20 itens (spec 13 e decisão 99).
+- Toda lista (NPCs, fichas, contas, itens, lore, guias e biblioteca) tem barra de pesquisa e paginação de 20 itens (spec 13 e decisão 99).
 
 Legenda de status: `[ ]` pendente, `[x]` concluída.
 
@@ -846,10 +846,14 @@ Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está
   - *Escopo:* botão "Cálculos" no cabeçalho da ficha, só para o mestre, que abre a gaveta de `src/ui/Gaveta.tsx` em modo não modal. Cada regra em uma frase, com os números vindos de `regras/tabelas.ts`, e "Nesta ficha" com a conta do personagem aberto. A Cola de mesa antiga (`ColaDeMesa.tsx`, sem uso desde a F13.4) volta como uma seção da gaveta, com os custos de Estamina do Códice (100, 140, 90, 50 e 0). Proposta: três tabelas do Códice só para consulta (custo real de PM por categoria, Fator do Nível e recuperação de PM por turno).
   - *Pronto quando:* o mestre abre qualquer ficha, aperta "Cálculos" e lê cada regra com o número certo e com a conta daquela ficha; a gaveta fica aberta enquanto ele edita; mudar um número nas tabelas muda o texto da cola.
 
-- [ ] **F17.8** Busca e paginação em todas as listas e seletores de personagens (item 18).
+- [x] **F17.8** Busca e paginação em todas as listas e seletores de personagens (item 18).
   - *Escopo:* a busca e a página ficam guardadas ao abrir uma ficha e voltar. A `ListaPaginada` ganha a contagem, um texto extra de busca e filtros (em NPCs: "Todos | Liberados | Não liberados"). Seletor de personagem com busca em "Relacionar com" e no destino de item. A aba Contas ganha a lista das contas cadastradas. A lista de relações da ficha passa a usar a mesma peça. Completa a regra do começo deste arquivo: toda lista tem barra de pesquisa e paginação.
   - *Situação:* o seletor de personagem e a lista com busca, contagem e paginação estão no modelo dos Familiares do mestre (`design/modelos/familiares-mestre.html`) e na folha de peças, feitos em 23/12/2026 e aprovados pelo dono em 24/12/2026. A lista do seletor abre por cima do que vem depois, sem empurrar o resto.
   - *Pronto quando:* toda lista de personagens tem busca e paginação; voltar de uma ficha mantém a busca e a página; todo lugar em que se escolhe um personagem tem busca; a aba Contas mostra as contas cadastradas.
+  - *Feito (27/12/2026):* a `ListaPaginada` ganhou contagem ("12 NPCs", "2 de 12"), texto extra de busca, filtros em pílulas e os botões da `Paginacao`; busca, página e filtro ficam na aba que usa a lista, e continuam ao abrir uma ficha e voltar, também nas arquivadas e em Personagens. NPCs do mestre: "Todos | Liberados | Não liberados", e a linha com ícone e seta, como a dos PCs. Peça nova `src/ui/SeletorPersonagem.tsx` (combobox com teclado, 5 resultados e "continue digitando"), em "Relacionar com" e no destino de item, e também em dois seletores que o plano não listava: "Referência de ameaça" e "Ficha de PC", ao liberar a Lore. Mudar o texto depois de escolher desfaz a escolha, para não confirmar o personagem anterior. A linha aceita um texto extra ("ligado a Lyra"), para a F17.3. Aba Contas com "Contas cadastradas", que se atualiza a cada cadastro. Relações na mesma lista, com a busca acima de 8. Não mexe no banco.
+  - *Ficou para depois:* "Jogador dono da ficha", em "Nova ficha", continua uma lista suspensa: escolhe uma conta, não um personagem.
+  - *Falta:* nada na publicação.
+  - *Checks (27/12/2026):* `npm run build`; 381 testes unitários (10 novos); E2E completo 93/93, com o novo `buscaListas.spec.ts`, dois casos novos em `componentes.spec.ts` e ajustes nos que usavam a lista suspensa; telas conferidas com os modelos a 390 px e no computador.
 
 - [ ] **F17.9** ⚠ Corrigir as regras de cálculo pelo Códice (item 19).
   - *Depende de você:* aprovar o texto novo da spec e rodar a conversão das fichas no banco real. As regras foram fechadas com o mestre em 26/12/2026.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ImportarFicha } from './ImportarFicha';
-import { ListaPaginada } from '../../shared/ListaPaginada';
+import { ListaPaginada, LISTA_INICIAL } from '../../shared/ListaPaginada';
 import { filtrarPorNome } from '../../shared/paginacaoLista';
 import { FichaCompleta } from './FichaCompleta';
 import { CartaoArquivoPc, DialogosArquivoPc, type AcaoArquivo, type GrupoFichas, type PedidoArquivo } from './ArquivoPc';
@@ -39,10 +39,10 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
   const [recarga, setRecarga] = useState(0);
   const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
-  // Uma busca só para as duas abas (F17.1): continua ao trocar de uma para a
-  // outra e ao abrir e fechar uma ficha.
+  // Uma busca só para as duas abas (F17.1). Ela e a página continuam ao abrir
+  // e fechar uma ficha (F17.8); trocar de aba mantém só a busca.
   const [grupo, setGrupo] = useState<GrupoFichas>('ativas');
-  const [busca, setBusca] = useState('');
+  const [estadoLista, setEstadoLista] = useState(LISTA_INICIAL);
   const [pedido, setPedido] = useState<PedidoArquivo | null>(null);
   // Resultado de uma ação de arquivo: recebe o foco, porque o botão usado some.
   const [avisoArquivo, setAvisoArquivo] = useState<string | null>(null);
@@ -91,6 +91,12 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
     }
   }
 
+  function mudarGrupo(novo: GrupoFichas) {
+    if (novo === grupo) return;
+    setGrupo(novo);
+    setEstadoLista((atual) => ({ ...atual, pagina: 1 }));
+  }
+
   // Conta os itens na hora: a lista pode estar aberta há um tempo.
   async function pedirArquivo(acao: AcaoArquivo, ficha: FichaPcResumo) {
     setErro(null);
@@ -110,7 +116,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
     if (pedido?.acao === 'apagar' && referenciaAmeaca === pedido.ficha.id) setReferenciaAmeaca('');
     setPedido(null);
     setSelecionada(null);
-    setGrupo(grupoDaFicha);
+    mudarGrupo(grupoDaFicha);
     setAviso(null);
     setAvisoArquivo(mensagem);
     recarregar();
@@ -176,7 +182,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
   const { ativas, arquivadas } = dividirFichasPorAtivo(fichas);
 
   const daAba = grupo === 'ativas' ? ativas : arquivadas;
-  const doOutroLado = filtrarPorNome(grupo === 'ativas' ? arquivadas : ativas, busca).length;
+  const doOutroLado = filtrarPorNome(grupo === 'ativas' ? arquivadas : ativas, estadoLista.busca).length;
   const outroGrupo: GrupoFichas = grupo === 'ativas' ? 'arquivadas' : 'ativas';
 
   function renderizarFicha(ficha: FichaPcResumo) {
@@ -216,13 +222,16 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
 
   const lista = (
     <ListaPaginada
-      // Cada aba começa na primeira página.
-      key={grupo}
       itens={daAba}
       chave={(ficha) => ficha.id}
       renderizarItem={renderizarFicha}
-      busca={busca}
-      onMudarBusca={setBusca}
+      estado={estadoLista}
+      onMudar={setEstadoLista}
+      nome={
+        grupo === 'ativas'
+          ? { um: 'ficha ativa', varios: 'fichas ativas' }
+          : { um: 'ficha arquivada', varios: 'fichas arquivadas' }
+      }
       mensagemVazia={`Nenhuma ficha ${grupo === 'ativas' ? 'ativa' : 'arquivada'}.`}
       mensagemSemResultado={
         doOutroLado > 0 ? `Nada nas ${grupo}. Há ${doOutroLado} nas ${outroGrupo}.` : undefined
@@ -294,7 +303,7 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
         ativa={ID_GRUPO[grupo]}
         onMudar={(id) => {
           setAvisoArquivo(null);
-          setGrupo(id === ID_GRUPO.arquivadas ? 'arquivadas' : 'ativas');
+          mudarGrupo(id === ID_GRUPO.arquivadas ? 'arquivadas' : 'ativas');
         }}
         variante="segmento"
       />

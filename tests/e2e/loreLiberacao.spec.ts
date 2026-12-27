@@ -6,6 +6,7 @@ import {
   sessaoLocal,
   SUPABASE_URL,
 } from './supabaseLocal';
+import { escolherPersonagem } from './navegacao';
 
 // F6.3 — liberação de lore por ficha: "Liberar tudo" (recursivo),
 // "Selecionar" (só os marcados, sem filhos) e revogação. A verificação
@@ -42,7 +43,7 @@ test('liberar tudo: pasta recursiva aparece para o jogador, inclusive conteúdo 
     // Libera a pasta inteira (recursivo) para o PC do jogador.
     await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
     await page.getByRole('menuitem', { name: 'Liberar', exact: true }).click();
-    await page.getByLabel('Ficha de PC').selectOption({ label: pc.nome });
+    await escolherPersonagem(page.getByLabel('Ficha de PC'), pc.nome);
     await expect(page.getByText(/Liberar tudo/)).toBeVisible();
     await formAberto(page).getByRole('button', { name: 'Liberar', exact: true }).click();
     await expect(linhaCom(page, nomePasta).locator('.lore-no__liberado')).toHaveText(
@@ -86,7 +87,7 @@ test('selecionar e revogar: só o marcado aparece; revogar esconde', async ({ pa
     // Selecionar: marca só o DocSelA — a pasta e o DocSelB ficam ocultos.
     await linhaCom(page, nomePasta).getByRole('button', { name: /^Ações de / }).click();
     await page.getByRole('menuitem', { name: 'Liberar', exact: true }).click();
-    await page.getByLabel('Ficha de PC').selectOption({ label: pc.nome });
+    await escolherPersonagem(page.getByLabel('Ficha de PC'), pc.nome);
     await page.locator('.lore-form label', { hasText: 'Selecionar' }).click();
     await page
       .locator('.lore-check label', { hasText: nomeDocA })

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { buscarCorAmeaca, listarPcsReferencia, type PcReferencia } from './ameaca';
 import { corParaNivelAmeaca } from './paletaCorAmeaca';
 import { faixaParaNivelAmeaca, rotuloAmeaca } from './faixaAmeaca';
+import { SeletorPersonagem } from '../../ui/SeletorPersonagem';
 import './Ameaca.css';
 
 // Posição das caveiras no escudo (viewBox 46×52), de 1 a 5.
@@ -119,17 +120,13 @@ export function SeletorPcReferencia({
 
   if (!pcs || pcs.length === 0) return null;
   return (
-    <label className="campo ameaca-seletor">
-      <span>Referência de ameaça</span>
-      <select value={valor} onChange={(evento) => onChange(evento.target.value)}>
-        <option value="">Escolher PC...</option>
-        {pcs.map((pc) => (
-          <option key={pc.id} value={pc.id}>
-            {pc.nome}
-            {pc.ativo ? '' : ' (arquivada)'}
-          </option>
-        ))}
-      </select>
-    </label>
+    <SeletorPersonagem
+      className="ameaca-seletor"
+      rotulo="Referência de ameaça"
+      dica="Digite o nome de um PC"
+      opcoes={pcs.map((pc) => ({ id: pc.id, nome: pc.nome, tipo: 'PC', detalhe: pc.ativo ? undefined : 'morto' }))}
+      valor={valor}
+      onMudar={onChange}
+    />
   );
 }

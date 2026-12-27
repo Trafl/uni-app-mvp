@@ -39,6 +39,7 @@ import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import './Lore.css';
 import { MenuAcoes } from '../../ui/MenuAcoes';
+import { SeletorPersonagem } from '../../ui/SeletorPersonagem';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
 // documentos com criar, renomear, mover, editar conteúdo/data e apagar.
@@ -1190,18 +1191,12 @@ function PainelLiberacao({
         </div>
       )}
 
-      <label className="campo">
-        <span>Ficha de PC</span>
-        <select value={pcId} onChange={(evento) => setPcId(evento.target.value)}>
-          <option value="">Escolher ficha...</option>
-          {pcs.map((pc) => (
-            <option key={pc.id} value={pc.id}>
-              {pc.nome}
-              {pc.ativo ? '' : ' (arquivada)'}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SeletorPersonagem
+        rotulo="Ficha de PC"
+        opcoes={pcs.map((pc) => ({ id: pc.id, nome: pc.nome, tipo: 'PC', detalhe: pc.ativo ? undefined : 'morto' }))}
+        valor={pcId}
+        onMudar={setPcId}
+      />
 
       {ehPasta && (
         <>

@@ -4,6 +4,8 @@ import { DialogoConfirmacao } from '../DialogoConfirmacao';
 import { Estado, EstadoCarregando } from '../Estado';
 import { Gaveta, useGaveta } from '../Gaveta';
 import { Secao } from '../Secao';
+import { SeletorPersonagem, type OpcaoPersonagem } from '../SeletorPersonagem';
+import { ListaPaginada, LISTA_INICIAL, type FiltroLista } from '../../shared/ListaPaginada';
 
 // Componentes de seção (UI.3) na página de amostra, para conferência visual e
 // para os testes de teclado, aria e reduced-motion (tests/e2e/componentes.spec.ts).
@@ -21,9 +23,27 @@ const ABAS_SIMPLES: Aba[] = [
   { id: 'simples-c', rotulo: 'Terceira', conteudo: <p>Painel da terceira.</p> },
 ];
 
+const PERSONAGENS: OpcaoPersonagem[] = [
+  { id: 'mirela', nome: 'Capitã Mirela', tipo: 'NPC' },
+  { id: 'calla', nome: 'Irmã Calla', tipo: 'NPC', detalhe: 'ligado a Lyra' },
+  { id: 'cassiano', nome: 'Cassiano', tipo: 'PC' },
+  { id: 'cadmo', nome: 'Cadmo', tipo: 'PC', detalhe: 'morto' },
+  { id: 'carmim', nome: 'Carmim', tipo: 'NPC' },
+  { id: 'escama', nome: 'Escama', tipo: 'NPC' },
+  { id: 'lyra', nome: 'Lyra', tipo: 'PC' },
+];
+
+const FILTROS: FiltroLista<OpcaoPersonagem>[] = [
+  { id: 'todos', rotulo: 'Todos' },
+  { id: 'pcs', rotulo: 'PCs', aceita: (personagem) => personagem.tipo === 'PC' },
+  { id: 'npcs', rotulo: 'NPCs', aceita: (personagem) => personagem.tipo === 'NPC' },
+];
+
 export function AmostraComponentes() {
   const [simples, setSimples] = useState('simples-a');
   const gaveta = useGaveta();
+  const [personagem, setPersonagem] = useState('');
+  const [lista, setLista] = useState(LISTA_INICIAL);
   const [dialogo, setDialogo] = useState(false);
   const [tentativas, setTentativas] = useState(0);
 
@@ -65,6 +85,29 @@ export function AmostraComponentes() {
           Salvar
         </button>
       </Gaveta>
+
+      <h3>Seletor de personagem</h3>
+      <div data-amostra="seletor">
+        <SeletorPersonagem rotulo="Ligar a" opcoes={PERSONAGENS} valor={personagem} onMudar={setPersonagem} />
+        <button type="button" onClick={() => setPersonagem('')}>
+          Limpar escolha
+        </button>
+        <p>Escolhido: {personagem || 'ninguém'}</p>
+      </div>
+
+      <h3>Lista com busca</h3>
+      <div data-amostra="lista">
+        <ListaPaginada
+          itens={PERSONAGENS}
+          chave={(opcao) => opcao.id}
+          renderizarItem={(opcao) => opcao.nome}
+          estado={lista}
+          onMudar={setLista}
+          nome={{ um: 'personagem', varios: 'personagens' }}
+          textoExtra={(opcao) => opcao.detalhe}
+          filtros={FILTROS}
+        />
+      </div>
 
       <h3>Diálogo de confirmação</h3>
       <button type="button" className="botao--perigo" onClick={() => setDialogo(true)}>

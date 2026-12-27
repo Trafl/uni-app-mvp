@@ -1,0 +1,89 @@
+/* Campo com busca para escolher um personagem (F17.8). Modelo: .seletor em
+   design/modelos/modelos.css. Cores só por tokens. */
+
+.seletor-personagem__caixa {
+  position: relative;
+  min-width: 0;
+}
+
+.seletor-personagem .seletor-personagem__caixa input {
+  min-height: var(--alvo-toque);
+}
+
+/* Por cima do que vem depois: se empurrasse, o botão de baixo sairia do lugar
+   quando a lista fecha, e o toque nele se perderia. */
+.seletor-personagem__popup {
+  position: absolute;
+  /* Acima também da barra de baixo do celular (100): com o campo no fim da
+     tela, ela esconderia as últimas linhas. */
+  z-index: 110;
+  inset: calc(100% + 4px) 0 auto 0;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: var(--espaco-1);
+  border: 1px solid var(--moldura-borda);
+  border-radius: var(--raio-medio);
+  background: var(--noite-950);
+  box-shadow: var(--sombra-gaveta);
+  font-weight: 400;
+  text-align: left;
+}
+
+.seletor-personagem__popup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seletor-personagem__opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-1) 10px;
+  border-radius: var(--raio-pequeno);
+  color: var(--texto);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.seletor-personagem__opcao:hover {
+  background: rgba(139, 108, 255, 0.14);
+}
+
+.seletor-personagem__opcao[aria-selected='true'] {
+  background: rgba(139, 108, 255, 0.26);
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}
+
+.seletor-personagem__nome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.seletor-personagem__tipo {
+  margin-left: auto;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.seletor-personagem__aviso {
+  margin: 0;
+  padding: var(--espaco-2) 10px;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.seletor-personagem__oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

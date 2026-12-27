@@ -100,7 +100,9 @@ voltam ao armazém ou ficam na ficha, bloqueados.
 Adicione relações de afinidade (1 a 10, com nota curta) com PCs e NPCs
 visíveis. Elas aparecem para o mestre em tempo real, e quedas de
 afinidade geram aviso. Quando o dono do PC liberou a ficha para você,
-**Ver ficha** abre as partes liberadas.
+**Ver ficha** abre as partes liberadas. Em **Relacionar com**, digite parte
+do nome e escolha na lista. Com mais de 8 relações, a lista ganha um campo
+de busca.
 
 ## Itens
 
@@ -184,12 +186,15 @@ abre **Armazém** e **Sistema**.
 
 ## Cadastrar jogadores
 
-Aba **Fichas > Contas**: cadastre pelo e-mail Google.
+Aba **Fichas > Contas**: cadastre pelo e-mail Google. Embaixo ficam as
+**Contas cadastradas**, com busca pelo e-mail.
 
 ## Fichas de PC e NPC
 
-Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas, com busca; o
-topo mostra o espaço usado no armazenamento. Crie e edite fichas. Na ficha, a **facção** (Solar
+Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas, com busca, a
+contagem e páginas de 20; em **NPCs**, dá para ver só os liberados ou só os
+não liberados. Ao abrir uma ficha e voltar, a busca, o filtro e a página
+continuam como estavam. O topo mostra o espaço usado no armazenamento. Crie e edite fichas. Na ficha, a **facção** (Solar
 ou Lunar) aparece como selo no cabeçalho, e a **raça** (texto livre, até 40
 letras) como pílula ao lado da classe. A raça segue a liberação dos atributos. Em NPCs, controle a
 visibilidade de nome, cor de ameaça, atributos, cada seção, anotação,
@@ -295,7 +300,7 @@ links `/` ressincronizados.
 
 O armazém guarda itens sem dono. Entregue itens do armazém para fichas,
 retire itens das fichas, também das arquivadas, e transfira
-entre fichas. Transferências avisam os envolvidos sem nomear o item.
+entre fichas. Para escolher o destino, digite parte do nome do PC ou NPC. Transferências avisam os envolvidos sem nomear o item.
 
 O item que um jogador apaga volta para o armazém. Para apagar um item para
 sempre, abra o menu **⋯** dele no armazém e escolha **Apagar de vez**: o app

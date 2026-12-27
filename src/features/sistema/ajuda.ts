@@ -10,10 +10,10 @@ export const MANUAL_MESTRE = `## Manual do mestre
 A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armazém** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Contas
-Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
+Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC. Embaixo, **Contas cadastradas** mostra quem já pode entrar, com busca pelo e-mail.
 
 ### Fichas
-Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas. Em **PCs**, **Ativas** e **Arquivadas** separam os vivos dos mortos, com uma busca só para as duas. Crie e gerencie fichas de PC e NPC. O nível de ameaça é calculado contra a **Referência de ameaça**, um PC que você escolhe, e aparece como um brasão com 1 a 5 caveiras: Inofensivo, Fraco, Equilibrado, Perigoso ou Letal. O cartão da ficha ganha a cor da faixa. No painel **Recursos** da ficha, a **Raça** é um texto livre de até 40 letras, que aparece ao lado da classe; o jogador a vê quando os atributos estão liberados.
+Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas. Em **PCs**, **Ativas** e **Arquivadas** separam os vivos dos mortos, com uma busca só para as duas. Em **NPCs**, **Todos**, **Liberados** e **Não liberados** filtram a lista. Ao abrir uma ficha e voltar, a busca e a página continuam como estavam. Crie e gerencie fichas de PC e NPC. O nível de ameaça é calculado contra a **Referência de ameaça**, um PC que você escolhe, e aparece como um brasão com 1 a 5 caveiras: Inofensivo, Fraco, Equilibrado, Perigoso ou Letal. O cartão da ficha ganha a cor da faixa. No painel **Recursos** da ficha, a **Raça** é um texto livre de até 40 letras, que aparece ao lado da classe; o jogador a vê quando os atributos estão liberados.
 
 **Marcar como morto**, dentro da ficha do PC, leva a ficha para **Arquivadas**, com a caveira e a palavra **Morto**, e ela fica só para leitura do jogador. Se o PC tiver itens, o app pergunta na hora: devolver ao armazém ou deixar na ficha. Em **Arquivadas**, **Desarquivar** devolve a ficha ao jogador, se ele não tiver outro PC ativo, e **Apagar** some com ela para sempre: os itens voltam ao armazém, e você confirma digitando o nome do PC.
 
@@ -24,7 +24,7 @@ Em **Fichas > PCs** ou **NPCs**, **Importar JSON** cria uma ficha nova a partir 
 Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. O nível de ameaça aparece para o jogador só se você liberar.
 
 ### Armazém
-Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha. O item que um jogador apaga volta para cá. No menu **⋯** do item, **Apagar de vez** remove para sempre, com confirmação.
+Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha: toque em **Entregar** e digite o nome do PC ou NPC. O item que um jogador apaga volta para cá. No menu **⋯** do item, **Apagar de vez** remove para sempre, com confirmação.
 
 ### Lore
 A árvore de documentos do mundo. Crie pastas e documentos, use a linha do tempo, imagens de ícone/capa e o comando \`/\` para linkar nós, fichas e itens. **Liberar** uma pasta ou documento para uma ficha faz o conteúdo aparecer na aba Lore do jogador — revogar remove na hora. Use **Buscar na lore** para achar documentos pelo título.
@@ -53,7 +53,7 @@ Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o play
 Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC vivo para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis. Em **Arquivados** ficam os personagens mortos, com a caveira e a palavra **Morto**; o que foi seu aparece com **Seu personagem** ao lado.
 
 ### Relações
-As relações de afinidade que você cria aparecem para o mestre em tempo real.
+As relações de afinidade que você cria aparecem para o mestre em tempo real. Em **Relacionar com**, digite parte do nome e escolha na lista.
 
 ### Conhecimentos
 Documentos da lore que o mestre liberou para a sua ficha, sempre com o conteúdo atual, e os seus conhecimentos com imagens.

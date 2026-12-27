@@ -53,6 +53,8 @@ import { IconePixel } from '../ui/IconePixel';
 |---|---|
 | `src/ui/amostra/` | Página de amostra em `/amostra`, em `npm run dev` e no build do E2E (`--mode e2e`), nunca em produção: tokens, contraste, emblemas, ícones e os componentes da UI.3. Testada em `tests/e2e/componentes.spec.ts`. |
 | `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`. Exportados em `src/ui/index.ts`. |
+| `src/ui/SeletorPersonagem.tsx` | Campo com busca para escolher um personagem (F17.8). Use em todo lugar em que se escolhe um PC ou NPC; `detalhe` é o texto extra da linha ("morto", "ligado a Lyra"). |
+| `src/shared/ListaPaginada.tsx` | Lista com busca, contagem, filtros em pílulas e páginas de 20 (F17.8). O estado (`LISTA_INICIAL`) fica na aba que usa a lista, para continuar ao abrir uma ficha e voltar. |
 | `src/ui/tokens.*`, `src/ui/pixel.css`, `src/ui/pixelArte.ts` | Tokens, estilo pixel e arte gerada. |
 | `src/features/fichas/SubAbasFicha.tsx` | Sub-abas da Ficha. |
 | `src/features/fichas/GradePainel.tsx` | Grade de painéis, com recolher, mover e tamanho S, M e L. |

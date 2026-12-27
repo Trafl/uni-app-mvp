@@ -8,6 +8,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
+import { escolherPersonagem } from './navegacao';
 
 // Ficha arquivada (F2.21): o PC inativo fica inteiro e só leitura para todos
 // os jogadores, sem liberação e sem notas do mestre. O jogador abre pela aba
@@ -117,9 +118,10 @@ test('ficha arquivada: qualquer jogador abre inteira pela aba Relações', async
 
     await pagina.getByRole('button', { name: 'Relações' }).click();
     const formulario = pagina.locator('.relacao-nova');
-    await formulario.getByLabel('Relacionar com').selectOption({
-      label: `${nomePc} (PC, morto)`,
-    });
+    const alvo = formulario.getByLabel('Relacionar com');
+    await alvo.fill(nomePc);
+    await expect(pagina.getByRole('option', { name: nomePc })).toContainText('PC · morto');
+    await escolherPersonagem(alvo, nomePc);
     await pagina.getByRole('button', { name: 'Adicionar relação' }).click();
 
     const item = pagina.locator('.aba-relacoes__item', { hasText: nomePc });

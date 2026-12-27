@@ -7,7 +7,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 
 // Efeitos de equipamento (F15.2): o mestre cria um equipamento no armazém,
 // adiciona efeitos (+300 CON e +10% de HP) e entrega ao PC do jogador. Na
@@ -35,10 +35,10 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
 
   try {
     const busca = await fetch(
-      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id`,
+      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id,nome`,
       { headers: headersRest(tokenMestre) },
     );
-    const pc = ((await busca.json()) as { id: string }[])[0];
+    const pc = ((await busca.json()) as { id: string; nome: string }[])[0];
     test.skip(!pc, 'Jogador sem PC ativo.');
 
     // Mestre: cria o equipamento no armazém e edita os efeitos.
@@ -86,7 +86,7 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
     await expect(efeitos.getByText('+5 kg Carga')).toHaveCount(0);
 
     await item.getByRole('button', { name: 'Entregar' }).click();
-    await item.getByLabel(/Destino para entrega/).selectOption(pc.id);
+    await escolherPersonagem(item.getByLabel(/Destino para entrega/), pc.nome);
     await item.getByRole('button', { name: 'Confirmar entrega' }).click();
     await expect(mestre.locator('.aba-itens__item', { hasText: nome })).toHaveCount(0);
     await contextoMestre.close();

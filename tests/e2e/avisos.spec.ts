@@ -10,7 +10,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 
 // Avisos de transferência (F5.4, spec 6.4): quando o jogador passa um item
 // para outro PC, o mestre e os dois jogadores recebem "X mandou algo para
@@ -137,9 +137,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
 
     // Transferência pela interface — é ela que dispara o aviso.
     await item.getByRole('button', { name: 'Transferir' }).click();
-    await item.getByLabel('Destino para transferir').selectOption({
-      label: `E2E PC Aviso ${SUFIXO}`,
-    });
+    await escolherPersonagem(item.getByLabel('Destino para transferir'), `E2E PC Aviso ${SUFIXO}`);
     await item.getByRole('button', { name: 'Confirmar transferência' }).click();
     await expect(item).toHaveCount(0);
 
