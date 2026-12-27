@@ -40,14 +40,14 @@ Separe cada informação da ficha em um destes grupos:
 |---|---|
 | Nome do personagem | `nome` |
 | PC ou NPC, e o e-mail do jogador (PC) | `tipo`, `dono_email` |
-| Nível, resets, classe Físico/Mágico, facção, HP/Estamina base e atuais, PM atual, Sorte, pontos físicos reservados | `sistema` |
+| Nível, resets, classe Físico/Mágico, facção, raça, HP/Estamina base e atuais, PM atual, Sorte, pontos físicos reservados | `sistema` |
 | Energia: nível energético, categoria, teto e excedente de PM, refinamento, polaridade | `sistema` |
 | Os oito atributos (valor, dado, principal, sacrifício) | `atributos` |
 | Bônus manuais em recursos e passivos ("+350 Estamina pelo Anel do Vigor") | `bonus` |
 | Maestrias | `maestrias` |
 | Perícias | `pericias` |
 | Caminhos energéticos | `caminhos` |
-| Dados curtos de identidade (raça, nome da classe, idade, altura, cor da aura, título, origem) | `cabecalho` |
+| Dados curtos de identidade (nome da classe, idade, altura, cor da aura, título, origem) | `cabecalho` |
 | Listas com descrição (habilidades, passivas, tatuagens, selos, livros, magias, debuffs, técnicas) | `secoes` com `entradas` |
 | Itens, armas, armaduras, escudos | `itens` |
 | História, personalidade, observações gerais | `anotacoes` |
@@ -95,6 +95,7 @@ Antes de mandar, passe pela checklist da seção 8. Depois, mande:
 |---|---|---|
 | `classe_tipo` | Classe do Códice: Físico ou Mágico. O **nome** da classe (ex.: "Guerreiro Lunar") vai no cabeçalho. | `"fisico"` ou `"magico"` |
 | `faccao` | Facção da ficha. Aparece como selo no cabeçalho. | `"solar"`, `"lunar"` ou `null` (sem facção) |
+| `raca` | Raça do personagem, em texto livre. Aparece ao lado da classe no cabeçalho. Não vai em `cabecalho`. | texto de até 40 letras, ou `null` (sem raça) |
 | `nivel` | Nível atual. | inteiro, a partir de 1 |
 | `resets` | Quantos resets o personagem já fez. Na ficha original podem aparecer como estrelas. | inteiro de 0 a 7 |
 | `hp_base` | HP base digitado (o da criação), **não** o máximo. | inteiro ≥ 0 |
@@ -188,9 +189,9 @@ Cada caminho tem `nivel_dominio` (inteiro ≥ 0) e `anotacoes` (texto). Caminho 
 
 ### 3.7 Cabeçalho (`cabecalho`)
 
-Pares curtos de chave e valor, na ordem em que devem aparecer: `{ "chave": "Raça", "valor": "Elfa" }`. Use para identidade: raça, nome da classe, idade, altura, cor da aura, título, origem, divindade.
+Pares curtos de chave e valor, na ordem em que devem aparecer: `{ "chave": "Idade", "valor": "24 anos" }`. Use para identidade: nome da classe, idade, altura, cor da aura, título, origem, divindade.
 
-Nível, resets, atributos e recursos **nunca** vão aqui: eles têm campo próprio.
+Nível, resets, raça, atributos e recursos **nunca** vão aqui: eles têm campo próprio. Raça com mais de 40 letras: pergunte a forma curta para `sistema.raca` e guarde o texto inteiro nas anotações.
 
 ### 3.8 Seções e entradas (`secoes`)
 
@@ -250,6 +251,7 @@ Use para reconhecer o que a ficha original chama de outro jeito. **Se o nome nã
 | Classe: Físico/Guerreiro físico, Mágico/Conjurador | `sistema.classe_tipo` (o nome da classe vai no cabeçalho) |
 | Solar, Sol, Solari | `sistema.faccao: "solar"` |
 | Lunar, Lua, Lunari | `sistema.faccao: "lunar"` |
+| Raça, Espécie, Povo | `sistema.raca` (Espécie e Povo: confirme) |
 | Rank de energia, Categoria | `sistema.categoria_energia` |
 | Mastery, Maestria | `maestrias` |
 | Skill, Perícia, Técnica | `pericias` (técnica: confirme) |
@@ -327,6 +329,7 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
   "sistema": {
     "classe_tipo": "fisico",
     "faccao": "solar",
+    "raca": "Humana",
     "nivel": 1,
     "resets": 0,
     "hp_base": 0,
@@ -364,7 +367,7 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
     { "nome": "Nome", "nivel": null, "atributo": "", "efeito_md": "", "custo": "", "visivel_ao_jogador": false }
   ],
   "caminhos": [{ "caminho": "tempo", "nivel_dominio": 0, "anotacoes": "" }],
-  "cabecalho": [{ "chave": "Raça", "valor": "Humana", "visivel_ao_jogador": false }],
+  "cabecalho": [{ "chave": "Idade", "valor": "24 anos", "visivel_ao_jogador": false }],
   "secoes": [
     {
       "nome": "Tatuagens",
@@ -425,6 +428,7 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
   "sistema": {
     "classe_tipo": "magico",
     "faccao": "lunar",
+    "raca": "Elfa",
     "nivel": 5,
     "hp_atual": 42,
     "pm_atual": 18,
@@ -444,7 +448,6 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
   ],
   "cabecalho": [
     { "chave": "Classe", "valor": "Exploradora Celestial" },
-    { "chave": "Raça", "valor": "Elfa" },
     { "chave": "Idade", "valor": "24 anos" }
   ],
   "itens": [

@@ -145,6 +145,7 @@ Busca global: lupa no topo do celular, `Ctrl/Cmd+K` no desktop. Procura personag
 
 - Retrato, nome, classe, nível com resets em estrelas (0 a 7).
 - **Facção:** selo Solar (tom do Sol) ou Lunar (tom da Lua), ao lado do nome. Vem do campo `faccao` de `ficha_sistema` (seção 6.1). Ficha sem facção não mostra selo. Quem edita é quem edita o bloco de recursos.
+- **Raça (F17.4):** pílula com o texto, ao lado da classe. Vem do campo `raca` de `ficha_sistema` (seção 6.2). Ficha sem raça não mostra pílula. Quem edita é quem edita o bloco de recursos.
 - Três barras: Vida, Estamina e PM, cada uma com atual e máximo.
 - **Ajuste rápido:** um campo numérico, um seletor de três botões (Vida, Estamina, PM) e dois botões, **−** e **+**. O jogador digita o valor, escolhe o recurso e toca em − para descontar ou em + para somar. O último recurso escolhido fica marcado.
 - Regras do ajuste:
@@ -252,6 +253,15 @@ Decisão do dono em 16/12/2026: a facção é um campo da ficha, não texto livr
 - Versões: `salvar_versao` passa a gravar `faccao` dentro de `sistema`. `restaurar_versao` aplica o valor só se a chave existir, para não quebrar versões antigas.
 - Testes SQL nos quatro casos de permissão (mestre, jogador, NPC liberado com atributos liberados, NPC sem atributos liberados). Também: valor fora da lista é recusado.
 - Pendência de produto: a spec v1.39 e o plano F2R ainda não citam facção. Se o dono quiser, isso entra como decisão nova na próxima versão da spec de produto.
+
+### 6.2 Campo `raca` em `ficha_sistema`
+
+Decisão do dono no pedido de 21 e 22/12/2026 (item 12 de `plano/proximas-atualizacoes.md`, tarefa F17.4): a raça é um campo da ficha, em texto livre.
+
+- Coluna: `raca text null`, de 1 a 40 letras, sem espaço nas pontas. Nulo significa sem raça, e a interface não mostra pílula. Migração `20270102000000_raca_ficha.sql`.
+- RLS: nenhuma policy nova. A raça segue a parte "atributos", como o resto de `ficha_sistema`. A ficha arquivada mostra a todos.
+- Versões e importação: `restaurar_versao` só aplica a raça se a versão tiver a chave; `importar_ficha` lê `sistema.raca`.
+- O campo livre "Raça" do cabeçalho foi copiado para a coluna e continua guardado. Nas leituras ele some quando a ficha já mostra a raça.
 
 ## 7. Componentes e separação de código
 

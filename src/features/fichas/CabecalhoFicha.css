@@ -137,8 +137,9 @@
   border: 1px solid var(--lua-500);
 }
 
-/* Pílulas de classe e nível (F14.2). */
+/* Pílulas de classe, raça (F17.4) e nível (F14.2). */
 .cabecalho-ficha__classe,
+.cabecalho-ficha__raca,
 .cabecalho-ficha__nivel {
   display: inline-flex;
   align-items: center;
@@ -149,10 +150,18 @@
   font-weight: 600;
 }
 
-.cabecalho-ficha__classe {
+.cabecalho-ficha__classe,
+.cabecalho-ficha__raca {
   border: 1px solid var(--lua-300);
   background: rgba(139, 108, 255, 0.2);
   color: var(--info-claro);
+}
+
+/* Texto livre: até 40 letras, quebra linha dentro da pílula. */
+.cabecalho-ficha__raca {
+  max-width: 100%;
+  padding-block: var(--espaco-1);
+  overflow-wrap: anywhere;
 }
 
 .cabecalho-ficha__nivel {

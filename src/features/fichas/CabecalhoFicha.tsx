@@ -15,6 +15,7 @@ import { IconePixel } from '../../ui/IconePixel';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { EstrelasReset } from './EstrelasReset';
 import { SeloFaccao } from './SeloFaccao';
+import { PilulaRaca } from './PilulaRaca';
 import { SeloMorto } from './SeloMorto';
 import { AnelRecurso } from './AnelRecurso';
 import './CabecalhoFicha.css';
@@ -166,6 +167,7 @@ export function CabecalhoFicha({
           <span className="cabecalho-ficha__classe">
             {sistema.classe_tipo === 'fisico' ? 'Físico' : 'Mágico'}
           </span>
+          <PilulaRaca raca={sistema.raca} />
           <span className="cabecalho-ficha__nivel">
             Nível {sistema.nivel}
             <EstrelasReset resets={sistema.resets} />

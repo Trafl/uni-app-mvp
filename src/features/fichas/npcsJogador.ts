@@ -1,5 +1,6 @@
 import { supabase } from '../../shared/supabase';
 import { listarIdsMeusPcs } from './pcAtivo';
+import { semRacaRepetida } from './raca';
 import { buscarSecoes, type SecaoComEntradas } from './secoes';
 import { lerCamposEntrada, type CampoEntrada } from './camposEntrada';
 import { CODIGOS_ATRIBUTO, type AtributoFicha } from './atributos';
@@ -184,7 +185,8 @@ export async function buscarFichaNpcLeitura(personagemId: string): Promise<Ficha
 
   return {
     atributos: atributosFicha,
-    cabecalho: cabecalho.data ?? [],
+    // Sem os cálculos (visao), a raça do campo próprio não aparece na leitura.
+    cabecalho: semRacaRepetida(cabecalho.data ?? [], visao && sistemaFicha?.raca),
     secoes: secoesLeitura,
     textos: (textos.data ?? []).map((t) => ({ tipo: t.tipo, textoMd: t.texto_md })),
     sistema: sistemaFicha,
