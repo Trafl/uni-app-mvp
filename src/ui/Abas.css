@@ -270,3 +270,44 @@
     animation: none !important;
   }
 }
+
+/* Segundo nível de abas (F17.1): um trilho lilás, que não disputa com as
+   pílulas de cima. Fica no fim e com seletor mais forte porque costuma estar
+   dentro de outras abas, cujas regras também o alcançariam. */
+.abas.abas--segmento > .abas__nav {
+  align-self: stretch;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: rgba(12, 10, 29, 0.5);
+}
+
+.abas.abas--segmento > .abas__nav > .abas__botao {
+  flex: 1;
+  justify-content: center;
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-4);
+  border-radius: 999px;
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.abas.abas--segmento > .abas__nav > .abas__botao.abas__botao--ativa {
+  background: rgba(139, 108, 255, 0.26);
+  box-shadow: inset 0 0 0 1px var(--lua-300);
+  color: var(--texto);
+}
+
+@media (min-width: 600px) {
+  .abas.abas--segmento > .abas__nav {
+    align-self: flex-start;
+  }
+
+  .abas.abas--segmento > .abas__nav > .abas__botao {
+    flex: none;
+    min-width: 132px;
+  }
+}

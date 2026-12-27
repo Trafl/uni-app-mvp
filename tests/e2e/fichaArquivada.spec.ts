@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
+  apagarPersonagens,
   chaveSessao,
   envLocal,
   headersRest,
@@ -32,10 +33,7 @@ test('ficha arquivada: qualquer jogador abre inteira pela aba Relações', async
   expect(autorizacao.ok, await autorizacao.text()).toBeTruthy();
 
   // Limpa restos de execuções anteriores.
-  await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E PC Arquivado*`, {
-    method: 'DELETE',
-    headers: headersRest(tokenMestre),
-  });
+  await apagarPersonagens('nome=like.E2E PC Arquivado*', headersRest(tokenMestre));
 
   // Mestre cria o PC ativo e o arquiva em seguida.
   const nomePc = `E2E PC Arquivado ${SUFIXO}`;
@@ -120,14 +118,24 @@ test('ficha arquivada: qualquer jogador abre inteira pela aba Relações', async
     await pagina.getByRole('button', { name: 'Relações' }).click();
     const formulario = pagina.locator('.relacao-nova');
     await formulario.getByLabel('Relacionar com').selectOption({
-      label: `${nomePc} (PC)`,
+      label: `${nomePc} (PC, morto)`,
     });
     await pagina.getByRole('button', { name: 'Adicionar relação' }).click();
 
     const item = pagina.locator('.aba-relacoes__item', { hasText: nomePc });
     await expect(item).toBeVisible();
+    // Marca de morto no lugar do brasão de ameaça (F17.1).
+    await expect(item.locator('.selo-morto')).toHaveText('Morto');
+    await expect(item.locator('.brasao-ameaca')).toHaveCount(0);
     // Sem liberação nenhuma: o botão aparece porque a ficha está arquivada.
     await item.getByRole('button', { name: 'Ver ficha' }).click();
+
+    // Cabeçalho com a marca de morto, sem nada para alterar.
+    const cabecalho = pagina.locator('.cabecalho-ficha');
+    await expect(cabecalho.getByRole('heading', { name: nomePc })).toBeVisible();
+    await expect(cabecalho.locator('.selo-morto')).toHaveText('Morto');
+    await expect(cabecalho.getByRole('textbox').or(cabecalho.getByRole('spinbutton'))).toHaveCount(0);
+    await expect(pagina.getByText('Ficha arquivada: dá para ler, não para alterar.')).toBeVisible();
 
     // Ficha inteira: atributos/cálculo, seção, anotação e item.
     await expect(pagina.getByRole('heading', { name: 'Atributos' })).toBeVisible();
@@ -147,14 +155,8 @@ test('ficha arquivada: qualquer jogador abre inteira pela aba Relações', async
         method: 'DELETE',
         headers: headersRest(tokenMestre),
       });
-      await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E PC Arquivado*`, {
-        method: 'DELETE',
-        headers: headersRest(tokenMestre),
-      });
-      await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.PC de teste arquivada*`, {
-        method: 'DELETE',
-        headers: headersRest(tokenMestre),
-      });
+      await apagarPersonagens('nome=like.E2E PC Arquivado*', headersRest(tokenMestre));
+      await apagarPersonagens('nome=like.PC de teste arquivada*', headersRest(tokenMestre));
     } catch {
       // Limpeza best-effort.
     }

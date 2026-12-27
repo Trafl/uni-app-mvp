@@ -15,6 +15,7 @@ import { IconePixel } from '../../ui/IconePixel';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { EstrelasReset } from './EstrelasReset';
 import { SeloFaccao } from './SeloFaccao';
+import { SeloMorto } from './SeloMorto';
 import { AnelRecurso } from './AnelRecurso';
 import './CabecalhoFicha.css';
 
@@ -28,6 +29,10 @@ type Props = {
   recarga?: number;
   // Abre o pop-up de ícone e retrato (botão pequeno ao lado do nome).
   onEditarImagens?: () => void;
+  /** PC arquivado: selo "Morto" e retrato sem cor (F17.1). */
+  morto?: boolean;
+  /** Sem ajuste rápido, para quem só lê a ficha. */
+  somenteLeitura?: boolean;
 };
 
 type Maximos = Record<RecursoAjuste, number>;
@@ -45,6 +50,8 @@ export function CabecalhoFicha({
   onRecarregar,
   recarga,
   onEditarImagens,
+  morto = false,
+  somenteLeitura = false,
 }: Props) {
   const [sistema, setSistema] = useState<FichaSistema | null>(null);
   const [maximos, setMaximos] = useState<Maximos | null>(null);
@@ -77,7 +84,7 @@ export function CabecalhoFicha({
     return () => { ativo = false; };
   }, [personagemId, recarga, versaoItens]);
 
-  const podeEditar = papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC');
+  const podeEditar = !somenteLeitura && (papel === 'mestre' || (papel === 'jogador' && tipoPersonagem === 'PC'));
 
   async function handleAjusteRapido(operacao: 'menos' | 'mais') {
     if (!sistema || !maximos) return;
@@ -125,8 +132,13 @@ export function CabecalhoFicha({
 
   return (
     <header className="cabecalho-ficha" role="banner">
-      <div className="cabecalho-ficha__retrato">
+      <div className={`cabecalho-ficha__retrato${morto ? ' cabecalho-ficha__retrato--morto' : ''}`}>
         <ImagemFichaOuPadrao personagemId={personagemId} papel="retrato" tamanho="grande" />
+        {morto && (
+          <span className="cabecalho-ficha__caveira">
+            <IconePixel nome="caveira" familia="osso" tamanho={48} />
+          </span>
+        )}
       </div>
 
       <div className="cabecalho-ficha__identidade">
@@ -150,6 +162,7 @@ export function CabecalhoFicha({
           <SeloFaccao faccao={sistema.faccao} />
         </div>
         <div className="cabecalho-ficha__detalhes">
+          {morto && <SeloMorto />}
           <span className="cabecalho-ficha__classe">
             {sistema.classe_tipo === 'fisico' ? 'Físico' : 'Mágico'}
           </span>

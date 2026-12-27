@@ -28,6 +28,8 @@ type Props = {
   acoes?: ReactNode;
   /** PC de referência da cor de ameaça (spec 5.8); escolhido fora da ficha. */
   referenciaAmeacaId?: string;
+  /** PC arquivado: marca de morto no cabeçalho (F17.1). */
+  morto?: boolean;
 };
 
 // Dica do cadeado: aparece na primeira vez que o layout é liberado (spec 5.3).
@@ -57,6 +59,7 @@ export function FichaCompleta({
   subtitulo,
   acoes,
   referenciaAmeacaId,
+  morto,
 }: Props) {
   const [subAbaAtiva, setSubAbaAtiva] = useState<SubAbaId>('resumo');
   const [layoutLiberado, setLayoutLiberado] = useState(false);
@@ -234,6 +237,7 @@ export function FichaCompleta({
           onRecarregar={handleRecarregar}
           recarga={recarga}
           onEditarImagens={() => setImagensAbertas(true)}
+          morto={morto}
         />
       </div>
       <div className="ficha-completa__marcador" ref={marcadorRef} aria-hidden="true" />

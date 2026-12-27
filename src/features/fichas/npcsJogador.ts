@@ -25,6 +25,8 @@ export type NpcListaItem = {
 };
 
 export type PcListaItem = NpcListaItem & {
+  /** Falso = morto: vai para a aba Arquivados (F17.1). */
+  ativo: boolean;
   /** PC (arquivado) de quem está olhando. */
   proprio: boolean;
 };
@@ -86,8 +88,8 @@ export async function listarNpcsJogador(): Promise<NpcListaItem[]> {
 
 // PCs são visíveis a todos os jogadores (só o nome, spec 5.10); o RLS das
 // demais tabelas decide o que aparece ao abrir a ficha. O PC vivo de quem olha
-// fica de fora (F17.6): ele já tem a aba Ficha. O arquivado continua, porque é
-// por aqui que o jogador revê a ficha antiga até a aba Arquivados (F17.1).
+// fica de fora (F17.6): ele já tem a aba Ficha. O arquivado vem, porque é pela
+// aba Arquivados que o jogador revê a ficha antiga (F17.1).
 export async function listarPcsJogador(email: string): Promise<PcListaItem[]> {
   const [pcs, meus] = await Promise.all([
     supabase.from('personagens').select('id, nome, ativo').eq('tipo', 'PC').order('nome'),
@@ -97,7 +99,7 @@ export async function listarPcsJogador(email: string): Promise<PcListaItem[]> {
   if (pcs.error) throw pcs.error;
   return (pcs.data ?? [])
     .filter((pc) => !(pc.ativo && meus.has(pc.id)))
-    .map((pc) => ({ id: pc.id, nome: pc.nome, proprio: meus.has(pc.id) }));
+    .map((pc) => ({ id: pc.id, nome: pc.nome, ativo: pc.ativo, proprio: meus.has(pc.id) }));
 }
 
 export async function buscarFichaNpcLeitura(personagemId: string): Promise<FichaNpcLeitura> {

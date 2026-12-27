@@ -738,6 +738,9 @@ isOneToOne: false
             "apagar_midia":
 { Args: { "p_midia": string }; Returns: string
                            },
+"apagar_pc":
+{ Args: { "p_personagem": string }; Returns: number
+                           },
 "apagar_pasta":
 { Args: { "p_destino"?: string,"p_pasta": string }; Returns: number
                            },
@@ -755,6 +758,9 @@ isOneToOne: false
                            },
 "decidir_pendencia_itens":
 { Args: { "p_decisao": string,"p_pendencia": string }; Returns: undefined
+                           },
+"desarquivar_pc":
+{ Args: { "p_personagem": string }; Returns: undefined
                            },
 "devolver_item":
 { Args: { "p_item": string }; Returns: undefined
@@ -782,6 +788,9 @@ isOneToOne: false
                            },
 "marcar_morte_pc":
 { Args: { "p_personagem": string }; Returns: string
+                           },
+"marcar_morte_pc_com_itens":
+{ Args: { "p_itens"?: string,"p_personagem": string }; Returns: number
                            },
 "midia_visivel":
 { Args: { "p_midia": string }; Returns: boolean

@@ -43,6 +43,23 @@
   aspect-ratio: 1;
 }
 
+/* Morto (F17.1): sem cor, com a caveira no canto. */
+.cabecalho-ficha__retrato--morto {
+  position: relative;
+  border-color: var(--texto-suave);
+}
+
+.cabecalho-ficha__retrato--morto .imagem-ficha {
+  filter: grayscale(1) brightness(0.8);
+}
+
+.cabecalho-ficha__caveira {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  line-height: 0;
+}
+
 .cabecalho-ficha__identidade {
   min-width: 0;
 }

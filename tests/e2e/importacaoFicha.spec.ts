@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
+  apagarPersonagens,
   chaveSessao,
   garantirUsuarioTeste,
   headersRest,
@@ -24,7 +25,7 @@ async function apagarNpc(token: string, nome: string) {
   const linhas = (await resposta.json()) as { id: string }[];
   for (const { id } of linhas) {
     await fetch(`${SUPABASE_URL}/rest/v1/itens?personagem_id=eq.${id}`, { method: 'DELETE', headers: headersRest(token) });
-    await fetch(`${SUPABASE_URL}/rest/v1/personagens?id=eq.${id}`, { method: 'DELETE', headers: headersRest(token) });
+    await apagarPersonagens(`id=eq.${id}`, headersRest(token));
   }
 }
 

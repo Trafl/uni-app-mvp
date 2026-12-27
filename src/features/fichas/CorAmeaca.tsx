@@ -94,9 +94,12 @@ export function CorAmeacaChip({
 export function SeletorPcReferencia({
   valor,
   onChange,
+  recarga,
 }: {
   valor: string;
   onChange: (id: string) => void;
+  /** Sobe quando a lista de PCs muda (criado, arquivado ou apagado). */
+  recarga?: number;
 }) {
   const [pcs, setPcs] = useState<PcReferencia[] | null>(null);
 
@@ -112,7 +115,7 @@ export function SeletorPcReferencia({
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [recarga]);
 
   if (!pcs || pcs.length === 0) return null;
   return (

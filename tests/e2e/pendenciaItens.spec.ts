@@ -9,9 +9,10 @@ import {
 } from './supabaseLocal';
 import { irPara } from './navegacao';
 
-// Pendência de itens de PC arquivado (F4.5, spec 6.9): o mestre marca a morte
-// de um PC com itens, decide "retirar" ou "deixar" e a pendência some. O PC
-// de teste é reativado e o item apagado ao final.
+// Pendência antiga de itens de PC arquivado (F4.5, spec 6.9). Desde a F17.1 a
+// tela pergunta na hora e não abre mais pendência; a lista da tela inicial
+// continua para as que já existiam. Aqui ela nasce pela função antiga. O PC de
+// teste é reativado e o item apagado ao final.
 
 const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
@@ -69,17 +70,17 @@ test('pendência de PC arquivado: mestre decide retirar ou deixar', async ({ bro
   expect(respostaItem.ok, await respostaItem.text()).toBeTruthy();
 
   try {
+    const morte = await fetch(`${SUPABASE_URL}/rest/v1/rpc/marcar_morte_pc`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ p_personagem: pc.id }),
+    });
+    expect(morte.ok, await morte.text()).toBeTruthy();
+
     const contexto = await browser.newContext();
     await injetarSessao(contexto, MESTRE);
     const pagina = await contexto.newPage();
     await pagina.goto('/');
-
-    // Marca o PC como morto pela ficha (abre a pendência com 1 item).
-    await pagina.getByRole('button', { name: 'Fichas' }).click();
-    await pagina.locator('.ficha-item', { hasText: JOGADOR! }).first().click();
-    pagina.once('dialog', (dialogo) => void dialogo.accept());
-    await pagina.getByRole('button', { name: 'Marcar como morto' }).click();
-    await expect(pagina.getByText(/arquivada/).first()).toBeVisible();
 
     // A pendência aparece com a quantidade de itens e as duas decisões.
     // (o PC de teste já tem itens do mock, então o total não é fixo)

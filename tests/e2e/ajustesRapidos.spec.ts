@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
+  apagarPersonagens,
   chaveSessao,
   envLocal,
   garantirPcAtivo,
@@ -58,7 +59,7 @@ test.describe('ajustes rápidos da ficha', () => {
         body: JSON.stringify({ email: DONO_OUTRO, papel: 'jogador' }),
       });
       expect(autorizacao.ok, await autorizacao.text()).toBeTruthy();
-      await criarPc(`E2E Outro ${sufixo}`, DONO_OUTRO, false);
+      await criarPc(`E2E Outro ${sufixo}`, DONO_OUTRO, true);
       await criarPc(`E2E Antigo ${sufixo}`, JOGADOR!, false);
       const [meu] = (await (
         await fetch(`${SUPABASE_URL}/rest/v1/personagens?id=eq.${meuId}&select=nome`, { headers })
@@ -75,9 +76,10 @@ test.describe('ajustes rápidos da ficha', () => {
       const outro = page.locator('.ficha-item', { hasText: `E2E Outro ${sufixo}` });
       await expect(outro.locator('.brasao-ameaca')).toBeVisible();
 
-      // O PC vivo não está na lista; o arquivado está, sem ameaça.
+      // O PC vivo não está na lista; o arquivado está em Arquivados, sem ameaça.
       await busca.fill(meu.nome);
       await expect(page.locator('.ficha-item strong').getByText(meu.nome, { exact: true })).toHaveCount(0);
+      await page.getByRole('tab', { name: 'Arquivados' }).click();
       await busca.fill(`E2E Antigo ${sufixo}`);
       const antigo = page.locator('.ficha-item', { hasText: `E2E Antigo ${sufixo}` });
       await expect(antigo).toBeVisible();
@@ -86,7 +88,7 @@ test.describe('ajustes rápidos da ficha', () => {
       await expect(page.locator('.brasao-ameaca')).toHaveCount(0);
     } finally {
       for (const id of criados) {
-        await fetch(`${SUPABASE_URL}/rest/v1/personagens?id=eq.${id}`, { method: 'DELETE', headers });
+        await apagarPersonagens(`id=eq.${id}`, headers);
       }
     }
   });

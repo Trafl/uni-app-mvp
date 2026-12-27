@@ -78,3 +78,35 @@
   color: var(--erro-claro);
   background: var(--erro-fraco);
 }
+
+/* Ainda falta algo para confirmar; o toque explica o quê (F17.1). */
+.dialogo__botoes button[aria-disabled='true'] {
+  opacity: 0.58;
+}
+
+/* Saídas de texto longo: uma embaixo da outra, e o texto pode quebrar (F17.1). */
+.dialogo__botoes--pilha {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dialogo__botoes--pilha button {
+  padding: 10px var(--espaco-4);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.dialogo__nome {
+  margin-bottom: var(--espaco-3);
+  overflow-wrap: anywhere;
+}
+
+.dialogo__nome > span {
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.dialogo__nome strong {
+  font-weight: 600;
+  color: var(--texto);
+}

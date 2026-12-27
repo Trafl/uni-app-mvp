@@ -50,7 +50,15 @@ def mascara(fn, n):
     return [[bool(fn(x + 0.5, y + 0.5)) for x in range(n)] for y in range(n)]
 
 
-def sombrear(m, n):
+def com_escuro(fn, escuro):
+    """Forma com partes internas pintadas no tom do contorno (os olhos da caveira)."""
+    def forma(x, y):
+        return fn(x, y)
+    forma.escuro = escuro
+    return forma
+
+
+def sombrear(m, n, escuro=None):
     def cheio(x, y):
         return 0 <= x < n and 0 <= y < n and m[y][x]
 
@@ -63,7 +71,7 @@ def sombrear(m, n):
         for x in range(n):
             if not m[y][x]:
                 continue
-            if borda(x, y):
+            if borda(x, y) or (escuro and escuro[y][x]):
                 codigos.setdefault("o", []).append((x, y))
             elif borda(x, y - 1):
                 codigos.setdefault("h", []).append((x, y))  # luz logo abaixo do contorno de cima
@@ -74,9 +82,13 @@ def sombrear(m, n):
     return codigos
 
 
+def grupos_da_forma(fn, n):
+    escuro = getattr(fn, "escuro", None)
+    return sombrear(mascara(fn, n), n, mascara(escuro, n) if escuro else None)
+
+
 def svg_forma(fn, n, nome_classe=""):
-    m = mascara(fn, n)
-    grupos = sombrear(m, n)
+    grupos = grupos_da_forma(fn, n)
     caminhos = []
     for classe in ("o", "b", "s", "h"):
         pixels = grupos.get(classe, [])
@@ -175,6 +187,12 @@ def icones():
     f["Versões"] = (menos(uniao(rect(4, 2, 20, 5), rect(4, 19, 20, 22),
                                 poli([(6, 5), (18, 5), (13.2, 12), (18, 19), (6, 19), (10.8, 12)])),
                           poli([(10, 7), (14, 7), (12, 9.5)])), "sol")
+    # Marca de personagem morto (F17.1): vai sempre com a palavra "Morto".
+    f["Caveira"] = (com_escuro(uniao(circ(12, 10, 8.2), rect(7.5, 13, 16.5, 20.5)),
+                               uniao(circ(8.6, 10.6, 2.5), circ(15.4, 10.6, 2.5),
+                                     poli([(12, 13), (10.6, 15.6), (13.4, 15.6)]),
+                                     rect(9.5, 17.5, 10.5, 21), rect(11.5, 17.5, 12.5, 21),
+                                     rect(13.5, 17.5, 14.5, 21))), "osso")
     return f
 
 
@@ -188,8 +206,7 @@ def barra(x0, y0, x1, y1, largura):
 
 def caminhos(fn, n):
     """Mesmo sombreamento de svg_forma, mas devolve só os textos 'd' por camada."""
-    m = mascara(fn, n)
-    grupos = sombrear(m, n)
+    grupos = grupos_da_forma(fn, n)
     return {classe: "".join(f"M{x} {y}h1v1h-1z" for x, y in grupos.get(classe, []))
             for classe in ("o", "b", "s", "h")}
 
@@ -234,6 +251,7 @@ def pagina():
   .sol  {{ --o:#4E2606; --b:#F5A623; --s:#B8560F; --h:#FFE7A8; }}
   .lua  {{ --o:#1C1248; --b:#8B6CFF; --s:#5A3FC2; --h:#E6DDFF; }}
   .vida {{ --o:#4A0E1E; --b:#E5486B; --s:#A62443; --h:#FFD0DA; }}
+  .osso {{ --o:#2A2440; --b:#E6E0F5; --s:#B7AED6; --h:#FFFFFF; }}
   svg path.o {{ fill: var(--o); }}
   svg path.b {{ fill: var(--b); }}
   svg path.s {{ fill: var(--s); }}

@@ -3,16 +3,20 @@ import { ListaPaginada } from '../../shared/ListaPaginada';
 import { AbasSimples, type Aba as AbaUi } from '../../ui/Abas';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
-import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaNpcLeitura } from './FichaNpcLeitura';
 import { FichaPcLiberada } from './FichaPcLiberada';
-import { CorAmeacaChip } from './CorAmeaca';
+import { LinhaPersonagem } from './LinhaPersonagem';
 import { listarNpcsJogador, listarPcsJogador, type NpcListaItem, type PcListaItem } from './npcsJogador';
 import './Personagens.css';
 
-type TipoPersonagem = 'jogadores' | 'npcs';
+type TipoPersonagem = 'jogadores' | 'npcs' | 'arquivados';
 
-const ROTULOS: Record<TipoPersonagem, string> = { jogadores: 'Jogadores', npcs: 'NPCs' };
+const ROTULOS: Record<TipoPersonagem, string> = { jogadores: 'Jogadores', npcs: 'NPCs', arquivados: 'Arquivados' };
+const LISTA_VAZIA: Record<TipoPersonagem, string> = {
+  jogadores: 'Nenhum outro personagem ainda.',
+  npcs: 'Nenhum NPC liberado ainda.',
+  arquivados: 'Nenhum personagem arquivado.',
+};
 
 export function AbaPersonagensJogador({ email }: { email: string }) {
   const [aba, setAba] = useState<TipoPersonagem>('jogadores');
@@ -49,12 +53,18 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
     return selecionado.tipo === 'npcs' ? (
       <FichaNpcLeitura personagem={ficha} onVoltar={() => setSelecionado(null)} />
     ) : (
-      <FichaPcLiberada personagem={ficha} emailVisitante={email} onVoltar={() => setSelecionado(null)} />
+      <FichaPcLiberada
+        personagem={ficha}
+        emailVisitante={email}
+        rotuloVoltar="Voltar para Personagens"
+        onVoltar={() => setSelecionado(null)}
+      />
     );
   }
 
-  const carregando = aba === 'jogadores' ? pcs === null : npcs === null;
-  const itens: (NpcListaItem & Partial<PcListaItem>)[] = aba === 'jogadores' ? (pcs ?? []) : (npcs ?? []);
+  const carregando = aba === 'npcs' ? npcs === null : pcs === null;
+  const itens: (NpcListaItem & Partial<PcListaItem>)[] =
+    aba === 'npcs' ? (npcs ?? []) : (pcs ?? []).filter((pc) => pc.ativo === (aba === 'jogadores'));
 
   function tentarDeNovo() {
     setErro(null);
@@ -79,20 +89,21 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
   } else {
     conteudo = (
       <ListaPaginada
+        // Cada aba começa com a busca vazia, na primeira página.
+        key={aba}
         itens={itens}
         chave={(item) => item.id}
-        mensagemVazia={aba === 'jogadores' ? 'Nenhum outro personagem ainda.' : undefined}
+        mensagemVazia={LISTA_VAZIA[aba]}
         renderizarItem={(item) => (
-          <button
-            type="button"
-            className={`ficha-item ficha-item--com-icone${aba === 'npcs' ? ' ficha-item--npc' : ''}`}
-            onClick={() => setSelecionado({ item, tipo: aba })}
-          >
-            <ImagemFichaOuPadrao personagemId={item.id} papel="icone" />
-            <strong>{item.nome}</strong>
-            {/* O jogador não vê a ameaça do próprio PC (F17.2). */}
-            {!item.proprio && <CorAmeacaChip alvoId={item.id} />}
-          </button>
+          // O PC vivo de quem olha não está aqui, e o morto não leva brasão: a
+          // ameaça do próprio PC nunca aparece (F17.2).
+          <LinhaPersonagem
+            personagem={item}
+            morto={aba === 'arquivados'}
+            notaMorto={item.proprio ? 'Seu personagem' : undefined}
+            className={aba === 'npcs' ? 'ficha-item--npc' : undefined}
+            onAbrir={() => setSelecionado({ item, tipo: aba })}
+          />
         )}
       />
     );
@@ -114,7 +125,7 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
         <AbasSimples
           abas={abas}
           ativa={`${prefixo}-${aba}`}
-          onMudar={(id) => setAba(id.endsWith('-npcs') ? 'npcs' : 'jogadores')}
+          onMudar={(id) => setAba(id.slice(prefixo.length + 1) as TipoPersonagem)}
           variante="pills"
           tamanho="pequeno"
         />

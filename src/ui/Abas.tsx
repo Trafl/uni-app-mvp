@@ -15,7 +15,8 @@ type Props = {
   padraoId?: string;
   orientacao?: 'horizontal' | 'vertical';
   tamanho?: 'pequeno' | 'medio' | 'grande';
-  variante?: 'linha' | 'pills' | 'cartas';
+  // segmento: trilho lilás, para um segundo nível de abas dentro das pílulas (F17.1).
+  variante?: 'linha' | 'pills' | 'cartas' | 'segmento';
 };
 
 // Padrão ARIA tabs: setas movem o foco e ativam a aba; Home e End vão às pontas.
