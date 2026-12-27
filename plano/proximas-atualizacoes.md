@@ -327,6 +327,23 @@ Os painéis ficam por cima, quase opacos, para o texto manter 4,5:1.
 
 **Céu escolhido (23/12/2026):** entre as opções de `design/modelos/ceu.html`, o dono escolheu a mais viva: nuvens de luz em pixel (a nebulosa), três camadas de estrelas, duas delas piscando, e uma estrela cadente de vez em quando. É a referência do céu da F16.7, e os modelos já usam esse céu.
 
+**Referências do dono para o fundo (26/12/2026):** o dono mandou seis imagens do que tem em mente, guardadas em [`design/referencias/`](../design/referencias/). Todas são do espaço, em pixel art:
+1. `2026-12-26-fundo-1-planetas.jpg`: planetas de várias cores, um deles com anel, sobre um fundo roxo bem escuro, com uma faixa de poeira em pontilhado e estrelas miúdas coloridas.
+2. `2026-12-26-fundo-2-espiral-azul.jpg`: um redemoinho de nuvens em espiral, em azul e verde, com um clarão dourado embaixo.
+3. `2026-12-26-fundo-3-espiral-violeta.jpg`: a mesma espiral em violeta e ciano, mais perto das cores do app.
+4. `2026-12-26-fundo-4-ceu-escuro.jpg`: um céu quase preto, com poucas estrelas, algumas em cruz com raios compridos, e manchas fracas de nebulosa roxa.
+5. `2026-12-26-fundo-5-nebulosa-roxa.jpg`: um céu azul-escuro com uma faixa de nebulosa roxa em blocos e estrelas em cruz cor de creme.
+6. `2026-12-26-fundo-6-estrela-e-luas.jpg`: uma estrela grande no centro, com raios para todos os lados, e luas com crateras em azul e lilás.
+
+**O que elas têm em comum (leitura do plano):** a base bem escura, entre o azul e o violeta; a nebulosa em blocos de pixel de dois ou três tons, e não esfumada; estrelas de um pixel em várias cores e poucas estrelas em cruz, com raios, do mesmo formato da estrela polar do app; planetas com a sombra em pontilhado; violeta e ciano como cores principais, com um ponto quente, dourado ou creme.
+
+**O que muda neste item (proposta, a conferir num modelo):**
+- **As seis são do espaço, e nenhuma é medieval.** Elas falam do céu, que fica atrás de todas as telas, e da era cósmica. As cenas medievais por aba (o baú, a estante, a fogueira) continuam como estão.
+- **Céu de trás de tudo:** segue as imagens 4 e 5, que são escuras e calmas. Nebulosa em blocos de pixel, em violeta e azul, e poucas estrelas em cruz com raios, em mais de uma cor. É um passo além do céu mais vivo escolhido em 23/12/2026, na mesma direção.
+- **Planetas e espiral (imagens 1, 2, 3 e 6):** são claras e cheias demais para ficar atrás de texto. Entram como arte de borda (a faixa do alto e a peça de canto) na era cósmica, e nas telas com espaço livre, como a de entrada. A espiral combina com a galáxia da Energia, que é o núcleo do personagem.
+- **A arte do app é própria.** As imagens servem de direção: o céu continua gerado por script, e as cenas, pela IA, com o playbook. As seis estão no repositório a pedido do dono (26/12/2026), para as tarefas terem a referência e o contexto. A origem delas não está anotada, e nenhuma entra no app como está.
+- **Falta:** um modelo com essa direção, para o dono escolher. Até lá vale o céu mais vivo de `design/modelos/ceu.html`.
+
 **Modelo da cena (23/12/2026):** `design/modelos/itens.html` mostra a faixa do alto (124 px no celular, 196 px no computador) e a peça de canto, com um desenho de marcação no lugar da arte. **Aprovado pelo dono em 23/12/2026;** a arte de verdade ainda vem da IA.
 
 ---
