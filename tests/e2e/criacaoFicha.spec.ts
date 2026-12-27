@@ -2,6 +2,7 @@ import { expect, test, type Browser } from '@playwright/test';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
+  apagarPersonagens,
   chaveSessao,
   garantirUsuarioTeste,
   headersRest,
@@ -20,10 +21,7 @@ test.skip(!SUPABASE_URL || !CHAVE_PUBLICA, 'Supabase local não configurado.');
 
 async function limpar(tokenMestre: string) {
   const headers = headersRest(tokenMestre);
-  await fetch(`${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(NOVO)}`, {
-    method: 'DELETE',
-    headers,
-  });
+  await apagarPersonagens(`dono_email=eq.${encodeURIComponent(NOVO)}`, headers);
   await fetch(`${SUPABASE_URL}/rest/v1/usuarios_autorizados?email=eq.${encodeURIComponent(NOVO)}`, {
     method: 'DELETE',
     headers,

@@ -46,8 +46,8 @@ O mestre é também o administrador do sistema, com acesso total: pode fazer tud
 | Ver seções, campos do cabeçalho, anotações e itens de um NPC liberado | Sim | Só o que o mestre marcar como visível |
 | Criar e editar fichas | Sim (todas) | Só a própria |
 | Apagar fichas de NPC | Sim | Não |
-| Apagar fichas de PC | Sim, mas o certo é arquivar | Não |
-| Marcar morte de PC (arquiva a ficha) | Sim | Não |
+| Apagar fichas de PC | Sim, só as arquivadas (decisão 86) | Não |
+| Marcar morte de PC (arquiva a ficha) e desarquivar | Sim | Não |
 | Editar ficha arquivada (PC morto) | Sim | Não, só leitura |
 | Decidir sobre itens de PC arquivado (6.9) | Sim | Não |
 | Criar, renomear, reordenar e apagar seções e campos | Sim (em qualquer ficha) | Só na própria ficha |
@@ -96,7 +96,7 @@ O mestre é também o administrador do sistema, com acesso total: pode fazer tud
 ## 5. Fichas
 
 ### 5.1 Tipos
-- **PC:** personagem jogador. Tem um dono. Cada jogador tem um PC ativo por vez. Só o mestre marca a morte de um personagem. Quando ele faz isso, a ficha fica arquivada, e o jogador cria outro. A nova ficha começa zerada (seção 16.1, decisão 82). Os itens do personagem morto ficam na ficha arquivada (seção 6.9), que fica só para leitura do jogador. O mestre pode apagar um PC, mas o certo é arquivar (decisão 86).
+- **PC:** personagem jogador. Tem um dono. Cada jogador tem um PC ativo por vez. Só o mestre marca a morte de um personagem. Quando ele faz isso, a ficha fica arquivada, e o jogador cria outro. A nova ficha começa zerada (seção 16.1, decisão 82). Os itens do personagem morto ficam na ficha arquivada (seção 6.9), que fica só para leitura do jogador. O mestre pode desarquivar a ficha, se o jogador não tiver outro PC ativo, e pode apagar um PC, mas só a partir dos arquivados (decisão 86).
 - **NPC:** personagem controlado pelo mestre. Ao ser liberado, o jogador vê somente o nome, e o resto fica oculto até o mestre liberar cada parte.
 
 ### 5.2 Estrutura
@@ -405,7 +405,8 @@ Itens e equipamentos seguem a mesma lógica: a mesma tabela, o mesmo ID, o armaz
 
 ### 6.9 Itens de PC arquivado
 
-- Quando o mestre marca a morte de um PC, nenhum item é movido. Os itens ficam na ficha arquivada.
+- Desde a F17.1, o mestre decide sobre os itens no próprio ato de marcar a morte: devolver ao armazém ou deixar na ficha. As regras de aviso abaixo valem só para as pendências antigas, ainda abertas.
+- Antes, quando o mestre marcava a morte de um PC, nenhum item era movido. Os itens ficavam na ficha arquivada.
 - O mestre recebe um aviso pendente, com o nome do personagem e a quantidade de itens, perguntando o que fazer. As opções são:
   - **Retirar:** os itens voltam ao armazém (seção 6.5).
   - **Deixar com o personagem:** os itens continuam na ficha arquivada.
@@ -658,7 +659,8 @@ O navegador conversa diretamente com o Supabase. Não existe servidor de aplica�
 | Upload e leitura de imagens | Storage, com bucket privado e RLS nos objetos |
 | Biblioteca de imagens | Mesmo Storage para todas as imagens. Quem vê cada imagem segue a visibilidade do conteúdo que a usa. A pixel art compartilhada pode ser escrita por qualquer usuário autenticado |
 | PDF do sistema de jogo | Mesmo Storage privado, em pasta própria, fora da biblioteca de pixel art. Leitura por todos os usuários autenticados, escrita só pelo mestre |
-| Marcar morte de PC | Função SQL restrita ao mestre: arquiva a ficha e abre a pendência dos itens, se houver |
+| Marcar morte de PC | Função SQL restrita ao mestre: arquiva a ficha e, no mesmo ato, devolve os itens ao armazém ou os deixa na ficha |
+| Desarquivar e apagar PC | Funções SQL restritas ao mestre: desarquivar falha se o dono tiver outro PC ativo; apagar só vale para PC arquivado e devolve os itens ao armazém |
 | Decidir sobre itens de PC arquivado | Função SQL restrita ao mestre: retira os itens ou só fecha a pendência |
 | Linha do tempo | Consulta ordenada por ano e posição, com o mesmo RLS dos nós da lore |
 | Busca de imagens por nome e etiqueta | Consulta no Postgres, com o mesmo RLS das mídias |
@@ -1034,7 +1036,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 83. **PDF do sistema de jogo:** fica no Storage, em pasta própria, separada da biblioteca de pixel art.
 84. **Itens de PC morto:** ficam na ficha arquivada. O mestre recebe um aviso pendente para retirá-los ou deixá-los com o personagem (6.9).
 85. **Itens de PC arquivado:** os jogadores não os transferem nem reivindicam. Só o mestre os retira.
-86. **Apagar PC:** o mestre pode apagar, mas o certo é arquivar. O jogador não apaga fichas de PC.
+86. **Apagar PC:** o mestre pode apagar, mas o certo é arquivar. O jogador não apaga fichas de PC. **Complemento (F17.1):** só dá para apagar a partir dos arquivados, e os itens da ficha voltam ao armazém.
 87. **Maestrias:** listas estruturadas (5.9). Substituída a decisão do texto em markdown. O atributo Principal é marcado à mão (5.8).
 88. **Efeito mecânico das maestrias no MVP:** só as ações extras por turno. Não altera dado, bônus efetivo nem poder total. Os demais efeitos ficam no backlog (5.9).
 89. **Ficha arquivada:** só leitura para o jogador. Itens e relações ficam como estão.

@@ -41,6 +41,20 @@ describe('lista paginada', () => {
     expect(html).toContain('Nenhum item cadastrado.');
   });
 
+  it('aceita a busca de fora e diz o que não achou', () => {
+    const html = renderToStaticMarkup(
+      <ListaPaginada
+        itens={itens}
+        chave={(item) => item.id}
+        renderizarItem={(item) => item.nome}
+        busca="kael"
+        mensagemSemResultado="Nada nas ativas. Há 1 nas arquivadas."
+      />,
+    );
+    expect(html).toContain('value="kael"');
+    expect(html).toContain('Nada nas ativas. Há 1 nas arquivadas.');
+  });
+
   it('renderiza os controles de busca e paginação', () => {
     const html = renderToStaticMarkup(
       <ListaPaginada itens={itens} chave={(item) => item.id} renderizarItem={(item) => item.nome} />,

@@ -14,6 +14,7 @@ export type AlvoRelacao = {
   id: string;
   nome: string;
   tipo: 'PC' | 'NPC';
+  ativo: boolean;
 };
 
 // O RLS já devolve só os alvos que o jogador pode ver: PCs (só o nome importa)
@@ -21,11 +22,11 @@ export type AlvoRelacao = {
 export async function listarAlvosRelacao(personagemId: string): Promise<AlvoRelacao[]> {
   const { data, error } = await supabase
     .from('personagens')
-    .select('id, nome, tipo')
+    .select('id, nome, tipo, ativo')
     .neq('id', personagemId)
     .order('nome');
   if (error) throw error;
-  return (data ?? []).map((p) => ({ id: p.id, nome: p.nome, tipo: p.tipo as 'PC' | 'NPC' }));
+  return (data ?? []).map((p) => ({ id: p.id, nome: p.nome, tipo: p.tipo as 'PC' | 'NPC', ativo: p.ativo }));
 }
 
 export async function buscarRelacoesFicha(personagemId: string): Promise<RelacaoFicha[]> {

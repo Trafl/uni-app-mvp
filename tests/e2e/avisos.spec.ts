@@ -3,6 +3,7 @@ import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
   SENHA_E2E,
+  apagarPersonagens,
   chaveSessao,
   envLocal,
   garantirPcAtivo,
@@ -63,10 +64,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
       method: 'DELETE',
       headers: headersRest(tokenMestre),
     });
-    await fetch(`${SUPABASE_URL}/rest/v1/personagens?id=eq.${resto.id}`, {
-      method: 'DELETE',
-      headers: headersRest(tokenMestre),
-    });
+    await apagarPersonagens(`id=eq.${resto.id}`, headersRest(tokenMestre));
   }
 
   // Itens de aviso esquecidos na ficha do jogador.
@@ -173,10 +171,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
         method: 'DELETE',
         headers: headersRest(tokenLimpeza),
       });
-      await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E PC Aviso*`, {
-        method: 'DELETE',
-        headers: headersRest(tokenLimpeza),
-      });
+      await apagarPersonagens('nome=like.E2E PC Aviso*', headersRest(tokenLimpeza));
     } catch {
       // Limpeza best-effort.
     }

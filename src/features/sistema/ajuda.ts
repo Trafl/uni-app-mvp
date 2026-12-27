@@ -13,7 +13,9 @@ A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armaz
 Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC.
 
 ### Fichas
-Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas ativas e arquivadas. Crie e gerencie fichas de PC e NPC. O nível de ameaça é calculado contra a **Referência de ameaça**, um PC que você escolhe, e aparece como um brasão com 1 a 5 caveiras: Inofensivo, Fraco, Equilibrado, Perigoso ou Letal. O cartão da ficha ganha a cor da faixa. Arquivar um PC esconde itens e bloqueia edições do dono, mas a ficha continua visível para você. Itens de PC arquivado geram pendência para você decidir (retirar para o armazém ou deixar).
+Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas. Em **PCs**, **Ativas** e **Arquivadas** separam os vivos dos mortos, com uma busca só para as duas. Crie e gerencie fichas de PC e NPC. O nível de ameaça é calculado contra a **Referência de ameaça**, um PC que você escolhe, e aparece como um brasão com 1 a 5 caveiras: Inofensivo, Fraco, Equilibrado, Perigoso ou Letal. O cartão da ficha ganha a cor da faixa.
+
+**Marcar como morto**, dentro da ficha do PC, leva a ficha para **Arquivadas**, com a caveira e a palavra **Morto**, e ela fica só para leitura do jogador. Se o PC tiver itens, o app pergunta na hora: devolver ao armazém ou deixar na ficha. Em **Arquivadas**, **Desarquivar** devolve a ficha ao jogador, se ele não tiver outro PC ativo, e **Apagar** some com ela para sempre: os itens voltam ao armazém, e você confirma digitando o nome do PC.
 
 ### Importar ficha
 Em **Fichas > PCs** ou **NPCs**, **Importar JSON** cria uma ficha nova a partir do JSON que uma IA monta com o playbook (link na gaveta). PC sempre vai no e-mail de um jogador cadastrado e sem PC ativo; ao entrar, ele já cai nessa ficha. Toque em **Conferir** antes de importar; nada é substituído.
@@ -42,13 +44,13 @@ export const MANUAL_JOGADOR = `## Manual do jogador
 A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Ficha
-Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre arquiva a ficha, ela fica somente leitura para você.
+Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
 
 ### Importar sua ficha
 Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o playbook pelo link, mande para uma IA com sua ficha e cole o JSON que ela devolver. Você importa só o seu próprio PC, nunca NPC.
 
 ### Personagens
-Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis.
+Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC vivo para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis. Em **Arquivados** ficam os personagens mortos, com a caveira e a palavra **Morto**; o que foi seu aparece com **Seu personagem** ao lado.
 
 ### Relações
 As relações de afinidade que você cria aparecem para o mestre em tempo real.

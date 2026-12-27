@@ -1,0 +1,25 @@
+/* Personagem morto (F17.1): o selo e a imagem sem cor, nas listas, no cabeçalho
+   da ficha e nas Relações. */
+.selo-morto,
+.ficha-item .selo-morto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--texto-suave);
+  border-radius: 999px;
+  background: rgba(12, 10, 29, 0.82);
+  color: var(--texto);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.imagem-morto {
+  display: inline-flex;
+}
+
+.imagem-morto .imagem-ficha {
+  filter: grayscale(1) brightness(0.8);
+}

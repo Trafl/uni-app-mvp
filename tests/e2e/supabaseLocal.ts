@@ -74,6 +74,20 @@ export async function garantirPcAtivo(email: string, nome: string): Promise<stri
   return criado.id;
 }
 
+/**
+ * Apaga personagens de teste pelo filtro do PostgREST (ex.: "nome=like.E2E*").
+ * PC só se apaga depois de arquivado (F17.1), e com itens o banco recusa:
+ * apague os itens antes. Precisa do token do mestre.
+ */
+export async function apagarPersonagens(filtro: string, headers: Record<string, string>): Promise<void> {
+  await fetch(`${SUPABASE_URL}/rest/v1/personagens?${filtro}&tipo=eq.PC&ativo=eq.true`, {
+    method: 'PATCH',
+    headers,
+    body: JSON.stringify({ ativo: false }),
+  });
+  await fetch(`${SUPABASE_URL}/rest/v1/personagens?${filtro}`, { method: 'DELETE', headers });
+}
+
 // PNG 1×1 usado como imagem e miniatura nos uploads de teste.
 const PNG_1X1 = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',

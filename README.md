@@ -80,17 +80,20 @@ Na sub-aba **Versões** da ficha, **Liberação da ficha** escolhe, por jogador,
 partes ele vê: nome, cor de ameaça, atributos e cálculo, imagens,
 seções, anotações, maestrias, perícias e itens. Revogar vale na hora.
 
-Se o mestre **arquivar** a ficha, ela fica somente leitura para você e
-os itens ficam bloqueados até ele decidir.
+Se o mestre **marcar o seu PC como morto**, a ficha vai para
+**Personagens > Arquivados**, só para leitura. Ele decide na hora se os itens
+voltam ao armazém ou ficam na ficha, bloqueados.
 
 ## Personagens (em Mais)
 
-- **Jogadores:** fichas dos outros PCs. Você vê só as partes que cada
+- **Jogadores:** fichas dos outros PCs vivos. Você vê só as partes que cada
   dono liberou para você. O seu PC fica na aba **Ficha** e não aparece
-  aqui; um PC seu já arquivado continua na lista, para você reler a ficha.
+  aqui.
 - O **nível de ameaça** aparece nos outros personagens, nunca no seu.
 - **NPCs:** fichas de NPC liberadas pelo mestre, com os blocos
   marcados como visíveis.
+- **Arquivados:** os PCs mortos, com a caveira e a palavra **Morto**. Um PC
+  que foi seu aparece com **Seu personagem** ao lado, para você reler a ficha.
 
 ## Relações (em Mais)
 
@@ -181,14 +184,12 @@ abre **Armazém** e **Sistema**.
 
 ## Cadastrar jogadores
 
-Aba **Fichas > Contas**: cadastre pelo e-mail Google. Gerencie pendências de
-itens de PCs arquivados (retirar para o armazém ou deixar).
+Aba **Fichas > Contas**: cadastre pelo e-mail Google.
 
 ## Fichas de PC e NPC
 
-Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas ativas e
-arquivadas, com busca; o topo mostra o espaço usado no armazenamento.
-Crie, edite, arquive e restaure fichas. Na ficha, a **facção** (Solar
+Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas, com busca; o
+topo mostra o espaço usado no armazenamento. Crie e edite fichas. Na ficha, a **facção** (Solar
 ou Lunar) aparece como selo no cabeçalho. Em NPCs, controle a
 visibilidade de nome, cor de ameaça, atributos, cada seção, anotação,
 imagem e item. O **nível de ameaça** é calculado por ficha contra a
@@ -265,6 +266,23 @@ conteúdo que a usa é visível.
 
 Bloco de notas só seu, com markdown e imagens, vinculado à ficha.
 
+### Marcar como morto, desarquivar e apagar um PC
+
+Em **PCs**, **Ativas** mostra os vivos e **Arquivadas**, os mortos. A busca é
+uma só e continua ao trocar de lado.
+
+- **Marcar como morto** (dentro da ficha): a ficha vai para **Arquivadas**, com
+  a caveira, e fica só para leitura do jogador. Se o PC tiver itens, o app
+  pergunta na hora se eles voltam ao armazém ou ficam na ficha.
+- **Desarquivar:** a ficha volta para as ativas, e o jogador volta a editar.
+  Não dá se ele já tiver outro PC ativo: marque o outro como morto antes. Os
+  itens que voltaram ao armazém não retornam sozinhos.
+- **Apagar:** só para fichas arquivadas, e não tem volta. Os itens da ficha
+  voltam ao armazém, e o app pede para você digitar o nome do PC.
+
+Se sobrou da versão antiga alguma pendência de itens de PC arquivado, ela
+continua na tela inicial, para você retirar ou deixar.
+
 ## Guia da aventura
 
 Aba **Guia** — um guia por sessão (título + data), só você vê. Seções
@@ -275,7 +293,7 @@ links `/` ressincronizados.
 ## Itens e armazém
 
 O armazém guarda itens sem dono. Entregue itens do armazém para fichas,
-retire itens de PCs arquivados quando decidir a pendência, e transfira
+retire itens das fichas, também das arquivadas, e transfira
 entre fichas. Transferências avisam os envolvidos sem nomear o item.
 
 O item que um jogador apaga volta para o armazém. Para apagar um item para

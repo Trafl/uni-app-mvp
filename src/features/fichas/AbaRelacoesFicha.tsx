@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaPcLiberada } from './FichaPcLiberada';
 import { CorAmeacaChip } from './CorAmeaca';
+import { SeloMorto } from './SeloMorto';
 import { listarIdsMeusPcs } from './pcAtivo';
 import { enviarAviso, fraseAvisoAfinidade } from './avisos';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
@@ -121,14 +122,19 @@ function LinhaRelacao({
     }
   }
 
+  const morto = relacao.alvoTipo === 'PC' && !relacao.alvoAtivo;
+  const icone = <ImagemFichaOuPadrao personagemId={relacao.alvoId} papel="icone" />;
+
   return (
     <li className="aba-relacoes__item">
       <div className="aba-relacoes__linha">
-        <ImagemFichaOuPadrao personagemId={relacao.alvoId} papel="icone" />
+        {morto ? <span className="imagem-morto">{icone}</span> : icone}
         <strong>{relacao.alvoNome}</strong>
         <span className="texto-suave">{relacao.alvoTipo === 'NPC' ? 'NPC' : 'PC'}</span>
+        {morto && <SeloMorto />}
         <Coracoes afinidade={relacao.afinidade} />
-        {mostrarAmeaca && <CorAmeacaChip alvoId={relacao.alvoId} referenciaId={referenciaAmeacaId} />}
+        {/* As caveiras do brasão se confundiriam com a caveira de morto (F17.1). */}
+        {mostrarAmeaca && !morto && <CorAmeacaChip alvoId={relacao.alvoId} referenciaId={referenciaAmeacaId} />}
         {podeAbrirFicha && (
           <button type="button" className="botao--secundario botao--pequeno" onClick={onAbrirFicha}>
             Ver ficha
@@ -354,7 +360,7 @@ export function AbaRelacoesFicha({
               <option value="">Escolher...</option>
               {alvosDisponiveis.map((alvo) => (
                 <option key={alvo.id} value={alvo.id}>
-                  {alvo.nome} ({alvo.tipo === 'NPC' ? 'NPC' : 'PC'})
+                  {alvo.nome} ({alvo.tipo === 'NPC' ? 'NPC' : alvo.ativo ? 'PC' : 'PC, morto'})
                 </option>
               ))}
             </select>

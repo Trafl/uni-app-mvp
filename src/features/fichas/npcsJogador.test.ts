@@ -28,8 +28,8 @@ describe('lista de PCs do jogador', () => {
     );
 
     await expect(listarPcsJogador('Eu@Exemplo.com')).resolves.toEqual([
-      { id: 'antigo', nome: 'Antigo', proprio: true },
-      { id: 'outro', nome: 'Outro', proprio: false },
+      { id: 'antigo', nome: 'Antigo', ativo: false, proprio: true },
+      { id: 'outro', nome: 'Outro', ativo: true, proprio: false },
     ]);
     expect(estado.falso.passos(estado.falso.consultas[1])).toContainEqual(['eq', 'dono_email', 'eu@exemplo.com']);
   });

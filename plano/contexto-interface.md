@@ -42,8 +42,8 @@ import { IconePixel } from '../ui/IconePixel';
 <IconePixel nome="vida" familia="vida" tamanho={24} titulo="Vida" />
 ```
 
-- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), e os emblemas `sol` e `lua` (grade 48).
-- **Famílias:** `sol`, `lua`, `vida`. A escolha de família por item é uma sugestão. Se o dono quiser outra, ele decide.
+- **Nomes disponíveis:** `ficha`, `itens`, `conhecimentos`, `chat`, `mais`, `lore`, `guia`, `armazem`, `vida`, `estamina`, `pm`, `cadeado-aberto`, `cadeado-fechado`, `alca-arrasto`, `mais-sinal`, `menos-sinal`, `habilidades`, `anotacoes`, `versoes` (sub-abas da Ficha, aguardam aprovação do dono), `caveira` (marca de morto, F17.1; sempre com a palavra "Morto", pelo `SeloMorto`), e os emblemas `sol` e `lua` (grade 48).
+- **Famílias:** `sol`, `lua`, `vida` e `osso` (só da caveira). A escolha de família por item é uma sugestão. Se o dono quiser outra, ele decide.
 - **Emblemas `sol` e `lua`:** para cabeçalho, estado vazio e a barra lateral do desktop (Lunares no alto, Solares no pé). Desde a F14.2 (aprovada pelo dono em 20/12/2026) a regra de uma ilustração por tela caiu: céu, cabeçalho ilustrado da ficha e os emblemas da barra lateral convivem. O modo sóbrio tira todos.
 - **Proibido em telas novas:** emoji como ícone, e os ícones de contorno de `src/ui/icones-nav.svg`. Eles são legado da barra atual e devem sair à medida que cada tela migrar.
 

@@ -28,6 +28,7 @@ IDS = {
     "Habilidades": "habilidades",
     "Anotações": "anotacoes",
     "Versões": "versoes",
+    "Caveira": "caveira",
 }
 
 

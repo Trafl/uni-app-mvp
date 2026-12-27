@@ -31,3 +31,11 @@
   --c-sombra: #A62443;
   --c-luz: #FFD0DA;
 }
+
+/* Só da caveira, a marca de morto (F17.1). */
+.icone-pixel--osso {
+  --c-contorno: #2A2440;
+  --c-base: #E6E0F5;
+  --c-sombra: #B7AED6;
+  --c-luz: #FFFFFF;
+}

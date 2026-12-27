@@ -1,17 +1,21 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ImportarFicha } from './ImportarFicha';
 import { ListaPaginada } from '../../shared/ListaPaginada';
+import { filtrarPorNome } from '../../shared/paginacaoLista';
 import { FichaCompleta } from './FichaCompleta';
-import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
+import { CartaoArquivoPc, DialogosArquivoPc, type AcaoArquivo, type GrupoFichas, type PedidoArquivo } from './ArquivoPc';
+import { SeletorPcReferencia } from './CorAmeaca';
+import { LinhaPersonagem } from './LinhaPersonagem';
+import { AbasSimples } from '../../ui/Abas';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
-import { Secao } from '../../ui/Secao';
 import './Personagens.css';
 import {
+  contarItensPc,
   criarPcPara,
   dividirFichasPorAtivo,
+  itensNaFicha,
   listarFichasPc,
   listarJogadores,
-  marcarMortePc,
   type FichaPcResumo,
   type JogadorAutorizado,
 } from './fichasMestre';
@@ -20,6 +24,8 @@ type Props = {
   email: string;
   onAlteracao: () => void;
 };
+
+const ID_GRUPO: Record<GrupoFichas, string> = { ativas: 'pcs-ativas', arquivadas: 'pcs-arquivadas' };
 
 export function AbaFichasMestre({ email, onAlteracao }: Props) {
   const [fichas, setFichas] = useState<FichaPcResumo[] | null>(null);
@@ -33,6 +39,18 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
   const [recarga, setRecarga] = useState(0);
   const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
+  // Uma busca só para as duas abas (F17.1): continua ao trocar de uma para a
+  // outra e ao abrir e fechar uma ficha.
+  const [grupo, setGrupo] = useState<GrupoFichas>('ativas');
+  const [busca, setBusca] = useState('');
+  const [pedido, setPedido] = useState<PedidoArquivo | null>(null);
+  // Resultado de uma ação de arquivo: recebe o foco, porque o botão usado some.
+  const [avisoArquivo, setAvisoArquivo] = useState<string | null>(null);
+  const avisoArquivoRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (avisoArquivo) avisoArquivoRef.current?.focus();
+  }, [avisoArquivo]);
 
   useEffect(() => {
     let ativo = true;
@@ -73,43 +91,66 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
     }
   }
 
-  async function handleMorte() {
-    if (!selecionada) return;
-    if (!window.confirm(`Marcar ${selecionada.nome} como morto? A ficha será arquivada e ficará somente leitura.`)) return;
+  // Conta os itens na hora: a lista pode estar aberta há um tempo.
+  async function pedirArquivo(acao: AcaoArquivo, ficha: FichaPcResumo) {
     setErro(null);
     try {
-      await marcarMortePc(selecionada.id);
-      setSelecionada(null);
-      recarregar();
+      setPedido({
+        acao,
+        ficha: acao === 'desarquivar' ? ficha : { ...ficha, itens: await contarItensPc(ficha.id) },
+        pcAtivo: fichas?.find((outra) => outra.ativo && outra.donoEmail === ficha.donoEmail),
+      });
     } catch (falha: unknown) {
       setErro(falha instanceof Error ? falha.message : String(falha));
     }
   }
 
+  // Depois da ação, a tela volta para a lista em que a ficha estava.
+  function concluirArquivo(grupoDaFicha: GrupoFichas, mensagem: string) {
+    if (pedido?.acao === 'apagar' && referenciaAmeaca === pedido.ficha.id) setReferenciaAmeaca('');
+    setPedido(null);
+    setSelecionada(null);
+    setGrupo(grupoDaFicha);
+    setAviso(null);
+    setAvisoArquivo(mensagem);
+    recarregar();
+  }
+
+  const dialogos = (
+    <DialogosArquivoPc pedido={pedido} onFechar={() => setPedido(null)} onConcluir={concluirArquivo} />
+  );
+
+  function abrirFicha(ficha: FichaPcResumo) {
+    setAvisoArquivo(null);
+    setSelecionada(ficha);
+  }
+
+  function voltarParaLista() {
+    setSelecionada(null);
+    // Os itens podem ter mudado com a ficha aberta.
+    setRecarga((valor) => valor + 1);
+  }
+
   if (selecionada) {
     return (
       <section className="aba-fichas">
-        <button type="button" className="botao--secundario" onClick={() => setSelecionada(null)}>
+        <button type="button" className="botao--secundario" onClick={voltarParaLista}>
           Voltar para a lista
         </button>
         {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
-        <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
+        <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} recarga={recarga} />
         <FichaCompleta
           key={selecionada.id}
           personagem={{ id: selecionada.id, nome: selecionada.nome }}
           tipoPersonagem="PC"
           papel="mestre"
           email={email}
-          subtitulo={`Dono: ${selecionada.donoEmail}${selecionada.ativo ? '' : ' · arquivada'}`}
+          subtitulo={`Dono: ${selecionada.donoEmail}`}
+          morto={!selecionada.ativo}
           referenciaAmeacaId={referenciaAmeaca || undefined}
-          acoes={selecionada.ativo ? (
-            <p>
-              <button type="button" className="botao--perigo" onClick={handleMorte}>
-                Marcar como morto
-              </button>
-            </p>
-          ) : undefined}
+          acoes={<CartaoArquivoPc ficha={selecionada} onPedir={(acao) => void pedirArquivo(acao, selecionada)} />}
         />
+        {dialogos}
       </section>
     );
   }
@@ -134,15 +175,60 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
 
   const { ativas, arquivadas } = dividirFichasPorAtivo(fichas);
 
+  const daAba = grupo === 'ativas' ? ativas : arquivadas;
+  const doOutroLado = filtrarPorNome(grupo === 'ativas' ? arquivadas : ativas, busca).length;
+  const outroGrupo: GrupoFichas = grupo === 'ativas' ? 'arquivadas' : 'ativas';
+
   function renderizarFicha(ficha: FichaPcResumo) {
     return (
-      <button type="button" className="ficha-item" onClick={() => setSelecionada(ficha)}>
-        <strong>{ficha.nome}</strong>
-        <span>{ficha.donoEmail}</span>
-        <CorAmeacaChip alvoId={ficha.id} referenciaId={referenciaAmeaca || undefined} />
-      </button>
+      <LinhaPersonagem
+        personagem={ficha}
+        detalhe={ficha.donoEmail}
+        morto={!ficha.ativo}
+        notaMorto={itensNaFicha(ficha.itens)}
+        referenciaAmeacaId={referenciaAmeaca || undefined}
+        onAbrir={() => abrirFicha(ficha)}
+        acoes={ficha.ativo ? undefined : (
+          <>
+            <button
+              type="button"
+              className="botao--secundario"
+              aria-label={`Desarquivar ${ficha.nome}`}
+              aria-haspopup="dialog"
+              onClick={() => void pedirArquivo('desarquivar', ficha)}
+            >
+              Desarquivar
+            </button>
+            <button
+              type="button"
+              className="botao--perigo"
+              aria-label={`Apagar ${ficha.nome}`}
+              aria-haspopup="dialog"
+              onClick={() => void pedirArquivo('apagar', ficha)}
+            >
+              Apagar
+            </button>
+          </>
+        )}
+      />
     );
   }
+
+  const lista = (
+    <ListaPaginada
+      // Cada aba começa na primeira página.
+      key={grupo}
+      itens={daAba}
+      chave={(ficha) => ficha.id}
+      renderizarItem={renderizarFicha}
+      busca={busca}
+      onMudarBusca={setBusca}
+      mensagemVazia={`Nenhuma ficha ${grupo === 'ativas' ? 'ativa' : 'arquivada'}.`}
+      mensagemSemResultado={
+        doOutroLado > 0 ? `Nada nas ${grupo}. Há ${doOutroLado} nas ${outroGrupo}.` : undefined
+      }
+    />
+  );
 
   return (
     <section className="aba-fichas">
@@ -194,21 +280,25 @@ export function AbaFichasMestre({ email, onAlteracao }: Props) {
         </form>
       )}
       {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
-      <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} />
-      <Secao titulo="Fichas ativas" nivelTitulo={3} variante="invisivel" className="aba-fichas__grupo">
-        <ListaPaginada
-          itens={ativas}
-          chave={(ficha) => ficha.id}
-          renderizarItem={renderizarFicha}
-        />
-      </Secao>
-      <Secao titulo="Fichas arquivadas" nivelTitulo={3} variante="invisivel" className="aba-fichas__grupo">
-        <ListaPaginada
-          itens={arquivadas}
-          chave={(ficha) => ficha.id}
-          renderizarItem={renderizarFicha}
-        />
-      </Secao>
+      <SeletorPcReferencia valor={referenciaAmeaca} onChange={setReferenciaAmeaca} recarga={recarga} />
+      {avisoArquivo && (
+        <p ref={avisoArquivoRef} className="aba-fichas__aviso aba-fichas__aviso--feito" role="status" tabIndex={-1}>
+          {avisoArquivo}
+        </p>
+      )}
+      <AbasSimples
+        abas={[
+          { id: ID_GRUPO.ativas, rotulo: 'Ativas', conteudo: lista },
+          { id: ID_GRUPO.arquivadas, rotulo: 'Arquivadas', conteudo: lista },
+        ]}
+        ativa={ID_GRUPO[grupo]}
+        onMudar={(id) => {
+          setAvisoArquivo(null);
+          setGrupo(id === ID_GRUPO.arquivadas ? 'arquivadas' : 'ativas');
+        }}
+        variante="segmento"
+      />
+      {dialogos}
     </section>
   );
 }
