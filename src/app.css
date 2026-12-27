@@ -986,6 +986,17 @@ button:disabled {
   height: 96px;
 }
 
+/* A foto é o próprio <img> com a classe: sem isto ela estica. No retrato, o
+   recorte fica no terço de cima, onde costuma estar o rosto (F16.8). */
+img.imagem-ficha {
+  object-fit: cover;
+}
+
+img.imagem-ficha--retrato {
+  display: block;
+  object-position: center 25%;
+}
+
 .imagem-ficha img {
   width: 100%;
   height: 100%;

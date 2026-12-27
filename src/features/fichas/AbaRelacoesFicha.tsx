@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaPcLiberada } from './FichaPcLiberada';
 import { CorAmeacaChip } from './CorAmeaca';
+import { listarIdsMeusPcs } from './pcAtivo';
 import { enviarAviso, fraseAvisoAfinidade } from './avisos';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
@@ -55,6 +56,7 @@ function LinhaRelacao({
   relacao,
   podeEditar,
   podeAbrirFicha,
+  mostrarAmeaca,
   referenciaAmeacaId,
   personagemId,
   nomeDono,
@@ -65,6 +67,7 @@ function LinhaRelacao({
   relacao: RelacaoFicha;
   podeEditar: boolean;
   podeAbrirFicha: boolean;
+  mostrarAmeaca: boolean;
   referenciaAmeacaId?: string;
   personagemId: string;
   nomeDono: string;
@@ -125,7 +128,7 @@ function LinhaRelacao({
         <strong>{relacao.alvoNome}</strong>
         <span className="texto-suave">{relacao.alvoTipo === 'NPC' ? 'NPC' : 'PC'}</span>
         <Coracoes afinidade={relacao.afinidade} />
-        <CorAmeacaChip alvoId={relacao.alvoId} referenciaId={referenciaAmeacaId} />
+        {mostrarAmeaca && <CorAmeacaChip alvoId={relacao.alvoId} referenciaId={referenciaAmeacaId} />}
         {podeAbrirFicha && (
           <button type="button" className="botao--secundario botao--pequeno" onClick={onAbrirFicha}>
             Ver ficha
@@ -205,6 +208,8 @@ export function AbaRelacoesFicha({
   const [relacoes, setRelacoes] = useState<RelacaoFicha[] | null>(null);
   const [alvos, setAlvos] = useState<AlvoRelacao[]>([]);
   const [pcsLiberados, setPcsLiberados] = useState<Set<string>>(new Set());
+  // PCs do próprio jogador (um arquivado pode ser alvo): sem ameaça (F17.2).
+  const [meusPcs, setMeusPcs] = useState<Set<string>>(new Set());
   const [fichaAberta, setFichaAberta] = useState<{ id: string; nome: string } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
@@ -217,9 +222,11 @@ export function AbaRelacoesFicha({
       buscarRelacoesFicha(personagemId),
       listarAlvosRelacao(personagemId),
       listarLiberacoesParaMim(),
+      papel === 'jogador' ? listarIdsMeusPcs(email) : new Set<string>(),
     ])
-      .then(([lista, listaAlvos, liberacoes]) => {
+      .then(([lista, listaAlvos, liberacoes, meus]) => {
         if (!ativo) return;
+        setMeusPcs(meus);
         setRelacoes(lista);
         setAlvos(listaAlvos);
         setPcsLiberados(
@@ -236,7 +243,7 @@ export function AbaRelacoesFicha({
     return () => {
       ativo = false;
     };
-  }, [personagemId, recarga, email]);
+  }, [personagemId, recarga, email, papel]);
 
   const [alvoNovo, setAlvoNovo] = useState('');
   const [afinidadeNova, setAfinidadeNova] = useState('5');
@@ -322,6 +329,7 @@ export function AbaRelacoesFicha({
               key={relacao.id}
               relacao={relacao}
               podeEditar={podeEditar}
+              mostrarAmeaca={!meusPcs.has(relacao.alvoId)}
               referenciaAmeacaId={referenciaAmeacaId}
               personagemId={personagemId}
               nomeDono={nomePersonagem}

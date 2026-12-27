@@ -248,6 +248,8 @@ export function FichaCompleta({
             key={`ameaca-${recarga}`}
             personagemId={personagem.id}
             referenciaId={referenciaAmeacaId}
+            // O jogador só abre esta ficha no próprio PC.
+            ocultarNivel={papel !== 'mestre' && tipoPersonagem === 'PC'}
           />
         </div>
 

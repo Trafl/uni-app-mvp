@@ -768,18 +768,22 @@ Pedido do dono em 20/12/2026.
   - *Depende de você:* gerar as cenas na IA, seguindo o playbook, e aprovar cada uma. Primeiro Itens na era medieval. O dono confirmou em 26/12/2026 que gera as cenas depois: a tarefa entrega o céu, a estrutura das cenas e o playbook sem esperar por elas, e até lá as abas mostram só o céu. A Ficha não tem cena: o dono não gostou do castelo com o Sol e a Lua e escolheu só o céu (23/12/2026).
   - *Pronto quando:* o céu novo é o do modelo aprovado e não mostra padrão repetido; na era cósmica os planetas aparecem na borda, sem passar atrás de texto; as abas com cena pronta mostram a cena certa para a era escolhida, a 390 px e no desktop; o texto passa no contraste sobre o pior trecho; o E2E de desempenho continua passando.
 
-- [ ] **F16.8** Enquadramento: dado "D4" cortado e retrato torto (item 7).
+- [x] **F16.8** Enquadramento: dado "D4" cortado e retrato torto (item 7).
   - *Escopo:* dois defeitos de CSS. No select do Dado, espaçamento lateral menor e seta própria. No retrato, `object-fit: cover`, `object-position: center 25%` e `display: block` no seletor certo.
   - *Pronto quando:* "D4" a "D100" aparecem inteiros a 390 px; fotos em pé, deitadas e quadradas aparecem sem esticar e centradas no círculo.
+  - *Feito:* `Atributos.css`: seta própria e menos espaço lateral no select do Dado; "D100" cabe a 390, 768, 1024 e 1280 px. `app.css` e `CabecalhoFicha.css`: `object-fit: cover`, `object-position: center 25%` e `display: block` no próprio `<img>` do retrato.
+  - *Checks (26/12/2026, lote F16.8, F16.10, F17.2 e F17.6):* `npm run build`; 340 testes unitários (3 novos em `npcsJogador.test.ts`); E2E completo 81/81, com o novo `ajustesRapidos.spec.ts`.
 
 - [ ] **F16.9** Markdown num campo só, com Editar / Visualizar (item 8).
   - *Escopo:* componente `CampoMarkdown` com a barra "Editar | Visualizar", aplicado nos 9 pontos que hoje usam padrões diferentes; Lore e Guia passam a usar o mesmo componente. Abre em Visualizar quando já tem texto e em Editar quando está vazio. Os extras de cada lugar continuam ("/" para linkar e "Inserir imagem").
   - *Situação:* a barra "Editar | Visualizar" aparece na descrição do item, no modelo de Itens (`design/modelos/itens.html`), feito em 23/12/2026 e aprovado pelo dono no mesmo dia.
   - *Pronto quando:* todo campo de markdown do app tem os mesmos dois botões e nenhum mostra escrita e prévia ao mesmo tempo.
 
-- [ ] **F16.10** Tirar o castelo e o planeta do cabeçalho da ficha (item 9).
+- [x] **F16.10** Tirar o castelo e o planeta do cabeçalho da ficha (item 9).
   - *Escopo:* o gerador `design/pixel/gera_eras.py` deixa de emitir `--ilustracao-era`, e o cabeçalho perde essa camada de fundo nos 3 pontos do CSS. As formas ficam guardadas no script, para as cenas da F16.7.
   - *Pronto quando:* o cabeçalho não mostra castelo nem planeta em nenhuma das duas eras, a 390 px e no desktop.
+  - *Feito:* `gera_eras.py` deixou de emitir `--ilustracao-era` e `--ilustracao-exibir`, que saíram também de `tokens.css`; o cabeçalho perdeu a camada. As formas continuam no script e na página de rascunho. Os textos das eras em Aparência deixaram de citar o castelo e o planeta.
+  - *Checks (26/12/2026, lote F16.8, F16.10, F17.2 e F17.6):* `npm run build`; 340 testes unitários (3 novos em `npcsJogador.test.ts`); E2E completo 81/81, com o novo `ajustesRapidos.spec.ts`.
 
 - [ ] **F16.11** Cores de energia: a galáxia como núcleo do personagem (item 4b).
   - *Escopo:* três campos de cor em `ficha_sistema` (código hexadecimal, conferido pelo banco; vazios dão a galáxia de hoje): núcleo, braços e brilho. No painel de Energia da ficha de PC, três seletores com o desenho mudando ao vivo e "Voltar ao padrão". Cor escura demais é clareada só no desenho. Com cores próprias, a polaridade muda só o sentido do giro. Versões e backup levam as cores.
@@ -796,9 +800,11 @@ Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está
   - *Situação:* modelo aprovado pelo dono em 24/12/2026: `design/modelos/arquivados.html` (Personagens do jogador, com a pílula "Arquivados" e a marca de morto na linha, no cabeçalho da ficha e nas Relações) e `design/modelos/arquivados-mestre.html` ("Ativas | Arquivadas" e os diálogos de marcar como morto, desarquivar e apagar). As escolhas do modelo, aprovadas com ele, estão no item 2 do plano e fazem parte do escopo. Nada mudou no app nem no banco.
   - *Pronto quando:* um PC morto não aparece mais junto dos vivos para ninguém e é reconhecido de relance pela caveira; o mestre responde sobre os itens no próprio ato; desarquivar devolve a ficha ao jogador; apagar um arquivado devolve os itens ao armazém. Testes SQL: jogador não marca morte, não desarquiva nem apaga; desarquivar com outro PC ativo falha; apagar PC ativo falha.
 
-- [ ] **F17.2** O PC não vê o próprio nível de ameaça (item 10).
+- [x] **F17.2** O PC não vê o próprio nível de ameaça (item 10).
   - *Escopo:* em `FichaCompleta`, o brasão e o nível só aparecem para o mestre ou quando a ficha não é o PC de quem está vendo; na lista de Personagens, o chip some no PC do próprio jogador. O "Poder total" continua.
   - *Pronto quando:* o jogador não vê cor nem nível de ameaça no próprio PC, em nenhuma tela; continua vendo nos outros; o mestre vê tudo.
+  - *Feito:* `ResumoAmeaca` esconde o nível para o jogador e mantém o "Poder total". O brasão também some do próprio PC em Personagens, na ficha aberta em leitura e em Relações (o caso de um PC antigo do mesmo jogador). É regra de tela: a função `cor_ameaca` do banco não mudou.
+  - *Checks (26/12/2026, lote F16.8, F16.10, F17.2 e F17.6):* `npm run build`; 340 testes unitários (3 novos em `npcsJogador.test.ts`); E2E completo 81/81, com o novo `ajustesRapidos.spec.ts`.
 
 - [ ] **F17.3** ⚠ Familiares: quem está ligado ao personagem (item 11).
   - *Depende de:* F17.4 (Raça), F17.5 (diálogo e devolução de item) e F17.8 (lista com busca e seletor de personagem).
@@ -817,10 +823,12 @@ Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está
   - *Situação:* modelo feito em 23/12/2026: o botão "Apagar" e o diálogo de confirmação, com o texto do plano, estão em `design/modelos/itens.html`; o diálogo também está na folha de peças. Aprovado pelo dono em 23/12/2026. Nada mudou no app nem no banco.
   - *Pronto quando:* o jogador apaga um item, ele aparece no armazém do mestre e pode ser pego de volta pelo ID; o mestre apaga de vez no armazém; toda exclusão pede confirmação no visual do app. Testes SQL: jogador não apaga de vez; devolver só o próprio item.
 
-- [ ] **F17.6** O jogador não vê o próprio PC na aba Personagens (item 16).
+- [x] **F17.6** O jogador não vê o próprio PC na aba Personagens (item 16).
   - *Escopo:* `listarPcsJogador` deixa de trazer o PC de quem está olhando. Vai na mesma branch da F17.1, que mexe na mesma consulta. A lista vazia diz "Nenhum outro personagem ainda".
   - *Situação:* aparece no modelo dos Arquivados (`design/modelos/arquivados.html`), feito em 24/12/2026: "Jogadores" sem o PC de quem olha, e o PC morto dele em "Arquivados", com "Seu personagem" ao lado. Aprovado pelo dono em 24/12/2026.
   - *Pronto quando:* o jogador abre Personagens e vê só os PCs dos outros jogadores e os NPCs liberados.
+  - *Feito:* feita antes da F17.1, junto das tarefas rápidas. `listarPcsJogador` tira o PC vivo de quem olha. O PC arquivado do próprio jogador continua em "Jogadores" até a F17.1 criar a aba "Arquivados"; sem isso ele perderia o acesso à ficha antiga. **A F17.1 precisa mover esse caso.**
+  - *Checks (26/12/2026, lote F16.8, F16.10, F17.2 e F17.6):* `npm run build`; 340 testes unitários (3 novos em `npcsJogador.test.ts`); E2E completo 81/81, com o novo `ajustesRapidos.spec.ts`.
 
 - [ ] **F17.7** ⚠ Botão "Cálculos": a cola das contas da ficha (item 17).
   - *Depende de:* F17.9, que leva as regras do Códice para o código. O documento do mestre chegou em 26/12/2026.

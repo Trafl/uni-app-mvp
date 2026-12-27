@@ -135,6 +135,18 @@
   text-align: left;
 }
 
+/* Dado: seta própria e pouco espaço lateral, para "D100" caber na meia coluna
+   do celular (F16.8). */
+.editor-atributos .atributo-card__campo select {
+  appearance: none;
+  padding-inline: 6px 14px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 7px center, right 3px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
 .editor-atributos .atributo-card__principal {
   justify-content: center;
   min-height: var(--alvo-toque);

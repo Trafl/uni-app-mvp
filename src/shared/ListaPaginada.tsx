@@ -7,9 +7,16 @@ type Props<T extends ItemComNome> = {
   itens: readonly T[];
   chave: (item: T) => string;
   renderizarItem: (item: T) => ReactNode;
+  /** Texto da lista sem nenhum item (sem busca). */
+  mensagemVazia?: string;
 };
 
-export function ListaPaginada<T extends ItemComNome>({ itens, chave, renderizarItem }: Props<T>) {
+export function ListaPaginada<T extends ItemComNome>({
+  itens,
+  chave,
+  renderizarItem,
+  mensagemVazia = 'Nenhum item cadastrado.',
+}: Props<T>) {
   const [busca, setBusca] = useState('');
   const [pagina, setPagina] = useState(1);
   const filtrados = filtrarPorNome(itens, busca);
@@ -41,7 +48,7 @@ export function ListaPaginada<T extends ItemComNome>({ itens, chave, renderizarI
           tipo="vazio"
           titulo=""
           tamanho="pequeno"
-          mensagem={busca ? 'Nenhum resultado encontrado.' : 'Nenhum item cadastrado.'}
+          mensagem={busca ? 'Nenhum resultado encontrado.' : mensagemVazia}
         />
       )}
       {resultado.totalPaginas > 1 && (

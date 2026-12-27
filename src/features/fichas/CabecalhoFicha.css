@@ -1,8 +1,7 @@
 /* Cabeçalho da Ficha — Identidade, recursos e ajuste rápido */
 
-/* Cabeçalho ilustrado da proposta D (F14.2): céu do crepúsculo, a ilustração
-   da era no canto direito (castelo ou planeta; some no modo sóbrio) e a
-   moldura dourada. Fica fixo pelo bloco .ficha-completa__cabecalho. */
+/* Cabeçalho da proposta D (F14.2): céu do crepúsculo e a moldura dourada.
+   Fica fixo pelo bloco .ficha-completa__cabecalho. */
 .cabecalho-ficha {
   position: relative;
   display: grid;
@@ -12,10 +11,9 @@
   align-items: center;
   padding: var(--espaco-5) var(--espaco-6);
   background-color: var(--lua-800);
-  background-image: var(--ilustracao-era), linear-gradient(180deg, #140F33, var(--lua-800)), var(--ceu-estrelas);
-  background-position: right 24px bottom 0, 0 0;
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 120px 120px, 100% 100%, var(--ceu-estrelas-tamanho);
+  background-image: linear-gradient(180deg, #140F33, var(--lua-800)), var(--ceu-estrelas);
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, var(--ceu-estrelas-tamanho);
   border: 1px solid var(--moldura-borda);
   border-radius: 18px;
   box-shadow: var(--moldura-sombra);
@@ -39,6 +37,7 @@
 /* O retrato acompanha a largura da coluna (96 px; 72 px no celular) e não
    invade o nome. */
 .cabecalho-ficha__retrato .imagem-ficha {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -343,9 +342,6 @@
     grid-template-rows: auto auto auto;
     gap: var(--espaco-3, 12px);
     padding: var(--espaco-4) var(--espaco-3);
-    /* Ilustração no canto de baixo, ao lado do ajuste rápido. */
-    background-size: 72px 72px, 100% 100%, var(--ceu-estrelas-tamanho);
-    background-position: right 12px bottom 12px, 0 0;
   }
 
   .cabecalho-ficha__retrato {
@@ -456,7 +452,6 @@
     grid-template-columns: 120px minmax(0, 1fr) auto;
     row-gap: var(--espaco-3);
     padding: var(--espaco-4) var(--espaco-6);
-    background-size: 72px 72px, 100% 100%, var(--ceu-estrelas-tamanho);
   }
 
   .cabecalho-ficha__recursos {

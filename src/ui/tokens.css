@@ -101,14 +101,11 @@
      design/pixel/gera_eras.py) trocam estes valores por [data-era], sem tocar
      nos componentes. Sem era, não há ornamento.
      - moldura: valor de border-image (9 fatias); raio: border-radius com moldura.
-     - cabecalho: filete sob o título da seção (imagem, tamanho e espaço).
-     - ilustracao-era: ilustração pixel da era; exibir: display dela. */
+     - cabecalho: filete sob o título da seção (imagem, tamanho e espaço). */
   --ornamento-moldura: none;
   --ornamento-cabecalho: none;
   --ornamento-cabecalho-tamanho: auto;
   --ornamento-cabecalho-espaco: 0px;
-  --ilustracao-era: none;
-  --ilustracao-exibir: none;
   /* Joia dos cantos da moldura (F14.2): imagem pequena; sem era, nenhuma. */
   --ornamento-canto: none;
 
@@ -145,8 +142,6 @@ html:root[data-sobrio='true'] {
   --ornamento-moldura-raio: initial;
   --ornamento-cabecalho: none;
   --ornamento-cabecalho-espaco: 0px;
-  --ilustracao-era: none;
-  --ilustracao-exibir: none;
   --ornamento-canto: none;
   /* Céu liso e moldura sem filete nem brilho. */
   --ceu-estrelas: none;
