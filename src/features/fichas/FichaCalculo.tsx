@@ -116,6 +116,7 @@ export function FichaCalculo({ personagemId }: Props) {
       <BlocoEnergia
         personagemId={personagemId}
         sistema={dados.sistema}
+        energia={visao.energia}
         onSalvo={mesclarSistema}
       />
       <EditorCaminhos personagemId={personagemId} />

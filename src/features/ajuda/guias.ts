@@ -53,6 +53,7 @@ export const GUIA_ABAS = {
     'Familiares.',
   'itens-jogador':
     'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades. ' +
+    'A CON de um equipamento só aumenta Vida e Estamina com a marca ligada no efeito. ' +
     'Os efeitos de um equipamento ativo (pílulas no item) entram sozinhos na ficha; ' +
     'use "Editar efeitos" no equipamento para cadastrá-los. ' +
     '"Apagar" devolve o item ao armazém do mestre; pelo ID você pega de volta.',

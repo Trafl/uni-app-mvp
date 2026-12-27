@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
+import { formatarMultiplicador } from './calculo';
 import { DADOS } from './regras/tabelas';
 import type { Passivos } from './regras/passivos';
 import type { AtributoComEfeitos } from './regras/efeitos';
@@ -34,11 +35,6 @@ function paraRascunho(atributos: readonly AtributoFicha[]): RascunhoAtributo[] {
     principal: a.principal,
     sacrificioTexto: String(a.sacrificioPercentual),
   }));
-}
-
-function formatarMultiplicador(centesimos: number | null): string {
-  if (centesimos === null) return '—';
-  return `×${(centesimos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 }
 
 export function EditorAtributos({

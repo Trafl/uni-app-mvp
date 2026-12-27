@@ -3,6 +3,9 @@ import { salvarFichaSistema, type CamposRecursos, type FichaSistema, type VisaoC
 import { EstrelasReset } from './EstrelasReset';
 import { formatarInteiro } from './calculo';
 import { LIMITE_RACA, normalizarRaca } from './raca';
+import { RegistrarReset } from './RegistrarReset';
+import { BASES_FICHA_NOVA, PISO_PM_FISICO } from './regras/tabelas';
+import type { ClasseTipo } from './regras/tipos';
 
 type Props = {
   personagemId: string;
@@ -20,6 +23,7 @@ type Rascunho = {
   classeTipo: string;
   hpBase: string;
   estaminaBase: string;
+  pmBase: string;
   hpAtual: string;
   estaminaAtual: string;
   pmAtual: string;
@@ -42,6 +46,7 @@ function paraRascunho(s: FichaSistema): Rascunho {
     classeTipo: s.classe_tipo,
     hpBase: String(s.hp_base),
     estaminaBase: String(s.estamina_base),
+    pmBase: String(s.pm_base),
     hpAtual: s.hp_atual === null ? '' : String(s.hp_atual),
     estaminaAtual: s.estamina_atual === null ? '' : String(s.estamina_atual),
     pmAtual: s.pm_atual === null ? '' : String(s.pm_atual),
@@ -52,7 +57,21 @@ function paraRascunho(s: FichaSistema): Rascunho {
   };
 }
 
-const CAMPOS_INTEIROS = ['nivel', 'resets', 'hpBase', 'estaminaBase', 'bonusSorte', 'pontosReservados'] as const;
+const CAMPOS_BASE = ['hpBase', 'estaminaBase', 'pmBase'] as const;
+const CAMPOS_INTEIROS = ['nivel', 'resets', 'hpBase', 'estaminaBase', 'pmBase', 'bonusSorte', 'pontosReservados'] as const;
+
+// Ao trocar a classe, a base que ainda está no valor de ficha nova passa para o
+// da outra classe; a que alguém já mudou fica como está (spec 5.11).
+function trocarClasse(r: Rascunho, nova: ClasseTipo): Rascunho {
+  const antes = BASES_FICHA_NOVA[r.classeTipo as ClasseTipo];
+  const depois = BASES_FICHA_NOVA[nova];
+  return {
+    ...r,
+    classeTipo: nova,
+    hpBase: r.hpBase.trim() === String(antes.hp) ? String(depois.hp) : r.hpBase,
+    estaminaBase: r.estaminaBase.trim() === String(antes.estamina) ? String(depois.estamina) : r.estaminaBase,
+  };
+}
 
 export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly = false, mostrarTitulo = true }: Props) {
   const [rascunho, setRascunho] = useState<Rascunho>(() => paraRascunho(sistema));
@@ -89,6 +108,7 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
     const resets = Number.parseInt(rascunho.resets, 10);
     const bonusSorte = Number.parseInt(rascunho.bonusSorte, 10);
     if (nivel < 1) return setErro('O nível começa em 1.');
+    if (CAMPOS_BASE.some((c) => Number.parseInt(rascunho[c], 10) < 0)) return setErro('As bases não podem ser negativas.');
     if (resets < 0 || resets > 7) return setErro('Resets vão de 0 a 7.');
     if (bonusSorte < 0 || bonusSorte > 6) return setErro('Bônus de Sorte vai de 0 a 6.');
 
@@ -100,6 +120,7 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
       classe_tipo: rascunho.classeTipo as FichaSistema['classe_tipo'],
       hp_base: Number.parseInt(rascunho.hpBase, 10),
       estamina_base: Number.parseInt(rascunho.estaminaBase, 10),
+      pm_base: Number.parseInt(rascunho.pmBase, 10),
       hp_atual: inteiroOuNulo(rascunho.hpAtual),
       estamina_atual: inteiroOuNulo(rascunho.estaminaAtual),
       pm_atual: pmAtual,
@@ -122,6 +143,9 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
   }
 
   const { recursos } = visao;
+  const pm = visao.linhas.find((l) => l.campo === 'pm');
+  const salvos = paraRascunho(sistema);
+  const semSalvar = (Object.keys(salvos) as (keyof Rascunho)[]).some((c) => rascunho[c] !== salvos[c]);
 
   return (
     <section className="bloco-recursos">
@@ -144,7 +168,11 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
         <label className="recurso-campo">
           <span>Classe</span>
           <select value={rascunho.classeTipo}
-            onChange={(e) => atualizar('classeTipo', e.target.value)} disabled={readOnly}>
+            onChange={(e) => {
+              setSalvo(false);
+              const nova = e.target.value as ClasseTipo;
+              setRascunho((atual) => trocarClasse(atual, nova));
+            }} disabled={readOnly}>
             <option value="fisico">Físico</option>
             <option value="magico">Mágico</option>
           </select>
@@ -173,6 +201,13 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
           <input type="text" inputMode="numeric" value={rascunho.estaminaBase}
             onChange={(e) => atualizar('estaminaBase', e.target.value)} disabled={readOnly} />
         </label>
+        {rascunho.classeTipo === 'magico' && (
+          <label className="recurso-campo">
+            <span>Base de PM</span>
+            <input type="text" inputMode="numeric" value={rascunho.pmBase}
+              onChange={(e) => atualizar('pmBase', e.target.value)} disabled={readOnly} />
+          </label>
+        )}
         <label className="recurso-campo">
           <span>HP atual (vazio = máx.)</span>
           <input type="text" inputMode="numeric" value={rascunho.hpAtual}
@@ -215,17 +250,20 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
           <dt>Estamina máxima</dt>
           <dd>{formatarInteiro(visao.linhas.find((l) => l.campo === 'estamina')?.total ?? null)}
             <small>
-              base {formatarInteiro(recursos.estamina.base)} + nível {formatarInteiro(recursos.estamina.porNivel)}
+              base {formatarInteiro(recursos.estamina.base)} + CON {formatarInteiro(recursos.estamina.porConstituicao)}
               {' + '}reset {formatarInteiro(recursos.estamina.porReset)}
             </small>
           </dd>
         </div>
         <div>
           <dt>PM máximo</dt>
-          <dd>{formatarInteiro(visao.linhas.find((l) => l.campo === 'pm')?.total ?? null)}
+          <dd>{formatarInteiro(pm?.total ?? null)}
             <small>
-              atributos {formatarInteiro(recursos.pm.atributos)}
+              {recursos.pm.noPiso
+                ? `mínimo da classe Física: ${formatarInteiro(PISO_PM_FISICO)}`
+                : `${recursos.pm.base > 0 ? `base ${formatarInteiro(recursos.pm.base)} + ` : ''}atributos ${formatarInteiro(recursos.pm.atributos)}`}
               {recursos.pm.porNivelMagico > 0 && ` + nível ${formatarInteiro(recursos.pm.porNivelMagico)}`}
+              {pm?.cortadoEm != null && `, no teto de ${formatarInteiro(pm.cortadoEm)}`}
             </small>
           </dd>
         </div>
@@ -235,6 +273,9 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
         <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>
           {salvando ? 'Salvando...' : 'Salvar recursos'}
         </button>
+      )}
+      {!readOnly && (
+        <RegistrarReset personagemId={personagemId} sistema={sistema} semSalvar={semSalvar} onRegistrado={onSalvo} />
       )}
     </section>
   );

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { formatarInteiro, type EnergiaCalculada } from './calculo';
 import { estagioGalaxia, polaridadeGalaxia } from './galaxia';
 import { BRACOS, BRILHO_RAIO, CORACAO_RAIO, ESTRELAS, FAISCAS } from './galaxiaArte';
 import './Energia.css';
@@ -6,7 +7,7 @@ import './Energia.css';
 type Props = {
   nivel: number;
   categoria: string;
-  tetoPm: number | null;
+  energia: EnergiaCalculada;
   polaridade?: string;
 };
 
@@ -18,7 +19,7 @@ const ANGULOS = [200, 270, 0, 135, 315];
 
 // Nível energético como órbitas acesas em volta do núcleo (proposta D, F14.2).
 // Por trás delas, a galáxia da categoria, com as cores da polaridade (F16.1).
-export function OrbitasEnergia({ nivel, categoria, tetoPm, polaridade = '' }: Props) {
+export function OrbitasEnergia({ nivel, categoria, energia, polaridade = '' }: Props) {
   const acesas = Math.min(ORBITAS, Math.max(0, Math.trunc(nivel)));
   const estagio = estagioGalaxia(categoria);
   const pol = polaridadeGalaxia(polaridade);
@@ -135,8 +136,16 @@ export function OrbitasEnergia({ nivel, categoria, tetoPm, polaridade = '' }: Pr
           Categoria <strong>{categoria}</strong>
         </p>
         <p>
-          Teto de PM <strong>{tetoPm === null ? '—' : tetoPm.toLocaleString('pt-BR')}</strong>
+          Teto de PM <strong>{formatarInteiro(energia.teto)}</strong>
         </p>
+        <p>
+          Excedente de PM <strong>{formatarInteiro(energia.excedente)}</strong>
+        </p>
+        {energia.excedente > 0 && (
+          <p>
+            Bônus na ação de energia <strong>+{energia.bonus}%</strong>
+          </p>
+        )}
       </div>
     </div>
   );

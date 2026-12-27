@@ -153,14 +153,14 @@ isOneToOne: false
                   ]
                 },"efeitos_item": {
                   Row: {
-                    "alvo": string,"criado_em": string,"id": string,"item_id": string,"ordem": number,"tipo": string,"valor": number
+                    "alvo": string,"conta_recursos": boolean,"criado_em": string,"id": string,"item_id": string,"ordem": number,"tipo": string,"valor": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "alvo": string,"criado_em"?: string,"id"?: string,"item_id": string,"ordem"?: number,"tipo": string,"valor": number
+                    "alvo": string,"conta_recursos"?: boolean,"criado_em"?: string,"id"?: string,"item_id": string,"ordem"?: number,"tipo": string,"valor": number
                   }
                   Update: {
-                    "alvo"?: string,"criado_em"?: string,"id"?: string,"item_id"?: string,"ordem"?: number,"tipo"?: string,"valor"?: number
+                    "alvo"?: string,"conta_recursos"?: boolean,"criado_em"?: string,"id"?: string,"item_id"?: string,"ordem"?: number,"tipo"?: string,"valor"?: number
                   }
                   Relationships: [
                     {
@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"ficha_sistema": {
                   Row: {
-                    "atualizado_em": string,"bonus_sorte": number,"categoria_energia": string,"classe_tipo": string,"estamina_atual": number | null,"estamina_base": number,"excedente_pm": number | null,"faccao": string | null,"hp_atual": number | null,"hp_base": number,"nivel": number,"nivel_energetico": number,"personagem_id": string,"pm_atual": number | null,"polaridade": string,"pontos_fisicos_reservados": number,"pontos_refinamento": number,"raca": string | null,"resets": number,"teto_pm": number | null
+                    "atualizado_em": string,"bases_codice": boolean,"bonus_sorte": number,"categoria_energia": string,"classe_tipo": string,"estamina_atual": number | null,"estamina_base": number,"excedente_pm": number | null,"faccao": string | null,"hp_atual": number | null,"hp_base": number,"nivel": number,"nivel_energetico": number,"personagem_id": string,"pm_atual": number | null,"pm_base": number,"polaridade": string,"pontos_fisicos_reservados": number,"pontos_refinamento": number,"raca": string | null,"resets": number,"teto_pm": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id": string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"raca"?: string | null,"resets"?: number,"teto_pm"?: number | null
+                    "atualizado_em"?: string,"bases_codice"?: boolean,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id": string,"pm_atual"?: number | null,"pm_base"?: number,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"raca"?: string | null,"resets"?: number,"teto_pm"?: number | null
                   }
                   Update: {
-                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id"?: string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"raca"?: string | null,"resets"?: number,"teto_pm"?: number | null
+                    "atualizado_em"?: string,"bases_codice"?: boolean,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id"?: string,"pm_atual"?: number | null,"pm_base"?: number,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"raca"?: string | null,"resets"?: number,"teto_pm"?: number | null
                   }
                   Relationships: [
                     {

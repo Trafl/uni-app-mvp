@@ -33,12 +33,14 @@ const REDUCOES = new Set(['reducao_fisica', 'reducao_magica']);
 
 const fmt = formatarPassivo;
 
-// "calculado 60.700", "60.700 + 6.070 de equipamento + 100 de bônus".
+// "calculado 60.700", "60.700 + 6.070 de equipamento + 100 de bônus". Quando o
+// total para no teto (PM e reduções), diz "no teto".
 function conta(linha: LinhaBonus): string {
   const partes = [fmt(linha.campo, linha.calculado)];
   if (linha.efeitos !== 0) partes.push(`${fmt(linha.campo, linha.efeitos)} de equipamento`);
   if (linha.bonus !== 0) partes.push(`${fmt(linha.campo, linha.bonus)} de bônus`);
-  return partes.length === 1 ? `calculado ${partes[0]}` : partes.join(' + ');
+  const texto = partes.length === 1 ? `calculado ${partes[0]}` : partes.join(' + ');
+  return linha.cortadoEm === null ? texto : `${texto}, no teto`;
 }
 
 // Origem de cada efeito: "Anel do Vigor +6.070".

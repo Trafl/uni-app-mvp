@@ -173,7 +173,7 @@ export function FichaPcLiberada({
             <>
               <RecursosNpc sistema={dados.sistema} visao={dados.visao} />
               <PassivosNpc visao={dados.visao} />
-              <EnergiaNpc sistema={dados.sistema} caminhos={dados.caminhos} />
+              <EnergiaNpc sistema={dados.sistema} visao={dados.visao} caminhos={dados.caminhos} />
               <BonusNpc bonus={dados.bonus} />
             </>
           )}

@@ -247,6 +247,8 @@ export function validarFichaImportada(texto: string, opcoes: OpcoesValidacao = {
         erro(`${ondeEf}: "alvo" é um de ${ALVOS_EFEITO_IMPORTACAO.join(', ')}.`);
       if (ef.tipo !== 'fixo' && ef.tipo !== 'percentual') erro(`${ondeEf}: "tipo" é "fixo" ou "percentual".`);
       if (!ehNumero(ef.valor) || ef.valor === 0) erro(`${ondeEf}: "valor" precisa ser número diferente de zero.`);
+      opcional(ef, 'conta_recursos', ehBooleano, `${ondeEf}: "conta_recursos" é true ou false.`, erro);
+      if (ef.conta_recursos === true && ef.alvo !== 'CON') erro(`${ondeEf}: "conta_recursos" só vale com "alvo": "CON".`);
     });
     opcional(it, 'descricao_md', ehTexto, `${onde}: "descricao_md" precisa ser texto.`, erro);
     opcional(it, 'ativo', ehBooleano, `${onde}: "ativo" é true ou false.`, erro);
@@ -304,7 +306,7 @@ function validarSistema(sistema: unknown, erro: (m: string) => void) {
       erro(`sistema.${chave}: inteiro ${min === null ? '' : faixa}${podeNulo ? ', ou null para "no máximo"/"não informado"' : ''}.`.replace(' .', '.'));
   };
   const permitidas = new Set([
-    'classe_tipo', 'faccao', 'raca', 'nivel', 'resets', 'hp_base', 'estamina_base', 'hp_atual', 'estamina_atual', 'pm_atual',
+    'classe_tipo', 'faccao', 'raca', 'nivel', 'resets', 'hp_base', 'estamina_base', 'pm_base', 'hp_atual', 'estamina_atual', 'pm_atual',
     'bonus_sorte', 'pontos_fisicos_reservados', 'nivel_energetico', 'categoria_energia', 'teto_pm', 'excedente_pm',
     'pontos_refinamento', 'polaridade',
   ]);
@@ -317,6 +319,7 @@ function validarSistema(sistema: unknown, erro: (m: string) => void) {
   inteiro('resets', 0, 7);
   inteiro('hp_base', 0, null);
   inteiro('estamina_base', 0, null);
+  inteiro('pm_base', 0, null);
   inteiro('hp_atual', null, null, true);
   inteiro('estamina_atual', null, null, true);
   inteiro('pm_atual', 0, null, true);
@@ -325,6 +328,7 @@ function validarSistema(sistema: unknown, erro: (m: string) => void) {
   inteiro('nivel_energetico', 0, 5);
   opcional(sistema, 'categoria_energia', (v) => ['D', 'C', 'B', 'A', 'S'].includes(v as string),
     'sistema.categoria_energia é "D", "C", "B", "A" ou "S".', erro);
+  // Calculados desde a F17.9: aceitos em JSON antigo, sem efeito na ficha.
   inteiro('teto_pm', null, null, true);
   inteiro('excedente_pm', null, null, true);
   inteiro('pontos_refinamento', 0, null);

@@ -1,3 +1,4 @@
+import { formatarMultiplicador } from './calculo';
 import {
   ACOES_POR_TURNO_DADO,
   BONUS_EFETIVO,
@@ -20,12 +21,9 @@ const ROTULOS_ESTAMINA = [
   'Ação física',
   'Ação mágica de origem física',
   'Ação mágica de origem externa que envolve o corpo',
+  'Defesa ou esquiva',
   'Ação puramente mágica',
 ] as const;
-
-function formatarMultiplicador(centesimos: number): string {
-  return `×${(centesimos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
-}
 
 // Cola de mesa (spec 5.13): tabelas do Códice em leitura, iguais para todos.
 export function ColaDeMesa() {

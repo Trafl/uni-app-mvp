@@ -10,7 +10,7 @@ import {
 } from './efeitos';
 import type { MaestriaEntrada } from './tipos';
 
-// Mesma ficha da Trafal de calculo.test.ts (HP 60.700, redução física 15,9%).
+// Mesma ficha da Trafal de calculo.test.ts (HP 60.700, redução física 2,5%).
 const trafal: AtributoFicha[] = [
   { codigo: 'FOR', valor: 435, dado: 'D6', principal: false, sacrificioPercentual: 0 },
   { codigo: 'CON', valor: 530, dado: 'D6', principal: false, sacrificioPercentual: 0 },
@@ -35,8 +35,11 @@ const sistema = {
   classe_tipo: 'fisico',
   nivel: 127,
   resets: 1,
-  hp_base: 2200,
-  estamina_base: 1480,
+  hp_base: 32000,
+  estamina_base: 600,
+  pm_base: 600,
+  nivel_energetico: 1,
+  categoria_energia: 'A',
 } as FichaSistema;
 
 function visao(efeitos: EfeitoEquipamento[], bonus: { campo: string; valor: number }[] = []) {
@@ -111,12 +114,25 @@ describe('montarVisaoCalculo com efeitos de equipamento', () => {
     expect(v.atributos.find((a) => a.codigo === 'CON')).toMatchObject({ base: 530, efeitos: 0, total: 530 });
   });
 
-  it('+300 CON aumenta o HP e a redução física calculados', () => {
+  it('+300 CON sem a marca aumenta a redução física, mas não Vida nem Estamina', () => {
     const { v, linha } = visao([ef('CON', 'fixo', 300)]);
-    // CON 830: 8 degraus de 500 em vez de 5 → +1.500 de HP.
-    expect(linha('hp')).toMatchObject({ calculado: 62200, efeitos: 0, total: 62200 });
-    expect(linha('reducao_fisica')).toMatchObject({ calculado: 249, total: 249 }); // 24,9%
+    expect(linha('hp')).toMatchObject({ calculado: 60700, total: 60700 });
+    expect(linha('estamina')).toMatchObject({ calculado: 5340, total: 5340 });
+    expect(linha('reducao_fisica')).toMatchObject({ calculado: 40, total: 40 }); // 4%
     expect(v.atributos.find((a) => a.codigo === 'CON')).toMatchObject({ base: 530, efeitos: 300, total: 830 });
+  });
+
+  it('+300 CON com a marca conta para tudo, mesmo ao lado de outra sem ela', () => {
+    const { v, linha } = visao([{ ...ef('CON', 'fixo', 300), contaRecursos: true }, ef('CON', 'fixo', 100)]);
+    // CON 830 na Vida e na Estamina: +1.500 e +2.400. CON 930 no resto.
+    expect(linha('hp').total).toBe(62200);
+    expect(linha('estamina').total).toBe(7740);
+    expect(linha('reducao_fisica').total).toBe(45);
+    expect(v.atributos.find((a) => a.codigo === 'CON')?.total).toBe(930);
+  });
+
+  it('INT de equipamento conta para o PM', () => {
+    expect(visao([ef('INT', 'fixo', 50)]).linha('pm').total).toBe(355);
   });
 
   it('o poder total conta os atributos base', () => {
@@ -125,24 +141,25 @@ describe('montarVisaoCalculo com efeitos de equipamento', () => {
   });
 
   it('+10% de HP é sobre o HP sem equipamento, mesmo com +CON de outro', () => {
-    const { linha } = visao([ef('CON', 'fixo', 300, 'Armadura'), ef('hp', 'percentual', 10, 'Anel')]);
+    const { linha } = visao([{ ...ef('CON', 'fixo', 300, 'Armadura'), contaRecursos: true }, ef('hp', 'percentual', 10, 'Anel')]);
     expect(linha('hp')).toMatchObject({ calculado: 62200, efeitos: 6070, bonus: 0, total: 68270 });
     expect(linha('hp').efeitosItens).toEqual([{ origem: 'Anel', tipo: 'percentual', valor: 10, quantia: 6070 }]);
   });
 
   it('efeitos e bônus manuais somam separados no mesmo total', () => {
     const { linha } = visao([ef('estamina', 'fixo', 350)], [{ campo: 'estamina', valor: 100 }]);
-    expect(linha('estamina')).toMatchObject({ calculado: 8280, efeitos: 350, bonus: 100, total: 8730 });
+    expect(linha('estamina')).toMatchObject({ calculado: 5340, efeitos: 350, bonus: 100, total: 5790 });
   });
 
   it('percentual de atributo muda os passivos dele (AGI +10% → velocidade)', () => {
     const { linha } = visao([ef('AGI', 'percentual', 10)]);
-    expect(linha('velocidade')).toMatchObject({ calculado: 265, total: 265 }); // AGI 663 → 26,5
+    expect(linha('velocidade')).toMatchObject({ calculado: 240, total: 240 }); // AGI 663: 6 centenas
+    expect(visao([ef('AGI', 'percentual', 20)]).linha('velocidade').total).toBe(280); // AGI 724
   });
 
-  it('redução respeita o teto de 80% com efeitos', () => {
+  it('redução física da classe Física respeita o teto de 60% com efeitos', () => {
     const { linha } = visao([ef('reducao_fisica', 'fixo', 70)]);
-    expect(linha('reducao_fisica')).toMatchObject({ calculado: 159, efeitos: 700, total: 800 });
+    expect(linha('reducao_fisica')).toMatchObject({ calculado: 25, efeitos: 700, total: 600 });
   });
 
   it('efeitos de dano não entram na ficha', () => {
@@ -157,8 +174,8 @@ describe('montarVisaoCalculo com efeitos de equipamento', () => {
 describe('unidades de velocidade e reduções', () => {
   it('bônus manual vale na unidade da tela: 2 em redução física soma 2%', () => {
     const { linha } = visao([], [{ campo: 'reducao_fisica', valor: 2 }, { campo: 'velocidade', valor: 1.5 }]);
-    expect(linha('reducao_fisica')).toMatchObject({ calculado: 159, bonus: 20, total: 179 });
-    expect(linha('velocidade')).toMatchObject({ calculado: 241, bonus: 15, total: 256 });
+    expect(linha('reducao_fisica')).toMatchObject({ calculado: 25, bonus: 20, total: 45 });
+    expect(linha('velocidade')).toMatchObject({ calculado: 240, bonus: 15, total: 255 });
   });
 
   it('formata dividindo por 10 e com o sufixo', async () => {

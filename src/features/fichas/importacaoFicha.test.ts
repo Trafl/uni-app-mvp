@@ -27,6 +27,16 @@ describe('validarFichaImportada', () => {
     expect(r.ficha.nome).toBe('Vigia');
   });
 
+  it('aceita a base de PM e a marca do efeito, só em CON', () => {
+    const com = (alvo: string) => texto({
+      sistema: { classe_tipo: 'magico', pm_base: 600 },
+      itens: [{ nome: 'Anel', categoria: 'equipamento', efeitos: [{ alvo, tipo: 'fixo', valor: 10, conta_recursos: true }] }],
+    });
+    expect(validarFichaImportada(com('CON')).ok).toBe(true);
+    expect(erros(com('FOR'))[0]).toContain('"conta_recursos" só vale com "alvo": "CON"');
+    expect(erros(texto({ sistema: { pm_base: -1 } }))[0]).toContain('pm_base');
+  });
+
   it('aceita ficha completa colada com cerca de código', () => {
     const completo = {
       ...base,

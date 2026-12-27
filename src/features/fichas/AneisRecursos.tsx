@@ -1,6 +1,6 @@
 import { AnelRecurso } from './AnelRecurso';
 import { CAMPO_RECURSO, RECURSOS, ROTULO_RECURSO } from './ajusteRapido';
-import type { FichaSistema } from './calculo';
+import { valorAtual, type FichaSistema } from './calculo';
 import type { MaximosRecursos } from './useRecursosFicha';
 
 /** Os três anéis: Vida, Estamina e PM. */
@@ -22,8 +22,7 @@ export function AneisRecursos({
           recurso={recurso}
           rotulo={ROTULO_RECURSO[recurso]}
           de={de}
-          // Nulo = no máximo (ficha_sistema).
-          atual={sistema[CAMPO_RECURSO[recurso]] ?? maximos[recurso]}
+          atual={valorAtual(sistema[CAMPO_RECURSO[recurso]], maximos[recurso])}
           maximo={maximos[recurso]}
         />
       ))}

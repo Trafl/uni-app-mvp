@@ -77,6 +77,16 @@ A ficha tem sub-abas:
   **Abrir ficha** mostra a ficha inteira, só para leitura. A afinidade é o
   mestre quem muda.
 
+O app calcula tudo pelo Códice. A Vida e o PM sobem por nível; a Estamina, só
+com CON e resets. Carga, velocidade e reduções contam centenas fechadas: 99
+pontos não dão nada, 100 dão o primeiro degrau. O PM para no teto do nível
+energético e da categoria, e o que passa vira **excedente**, com um bônus na
+ação de energia.
+
+**Registrar reset**, no painel Recursos, guarda na base o que a ficha ganhou por
+nível, soma um reset e volta para o nível 1. Antes de confirmar, você vê os
+números. Os pontos de atributo e a maestria do reset você coloca à mão.
+
 Cada painel pode ser recolhido; **Expandir tudo** e **Recolher tudo**
 valem para a sub-aba. Abra o cadeado (**Layout travado**) para arrastar
 e redimensionar os painéis; o layout fica salvo para você.
@@ -129,7 +139,8 @@ e o mestre cadastram os bônus de cada equipamento ("+300 CON", "+10% de HP", "+
 aparecem em pílulas no item e entram sozinhos na ficha enquanto o
 equipamento estiver ativo: o atributo mostra "Equipado" e o passivo
 mostra quanto veio de equipamento. A porcentagem é sobre a base, sem
-nenhum equipamento. Efeitos de dano e o atributo do dano da arma são só
+nenhum equipamento. A **CON** de equipamento não aumenta a Vida nem a Estamina,
+a não ser que o efeito tenha a marca **Conta para Vida e Estamina**. Efeitos de dano e o atributo do dano da arma são só
 informação: o dano e as rolagens são feitos fora do app. O texto do
 **Bônus** fica como está; o editor sugere efeitos lidos dele, para você
 confirmar um a um.
@@ -209,6 +220,9 @@ imagem e item. O **nível de ameaça** é calculado por ficha contra a
 aparece como um brasão com 1 a 5 caveiras (Inofensivo, Fraco, Equilibrado,
 Perigoso e Letal), e o cartão da ficha ganha a cor da faixa.
 
+Preencha o nível energético e a categoria no painel **Energia**: sem eles, o teto
+de PM da ficha é 100.
+
 ## Familiares
 
 Familiar é quem está ligado a um personagem e anda com ele: um NPC ou outro
@@ -248,7 +262,8 @@ notas do mestre.
 Se o JSON tiver problemas, o app lista todos e não grava nada. Imagens,
 relações, conhecimentos e liberações não entram: ajuste na ficha depois.
 Equipamentos podem vir com o atributo do dano e os efeitos
-(`atributo_dano` e `efeitos`, ver o playbook).
+(`atributo_dano` e `efeitos`, ver o playbook). As bases de HP, Estamina e PM que
+faltarem entram com o valor de ficha nova da classe.
 
 ## Estrutura da lore
 

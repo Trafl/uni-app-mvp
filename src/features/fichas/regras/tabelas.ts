@@ -11,7 +11,7 @@ export function comoDado(valor: string): Dado | null {
   return (DADOS as readonly string[]).includes(normalizado) ? (normalizado as Dado) : null;
 }
 
-// Multiplicador em centésimos (D4 = 130 -> x1,30).
+// Multiplicador inteiro, como no Códice: D4 é ×130, nunca ×1,30.
 export const MULTIPLICADOR: Record<Dado, number> = {
   D4: 130,
   D6: 200,
@@ -46,8 +46,8 @@ export const ACOES_POR_TURNO_DADO: Record<Dado, number> = {
 export const CUSTO_PROXIMO_NIVEL = [100, 200, 400, 800] as const;
 
 // Códice 5.3: ação física, ação mágica de origem física, ação mágica de
-// origem externa que envolve o corpo, ação puramente mágica.
-export const CUSTOS_ESTAMINA = [50, 70, 45, 0] as const;
+// origem externa que envolve o corpo, defesa ou esquiva, ação puramente mágica.
+export const CUSTOS_ESTAMINA = [100, 140, 90, 50, 0] as const;
 
 export const NIVEL_MAESTRIA_MAX = 5;
 export const MAESTRIAS_POR_ATRIBUTO_MAX = 5;
@@ -56,21 +56,51 @@ export const MAESTRIAS_POR_ATRIBUTO_MAX = 5;
 export const NIVEIS_RESET = [150, 300, 450, 600, 750, 900, 999] as const;
 
 export const HP_POR_NIVEL = { fisico: 200, magico: 75 } as const;
-export const ESTAMINA_POR_NIVEL = { fisico: 50, magico: 40 } as const;
+export const ESTAMINA_POR_CON = 8;
 export const HP_POR_RESET = 1000;
 export const ESTAMINA_POR_RESET = 500;
 export const PM_POR_NIVEL_MAGICO = 4;
+// Classe Física: o PM é INT + VON, nunca abaixo deste piso.
+export const PISO_PM_FISICO = 300;
 
-// Taxas por 100 pontos, em centésimos da unidade de saída.
-export const CARGA_POR_100 = 75 * 100;
-export const VELOCIDADE_POR_100 = 4 * 100;
-export const REDUCAO_FISICA_POR_100 = 3 * 100;
-export const REDUCAO_MAGICA_POR_100 = 4 * 100;
+// Bases de ficha nova (Códice 1.4). O banco repete as da classe Física e a de PM
+// como padrão das colunas, e importar_ficha repete as da Mágica.
+export const BASES_FICHA_NOVA = {
+  fisico: { hp: 1200, estamina: 600 },
+  magico: { hp: 500, estamina: 300 },
+} as const;
+export const PM_BASE_NOVA = 600;
+
+// Por 100 pontos fechados, na unidade interna do campo: kg inteiros na carga,
+// décimos na velocidade (4 m/s = 40) e nas reduções (0,5% = 5).
+export const CARGA_POR_100 = 75;
+export const VELOCIDADE_POR_100 = 40;
+export const REDUCAO_POR_100 = 5;
+
+export const CATEGORIAS_ENERGIA = ['D', 'C', 'B', 'A', 'S'] as const;
+export type CategoriaEnergia = (typeof CATEGORIAS_ENERGIA)[number];
+
+// Teto de PM por nível energético (linha, 0 a 5) e categoria (Códice, capítulo 6).
+export const TETO_PM: readonly Record<CategoriaEnergia, number>[] = [
+  { D: 100, C: 120, B: 140, A: 170, S: 210 },
+  { D: 250, C: 300, B: 360, A: 430, S: 520 },
+  { D: 620, C: 750, B: 900, A: 1080, S: 1290 },
+  { D: 1550, C: 1860, B: 2230, A: 2680, S: 3220 },
+  { D: 3860, C: 4640, B: 5560, A: 6680, S: 8020 },
+  { D: 9630, C: 11560, B: 13870, A: 16650, S: 20000 },
+];
+
+// Excedente: +1% na ação de energia a cada 5% completos do teto, até +50%.
+export const EXCEDENTE_DEGRAU_PERCENTUAL = 5;
+export const EXCEDENTE_BONUS_MAX = 50;
 
 export const ACOES_RAPIDAS_A_CADA = 200;
 export const ACOES_RAPIDAS_MAX = 5;
-export const HP_CON_A_CADA = 100;
 export const HP_CON_POR_DEGRAU = 500;
 
-// Percentuais são guardados em décimos: 80% = 800.
-export const TETO_PERCENTUAL = 800;
+// Tetos das reduções, em décimos (60% = 600). Cada classe só tem teto na sua:
+// a redução mágica da Física e a física da Mágica não têm (Códice 4.2).
+export const TETO_REDUCAO = {
+  fisico: { reducao_fisica: 600 },
+  magico: { reducao_magica: 400 },
+} as const;

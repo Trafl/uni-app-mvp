@@ -33,9 +33,11 @@ describe('polaridadeGalaxia', () => {
   });
 });
 
+const ENERGIA = { teto: 300, excedente: 60, bonus: 4 };
+
 describe('OrbitasEnergia', () => {
   const html = (categoria: string, nivel = 3, polaridade = '') =>
-    renderToStaticMarkup(<OrbitasEnergia nivel={nivel} categoria={categoria} tetoPm={null} polaridade={polaridade} />);
+    renderToStaticMarkup(<OrbitasEnergia nivel={nivel} categoria={categoria} energia={ENERGIA} polaridade={polaridade} />);
 
   it('categoria D não desenha galáxia', () => {
     const h = html('D');
@@ -70,8 +72,8 @@ describe('OrbitasEnergia', () => {
   it('dois desenhos na tela não repetem ids de degradê', () => {
     const h = renderToStaticMarkup(
       <>
-        <OrbitasEnergia nivel={1} categoria="S" tetoPm={null} />
-        <OrbitasEnergia nivel={1} categoria="S" tetoPm={null} />
+        <OrbitasEnergia nivel={1} categoria="S" energia={ENERGIA} />
+        <OrbitasEnergia nivel={1} categoria="S" energia={ENERGIA} />
       </>,
     );
     const ids = [...h.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);

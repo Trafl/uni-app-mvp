@@ -4,6 +4,7 @@ import type { AtributoFicha } from './atributos';
 import { aplicarBonus, CAMPOS_BONUS, escalaDoCampo, type BonusItem, type CampoBonus } from './regras/bonus';
 import {
   aplicarEfeitosAtributos,
+  contaParaRecursos,
   parcelasDoPassivo,
   type AtributoComEfeitos,
   type EfeitoEquipamento,
@@ -12,9 +13,9 @@ import {
 import { calcularPassivos, type Passivos } from './regras/passivos';
 
 export type { EfeitoEquipamento } from './regras/efeitos';
-import { calcularRecursos, type Recursos } from './regras/recursos';
+import { calcularRecursos, excedentePm, tetoPm, type Recursos } from './regras/recursos';
 import type { AtributoEntrada, ClasseTipo, MaestriaEntrada } from './regras/tipos';
-import { TETO_PERCENTUAL } from './regras/tabelas';
+import { TETO_REDUCAO } from './regras/tabelas';
 import { compartilharLeitura, descartarLeiturasFicha } from './leiturasFicha';
 
 export type FichaSistema = Database['public']['Tables']['ficha_sistema']['Row'];
@@ -25,7 +26,7 @@ export type MaestriaResumo = {
   acoesExtras: number;
 };
 
-// Campos de ficha_sistema editáveis na aba Ficha (energia fica para a F2R.9).
+// Campos de ficha_sistema editáveis na aba Ficha.
 export type CamposRecursos = Pick<
   FichaSistema,
   | 'nivel'
@@ -33,6 +34,7 @@ export type CamposRecursos = Pick<
   | 'classe_tipo'
   | 'hp_base'
   | 'estamina_base'
+  | 'pm_base'
   | 'hp_atual'
   | 'estamina_atual'
   | 'pm_atual'
@@ -45,8 +47,6 @@ export type CamposEnergia = Pick<
   FichaSistema,
   | 'nivel_energetico'
   | 'categoria_energia'
-  | 'teto_pm'
-  | 'excedente_pm'
   | 'pontos_refinamento'
   | 'polaridade'
 >;
@@ -134,7 +134,7 @@ export function buscarEfeitosAtivos(personagemId: string): Promise<EfeitoEquipam
   return compartilharLeitura(`efeitos_ativos:${personagemId}`, async () => {
     const { data, error } = await supabase
       .from('efeitos_item')
-      .select('alvo, tipo, valor, ordem, itens!inner(nome, ativo, categoria, personagem_id)')
+      .select('alvo, tipo, valor, ordem, conta_recursos, itens!inner(nome, ativo, categoria, personagem_id)')
       .eq('itens.personagem_id', personagemId)
       .eq('itens.ativo', true)
       .eq('itens.categoria', 'equipamento')
@@ -145,6 +145,7 @@ export function buscarEfeitosAtivos(personagemId: string): Promise<EfeitoEquipam
       tipo: linha.tipo === 'percentual' ? 'percentual' : 'fixo',
       valor: Number(linha.valor),
       origem: linha.itens.nome,
+      contaRecursos: linha.conta_recursos,
     }));
   });
 }
@@ -179,7 +180,12 @@ export type LinhaBonus = {
   // Soma dos efeitos de equipamento ativos (F15.1) e o detalhe por origem.
   efeitos: number;
   efeitosItens: ParcelaEfeito[];
+  // Teto que cortou o total (reduções e PM); nulo quando nada foi cortado.
+  cortadoEm: number | null;
 };
+
+// Energia calculada (spec 5.12). O bônus é em % e não entra em nenhuma conta.
+export type EnergiaCalculada = { teto: number; excedente: number; bonus: number };
 
 export const ROTULOS_BONUS: Record<CampoBonus, string> = {
   hp: 'HP máximo',
@@ -201,6 +207,7 @@ export type VisaoCalculo = {
   linhas: LinhaBonus[];
   // Atributos com os efeitos de equipamento (base, efeitos e total).
   atributos: AtributoComEfeitos[];
+  energia: EnergiaCalculada;
 };
 
 // O bônus manual é guardado na unidade da tela (2 = 2%); o cálculo usa a
@@ -224,17 +231,20 @@ export function montarVisaoCalculo(entrada: {
   const atributosBase = atributosParaCalculo(atributos);
   const classeTipo = sistema.classe_tipo as ClasseTipo;
 
-  // Ordem (F15.1): atributo base + efeitos de atributo → passivos → efeitos de
-  // passivo → bônus manuais → tetos.
+  // Ordem (spec 5.11): atributo base + efeitos de atributo → recursos e passivos
+  // → efeitos de recurso e de passivo → bônus manuais → tetos.
   const comEquipamento = aplicarEfeitosAtributos(atributosBase, efeitos);
-  const camposDe = (atributosCalc: AtributoEntrada[]) => {
+  // Vida e Estamina só veem a CON dos efeitos marcados para isso (spec 6.10).
+  const paraRecursos = aplicarEfeitosAtributos(atributosBase, efeitos.filter(contaParaRecursos));
+  const camposDe = (atributosCalc: AtributoEntrada[], atributosRecursos: AtributoEntrada[]) => {
     const recursos = calcularRecursos({
       nivel: sistema.nivel,
       resets: sistema.resets,
       classeTipo,
       hpBase: sistema.hp_base,
       estaminaBase: sistema.estamina_base,
-      atributos: atributosCalc,
+      pmBase: sistema.pm_base,
+      atributos: atributosRecursos,
     });
     const passivos = calcularPassivos({ atributos: atributosCalc, maestrias });
     const calculados: Record<CampoBonus, number | null> = {
@@ -250,27 +260,30 @@ export function montarVisaoCalculo(entrada: {
     };
     return { recursos, passivos, calculados };
   };
-  const { recursos, passivos, calculados } = camposDe(comEquipamento.atributos);
+  const { recursos, passivos, calculados } = camposDe(comEquipamento.atributos, paraRecursos.atributos);
   // Base do percentual de passivo: calculado com os atributos base, sem bônus.
-  const semEquipamento = efeitos.length > 0 ? camposDe(atributosBase) : null;
+  const semEquipamento = efeitos.length > 0 ? camposDe(atributosBase, atributosBase) : null;
   const baseDoPercentual = semEquipamento?.calculados ?? calculados;
   // O poder total é do personagem: conta os atributos base, sem equipamento.
   const passivosVisao: Passivos = semEquipamento
     ? { ...passivos, poderTotal: semEquipamento.passivos.poderTotal }
     : passivos;
 
+  const teto = tetoPm(sistema.nivel_energetico, sistema.categoria_energia);
+  const tetos: Partial<Record<CampoBonus, number>> = { ...TETO_REDUCAO[classeTipo], pm: teto };
+
   const linhas: LinhaBonus[] = ORDEM_BONUS.map((campo) => {
     const itens = bonusDoCampo(bonus, campo);
     const parcelas = parcelasDoPassivo(campo, baseDoPercentual[campo], efeitos);
     const somaEfeitos = parcelas.reduce((t, p) => t + p.quantia, 0);
-    const percentual = campo === 'reducao_fisica' || campo === 'reducao_magica';
     // Efeitos e bônus manuais somam juntos antes do teto.
     const aplicado = aplicarBonus(
       campo,
       calculados[campo],
       [...parcelas.map((p) => ({ valor: p.quantia, nota: p.origem })), ...itens],
-      { tetoTotal: percentual ? TETO_PERCENTUAL : undefined },
+      { tetoTotal: tetos[campo] },
     );
+    const semTeto = (aplicado.calculado ?? 0) + aplicado.bonus;
     return {
       campo,
       rotulo: ROTULOS_BONUS[campo],
@@ -280,14 +293,41 @@ export function montarVisaoCalculo(entrada: {
       bonusItens: itens,
       efeitos: somaEfeitos,
       efeitosItens: parcelas,
+      cortadoEm: aplicado.total !== null && aplicado.total < semTeto ? aplicado.total : null,
     };
   });
 
-  return { recursos, passivos: passivosVisao, linhas, atributos: comEquipamento.detalhe };
+  // Na classe Física o excedente conta só INT + VON; na Mágica, o PM inteiro,
+  // com equipamento e bônus manuais (Códice, capítulo 6).
+  const linhaPm = linhas.find((l) => l.campo === 'pm')!;
+  const pmDoExcedente =
+    classeTipo === 'magico'
+      ? (linhaPm.calculado ?? 0) + linhaPm.efeitos + linhaPm.bonus
+      : recursos.pm.atributos;
+  const excedente = excedentePm(pmDoExcedente, teto);
+
+  return {
+    recursos,
+    passivos: passivosVisao,
+    linhas,
+    atributos: comEquipamento.detalhe,
+    energia: { teto, excedente: excedente.quantia, bonus: excedente.bonus },
+  };
 }
 
 export function formatarInteiro(valor: number | null): string {
   return valor === null ? '—' : valor.toLocaleString('pt-BR');
+}
+
+// Valor atual de Vida, Estamina ou PM: vazio é o máximo, e o que ficou acima do
+// máximo aparece no máximo. O valor gravado não muda (spec 5.11).
+export function valorAtual(gravado: number | null, maximo: number): number {
+  return gravado === null ? maximo : Math.min(gravado, maximo);
+}
+
+// Multiplicador do dado, sempre inteiro: ×130, ×1.300.
+export function formatarMultiplicador(valor: number | null): string {
+  return valor === null ? '—' : `×${formatarInteiro(valor)}`;
 }
 
 const SUFIXOS_PASSIVO: Record<string, string> = {
