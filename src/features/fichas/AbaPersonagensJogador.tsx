@@ -7,7 +7,7 @@ import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaNpcLeitura } from './FichaNpcLeitura';
 import { FichaPcLiberada } from './FichaPcLiberada';
 import { CorAmeacaChip } from './CorAmeaca';
-import { listarNpcsJogador, listarPcsJogador, type NpcListaItem } from './npcsJogador';
+import { listarNpcsJogador, listarPcsJogador, type NpcListaItem, type PcListaItem } from './npcsJogador';
 import './Personagens.css';
 
 type TipoPersonagem = 'jogadores' | 'npcs';
@@ -17,7 +17,7 @@ const ROTULOS: Record<TipoPersonagem, string> = { jogadores: 'Jogadores', npcs: 
 export function AbaPersonagensJogador({ email }: { email: string }) {
   const [aba, setAba] = useState<TipoPersonagem>('jogadores');
   const [npcs, setNpcs] = useState<NpcListaItem[] | null>(null);
-  const [pcs, setPcs] = useState<NpcListaItem[] | null>(null);
+  const [pcs, setPcs] = useState<PcListaItem[] | null>(null);
   const [selecionado, setSelecionado] = useState<{ item: NpcListaItem; tipo: TipoPersonagem } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
@@ -32,7 +32,7 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
       .catch((falha: unknown) => {
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));
       });
-    listarPcsJogador()
+    listarPcsJogador(email)
       .then((lista) => {
         if (ativo) setPcs(lista);
       })
@@ -42,7 +42,7 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
     return () => {
       ativo = false;
     };
-  }, [recarga]);
+  }, [recarga, email]);
 
   if (selecionado) {
     const ficha = { id: selecionado.item.id, nome: selecionado.item.nome };
@@ -54,7 +54,7 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
   }
 
   const carregando = aba === 'jogadores' ? pcs === null : npcs === null;
-  const itens = aba === 'jogadores' ? (pcs ?? []) : (npcs ?? []);
+  const itens: (NpcListaItem & Partial<PcListaItem>)[] = aba === 'jogadores' ? (pcs ?? []) : (npcs ?? []);
 
   function tentarDeNovo() {
     setErro(null);
@@ -81,6 +81,7 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
       <ListaPaginada
         itens={itens}
         chave={(item) => item.id}
+        mensagemVazia={aba === 'jogadores' ? 'Nenhum outro personagem ainda.' : undefined}
         renderizarItem={(item) => (
           <button
             type="button"
@@ -89,7 +90,8 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
           >
             <ImagemFichaOuPadrao personagemId={item.id} papel="icone" />
             <strong>{item.nome}</strong>
-            <CorAmeacaChip alvoId={item.id} />
+            {/* O jogador não vê a ameaça do próprio PC (F17.2). */}
+            {!item.proprio && <CorAmeacaChip alvoId={item.id} />}
           </button>
         )}
       />

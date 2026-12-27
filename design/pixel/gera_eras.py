@@ -185,6 +185,8 @@ def filete_cosmico():
 
 
 # ---------- ilustrações (48 × 48) ----------
+# Fora do app desde a F16.10 (o cabeçalho da ficha perdeu o castelo e o
+# planeta). As formas ficam aqui, e na página de rascunho, para as cenas da F16.7.
 
 def forma_castelo(n):
     # Torre de menagem entre duas torres, com ameias, portão em arco,
@@ -281,8 +283,6 @@ def css():
             f"  --ornamento-cabecalho: {url_svg(pacote['filete'])};",
             f"  --ornamento-cabecalho-tamanho: {48 * ESCALA}px {5 * ESCALA}px;",
             f"  --ornamento-cabecalho-espaco: {5 * ESCALA + 6}px;",
-            f"  --ilustracao-era: {url_svg(pacote['ilustracao'])};",
-            "  --ilustracao-exibir: block;",
             f"  --ornamento-canto: {url_svg(pacote['canto'])};",
             "}",
             "",

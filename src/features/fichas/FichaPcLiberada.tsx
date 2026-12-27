@@ -34,6 +34,7 @@ type Props = {
 export function FichaPcLiberada({ personagem, onVoltar, emailVisitante }: Props) {
   const [dados, setDados] = useState<FichaNpcLeitura | null>(null);
   const [itensLiberados, setItensLiberados] = useState(false);
+  const [proprio, setProprio] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
 
@@ -53,6 +54,7 @@ export function FichaPcLiberada({ personagem, onVoltar, emailVisitante }: Props)
         const ehDono =
           !!registro.data?.dono_email &&
           registro.data.dono_email === emailVisitante?.toLowerCase();
+        setProprio(ehDono);
         setItensLiberados(
           arquivada ||
             ehDono ||
@@ -89,7 +91,8 @@ export function FichaPcLiberada({ personagem, onVoltar, emailVisitante }: Props)
             <div>
               <h2>Ficha</h2>
               <h3>
-                {personagem.nome} <CorAmeacaChip alvoId={personagem.id} />
+                {/* O jogador não vê a ameaça do próprio PC (F17.2). */}
+                {personagem.nome} {!proprio && <CorAmeacaChip alvoId={personagem.id} />}
               </h3>
             </div>
           </section>

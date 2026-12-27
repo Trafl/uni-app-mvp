@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/supabase';
+import { listarIdsMeusPcs } from './pcAtivo';
 import { buscarSecoes, type SecaoComEntradas } from './secoes';
 import { lerCamposEntrada, type CampoEntrada } from './camposEntrada';
 import { CODIGOS_ATRIBUTO, type AtributoFicha } from './atributos';
@@ -21,6 +22,11 @@ import {
 export type NpcListaItem = {
   id: string;
   nome: string;
+};
+
+export type PcListaItem = NpcListaItem & {
+  /** PC (arquivado) de quem está olhando. */
+  proprio: boolean;
 };
 
 export type CampoCabecalhoLeitura = {
@@ -79,16 +85,19 @@ export async function listarNpcsJogador(): Promise<NpcListaItem[]> {
 }
 
 // PCs são visíveis a todos os jogadores (só o nome, spec 5.10); o RLS das
-// demais tabelas decide o que aparece ao abrir a ficha.
-export async function listarPcsJogador(): Promise<NpcListaItem[]> {
-  const { data, error } = await supabase
-    .from('personagens')
-    .select('id, nome')
-    .eq('tipo', 'PC')
-    .order('nome');
+// demais tabelas decide o que aparece ao abrir a ficha. O PC vivo de quem olha
+// fica de fora (F17.6): ele já tem a aba Ficha. O arquivado continua, porque é
+// por aqui que o jogador revê a ficha antiga até a aba Arquivados (F17.1).
+export async function listarPcsJogador(email: string): Promise<PcListaItem[]> {
+  const [pcs, meus] = await Promise.all([
+    supabase.from('personagens').select('id, nome, ativo').eq('tipo', 'PC').order('nome'),
+    listarIdsMeusPcs(email),
+  ]);
 
-  if (error) throw error;
-  return data ?? [];
+  if (pcs.error) throw pcs.error;
+  return (pcs.data ?? [])
+    .filter((pc) => !(pc.ativo && meus.has(pc.id)))
+    .map((pc) => ({ id: pc.id, nome: pc.nome, proprio: meus.has(pc.id) }));
 }
 
 export async function buscarFichaNpcLeitura(personagemId: string): Promise<FichaNpcLeitura> {

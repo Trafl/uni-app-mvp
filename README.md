@@ -86,7 +86,9 @@ os itens ficam bloqueados até ele decidir.
 ## Personagens (em Mais)
 
 - **Jogadores:** fichas dos outros PCs. Você vê só as partes que cada
-  dono liberou para você.
+  dono liberou para você. O seu PC fica na aba **Ficha** e não aparece
+  aqui; um PC seu já arquivado continua na lista, para você reler a ficha.
+- O **nível de ameaça** aparece nos outros personagens, nunca no seu.
 - **NPCs:** fichas de NPC liberadas pelo mestre, com os blocos
   marcados como visíveis.
 

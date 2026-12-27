@@ -51,8 +51,8 @@ export const GUIA_ABAS = {
   'anotacoes-jogador':
     'Anotações livres do jogador sobre o personagem e a aventura.',
   'npcs-jogador':
-    'Personagens que o mestre liberou para você — PCs arquivados e ' +
-    'NPCs visíveis. Abra cada um para ver a ficha.',
+    'PCs dos outros jogadores, fichas arquivadas e NPCs que o mestre ' +
+    'liberou. O seu PC fica na aba Ficha. Abra cada um para ver a ficha.',
   'sistema-jogador':
     'PDFs do sistema de jogo e atalhos da campanha. Você só visualiza ' +
     'e abre — quem organiza é o mestre. No fim da página está o manual ' +

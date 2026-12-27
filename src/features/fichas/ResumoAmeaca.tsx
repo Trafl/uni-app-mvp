@@ -7,15 +7,20 @@ type Props = {
   personagemId: string;
   // PC de referência do mestre; o jogador deixa vazio (o banco usa o PC ativo).
   referenciaId?: string | null;
+  // O jogador não vê o nível de ameaça do próprio PC, só o Poder total (F17.2).
+  ocultarNivel?: boolean;
 };
 
-export function ResumoAmeaca({ personagemId, referenciaId }: Props) {
+export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false }: Props) {
   const [poder, setPoder] = useState<number | null>(null);
   const [nivel, setNivel] = useState<number | null>(null);
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([buscarPoderTotal(personagemId), buscarCorAmeaca(personagemId, referenciaId)])
+    Promise.all([
+      buscarPoderTotal(personagemId),
+      ocultarNivel ? null : buscarCorAmeaca(personagemId, referenciaId),
+    ])
       .then(([poderTotal, cor]) => {
         if (!ativo) return;
         setPoder(poderTotal);
@@ -30,7 +35,7 @@ export function ResumoAmeaca({ personagemId, referenciaId }: Props) {
     return () => {
       ativo = false;
     };
-  }, [personagemId, referenciaId]);
+  }, [personagemId, referenciaId, ocultarNivel]);
 
   const faixa = faixaParaNivelAmeaca(nivel);
   if (poder === null && faixa === null) return null;
