@@ -1176,6 +1176,7 @@ img.imagem-ficha--retrato {
 
 .atributo-card {
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 10px 12px;
   border: 1px solid var(--borda);

@@ -62,6 +62,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A conta da ficha, as pílulas do que veio de fora e o total. */
+.calculos__linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-1);
+}
+
 .calculos__rotulo {
   color: var(--lua-300);
   font-size: var(--texto-pequeno);

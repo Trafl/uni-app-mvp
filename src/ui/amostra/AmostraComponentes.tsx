@@ -3,6 +3,7 @@ import { Abas, AbasSimples, type Aba } from '../Abas';
 import { DialogoConfirmacao } from '../DialogoConfirmacao';
 import { Estado, EstadoCarregando } from '../Estado';
 import { Gaveta, useGaveta } from '../Gaveta';
+import { Parcela, Parcelas } from '../Parcela';
 import { Secao } from '../Secao';
 import { SeletorPersonagem, type OpcaoPersonagem } from '../SeletorPersonagem';
 import { ListaPaginada, LISTA_INICIAL, type FiltroLista } from '../../shared/ListaPaginada';
@@ -107,6 +108,20 @@ export function AmostraComponentes() {
           textoExtra={(opcao) => opcao.detalhe}
           filtros={FILTROS}
         />
+      </div>
+
+      <h3>Pílula de origem</h3>
+      <div data-amostra="parcelas">
+        <Parcelas rotulo="De onde vem o bônus">
+          <Parcela origem="equipamento" valor="22">(5%) de Cinto do touro</Parcela>
+          <Parcela origem="equipamento" valor="30" negativa>
+            de Armadura pesada
+          </Parcela>
+          <Parcela origem="familiar" valor="4">de Brasa</Parcela>
+          <Parcela origem="maestria" valor="1">de Passo leve</Parcela>
+          <Parcela origem="manual" valor="1.000">de Bênção do templo</Parcela>
+          <Parcela origem="atributo" valor="75 kg">pela FOR a mais</Parcela>
+        </Parcelas>
       </div>
 
       <h3>Diálogo de confirmação</h3>

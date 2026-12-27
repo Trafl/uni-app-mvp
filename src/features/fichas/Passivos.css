@@ -12,7 +12,9 @@
 
 .passivo-cartao {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  align-content: flex-start;
   gap: var(--espaco-3);
   min-width: 0;
   padding: var(--espaco-3);
@@ -77,11 +79,9 @@
   color: var(--texto-suave);
 }
 
-/* Origem dos efeitos de equipamento (F15.2). */
-.passivo-cartao__origens {
-  font-size: 0.75rem;
-  color: var(--destaque);
-  overflow-wrap: anywhere;
+/* As pílulas de origem (F17.11) usam a largura toda, embaixo do valor. */
+.passivo-cartao .parcelas {
+  flex: 1 0 100%;
 }
 
 .passivo-cartao__barra {

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
-import { formatarMultiplicador } from './calculo';
+import { formatarMultiplicador, type AtributoVisao } from './calculo';
 import { DADOS } from './regras/tabelas';
 import type { Passivos } from './regras/passivos';
-import type { AtributoComEfeitos } from './regras/efeitos';
+import { TotalAtributo } from './OrigensBonus';
 import { RadarAtributos } from './RadarAtributos';
 import './Atributos.css';
 
@@ -11,8 +11,8 @@ type Props = {
   personagemId: string;
   atributos: readonly AtributoFicha[];
   passivos: Passivos;
-  // Efeitos de equipamento por atributo (F15.2); o campo Valor segue sendo a base.
-  comEquipamento?: readonly AtributoComEfeitos[];
+  // Total de cada atributo, com a origem (F17.11); o campo Valor segue sendo a base.
+  totais?: readonly AtributoVisao[];
   onSalvo: (atributos: AtributoFicha[]) => void;
   readOnly?: boolean;
   /** Falso dentro de um painel da grade, que já mostra o título. */
@@ -41,7 +41,7 @@ export function EditorAtributos({
   personagemId,
   atributos,
   passivos,
-  comEquipamento,
+  totais,
   onSalvo,
   readOnly = false,
   mostrarTitulo = true,
@@ -166,18 +166,7 @@ export function EditorAtributos({
                 />
                 Principal
               </label>
-              {(() => {
-                const equip = comEquipamento?.find((e) => e.codigo === atributo.codigo);
-                if (!equip || equip.efeitos === 0) return null;
-                return (
-                  <p className="atributo-card__equipamento">
-                    Equipado: <strong>{equip.total.toLocaleString('pt-BR')}</strong>{' '}
-                    <span>
-                      ({equip.parcelas.map((p) => `${p.quantia < 0 ? '' : '+'}${p.quantia.toLocaleString('pt-BR')} ${p.origem}`).join(', ')})
-                    </span>
-                  </p>
-                );
-              })()}
+              <TotalAtributo atributo={totais?.find((t) => t.codigo === atributo.codigo)} />
               <div className="atributo-card__calc">
                 <span>Multiplicador {formatarMultiplicador(calc?.multiplicador ?? null)}</span>
                 <span>

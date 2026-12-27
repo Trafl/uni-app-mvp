@@ -137,13 +137,19 @@ de valer.
 **Efeitos de equipamento:** você (na aba Itens, com **Editar efeitos**)
 e o mestre cadastram os bônus de cada equipamento ("+300 CON", "+10% de HP", "+2% Redução física"). Eles
 aparecem em pílulas no item e entram sozinhos na ficha enquanto o
-equipamento estiver ativo: o atributo mostra "Equipado" e o passivo
-mostra quanto veio de equipamento. A porcentagem é sobre a base, sem
+equipamento estiver ativo. A porcentagem é sobre a base, sem
 nenhum equipamento. A **CON** de equipamento não aumenta a Vida nem a Estamina,
 a não ser que o efeito tenha a marca **Conta para Vida e Estamina**. Efeitos de dano e o atributo do dano da arma são só
 informação: o dano e as rolagens são feitos fora do app. O texto do
 **Bônus** fica como está; o editor sugere efeitos lidos dele, para você
 confirmar um a um.
+
+**De onde veio cada valor:** na ficha, tudo o que soma ou tira aparece
+numa pílula com o nome da origem: o equipamento, a maestria ou a nota do
+bônus manual. O atributo que muda ganha uma linha **Total**. Nos passivos,
+**Calculado** é o que a ficha dá sozinha, com os atributos base, e
+**Bônus** é tudo o que vem de fora. O que sobe porque um atributo subiu
+diz isso: "+500 pela CON de Anel do Vigor".
 
 ## Conhecimentos (lore)
 

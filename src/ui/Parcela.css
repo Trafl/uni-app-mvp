@@ -1,0 +1,50 @@
+/* Pílula com a origem de um valor a mais (F17.11). Só tokens. */
+
+/* Relativo: o texto do leitor de tela não estica a rolagem da página. */
+.parcelas {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Só para o leitor de tela. */
+.parcelas__rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Numa linha só ela é redonda. Quando o nome é comprido e quebra, o texto
+   continua por baixo do ícone, e o canto fica suave. */
+.parcela {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 10px 1px 8px;
+  border: 1px solid var(--redondo-borda);
+  border-radius: 14px;
+  background: var(--destaque-fraco);
+  color: var(--destaque-claro);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.parcela .icone-pixel {
+  margin: 0 4px 0 -6px;
+}
+
+/* O que tira em vez de somar: sem o ouro, e com o sinal de menos escrito. */
+.parcela--menos {
+  border-color: var(--borda);
+  background: none;
+  color: var(--texto);
+}

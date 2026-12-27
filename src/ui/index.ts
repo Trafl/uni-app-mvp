@@ -18,6 +18,9 @@ export { SeletorPersonagem, type PropsSeletorPersonagem, type OpcaoPersonagem } 
 // MenuAcoes
 export { MenuAcoes, type PropsMenuAcoes, type GrupoMenuAcoes, type ItemMenuAcoes } from './MenuAcoes';
 
+// Parcela
+export { Parcela, Parcelas, type PropsParcela, type OrigemParcela } from './Parcela';
+
 // Estado
 export {
   Estado,

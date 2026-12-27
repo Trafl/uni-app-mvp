@@ -12,6 +12,8 @@ export type AtributoEntrada = {
 export type MaestriaEntrada = {
   atributo: CodigoAtributo;
   acoesExtras?: number;
+  // Aparece na origem das ações extras (F17.11).
+  nome?: string;
 };
 
 export type ClasseTipo = 'fisico' | 'magico';

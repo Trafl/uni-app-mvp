@@ -24,6 +24,7 @@ import { FichaFamiliarLeitura } from './FichaFamiliarLeitura';
 import type { Familiar } from './familiares';
 import { useVinculosFicha } from './useVinculosFicha';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { TotalAtributo } from './OrigensBonus';
 import './Personagens.css';
 import { supabase } from '../../shared/supabase';
 
@@ -163,6 +164,7 @@ export function FichaPcLiberada({
                       {atributo.valor}
                       {atributo.dado && <small> {atributo.dado}</small>}
                     </p>
+                    <TotalAtributo atributo={dados.visao?.atributos.find((a) => a.codigo === atributo.codigo)} />
                   </div>
                 ))}
               </div>

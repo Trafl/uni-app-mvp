@@ -1,8 +1,9 @@
-import { formatarInteiro, formatarMultiplicador, formatarPassivo, ROTULOS_BONUS, type VisaoCalculo } from './calculo';
+import { formatarInteiro, formatarMultiplicador, formatarPassivo, type VisaoCalculo } from './calculo';
 import type { FichaSistema } from './calculo';
 import { FAIXAS_AMEACA, FATOR_EXTREMO_PADRAO, LIMITES_AMEACA } from './faixaAmeaca';
 import { centenas } from './regras/aritmetica';
 import { type CampoBonus } from './regras/bonus';
+import { type ParcelaOrigem, type TipoOrigem } from './regras/origens';
 import { contarPorAtributo } from './regras/maestrias';
 import {
   ACOES_POR_TURNO_DADO,
@@ -60,7 +61,18 @@ export type FichaCola = {
   ameaca?: AmeacaCola;
 };
 
-export type RegraCola = { titulo: string; regra: string; conta: string[] };
+// Uma linha de "Nesta ficha": o que a ficha dá sozinha, as pílulas do que veio
+// de fora (F17.11) e o total.
+export type LinhaConta = {
+  inicio: string;
+  // Do que são as parcelas, para o leitor de tela.
+  de?: string;
+  // Campo de passivo; sem ele, as parcelas são pontos de atributo.
+  campo?: CampoBonus;
+  parcelas?: ParcelaOrigem[];
+  fim?: string;
+};
+export type RegraCola = { titulo: string; regra: string; conta: LinhaConta[] };
 export type SecaoCola = { id: string; titulo: string; regras: RegraCola[] };
 
 const n = formatarInteiro;
@@ -76,96 +88,78 @@ export function fichaZerada({ sistema, atributos, visao }: FichaCola): boolean {
     sistema.nivel <= 1 &&
     sistema.resets === 0 &&
     atributos.every((a) => a.valor === 0 && a.dado.trim() === '') &&
-    visao.linhas.every((l) => l.bonusItens.length === 0 && l.efeitosItens.length === 0) &&
+    visao.linhas.every((l) => l.parcelas.length === 0) &&
     visao.atributos.every((a) => a.parcelas.length === 0)
   );
 }
 
-function somar(quantia: number, texto: string, origem: string): string {
-  return ` ${quantia < 0 ? '−' : '+'} ${texto} (${origem})`;
+const texto = (inicio: string): LinhaConta => ({ inicio });
+
+// Fecha a conta de um campo: a regra com os atributos base, as pílulas do que
+// veio de fora, o total e o teto. Com `resolvida`, a expressão já diz o resultado.
+function fechar(visao: VisaoCalculo, campo: CampoBonus, expressao: string, resolvida = false): LinhaConta {
+  const { rotulo, calculado, bonus, total, parcelas, cortadoEm } = visao.linhas.find((l) => l.campo === campo)!;
+  const corte = cortadoEm === null ? '' : `, acima do teto: vale ${formatarPassivo(campo, total)}`;
+  const inicio = resolvida ? expressao : `${expressao} = ${formatarPassivo(campo, calculado)}`;
+  if (parcelas.length === 0) return texto(inicio + corte);
+  return { inicio, de: rotulo, campo, parcelas, fim: `= ${formatarPassivo(campo, (calculado ?? 0) + bonus)}${corte}` };
 }
 
-// O que equipamento e bônus manual somam num campo, com a origem.
-function parcelasDe(visao: VisaoCalculo, campo: CampoBonus, tipo: 'efeitos' | 'bonus'): string {
-  const linha = visao.linhas.find((l) => l.campo === campo)!;
-  const itens =
-    tipo === 'efeitos'
-      ? linha.efeitosItens.map((p) => ({ quantia: p.quantia, origem: p.origem }))
-      : linha.bonusItens.map((b) => ({ quantia: b.valor, origem: b.nota?.trim() || 'bônus manual' }));
-  return itens
-    .filter((i) => i.quantia !== 0)
-    .map((i) => somar(i.quantia, formatarPassivo(campo, Math.abs(i.quantia)), i.origem))
-    .join('');
-}
-
-// Fecha a conta de um campo: a regra, o que veio de fora, o total e o teto.
-// Com `resolvida`, a expressão já diz o resultado, e o total só vem se mudar.
-function fechar(visao: VisaoCalculo, campo: CampoBonus, expressao: string, resolvida = false): string {
-  const linha = visao.linhas.find((l) => l.campo === campo)!;
-  const extras = parcelasDe(visao, campo, 'efeitos') + parcelasDe(visao, campo, 'bonus');
-  if (linha.total === null) return `${expressao}${extras}`;
-  const soma = (linha.calculado ?? 0) + linha.efeitos + linha.bonus;
-  const corte = linha.cortadoEm === null ? '' : `, acima do teto: vale ${formatarPassivo(campo, linha.total)}`;
-  const resultado = resolvida && extras === '' ? '' : ` = ${formatarPassivo(campo, soma)}`;
-  return `${expressao}${extras}${resultado}${corte}`;
+// O que um tipo de origem soma direto em cada campo.
+function porTipo(visao: VisaoCalculo, tipo: TipoOrigem): LinhaConta[] {
+  return visao.linhas
+    .map((l) => ({ ...l, parcelas: l.parcelas.filter((p) => p.tipo === tipo && !p.atributos) }))
+    .filter((l) => l.parcelas.length > 0)
+    .map((l) => ({ inicio: `${l.rotulo}:`, de: l.rotulo, campo: l.campo, parcelas: l.parcelas }));
 }
 
 function contas(ficha: FichaCola) {
   const { sistema, atributos, maestrias, visao, ameaca } = ficha;
-  const { recursos, passivos, energia } = visao;
+  const { recursos, recursosBase, passivos, energia } = visao;
   const niveis = Math.max(0, sistema.nivel - 1);
   const magico = sistema.classe_tipo === 'magico';
   const total = (codigo: CodigoAtributo) => visao.atributos.find((a) => a.codigo === codigo)?.total ?? 0;
-  const ponto = (codigo: CodigoAtributo) => `${codigo} ${n(total(codigo))}`;
+  const base = (codigo: CodigoAtributo) => visao.atributos.find((a) => a.codigo === codigo)?.base ?? 0;
+  // As contas partem do valor base; o que veio de fora entra nas pílulas.
+  const ponto = (codigo: CodigoAtributo) => `${codigo} ${n(base(codigo))}`;
   const dadoDe = (codigo: CodigoAtributo) => comoDado(atributos.find((a) => a.codigo === codigo)?.dado ?? '');
 
   const porNivel = (cada: number) => ` + ${n(cada)} × ${plural(niveis, 'nível', 'níveis')}`;
   const porReset = (cada: number) => ` + ${n(cada)} × ${plural(sistema.resets, 'reset', 'resets')}`;
   const conFora =
     total('CON') !== recursos.con
-      ? [`A CON do atributo é ${n(total('CON'))}, e só ${n(recursos.con)} entram aqui: o resto vem de efeito sem a marca.`]
+      ? [texto(`A CON do atributo é ${n(total('CON'))}, e só ${n(recursos.con)} entram aqui: o resto vem de efeito sem a marca.`)]
       : [];
 
   const dados = passivos.porAtributo.map((a) => {
     const dado = dadoDe(a.codigo);
-    if (!dado) return `${ponto(a.codigo)}, sem dado`;
+    if (!dado) return `${a.codigo} ${n(total(a.codigo))}, sem dado`;
     const bonus = a.bonusEfetivoComMaestria ? `+${n(a.bonusEfetivo)}` : `sem maestria, o +${n(a.bonusEfetivo)} não vale`;
-    return `${ponto(a.codigo)}, ${dado}: ${formatarMultiplicador(a.multiplicador)}, ${bonus}`;
+    return `${a.codigo} ${n(total(a.codigo))}, ${dado}: ${formatarMultiplicador(a.multiplicador)}, ${bonus}`;
   });
 
-  const atributosPm = `INT ${n(total('INT'))} + VON ${n(total('VON'))}`;
+  const atributosPm = `${ponto('INT')} + ${ponto('VON')}`;
   const pm = magico
-    ? fechar(visao, 'pm', `${n(recursos.pm.base)} de base + ${atributosPm}${porNivel(PM_POR_NIVEL_MAGICO)}`)
-    : recursos.pm.noPiso
-      ? fechar(visao, 'pm', `${atributosPm} = ${n(recursos.pm.atributos)}; vale o mínimo, ${n(PISO_PM_FISICO)}`, true)
+    ? fechar(visao, 'pm', `${n(recursosBase.pm.base)} de base + ${atributosPm}${porNivel(PM_POR_NIVEL_MAGICO)}`)
+    : recursosBase.pm.noPiso
+      ? fechar(visao, 'pm', `${atributosPm} = ${n(recursosBase.pm.atributos)}; vale o mínimo, ${n(PISO_PM_FISICO)}`, true)
       : fechar(visao, 'pm', atributosPm);
 
-  const media = (total('INT') + total('VON')) / 2;
-  const degrausDes = Math.max(0, Math.floor(total('DES') / ACOES_RAPIDAS_A_CADA));
+  const media = (base('INT') + base('VON')) / 2;
+  const degrausDes = Math.max(0, Math.floor(base('DES') / ACOES_RAPIDAS_A_CADA));
   const rapidas =
     degrausDes > ACOES_RAPIDAS_MAX
       ? `${ponto('DES')} daria ${n(degrausDes)}; vale o máximo, ${n(ACOES_RAPIDAS_MAX)}`
       : `1 × ${n(degrausDes)} (${ponto('DES')})`;
   const dadoAgi = dadoDe('AGI');
-  const extrasAgi = maestrias.filter((m) => m.atributo === 'AGI').reduce((s, m) => s + (m.acoesExtras ?? 0), 0);
 
-  const equipamento = [
+  const equipamento: LinhaConta[] = [
     ...visao.atributos
-      .filter((a) => a.efeitos !== 0)
-      .map(
-        (a) =>
-          `${a.codigo}: ${n(a.base)}${a.parcelas
-            .filter((p) => p.quantia !== 0)
-            .map((p) => somar(p.quantia, n(Math.abs(p.quantia)), p.origem))
-            .join('')} = ${n(a.total)}`,
-      ),
-    ...visao.linhas
-      .filter((l) => l.efeitos !== 0)
-      .map((l) => `${ROTULOS_BONUS[l.campo]}:${parcelasDe(visao, l.campo, 'efeitos')}`),
+      .filter((a) => a.parcelas.length > 0)
+      .map((a) => ({ inicio: `${a.codigo}: ${n(a.base)}`, de: a.codigo, parcelas: a.parcelas, fim: `= ${n(a.total)}` })),
+    ...porTipo(visao, 'equipamento'),
   ];
-  const manuais = visao.linhas
-    .filter((l) => l.bonusItens.length > 0)
-    .map((l) => `${ROTULOS_BONUS[l.campo]}:${parcelasDe(visao, l.campo, 'bonus')}`);
+  const manuais = porTipo(visao, 'manual');
 
   const contagem = contarPorAtributo(maestrias);
   const comMaestria = CODIGOS_ATRIBUTO.filter((c) => contagem[c] > 0).map((c) => `${c} ${n(contagem[c])}`);
@@ -184,12 +178,12 @@ function contas(ficha: FichaCola) {
   }
 
   return {
-    dados,
+    dados: dados.map(texto),
     vida: [
       fechar(
         visao,
         'hp',
-        `${n(recursos.hp.base)} de base${porNivel(HP_POR_NIVEL[magico ? 'magico' : 'fisico'])} + ${n(HP_CON_POR_DEGRAU)} × ${n(centenas(recursos.con))} (CON ${n(recursos.con)})${porReset(HP_POR_RESET)}`,
+        `${n(recursosBase.hp.base)} de base${porNivel(HP_POR_NIVEL[magico ? 'magico' : 'fisico'])} + ${n(HP_CON_POR_DEGRAU)} × ${n(centenas(recursosBase.con))} (${ponto('CON')})${porReset(HP_POR_RESET)}`,
       ),
       ...conFora,
     ],
@@ -197,7 +191,7 @@ function contas(ficha: FichaCola) {
       fechar(
         visao,
         'estamina',
-        `${n(recursos.estamina.base)} de base + ${n(ESTAMINA_POR_CON)} × ${n(Math.max(0, recursos.con))} de CON${porReset(ESTAMINA_POR_RESET)}`,
+        `${n(recursosBase.estamina.base)} de base + ${n(ESTAMINA_POR_CON)} × ${n(Math.max(0, recursosBase.con))} de CON${porReset(ESTAMINA_POR_RESET)}`,
       ),
       ...conFora,
     ],
@@ -207,13 +201,13 @@ function contas(ficha: FichaCola) {
       energia.excedente > 0
         ? `Passam ${n(energia.excedente)}, ${n(Math.floor((energia.excedente * 100) / energia.teto))}% do teto: +${n(energia.bonus)}% na ação de energia`
         : `${magico ? 'O PM' : 'INT + VON'} não passa do teto: sem excedente`,
-    ],
-    carga: [fechar(visao, 'carga', `${n(CARGA_POR_100)} kg × ${n(centenas(total('FOR')))} (${ponto('FOR')})`)],
+    ].map(texto),
+    carga: [fechar(visao, 'carga', `${n(CARGA_POR_100)} kg × ${n(centenas(base('FOR')))} (${ponto('FOR')})`)],
     velocidade: [
-      fechar(visao, 'velocidade', `${decimo(VELOCIDADE_POR_100)} m/s × ${n(centenas(total('AGI')))} (${ponto('AGI')})`),
+      fechar(visao, 'velocidade', `${decimo(VELOCIDADE_POR_100)} m/s × ${n(centenas(base('AGI')))} (${ponto('AGI')})`),
     ],
     reducaoFisica: [
-      fechar(visao, 'reducao_fisica', `${decimo(REDUCAO_POR_100)}% × ${n(centenas(total('CON')))} (${ponto('CON')})`),
+      fechar(visao, 'reducao_fisica', `${decimo(REDUCAO_POR_100)}% × ${n(centenas(base('CON')))} (${ponto('CON')})`),
     ],
     reducaoMagica: [
       fechar(
@@ -225,32 +219,28 @@ function contas(ficha: FichaCola) {
     rapidas: [fechar(visao, 'acoes_rapidas', rapidas, degrausDes > ACOES_RAPIDAS_MAX)],
     turno: [
       dadoAgi
-        ? fechar(
-            visao,
-            'acoes_turno',
-            `${n(ACOES_POR_TURNO_DADO[dadoAgi])} (AGI ${dadoAgi})${extrasAgi === 0 ? '' : somar(extrasAgi, n(Math.abs(extrasAgi)), 'maestrias de AGI')}`,
-          )
-        : 'AGI sem dado: preencha o dado para a conta aparecer',
+        ? fechar(visao, 'acoes_turno', `${n(ACOES_POR_TURNO_DADO[dadoAgi])} (AGI ${dadoAgi})`, true)
+        : texto('AGI sem dado: preencha o dado para a conta aparecer'),
     ],
-    equipamento: equipamento.length > 0 ? equipamento : ['Nenhum equipamento ativo muda esta ficha.'],
-    manuais: manuais.length > 0 ? manuais : ['Nenhum bônus manual.'],
-    poder: [`${visao.atributos.map((a) => n(a.base)).join(' + ')} = ${n(passivos.poderTotal)}`],
-    ameaca: contaAmeaca,
-    maestrias: [comMaestria.length > 0 ? `Por atributo: ${comMaestria.join(', ')}` : 'Nenhuma maestria.'],
+    equipamento: equipamento.length > 0 ? equipamento : [texto('Nenhum equipamento ativo muda esta ficha.')],
+    manuais: manuais.length > 0 ? manuais : [texto('Nenhum bônus manual.')],
+    poder: [`${visao.atributos.map((a) => n(a.base)).join(' + ')} = ${n(passivos.poderTotal)}`].map(texto),
+    ameaca: contaAmeaca.map(texto),
+    maestrias: [comMaestria.length > 0 ? `Por atributo: ${comMaestria.join(', ')}` : 'Nenhuma maestria.'].map(texto),
     resets: [
       `${plural(sistema.resets, 'reset', 'resets')}${proximoReset === undefined ? ', o máximo' : `; o próximo vem no nível ${n(proximoReset)}`}`,
-    ],
+    ].map(texto),
     digitado: [
       `Vida base ${n(sistema.hp_base)}, Estamina base ${n(sistema.estamina_base)}${magico ? `, base de PM ${n(sistema.pm_base)}` : ''}, Bônus de Sorte ${n(sistema.bonus_sorte)}, pontos físicos reservados ${n(sistema.pontos_fisicos_reservados)}`,
       `Nível energético ${n(sistema.nivel_energetico)}, categoria ${sistema.categoria_energia}, refinamento ${n(sistema.pontos_refinamento)}`,
-    ],
+    ].map(texto),
   };
 }
 
 /** As seções da cola. Sem ficha, ou com ela ainda zerada, só as regras. */
 export function montarCola(ficha: FichaCola | null): SecaoCola[] {
   const c = ficha && !fichaZerada(ficha) ? contas(ficha) : null;
-  const regra = (titulo: string, texto: string, conta?: string[]): RegraCola => ({ titulo, regra: texto, conta: conta ?? [] });
+  const regra = (titulo: string, frase: string, conta: LinhaConta[] = []): RegraCola => ({ titulo, regra: frase, conta });
 
   const fator = ficha?.ameaca?.fator ?? FATOR_EXTREMO_PADRAO;
   const limites = LIMITES_AMEACA.map((l) => Math.round(fator ** l * 100));

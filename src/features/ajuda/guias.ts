@@ -12,7 +12,8 @@ export const GUIA_ABAS = {
   fichas:
     'Gerencie as fichas de PC e NPC: crie, arquive e abra cada ficha. ' +
     'Dentro da ficha você edita atributos, passivos, itens, relações, ' +
-    'anotações e libera partes dela para os jogadores. O botão "Cálculos", ' +
+    'anotações e libera partes dela para os jogadores. As pílulas dizem de ' +
+    'onde veio cada valor a mais ou a menos. O botão "Cálculos", ' +
     'no cabeçalho, abre as regras e a conta daquela ficha.',
   npcs:
     'Cadastre e edite os NPCs da mesa. Use o painel de liberação para ' +
@@ -51,6 +52,7 @@ export const GUIA_ABAS = {
   'ficha-jogador':
     'Sua ficha de personagem: atributos, passivos, recursos, itens, ' +
     'relações e anotações. Use as sub-abas para navegar entre os blocos. ' +
+    'As pílulas dizem de onde veio cada valor a mais ou a menos. ' +
     'Se alguém estiver ligado ao seu personagem, aparece também a sub-aba ' +
     'Familiares.',
   'itens-jogador':

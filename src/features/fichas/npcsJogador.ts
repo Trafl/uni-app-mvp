@@ -182,6 +182,7 @@ export async function buscarFichaNpcLeitura(personagemId: string): Promise<Ficha
           maestrias: maestrias.map((m) => ({
             atributo: m.atributo as AtributoFicha['codigo'],
             acoesExtras: m.acoes_extras,
+            nome: m.nome,
           })),
         })
       : null;
