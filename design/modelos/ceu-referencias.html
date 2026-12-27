@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo do Céu, segunda rodada · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    // ceu-referencias.html#sobrio mostra o modo sóbrio (sem arte).
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* O céu profundo (.ceu) e o céu de 23/12 (.ceu--vivo) estão em modelos.css.
+       Aqui fica só a página e o lugar de cada planeta nas janelas. */
+    .folha {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px var(--margem-tela) 56px;
+    }
+    .folha__abertura {
+      max-width: 70ch;
+      margin-bottom: 22px;
+      color: var(--texto-suave);
+    }
+    .amostras {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+    .amostra__nome {
+      margin-bottom: 4px;
+      font: 700 1.125rem/1.3 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    .amostra__texto {
+      min-height: 5.6em;
+      margin-bottom: 10px;
+      font-size: 0.875rem;
+      color: var(--texto-suave);
+    }
+    /* Cada amostra é uma janela do tamanho de um celular, com os painéis por cima. */
+    .amostra__janela {
+      position: relative;
+      z-index: 0;
+      height: 700px;
+      overflow: hidden;
+      border: 1px solid var(--borda);
+      border-radius: 18px;
+      background: var(--fundo);
+    }
+    .amostra__janela .ceu { position: absolute; }
+    .amostra__conteudo {
+      position: absolute;
+      top: 268px;
+      right: 14px;
+      left: 14px;
+      display: grid;
+      gap: 12px;
+    }
+    .amostra__conteudo--baixo { top: 372px; }
+
+    /* A janela larga mostra as margens do computador, onde a arte de borda aparece inteira.
+       Em tela estreita ela rola para o lado dentro da própria moldura. */
+    .larga { margin-top: 30px; }
+    .larga .amostra__texto { min-height: 0; max-width: 70ch; }
+    .larga__rolo {
+      overflow-x: auto;
+      border-radius: 18px;
+    }
+    .larga__rolo:focus-visible {
+      outline: 2px solid var(--sol-300);
+      outline-offset: 2px;
+    }
+    .larga .amostra__janela {
+      min-width: 1100px;
+      height: 440px;
+    }
+    .larga .amostra__conteudo {
+      top: 60px;
+      right: auto;
+      left: 50%;
+      width: min(560px, calc(100% - 28px));
+      translate: -50% 0;
+    }
+
+    /* Planetas: arte de borda da era cósmica. No celular ficam na faixa do alto e no fim da página. */
+    .astro--azul { top: 138px; left: -36px; width: 84px; }
+    .astro--anel { top: 44px; left: 106px; width: 144px; }
+    .astro--ouro { top: 176px; right: 54px; width: 56px; }
+    .astro--lua { bottom: 18px; left: 22px; width: 68px; }
+    .astro--violeta { right: -128px; bottom: -176px; width: 292px; }
+    .larga .astro--azul { top: 250px; left: 40px; }
+    .larga .astro--anel { top: 40px; left: 76px; }
+    .larga .astro--ouro { top: 70px; right: 170px; }
+    .larga .astro--lua { bottom: 36px; left: 176px; }
+    .larga .astro--violeta { right: -70px; bottom: -150px; }
+
+    /* Espiral e clarão: para as telas com espaço livre. */
+    .astro--espiral {
+      top: -34px;
+      left: 50%;
+      width: 384px;
+      translate: -50% 0;
+    }
+    .astro--clarao {
+      bottom: 4px;
+      left: 50%;
+      width: 400px;
+      translate: -50% 0;
+    }
+
+    /* Duas janelas por linha no tablet e as quatro lado a lado no computador. */
+    @media (min-width: 700px) {
+      .amostras { grid-template-columns: repeat(2, minmax(0, 390px)); }
+    }
+    @media (min-width: 1100px) {
+      .amostras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .amostra__texto { min-height: 9.2em; }
+      .larga .amostra__texto { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="folha">
+    <h1 class="titulo titulo--pagina">Céu, segunda rodada</h1>
+    <p class="folha__abertura">
+      Em 26/12/2026 o dono mandou seis imagens do que tem em mente para o fundo, todas do espaço e em
+      pixel art (<code>design/referencias/2026-12-26-fundo-*.jpg</code>). As janelas abaixo levam essa
+      direção para o céu do app. A primeira é o céu escolhido em 23/12/2026, para comparar. O dono aprovou
+      o céu novo no mesmo dia: o céu profundo fica atrás de todas as telas, com os planetas e a espiral
+      onde as janelas mostram. A arte é toda desenhada por script: nenhuma das seis imagens foi copiada.
+    </p>
+
+    <div class="amostras">
+      <section aria-labelledby="c-escolhido">
+        <h2 class="amostra__nome" id="c-escolhido">1. Escolhido em 23/12</h2>
+        <p class="amostra__texto">O céu mais vivo, que valeu até esta rodada: nuvens de luz pontilhadas, três camadas de estrelas e a estrela cadente.</p>
+        <div class="amostra__janela" data-janela="escolhido">
+          <div class="ceu ceu--vivo" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+          <div class="amostra__conteudo">
+            <div class="moldura">
+              <h3 class="titulo">Recursos</h3>
+              <p class="legenda">O painel fica quase opaco: o texto não depende do céu.</p>
+            </div>
+            <div class="moldura">
+              <h3 class="titulo">Passivos</h3>
+              <p class="legenda">Entre um painel e outro, o céu aparece.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="c-profundo">
+        <h2 class="amostra__nome" id="c-profundo">2. Céu profundo <span class="pilula pilula--novo">aprovado</span></h2>
+        <p class="amostra__texto">Fica atrás de todas as telas. Nebulosa em blocos de pixel, violeta e azul; estrelas miúdas em várias cores; e poucas estrelas em cruz, com raios. Segue as referências 4 e 5.</p>
+        <div class="amostra__janela" data-janela="profundo">
+          <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+          <div class="amostra__conteudo">
+            <div class="moldura">
+              <h3 class="titulo">Recursos</h3>
+              <p class="legenda">O painel fica quase opaco: o texto não depende do céu.</p>
+            </div>
+            <div class="moldura">
+              <h3 class="titulo">Passivos</h3>
+              <p class="legenda">Entre um painel e outro, o céu aparece.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="c-planetas">
+        <h2 class="amostra__nome" id="c-planetas">3. Com planetas <span class="pilula pilula--novo">aprovado</span></h2>
+        <p class="amostra__texto">O céu profundo com planetas na borda, para a era cósmica: na faixa do alto e no fim da página, nunca atrás de texto. Segue as referências 1 e 6.</p>
+        <div class="amostra__janela" data-janela="planetas">
+          <div class="ceu" aria-hidden="true">
+            <i></i>
+            <img class="px astro--violeta" src="arte/ceu-planeta-violeta.png" alt="" />
+            <img class="px astro--azul" src="arte/ceu-planeta-azul.png" alt="" />
+            <img class="px astro--anel" src="arte/ceu-planeta-anel.png" alt="" />
+            <img class="px astro--ouro" src="arte/ceu-planeta-ouro.png" alt="" />
+            <img class="px astro--lua" src="arte/ceu-lua.png" alt="" />
+            <b class="ceu__cadente"></b>
+          </div>
+          <div class="amostra__conteudo">
+            <div class="moldura">
+              <h3 class="titulo">Recursos</h3>
+              <p class="legenda">O painel fica quase opaco: o texto não depende do céu.</p>
+            </div>
+            <div class="moldura">
+              <h3 class="titulo">Passivos</h3>
+              <p class="legenda">Entre um painel e outro, o céu aparece.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="c-espiral">
+        <h2 class="amostra__nome" id="c-espiral">4. Com a espiral <span class="pilula pilula--novo">aprovado</span></h2>
+        <p class="amostra__texto">O céu profundo com a espiral no alto e o clarão embaixo, para as telas com espaço livre. Segue as referências 2 e 3, nas cores do app.</p>
+        <div class="amostra__janela" data-janela="espiral">
+          <div class="ceu" aria-hidden="true">
+            <i></i>
+            <img class="px astro--espiral" src="arte/ceu-espiral.png" alt="" />
+            <img class="px astro--clarao" src="arte/ceu-clarao.png" alt="" />
+          </div>
+          <div class="amostra__conteudo amostra__conteudo--baixo">
+            <div class="moldura">
+              <h3 class="titulo">Tela com espaço livre</h3>
+              <p class="legenda">Por exemplo, a de entrada. A espiral fica no alto, e o clarão, embaixo.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="larga" aria-labelledby="c-larga">
+      <h2 class="amostra__nome" id="c-larga">No computador: o céu profundo com planetas</h2>
+      <p class="amostra__texto">Com a tela larga sobra margem dos dois lados, e a arte de borda aparece inteira. Em tela estreita, esta janela rola para o lado.</p>
+      <div class="larga__rolo" tabindex="0" role="region" aria-labelledby="c-larga">
+        <div class="amostra__janela" data-janela="larga">
+          <div class="ceu" aria-hidden="true">
+            <i></i>
+            <img class="px astro--violeta" src="arte/ceu-planeta-violeta.png" alt="" />
+            <img class="px astro--azul" src="arte/ceu-planeta-azul.png" alt="" />
+            <img class="px astro--anel" src="arte/ceu-planeta-anel.png" alt="" />
+            <img class="px astro--ouro" src="arte/ceu-planeta-ouro.png" alt="" />
+            <img class="px astro--lua" src="arte/ceu-lua.png" alt="" />
+          </div>
+          <div class="amostra__conteudo">
+            <div class="moldura">
+              <h3 class="titulo">Recursos</h3>
+              <p class="legenda">O painel fica quase opaco: o texto não depende do céu.</p>
+            </div>
+            <div class="moldura">
+              <h3 class="titulo">Passivos</h3>
+              <p class="legenda">Nas margens, os planetas aparecem inteiros.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>O que é:</strong> a segunda rodada do céu (F16.7), com a direção das seis referências do dono. Aprovada por ele em 26/12/2026, no lugar do céu escolhido em 23/12/2026.</li>
+        <li><strong>Céu profundo (janela 2):</strong> é o fundo de todas as telas, nas duas eras. É mais escuro e mais calmo que o de antes no meio da tela, e mais rico nos cantos. Já é o céu dos outros modelos (<code>.ceu</code>, em <code>modelos.css</code>).</li>
+        <li><strong>Planetas (janela 3):</strong> são arte de borda da era cósmica. No celular ficam na faixa do alto e no fim da página; no computador, nas margens. Os painéis passam por cima.</li>
+        <li><strong>Espiral e clarão (janela 4):</strong> são claros demais para ficar atrás de texto. Entram nas telas com espaço livre, como a de entrada. A espiral lembra a galáxia da Energia, que é o núcleo do personagem.</li>
+        <li><strong>O que se move:</strong> duas camadas de estrelas piscam, cada uma no seu tempo, e a estrela cadente passa de vez em quando. Planetas, espiral e nebulosa ficam parados.</li>
+        <li><strong>Pouco movimento e modo sóbrio:</strong> com "reduzir movimento" ligado no aparelho, nada pisca e a estrela cadente não aparece. No modo sóbrio o fundo fica liso.</li>
+        <li><strong>Cores:</strong> o violeta, o azul e o ouro são os do app. O ciano das estrelas, do planeta com anel e da espiral é novo e só existe nesta arte.</li>
+        <li><strong>Tamanho do pixel:</strong> estrelas e planetas são ampliados 2 vezes; a nebulosa, a espiral e o clarão, 4 vezes, para o bloco ficar grosso como nas referências.</li>
+        <li><strong>De onde vem a arte:</strong> de <code>gera_ceu.py</code>, que desenha tudo por conta: doze imagens pequenas, menos de 12 KB ao todo. As imagens de referência não entram no app.</li>
+        <li><strong>Marcação:</strong> o lugar de cada planeta nas janelas é um exemplo. No app ele depende do tamanho da tela.</li>
+        <li><strong>Fora do modelo:</strong> as cenas medievais por aba (o baú, a estante, a fogueira), que continuam vindo da IA, com o playbook de fundos.</li>
+      </ul>
+    </aside>
+  </main>
+</body>
+</html>

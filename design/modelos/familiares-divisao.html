@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo de Familiares: divisão de status e bônus · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só o que é da segunda entrega dos Familiares (F17.10); o cabeçalho, a chave, o trilho e o resto estão em modelos.css. */
+    .abas { margin-top: 14px; }
+
+    /* Barra do modelo: troca quem está olhando a tela. Não faz parte do app. */
+    .modelo-barra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 12px;
+    }
+    body[data-papel='mestre'] .so-jogador,
+    body[data-papel='jogador'] .so-mestre { display: none !important; }
+
+    .cabecalho__aviso { grid-area: ajuste; }
+    .cabecalho__poder > p {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+    }
+    .cabecalho__poder .bonus-vinculo strong {
+      font-size: inherit;
+      color: var(--destaque-claro);
+    }
+
+    .resumo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+      margin: 8px 0 18px;
+    }
+
+    /* A parcela com a origem (.origens, .parcela e .conta__base) está em modelos.css. */
+
+    /* atributos: o total, o valor base e a parcela de cada familiar */
+    .atributos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .atributo {
+      display: grid;
+      align-content: start;
+      gap: 4px;
+    }
+    .atributo__sigla {
+      font: 700 1.125rem/1.2 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    .atributo__nome {
+      display: block;
+      margin-top: 2px;
+      font: 400 0.75rem/1.2 var(--fonte-texto);
+      color: var(--texto-suave);
+    }
+    .atributo__total strong { font-size: 1.25rem; }
+    .atributo__total span {
+      margin-left: 6px;
+      font-size: 0.8125rem;
+      color: var(--texto-suave);
+    }
+
+    /* máximos de Vida, Estamina e PM: o total e de onde veio cada parte */
+    .recursos {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .recurso {
+      display: grid;
+      gap: 4px;
+    }
+    .recurso__topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .recurso__nome {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .recurso__nome img {
+      width: 24px;
+      height: 24px;
+    }
+    .recurso__topo strong { font-size: 1.25rem; }
+
+    /* aba Familiares: o cartão diz o que o vínculo dá */
+    .familiares__regra { margin-bottom: 12px; }
+    .tabela-afinidade { margin-bottom: 16px; }
+    .tabela-afinidade summary {
+      display: flex;
+      align-items: center;
+      min-height: var(--alvo-toque);
+      color: var(--lua-300);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tabela-afinidade summary:focus-visible {
+      outline: 2px solid var(--foco);
+      outline-offset: 2px;
+    }
+    .familiares {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .familiar {
+      display: grid;
+      gap: 14px;
+    }
+    .familiar__topo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .familiar__icone {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--fio-ouro-fraco);
+      border-radius: var(--raio-pequeno);
+    }
+    .familiar__nome {
+      font: 700 1.25rem/1.2 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    .familiar__detalhes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .familiar__vinculo-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: var(--alvo-toque);
+    }
+    .familiar__editar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .da {
+      display: grid;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--fio-ouro-fraco);
+    }
+    .da__bloco {
+      display: grid;
+      gap: 6px;
+    }
+    .da__titulo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font: 600 0.9375rem/1.3 var(--fonte-texto);
+      color: var(--texto);
+    }
+    .da__lista {
+      display: grid;
+      gap: 4px;
+      font-size: 0.9375rem;
+    }
+    .da__lista strong { color: var(--destaque-claro); }
+    .da__texto {
+      font-size: 0.875rem;
+      color: var(--texto-suave);
+    }
+    .familiar__pe {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ficha do familiar: o bloco que só o mestre vê */
+    .divisao__opcoes {
+      display: grid;
+      gap: 12px;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--fio-ouro-fraco);
+    }
+    .divisao__pct { max-width: 220px; }
+    .divisao__sentido {
+      display: grid;
+      gap: 6px;
+    }
+    /* O que divide: um botão por atributo e por recurso. O marcado ganha o ouro e o sinal de conferido. */
+    .divisao__oque {
+      display: grid;
+      gap: 8px;
+    }
+    .divisao__oque-topo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .divisao__atalhos {
+      display: flex;
+      gap: 8px;
+    }
+    .divisao__alvos {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .divisao__alvos--recursos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .alvo {
+      justify-content: center;
+      gap: 0;
+      padding: 0 6px;
+    }
+    .alvo[aria-pressed='true']::before {
+      content: '';
+      flex: none;
+      width: 5px;
+      height: 10px;
+      margin: -3px 8px 0 2px;
+      border: solid var(--sol-300);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .divisao__resumo {
+      font-size: 0.9375rem;
+      color: var(--texto-suave);
+    }
+    .ficha-familiar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+      margin: 14px 0 18px;
+    }
+    .ficha-familiar .leitura-aviso { margin: 0; }
+
+    /* No computador o trilho do sentido tem a largura das opções, e não a da moldura. */
+    @media (min-width: 600px) {
+      .divisao__sentido .segmento { justify-self: start; }
+      .divisao__alvos { grid-template-columns: repeat(8, minmax(0, 88px)); }
+      .divisao__alvos--recursos { grid-template-columns: repeat(3, minmax(0, 120px)); }
+    }
+    @media (min-width: 900px) {
+      .resumo { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
+      .familiares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ficha-familiar { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
+      .ficha-familiar__larga { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body class="tela" data-papel="mestre">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <!-- Formas que os frascos usam: a onda em degraus e o recorte redondo. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="onda" d="M-24 90V4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4V90Z" />
+      <clipPath id="vaso"><circle cx="43" cy="43" r="38.5" /></clipPath>
+    </defs>
+  </svg>
+
+  <nav class="lateral so-mestre" aria-label="Navegação do mestre">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-guia-lua.png" alt="" />Guia</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+  <nav class="lateral so-jogador" aria-label="Navegação do jogador">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <main class="pagina">
+    <!-- Só do modelo: o mestre e o jogador veem telas diferentes. -->
+    <div class="nao-desenhado modelo-barra">
+      <span id="papel-rotulo">Só do modelo. Ver como:</span>
+      <div class="segmento" role="radiogroup" aria-labelledby="papel-rotulo" id="papel">
+        <button type="button" class="segmento__opcao" role="radio" aria-checked="true" data-valor="mestre">Mestre</button>
+        <button type="button" class="segmento__opcao" role="radio" aria-checked="false" tabindex="-1" data-valor="jogador">Jogador</button>
+      </div>
+    </div>
+
+    <!-- 1. A ficha de Trafal: as parcelas no Resumo e os cartões na aba Familiares. -->
+    <div id="vista-pc">
+      <header class="cabecalho moldura" id="cabecalho-pc">
+        <img class="cabecalho__estandarte px so-com-arte" src="arte/estandarte-sol.png" alt="Facção: Solares" />
+
+        <div class="retrato"><img class="px" src="arte/retrato.png" alt="Retrato de Trafal" /></div>
+
+        <div class="cabecalho__identidade">
+          <h1 class="cabecalho__nome">Trafal</h1>
+          <p class="cabecalho__detalhes">
+            <span class="pilula">Físico</span>
+            <span class="pilula">Nível 12</span>
+            <span class="pilula so-sem-arte">Solares</span>
+          </p>
+          <span class="resets" role="img" aria-label="2 de 7 resets">
+            <img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" />
+          </span>
+        </div>
+
+        <p class="cabecalho__poder">Poder total <strong data-campo="poder">2.924</strong></p>
+
+        <div class="cabecalho__recursos" data-frascos></div>
+
+        <p class="nao-desenhado cabecalho__aviso">O ajuste rápido de Vida, Estamina e PM fica aqui, como no modelo aprovado (ficha.html).</p>
+      </header>
+
+      <div class="abas" role="tablist" aria-label="Partes da ficha" id="abas-pc">
+        <button type="button" class="aba" role="tab" id="aba-resumo" aria-selected="true" aria-controls="painel-resumo" data-aba="resumo"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Resumo</button>
+        <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-habilidades-lua.png" alt="" />Habilidades</button>
+        <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</button>
+        <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-anotacoes-lua.png" alt="" />Anotações</button>
+        <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-versoes-lua.png" alt="" />Versões</button>
+        <button type="button" class="aba" role="tab" id="aba-familiares" aria-selected="false" aria-controls="painel-familiares" data-aba="familiares"><img class="px" src="arte/icone-familiares-lua.png" alt="" />Familiares</button>
+      </div>
+
+      <div id="painel-resumo" role="tabpanel" aria-labelledby="aba-resumo">
+        <div class="resumo">
+          <section class="moldura" aria-labelledby="t-atributos-pc">
+            <h2 class="titulo" id="t-atributos-pc">Atributos</h2>
+            <ul class="atributos" id="atributos-pc"></ul>
+          </section>
+
+          <section class="moldura" aria-labelledby="t-recursos-pc">
+            <h2 class="titulo" id="t-recursos-pc">Vida, Estamina e PM</h2>
+            <ul class="recursos" id="recursos-pc"></ul>
+          </section>
+        </div>
+        <p class="nao-desenhado">Os campos de editar a ficha (valor, dado, sacrifício, passivos e bônus manuais) continuam como no modelo aprovado (ficha.html). Aqui aparece só o que entra de novo: o total e a parcela de cada familiar.</p>
+      </div>
+
+      <section id="painel-familiares" role="tabpanel" aria-labelledby="aba-familiares" hidden>
+        <h2 class="titulo" id="t-familiares">Familiares</h2>
+        <p class="legenda familiares__regra">Os bônus de afinidade de familiares diferentes não somam: no combate vale o de um só.</p>
+        <details class="tabela-afinidade">
+          <summary>Tabela do bônus de afinidade</summary>
+          <table class="tabela">
+            <thead>
+              <tr><th scope="col">Afinidade</th><th scope="col">Habilidade conjunta</th><th scope="col">Multiplicadores</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>nada</td><td>nada</td></tr>
+              <tr><td>2 e 3</td><td>+1,5%</td><td>+2%</td></tr>
+              <tr><td>4 e 5</td><td>+3%</td><td>+4%</td></tr>
+              <tr><td>6 e 7</td><td>+4,5%</td><td>+6%</td></tr>
+              <tr><td>8 e 9</td><td>+6%</td><td>+8%</td></tr>
+              <tr><td>10</td><td>+7,5%</td><td>+10%</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <ul class="familiares" id="lista-familiares"></ul>
+        <p class="nao-desenhado">Os frascos, o ajuste rápido e o "?" de cada cartão continuam como no modelo aprovado (familiares.html).</p>
+      </section>
+    </div>
+
+    <!-- 2. A ficha do familiar: o mestre liga a divisão; o jogador só lê. -->
+    <div id="vista-familiar" hidden>
+      <p class="voltar"><button type="button" class="botao botao--secundario" data-voltar>Voltar para Trafal</button></p>
+
+      <header class="cabecalho cabecalho--sem-estandarte moldura" id="cabecalho-familiar">
+        <div class="retrato"><img class="px" src="arte/familiar-chama.png" alt="Retrato de Brasa" data-campo="retrato" /></div>
+
+        <div class="cabecalho__identidade">
+          <h1 class="cabecalho__nome" data-campo="nome">Brasa</h1>
+          <p class="cabecalho__detalhes">
+            <span class="pilula" data-campo="classe">Mágico</span>
+            <span class="pilula" data-campo="nivel">Nível 6</span>
+            <span class="pilula" data-campo="raca">Salamandra</span>
+          </p>
+        </div>
+
+        <div class="cabecalho__poder">
+          <p class="vinculo">
+            <span>Ligado a <a href="#familiares" data-voltar>Trafal</a></span>
+            <span class="vinculo__nota" data-campo="nota">Pacto de fogo</span>
+            <span class="coracoes" role="img" aria-label="Afinidade 8 de 10" data-campo="coracoes"></span>
+          </p>
+          <p class="bonus-vinculo" data-campo="bonus"></p>
+          <p>Poder total <strong data-campo="poder">303</strong></p>
+        </div>
+
+        <div class="cabecalho__recursos" data-frascos></div>
+
+        <p class="nao-desenhado cabecalho__aviso">O ajuste rápido de Vida, Estamina e PM fica aqui, como no modelo aprovado (familiares.html).</p>
+      </header>
+
+      <div class="ficha-familiar">
+        <!-- Só o mestre: a divisão de status deste vínculo. -->
+        <section class="moldura ficha-familiar__larga so-mestre" aria-labelledby="t-divisao">
+          <h2 class="titulo" id="t-divisao">Divisão de status</h2>
+          <label class="chave">
+            <span class="chave__texto">
+              <span class="chave__nome">Divide status com quem acompanha</span>
+              <span class="chave__ajuda" id="d-ligada-ajuda">Só o mestre vê e muda. Vale na hora.</span>
+            </span>
+            <input type="checkbox" role="switch" class="chave__entrada" id="d-ligada" aria-describedby="d-ligada-ajuda" />
+            <span class="chave__trilho" aria-hidden="true"></span>
+          </label>
+
+          <div class="divisao__opcoes" id="d-opcoes">
+            <label class="campo divisao__pct">Porcentagem (1 a 100)
+              <input type="number" id="d-pct" inputmode="numeric" min="1" max="100" step="1" aria-describedby="d-pct-erro" />
+            </label>
+            <p class="campo__erro" id="d-pct-erro" role="alert" hidden></p>
+
+            <div class="divisao__sentido">
+              <span class="legenda" id="d-sentido-rotulo">O familiar</span>
+              <div class="segmento" role="radiogroup" aria-labelledby="d-sentido-rotulo" id="d-sentido">
+                <button type="button" class="segmento__opcao" role="radio" aria-checked="false" tabindex="-1" data-valor="recebe">Recebe</button>
+                <button type="button" class="segmento__opcao" role="radio" aria-checked="false" tabindex="-1" data-valor="da">Dá</button>
+                <button type="button" class="segmento__opcao" role="radio" aria-checked="false" tabindex="-1" data-valor="dois">Os dois</button>
+              </div>
+            </div>
+
+            <div class="divisao__oque" role="group" aria-labelledby="d-oque-rotulo" id="d-oque">
+              <div class="divisao__oque-topo">
+                <span class="legenda" id="d-oque-rotulo">O que divide</span>
+                <span class="divisao__atalhos">
+                  <button type="button" class="botao botao--secundario botao--menor" data-marcar="tudo">Marcar tudo</button>
+                  <button type="button" class="botao botao--secundario botao--menor" data-marcar="nada">Limpar</button>
+                </span>
+              </div>
+              <div class="divisao__alvos" role="group" aria-label="Atributos">
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="FOR">FOR</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="CON">CON</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="DES">DES</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="AGI">AGI</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="INT">INT</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="VON">VON</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="PER">PER</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="CAR">CAR</button>
+              </div>
+              <div class="divisao__alvos divisao__alvos--recursos" role="group" aria-label="Vida, Estamina e PM">
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="vida">Vida</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="estamina">Estamina</button>
+                <button type="button" class="aba alvo" aria-pressed="false" data-alvo="pm">PM</button>
+              </div>
+              <p class="chave__ajuda">Toque para marcar ou desmarcar. Vida, Estamina e PM entram pelo máximo de cada um e nascem desmarcados.</p>
+            </div>
+
+            <p class="cartao divisao__resumo" id="d-resumo" role="status"></p>
+          </div>
+        </section>
+
+        <!-- O jogador: o aviso de leitura e a divisão em texto. -->
+        <p class="cartao leitura-aviso ficha-familiar__larga so-jogador">Só o mestre altera esta ficha. Você lê tudo e usa o atalho de Vida, Estamina e PM.</p>
+        <section class="moldura ficha-familiar__larga so-jogador" aria-labelledby="t-divisao-leitura" id="divisao-leitura">
+          <h2 class="titulo" id="t-divisao-leitura">Divisão de status</h2>
+          <p id="divisao-leitura-texto"></p>
+        </section>
+
+        <section class="moldura" aria-labelledby="t-atributos-familiar">
+          <h2 class="titulo" id="t-atributos-familiar">Atributos</h2>
+          <ul class="atributos" id="atributos-familiar"></ul>
+        </section>
+
+        <section class="moldura" aria-labelledby="t-recursos-familiar">
+          <h2 class="titulo" id="t-recursos-familiar">Vida, Estamina e PM</h2>
+          <ul class="recursos" id="recursos-familiar"></ul>
+        </section>
+      </div>
+      <p class="nao-desenhado">Os itens, as anotações e, para o mestre, os campos de editar continuam como nos modelos aprovados (familiares.html e ficha.html).</p>
+    </div>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Como andar:</strong> a tela abre na ficha de Trafal, no Resumo. A aba Familiares mostra os cartões, e "Abrir ficha" leva à ficha do familiar, onde o mestre liga a divisão. A barra "Ver como", no alto, é só do modelo: troca entre o que o mestre vê e o que o jogador vê.</li>
+        <li><strong>Divisão de status (F17.10):</strong> fica na ficha do familiar e só o mestre vê: a chave, a porcentagem de 1 a 100, o sentido e "O que divide". Tudo vale na hora; a porcentagem vale quando o número é válido.</li>
+        <li><strong>O que divide:</strong> um botão por atributo e um para Vida, um para Estamina e um para PM. O mestre marca só o que aquele vínculo divide. "Marcar tudo" e "Limpar" são atalhos. A porcentagem é uma só para o vínculo.</li>
+        <li><strong>Começa desligada:</strong> no app, todo vínculo nasce com a divisão desligada. Ao ligar, vêm marcados os oito atributos, e Vida, Estamina e PM vêm desmarcados. Aqui a de Brasa abre ligada em 20%, nos dois sentidos, para as parcelas aparecerem. A de Nix abre desligada.</li>
+        <li><strong>Parcela com a origem:</strong> aparece ao lado do atributo e na conta de Vida, Estamina e PM, com o ícone de Familiares e o nome de quem veio, como um bônus manual. O app preenche, e ninguém edita. Vale igual na ficha do familiar, para o que vem de quem ele acompanha. A mesma pílula vai servir para equipamento, maestria e bônus manual (tarefa F17.11).</li>
+        <li><strong>A conta:</strong> a porcentagem sai do valor base de quem dá, arredondada de meio para cima, e quem cede não perde nada. A INT e a VON recebidas entram no PM, como as de equipamento. A CON recebida não muda a Vida nem a Estamina sozinha: para dividir os dois, o mestre marca cada um. O Poder total não muda.</li>
+        <li><strong>Cartão da aba Familiares:</strong> ganha "O que este vínculo dá": o bônus de afinidade e o que a divisão dá ao personagem.</li>
+        <li><strong>Bônus de afinidade:</strong> a cada dois níveis, +1,5% de dano em habilidade conjunta e +2% nos multiplicadores de dano e de defesa em combate juntos (os dois crescem; confirmado pelo mestre em 26/12/2026). Os bônus de familiares diferentes não somam. O app mostra o bônus e não soma sozinho.</li>
+        <li><strong>Mudar afinidade:</strong> só o mestre vê o botão no cartão, com o desenho aprovado em 24/12/2026. Mude a afinidade para ver o bônus acompanhar.</li>
+        <li><strong>O jogador:</strong> vê as parcelas, o cartão e, na ficha do familiar, a divisão em texto. Não vê os controles.</li>
+        <li><strong>Fora deste modelo:</strong> a seção de Familiares na cola de cálculos (F17.7), as cores de energia do familiar e o aviso no celular.</li>
+        <li><strong>Números de exemplo:</strong> os máximos próprios são os dos outros modelos; as parcelas seguem as contas do Códice (item 19 do plano). Os ícones dos familiares são desenhos de marcação.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <nav class="inferior so-mestre" aria-label="Navegação do mestre">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-guia-lua.png" alt="" />Guia</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+  <nav class="inferior so-jogador" aria-label="Navegação do jogador">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes e das contas da ficha.
+    (function () {
+      var SIGLAS = ['FOR', 'CON', 'DES', 'AGI', 'INT', 'VON', 'PER', 'CAR'];
+      var NOMES_ATRIBUTO = { FOR: 'Força', CON: 'Constituição', DES: 'Destreza', AGI: 'Agilidade', INT: 'Inteligência', VON: 'Vontade', PER: 'Percepção', CAR: 'Carisma' };
+      var RECURSOS = ['vida', 'estamina', 'pm'];
+      var NOMES_RECURSO = { vida: 'Vida', estamina: 'Estamina', pm: 'PM' };
+      var ICONES_RECURSO = { vida: 'icone-vida', estamina: 'icone-estamina', pm: 'icone-pm' };
+      var VIDROS = { vida: 'frasco-vida', estamina: 'frasco-sol', pm: 'frasco-pm' };
+
+      // Dados de exemplo. "proprio" é o máximo que a ficha tem sem nenhuma divisão.
+      // "alvos" é o que o vínculo divide: todo vínculo nasce com os oito atributos marcados, e Vida, Estamina e PM desmarcados.
+      var FICHAS = {
+        trafal: {
+          nome: 'Trafal', classe: 'Físico', nivel: 12,
+          base: { FOR: 435, CON: 530, DES: 620, AGI: 603, INT: 124, VON: 181, PER: 374, CAR: 57 },
+          dado: { FOR: 'D6', CON: 'D6', DES: 'D6', AGI: 'D6', INT: 'D4', VON: 'D4', PER: 'D6', CAR: 'D4' },
+          proprio: { vida: 2650, estamina: 1050, pm: 310 },
+          atual: { vida: 1908, estamina: 420, pm: 310 }
+        },
+        brasa: {
+          nome: 'Brasa', classe: 'Mágico', nivel: 6, raca: 'Salamandra', icone: 'familiar-chama',
+          base: { FOR: 18, CON: 32, DES: 41, AGI: 55, INT: 60, VON: 47, PER: 38, CAR: 12 },
+          dado: { FOR: 'D4', CON: 'D6', DES: 'D6', AGI: 'D8', INT: 'D8', VON: 'D6', PER: 'D6', CAR: 'D4' },
+          proprio: { vida: 900, estamina: 400, pm: 120 },
+          atual: { vida: 540, estamina: 310, pm: 120 }
+        },
+        nix: {
+          nome: 'Nix', classe: 'Mágico', nivel: 9, raca: 'Espírito da noite', icone: 'familiar-sombra',
+          base: { FOR: 22, CON: 48, DES: 64, AGI: 71, INT: 90, VON: 85, PER: 66, CAR: 14 },
+          dado: { FOR: 'D4', CON: 'D4', DES: 'D6', AGI: 'D8', INT: 'D8', VON: 'D8', PER: 'D6', CAR: 'D4' },
+          proprio: { vida: 1400, estamina: 600, pm: 480 },
+          atual: { vida: 1150, estamina: 90, pm: 260 }
+        }
+      };
+      var VINCULOS = [
+        { familiar: 'brasa', dono: 'trafal', afinidade: 8, nota: 'Pacto de fogo',
+          divisao: { ligada: true, pct: 20, sentido: 'dois', alvos: SIGLAS.slice() } },
+        { familiar: 'nix', dono: 'trafal', afinidade: 2, nota: 'Herança da avó',
+          divisao: { ligada: false, pct: 10, sentido: 'recebe', alvos: SIGLAS.slice() } }
+      ];
+      var aberto = null;   // vínculo da ficha de familiar aberta
+      var editando = null; // familiar com "Mudar afinidade" aberto
+
+      function milhar(numero) { return numero.toLocaleString('pt-BR'); }
+      function somar(lista) { return lista.reduce(function (total, item) { return total + item.valor; }, 0); }
+      function juntar(nomes) {
+        if (nomes.length < 2) return nomes.join('');
+        return nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+      }
+      function vinculoDe(familiar) {
+        return VINCULOS.filter(function (vinculo) { return vinculo.familiar === familiar; })[0];
+      }
+
+      // A porcentagem de um valor, arredondada de meio para cima, em conta inteira.
+      function parte(valor, pct) { return Math.floor((valor * pct + 50) / 100); }
+
+      // Bônus de afinidade: a cada dois níveis, +1,5% e +2%.
+      function bonusDe(afinidade) {
+        var degraus = Math.floor(afinidade / 2);
+        return { dano: 1.5 * degraus, multiplicador: 2 * degraus };
+      }
+
+      // De quem a ficha recebe status, vínculo por vínculo. Sai sempre do valor próprio de quem dá:
+      // o que foi recebido não é repassado.
+      function origensDe(id, so) {
+        var lista = [];
+        VINCULOS.forEach(function (vinculo) {
+          var divisao = vinculo.divisao;
+          var de = null;
+          if (!divisao.ligada || (so && so !== vinculo)) return;
+          if (id === vinculo.familiar && divisao.sentido !== 'da') de = vinculo.dono;
+          if (id === vinculo.dono && divisao.sentido !== 'recebe') de = vinculo.familiar;
+          if (!de) return;
+          var origem = { de: de, nome: FICHAS[de].nome, vinculo: vinculo, atributos: {}, recursos: {} };
+          SIGLAS.forEach(function (sigla) {
+            origem.atributos[sigla] = divisao.alvos.indexOf(sigla) >= 0 ? parte(FICHAS[de].base[sigla], divisao.pct) : 0;
+          });
+          RECURSOS.forEach(function (recurso) {
+            origem.recursos[recurso] = divisao.alvos.indexOf(recurso) >= 0 ? parte(FICHAS[de].proprio[recurso], divisao.pct) : 0;
+          });
+          lista.push(origem);
+        });
+        return lista;
+      }
+
+      // A conta da ficha: cada atributo e cada máximo com as parcelas e a origem de cada uma.
+      function contaDe(id, so) {
+        var ficha = FICHAS[id];
+        var origens = origensDe(id, so);
+        var conta = { atributos: {}, recursos: {}, origens: origens };
+        var linhas = { vida: [], estamina: [], pm: [] };
+
+        SIGLAS.forEach(function (sigla) {
+          var parcelas = origens
+            .filter(function (origem) { return origem.atributos[sigla] > 0; })
+            .map(function (origem) { return { valor: origem.atributos[sigla], texto: 'de ' + origem.nome }; });
+          conta.atributos[sigla] = { base: ficha.base[sigla], parcelas: parcelas, total: ficha.base[sigla] + somar(parcelas) };
+        });
+
+        // Vida, Estamina e PM marcados: a porcentagem do máximo próprio de quem dá.
+        origens.forEach(function (origem) {
+          RECURSOS.forEach(function (recurso) {
+            if (origem.recursos[recurso] > 0) linhas[recurso].push({ valor: origem.recursos[recurso], texto: 'de ' + origem.nome });
+          });
+        });
+
+        // A CON recebida não muda a Vida nem a Estamina sozinha: para dividir os dois, o mestre marca cada um.
+        // A INT e a VON recebidas entram no PM, como as de equipamento.
+        var comMente = origens.filter(function (origem) { return origem.atributos.INT + origem.atributos.VON > 0; });
+        var mente = comMente.reduce(function (total, origem) { return total + origem.atributos.INT + origem.atributos.VON; }, 0);
+        if (mente > 0) {
+          var propria = ficha.base.INT + ficha.base.VON;
+          var ganho = ficha.classe === 'Mágico' ? mente : Math.max(propria + mente, 300) - Math.max(propria, 300);
+          if (ganho > 0) {
+            linhas.pm.push({ valor: ganho, texto: 'pela INT e VON de ' + juntar(comMente.map(function (origem) { return origem.nome; })) });
+          }
+        }
+
+        RECURSOS.forEach(function (recurso) {
+          conta.recursos[recurso] = {
+            proprio: ficha.proprio[recurso],
+            parcelas: linhas[recurso],
+            total: ficha.proprio[recurso] + somar(linhas[recurso])
+          };
+        });
+        return conta;
+      }
+
+      // ---------- desenho ----------
+
+      function htmlParcela(parcela) {
+        return '<span class="parcela"><img class="px" src="arte/icone-familiares-lua.png" alt="" />+' + milhar(parcela.valor) + ' ' + parcela.texto + '</span>';
+      }
+      function htmlOrigens(parcelas) {
+        return parcelas.length ? '<p class="origens">' + parcelas.map(htmlParcela).join('') + '</p>' : '';
+      }
+      function htmlAtributos(id) {
+        var conta = contaDe(id);
+        return SIGLAS.map(function (sigla) {
+          var atributo = conta.atributos[sigla];
+          return '<li class="cartao atributo" data-atributo="' + sigla + '">' +
+            '<h3 class="atributo__sigla">' + sigla + '<span class="atributo__nome">' + NOMES_ATRIBUTO[sigla] + '</span></h3>' +
+            '<p class="atributo__total"><strong>' + milhar(atributo.total) + '</strong><span>' + FICHAS[id].dado[sigla] + '</span></p>' +
+            (atributo.parcelas.length ? '<p class="conta__base">Base ' + milhar(atributo.base) + '</p>' : '') +
+            htmlOrigens(atributo.parcelas) +
+            '</li>';
+        }).join('');
+      }
+      function htmlRecursos(id) {
+        var conta = contaDe(id);
+        return RECURSOS.map(function (recurso) {
+          var linha = conta.recursos[recurso];
+          return '<li class="cartao recurso" data-recurso="' + recurso + '">' +
+            '<p class="recurso__topo"><span class="recurso__nome"><img class="px" src="arte/' + ICONES_RECURSO[recurso] + '.png" alt="" />' +
+            (recurso === 'pm' ? 'PM máximo' : NOMES_RECURSO[recurso] + ' máxima') + '</span><strong>' + milhar(linha.total) + '</strong></p>' +
+            (linha.parcelas.length ? '<p class="conta__base">Próprio ' + milhar(linha.proprio) + '</p>' : '') +
+            htmlOrigens(linha.parcelas) +
+            '</li>';
+        }).join('');
+      }
+      function htmlCoracoes(afinidade) {
+        var imagens = '';
+        for (var indice = 0; indice < 10; indice += 1) {
+          imagens += '<img class="px" src="arte/' + (indice < afinidade ? 'coracao' : 'coracao-vazio') + '.png" alt="" />';
+        }
+        return imagens;
+      }
+      function htmlFrasco(recurso) {
+        return '<div class="frasco frasco--' + recurso + '" data-recurso="' + recurso + '">' +
+          '<div class="frasco__vaso" role="progressbar">' +
+          '<svg viewBox="0 0 86 86" aria-hidden="true" focusable="false"><circle class="frasco__fundo" cx="43" cy="43" r="39" />' +
+          '<g clip-path="url(#vaso)"><rect class="frasco__antes" width="86" height="90" /><g class="frasco__nivel">' +
+          '<use class="frasco__tras" href="#onda" x="-12" /><use class="frasco__frente" href="#onda" /></g></g></svg>' +
+          '<img class="frasco__vidro" src="arte/' + VIDROS[recurso] + '.png" alt="" /><span class="frasco__pct" aria-hidden="true"></span></div>' +
+          '<span class="frasco__nome"><img class="px" src="arte/' + ICONES_RECURSO[recurso] + '.png" alt="" />' + NOMES_RECURSO[recurso] + '</span>' +
+          '<span class="frasco__valores"></span></div>';
+      }
+      // Frascos do cabeçalho: o valor atual não muda sozinho; o máximo acompanha a divisão.
+      function pintarFrascos(cabecalho, id) {
+        var conta = contaDe(id);
+        cabecalho.querySelectorAll('.frasco').forEach(function (frasco) {
+          var recurso = frasco.dataset.recurso;
+          var atual = FICHAS[id].atual[recurso];
+          var maximo = conta.recursos[recurso].total;
+          var pct = Math.max(0, Math.round((atual / maximo) * 100));
+          var vaso = frasco.querySelector('.frasco__vaso');
+          frasco.style.setProperty('--nivel', Math.min(100, pct));
+          frasco.querySelector('.frasco__pct').textContent = pct + '%';
+          frasco.querySelector('.frasco__valores').textContent = milhar(atual) + ' / ' + milhar(maximo);
+          vaso.setAttribute('aria-label', NOMES_RECURSO[recurso] + ' atual de ' + FICHAS[id].nome);
+          vaso.setAttribute('aria-valuemin', 0);
+          vaso.setAttribute('aria-valuemax', maximo);
+          vaso.setAttribute('aria-valuenow', atual);
+          vaso.setAttribute('aria-valuetext', milhar(atual) + ' de ' + milhar(maximo) + ' (' + pct + '%)');
+        });
+      }
+
+      function textoBonus(afinidade) {
+        var bonus = bonusDe(afinidade);
+        if (!bonus.dano) return null;
+        return {
+          dano: '+' + milhar(bonus.dano) + '%',
+          multiplicador: '+' + milhar(bonus.multiplicador) + '%'
+        };
+      }
+
+      // A divisão em uma frase: serve ao resumo do mestre e à leitura do jogador.
+      function coisasDe(alvos) {
+        var siglas = SIGLAS.filter(function (sigla) { return alvos.indexOf(sigla) >= 0; });
+        var maximos = RECURSOS.filter(function (recurso) { return alvos.indexOf(recurso) >= 0; }).map(function (recurso) { return NOMES_RECURSO[recurso]; });
+        var partes = [];
+        if (siglas.length === SIGLAS.length) partes.push('dos atributos base');
+        else if (siglas.length) partes.push('de ' + juntar(siglas) + ' (valor base)');
+        if (maximos.length) partes.push('do máximo de ' + juntar(maximos));
+        return partes.join(' e ');
+      }
+      function fraseDivisao(vinculo) {
+        var divisao = vinculo.divisao;
+        var familiar = FICHAS[vinculo.familiar].nome;
+        var dono = FICHAS[vinculo.dono].nome;
+        var coisas = coisasDe(divisao.alvos);
+        var quanto = divisao.pct + '% ' + coisas + '. Quem cede não perde nada.';
+        if (!coisas) return 'Nada marcado: este vínculo ainda não divide nada.';
+        if (divisao.sentido === 'recebe') return familiar + ' recebe de ' + dono + ' ' + quanto;
+        if (divisao.sentido === 'da') return dono + ' recebe de ' + familiar + ' ' + quanto;
+        return familiar + ' e ' + dono + ' recebem um do outro ' + quanto;
+      }
+
+      // Cartão da aba Familiares: o vínculo e o que ele dá ao personagem.
+      function htmlCartao(vinculo) {
+        var ficha = FICHAS[vinculo.familiar];
+        var dono = FICHAS[vinculo.dono];
+        var bonus = textoBonus(vinculo.afinidade);
+        var conta = contaDe(vinculo.dono, vinculo);
+        var divisao = vinculo.divisao;
+        var pilulas = [];
+        var opcoes = '';
+        var blocoDivisao;
+
+        SIGLAS.forEach(function (sigla) {
+          var valor = somar(conta.atributos[sigla].parcelas);
+          if (valor > 0) pilulas.push('<span class="pilula">' + sigla + ' +' + milhar(valor) + '</span>');
+        });
+        RECURSOS.forEach(function (recurso) {
+          var valor = somar(conta.recursos[recurso].parcelas);
+          if (valor > 0) pilulas.push('<span class="pilula">' + NOMES_RECURSO[recurso] + ' máx. +' + milhar(valor) + '</span>');
+        });
+
+        if (!divisao.ligada) {
+          blocoDivisao = '<p class="da__texto">Este vínculo não divide status.</p>';
+        } else {
+          blocoDivisao = (pilulas.length
+            ? '<p class="da__texto">' + dono.nome + ' recebe de ' + ficha.nome + ':</p><p class="origens">' + pilulas.join('') + '</p>'
+            : '<p class="da__texto">' + dono.nome + ' não recebe status de ' + ficha.nome + '.</p>') +
+            (divisao.sentido !== 'da' && divisao.alvos.length
+              ? '<p class="da__texto">' + ficha.nome + ' recebe de ' + dono.nome + ' ' + divisao.pct + '% ' + coisasDe(divisao.alvos) + '. Os valores estão na ficha dele.</p>'
+              : '');
+        }
+
+        for (var afinidade = 1; afinidade <= 10; afinidade += 1) {
+          opcoes += '<option' + (afinidade === vinculo.afinidade ? ' selected' : '') + '>' + afinidade + '</option>';
+        }
+
+        return '<li class="moldura familiar" data-familiar="' + vinculo.familiar + '">' +
+          '<div class="familiar__topo"><img class="familiar__icone px" src="arte/' + ficha.icone + '.png" alt="" /><div>' +
+          '<h3 class="familiar__nome">' + ficha.nome + '</h3>' +
+          '<p class="familiar__detalhes"><span class="pilula">Nível ' + ficha.nivel + '</span><span class="pilula">' + ficha.raca + '</span></p></div></div>' +
+
+          '<div class="familiar__vinculo"><div class="familiar__vinculo-topo"><span class="legenda">Vínculo</span>' +
+          '<button type="button" class="botao botao--secundario botao--menor so-mestre" data-mudar' + (editando === vinculo.familiar ? ' hidden' : '') + '>Mudar afinidade</button></div>' +
+          '<p class="vinculo"><span class="coracoes" role="img" aria-label="Afinidade ' + vinculo.afinidade + ' de 10">' + htmlCoracoes(vinculo.afinidade) + '</span>' +
+          '<span class="vinculo__nota">' + vinculo.nota + '</span></p>' +
+          '<form class="familiar__editar so-mestre"' + (editando === vinculo.familiar ? '' : ' hidden') + '>' +
+          '<label class="campo">Afinidade (1 a 10)<select>' + opcoes + '</select></label>' +
+          '<button type="submit" class="botao botao--menor">Salvar</button>' +
+          '<button type="button" class="botao botao--secundario botao--menor" data-cancelar>Cancelar</button></form></div>' +
+
+          '<div class="da"><span class="legenda">O que este vínculo dá</span>' +
+          '<div class="da__bloco" data-bloco="afinidade"><h4 class="da__titulo">Bônus de afinidade<span class="pilula">' + vinculo.afinidade + ' de 10</span></h4>' +
+          (bonus
+            ? '<ul class="da__lista"><li><strong>' + bonus.dano + '</strong> de dano em habilidades conjuntas</li>' +
+              '<li><strong>' + bonus.multiplicador + '</strong> nos multiplicadores de dano e de defesa, em combate juntos</li></ul>'
+            : '<p class="da__texto">Ainda sem bônus. O primeiro vem com a afinidade 2.</p>') +
+          '</div>' +
+          '<div class="da__bloco" data-bloco="divisao"><h4 class="da__titulo">Divisão de status' +
+          (divisao.ligada ? '<span class="pilula">' + divisao.pct + '%</span>' : '') + '</h4>' + blocoDivisao + '</div></div>' +
+
+          '<div class="familiar__pe"><button type="button" class="botao botao--secundario" data-abrir>Abrir ficha</button></div></li>';
+      }
+
+      var vistaPc = document.getElementById('vista-pc');
+      var vistaFamiliar = document.getElementById('vista-familiar');
+      var cabecalhoPc = document.getElementById('cabecalho-pc');
+      var cabecalhoFamiliar = document.getElementById('cabecalho-familiar');
+      var listaFamiliares = document.getElementById('lista-familiares');
+
+      function campo(nome) { return vistaFamiliar.querySelector('[data-campo="' + nome + '"]'); }
+
+      function desenharFamiliar() {
+        var ficha = FICHAS[aberto.familiar];
+        var bonus = textoBonus(aberto.afinidade);
+        var soma = SIGLAS.reduce(function (total, sigla) { return total + ficha.base[sigla]; }, 0);
+        campo('retrato').src = 'arte/' + ficha.icone + '.png';
+        campo('retrato').alt = 'Retrato de ' + ficha.nome;
+        campo('nome').textContent = ficha.nome;
+        campo('classe').textContent = ficha.classe;
+        campo('nivel').textContent = 'Nível ' + ficha.nivel;
+        campo('raca').textContent = ficha.raca;
+        campo('nota').textContent = aberto.nota;
+        campo('coracoes').innerHTML = htmlCoracoes(aberto.afinidade);
+        campo('coracoes').setAttribute('aria-label', 'Afinidade ' + aberto.afinidade + ' de 10');
+        campo('bonus').innerHTML = bonus
+          ? '<span>Bônus de afinidade:</span><span><strong>' + bonus.dano + '</strong> de dano em habilidade conjunta</span>' +
+            '<span><strong>' + bonus.multiplicador + '</strong> nos multiplicadores, em combate juntos</span>'
+          : '<span>Bônus de afinidade: ainda nenhum. O primeiro vem com a afinidade 2.</span>';
+        campo('poder').textContent = milhar(soma);
+        pintarFrascos(cabecalhoFamiliar, aberto.familiar);
+        document.getElementById('atributos-familiar').innerHTML = htmlAtributos(aberto.familiar);
+        document.getElementById('recursos-familiar').innerHTML = htmlRecursos(aberto.familiar);
+        document.getElementById('d-opcoes').hidden = !aberto.divisao.ligada;
+        document.getElementById('d-resumo').textContent = fraseDivisao(aberto);
+        document.getElementById('divisao-leitura').hidden = !aberto.divisao.ligada;
+        document.getElementById('divisao-leitura-texto').textContent = fraseDivisao(aberto) + ' Só o mestre muda a divisão.';
+      }
+      function desenhar() {
+        pintarFrascos(cabecalhoPc, 'trafal');
+        document.getElementById('atributos-pc').innerHTML = htmlAtributos('trafal');
+        document.getElementById('recursos-pc').innerHTML = htmlRecursos('trafal');
+        listaFamiliares.innerHTML = VINCULOS.map(htmlCartao).join('');
+        if (aberto) desenharFamiliar();
+      }
+
+      // ---------- toque ----------
+
+      // Escolha única num trilho: setas trocam a opção, como num grupo de rádio.
+      function ligarEscolha(grupo, aoEscolher) {
+        var opcoes = Array.prototype.slice.call(grupo.querySelectorAll('[role="radio"]'));
+        function marcar(valor) {
+          opcoes.forEach(function (opcao) {
+            var escolhida = opcao.dataset.valor === valor;
+            opcao.setAttribute('aria-checked', String(escolhida));
+            opcao.tabIndex = escolhida ? 0 : -1;
+          });
+        }
+        opcoes.forEach(function (opcao, indice) {
+          opcao.addEventListener('click', function () {
+            marcar(opcao.dataset.valor);
+            aoEscolher(opcao.dataset.valor);
+          });
+          opcao.addEventListener('keydown', function (evento) {
+            var passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[evento.key];
+            if (!passo) return;
+            evento.preventDefault();
+            var proxima = opcoes[(indice + passo + opcoes.length) % opcoes.length];
+            proxima.focus();
+            proxima.click();
+          });
+        });
+        return marcar;
+      }
+
+      // Barra do modelo: mestre ou jogador.
+      ligarEscolha(document.getElementById('papel'), function (papel) {
+        document.body.dataset.papel = papel;
+        editando = null;
+        desenhar();
+      });
+
+      // Abas da ficha de Trafal: Resumo e Familiares respondem.
+      var abas = document.getElementById('abas-pc');
+      function mostrarAbaEscolhida() {
+        var escolhida = abas.querySelector('[aria-selected="true"]');
+        var sobra = escolhida.getBoundingClientRect().right - abas.getBoundingClientRect().right;
+        var falta = escolhida.getBoundingClientRect().left - abas.getBoundingClientRect().left;
+        if (sobra > 0) abas.scrollLeft += sobra + 8;
+        else if (falta < 0) abas.scrollLeft += falta - 8;
+      }
+      function escolherAba(nome) {
+        abas.querySelectorAll('[role="tab"]').forEach(function (aba) {
+          var escolhida = aba.dataset.aba === nome;
+          aba.setAttribute('aria-selected', String(escolhida));
+          if (aba.dataset.aba) {
+            aba.querySelector('img').src = 'arte/icone-' + (aba.dataset.aba === 'resumo' ? 'ficha' : 'familiares') + (escolhida ? '-sol' : '-lua') + '.png';
+          }
+        });
+        document.getElementById('painel-resumo').hidden = nome !== 'resumo';
+        document.getElementById('painel-familiares').hidden = nome !== 'familiares';
+        mostrarAbaEscolhida();
+      }
+      abas.querySelectorAll('[data-aba]').forEach(function (aba) {
+        aba.addEventListener('click', function () { escolherAba(aba.dataset.aba); });
+      });
+
+      // Ficha do familiar: abrir e voltar.
+      var dLigada = document.getElementById('d-ligada');
+      var dPct = document.getElementById('d-pct');
+      var dPctErro = document.getElementById('d-pct-erro');
+      var dOque = document.getElementById('d-oque');
+      function pintarAlvos() {
+        dOque.querySelectorAll('[data-alvo]').forEach(function (botao) {
+          botao.setAttribute('aria-pressed', String(aberto.divisao.alvos.indexOf(botao.dataset.alvo) >= 0));
+        });
+      }
+      var marcarSentido = ligarEscolha(document.getElementById('d-sentido'), function (sentido) {
+        aberto.divisao.sentido = sentido;
+        desenhar();
+      });
+      function mostrarErroPct(erro) {
+        dPctErro.textContent = erro;
+        dPctErro.hidden = !erro;
+        dPct.parentElement.classList.toggle('campo--erro', !!erro);
+      }
+      function abrirFicha(vinculo) {
+        aberto = vinculo;
+        editando = null;
+        dLigada.checked = vinculo.divisao.ligada;
+        dPct.value = vinculo.divisao.pct;
+        pintarAlvos();
+        marcarSentido(vinculo.divisao.sentido);
+        mostrarErroPct('');
+        vistaFamiliar.querySelector('button[data-voltar]').textContent = 'Voltar para ' + FICHAS[vinculo.dono].nome;
+        desenhar();
+        vistaPc.hidden = true;
+        vistaFamiliar.hidden = false;
+        window.scrollTo(0, 0);
+        vistaFamiliar.querySelector('button[data-voltar]').focus();
+      }
+      function voltar(evento) {
+        var familiar = aberto.familiar;
+        evento.preventDefault();
+        aberto = null;
+        vistaFamiliar.hidden = true;
+        vistaPc.hidden = false;
+        escolherAba('familiares');
+        var cartao = listaFamiliares.querySelector('[data-familiar="' + familiar + '"]');
+        cartao.scrollIntoView({ block: 'center' });
+        cartao.querySelector('[data-abrir]').focus();
+      }
+      vistaFamiliar.querySelectorAll('[data-voltar]').forEach(function (botao) {
+        botao.addEventListener('click', voltar);
+      });
+
+      // Cartões: "Abrir ficha" e, para o mestre, "Mudar afinidade".
+      listaFamiliares.addEventListener('click', function (evento) {
+        var botao = evento.target.closest('button');
+        if (!botao) return;
+        var familiar = botao.closest('[data-familiar]').dataset.familiar;
+        if (botao.hasAttribute('data-abrir')) abrirFicha(vinculoDe(familiar));
+        if (botao.hasAttribute('data-mudar')) {
+          editando = familiar;
+          desenhar();
+          listaFamiliares.querySelector('[data-familiar="' + familiar + '"] select').focus();
+        }
+        if (botao.hasAttribute('data-cancelar')) {
+          editando = null;
+          desenhar();
+          listaFamiliares.querySelector('[data-familiar="' + familiar + '"] [data-mudar]').focus();
+        }
+      });
+      listaFamiliares.addEventListener('submit', function (evento) {
+        var familiar = evento.target.closest('[data-familiar]').dataset.familiar;
+        evento.preventDefault();
+        vinculoDe(familiar).afinidade = Number(evento.target.querySelector('select').value);
+        editando = null;
+        desenhar();
+        listaFamiliares.querySelector('[data-familiar="' + familiar + '"] [data-mudar]').focus();
+      });
+
+      // Divisão de status: tudo vale na hora.
+      dLigada.addEventListener('change', function () {
+        aberto.divisao.ligada = dLigada.checked;
+        desenhar();
+      });
+      dOque.addEventListener('click', function (evento) {
+        var botao = evento.target.closest('button');
+        if (!botao) return;
+        var alvos = aberto.divisao.alvos;
+        if (botao.dataset.marcar === 'tudo') aberto.divisao.alvos = SIGLAS.concat(RECURSOS);
+        else if (botao.dataset.marcar === 'nada') aberto.divisao.alvos = [];
+        else if (alvos.indexOf(botao.dataset.alvo) >= 0) alvos.splice(alvos.indexOf(botao.dataset.alvo), 1);
+        else alvos.push(botao.dataset.alvo);
+        pintarAlvos();
+        desenhar();
+      });
+      dPct.addEventListener('input', function () {
+        var texto = dPct.value.trim();
+        var numero = Number(texto);
+        if (!/^\d+$/.test(texto) || numero < 1 || numero > 100) {
+          mostrarErroPct('Use um número inteiro de 1 a 100. A divisão continua em ' + aberto.divisao.pct + '%.');
+          return;
+        }
+        mostrarErroPct('');
+        aberto.divisao.pct = numero;
+        desenhar();
+      });
+
+      // Montagem.
+      document.querySelectorAll('[data-frascos]').forEach(function (recursos) {
+        recursos.innerHTML = RECURSOS.map(htmlFrasco).join('');
+      });
+      desenhar();
+      document.fonts.ready.then(mostrarAbaEscolhida); // a letra do título muda a largura das abas
+
+      if (location.hash === '#familiares') escolherAba('familiares');
+      if (location.hash === '#ficha') abrirFicha(VINCULOS[0]);
+    })();
+  </script>
+</body>
+</html>
