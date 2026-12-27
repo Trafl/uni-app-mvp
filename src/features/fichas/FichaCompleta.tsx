@@ -8,7 +8,12 @@ import { ResumoAmeaca } from './ResumoAmeaca';
 import { CitadoEm } from '../links/CitadoEm';
 import { EditorSecoes } from './EditorSecoes';
 import { EditorImagensFicha } from './EditorImagensFicha';
-import { type SubAbaId, obterPainelsComLayout } from './widgets/registro';
+import { AbaFamiliares } from './AbaFamiliares';
+import { FichaFamiliarLeitura } from './FichaFamiliarLeitura';
+import { VinculoFicha } from './VinculoFicha';
+import type { Familiar, VinculosDaFicha } from './familiares';
+import { useVinculosFicha } from './useVinculosFicha';
+import { type AbaFichaId, type SubAbaId, obterPainelsComLayout } from './widgets/registro';
 import { criarTravaAutomatica, type Tamanho } from './layoutFicha';
 import { useLayoutFicha } from './layout/useLayoutFicha';
 import { sincronizadorLayout } from './layout/armazemLayout';
@@ -30,6 +35,17 @@ type Props = {
   referenciaAmeacaId?: string;
   /** PC arquivado: marca de morto no cabeçalho (F17.1). */
   morto?: boolean;
+  /** Ficha aberta a partir da de quem o familiar está ligado: volta para ela. */
+  onVoltarAoDono?: () => void;
+};
+
+type PropsPrincipal = Props & {
+  vinculos: VinculosDaFicha;
+  recarregarVinculos: () => void;
+  abaInicial: AbaFichaId;
+  /** Familiar cuja ficha acabou de fechar. */
+  focarFamiliar?: string;
+  onAbrirFamiliar: (familiar: Familiar) => void;
 };
 
 // Dica do cadeado: aparece na primeira vez que o layout é liberado (spec 5.3).
@@ -51,7 +67,70 @@ function marcarDicaCadeadoVista() {
   }
 }
 
-export function FichaCompleta({
+// A ficha e, no lugar dela, a de um familiar aberto pela aba Familiares (spec
+// 5.14): o mestre edita, o jogador lê. Um familiar pode ter os próprios.
+export function FichaCompleta(props: Props) {
+  const { personagem, papel, morto } = props;
+  const { familiares, ligadoA, recarregar } = useVinculosFicha(personagem.id);
+  const [aberto, setAberto] = useState<Familiar | null>(null);
+  const [ultimoAberto, setUltimoAberto] = useState<string>();
+  const voltarRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!aberto) return;
+    window.scrollTo({ top: 0 });
+    voltarRef.current?.focus({ preventScroll: true });
+  }, [aberto]);
+
+  function voltar() {
+    setAberto(null);
+    recarregar();
+  }
+
+  if (aberto && papel !== 'mestre') {
+    return (
+      <FichaFamiliarLeitura
+        familiar={aberto}
+        dono={{ nome: personagem.nome, vivo: !morto }}
+        onVoltar={voltar}
+      />
+    );
+  }
+  if (aberto) {
+    return (
+      <>
+        <button ref={voltarRef} type="button" className="botao--secundario familiar__voltar" onClick={voltar}>
+          Voltar para {personagem.nome}
+        </button>
+        <FichaCompleta
+          key={aberto.id}
+          personagem={{ id: aberto.id, nome: aberto.nome }}
+          tipoPersonagem={aberto.tipo}
+          papel={papel}
+          email={props.email}
+          referenciaAmeacaId={props.referenciaAmeacaId}
+          morto={!aberto.ativo}
+          onVoltarAoDono={voltar}
+        />
+      </>
+    );
+  }
+  return (
+    <FichaPrincipal
+      {...props}
+      vinculos={{ familiares, ligadoA }}
+      recarregarVinculos={recarregar}
+      abaInicial={ultimoAberto ? 'familiares' : 'resumo'}
+      focarFamiliar={ultimoAberto}
+      onAbrirFamiliar={(familiar) => {
+        setUltimoAberto(familiar.id);
+        setAberto(familiar);
+      }}
+    />
+  );
+}
+
+function FichaPrincipal({
   personagem,
   tipoPersonagem,
   papel,
@@ -60,8 +139,20 @@ export function FichaCompleta({
   acoes,
   referenciaAmeacaId,
   morto,
-}: Props) {
-  const [subAbaAtiva, setSubAbaAtiva] = useState<SubAbaId>('resumo');
+  onVoltarAoDono,
+  vinculos: { familiares, ligadoA },
+  recarregarVinculos,
+  abaInicial,
+  focarFamiliar,
+  onAbrirFamiliar,
+}: PropsPrincipal) {
+  const [abaEscolhida, setSubAbaAtiva] = useState<AbaFichaId>(abaInicial);
+  const temFamiliares = familiares.length > 0;
+  // Sem o último familiar, a aba some e a ficha volta ao Resumo.
+  const abaAtiva: AbaFichaId = abaEscolhida === 'familiares' && !temFamiliares ? 'resumo' : abaEscolhida;
+  // Familiares não tem painéis nem layout; o resto da ficha não a conhece.
+  const naAbaFamiliares = abaAtiva === 'familiares';
+  const subAbaAtiva: SubAbaId = abaAtiva === 'familiares' ? 'resumo' : abaAtiva;
   const [layoutLiberado, setLayoutLiberado] = useState(false);
   // Layout por usuário, ficha e sub-aba (UI.6): grava em preferencias_layout ao travar.
   const {
@@ -95,7 +186,7 @@ export function FichaCompleta({
   // Ao trocar de sub-aba com a barra já grudada, a aba nova começa logo abaixo
   // dela; sem isso a página fica no meio (ou depois) do conteúdo novo.
   const handleMudarSubAba = useCallback((id: string) => {
-    setSubAbaAtiva(id as SubAbaId);
+    setSubAbaAtiva(id as AbaFichaId);
     const bloco = subAbasRef.current;
     if (!bloco) return;
     const inicio = bloco.getBoundingClientRect().top + window.scrollY - alturaCabecalhoVisivel();
@@ -238,6 +329,16 @@ export function FichaCompleta({
           recarga={recarga}
           onEditarImagens={() => setImagensAbertas(true)}
           morto={morto}
+          vinculo={
+            ligadoA && (
+              <VinculoFicha
+                dono={ligadoA.nome}
+                afinidade={ligadoA.afinidade}
+                nota={ligadoA.nota}
+                onVoltar={onVoltarAoDono}
+              />
+            )
+          }
         />
       </div>
       <div className="ficha-completa__marcador" ref={marcadorRef} aria-hidden="true" />
@@ -282,12 +383,13 @@ export function FichaCompleta({
         {/* Sub-abas + Grade de painéis */}
         <div ref={subAbasRef}>
           <SubAbasFicha
-            subAbaAtiva={subAbaAtiva}
+            subAbaAtiva={abaAtiva}
+            temFamiliares={temFamiliares}
             onMudarSubAba={handleMudarSubAba}
-            onExpandirTudo={handleExpandirTudo}
-            onRecolherTudo={handleRecolherTudo}
+            onExpandirTudo={naAbaFamiliares ? undefined : handleExpandirTudo}
+            onRecolherTudo={naAbaFamiliares ? undefined : handleRecolherTudo}
             temLayoutLiberado={layoutLiberado}
-            onToggleLayout={handleToggleLayout}
+            onToggleLayout={naAbaFamiliares ? undefined : handleToggleLayout}
           >
             {mostrarDica && (
               <div className="ficha-completa__dica-cadeado" role="note">
@@ -308,15 +410,27 @@ export function FichaCompleta({
                 </button>
               </div>
             )}
-            <GradePainel
-              painis={painisRender}
-              layoutLiberado={layoutLiberado}
-              onMover={handleMover}
-              onRedimensionar={handleRedimensionar}
-              onDefinirRecolhido={handleDefinirRecolhido}
-              onRestaurarPadrao={handleRestaurarPadrao}
-              onConcluir={travar}
-            />
+            {naAbaFamiliares ? (
+              <AbaFamiliares
+                donoId={personagem.id}
+                familiares={familiares}
+                papel={papel}
+                donoVivo={!morto}
+                focarId={focarFamiliar}
+                onAbrir={onAbrirFamiliar}
+                onMudou={recarregarVinculos}
+              />
+            ) : (
+              <GradePainel
+                painis={painisRender}
+                layoutLiberado={layoutLiberado}
+                onMover={handleMover}
+                onRedimensionar={handleRedimensionar}
+                onDefinirRecolhido={handleDefinirRecolhido}
+                onRestaurarPadrao={handleRestaurarPadrao}
+                onConcluir={travar}
+              />
+            )}
           </SubAbasFicha>
         </div>
 

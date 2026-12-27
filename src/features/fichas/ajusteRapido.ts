@@ -4,6 +4,10 @@
 
 export type RecursoAjuste = 'hp' | 'estamina' | 'pm';
 
+export const RECURSOS = ['hp', 'estamina', 'pm'] as const;
+
+export const ROTULO_RECURSO: Record<RecursoAjuste, string> = { hp: 'Vida', estamina: 'Estamina', pm: 'PM' };
+
 export const CAMPO_RECURSO = {
   hp: 'hp_atual',
   estamina: 'estamina_atual',

@@ -198,6 +198,11 @@ export const SUB_ABAS = [
 
 export type SubAbaId = (typeof SUB_ABAS)[number]['id'];
 
+/** Sub-aba dos familiares (spec 5.14): fora do layout, e só quando há algum. */
+export const ABA_FAMILIARES = { id: 'familiares', rotulo: 'Familiares', icone: 'familiares', familia: 'sol' } as const;
+
+export type AbaFichaId = SubAbaId | typeof ABA_FAMILIARES.id;
+
 /** Layout padrão para uma sub-aba (ordem e tamanho do registro) */
 export function layoutPadraoSubAba(subAba: SubAbaId): PainelLayout[] {
   return REGISTRO_PAINEIS

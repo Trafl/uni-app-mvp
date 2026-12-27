@@ -59,7 +59,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     const pc = await pcAtivoDoJogador(tokenMestre);
 
     // NPC de destino para simular loot (o jogador não vê o item na ficha).
-    const respostaNpc = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+    const respostaNpc = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
       method: 'POST',
       headers: { ...headersRest(tokenMestre), Prefer: 'return=representation' },
       body: JSON.stringify({ tipo: 'NPC', nome: nomeNpc, liberado_ao_jogador: true }),

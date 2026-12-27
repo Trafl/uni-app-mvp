@@ -75,7 +75,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
 
   // PC do destinatário via REST (política: PC próprio ativo).
   const tokenDestino = String((await sessaoLocal(DESTINATARIO)).access_token);
-  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
     method: 'POST',
     headers: { ...headersRest(tokenDestino), Prefer: 'return=representation' },
     body: JSON.stringify({

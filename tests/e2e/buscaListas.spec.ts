@@ -75,7 +75,7 @@ test('mestre: busca, página e filtro continuam ao abrir uma ficha e voltar', as
 
   try {
     // Os três últimos não liberados: a página 2 dos liberados tem só o 21.
-    await semear(headers, 'personagens', lista.map((nome, i) => ({ tipo: 'NPC', nome, liberado_ao_jogador: i < 21 })));
+    await semear(headers, 'personagens?select=id,nome', lista.map((nome, i) => ({ tipo: 'NPC', nome, liberado_ao_jogador: i < 21 })));
     await entrar(page, MESTRE);
     await page.getByRole('tab', { name: 'NPCs', exact: true }).click();
     await expect(contagem).toHaveText(/^\d+ NPCs$/);
@@ -115,7 +115,7 @@ test('mestre: nas arquivadas, a busca e a página também continuam', async ({ p
   const s = Date.now().toString(36);
   const lista = nomes(21, s);
   try {
-    await semear(headers, 'personagens', lista.map((nome) => ({ tipo: 'PC', nome, dono_email: DONO, ativo: false })));
+    await semear(headers, 'personagens?select=id,nome', lista.map((nome) => ({ tipo: 'PC', nome, dono_email: DONO, ativo: false })));
     await entrar(page, MESTRE);
     await page.getByRole('tab', { name: 'Arquivadas', exact: true }).click();
     await expect(page.locator('.lista-paginada__contagem')).toHaveText(/^\d+ fichas arquivadas$/);
@@ -141,7 +141,7 @@ test('jogador: volta para a busca em Personagens e relaciona alguém digitando o
   const contagem = page.locator('.lista-paginada__contagem');
 
   try {
-    const npcs = await semear(headers, 'personagens', lista.map((nome) => ({ tipo: 'NPC', nome, liberado_ao_jogador: true })));
+    const npcs = await semear(headers, 'personagens?select=id,nome', lista.map((nome) => ({ tipo: 'NPC', nome, liberado_ao_jogador: true })));
 
     await entrar(page, JOGADOR!);
     await irPara(page, 'Personagens');

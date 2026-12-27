@@ -1,0 +1,18 @@
+/* Afinidade em corações: Relações e familiares. */
+.aba-relacoes__afinidade {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+/* Coração vazio: só o contorno, no tom do texto suave. */
+.aba-relacoes__coracao--vazio .icone-pixel {
+  --c-contorno: var(--texto-suave);
+  --c-base: var(--fundo-hover);
+  --c-sombra: var(--fundo-hover);
+  --c-luz: var(--fundo-hover);
+}
+
+.aba-relacoes__coracao {
+  display: inline-flex;
+}

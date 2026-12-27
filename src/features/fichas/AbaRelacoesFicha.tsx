@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaPcLiberada } from './FichaPcLiberada';
 import { CorAmeacaChip } from './CorAmeaca';
+import { Coracoes } from './Coracoes';
 import { SeloMorto } from './SeloMorto';
 import { listarIdsMeusPcs } from './pcAtivo';
 import { enviarAviso, fraseAvisoAfinidade } from './avisos';
@@ -31,25 +32,6 @@ type Props = {
   referenciaAmeacaId?: string;
 };
 
-// Afinidade de 1 a 10 em corações pixel: cheios na cor da vida, vazios só
-// com contorno. Leitor de tela ouve "Afinidade N de 10".
-function Coracoes({ afinidade }: { afinidade: number }) {
-  const cheios = Math.max(0, Math.min(10, afinidade));
-  const rotulo = `Afinidade ${cheios} de 10`;
-  return (
-    <span className="aba-relacoes__afinidade" role="img" aria-label={rotulo} title={rotulo}>
-      {Array.from({ length: 10 }, (_, i) => (
-        <span
-          key={i}
-          className={`aba-relacoes__coracao aba-relacoes__coracao--${i < cheios ? 'cheio' : 'vazio'}`}
-        >
-          <IconePixel nome="vida" familia="vida" tamanho={14} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
 function afinidadeValida(texto: string): number | null {
   const numero = Number.parseInt(texto.trim(), 10);
   return Number.isInteger(numero) && numero >= 1 && numero <= 10 ? numero : null;
@@ -60,6 +42,7 @@ function LinhaRelacao({
   podeEditar,
   podeAbrirFicha,
   mostrarAmeaca,
+  papel,
   referenciaAmeacaId,
   personagemId,
   nomeDono,
@@ -71,6 +54,7 @@ function LinhaRelacao({
   podeEditar: boolean;
   podeAbrirFicha: boolean;
   mostrarAmeaca: boolean;
+  papel: Papel;
   referenciaAmeacaId?: string;
   personagemId: string;
   nomeDono: string;
@@ -78,6 +62,8 @@ function LinhaRelacao({
   onAbrirFicha: () => void;
   onMudou: () => void;
 }) {
+  // Enquanto o vínculo existe, a afinidade e a exclusão são só do mestre (spec 5.14).
+  const soNota = relacao.familiar && papel !== 'mestre';
   const [editando, setEditando] = useState(false);
   const [afinidade, setAfinidade] = useState(String(relacao.afinidade));
   const [nota, setNota] = useState(relacao.notaCurta ?? '');
@@ -85,7 +71,7 @@ function LinhaRelacao({
   const [salvando, setSalvando] = useState(false);
 
   async function salvar() {
-    const novaAfinidade = afinidadeValida(afinidade);
+    const novaAfinidade = soNota ? relacao.afinidade : afinidadeValida(afinidade);
     if (novaAfinidade === null) {
       setErro('Afinidade deve ser um número de 1 a 10.');
       return;
@@ -93,7 +79,7 @@ function LinhaRelacao({
     setErro(null);
     setSalvando(true);
     try {
-      await atualizarRelacao(relacao.id, { afinidade: novaAfinidade, notaCurta: nota });
+      await atualizarRelacao(relacao.id, soNota ? { notaCurta: nota } : { afinidade: novaAfinidade, notaCurta: nota });
       setEditando(false);
       onMudou();
       // Aviso da spec 5.4: só quando o jogador altera a afinidade da própria
@@ -133,6 +119,7 @@ function LinhaRelacao({
         {morto ? <span className="imagem-morto">{icone}</span> : icone}
         <strong>{relacao.alvoNome}</strong>
         <span className="texto-suave">{relacao.alvoTipo === 'NPC' ? 'NPC' : 'PC'}</span>
+        {relacao.familiar && <span className="aba-relacoes__familiar">familiar</span>}
         {morto && <SeloMorto />}
         <Coracoes afinidade={relacao.afinidade} />
         {/* As caveiras do brasão se confundiriam com a caveira de morto (F17.1). */}
@@ -160,15 +147,19 @@ function LinhaRelacao({
       {!editando && relacao.notaCurta && <p className="aba-relacoes__nota">{relacao.notaCurta}</p>}
       {editando && (
         <div className="relacao-edicao">
-          <label className="campo">
-            <span>Afinidade (1 a 10)</span>
-            <input
-              type="text"
-              inputMode="numeric"
-              value={afinidade}
-              onChange={(evento) => setAfinidade(evento.target.value)}
-            />
-          </label>
+          {soNota ? (
+            <p className="texto-suave">Só o mestre muda a afinidade com um familiar.</p>
+          ) : (
+            <label className="campo">
+              <span>Afinidade (1 a 10)</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={afinidade}
+                onChange={(evento) => setAfinidade(evento.target.value)}
+              />
+            </label>
+          )}
           <label className="campo">
             <span>Nota curta</span>
             <input
@@ -181,14 +172,16 @@ function LinhaRelacao({
             <button type="button" className="botao--primario botao--pequeno" disabled={salvando} onClick={() => void salvar()}>
               Salvar
             </button>
-            <button
-              type="button"
-              className="botao--secundario botao--pequeno"
-              disabled={salvando}
-              onClick={() => void remover()}
-            >
-              Remover
-            </button>
+            {!soNota && (
+              <button
+                type="button"
+                className="botao--secundario botao--pequeno"
+                disabled={salvando}
+                onClick={() => void remover()}
+              >
+                Remover
+              </button>
+            )}
             <button
               type="button"
               className="botao--secundario botao--pequeno"
@@ -344,6 +337,7 @@ export function AbaRelacoesFicha({
             <LinhaRelacao
               relacao={relacao}
               podeEditar={podeEditar}
+              papel={papel}
               mostrarAmeaca={!meusPcs.has(relacao.alvoId)}
               referenciaAmeacaId={referenciaAmeacaId}
               personagemId={personagemId}

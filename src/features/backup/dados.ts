@@ -1,5 +1,6 @@
 import { supabase } from '../../shared/supabase';
 import type { Papel } from '../auth/papel';
+import { listarVinculos } from '../fichas/familiares';
 
 // F10.1 — backup em JSON com o escopo do papel. A mágica é o RLS:
 // cada select abaixo já devolve só o que o usuário pode ver (o
@@ -53,6 +54,20 @@ export type BackupJson = {
 
 type Linha = Record<string, unknown>;
 
+// O banco recusa select('*') em personagens: a coluna do vínculo só sai pela
+// função que confere quem pode vê-lo (spec 5.14).
+const COLUNAS_PERSONAGENS =
+  'id, tipo, nome, dono_email, liberado_ao_jogador, nivel_ameaca_liberado, atributos_liberados_ao_jogador, ativo, criado_em';
+
+async function buscarPersonagens(): Promise<Linha[]> {
+  const [{ data, error }, vinculos] = await Promise.all([
+    supabase.from('personagens').select(COLUNAS_PERSONAGENS),
+    listarVinculos(),
+  ]);
+  if (error) throw new Error(`personagens: ${error.message}`);
+  return (data ?? []).map((linha) => ({ ...linha, vinculado_a_id: vinculos.get(linha.id) ?? null }));
+}
+
 // select('*') em tabela dinâmica perde a tipagem do client — o cast
 // deixa explícito que a linha é genérica e o RLS é quem filtra.
 async function buscarTabela(tabela: string): Promise<Linha[]> {
@@ -72,7 +87,7 @@ export async function montarJsonBackup(papel: Papel): Promise<BackupJson> {
   const tabelasComErro: string[] = [];
   for (const tabela of TABELAS_BACKUP) {
     try {
-      dados[tabela] = await buscarTabela(tabela);
+      dados[tabela] = tabela === 'personagens' ? await buscarPersonagens() : await buscarTabela(tabela);
     } catch {
       tabelasComErro.push(tabela);
     }

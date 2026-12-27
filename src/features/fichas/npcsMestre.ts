@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/supabase';
+import { listarVinculos } from './familiares';
 
 export type NpcResumo = {
   id: string;
@@ -6,15 +7,15 @@ export type NpcResumo = {
   liberadoAoJogador: boolean;
 };
 
+// Quem está ligado a alguém fica na pílula Familiares (spec 5.14).
 export async function listarNpcs(): Promise<NpcResumo[]> {
-  const { data, error } = await supabase
-    .from('personagens')
-    .select('id, nome, liberado_ao_jogador')
-    .eq('tipo', 'NPC')
-    .order('nome');
+  const [{ data, error }, vinculos] = await Promise.all([
+    supabase.from('personagens').select('id, nome, liberado_ao_jogador').eq('tipo', 'NPC').order('nome'),
+    listarVinculos(),
+  ]);
 
   if (error) throw error;
-  return (data ?? []).map((linha) => ({
+  return (data ?? []).filter((linha) => !vinculos.has(linha.id)).map((linha) => ({
     id: linha.id,
     nome: linha.nome,
     liberadoAoJogador: linha.liberado_ao_jogador,

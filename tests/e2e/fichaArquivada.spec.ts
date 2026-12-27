@@ -38,7 +38,7 @@ test('ficha arquivada: qualquer jogador abre inteira pela aba Relações', async
 
   // Mestre cria o PC ativo e o arquiva em seguida.
   const nomePc = `E2E PC Arquivado ${SUFIXO}`;
-  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
     method: 'POST',
     headers: { ...headersRest(tokenMestre), Prefer: 'return=representation' },
     body: JSON.stringify({

@@ -58,7 +58,15 @@ def com_escuro(fn, escuro):
     return forma
 
 
-def sombrear(m, n, escuro=None):
+def com_fio(fn, fio):
+    """Forma com um traço fino no tom da sombra: só com contorno, sumiria no fundo escuro."""
+    def forma(x, y):
+        return fn(x, y) or fio(x, y)
+    forma.fio = menos(fio, fn)
+    return forma
+
+
+def sombrear(m, n, escuro=None, fio=None):
     def cheio(x, y):
         return 0 <= x < n and 0 <= y < n and m[y][x]
 
@@ -70,6 +78,9 @@ def sombrear(m, n, escuro=None):
     for y in range(n):
         for x in range(n):
             if not m[y][x]:
+                continue
+            if fio and fio[y][x]:
+                codigos.setdefault("s", []).append((x, y))
                 continue
             if borda(x, y) or (escuro and escuro[y][x]):
                 codigos.setdefault("o", []).append((x, y))
@@ -83,8 +94,9 @@ def sombrear(m, n, escuro=None):
 
 
 def grupos_da_forma(fn, n):
-    escuro = getattr(fn, "escuro", None)
-    return sombrear(mascara(fn, n), n, mascara(escuro, n) if escuro else None)
+    escuro, fio = getattr(fn, "escuro", None), getattr(fn, "fio", None)
+    return sombrear(mascara(fn, n), n, mascara(escuro, n) if escuro else None,
+                    mascara(fio, n) if fio else None)
 
 
 def svg_forma(fn, n, nome_classe=""):
@@ -193,6 +205,14 @@ def icones():
                                      poli([(12, 13), (10.6, 15.6), (13.4, 15.6)]),
                                      rect(9.5, 17.5, 10.5, 21), rect(11.5, 17.5, 12.5, 21),
                                      rect(13.5, 17.5, 14.5, 21))), "osso")
+    # Sub-aba Familiares (F17.3): duas estrelas ligadas por uma órbita. Nunca pata:
+    # familiar não é só bicho.
+    def estrela4(cx, cy, r, q):
+        return poli([(cx, cy - r), (cx + q, cy - q), (cx + r, cy), (cx + q, cy + q),
+                     (cx, cy + r), (cx - q, cy + q), (cx - r, cy), (cx - q, cy - q)])
+    grande, pequena = estrela4(9.5, 14.5, 7.4, 2.6), estrela4(17.5, 6.5, 5.0, 1.9)
+    orbita = menos(circ(9.5, 14.5, 10.7), circ(9.5, 14.5, 9.3), circ(17.5, 6.5, 4.2))
+    f["Familiares"] = (com_fio(uniao(grande, pequena), orbita), "sol")
     return f
 
 

@@ -71,6 +71,11 @@ A ficha tem sub-abas:
   a ficha é mencionada).
 - **Versões:** salve uma versão da ficha e restaure uma anterior. Ficam
   as 5 mais recentes.
+- **Familiares:** quem está ligado ao seu personagem e anda com ele. Só
+  aparece quando há alguém. Cada cartão mostra os corações da afinidade, a
+  nota do vínculo e a Vida, a Estamina e o PM, que você ajusta ali.
+  **Abrir ficha** mostra a ficha inteira, só para leitura. A afinidade é o
+  mestre quem muda.
 
 Cada painel pode ser recolhido; **Expandir tudo** e **Recolher tudo**
 valem para a sub-aba. Abra o cadeado (**Layout travado**) para arrastar
@@ -101,7 +106,8 @@ Adicione relações de afinidade (1 a 10, com nota curta) com PCs e NPCs
 visíveis. Elas aparecem para o mestre em tempo real, e quedas de
 afinidade geram aviso. Quando o dono do PC liberou a ficha para você,
 **Ver ficha** abre as partes liberadas. Em **Relacionar com**, digite parte
-do nome e escolha na lista. Com mais de 8 relações, a lista ganha um campo
+do nome e escolha na lista. Na linha com a marca **familiar**, você muda só
+a nota. Com mais de 8 relações, a lista ganha um campo
 de busca.
 
 ## Itens
@@ -202,6 +208,24 @@ imagem e item. O **nível de ameaça** é calculado por ficha contra a
 **Referência de ameaça** (um PC que você escolhe) e pode ser liberado. Ele
 aparece como um brasão com 1 a 5 caveiras (Inofensivo, Fraco, Equilibrado,
 Perigoso e Letal), e o cartão da ficha ganha a cor da faixa.
+
+## Familiares
+
+Familiar é quem está ligado a um personagem e anda com ele: um NPC ou outro
+PC. Em **Fichas > Familiares**:
+
+- **Novo familiar** cria um NPC já ligado; **Ligar personagem** liga quem já
+  existe. Nos dois, escreva a nota do vínculo e escolha a afinidade.
+- **Passar vínculo** liga a outro personagem; **Desfazer vínculo** devolve o
+  NPC à lista de **NPCs**, que mostra só quem não tem vínculo. A relação
+  entre os dois continua.
+- A busca acha pelo nome do familiar e pelo nome de quem ele está ligado.
+
+Um familiar pode ter os próprios familiares; só não dá para fechar um
+círculo. O jogador lê a ficha inteira do familiar do PC dele, mesmo com o
+NPC não liberado, e mexe só na Vida, na Estamina e no PM. Na ficha do
+personagem, a sub-aba **Familiares** mostra todos, e só você tem **Mudar
+afinidade**. Um PC ligado continua com o jogador dele.
 
 ## Importar ficha por JSON
 

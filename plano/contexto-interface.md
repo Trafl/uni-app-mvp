@@ -34,6 +34,7 @@ Regras de produto (permissões, visibilidade, RLS, cálculo) não mudam nesta fa
 
 - **Fonte da arte:** `design/pixel/gera_icones_v2.py`, o rascunho aprovado. Não edite a arte à mão.
 - **Arte usada no app:** `src/ui/pixelArte.ts`, gerado por `python3 design/pixel/gera_icones_ts.py src/ui/pixelArte.ts`. Se mudar o desenho, regere os dois arquivos e commite juntos.
+- **Familiares:** o ícone `familiares` são duas estrelas ligadas por uma órbita. Nunca uma pata: familiar não é só bicho.
 - **Componente:** `IconePixel` em `src/ui/IconePixel.tsx`.
 
 ```tsx
@@ -63,7 +64,11 @@ import { IconePixel } from '../ui/IconePixel';
 | `src/features/fichas/widgets/registro.ts` | Registro dos painéis e das sub-abas. Fonte única de ids e tamanhos padrão. |
 | `src/features/fichas/widgets/Painel*.tsx` | Um componente por painel. Recebem dados por props. |
 | `src/features/fichas/CabecalhoFicha.tsx` | Cabeçalho fixo, barras de recursos e ajuste rápido. |
-| `src/features/fichas/FichaCompleta.tsx` | Montagem da ficha. |
+| `src/features/fichas/FichaCompleta.tsx` | Montagem da ficha e troca para a ficha de um familiar (F17.3): o mestre abre outra `FichaCompleta`, o jogador abre `FichaFamiliarLeitura`. |
+| `src/features/fichas/AneisRecursos.tsx`, `AtalhoRecursos.tsx` e `useRecursosFicha.ts` | Anéis e ajuste rápido de Vida, Estamina e PM, com a leitura dos máximos (F17.3). Servem ao cabeçalho e aos cartões; `de` põe o nome do personagem nos rótulos quando há mais de um na tela. |
+| `src/features/fichas/Coracoes.tsx` | Afinidade de 1 a 10 em corações, com nome para o leitor de tela. |
+| `src/features/fichas/familiares.ts` | Leitura e escrita dos vínculos (spec 5.14). Peça colunas explícitas em `personagens`: `select('*')` é recusado pelo banco. |
+| `src/ui/DialogoConfirmacao.tsx` | Diálogo de confirmação. Com `formulario`, leva campos: o foco começa no primeiro, e o Enter confirma (F17.3). |
 | `src/features/fichas/regras/` e `calculo.ts` | Cálculo da ficha. **Não mexer nesta fase.** |
 
 Estilo: CSS do componente, ao lado dele. Não adicione estilo global novo em `app.css`.

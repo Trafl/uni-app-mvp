@@ -19,6 +19,10 @@ import {
 import { listarLiberacoesParaMim } from './liberacaoPc';
 import { CorAmeacaChip } from './CorAmeaca';
 import { CabecalhoFicha } from './CabecalhoFicha';
+import { AbaFamiliares } from './AbaFamiliares';
+import { FichaFamiliarLeitura } from './FichaFamiliarLeitura';
+import type { Familiar } from './familiares';
+import { useVinculosFicha } from './useVinculosFicha';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import './Personagens.css';
 import { supabase } from '../../shared/supabase';
@@ -45,6 +49,10 @@ export function FichaPcLiberada({
   const [arquivada, setArquivada] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
+  // O jogador continua lendo os familiares do PC que morreu (spec 5.14).
+  const { familiares, ligadoA, recarregar } = useVinculosFicha(personagem.id);
+  const [familiarAberto, setFamiliarAberto] = useState<Familiar | null>(null);
+  const [ultimoAberto, setUltimoAberto] = useState<string>();
 
   useEffect(() => {
     let ativo = true;
@@ -77,6 +85,16 @@ export function FichaPcLiberada({
       ativo = false;
     };
   }, [personagem.id, emailVisitante, tentativa]);
+
+  if (familiarAberto) {
+    return (
+      <FichaFamiliarLeitura
+        familiar={familiarAberto}
+        dono={{ nome: personagem.nome, vivo: !arquivada }}
+        onVoltar={() => setFamiliarAberto(null)}
+      />
+    );
+  }
 
   return (
     <section className="aba-fichas ficha-npc-leitura">
@@ -205,7 +223,23 @@ export function FichaPcLiberada({
             </section>
           ))}
 
-          {itensLiberados && <AbaItensFicha personagemId={personagem.id} />}
+          {/* Quem pode ver o vínculo deste PC é o dono dele ou o de quem ele está ligado: os dois leem tudo. */}
+          {(itensLiberados || ligadoA !== null) && <AbaItensFicha personagemId={personagem.id} />}
+
+          {proprio && arquivada && familiares.length > 0 && (
+            <AbaFamiliares
+              donoId={personagem.id}
+              familiares={familiares}
+              papel="jogador"
+              donoVivo={false}
+              focarId={ultimoAberto}
+              onAbrir={(familiar) => {
+                setUltimoAberto(familiar.id);
+                setFamiliarAberto(familiar);
+              }}
+              onMudou={recarregar}
+            />
+          )}
         </>
       )}
     </section>

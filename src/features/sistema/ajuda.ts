@@ -23,6 +23,9 @@ Em **Fichas > PCs** ou **NPCs**, **Importar JSON** cria uma ficha nova a partir 
 ### NPCs
 Fichas de NPC ficam ocultas até você liberar. Marque "visível ao jogador" nos textos e itens que o jogador pode ver. O nível de ameaça aparece para o jogador só se você liberar.
 
+### Familiares
+Familiar é quem está ligado a um personagem e anda com ele: um NPC ou outro PC. Em **Fichas > Familiares**, **Novo familiar** cria um NPC já ligado, e **Ligar personagem** liga quem já existe, com uma nota e a afinidade de 1 a 10. **Passar vínculo** liga a outro; **Desfazer vínculo** devolve o NPC à lista de **NPCs**. Um familiar pode ter os próprios familiares. O jogador lê a ficha inteira do familiar do PC dele, mesmo sem você liberar o NPC, e mexe só na Vida, na Estamina e no PM. Na ficha do personagem, a sub-aba **Familiares** mostra todos, e só você tem **Mudar afinidade**.
+
 ### Armazém
 Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha: toque em **Entregar** e digite o nome do PC ou NPC. O item que um jogador apaga volta para cá. No menu **⋯** do item, **Apagar de vez** remove para sempre, com confirmação.
 
@@ -46,6 +49,9 @@ A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** fica
 ### Ficha
 Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). A **Raça** é um texto livre de até 40 letras, no painel **Recursos**, e aparece ao lado da classe. Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
 
+### Familiares
+Se o mestre ligar alguém ao seu personagem, a ficha ganha a sub-aba **Familiares**, com um cartão para cada um: os corações da afinidade, a nota do vínculo e a Vida, a Estamina e o PM, que você ajusta ali mesmo. **Abrir ficha** mostra a ficha inteira dele, só para leitura. A afinidade é o mestre quem muda; a nota você muda em **Relações**.
+
 ### Importar sua ficha
 Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o playbook pelo link, mande para uma IA com sua ficha e cole o JSON que ela devolver. Você importa só o seu próprio PC, nunca NPC.
 
@@ -53,7 +59,7 @@ Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o play
 Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC vivo para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis. Em **Arquivados** ficam os personagens mortos, com a caveira e a palavra **Morto**; o que foi seu aparece com **Seu personagem** ao lado.
 
 ### Relações
-As relações de afinidade que você cria aparecem para o mestre em tempo real. Em **Relacionar com**, digite parte do nome e escolha na lista.
+As relações de afinidade que você cria aparecem para o mestre em tempo real. Em **Relacionar com**, digite parte do nome e escolha na lista. A linha com a marca **familiar** é de quem está ligado ao seu personagem: nela você muda só a nota.
 
 ### Conhecimentos
 Documentos da lore que o mestre liberou para a sua ficha, sempre com o conteúdo atual, e os seus conhecimentos com imagens.

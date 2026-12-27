@@ -42,7 +42,7 @@ test.describe('ajustes rápidos da ficha', () => {
     const criados: string[] = [];
 
     async function criarPc(nome: string, dono: string, ativo: boolean) {
-      const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+      const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
         method: 'POST',
         headers: { ...headers, Prefer: 'return=representation' },
         body: JSON.stringify({ tipo: 'PC', nome, dono_email: dono, ativo }),

@@ -31,6 +31,9 @@ type PropsUmaSaida = PropsBase & {
   onConfirmar: SaidaDialogo['onConfirmar'];
   // Confirmação forte (F17.1): só confirma depois de digitar este nome.
   nomeParaConfirmar?: string;
+  // O conteúdo tem campos: o foco começa no primeiro, e o Enter confirma.
+  // Para recusar o que foi digitado, onConfirmar falha com a mensagem.
+  formulario?: boolean;
   saidas?: undefined;
 };
 
@@ -66,6 +69,7 @@ export function DialogoConfirmacao({ aberto, ...props }: PropsDialogoConfirmacao
 type PropsConteudo = Omit<PropsBase, 'aberto'> & {
   saidas: SaidaDialogo[];
   empilhadas?: boolean;
+  formulario?: boolean;
   nomeParaConfirmar?: string;
 };
 
@@ -75,6 +79,7 @@ function Conteudo({
   rotuloCancelar = 'Cancelar',
   saidas,
   empilhadas = false,
+  formulario = false,
   nomeParaConfirmar,
   onFechar,
 }: PropsConteudo) {
@@ -89,6 +94,7 @@ function Conteudo({
   const [erro, setErro] = useState<string | null>(null);
   const [digitado, setDigitado] = useState('');
   const [erroNome, setErroNome] = useState<string | null>(null);
+  const comForm = formulario || nomeParaConfirmar !== undefined;
   const liberado = nomeParaConfirmar === undefined || nomeConfere(digitado, nomeParaConfirmar);
 
   // useLayoutEffect: a limpeza roda antes de o elemento sair da página, e é o
@@ -97,8 +103,10 @@ function Conteudo({
     const dialogo = ref.current;
     dialogo?.showModal();
     // Nas saídas empilhadas, Cancelar não é o primeiro botão.
-    fecharRef.current?.focus();
+    const campo = formulario ? dialogo?.querySelector<HTMLElement>('input, select, textarea') : null;
+    (campo ?? fecharRef.current)?.focus();
     return () => dialogo?.close();
+    // Só ao abrir.
   }, []);
 
   useEffect(() => {
@@ -143,12 +151,12 @@ function Conteudo({
   const botoesSaida = saidas.map((saida, indice) => (
     <button
       key={saida.rotulo}
-      type={nomeParaConfirmar === undefined ? 'button' : 'submit'}
+      type={comForm ? 'submit' : 'button'}
       className={(saida.perigo ?? true) ? 'botao--perigo' : 'botao--primario'}
       disabled={ocupado}
       // Não fica desabilitado de verdade: tocar antes da hora explica o que falta.
       aria-disabled={liberado ? undefined : true}
-      onClick={nomeParaConfirmar === undefined ? () => void confirmar(indice) : undefined}
+      onClick={comForm ? undefined : () => void confirmar(indice)}
     >
       {emAndamento === indice ? (saida.rotuloOcupado ?? saida.rotulo) : saida.rotulo}
     </button>
@@ -196,12 +204,18 @@ function Conteudo({
     </>
   );
 
+  const texto = (
+    <div id={`${id}-texto`} className="dialogo__texto">
+      {children}
+    </div>
+  );
+
   return (
     <dialog
       ref={ref}
       className="dialogo"
       aria-labelledby={`${id}-titulo`}
-      aria-describedby={`${id}-texto`}
+      aria-describedby={formulario ? undefined : `${id}-texto`}
       onCancel={(evento) => {
         // Quem fecha é o estado de quem abriu; no meio da ação, nem o Esc.
         evento.preventDefault();
@@ -219,10 +233,8 @@ function Conteudo({
           <h2 id={`${id}-titulo`} className="dialogo__titulo">
             {titulo}
           </h2>
-          <div id={`${id}-texto`} className="dialogo__texto">
-            {children}
-          </div>
-          {nomeParaConfirmar === undefined ? (
+          {!formulario && texto}
+          {!comForm ? (
             corpo
           ) : (
             <form
@@ -234,6 +246,7 @@ function Conteudo({
                 void confirmar(0);
               }}
             >
+              {formulario && texto}
               {corpo}
             </form>
           )}

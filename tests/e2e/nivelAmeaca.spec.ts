@@ -15,7 +15,7 @@ test('nível de ameaça: brasão Letal na lista e no resumo da ficha', async ({ 
   const headers = headersRest(token);
   const nome = `E2E Ameaça ${Date.now().toString(36)}`;
 
-  const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+  const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
     method: 'POST',
     headers: { ...headers, Prefer: 'return=representation' },
     body: JSON.stringify({ tipo: 'NPC', nome }),

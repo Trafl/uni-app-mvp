@@ -585,14 +585,14 @@ isOneToOne: false
                   ]
                 },"personagens": {
                   Row: {
-                    "ativo": boolean,"atributos_liberados_ao_jogador": boolean,"criado_em": string,"dono_email": string | null,"id": string,"liberado_ao_jogador": boolean,"nivel_ameaca_liberado": boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"]
+                    "ativo": boolean,"atributos_liberados_ao_jogador": boolean,"criado_em": string,"dono_email": string | null,"id": string,"liberado_ao_jogador": boolean,"nivel_ameaca_liberado": boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"]
+                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id"?: string | null
                   }
                   Update: {
-                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome"?: string,"tipo"?: Database["public"]['Enums']["tipo_personagem"]
+                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome"?: string,"tipo"?: Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -601,6 +601,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "usuarios_autorizados"
       referencedColumns: ["email"]
+    },{
+      foreignKeyName: "personagens_vinculado_a_id_fkey"
+      columns: ["vinculado_a_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
     }
                   ]
                 },"preferencias_layout": {
@@ -735,7 +741,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "apagar_midia":
+            "ajustar_recurso_familiar":
+{ Args: { "p_familiar": string,"p_recurso": string,"p_valor": number }; Returns: undefined
+                           },
+"alvo_visivel":
+{ Args: { "p_alvo": string }; Returns: boolean
+                           },
+"apagar_midia":
 { Args: { "p_midia": string }; Returns: string
                            },
 "apagar_pc":
@@ -756,16 +768,25 @@ isOneToOne: false
 "cor_ameaca":
 { Args: { "p_alvo": string,"p_referencia"?: string }; Returns: number
                            },
+"criar_familiar":
+{ Args: { "p_afinidade": number,"p_nome": string,"p_nota"?: string,"p_vinculado_a": string }; Returns: string
+                           },
 "decidir_pendencia_itens":
 { Args: { "p_decisao": string,"p_pendencia": string }; Returns: undefined
                            },
 "desarquivar_pc":
 { Args: { "p_personagem": string }; Returns: undefined
                            },
+"desfazer_vinculo":
+{ Args: { "p_personagem": string }; Returns: undefined
+                           },
 "devolver_item":
 { Args: { "p_item": string }; Returns: undefined
                            },
 "eh_dono":
+{ Args: { "p_personagem": string }; Returns: boolean
+                           },
+"eh_familiar_meu":
 { Args: { "p_personagem": string }; Returns: boolean
                            },
 "eh_mestre":
@@ -785,6 +806,9 @@ isOneToOne: false
                            },
 "importar_ficha":
 { Args: { "p_ficha": Json }; Returns: string
+                           },
+"ligar_familiar":
+{ Args: { "p_afinidade": number,"p_nota"?: string,"p_personagem": string,"p_vinculado_a": string }; Returns: undefined
                            },
 "marcar_morte_pc":
 { Args: { "p_personagem": string }; Returns: string
@@ -828,6 +852,9 @@ isOneToOne: false
 "reivindicar_item":
 { Args: { "p_item": string,"p_personagem": string }; Returns: undefined
                            },
+"relacao_de_vinculo":
+{ Args: { "p_alvo": string,"p_personagem": string }; Returns: boolean
+                           },
 "resolver_link":
 { Args: { "p_id": string,"p_tipo": string }; Returns: Json
                            },
@@ -848,6 +875,9 @@ isOneToOne: false
                            },
 "transferir_item":
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined
+                           },
+"vinculos_visiveis":
+{ Args: Record<PropertyKey, never>; Returns: { "personagem_id": string,"vinculado_a_id": string }[]
                            }
           }
           Enums: {
