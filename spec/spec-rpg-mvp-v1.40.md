@@ -360,7 +360,7 @@ Regras do Códice (versão de 26/12/2026), capítulos 1, 4, 5, 6 e 7. O app calc
 ### 5.12 Energia
 
 - **Campos digitados:** nível energético (0 a 5), categoria (D, C, B, A ou S), pontos de refinamento e polaridade (texto).
-- **Cores de energia (só PC):** até três cores livres, que podem se repetir: núcleo, braços e brilho da galáxia. Quem edita a ficha escolhe; quem lê a ficha vê. O código fica guardado como foi escolhido; se a cor for escura demais para o fundo, só o desenho clareia. Com cores próprias, a polaridade muda só o sentido do giro. Sem elas, vale a galáxia padrão.
+- **Cores de energia (PC e familiar):** até três cores livres, que podem se repetir: núcleo, braços e brilho da galáxia. Quem edita a ficha escolhe; no familiar que é NPC, só o mestre. Quem lê a ficha do familiar vê as cores dele. O código fica guardado como foi escolhido; se a cor for escura demais para o fundo, só o desenho clareia. Com cores próprias, a polaridade muda só o sentido do giro. Sem elas, vale a galáxia padrão.
 - **Caminhos:** lista com caminho (um dos 12 Caminhos Energéticos do Códice), nível de domínio e anotações. Cada caminho aparece uma vez.
 - **Teto de PM (calculado):** sai do nível energético e da categoria (Códice, capítulo 6). O PM máximo da ficha para no teto, já com equipamento e bônus manuais. Ficha sem energia preenchida está no nível 0, categoria D, com teto de 100.
 
@@ -416,6 +416,10 @@ Não existe um tipo de personagem novo. Familiar é um NPC, ou um PC, com um ví
 
 - A cada 2 de afinidade: +1,5% de dano em habilidade conjunta e +2% nos multiplicadores de dano e de defesa, em combate juntos. Com afinidade 10, são 7,5% e 10%.
 - O app mostra o bônus no vínculo e na gaveta Cálculos, e não soma sozinho. Os bônus de familiares diferentes não somam: vale o de um só.
+
+**Cores de energia:** cada familiar tem as próprias, separadas das do personagem a quem está ligado. Passar ou desfazer o vínculo não as apaga. O NPC sem vínculo mostra a galáxia padrão, e as cores voltam se ele for ligado de novo.
+
+**Aviso:** quando o mestre liga um familiar a um PC, ou passa o vínculo para ele, o jogador desse PC recebe uma notificação com o nome dos dois.
 
 **O jogador e os familiares do próprio PC**
 
@@ -686,7 +690,7 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
   - No iPhone, a notificação só chega com o app na Tela de Início (iOS 16.4 ou mais novo).
   - O conteúdo da mensagem não vai na notificação por padrão. A notificação diz só quem enviou: "Nova mensagem de *Nome*" ou "Nova mensagem do Mestre".
   - O envio é feito por uma função do servidor (ver seção 12), chamada pelo cliente de quem enviou a mensagem. A mensagem em si continua não sendo gravada.
-- **Preferência:** em Sistema, cada usuário liga as notificações em cada aparelho e escolhe os assuntos: Sessão marcada e Lembrete da sessão (jogadores) e Chat.
+- **Preferência:** em Sistema, cada usuário liga as notificações em cada aparelho e escolhe os assuntos: Sessão marcada, Lembrete da sessão e Novo familiar (jogadores) e Chat.
 - Quem envia a mensagem não recebe notificação da própria mensagem.
 
 ## 10. Backup
@@ -791,7 +795,7 @@ O navegador conversa diretamente com o Supabase. Não existe servidor de aplica�
 Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porque o RLS filtra linhas, e não campos dentro de uma linha. O schema detalhado está no rascunho anexo a esta versão.
 
 - **usuarios_autorizados:** e-mail, papel (mestre ou jogador).
-- **preferencias_usuario:** e-mail, era, modo sóbrio e notificações de sessão, de lembrete e do chat.
+- **preferencias_usuario:** e-mail, era, modo sóbrio e notificações de sessão, de lembrete, de familiar e do chat.
 - **configuracao_mesa:** fator do extremo da cor de ameaça (3 vezes por padrão).
 - **personagens (identidade):** id, tipo (PC ou NPC), nome (obrigatório), dono (só PC), NPC liberado ao jogador (somente o nome), nível de ameaça liberado ao jogador (só NPC), atributos liberados ao jogador (só NPC). Todo jogador lê os PCs e os NPCs liberados.
   - **vinculado_a_id** (5.14): a quem o personagem está ligado, ou nulo. Só o mestre grava. A coluna não é lida pela API: o vínculo sai só pela função `vinculos_visiveis`, que devolve ao jogador apenas o que ele pode saber. Por isso a leitura da tabela é liberada coluna a coluna, e **toda coluna nova precisa do próprio `grant select`**.
