@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Papel } from '../auth/papel';
+import { CampoMarkdown } from '../texto/CampoMarkdown';
 import { EditorTextoImagem } from '../texto/EditorTextoImagem';
-import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import './Anotacoes.css';
 import {
@@ -96,31 +96,31 @@ export function VisaoEditorTextos({
                   <EditorTextoImagem
                     id={`texto-${tipo}`}
                     valor={textos[tipo].texto_md}
-                    rotulo="Conteúdo em markdown"
+                    rotulo="Conteúdo"
+                    nome={rotulo}
                     email={email}
                     papel={papel}
                     desabilitado={salvando !== null}
                     onChange={(texto) => onTextoChange(tipo, texto)}
                   />
                 ) : (
-                  <>
-                    <label className="campo" htmlFor={`texto-${tipo}`}>
-                      <span>Conteúdo em markdown</span>
+                  <CampoMarkdown
+                    id={`texto-${tipo}`}
+                    valor={textos[tipo].texto_md}
+                    rotulo="Conteúdo"
+                    nome={rotulo}
+                    dica="Aceita markdown."
+                  >
+                    {(campo) => (
                       <textarea
-                        id={`texto-${tipo}`}
+                        {...campo}
                         value={textos[tipo].texto_md}
                         rows={8}
                         disabled={salvando !== null}
                         onChange={(evento) => onTextoChange(tipo, evento.target.value)}
                       />
-                    </label>
-                    {textos[tipo].texto_md.trim() !== '' && (
-                      <div className="editor-texto__previa">
-                        <span className="sobretitulo">Prévia</span>
-                        <MarkdownTexto>{textos[tipo].texto_md}</MarkdownTexto>
-                      </div>
                     )}
-                  </>
+                  </CampoMarkdown>
                 )}
                 <div className="bloco-texto__acoes">
                   <button className="botao--primario botao--pequeno" type="submit" disabled={salvando !== null}>

@@ -1,0 +1,126 @@
+/* Campo de markdown com Editar e Visualizar (F16.9; modelo:
+   design/modelos/itens.html). Só tokens. */
+
+.campo-md {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-2);
+  min-width: 0;
+  color: var(--texto);
+}
+
+.campo-md__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-2);
+}
+
+.campo-md__rotulo {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.campo-md__barra {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.campo-md__modo {
+  min-height: var(--alvo-toque);
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--texto-suave);
+  background: transparent;
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+
+.campo-md__modo[aria-pressed='true'],
+.campo-md__modo[aria-pressed='true']:hover {
+  border-color: var(--sol-500);
+  color: var(--sol-300);
+  background: var(--fundo-hover);
+}
+
+.campo-md__edicao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espaco-2);
+}
+
+.campo-md__edicao[hidden] {
+  display: none;
+}
+
+.campo-md__edicao > * {
+  max-width: 100%;
+}
+
+.campo-md__edicao textarea {
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.campo-md__edicao > textarea,
+.campo-md__edicao > .comando-link,
+.campo-md__edicao > .seletor-imagens,
+.campo-md__edicao > .editor-texto__comando {
+  width: 100%;
+}
+
+.campo-md .campo-md__dica,
+.campo-md .campo-md__vazio {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+.campo-md__visualizacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--espaco-3);
+  min-height: 112px;
+  padding: var(--espaco-3);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--fundo-elevado);
+  overflow-wrap: anywhere;
+}
+
+/* O texto lê igual em toda tela, mesmo dentro de um formulário que muda os
+   parágrafos dele (.lore-form p). */
+.campo-md__visualizacao .markdown-texto p {
+  margin: 0 0 0.6em;
+  font-size: inherit;
+}
+
+/* O navegador encolhe o h1 conforme as <section> em volta: tamanho fixo. */
+.campo-md__visualizacao .markdown-texto h1 {
+  margin: 0.83em 0;
+  font-size: 1.5em;
+}
+
+/* Anotações, entradas e conhecimentos: a quebra de linha simples aparece. */
+.campo-md__visualizacao .campo-md__texto-imagem :is(p, li) {
+  white-space: pre-line;
+}
+
+.campo-md__visualizacao .markdown-texto > :first-child {
+  margin-top: 0;
+}
+
+.campo-md__visualizacao .markdown-texto > :last-child {
+  margin-bottom: 0;
+}
+
+.campo-md__visualizacao pre {
+  overflow-x: auto;
+}

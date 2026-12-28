@@ -1,7 +1,6 @@
 /* Área do guia da aventura (UI.7): aba Guia do mestre, com a lista de guias
    (F8.2), o cabeçalho, as seções e o checklist (F8.1). Saiu de app.css;
-   cores só por tokens. .editor-md__* fica em app.css porque a Lore também
-   usa. */
+   cores só por tokens. */
 
 .guia-mestre {
   display: flex;

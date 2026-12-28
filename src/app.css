@@ -686,23 +686,6 @@ button:disabled {
   margin-top: 20px;
 }
 
-.editor-texto {
-  display: grid;
-  gap: 10px;
-}
-
-.editor-texto__barra {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.editor-texto__dica {
-  margin: 0;
-}
-
 .editor-texto__comando {
   border: 1px solid var(--borda);
   border-radius: 10px;
@@ -770,21 +753,6 @@ button:disabled {
   overflow: auto;
   padding: 16px;
   background: var(--fundo);
-}
-
-.editor-texto__previa {
-  display: grid;
-  gap: 10px;
-  border: 1px dashed var(--borda);
-  border-radius: 10px;
-  padding: 14px;
-  background: var(--fundo-elevado);
-}
-
-.editor-texto__previa-texto {
-  color: var(--texto);
-  line-height: 1.55;
-  white-space: pre-wrap;
 }
 
 .editor-texto__figura {
@@ -1547,12 +1515,6 @@ img.imagem-ficha--retrato {
   width: auto;
 }
 
-.maestria-card textarea,
-.pericia-card textarea {
-  width: 100%;
-  font: inherit;
-}
-
 .texto-antigo {
   margin-top: 14px;
   border: 1px dashed var(--borda);
@@ -1935,22 +1897,6 @@ body {
 
 .ajuda-aba__texto p {
   margin: 0 0 8px;
-}
-
-/* ---------- editor markdown unificado (F11.3 backlog) ---------- */
-
-.editor-md__barra {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.editor-md__visualizacao {
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  padding: 12px 14px;
-  background: var(--fundo-elevado);
-  min-height: 80px;
 }
 
 /* ---------- cola de comandos markdown (F11.3 backlog) ---------- */

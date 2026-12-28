@@ -453,7 +453,8 @@ export function EditorSecoes({ personagemId, email, papel }: Props) {
                                   </div>
                                   <EditorTextoImagem
                                     valor={entrada.descricao_md}
-                                    rotulo="Descrição em markdown"
+                                    rotulo="Descrição"
+                                    nome={`Descrição de ${entrada.titulo}`}
                                     email={email}
                                     papel={papel}
                                     desabilitado={salvando}

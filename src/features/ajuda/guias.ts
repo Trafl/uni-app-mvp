@@ -37,7 +37,8 @@ export const GUIA_ABAS = {
     'A lore é a enciclopedia do mundo: monte a árvore de pastas e ' +
     'documentos, use a linha do tempo para ordenar por ano, busque ' +
     'por título e libere documentos para cada ficha de PC. Digite / ' +
-    'no texto para linkar outros documentos, personagens e itens.',
+    'no texto para linkar outros documentos, personagens e itens. Um ' +
+    'documento com texto abre em "Visualizar"; para mudar, toque em "Editar".',
   guia:
     'O guia da aventura organiza a próxima sessão: sinopse, objetivos, ' +
     'cenas, NPCs, lore, itens e checklist. Um guia por sessão; use ' +
@@ -76,7 +77,8 @@ export const GUIA_ABAS = {
     'uma, digite parte do nome em "Relacionar com" e escolha na lista. ' +
     'A afinidade com um familiar só o mestre muda.',
   'anotacoes-jogador':
-    'Anotações livres do jogador sobre o personagem e a aventura.',
+    'Anotações livres do jogador sobre o personagem e a aventura. Com texto, ' +
+    'elas abrem em "Visualizar"; para mudar, toque em "Editar".',
   'npcs-jogador':
     'PCs dos outros jogadores e NPCs que o mestre liberou. O seu PC fica ' +
     'na aba Ficha. Em "Arquivados" ficam os mortos, com a caveira, e entre ' +

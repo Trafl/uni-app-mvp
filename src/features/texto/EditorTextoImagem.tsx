@@ -10,6 +10,7 @@ import {
   type ImagemBiblioteca,
 } from '../imagens/bibliotecaImagens';
 import { SeletorImagens } from '../imagens/SeletorImagens';
+import { CampoMarkdown } from './CampoMarkdown';
 import { DicaMarkdown } from './DicaMarkdown';
 import { MarkdownTexto } from './MarkdownTexto';
 import {
@@ -31,6 +32,7 @@ type Props = {
   email: string;
   papel: Papel;
   rotulo: string;
+  nome?: string;
   id?: string;
   desabilitado?: boolean;
   linhas?: number;
@@ -144,6 +146,7 @@ export function EditorTextoImagem({
   email,
   papel,
   rotulo,
+  nome,
   id,
   desabilitado = false,
   linhas = 8,
@@ -310,126 +313,125 @@ export function EditorTextoImagem({
   }
 
   return (
-    <div className="editor-texto">
-      <div className="editor-texto__barra">
-        <p className="texto-suave editor-texto__dica">
-          Digite /imagem para buscar ou /imagem/etiqueta/nome para filtrar.
-        </p>
-        <button
-          className="botao--pequeno"
-          type="button"
-          disabled={desabilitado}
-          onClick={() => setMostrarSeletor(true)}
-        >
-          Inserir imagem
-        </button>
-      </div>
-      <label className="campo">
-        <span>{rotulo}</span>
-        <textarea
-          ref={areaTexto}
-          id={id}
-          value={valor}
-          rows={linhas}
-          disabled={desabilitado}
-          placeholder={placeholder}
-          onChange={(evento) => {
-            posicaoCursor.current = evento.target.selectionStart;
-            onChange(evento.target.value);
-            atualizarComando(evento.target);
-          }}
-          onKeyDown={aoTeclar}
-          onKeyUp={(evento) => atualizarComando(evento.currentTarget)}
-          onClick={(evento) => atualizarComando(evento.currentTarget)}
-          onBlur={() => setComando(null)}
-        />
-      </label>
-      <DicaMarkdown />
-
-      {comandoAtivo && (
-        <div className="editor-texto__comando" role="listbox" aria-label="Imagens do comando /imagem">
-          {erroImagens ? (
-            <div className="mensagem-erro" role="alert">
-              <p>Não foi possível carregar as imagens: {erroImagens}</p>
-              <button
-                className="botao--pequeno"
-                type="button"
-                onClick={() => {
-                  setImagens(null);
-                  setTentativaImagens((valorAtual) => valorAtual + 1);
-                }}
-              >
-                Tentar novamente
-              </button>
-            </div>
-          ) : resultadosComando.length === 0 ? (
-            <p className="estado-vazio" role="status">
-              {imagens === null ? 'Carregando imagens...' : 'Nenhuma imagem encontrada.'}
+    <CampoMarkdown
+      valor={valor}
+      rotulo={rotulo}
+      nome={nome}
+      id={id}
+      dica="Digite /imagem para buscar ou /imagem/etiqueta/nome para filtrar."
+      visualizacao={
+        <>
+          {erroMidias && (
+            <p className="mensagem-erro" role="alert">
+              Não foi possível carregar as imagens do texto: {erroMidias}
             </p>
-          ) : (
-            <ul className="editor-texto__comando-lista">
-              {resultadosComando.map((imagem, indice) => (
-                <li key={imagem.id}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={indice === indiceAtivo}
-                    className={indice === indiceAtivo ? 'editor-texto__comando-item--ativo' : undefined}
-                    onMouseDown={(evento) => evento.preventDefault()}
-                    onClick={() => inserirImagem(imagem)}
-                  >
-                    {miniaturas[imagem.id]
-                      ? <img className="editor-texto__comando-miniatura" src={miniaturas[imagem.id] ?? ''} alt="" />
-                      : <span className="editor-texto__comando-miniatura editor-texto__comando-miniatura--vazia" aria-hidden="true" />}
-                    <span className="editor-texto__comando-nome">{imagem.nome}</span>
-                    <span className="editor-texto__comando-etiquetas">{imagem.etiquetas.join(', ')}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
           )}
-        </div>
-      )}
-
-      {mostrarSeletor && (
-        <div className="editor-texto__seletor">
-          <SeletorImagens
-            email={email}
-            papel={papel}
-            onFechar={() => setMostrarSeletor(false)}
-            onSelecionar={(imagem) => {
-              inserirImagem(imagem);
-              setMostrarSeletor(false);
+          {segmentos.map((segmento, indice) =>
+            segmento.tipo === 'texto' ? (
+              <MarkdownTexto className="campo-md__texto-imagem" key={`texto-${indice}`}>
+                {segmento.texto}
+              </MarkdownTexto>
+            ) : (
+              <FiguraImagemTexto
+                key={`imagem-${segmento.indice}`}
+                legenda={segmento.legenda}
+                indice={segmento.indice}
+                urlMidia={urlsMidia[segmento.midiaId]}
+                urlsProntas={urlsProntas}
+                onLegenda={alterarLegenda}
+              />
+            ),
+          )}
+        </>
+      }
+    >
+      {(campo) => (
+        <>
+          <textarea
+            {...campo}
+            ref={areaTexto}
+            value={valor}
+            rows={linhas}
+            disabled={desabilitado}
+            placeholder={placeholder}
+            onChange={(evento) => {
+              posicaoCursor.current = evento.target.selectionStart;
+              onChange(evento.target.value);
+              atualizarComando(evento.target);
             }}
+            onKeyDown={aoTeclar}
+            onKeyUp={(evento) => atualizarComando(evento.currentTarget)}
+            onClick={(evento) => atualizarComando(evento.currentTarget)}
+            onBlur={() => setComando(null)}
           />
-        </div>
+          {comandoAtivo && (
+            <div className="editor-texto__comando" role="listbox" aria-label="Imagens do comando /imagem">
+              {erroImagens ? (
+                <div className="mensagem-erro" role="alert">
+                  <p>Não foi possível carregar as imagens: {erroImagens}</p>
+                  <button
+                    className="botao--pequeno"
+                    type="button"
+                    onClick={() => {
+                      setImagens(null);
+                      setTentativaImagens((valorAtual) => valorAtual + 1);
+                    }}
+                  >
+                    Tentar novamente
+                  </button>
+                </div>
+              ) : resultadosComando.length === 0 ? (
+                <p className="estado-vazio" role="status">
+                  {imagens === null ? 'Carregando imagens...' : 'Nenhuma imagem encontrada.'}
+                </p>
+              ) : (
+                <ul className="editor-texto__comando-lista">
+                  {resultadosComando.map((imagem, indice) => (
+                    <li key={imagem.id}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={indice === indiceAtivo}
+                        className={indice === indiceAtivo ? 'editor-texto__comando-item--ativo' : undefined}
+                        onMouseDown={(evento) => evento.preventDefault()}
+                        onClick={() => inserirImagem(imagem)}
+                      >
+                        {miniaturas[imagem.id]
+                          ? <img className="editor-texto__comando-miniatura" src={miniaturas[imagem.id] ?? ''} alt="" />
+                          : <span className="editor-texto__comando-miniatura editor-texto__comando-miniatura--vazia" aria-hidden="true" />}
+                        <span className="editor-texto__comando-nome">{imagem.nome}</span>
+                        <span className="editor-texto__comando-etiquetas">{imagem.etiquetas.join(', ')}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          <button
+            className="botao--pequeno"
+            type="button"
+            disabled={desabilitado}
+            onClick={() => setMostrarSeletor(true)}
+          >
+            Inserir imagem
+          </button>
+          <DicaMarkdown />
+          {mostrarSeletor && (
+            <div className="editor-texto__seletor">
+              <SeletorImagens
+                email={email}
+                papel={papel}
+                onFechar={() => setMostrarSeletor(false)}
+                onSelecionar={(imagem) => {
+                  inserirImagem(imagem);
+                  setMostrarSeletor(false);
+                }}
+              />
+            </div>
+          )}
+        </>
       )}
-
-      {erroMidias && (
-        <p className="mensagem-erro" role="alert">
-          Não foi possível carregar as imagens do texto: {erroMidias}
-        </p>
-      )}
-      <section className="editor-texto__previa" aria-label="Prévia do texto">
-        <span className="sobretitulo">Prévia</span>
-        {segmentos.map((segmento, indice) =>
-          segmento.tipo === 'texto' ? (
-            <MarkdownTexto className="editor-texto__previa-texto" key={`texto-${indice}`}>
-              {segmento.texto}
-            </MarkdownTexto>
-          ) : (
-            <FiguraImagemTexto
-              key={`imagem-${segmento.indice}`}
-              legenda={segmento.legenda}
-              indice={segmento.indice}
-              urlMidia={urlsMidia[segmento.midiaId]}
-              urlsProntas={urlsProntas}
-              onLegenda={alterarLegenda}
-            />
-          ),
-        )}
-        {valor === '' && <p className="texto-suave">A prévia aparece quando houver texto.</p>}
-      </section>
-    </div>
+    </CampoMarkdown>
   );
 }
