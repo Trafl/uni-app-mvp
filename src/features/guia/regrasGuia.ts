@@ -1,10 +1,10 @@
-import { horaCurta } from '../../../supabase/functions/_shared/textosPush';
+import { horaCurta, instanteDaSessao } from '../../../supabase/functions/_shared/textosPush';
 import { normalizar } from '../../shared/paginacaoLista';
-import { instanteDaSessao } from '../notificacoes/sessao';
+import { diaEHora } from '../notificacoes/sessao';
 import type { GuiaSessao } from './guias';
 
-// Regras do guia que não tocam no banco: a lista, o formulário e o estado da
-// chave "Avisar os jogadores desta sessão" (F18.1).
+// Regras do guia que não tocam no banco: a lista, o formulário, o estado da chave
+// "Avisar os jogadores desta sessão" (F18.1) e o lembrete (F18.2).
 
 /** O que o formulário edita. Data e hora vazias valem "sem data" e "sem hora". */
 export type CamposGuia = { titulo: string; data: string; hora: string };
@@ -86,4 +86,49 @@ export function estadoAviso(guia: GuiaSessao, porSalvar: boolean, agora = Date.n
   else if (passou) ajuda = 'Esta sessão já passou.';
   else parada = false;
   return { ligada: false, parada, ajuda, mudou: false };
+}
+
+export const LEMBRETE_MAXIMO = 72;
+
+/** Horas inteiras, de 1 a 72; nulo é valor recusado. */
+export function lerTempoLembrete(digitado: string): number | null {
+  const texto = digitado.trim();
+  const horas = Number(texto);
+  return /^\d+$/.test(texto) && horas >= 1 && horas <= LEMBRETE_MAXIMO ? horas : null;
+}
+
+const emHoras = (horas: number) => (horas === 1 ? '1 hora' : `${horas} horas`);
+
+/** Quando o lembrete sai se o aviso for ligado agora; nulo quando já não dá tempo. */
+export function calcularLembrete(guia: GuiaSessao, agora = Date.now()): string | null {
+  const sessao = sessaoDoGuia(guia);
+  if (!sessao) return null;
+  const em = instanteDaSessao(sessao.data, sessao.hora) - guia.lembrete_horas * 3_600_000;
+  return em > agora ? new Date(em).toISOString() : null;
+}
+
+/** O campo só aparece com data, hora, sessão no futuro e lembrete que ainda não saiu. */
+export function estadoLembrete(guia: GuiaSessao, agora = Date.now()): { campo: boolean; frase: string } {
+  if (!sessaoDoGuia(guia) || sessaoPassou(guia, agora)) return { campo: false, frase: '' };
+  if (guia.lembrete_em) return { campo: false, frase: `O lembrete saiu ${diaEHora(guia.lembrete_em)}.` };
+  // Com o aviso ligado, vale a hora que o banco guardou.
+  const em = guia.aviso_em ? guia.lembrete_sai_em : calcularLembrete(guia, agora);
+  if (!em) return { campo: true, frase: semLembrete(guia) };
+  return {
+    campo: true,
+    frase: `${guia.aviso_em ? 'O lembrete sai' : 'Com o aviso ligado, o lembrete sai'} ${diaEHora(em)}.`,
+  };
+}
+
+function semLembrete(guia: GuiaSessao): string {
+  return `Sem lembrete: a sessão começa em menos de ${emHoras(guia.lembrete_horas)}.`;
+}
+
+/** A linha do lembrete na confirmação do aviso. */
+export function lembreteNaConfirmacao(guia: GuiaSessao, agora = Date.now()): string {
+  if (guia.lembrete_em) return `O lembrete saiu ${diaEHora(guia.lembrete_em)}.`;
+  const em = calcularLembrete(guia, agora);
+  return em
+    ? `Lembrete automático: ${diaEHora(em)} (${emHoras(guia.lembrete_horas)} antes).`
+    : semLembrete(guia);
 }

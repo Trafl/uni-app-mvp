@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { avisoDeChat, avisoDeSessao, horaCurta, quandoDaSessao } from '../../../supabase/functions/_shared/textosPush';
+import {
+  avisoDeChat,
+  avisoDeLembrete,
+  avisoDeSessao,
+  hojeEmBrasilia,
+  horaCurta,
+  instanteDaSessao,
+  quandoDaSessao,
+  validadeDoLembrete,
+} from '../../../supabase/functions/_shared/textosPush';
 import { ehAparelhoApple } from './aparelho';
 import { lerDestino } from './destino';
 import { assuntosDoPapel } from './preferencias';
-import { carimbo, hojeEmBrasilia, instanteDaSessao, textoDoCartao } from './sessao';
+import { carimbo, diaEHora, textoDoCartao } from './sessao';
 
 describe('textos das notificações', () => {
   it('escreve a hora curta, com minutos só quando há', () => {
@@ -29,6 +38,34 @@ describe('textos das notificações', () => {
     expect(avisoDeSessao({ ...guia, data: '2026-12-27', hora: '19:00' }, true).corpo).toBe(
       'Nova data: domingo, 27/12, às 19h',
     );
+  });
+
+  it('lembra com "Hoje", "Amanhã" ou o dia, pela data em Brasília', () => {
+    const guia = { titulo: 'A queda da torre', data: '2026-12-26', hora: '20:00:00', conteudo_md: 'segredo' };
+    const titulo = (agora: string, sessao = guia) => avisoDeLembrete(sessao, new Date(agora)).titulo;
+    expect(avisoDeLembrete(guia, new Date('2026-12-26T17:00:00Z'))).toEqual({
+      titulo: 'Hoje às 20h',
+      corpo: 'A queda da torre',
+      assunto: 'lembrete',
+      destino: 'ficha',
+    });
+    // 03h UTC é meia-noite em Brasília.
+    expect(titulo('2026-12-26T03:00:00Z')).toBe('Hoje às 20h');
+    expect(titulo('2026-12-26T02:59:00Z')).toBe('Amanhã às 20h');
+    expect(titulo('2026-12-25T03:00:00Z')).toBe('Amanhã às 20h');
+    expect(titulo('2026-12-25T02:59:00Z')).toBe('Sábado, 26/12, às 20h');
+    // A sessão de madrugada, na virada do ano.
+    const madrugada = { ...guia, data: '2027-01-01', hora: '00:30' };
+    expect(titulo('2027-01-01T02:30:00Z', madrugada)).toBe('Amanhã às 0h30');
+  });
+
+  it('o lembrete atrasado some quando deixa de valer', () => {
+    const sessao = { titulo: 'Torre', data: '2026-12-26', hora: '20:00' };
+    const validade = (agora: string) => validadeDoLembrete(sessao, new Date(agora));
+    expect(validade('2026-12-26T17:00:00Z')).toBe(6 * 3600);
+    expect(validade('2026-12-26T01:00:00Z')).toBe(2 * 3600);
+    expect(validade('2026-12-24T23:00:00Z')).toBe(48 * 3600);
+    expect(validade('2026-12-26T23:30:00Z')).toBe(0);
   });
 
   it('diz quem mandou a mensagem no chat', () => {
@@ -64,6 +101,7 @@ describe('cartão "Próxima sessão"', () => {
     expect(new Date(instanteDaSessao('2026-12-26', '20:00')).toISOString()).toBe('2026-12-26T23:00:00.000Z');
     expect(carimbo('2026-12-24T21:30:00Z')).toBe('24/12, às 18h30');
     expect(carimbo('2026-12-25T03:00:00Z')).toBe('25/12, às 0h');
+    expect(diaEHora('2026-12-25T02:15:00Z')).toBe('quinta, 24/12, às 23h15');
   });
 });
 
@@ -76,7 +114,7 @@ it('só abre as abas conhecidas', () => {
 
 it('o mestre só configura o chat', () => {
   expect(assuntosDoPapel('mestre').map((a) => a.nome)).toEqual(['Chat']);
-  expect(assuntosDoPapel('jogador').map((a) => a.nome)).toEqual(['Sessão marcada', 'Chat']);
+  expect(assuntosDoPapel('jogador').map((a) => a.nome)).toEqual(['Sessão marcada', 'Lembrete da sessão', 'Chat']);
 });
 
 it('reconhece iPhone e iPad, e não o Mac nem o Android', () => {

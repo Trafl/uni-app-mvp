@@ -41,10 +41,16 @@ export type GuiaSessao = {
   /** A data e a hora que os jogadores receberam por último. */
   aviso_data: string | null;
   aviso_hora: string | null;
+  /** Horas antes da sessão em que o lembrete sai (F18.2). */
+  lembrete_horas: number;
+  /** Quando o lembrete vai sair; nulo é sem lembrete. O banco refaz sozinho. */
+  lembrete_sai_em: string | null;
+  /** Quando o lembrete saiu. */
+  lembrete_em: string | null;
 };
 
 const COLUNAS_GUIA =
-  'id, titulo, data, hora, criado_em, aviso_em, aviso_mudanca_em, aviso_data, aviso_hora';
+  'id, titulo, data, hora, criado_em, aviso_em, aviso_mudanca_em, aviso_data, aviso_hora, lembrete_horas, lembrete_sai_em, lembrete_em';
 
 const SEM_AVISO = { aviso_em: null, aviso_mudanca_em: null, aviso_data: null, aviso_hora: null };
 
@@ -151,6 +157,11 @@ export async function desligarAvisoSessao(guiaId: string): Promise<GuiaSessao> {
   return gravarGuia(guiaId, SEM_AVISO);
 }
 
+/** Vale na hora e refaz o lembrete. Os jogadores não recebem nada. */
+export async function salvarTempoLembrete(guiaId: string, horas: number): Promise<GuiaSessao> {
+  return gravarGuia(guiaId, { lembrete_horas: horas });
+}
+
 export async function buscarGuia(guiaId: string): Promise<GuiaSessao> {
   const { data, error } = await supabase
     .from('guias_sessao')
@@ -177,7 +188,7 @@ export async function apagarGuia(guiaId: string): Promise<void> {
 // F8.2 — duplicar cria uma cópia editável: novo guia com o mesmo conteúdo
 // das seções e dos itens do checklist (IDs novos, sem links copiados —
 // a origem 'guia' é o guia novo e nasce vazia até o próximo salvamento).
-// A data e a hora vão junto; o aviso nasce desligado (F18.1).
+// A data, a hora e o tempo do lembrete vão junto; o aviso nasce desligado (F18.1, F18.2).
 export async function duplicarGuia(guiaId: string): Promise<GuiaSessao> {
   const [guias, secoes] = await Promise.all([buscarGuias(), buscarSecoesGuia(guiaId)]);
   const original = guias.find((g) => g.id === guiaId);
@@ -186,7 +197,12 @@ export async function duplicarGuia(guiaId: string): Promise<GuiaSessao> {
 
   const { data: copia, error } = await supabase
     .from('guias_sessao')
-    .insert({ titulo: `${original.titulo} (cópia)`, data: original.data, hora: original.hora })
+    .insert({
+      titulo: `${original.titulo} (cópia)`,
+      data: original.data,
+      hora: original.hora,
+      lembrete_horas: original.lembrete_horas,
+    })
     .select(COLUNAS_GUIA)
     .single();
   if (error) throw error;

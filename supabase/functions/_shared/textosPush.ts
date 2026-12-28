@@ -1,8 +1,8 @@
-// Textos das notificações (F18.1 e F18.3). Um lugar só: as funções do servidor
-// mandam estes textos, e o Guia do mestre mostra os mesmos na confirmação.
+// Textos das notificações (F18.1 a F18.3) e a conta da hora em Brasília. Um lugar só:
+// as funções do servidor mandam estes textos, e o Guia do mestre mostra os mesmos.
 // Sem importações, para servir ao Deno e ao app.
 
-export type AssuntoPush = 'chat' | 'sessao';
+export type AssuntoPush = 'chat' | 'sessao' | 'lembrete';
 
 /** O que o service worker (public/push-sw.js) lê. */
 export type AvisoPush = {
@@ -13,6 +13,21 @@ export type AvisoPush = {
   /** Aba que o toque abre. */
   destino: 'chat' | 'ficha';
 };
+
+/** O dia de hoje em Brasília, AAAA-MM-DD. */
+export function hojeEmBrasilia(agora = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(agora);
+}
+
+/** Brasília é UTC-3 o ano todo: não há horário de verão desde 2019. */
+export function instanteDaSessao(data: string, hora: string): number {
+  return Date.parse(`${data}T${hora.slice(0, 5)}:00-03:00`);
+}
 
 const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
@@ -40,6 +55,31 @@ export function avisoDeSessao(
     assunto: 'sessao',
     destino: 'ficha',
   };
+}
+
+type SessaoMarcada = { titulo: string; data: string; hora: string };
+
+const UM_DIA = 24 * 3_600_000;
+
+function ehAmanha(data: string, agora: Date): boolean {
+  return data === hojeEmBrasilia(new Date(agora.getTime() + UM_DIA));
+}
+
+/** "Hoje às 20h", "Amanhã às 20h" ou o dia por extenso, com o título do guia embaixo (F18.2). */
+export function avisoDeLembrete(sessao: SessaoMarcada, agora = new Date()): AvisoPush {
+  let quando = quandoDaSessao(sessao.data, sessao.hora);
+  if (sessao.data === hojeEmBrasilia(agora)) quando = `Hoje às ${horaCurta(sessao.hora)}`;
+  else if (ehAmanha(sessao.data, agora)) quando = `Amanhã às ${horaCurta(sessao.hora)}`;
+  return { titulo: quando, corpo: sessao.titulo, assunto: 'lembrete', destino: 'ficha' };
+}
+
+/**
+ * Por quantos segundos o lembrete ainda serve a um aparelho desligado: até a sessão
+ * começar. O que diz "Amanhã" vale só até a meia-noite, quando passaria a mentir.
+ */
+export function validadeDoLembrete(sessao: SessaoMarcada, agora = new Date()): number {
+  const limite = instanteDaSessao(sessao.data, ehAmanha(sessao.data, agora) ? '00:00' : sessao.hora);
+  return Math.max(0, Math.floor((limite - agora.getTime()) / 1000));
 }
 
 export function avisoDeChat(autor: { mestre: boolean; nome: string | null }): AvisoPush {

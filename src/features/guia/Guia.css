@@ -120,6 +120,37 @@
   color: var(--sucesso-claro);
 }
 
+.aviso-sessao .aviso-sessao__lembrete {
+  color: var(--texto-suave);
+}
+
+/* O tempo do lembrete (F18.2): um campo curto, com o resultado escrito embaixo. */
+.aviso-sessao__tempo {
+  display: grid;
+  gap: var(--espaco-1);
+  justify-items: start;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borda);
+}
+
+.aviso-sessao__horas input {
+  width: 7.5rem;
+  min-height: var(--alvo-toque);
+}
+
+.aviso-sessao__horas [aria-invalid='true'] {
+  border-color: var(--erro);
+}
+
+.aviso-sessao .aviso-sessao__erro {
+  color: var(--erro-claro);
+}
+
+.aviso-sessao .aviso-sessao__salvo {
+  color: var(--sucesso-claro);
+}
+
 .aviso-sessao__mudou {
   display: grid;
   gap: var(--espaco-2);

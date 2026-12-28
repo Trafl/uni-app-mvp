@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { GuiaSessao } from './guias';
 import {
+  calcularLembrete,
   camposDoGuia,
   camposMudaram,
   conferirCampos,
   dataNaLista,
   estadoAviso,
+  estadoLembrete,
   filtrarGuias,
+  lembreteNaConfirmacao,
+  lerTempoLembrete,
   ordenarGuias,
 } from './regrasGuia';
 
@@ -20,6 +24,9 @@ const guia = (mudancas: Partial<GuiaSessao> = {}): GuiaSessao => ({
   aviso_mudanca_em: null,
   aviso_data: null,
   aviso_hora: null,
+  lembrete_horas: 6,
+  lembrete_sai_em: null,
+  lembrete_em: null,
   ...mudancas,
 });
 const ANTES = Date.parse('2026-12-24T21:30:00Z');
@@ -84,5 +91,52 @@ describe('chave de avisar os jogadores', () => {
       parada: true,
       mudou: false,
     });
+  });
+});
+
+describe('lembrete antes da sessão', () => {
+  it('aceita horas inteiras de 1 a 72', () => {
+    expect(['1', ' 6 ', '72', '06'].map(lerTempoLembrete)).toEqual([1, 6, 72, 6]);
+    for (const recusado of ['', '0', '73', '6.5', '6,5', '-1', '1e1', 'seis']) {
+      expect(lerTempoLembrete(recusado), recusado).toBeNull();
+    }
+  });
+
+  it('conta as horas em Brasília, inclusive na virada do dia', () => {
+    expect(calcularLembrete(guia(), ANTES)).toBe('2026-12-26T17:00:00.000Z');
+    const madrugada = guia({ data: '2027-01-01', hora: '01:00' });
+    expect(calcularLembrete(madrugada, ANTES)).toBe('2026-12-31T22:00:00.000Z');
+    expect(estadoLembrete(madrugada, ANTES).frase).toBe('Com o aviso ligado, o lembrete sai quinta, 31/12, às 19h.');
+    // Na hora exata já não dá tempo.
+    expect(calcularLembrete(guia(), Date.parse('2026-12-26T17:00:00Z'))).toBeNull();
+    expect(calcularLembrete(guia({ hora: null }), ANTES)).toBeNull();
+  });
+
+  it('só mostra o campo com data, hora e sessão no futuro', () => {
+    expect(estadoLembrete(guia({ data: null, hora: null }), ANTES)).toEqual({ campo: false, frase: '' });
+    expect(estadoLembrete(guia({ hora: null }), ANTES).campo).toBe(false);
+    expect(estadoLembrete(guia({ ...AVISADO, lembrete_em: '2026-12-26T17:00:00Z' }), DEPOIS)).toEqual({ campo: false, frase: '' });
+    expect(estadoLembrete(guia(), ANTES).campo).toBe(true);
+  });
+
+  it('diz quando sai, que não há tempo ou que já saiu', () => {
+    const marcado = guia({ ...AVISADO, lembrete_sai_em: '2026-12-26T17:00:00+00:00' });
+    expect(estadoLembrete(marcado, ANTES)).toEqual({ campo: true, frase: 'O lembrete sai sábado, 26/12, às 14h.' });
+    expect(estadoLembrete(guia(AVISADO), ANTES).frase).toBe('Sem lembrete: a sessão começa em menos de 6 horas.');
+    const naUltimaHora = Date.parse('2026-12-26T22:30:00Z');
+    expect(estadoLembrete(guia({ lembrete_horas: 1 }), naUltimaHora).frase).toBe(
+      'Sem lembrete: a sessão começa em menos de 1 hora.',
+    );
+    expect(estadoLembrete({ ...marcado, lembrete_em: '2026-12-26T17:15:02.123+00:00' }, naUltimaHora)).toEqual({
+      campo: false,
+      frase: 'O lembrete saiu sábado, 26/12, às 14h15.',
+    });
+  });
+
+  it('aparece na confirmação do aviso', () => {
+    expect(lembreteNaConfirmacao(guia(), ANTES)).toBe('Lembrete automático: sábado, 26/12, às 14h (6 horas antes).');
+    expect(lembreteNaConfirmacao(guia({ lembrete_horas: 72 }), ANTES)).toBe(
+      'Sem lembrete: a sessão começa em menos de 72 horas.',
+    );
   });
 });

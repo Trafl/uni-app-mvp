@@ -31,6 +31,6 @@ servirEnvio(async (req, { clienteUsuario, clienteAdmin }) => {
     );
   }
 
-  const enviadas = await enviarAviso(clienteAdmin, aparelhos, avisoDeSessao(data[0], mudanca));
+  const { enviadas } = await enviarAviso(clienteAdmin, aparelhos, avisoDeSessao(data[0], mudanca));
   return respostaJson({ enviadas }, 200);
 });

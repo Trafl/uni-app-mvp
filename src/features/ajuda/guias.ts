@@ -43,7 +43,7 @@ export const GUIA_ABAS = {
     'cenas, NPCs, lore, itens e checklist. Um guia por sessão; use ' +
     '"Duplicar" para reaproveitar um modelo. A data é opcional. Com data e ' +
     'hora salvas, "Avisar os jogadores desta sessão" manda só o título, a ' +
-    'data e a hora.',
+    'data e a hora, e um lembrete sai antes da sessão, no tempo que você escolher.',
   sistema:
     'PDFs do sistema de jogo e links de atalhos ficam aqui — o jogador ' +
     'só lê, quem envia e organiza é o mestre. Em Notificações, ligue os ' +

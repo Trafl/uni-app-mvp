@@ -46,6 +46,7 @@ import './Guia.css';
 // F8.1 — guia da aventura (só mestre): um guia por sessão, seções editáveis
 // com links '/' e checklist marcável. Jogador não vê nada (RLS).
 // F18.1 — data e hora opcionais, e o aviso da sessão aos jogadores.
+// F18.2 — o lembrete automático, no tempo que o mestre escolher.
 
 const CAMPOS_VAZIOS: CamposGuia = { titulo: '', data: '', hora: '' };
 
@@ -442,7 +443,9 @@ function DetalheGuia({
       >
         <p>O guia "{guia.titulo}" e as seções dele são apagados.</p>
         {avisoValendo && (
-          <p className="dialogo__aviso">A sessão sai de "Próxima sessão" na Ficha dos jogadores.</p>
+          <p className="dialogo__aviso">
+            A sessão sai de "Próxima sessão" na Ficha dos jogadores, e o lembrete é cancelado.
+          </p>
         )}
       </DialogoConfirmacao>
 
