@@ -116,6 +116,17 @@
   color: var(--texto-suave);
 }
 
+/* O poder especial do item costuma estar só na descrição: ela fica sempre
+   aberta e com destaque. */
+.item-descricao {
+  margin-top: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--sol-500);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--sol-500) 8%, transparent);
+  overflow-wrap: anywhere;
+}
+
 .aba-itens__titulo {
   display: flex;
   align-items: center;

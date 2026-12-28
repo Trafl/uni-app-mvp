@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../../shared/supabase';
-import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { DescricaoItem } from '../itens/DescricaoItem';
 import { FormularioItem } from '../itens/FormularioItem';
 import { AcoesItemFicha } from '../itens/AcoesItemFicha';
 import { ApagarItemFicha } from '../itens/ApagarItemFicha';
@@ -104,9 +104,7 @@ function ConteudoItem({
           aoMudar={aoMudar ?? (() => {})}
         />
       )}
-      {item.descricao_md.trim() !== '' && (
-        <MarkdownTexto>{item.descricao_md}</MarkdownTexto>
-      )}
+      <DescricaoItem>{item.descricao_md}</DescricaoItem>
     </>
   );
 }
