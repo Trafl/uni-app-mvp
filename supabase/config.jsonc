@@ -480,6 +480,10 @@
   "functions": {
     "validar-upload-imagem": {
       "verify_jwt": false
+    },
+    // Quem chama é o agendador do banco, sem pessoa logada: a função confere a chave dele (F18.2).
+    "notify-lembrete": {
+      "verify_jwt": false
     }
   },
 

@@ -7,10 +7,15 @@ import type { Papel } from '../auth/papel';
 
 export type Preferencias = {
   notificacoes_sessao: boolean;
+  notificacoes_lembrete: boolean;
   notificacoes_chat: boolean;
 };
 
-export const PREFERENCIAS_PADRAO: Preferencias = { notificacoes_sessao: true, notificacoes_chat: true };
+export const PREFERENCIAS_PADRAO: Preferencias = {
+  notificacoes_sessao: true,
+  notificacoes_lembrete: true,
+  notificacoes_chat: true,
+};
 
 type Assunto = { coluna: keyof Preferencias; nome: string; ajuda: string };
 
@@ -18,6 +23,11 @@ const SESSAO: Assunto = {
   coluna: 'notificacoes_sessao',
   nome: 'Sessão marcada',
   ajuda: 'Quando o mestre marca uma sessão ou muda a data.',
+};
+const LEMBRETE: Assunto = {
+  coluna: 'notificacoes_lembrete',
+  nome: 'Lembrete da sessão',
+  ajuda: 'Antes da sessão, no tempo que o mestre escolher.',
 };
 const CHAT: Assunto = {
   coluna: 'notificacoes_chat',
@@ -27,13 +37,13 @@ const CHAT: Assunto = {
 
 /** Os avisos de sessão vão só para os jogadores. */
 export function assuntosDoPapel(papel: Papel): Assunto[] {
-  return papel === 'mestre' ? [CHAT] : [SESSAO, CHAT];
+  return papel === 'mestre' ? [CHAT] : [SESSAO, LEMBRETE, CHAT];
 }
 
 export async function buscarPreferencias(email: string): Promise<Preferencias> {
   const { data, error } = await supabase
     .from('preferencias_usuario')
-    .select('notificacoes_sessao, notificacoes_chat')
+    .select('notificacoes_sessao, notificacoes_lembrete, notificacoes_chat')
     .eq('email', email)
     .maybeSingle();
   if (error) throw error;

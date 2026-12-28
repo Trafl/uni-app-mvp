@@ -14,6 +14,6 @@ servirEnvio(async (_req, { email, clienteAdmin }) => {
   // Conta fora de usuarios_autorizados.
   if (!autor.data?.[0]) return respostaJson({ erro: 'Não autorizado.' }, 403);
 
-  const enviadas = await enviarAviso(clienteAdmin, aparelhos, avisoDeChat(autor.data[0]));
+  const { enviadas } = await enviarAviso(clienteAdmin, aparelhos, avisoDeChat(autor.data[0]));
   return respostaJson({ enviadas }, 200);
 });

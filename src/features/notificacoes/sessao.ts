@@ -1,5 +1,5 @@
 import { supabase } from '../../shared/supabase';
-import { horaCurta, quandoDaSessao } from '../../../supabase/functions/_shared/textosPush';
+import { hojeEmBrasilia, horaCurta, quandoDaSessao } from '../../../supabase/functions/_shared/textosPush';
 
 // A sessão marcada, no horário de Brasília (F18.1).
 
@@ -13,33 +13,22 @@ export type Sessao = {
 
 const FUSO = 'America/Sao_Paulo';
 
-/** O dia de hoje em Brasília, AAAA-MM-DD. */
-export function hojeEmBrasilia(agora = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: FUSO,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(agora);
-}
-
-/** Brasília é UTC-3 o ano todo: não há horário de verão desde 2019. */
-export function instanteDaSessao(data: string, hora: string): number {
-  return Date.parse(`${data}T${hora}:00-03:00`);
-}
-
 /** "24/12, às 18h30", para dizer quando os jogadores foram avisados. */
 export function carimbo(iso: string): string {
-  const partes = new Intl.DateTimeFormat('pt-BR', {
+  return diaEHora(iso).replace(/^[^,]*, /, '');
+}
+
+/** "sábado, 26/12, às 14h", no meio da frase: quando o lembrete sai ou saiu (F18.2). */
+export function diaEHora(iso: string): string {
+  const quando = new Date(iso);
+  const hora = new Intl.DateTimeFormat('pt-BR', {
     timeZone: FUSO,
-    day: '2-digit',
-    month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-  }).formatToParts(new Date(iso));
-  const parte = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? '';
-  return `${parte('day')}/${parte('month')}, às ${horaCurta(`${parte('hour')}:${parte('minute')}`)}`;
+  }).format(quando);
+  const texto = quandoDaSessao(hojeEmBrasilia(quando), hora);
+  return texto.charAt(0).toLowerCase() + texto.slice(1);
 }
 
 /** O texto do cartão; nulo quando o dia da sessão já acabou. */

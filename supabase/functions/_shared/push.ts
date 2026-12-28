@@ -3,7 +3,7 @@ import webpush from 'npm:web-push@3.6.7';
 import type { AssuntoPush, AvisoPush } from './textosPush.ts';
 
 // O que as funções de envio têm em comum (F18.1): quem chamou, quem recebe e o
-// envio. Cada assunto tem a sua função (notify-chat, notify-sessao).
+// envio. Cada assunto tem a sua função: notify-chat, notify-sessao e notify-lembrete.
 
 const CABECALHOS_CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -34,6 +34,15 @@ export type Chamada = {
   clienteAdmin: SupabaseClient;
 };
 
+/** Nulo quando o envio está pronto; senão, a resposta de erro. */
+function prepararEnvio(): Response | null {
+  if (!VAPID_PUBLICA || !VAPID_PRIVADA) {
+    return respostaJson({ erro: 'As notificações ainda não foram configuradas no servidor.' }, 500);
+  }
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLICA, VAPID_PRIVADA);
+  return null;
+}
+
 /** Trata CORS, método, login e configuração antes de chamar a função do assunto. */
 export function servirEnvio(tratar: (req: Request, chamada: Chamada) => Promise<Response>): void {
   Deno.serve(async (req) => {
@@ -49,11 +58,26 @@ export function servirEnvio(tratar: (req: Request, chamada: Chamada) => Promise<
     const email = data.user?.email?.toLowerCase();
     if (error || !email) return respostaJson({ erro: 'Não autorizado.' }, 401);
 
-    if (!VAPID_PUBLICA || !VAPID_PRIVADA) {
-      return respostaJson({ erro: 'As notificações ainda não foram configuradas no servidor.' }, 500);
-    }
-    webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLICA, VAPID_PRIVADA);
-    return tratar(req, { email, clienteUsuario, clienteAdmin: createClient(SUPABASE_URL, SERVICE_KEY) });
+    return (
+      prepararEnvio() ??
+      tratar(req, { email, clienteUsuario, clienteAdmin: createClient(SUPABASE_URL, SERVICE_KEY) })
+    );
+  });
+}
+
+/**
+ * Para o agendador do banco (F18.2), que não tem pessoa logada. A função que trata o
+ * pedido precisa conferir a chave antes de qualquer outra coisa.
+ */
+export function servirAgendador(
+  cabecalho: string,
+  tratar: (chave: string, clienteAdmin: SupabaseClient) => Promise<Response>,
+): void {
+  Deno.serve(async (req) => {
+    if (req.method !== 'POST') return respostaJson({ erro: 'Método não permitido.' }, 405);
+    const chave = req.headers.get(cabecalho);
+    if (!chave) return respostaJson({ erro: 'Não autorizado.' }, 401);
+    return prepararEnvio() ?? tratar(chave, createClient(SUPABASE_URL, SERVICE_KEY));
   });
 }
 
@@ -72,12 +96,19 @@ export async function buscarAparelhos(
   return error ? null : (data ?? []);
 }
 
-/** Envia a todos ao mesmo tempo e apaga as inscrições vencidas. Devolve quantas saíram. */
+/** Um serviço de push que não responde não pode prender os outros aparelhos. */
+const ESPERA_MS = 15_000;
+
+/**
+ * Envia a todos ao mesmo tempo e apaga as inscrições vencidas. `falhas` não conta as
+ * vencidas. `validade`: segundos que o aviso espera por um aparelho desligado.
+ */
 export async function enviarAviso(
   clienteAdmin: SupabaseClient,
   aparelhos: Aparelho[],
   aviso: AvisoPush,
-): Promise<number> {
+  validade?: number,
+): Promise<{ enviadas: number; falhas: number }> {
   const conteudo = JSON.stringify(aviso);
   const expiradas: string[] = [];
   const resultados = await Promise.all(
@@ -89,6 +120,7 @@ export async function enviarAviso(
             keys: { p256dh: aparelho.chave_p256dh, auth: aparelho.chave_auth },
           },
           conteudo,
+          { timeout: ESPERA_MS, ...(validade === undefined ? {} : { TTL: validade }) },
         );
         return true;
       } catch (erro) {
@@ -102,5 +134,6 @@ export async function enviarAviso(
   if (expiradas.length > 0) {
     await clienteAdmin.from('inscricoes_push').delete().in('id', expiradas);
   }
-  return resultados.filter(Boolean).length;
+  const enviadas = resultados.filter(Boolean).length;
+  return { enviadas, falhas: resultados.length - enviadas - expiradas.length };
 }

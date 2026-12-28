@@ -273,14 +273,14 @@ isOneToOne: false
                   ]
                 },"guias_sessao": {
                   Row: {
-                    "aviso_data": string | null,"aviso_em": string | null,"aviso_hora": string | null,"aviso_mudanca_em": string | null,"conteudo_md": string,"criado_em": string,"data": string | null,"hora": string | null,"id": string,"titulo": string
+                    "aviso_data": string | null,"aviso_em": string | null,"aviso_hora": string | null,"aviso_mudanca_em": string | null,"conteudo_md": string,"criado_em": string,"data": string | null,"hora": string | null,"id": string,"lembrete_em": string | null,"lembrete_horas": number,"lembrete_sai_em": string | null,"titulo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "aviso_data"?: string | null,"aviso_em"?: string | null,"aviso_hora"?: string | null,"aviso_mudanca_em"?: string | null,"conteudo_md"?: string,"criado_em"?: string,"data"?: string | null,"hora"?: string | null,"id"?: string,"titulo": string
+                    "aviso_data"?: string | null,"aviso_em"?: string | null,"aviso_hora"?: string | null,"aviso_mudanca_em"?: string | null,"conteudo_md"?: string,"criado_em"?: string,"data"?: string | null,"hora"?: string | null,"id"?: string,"lembrete_em"?: string | null,"lembrete_horas"?: number,"lembrete_sai_em"?: string | null,"titulo": string
                   }
                   Update: {
-                    "aviso_data"?: string | null,"aviso_em"?: string | null,"aviso_hora"?: string | null,"aviso_mudanca_em"?: string | null,"conteudo_md"?: string,"criado_em"?: string,"data"?: string | null,"hora"?: string | null,"id"?: string,"titulo"?: string
+                    "aviso_data"?: string | null,"aviso_em"?: string | null,"aviso_hora"?: string | null,"aviso_mudanca_em"?: string | null,"conteudo_md"?: string,"criado_em"?: string,"data"?: string | null,"hora"?: string | null,"id"?: string,"lembrete_em"?: string | null,"lembrete_horas"?: number,"lembrete_sai_em"?: string | null,"titulo"?: string
                   }
                   Relationships: [
                     
@@ -637,14 +637,14 @@ isOneToOne: false
                   ]
                 },"preferencias_usuario": {
                   Row: {
-                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean,"notificacoes_sessao": boolean
+                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean,"notificacoes_lembrete": boolean,"notificacoes_sessao": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_sessao"?: boolean
+                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_lembrete"?: boolean,"notificacoes_sessao"?: boolean
                   }
                   Update: {
-                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_sessao"?: boolean
+                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_lembrete"?: boolean,"notificacoes_sessao"?: boolean
                   }
                   Relationships: [
                     {
@@ -786,6 +786,9 @@ isOneToOne: false
 "destinatarios_push":
 { Args: { "p_assunto": string,"p_remetente"?: string }; Returns: { "chave_auth": string,"chave_p256dh": string,"endpoint": string,"id": string }[]
                            },
+"devolver_lembrete":
+{ Args: { "p_guia": string,"p_reservado_em": string }; Returns: undefined
+                           },
 "devolver_item":
 { Args: { "p_item": string }; Returns: undefined
                            },
@@ -821,6 +824,12 @@ isOneToOne: false
                            },
 "proxima_sessao":
 { Args: Record<PropertyKey, never>; Returns: { "data": string,"hora": string,"titulo": string }[]
+                           },
+"disparar_lembretes":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"reservar_lembretes":
+{ Args: { "p_chave": string }; Returns: { "data": string,"hora": string,"id": string,"lembrete_em": string,"titulo": string }[]
                            },
 "registrar_aviso_sessao":
 { Args: { "p_data": string,"p_guia": string,"p_hora": string,"p_mudanca": boolean,"p_titulo": string }; Returns: { "data": string,"hora": string,"titulo": string }[]

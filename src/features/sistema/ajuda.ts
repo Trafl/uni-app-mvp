@@ -43,6 +43,8 @@ Um guia por sessão, com data e hora opcionais e seções prontas: sinopse, obje
 
 Com a data e a hora salvas, **Avisar os jogadores desta sessão** manda uma notificação e mostra a sessão no cartão **Próxima sessão** da Ficha deles. Vão só o título, a data e a hora, e você confere o texto antes de enviar. Se a data mudar depois, o cartão muda sozinho; a notificação nova só sai em **Avisar a mudança**.
 
+Em **Lembrete (horas antes da sessão)**, escolha de 1 a 72 horas; o campo começa em 6 e vale ao sair dele, sem o botão Salvar. A frase embaixo diz quando o lembrete sai. Ele vai uma vez só, com o aviso ligado, e é refeito se a data, a hora ou o tempo mudar. Se a sessão começar antes disso, não há lembrete.
+
 ### Sistema
 Envie PDFs do sistema (até 15 MB) e cadastre atalhos de referência com link e ordem. Todo usuário autenticado abre os PDFs e vê os atalhos; só você envia e edita. Em **Notificações**, ligue o recebimento neste aparelho e escolha se quer os avisos do Chat.
 
@@ -78,7 +80,7 @@ Documentos da lore que o mestre liberou para a sua ficha, sempre com o conteúdo
 Crie itens, reivindique um item pelo código e veja os ativos e inativos, com busca. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido. **Apagar** devolve o item ao armazém do mestre; para pegar de volta, use o ID que aparece na confirmação.
 
 ### Sistema
-PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Notificações**, ligue o recebimento neste aparelho e escolha os assuntos: **Sessão marcada** e **Chat**. No iPhone, é preciso pôr o app na Tela de Início. Em **Aparência**, escolha a era Medieval (castelo) ou Cósmica (planeta) e o modo sóbrio, que tira o céu, as ilustrações e os brilhos.
+PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Notificações**, ligue o recebimento neste aparelho e escolha os assuntos: **Sessão marcada**, **Lembrete da sessão** (chega antes da sessão, no tempo que o mestre escolher) e **Chat**. No iPhone, é preciso pôr o app na Tela de Início. Em **Aparência**, escolha a era Medieval (castelo) ou Cósmica (planeta) e o modo sóbrio, que tira o céu, as ilustrações e os brilhos.
 
 ### Biblioteca de imagens
 Suas imagens e as compartilhadas. Use ao editar textos, conhecimentos e anotações.

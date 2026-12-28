@@ -10,8 +10,8 @@ import {
 } from './supabaseLocal';
 import { irPara } from './navegacao';
 
-// F18.1 — aviso de sessão marcada, cartão "Próxima sessão", Sistema >
-// Notificações e o toque no aviso. O envio de verdade só dá para conferir no
+// F18.1 e F18.2 — aviso de sessão marcada, lembrete, cartão "Próxima sessão",
+// Sistema > Notificações e o toque no aviso. O envio de verdade só dá para conferir no
 // aparelho: aqui a função notify-sessao é trocada por uma que faz a mesma chamada
 // ao banco, com o login de quem pediu, e não envia nada.
 
@@ -218,6 +218,93 @@ test('o mestre marca, avisa, muda e desliga a sessão; o jogador vê só o cart�
   }
 });
 
+test('o mestre escolhe o tempo do lembrete, que é refeito quando a sessão muda', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const [guia] = await rest('guias_sessao?select=id', 'POST', { titulo: TITULO, data: '2030-12-28', hora: '20:00' });
+  const guardado = async () => (await rest(`guias_sessao?id=eq.${guia.id}`, 'GET'))[0];
+  const pagina = await preparar(browser, MESTRE);
+  const detalhe = pagina.locator('.guia-detalhe');
+  const campo = detalhe.getByLabel('Lembrete (horas antes da sessão)');
+  const frase = detalhe.locator('.aviso-sessao__lembrete');
+  const abrir = async () => {
+    await pagina.goto('/');
+    await irPara(pagina, 'Guia');
+    await pagina.locator('.guia-item', { hasText: TITULO }).click();
+  };
+  try {
+    await abrir();
+    await expect(campo).toHaveValue('6');
+    await expect(frase).toHaveText('Com o aviso ligado, o lembrete sai sábado, 28/12, às 14h.');
+
+    // Fora do limite, ou pela metade, não guarda.
+    for (const recusado of ['0', '73', '6.5', '']) {
+      await campo.fill(recusado);
+      await campo.blur();
+      await expect(detalhe.getByRole('alert')).toHaveText('Digite um número inteiro de 1 a 72.');
+    }
+    expect((await guardado()).lembrete_horas).toBe(6);
+
+    // Vale ao sair do campo, sem o Salvar, e passa para o dia anterior.
+    await campo.fill('24');
+    await campo.blur();
+    await expect(detalhe.getByText('Lembrete salvo.')).toBeVisible();
+    await expect(detalhe.getByRole('alert')).toHaveCount(0);
+    await expect(frase).toHaveText('Com o aviso ligado, o lembrete sai sexta, 27/12, às 20h.');
+    expect((await guardado()).lembrete_horas).toBe(24);
+
+    // A confirmação do aviso diz quando ele sai.
+    const chave = detalhe.getByRole('switch', { name: 'Avisar os jogadores desta sessão' });
+    const dialogo = pagina.getByRole('dialog');
+    await chave.click();
+    await expect(dialogo).toContainText('Lembrete automático: sexta, 27/12, às 20h (24 horas antes).');
+    await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+
+    // Avisada: o banco marca a hora, e mudar o tempo não pede confirmação.
+    const aviso = { aviso_em: new Date().toISOString(), aviso_data: '2030-12-28', aviso_hora: '20:00' };
+    await rest(`guias_sessao?id=eq.${guia.id}`, 'PATCH', aviso);
+    await abrir();
+    await expect(frase).toHaveText('O lembrete sai sexta, 27/12, às 20h.');
+    await campo.fill('2');
+    await campo.press('Enter');
+    await expect(frase).toHaveText('O lembrete sai sábado, 28/12, às 18h.');
+    await expect(dialogo).toHaveCount(0);
+    expect(await semRolagemLateral(pagina)).toBe(true);
+
+    // A cópia leva o tempo.
+    await pagina.getByRole('button', { name: `Duplicar ${TITULO}`, exact: true }).click();
+    await expect(detalhe.getByRole('heading', { name: `${TITULO} (cópia)` })).toBeVisible();
+    await expect(campo).toHaveValue('2');
+
+    // Depois que sai, a frase toma o lugar do campo; mudar a hora refaz.
+    await rest(`guias_sessao?id=eq.${guia.id}`, 'PATCH', { lembrete_em: '2030-12-28T21:00:00Z' });
+    await pagina.goto('/');
+    await irPara(pagina, 'Guia');
+    await pagina.locator('.guia-item', { hasText: TITULO }).filter({ hasNotText: '(cópia)' }).click();
+    await expect(frase).toHaveText('O lembrete saiu sábado, 28/12, às 18h.');
+    await expect(campo).toHaveCount(0);
+    await detalhe.getByLabel('Hora (opcional)').fill('21:00');
+    await detalhe.getByRole('button', { name: 'Salvar' }).first().click();
+    await expect(frase).toHaveText('O lembrete sai sábado, 28/12, às 19h.');
+    await expect(campo).toHaveValue('2');
+
+    // A sessão perto demais: a tela diz que não há lembrete.
+    const daquiAUmaHora = new Date(Date.now() + 3_600_000 - 3 * 3_600_000).toISOString();
+    await detalhe.getByLabel('Data (opcional)').fill(daquiAUmaHora.slice(0, 10));
+    await detalhe.getByLabel('Hora (opcional)').fill(daquiAUmaHora.slice(11, 16));
+    await detalhe.getByRole('button', { name: 'Salvar' }).first().click();
+    await expect(frase).toHaveText('Sem lembrete: a sessão começa em menos de 2 horas.');
+
+    // Desligar o aviso cancela o lembrete.
+    await chave.click();
+    await expect(dialogo).toContainText('e o lembrete é cancelado');
+    await dialogo.getByRole('button', { name: 'Parar de avisar' }).click();
+    await expect(detalhe).toContainText('Aviso desligado.');
+    expect((await guardado()).lembrete_sai_em).toBeNull();
+  } finally {
+    await pagina.context().close();
+  }
+});
+
 test('Sistema > Notificações: a chave do aparelho e uma por assunto', async ({ browser }) => {
   test.setTimeout(90_000);
   const [doMestre, doJogador] = await Promise.all([MESTRE, JOGADOR].map((email) => preparar(browser, email)));
@@ -251,16 +338,23 @@ test('Sistema > Notificações: a chave do aparelho e uma por assunto', async ({
   try {
     await doJogador.goto('/');
     await abrirSistema(doJogador);
-    await expect(secao(doJogador).getByRole('switch')).toHaveCount(3);
-    for (const nome of ['Sessão marcada', 'Chat']) await expect(chave(doJogador, nome)).toBeChecked();
-    await expect(secao(doJogador)).not.toContainText('Lembrete');
+    await expect(secao(doJogador).getByRole('switch')).toHaveCount(4);
+    for (const nome of ['Sessão marcada', 'Lembrete da sessão', 'Chat']) {
+      await expect(chave(doJogador, nome)).toBeChecked();
+    }
 
     // A escolha vale na hora e continua depois de recarregar.
     await chave(doJogador, 'Sessão marcada').click();
     await expect(secao(doJogador)).toContainText('Preferência salva.');
-    expect(await lerComoJogador('preferencias_usuario?select=notificacoes_sessao,notificacoes_chat')).toEqual([
-      { notificacoes_sessao: false, notificacoes_chat: true },
+    const escolhas = () =>
+      lerComoJogador('preferencias_usuario?select=notificacoes_sessao,notificacoes_lembrete,notificacoes_chat');
+    expect(await escolhas()).toEqual([
+      { notificacoes_sessao: false, notificacoes_lembrete: true, notificacoes_chat: true },
     ]);
+    await chave(doJogador, 'Lembrete da sessão').click();
+    await expect
+      .poll(escolhas)
+      .toEqual([{ notificacoes_sessao: false, notificacoes_lembrete: false, notificacoes_chat: true }]);
 
     // O aparelho: ligar grava a inscrição; desligar tira.
     const aparelho = chave(doJogador, 'Receber notificações neste aparelho');
@@ -278,6 +372,7 @@ test('Sistema > Notificações: a chave do aparelho e uma por assunto', async ({
     await abrirSistema(doJogador);
     await expect(chave(doJogador, 'Sessão marcada')).toBeEnabled();
     await expect(chave(doJogador, 'Sessão marcada')).not.toBeChecked();
+    await expect(chave(doJogador, 'Lembrete da sessão')).not.toBeChecked();
     await expect(chave(doJogador, 'Chat')).toBeChecked();
 
     // A chave do aparelho saiu do Chat.

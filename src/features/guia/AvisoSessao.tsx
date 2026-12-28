@@ -6,7 +6,8 @@ import { avisarSessao } from '../notificacoes/envio';
 import { PopupCelular } from '../notificacoes/PopupCelular';
 import { carimbo } from '../notificacoes/sessao';
 import { buscarGuia, desligarAvisoSessao, type GuiaSessao } from './guias';
-import { estadoAviso, sessaoDoGuia } from './regrasGuia';
+import { LembreteSessao } from './LembreteSessao';
+import { calcularLembrete, estadoAviso, lembreteNaConfirmacao, sessaoDoGuia } from './regrasGuia';
 
 type Props = {
   guia: GuiaSessao;
@@ -40,7 +41,16 @@ export function AvisoSessao({ guia, porSalvar, acabouDeDesligar, onMudou }: Prop
     onMudou(
       {
         ...guia,
-        ...(mudanca ? { aviso_mudanca_em: agora } : { aviso_em: agora, aviso_mudanca_em: null }),
+        // Ligar o aviso marca o lembrete; avisar a mudança não mexe nele, que foi
+        // refeito ao salvar a data nova.
+        ...(mudanca
+          ? { aviso_mudanca_em: agora }
+          : {
+              aviso_em: agora,
+              aviso_mudanca_em: null,
+              lembrete_em: null,
+              lembrete_sai_em: calcularLembrete(guia),
+            }),
         aviso_data: sessao.data,
         aviso_hora: sessao.hora,
       },
@@ -64,10 +74,15 @@ export function AvisoSessao({ guia, porSalvar, acabouDeDesligar, onMudou }: Prop
         ajuda={estado.ajuda}
         ligada={estado.ligada}
         parada={estado.parada}
-        descritaPor={`${id}-situacao`}
+        descritaPor={`${id}-situacao ${id}-lembrete`}
         onMudar={(ligar) => setDialogo(ligar ? 'avisar' : 'desligar')}
       />
       <p id={`${id}-situacao`} role="status" className="aviso-sessao__situacao">{situacao}</p>
+      <LembreteSessao
+        guia={guia}
+        idFrase={`${id}-lembrete`}
+        onMudou={(gravado) => onMudou(gravado, acabouDeDesligar)}
+      />
       {estado.mudou && (
         <div className="aviso-sessao__mudou">
           <p>
@@ -99,6 +114,7 @@ export function AvisoSessao({ guia, porSalvar, acabouDeDesligar, onMudou }: Prop
         <p className="aviso-sessao__nota">
           Vai para os jogadores com "Sessão marcada" ligada. O conteúdo do guia não vai junto.
         </p>
+        <p className="aviso-sessao__nota">{lembreteNaConfirmacao(guia)}</p>
       </DialogoConfirmacao>
       <DialogoPararDeAvisar
         aberto={dialogo === 'desligar'}
@@ -128,7 +144,7 @@ export function DialogoPararDeAvisar({
       onConfirmar={onConfirmar}
       onFechar={onFechar}
     >
-      <p>Ela sai de "Próxima sessão" na Ficha dos jogadores.</p>
+      <p>Ela sai de "Próxima sessão" na Ficha dos jogadores, e o lembrete é cancelado.</p>
       <p className="dialogo__aviso">Os jogadores não recebem aviso de que a sessão saiu.</p>
     </DialogoConfirmacao>
   );

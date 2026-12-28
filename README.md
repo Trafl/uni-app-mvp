@@ -38,6 +38,28 @@ A matriz precisa dos navegadores do Playwright (`npx playwright install
 firefox webkit`) e do Edge instalado. Os E2E usam o Supabase local. As
 suítes de permissão do banco ficam em `supabase/tests/*.sql`.
 
+## Lembrete da sessão (servidor)
+
+O `pg_cron` do banco roda `disparar_lembretes()` a cada 15 minutos. Havendo
+lembrete na hora, ela chama a Edge Function `notify-lembrete` pelo `pg_net`. A
+função é publicada sem conferir o login (`verify_jwt = false`, em
+`supabase/config.jsonc`): quem a protege é uma chave que a migração sorteia e
+guarda no Vault. Uma vez por banco, no SQL Editor, guarde o endereço do projeto
+(em produção, só na publicação final):
+
+```sql
+select vault.create_secret('https://SEU-PROJETO.supabase.co', 'url_do_projeto');
+```
+
+Para ver se está funcionando:
+
+```sql
+-- As rodadas do agendador, e o erro, se faltar o endereço.
+select start_time, status, return_message from cron.job_run_details order by start_time desc limit 10;
+-- O que a função respondeu, nas últimas 6 horas.
+select created, status_code, content, error_msg from net._http_response order by created desc limit 10;
+```
+
 ---
 
 # Manual do jogador
@@ -192,6 +214,8 @@ uso; em **O que avisar**, as chaves valem para todos os seus aparelhos:
 
 - **Sessão marcada:** quando o mestre marca uma sessão ou muda a data.
   Chega só o título, a data e a hora.
+- **Lembrete da sessão:** antes da sessão, no tempo que o mestre escolher.
+  Diz "Hoje às 20h", "Amanhã às 20h" ou o dia, com o título embaixo.
 - **Chat:** mensagem nova no chat da mesa.
 
 Tocar na notificação abre a aba do assunto. No iPhone, ela só chega com o
@@ -399,6 +423,13 @@ enviar. Se a data ou a hora mudar depois, o cartão muda sozinho, e a
 notificação nova só sai em **Avisar a mudança**. Desligar tira a sessão do
 cartão. Em **Sistema > Notificações**, você só tem a chave do Chat: os
 avisos de sessão vão para os jogadores.
+
+**Lembrete (horas antes da sessão)**, no mesmo cartão, é o tempo do lembrete
+automático de cada sessão: horas inteiras, de 1 a 72, começando em 6. Vale ao
+sair do campo, sem o botão Salvar, e a frase embaixo diz quando ele sai. O
+lembrete vai uma vez só, com até 15 minutos de atraso, e só com o aviso
+ligado. Mudar a data, a hora ou o tempo refaz o lembrete, sem mandar nada na
+hora. Se a sessão começar em menos tempo do que o escolhido, não há lembrete.
 
 ## Itens e armazém
 
