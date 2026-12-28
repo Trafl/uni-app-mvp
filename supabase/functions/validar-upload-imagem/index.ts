@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.52.0';
+import { chavePublica as lerChavePublica, chaveSecreta as lerChaveSecreta } from '../_shared/chaves.ts';
 import { criarOuReutilizarMidia } from '../_shared/criarOuReutilizarMidia.ts';
 import {
   DIMENSAO_MAXIMA_MINIATURA,
@@ -78,8 +79,8 @@ async function tratarRequisicao(request: Request): Promise<Response> {
   }
 
   const url = Deno.env.get('SUPABASE_URL');
-  const chavePublica = Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY');
-  const chaveSecreta = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const chavePublica = lerChavePublica((nome) => Deno.env.get(nome));
+  const chaveSecreta = lerChaveSecreta((nome) => Deno.env.get(nome));
   if (!url || !chavePublica || !chaveSecreta) {
     console.error('Variáveis necessárias para validar o upload não estão configuradas.');
     return respostaJson({ error: 'O serviço de upload não está configurado.' }, 500);

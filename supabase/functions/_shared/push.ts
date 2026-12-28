@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.52.0';
 import webpush from 'npm:web-push@3.6.7';
+import { chavePublica, chaveSecreta } from './chaves.ts';
 import type { AssuntoPush, AvisoPush } from './textosPush.ts';
 
 // O que as funções de envio têm em comum (F18.1): quem chamou, quem recebe e o
@@ -12,8 +13,8 @@ const CABECALHOS_CORS = {
 };
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const CHAVE_PUBLICA = chavePublica((nome) => Deno.env.get(nome));
+const CHAVE_SECRETA = chaveSecreta((nome) => Deno.env.get(nome));
 const VAPID_PUBLICA = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
 const VAPID_PRIVADA = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
 const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@localhost';
@@ -30,7 +31,7 @@ export type Chamada = {
   email: string;
   /** Age com as permissões de quem chamou. */
   clienteUsuario: SupabaseClient;
-  /** service_role: lê os aparelhos de todos. Nunca devolva ao app o que vier daqui. */
+  /** Passa por cima do RLS: lê os aparelhos de todos. Nunca devolva ao app o que vier daqui. */
   clienteAdmin: SupabaseClient;
 };
 
@@ -51,7 +52,7 @@ export function servirEnvio(tratar: (req: Request, chamada: Chamada) => Promise<
 
     const autorizacao = req.headers.get('Authorization') ?? '';
     if (!autorizacao) return respostaJson({ erro: 'Não autorizado.' }, 401);
-    const clienteUsuario = createClient(SUPABASE_URL, ANON_KEY, {
+    const clienteUsuario = createClient(SUPABASE_URL, CHAVE_PUBLICA, {
       global: { headers: { Authorization: autorizacao } },
     });
     const { data, error } = await clienteUsuario.auth.getUser();
@@ -60,7 +61,7 @@ export function servirEnvio(tratar: (req: Request, chamada: Chamada) => Promise<
 
     return (
       prepararEnvio() ??
-      tratar(req, { email, clienteUsuario, clienteAdmin: createClient(SUPABASE_URL, SERVICE_KEY) })
+      tratar(req, { email, clienteUsuario, clienteAdmin: createClient(SUPABASE_URL, CHAVE_SECRETA) })
     );
   });
 }
@@ -77,7 +78,7 @@ export function servirAgendador(
     if (req.method !== 'POST') return respostaJson({ erro: 'Método não permitido.' }, 405);
     const chave = req.headers.get(cabecalho);
     if (!chave) return respostaJson({ erro: 'Não autorizado.' }, 401);
-    return prepararEnvio() ?? tratar(chave, createClient(SUPABASE_URL, SERVICE_KEY));
+    return prepararEnvio() ?? tratar(chave, createClient(SUPABASE_URL, CHAVE_SECRETA));
   });
 }
 

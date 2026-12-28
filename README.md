@@ -38,6 +38,25 @@ A matriz precisa dos navegadores do Playwright (`npx playwright install
 firefox webkit`) e do Edge instalado. Os E2E usam o Supabase local. As
 suítes de permissão do banco ficam em `supabase/tests/*.sql`.
 
+## Chaves do Supabase
+
+O app leva só a chave publicável (`sb_publishable_...`). As Edge Functions leem as
+chaves novas, que o Supabase entrega em `SUPABASE_PUBLISHABLE_KEYS` e
+`SUPABASE_SECRET_KEYS`; sem elas, valem as antigas (`anon` e `service_role`), que o
+Supabase vai descontinuar no começo de 2027.
+
+Os passos abaixo mexem em produção: só na publicação final, com o projeto local
+completo e validado. Nesta ordem:
+
+1. No painel, em **Settings > API Keys**, crie as chaves novas, se ainda não
+   existirem. As antigas continuam valendo.
+2. Confira na Vercel se `VITE_SUPABASE_PUBLISHABLE_KEY` começa com
+   `sb_publishable_`. Se não, troque e publique o app de novo.
+3. Publique de novo todas as funções.
+4. Teste o login, o envio de uma imagem, o aviso do chat e o de sessão.
+5. Dê alguns dias para os aparelhos pegarem o app novo e só então desative as
+   antigas. Se algo parar, dá para reativar no mesmo lugar.
+
 ## Lembrete da sessão (servidor)
 
 O `pg_cron` do banco roda `disparar_lembretes()` a cada 15 minutos. Havendo
