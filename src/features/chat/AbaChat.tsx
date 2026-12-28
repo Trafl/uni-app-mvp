@@ -3,6 +3,7 @@ import { supabase } from '../../shared/supabase';
 import { IconePixel } from '../../ui/IconePixel';
 import type { Papel } from '../auth/papel';
 import { SeloMorto } from '../fichas/SeloMorto';
+import { avisarMensagemNoChat } from '../notificacoes/envio';
 import { AUTOR_MESTRE, conectarChat, enviarMensagemChat, type ConexaoChat } from './chat';
 import { horaDaMensagem, montarConversa } from './conversa';
 import {
@@ -15,13 +16,6 @@ import {
 } from './historico';
 import { IconeAutor } from './IconeAutor';
 import { buscarIdentidadeChat, type IdentidadeChat } from './identidade';
-import {
-  alternarPush,
-  estadoPush,
-  notificarNovaMensagemChat,
-  pushDisponivel,
-  type EstadoPush,
-} from './push';
 import './Chat.css';
 
 // F9.1/F9.2 — chat da mesa: mensagens ao vivo para todos os conectados,
@@ -39,9 +33,6 @@ export function AbaChat({ email, papel }: { email: string; papel: Papel }) {
   const [texto, setTexto] = useState('');
   const [erro, setErro] = useState('');
   const [conectado, setConectado] = useState(false);
-  const [notificacao, setNotificacao] = useState<EstadoPush | null>(null);
-  const [processandoPush, setProcessandoPush] = useState(false);
-  const [erroPush, setErroPush] = useState('');
   const listaRef = useRef<HTMLUListElement>(null);
 
   // Quem fala neste aparelho: o personagem do jogador, ou o Mestre.
@@ -101,34 +92,6 @@ export function AbaChat({ email, papel }: { email: string; papel: Papel }) {
     };
   }, []);
 
-  // F9.6 — estado inicial do toggle de notificações push.
-  useEffect(() => {
-    if (!pushDisponivel()) return;
-    let ativo = true;
-    void estadoPush().then((estado) => {
-      if (ativo) setNotificacao(estado);
-    });
-    return () => {
-      ativo = false;
-    };
-  }, []);
-
-  const alternarNotificacao = async () => {
-    if (notificacao === null || processandoPush) return;
-    setProcessandoPush(true);
-    setErroPush('');
-    try {
-      const novo = await alternarPush(email, notificacao !== 'ativo');
-      setNotificacao(novo);
-    } catch (e) {
-      setErroPush(
-        e instanceof Error ? e.message : 'Não foi possível alterar as notificações.',
-      );
-    } finally {
-      setProcessandoPush(false);
-    }
-  };
-
   const meus = identidade?.meus ?? SEM_AUTORES;
   const conversa = useMemo(() => montarConversa(mensagens ?? [], meus), [mensagens, meus]);
 
@@ -152,7 +115,7 @@ export function AbaChat({ email, papel }: { email: string; papel: Papel }) {
       const enviada = await enviarMensagemChat(eu, conteudo);
       setTexto('');
       await salvarMensagemChat(enviada, true);
-      void notificarNovaMensagemChat();
+      void avisarMensagemNoChat();
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível enviar a mensagem.');
     }
@@ -264,26 +227,6 @@ export function AbaChat({ email, papel }: { email: string; papel: Papel }) {
           </form>
         )}
       </div>
-      {pushDisponivel() && (
-        <div className="chat-push">
-          <label>
-            <input
-              type="checkbox"
-              checked={notificacao === 'ativo'}
-              disabled={processandoPush || notificacao === 'sem_permissao'}
-              onChange={() => void alternarNotificacao()}
-            />{' '}
-            Receber notificações neste aparelho
-          </label>
-          {notificacao === 'sem_permissao' && (
-            <p className="texto-suave">
-              Notificações bloqueadas pelo navegador — libere nas
-              configurações do site para receber avisos com o app fechado.
-            </p>
-          )}
-          {erroPush && <p role="alert">{erroPush}</p>}
-        </div>
-      )}
     </section>
   );
 }

@@ -41,23 +41,28 @@ export const GUIA_ABAS = {
   guia:
     'O guia da aventura organiza a próxima sessão: sinopse, objetivos, ' +
     'cenas, NPCs, lore, itens e checklist. Um guia por sessão; use ' +
-    '"Duplicar" para reaproveitar um modelo.',
+    '"Duplicar" para reaproveitar um modelo. A data é opcional. Com data e ' +
+    'hora salvas, "Avisar os jogadores desta sessão" manda só o título, a ' +
+    'data e a hora.',
   sistema:
     'PDFs do sistema de jogo e links de atalhos ficam aqui — o jogador ' +
-    'só lê, quem envia e organiza é o mestre. No fim da página está o ' +
+    'só lê, quem envia e organiza é o mestre. Em Notificações, ligue os ' +
+    'avisos neste aparelho. No fim da página está o ' +
     'manual completo de uso do app.',
   chat: 'Conversa em tempo real com os jogadores. Cada um aparece com o nome ' +
     'do personagem, e você, como "Mestre". As mensagens ficam só no seu ' +
     'aparelho, somem depois de 2 dias e não são entregues a quem estava ' +
     'offline. Em outra aba, um aviso mostra a mensagem nova; toque nele para ' +
-    'abrir o Chat. Com o app fechado, só avisa quem ativou as notificações.',
+    'abrir o Chat. Com o app fechado, só avisa quem ligou as ' +
+    'notificações em Sistema.',
   // ---- jogador ----
   'ficha-jogador':
     'Sua ficha de personagem: atributos, passivos, recursos, itens, ' +
     'relações e anotações. Use as sub-abas para navegar entre os blocos. ' +
     'As pílulas dizem de onde veio cada valor a mais ou a menos. ' +
     'Se alguém estiver ligado ao seu personagem, aparece também a sub-aba ' +
-    'Familiares, com o que cada vínculo dá.',
+    'Familiares, com o que cada vínculo dá. Quando o mestre avisa uma ' +
+    'sessão, o cartão "Próxima sessão" aparece no alto.',
   'itens-jogador':
     'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades. ' +
     'A CON de um equipamento só aumenta Vida e Estamina com a marca ligada no efeito. ' +
@@ -78,14 +83,15 @@ export const GUIA_ABAS = {
     'eles os seus personagens antigos. Abra cada um para ver a ficha.',
   'sistema-jogador':
     'PDFs do sistema de jogo e atalhos da campanha. Você só visualiza ' +
-    'e abre — quem organiza é o mestre. No fim da página está o manual ' +
+    'e abre — quem organiza é o mestre. Em Notificações, ligue os avisos ' +
+    'neste aparelho e escolha os assuntos. No fim da página está o manual ' +
     'de uso do app.',
   'chat-jogador':
     'Conversa em tempo real com o mestre e os outros jogadores. Você aparece ' +
     'com o nome do seu personagem. O histórico fica só neste aparelho e some ' +
     'depois de 2 dias. Em outra aba, um aviso mostra a mensagem nova; toque ' +
-    'nele para abrir o Chat. Com o app fechado, só avisa quem ativou as ' +
-    'notificações.',
+    'nele para abrir o Chat. Com o app fechado, só avisa quem ligou as ' +
+    'notificações em Sistema.',
 } as const;
 
 export type ChaveGuiaAba = keyof typeof GUIA_ABAS;

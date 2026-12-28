@@ -132,7 +132,7 @@ export function TelaCadastroJogadores({
       case 'chat':
         return <AbaChat email={email} papel="mestre" />;
       case 'sistema':
-        return <AbaSistema papel="mestre" onSair={onSair} />;
+        return <AbaSistema email={email} papel="mestre" onSair={onSair} />;
       case 'lore':
         return <AbaLoreMestre email={email} />;
       case 'guia':

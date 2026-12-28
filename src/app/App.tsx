@@ -4,6 +4,8 @@ import { useSessao } from '../features/auth/useSessao';
 import { buscarPapel, type Papel } from '../features/auth/papel';
 import { aplicarAparencia, buscarAparencia } from '../features/aparencia/aparencia';
 import { TelaLogin } from '../features/auth/TelaLogin';
+import { atualizarServicoPush } from '../features/notificacoes/aparelho';
+import { consumirDestinoDoEndereco, ouvirToqueNaNotificacao } from '../features/notificacoes/destino';
 import type { ImagemSelecionada } from '../features/imagens/SeletorImagens';
 import { EstadoCarregando } from '../ui/Estado';
 import {
@@ -75,6 +77,10 @@ function destinoPadrao(papel: Papel): Destino {
   return papel === 'jogador' ? 'ficha' : 'fichas';
 }
 
+function destinoDoPapel(destino: Destino, papel: Papel): boolean {
+  return papel === 'jogador' ? isDestinoJogador(destino) : isDestinoMestre(destino);
+}
+
 export function App() {
   const { sessao, carregando } = useSessao();
   const [estado, setEstado] = useState<EstadoPapel>({ status: 'carregando' });
@@ -117,7 +123,10 @@ export function App() {
         }
         lembrarPapel(email, papel);
         setEstado({ status: 'ok', papel });
-        setDestinoAtual(destinoPadrao(papel));
+        // Veio de uma notificação, com o app fechado: abre a aba dela (F18.1).
+        const pedido = consumirDestinoDoEndereco();
+        setDestinoAtual(pedido && destinoDoPapel(pedido, papel) ? pedido : destinoPadrao(papel));
+        void atualizarServicoPush();
       })
       .catch((e: unknown) => {
         // O erro do Supabase (PostgrestError) não é um Error, mas tem message.
@@ -134,11 +143,17 @@ export function App() {
     };
   }, [email]);
 
+  // Toque numa notificação com o app já aberto (F18.1).
+  const papelAtual = estado.status === 'ok' ? estado.papel : null;
   useEffect(() => {
-    if (estado.status === 'ok') {
-      setDestinoAtual(destinoPadrao(estado.papel));
-    }
-  }, [estado]);
+    if (!papelAtual) return;
+    return ouvirToqueNaNotificacao((destino) => {
+      if (!destinoDoPapel(destino, papelAtual)) return;
+      setMostrarSeletorImagens(false);
+      setDestinoAtual(destino);
+      window.scrollTo(0, 0);
+    });
+  }, [papelAtual]);
 
   function handleNavegar(destino: Destino) {
     setDestinoAtual(destino);

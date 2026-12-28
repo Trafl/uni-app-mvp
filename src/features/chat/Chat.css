@@ -251,7 +251,7 @@
   background: color-mix(in srgb, var(--noite-950) 82%, transparent);
 }
 
-/* ---------- campo de escrever e notificações ---------- */
+/* ---------- campo de escrever ---------- */
 
 .chat-form {
   display: flex;
@@ -270,16 +270,6 @@
 
 .chat-form button {
   min-height: var(--alvo-toque);
-}
-
-.chat-push {
-  flex: none;
-  margin-top: 10px;
-  font-size: 0.9em;
-}
-
-.chat-push p {
-  margin: 4px 0 0;
 }
 
 /* ---------- aviso de mensagem nova, em outra aba ---------- */

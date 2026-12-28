@@ -1,0 +1,106 @@
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.52.0';
+import webpush from 'npm:web-push@3.6.7';
+import type { AssuntoPush, AvisoPush } from './textosPush.ts';
+
+// O que as funções de envio têm em comum (F18.1): quem chamou, quem recebe e o
+// envio. Cada assunto tem a sua função (notify-chat, notify-sessao).
+
+const CABECALHOS_CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const VAPID_PUBLICA = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
+const VAPID_PRIVADA = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
+const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@localhost';
+
+export function respostaJson(corpo: Record<string, unknown>, status: number): Response {
+  return new Response(JSON.stringify(corpo), {
+    status,
+    headers: { ...CABECALHOS_CORS, 'Content-Type': 'application/json' },
+  });
+}
+
+export type Chamada = {
+  /** E-mail de quem chamou, tirado do token, e não do corpo do pedido. */
+  email: string;
+  /** Age com as permissões de quem chamou. */
+  clienteUsuario: SupabaseClient;
+  /** service_role: lê os aparelhos de todos. Nunca devolva ao app o que vier daqui. */
+  clienteAdmin: SupabaseClient;
+};
+
+/** Trata CORS, método, login e configuração antes de chamar a função do assunto. */
+export function servirEnvio(tratar: (req: Request, chamada: Chamada) => Promise<Response>): void {
+  Deno.serve(async (req) => {
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: CABECALHOS_CORS });
+    if (req.method !== 'POST') return respostaJson({ erro: 'Método não permitido.' }, 405);
+
+    const autorizacao = req.headers.get('Authorization') ?? '';
+    if (!autorizacao) return respostaJson({ erro: 'Não autorizado.' }, 401);
+    const clienteUsuario = createClient(SUPABASE_URL, ANON_KEY, {
+      global: { headers: { Authorization: autorizacao } },
+    });
+    const { data, error } = await clienteUsuario.auth.getUser();
+    const email = data.user?.email?.toLowerCase();
+    if (error || !email) return respostaJson({ erro: 'Não autorizado.' }, 401);
+
+    if (!VAPID_PUBLICA || !VAPID_PRIVADA) {
+      return respostaJson({ erro: 'As notificações ainda não foram configuradas no servidor.' }, 500);
+    }
+    webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLICA, VAPID_PRIVADA);
+    return tratar(req, { email, clienteUsuario, clienteAdmin: createClient(SUPABASE_URL, SERVICE_KEY) });
+  });
+}
+
+type Aparelho = { id: string; endpoint: string; chave_p256dh: string; chave_auth: string };
+
+/** Os aparelhos de quem deixou o assunto ligado em Sistema > Notificações. Nulo: falhou. */
+export async function buscarAparelhos(
+  clienteAdmin: SupabaseClient,
+  assunto: AssuntoPush,
+  remetente: string | null = null,
+): Promise<Aparelho[] | null> {
+  const { data, error } = await clienteAdmin.rpc('destinatarios_push', {
+    p_assunto: assunto,
+    p_remetente: remetente,
+  });
+  return error ? null : (data ?? []);
+}
+
+/** Envia a todos ao mesmo tempo e apaga as inscrições vencidas. Devolve quantas saíram. */
+export async function enviarAviso(
+  clienteAdmin: SupabaseClient,
+  aparelhos: Aparelho[],
+  aviso: AvisoPush,
+): Promise<number> {
+  const conteudo = JSON.stringify(aviso);
+  const expiradas: string[] = [];
+  const resultados = await Promise.all(
+    aparelhos.map(async (aparelho) => {
+      try {
+        await webpush.sendNotification(
+          {
+            endpoint: aparelho.endpoint,
+            keys: { p256dh: aparelho.chave_p256dh, auth: aparelho.chave_auth },
+          },
+          conteudo,
+        );
+        return true;
+      } catch (erro) {
+        const status = (erro as { statusCode?: number }).statusCode;
+        // 404/410: a inscrição venceu; sai para não tentar de novo.
+        if (status === 404 || status === 410) expiradas.push(aparelho.id);
+        return false;
+      }
+    }),
+  );
+  if (expiradas.length > 0) {
+    await clienteAdmin.from('inscricoes_push').delete().in('id', expiradas);
+  }
+  return resultados.filter(Boolean).length;
+}

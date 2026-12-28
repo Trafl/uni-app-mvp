@@ -1,0 +1,172 @@
+/* Notificações (F18.1). Só tokens. Modelos: design/modelos/notificacoes.html e
+   design/modelos/notificacoes-mestre.html. */
+
+/* ---------- Sistema > Notificações ---------- */
+
+.notificacoes p:empty {
+  display: none;
+}
+
+.notificacoes__legenda {
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+}
+
+.notificacoes__aparelho {
+  display: grid;
+  gap: var(--espaco-2);
+  padding-bottom: var(--espaco-2);
+  border-bottom: 1px solid var(--borda);
+}
+
+.notificacoes__estado,
+.notificacoes__erro {
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+}
+
+.notificacoes__estado--certo {
+  color: var(--sucesso-claro);
+}
+
+.notificacoes__estado--aviso {
+  color: var(--aviso-claro);
+}
+
+.notificacoes__erro {
+  color: var(--erro-claro);
+}
+
+.notificacoes__passos {
+  padding: 10px var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: color-mix(in srgb, var(--noite-950) 45%, transparent);
+  line-height: 1.5;
+}
+
+.notificacoes__passos ol {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0;
+  padding-left: 22px;
+}
+
+.notificacoes__subtitulo {
+  margin: 10px 0 2px;
+  color: var(--sol-300);
+  font: 600 1rem/1.3 var(--fonte-texto);
+}
+
+.notificacoes__assuntos {
+  margin-top: var(--espaco-1);
+}
+
+.notificacoes__assuntos .chave + .chave {
+  border-top: 1px solid color-mix(in srgb, var(--lua-500) 20%, transparent);
+}
+
+/* ---------- cartão "Próxima sessão", no alto da Ficha ---------- */
+
+.proxima-sessao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-3);
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--sol-500) 30%, transparent);
+  border-left: 3px solid var(--sol-500);
+  border-radius: var(--raio-medio);
+  background: color-mix(in srgb, var(--noite-900) 90%, transparent);
+}
+
+.proxima-sessao .icone-pixel {
+  flex: none;
+}
+
+.proxima-sessao__texto {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.proxima-sessao__texto > * {
+  margin: 0;
+}
+
+.proxima-sessao__rotulo {
+  color: var(--texto-suave);
+  font: 600 0.75rem/1.3 var(--fonte-texto);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.proxima-sessao__titulo {
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.proxima-sessao__quando {
+  color: var(--sol-300);
+  font-size: var(--texto-pequeno);
+}
+
+/* No dia da sessão o cartão acende. */
+.proxima-sessao--hoje {
+  border-color: var(--moldura-borda);
+  border-left-color: var(--sol-500);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--sol-500) 35%, transparent);
+}
+
+.proxima-sessao--hoje .proxima-sessao__quando {
+  font-weight: 600;
+}
+
+/* ---------- desenho do popup, na confirmação do mestre ---------- */
+
+.popup-celular {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: var(--espaco-3);
+  padding: var(--espaco-3) 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--texto) 12%, transparent);
+  color: var(--texto);
+}
+
+.popup-celular > img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--raio-pequeno);
+}
+
+.popup-celular > div {
+  min-width: 0;
+}
+
+.popup-celular .popup-celular__app,
+.popup-celular .popup-celular__titulo,
+.popup-celular .popup-celular__corpo {
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.popup-celular .popup-celular__app {
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.popup-celular .popup-celular__titulo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.popup-celular .popup-celular__corpo {
+  font-size: var(--texto-pequeno);
+}

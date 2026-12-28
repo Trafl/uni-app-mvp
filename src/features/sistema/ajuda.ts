@@ -39,10 +39,12 @@ Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha: toque
 A árvore de documentos do mundo. Crie pastas e documentos, use a linha do tempo, imagens de ícone/capa e o comando \`/\` para linkar nós, fichas e itens. **Liberar** uma pasta ou documento para uma ficha faz o conteúdo aparecer na aba Lore do jogador — revogar remove na hora. Use **Buscar na lore** para achar documentos pelo título.
 
 ### Guia
-Um guia por sessão (título + data) com seções prontas: sinopse, objetivos, cenas, NPCs, lore, itens e checklist. **Só você vê os guias** — o jogador nunca tem acesso. Duplicar cria uma cópia editável.
+Um guia por sessão, com data e hora opcionais e seções prontas: sinopse, objetivos, cenas, NPCs, lore, itens e checklist. **Só você vê os guias** — o jogador nunca tem acesso. Duplicar cria uma cópia editável.
+
+Com a data e a hora salvas, **Avisar os jogadores desta sessão** manda uma notificação e mostra a sessão no cartão **Próxima sessão** da Ficha deles. Vão só o título, a data e a hora, e você confere o texto antes de enviar. Se a data mudar depois, o cartão muda sozinho; a notificação nova só sai em **Avisar a mudança**.
 
 ### Sistema
-Envie PDFs do sistema (até 15 MB) e cadastre atalhos de referência com link e ordem. Todo usuário autenticado abre os PDFs e vê os atalhos; só você envia e edita.
+Envie PDFs do sistema (até 15 MB) e cadastre atalhos de referência com link e ordem. Todo usuário autenticado abre os PDFs e vê os atalhos; só você envia e edita. Em **Notificações**, ligue o recebimento neste aparelho e escolha se quer os avisos do Chat.
 
 ### Imagens
 A biblioteca guarda pixel art e ilustrações. Envie ou escolha imagens ao editar fichas, itens, lore, guia e textos.`;
@@ -54,6 +56,8 @@ A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** fica
 
 ### Ficha
 Sua ficha de PC, com Vida, Estamina e PM em anéis com a porcentagem no topo e as sub-abas **Resumo** (recursos, atributos com o gráfico radar, passivos calculados em cartões, bônus e energia em órbitas), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). O que soma ou tira de um valor aparece numa pílula com a origem (equipamento, maestria ou a nota do bônus manual): no atributo, embaixo do **Total**, e nos passivos, em que **Calculado** é o que a ficha dá sozinha e **Bônus**, tudo o que vem de fora. A **Raça** é um texto livre de até 40 letras, no painel **Recursos**, e aparece ao lado da classe. **Registrar reset**, no mesmo painel, guarda na base o que você ganhou por nível, soma um reset e volta para o nível 1. O teto e o excedente de PM são calculados pelo nível energético e pela categoria. Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
+
+Quando o mestre avisa uma sessão, o cartão **Próxima sessão** aparece no alto, com o título, a data e a hora.
 
 ### Familiares
 Se o mestre ligar alguém ao seu personagem, a ficha ganha a sub-aba **Familiares**, com um cartão para cada um: os corações da afinidade, a nota do vínculo e a Vida, a Estamina e o PM, que você ajusta ali mesmo. **Abrir ficha** mostra a ficha inteira dele, só para leitura. A afinidade é o mestre quem muda; a nota você muda em **Relações**. O cartão mostra também o bônus de afinidade, que vale em combate juntos e que o app não soma sozinho, e o que o seu personagem recebe dele, se o mestre ligou a divisão de status. Os bônus de familiares diferentes não somam.
@@ -74,7 +78,7 @@ Documentos da lore que o mestre liberou para a sua ficha, sempre com o conteúdo
 Crie itens, reivindique um item pelo código e veja os ativos e inativos, com busca. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido. **Apagar** devolve o item ao armazém do mestre; para pegar de volta, use o ID que aparece na confirmação.
 
 ### Sistema
-PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Aparência**, escolha a era Medieval (castelo) ou Cósmica (planeta) e o modo sóbrio, que tira o céu, as ilustrações e os brilhos.
+PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Notificações**, ligue o recebimento neste aparelho e escolha os assuntos: **Sessão marcada** e **Chat**. No iPhone, é preciso pôr o app na Tela de Início. Em **Aparência**, escolha a era Medieval (castelo) ou Cósmica (planeta) e o modo sóbrio, que tira o céu, as ilustrações e os brilhos.
 
 ### Biblioteca de imagens
 Suas imagens e as compartilhadas. Use ao editar textos, conhecimentos e anotações.

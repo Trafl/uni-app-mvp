@@ -273,14 +273,14 @@ isOneToOne: false
                   ]
                 },"guias_sessao": {
                   Row: {
-                    "conteudo_md": string,"criado_em": string,"data": string,"id": string,"titulo": string
+                    "aviso_data": string | null,"aviso_em": string | null,"aviso_hora": string | null,"aviso_mudanca_em": string | null,"conteudo_md": string,"criado_em": string,"data": string | null,"hora": string | null,"id": string,"titulo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "conteudo_md"?: string,"criado_em"?: string,"data": string,"id"?: string,"titulo": string
+                    "aviso_data"?: string | null,"aviso_em"?: string | null,"aviso_hora"?: string | null,"aviso_mudanca_em"?: string | null,"conteudo_md"?: string,"criado_em"?: string,"data"?: string | null,"hora"?: string | null,"id"?: string,"titulo": string
                   }
                   Update: {
-                    "conteudo_md"?: string,"criado_em"?: string,"data"?: string,"id"?: string,"titulo"?: string
+                    "aviso_data"?: string | null,"aviso_em"?: string | null,"aviso_hora"?: string | null,"aviso_mudanca_em"?: string | null,"conteudo_md"?: string,"criado_em"?: string,"data"?: string | null,"hora"?: string | null,"id"?: string,"titulo"?: string
                   }
                   Relationships: [
                     
@@ -637,14 +637,14 @@ isOneToOne: false
                   ]
                 },"preferencias_usuario": {
                   Row: {
-                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean
+                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean,"notificacoes_sessao": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean
+                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_sessao"?: boolean
                   }
                   Update: {
-                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean
+                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_sessao"?: boolean
                   }
                   Relationships: [
                     {
@@ -759,6 +759,9 @@ isOneToOne: false
 "as_":
 { Args: { "p_email": string }; Returns: undefined
                            },
+"autor_do_chat":
+{ Args: { "p_email": string }; Returns: { "mestre": boolean,"nome": string | null }[]
+                           },
 "check_":
 { Args: { "p_cond": boolean,"p_msg": string }; Returns: undefined
                            },
@@ -779,6 +782,9 @@ isOneToOne: false
                            },
 "desfazer_vinculo":
 { Args: { "p_personagem": string }; Returns: undefined
+                           },
+"destinatarios_push":
+{ Args: { "p_assunto": string,"p_remetente"?: string }; Returns: { "chave_auth": string,"chave_p256dh": string,"endpoint": string,"id": string }[]
                            },
 "devolver_item":
 { Args: { "p_item": string }; Returns: undefined
@@ -812,6 +818,12 @@ isOneToOne: false
                            },
 "gravar_maximos_divisao":
 { Args: { "p_estamina": number,"p_hp": number,"p_personagem": string,"p_pm": number }; Returns: boolean
+                           },
+"proxima_sessao":
+{ Args: Record<PropertyKey, never>; Returns: { "data": string,"hora": string,"titulo": string }[]
+                           },
+"registrar_aviso_sessao":
+{ Args: { "p_data": string,"p_guia": string,"p_hora": string,"p_mudanca": boolean,"p_titulo": string }; Returns: { "data": string,"hora": string,"titulo": string }[]
                            },
 "salvar_divisao":
 { Args: { "p_alvos": string[],"p_familiar": string,"p_ligada": boolean,"p_porcentagem": number,"p_sentido": string }; Returns: undefined

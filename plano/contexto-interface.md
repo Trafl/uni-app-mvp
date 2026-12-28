@@ -53,7 +53,7 @@ import { IconePixel } from '../ui/IconePixel';
 | Caminho | O que é |
 |---|---|
 | `src/ui/amostra/` | Página de amostra em `/amostra`, em `npm run dev` e no build do E2E (`--mode e2e`), nunca em produção: tokens, contraste, emblemas, ícones e os componentes da UI.3. Testada em `tests/e2e/componentes.spec.ts`. |
-| `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`, `Parcela`. Exportados em `src/ui/index.ts`. |
+| `src/ui/` | Componentes base: `Abas`, `Secao`, `Gaveta`, `Estado`, `Shell`, `IconePixel`, `Parcela`, `Chave`. Exportados em `src/ui/index.ts`. |
 | `src/ui/SeletorPersonagem.tsx` | Campo com busca para escolher um personagem (F17.8). Use em todo lugar em que se escolhe um PC ou NPC; `detalhe` é o texto extra da linha ("morto", "ligado a Lyra"). |
 | `src/shared/ListaPaginada.tsx` | Lista com busca, contagem, filtros em pílulas e páginas de 20 (F17.8). O estado (`LISTA_INICIAL`) fica na aba que usa a lista, para continuar ao abrir uma ficha e voltar. |
 | `src/ui/tokens.*`, `src/ui/pixel.css`, `src/ui/pixelArte.ts` | Tokens, estilo pixel e arte gerada. |
@@ -79,6 +79,9 @@ import { IconePixel } from '../ui/IconePixel';
 | `src/features/fichas/Coracoes.tsx` | Afinidade de 1 a 10 em corações, com nome para o leitor de tela. |
 | `src/features/fichas/familiares.ts` | Leitura e escrita dos vínculos (spec 5.14). Peça colunas explícitas em `personagens`: `select('*')` é recusado pelo banco. |
 | `src/features/chat/` | Chat da mesa (F18.3). A mensagem leva `autor` (id do personagem ou `mestre`) e o nome, nunca o e-mail: `identidade.ts` diz quem é a pessoa do aparelho. `historico.ts` guarda 2 dias no Dexie; `conversa.ts` separa os dias e junta as mensagens seguidas; `IconeAutor.tsx` é o ícone de quem fala. `OuvinteChat.tsx` fica montado em toda aba: grava, apaga as vencidas e mostra o aviso na tela. |
+| `src/features/notificacoes/` | Notificações (F18.1). `aparelho.ts` liga e desliga este aparelho; `preferencias.ts`, as chaves por assunto; `envio.ts` chama as funções do servidor; `destino.ts` abre a aba pedida pelo toque; `sessao.ts` e `ProximaSessao.tsx` são o cartão do jogador. Assunto novo: coluna em `preferencias_usuario`, linha em `preferencias.ts` e caso em `destinatarios_push`. |
+| `supabase/functions/_shared/` | `textosPush.ts` tem as frases dos popups, usadas também pelo app na confirmação do mestre; `push.ts` tem o envio comum a `notify-chat` e `notify-sessao`. |
+| `src/ui/Chave.tsx` | Chave de liga e desliga que vale na hora (F18.1). `parada` impede o uso sem sair do caminho do teclado: diga o motivo em `ajuda` ou `descritaPor`. |
 | `Toast` de `src/ui/Estado.tsx` com `onAbrir` | O corpo inteiro vira botão, que abre e fecha o aviso (F18.3). Aceita `icone` e `className`. |
 | `.shell--chat` em `src/ui/Shell.css` | No Chat, a tela tem a altura da janela e só a lista de mensagens rola. |
 | `src/ui/DialogoConfirmacao.tsx` | Diálogo de confirmação. Com `formulario`, leva campos: o foco começa no primeiro, e o Enter confirma (F17.3). |
