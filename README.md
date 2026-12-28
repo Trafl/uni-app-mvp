@@ -115,7 +115,8 @@ A ficha tem sub-abas:
   gira no sentido horário; a negativa ou sem polaridade, no contrário. Com
   "reduzir movimento" ou no **Modo sóbrio**, tudo fica parado.
 - **Habilidades:** maestrias, perícias e caminhos.
-- **Itens:** itens e equipamentos da ficha.
+- **Itens:** itens e equipamentos da ficha, com a descrição de cada um à
+  vista: é nela que costuma estar o poder especial.
 - **Anotações:** anotações, seções com entradas e **Citado em** (onde
   a ficha é mencionada).
 
