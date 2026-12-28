@@ -24,3 +24,9 @@ export function polaridadeGalaxia(texto: string | null | undefined): PolaridadeG
   if (limpo.startsWith('negat') || limpo.startsWith('-') || limpo.startsWith('\u2212')) return 'negativa';
   return 'neutra';
 }
+
+// Planeta que acabou de entrar (F16.5): só os das órbitas acesas na última
+// subida de nível. Ao abrir a ficha ou descer o nível, nenhum é novo.
+export function planetaNovo(orbita: number, acesasAntes: number, acesasAgora: number): boolean {
+  return orbita >= acesasAntes && orbita < acesasAgora;
+}

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { estagioGalaxia, polaridadeGalaxia } from './galaxia';
+import { estagioGalaxia, planetaNovo, polaridadeGalaxia } from './galaxia';
 import { OrbitasEnergia } from './OrbitasEnergia';
 
 describe('estagioGalaxia', () => {
@@ -33,6 +33,21 @@ describe('polaridadeGalaxia', () => {
   });
 });
 
+describe('planetaNovo', () => {
+  const novos = (antes: number, agora: number) => [0, 1, 2, 3, 4].filter((i) => planetaNovo(i, antes, agora));
+
+  it('subir o nível marca só os planetas que entraram', () => {
+    expect(novos(2, 3)).toEqual([2]);
+    expect(novos(0, 2)).toEqual([0, 1]);
+    expect(novos(2, 5)).toEqual([2, 3, 4]);
+  });
+
+  it('nível igual ou menor não marca nenhum', () => {
+    expect(novos(3, 3)).toEqual([]);
+    expect(novos(4, 1)).toEqual([]);
+  });
+});
+
 const ENERGIA = { teto: 300, excedente: 60, bonus: 4 };
 
 describe('OrbitasEnergia', () => {
@@ -62,6 +77,23 @@ describe('OrbitasEnergia', () => {
   it('os planetas seguem o nível', () => {
     expect(html('S', 0).match(/orbitas-energia__planeta/g) ?? []).toHaveLength(0);
     expect(html('S', 5).match(/orbitas-energia__planeta/g) ?? []).toHaveLength(5);
+  });
+
+  it('cada planeta parte do ângulo de sempre, com o ritmo da sua órbita', () => {
+    const h = html('D', 5);
+    const planetas = [...h.matchAll(/orbitas-energia__volta orbitas-energia__ritmo--(\d)"><circle[^>]*cx="([^"]+)" cy="([^"]+)"/g)];
+    expect(planetas.map((m) => m[1])).toEqual(['1', '2', '3', '4', '5']);
+    const angulos = planetas.map((m) => Math.round((Math.atan2(+m[3] - 85, +m[2] - 85) * 180) / Math.PI + 360) % 360);
+    expect(angulos).toEqual([200, 270, 0, 135, 315]);
+  });
+
+  it('só a órbita acesa tem o traço de luz', () => {
+    expect(html('S', 0)).not.toContain('orbitas-energia__rastro');
+    expect(html('S', 2).match(/orbitas-energia__rastro/g)).toHaveLength(2);
+  });
+
+  it('ao abrir a ficha nenhum planeta entra com brilho', () => {
+    expect(html('S', 5)).not.toContain('planeta--novo');
   });
 
   it('a polaridade vira classe e atributo do desenho', () => {
