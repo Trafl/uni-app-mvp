@@ -109,7 +109,10 @@ O botão pequeno ao lado do nome troca o ícone e o retrato.
 A ficha tem sub-abas:
 
 - **Resumo:** recursos (com a **Raça**, texto livre de até 40 letras), atributos, passivos (calculados), bônus
-  manuais e energia.
+  manuais e energia. Na energia, cada nível acende uma órbita com um planeta
+  girando, e a categoria completa a galáxia do fundo. A polaridade positiva
+  gira no sentido horário; a negativa ou sem polaridade, no contrário. Com
+  "reduzir movimento" ou no **Modo sóbrio**, tudo fica parado.
 - **Habilidades:** maestrias, perícias e caminhos.
 - **Itens:** itens e equipamentos da ficha.
 - **Anotações:** anotações, seções com entradas e **Citado em** (onde

@@ -1,6 +1,6 @@
-import { useId } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { formatarInteiro, type EnergiaCalculada } from './calculo';
-import { estagioGalaxia, polaridadeGalaxia } from './galaxia';
+import { estagioGalaxia, planetaNovo, polaridadeGalaxia } from './galaxia';
 import { BRACOS, BRILHO_RAIO, CORACAO_RAIO, ESTRELAS, FAISCAS } from './galaxiaArte';
 import './Energia.css';
 
@@ -19,10 +19,14 @@ const ANGULOS = [200, 270, 0, 135, 315];
 
 // Nível energético como órbitas acesas em volta do núcleo (proposta D, F14.2).
 // Por trás delas, a galáxia da categoria, com as cores da polaridade (F16.1).
+// O movimento (F16.5) mora todo no CSS; parado, o desenho é o dos ângulos acima.
 export function OrbitasEnergia({ nivel, categoria, energia, polaridade = '' }: Props) {
   const acesas = Math.min(ORBITAS, Math.max(0, Math.trunc(nivel)));
   const estagio = estagioGalaxia(categoria);
   const pol = polaridadeGalaxia(polaridade);
+  // Órbitas acesas antes da última subida: as que vieram depois entram com brilho.
+  const [subida, setSubida] = useState({ acesas, antes: acesas });
+  if (subida.acesas !== acesas) setSubida({ acesas, antes: subida.acesas });
   // Ids únicos: os degradês ficam dentro de cada desenho e herdam as cores da
   // polaridade do próprio SVG.
   const id = useId().replace(/:/g, '');
@@ -103,13 +107,23 @@ export function OrbitasEnergia({ nivel, categoria, energia, polaridade = '' }: P
           </>
         )}
         {RAIOS.map((r, i) => (
-          <circle
-            key={r}
-            className={i < acesas ? 'orbitas-energia__orbita orbitas-energia__orbita--acesa' : 'orbitas-energia__orbita'}
-            cx="85"
-            cy="85"
-            r={r}
-          />
+          <Fragment key={r}>
+            <circle
+              className={i < acesas ? 'orbitas-energia__orbita orbitas-energia__orbita--acesa' : 'orbitas-energia__orbita'}
+              cx="85"
+              cy="85"
+              r={r}
+            />
+            {i < acesas && (
+              <circle
+                className={`orbitas-energia__rastro orbitas-energia__ritmo--${i + 1}`}
+                cx="85"
+                cy="85"
+                r={r}
+                pathLength={100}
+              />
+            )}
+          </Fragment>
         ))}
         <circle className="orbitas-energia__nucleo" cx="85" cy="85" r="12" />
         {estagio > 0 && (
@@ -124,7 +138,20 @@ export function OrbitasEnergia({ nivel, categoria, energia, polaridade = '' }: P
         {RAIOS.slice(0, acesas).map((r, i) => {
           const a = (ANGULOS[i] * Math.PI) / 180;
           return (
-            <circle key={r} className="orbitas-energia__planeta" cx={85 + Math.cos(a) * r} cy={85 + Math.sin(a) * r} r="4" />
+            <g key={r} className={`orbitas-energia__volta orbitas-energia__ritmo--${i + 1}`}>
+              <circle
+                className={
+                  planetaNovo(i, subida.antes, acesas)
+                    ? 'orbitas-energia__planeta orbitas-energia__planeta--novo'
+                    : 'orbitas-energia__planeta'
+                }
+                cx={85 + Math.cos(a) * r}
+                cy={85 + Math.sin(a) * r}
+                r="4"
+                // Sem isto, o brilho voltaria ao recolher e abrir o painel.
+                onAnimationEnd={() => setSubida({ acesas, antes: acesas })}
+              />
+            </g>
           );
         })}
       </svg>
