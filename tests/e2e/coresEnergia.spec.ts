@@ -9,7 +9,8 @@ import {
   sessaoLocal,
 } from './supabaseLocal';
 
-// Cores de energia do PC (F16.11): três seletores com a galáxia mudando na hora.
+// Cores de energia do PC (F16.11) e do familiar (F17.10): três seletores com a
+// galáxia mudando na hora.
 // As jogadoras e os personagens são só deste arquivo, criados e apagados pelo mestre.
 
 const MESTRE = 'unipolaris@gmail.com';
@@ -201,5 +202,62 @@ test('cores de energia: cada PC com a sua galáxia; o mestre edita, e o NPC não
   await expect(energia.getByRole('button', { name: 'Salvar energia' })).toBeVisible();
   await expect(energia.getByText('Cores do núcleo')).toHaveCount(0);
   await expect(energia.locator('.orbitas-energia__grafico')).not.toHaveAttribute('data-cores');
+  await doMestre.context().close();
+});
+
+test('cores de energia: o mestre escolhe as do familiar, e a jogadora vê sem editar', async ({ browser }) => {
+  await rest('rpc/ligar_familiar', 'POST', { p_personagem: id[NPC], p_vinculado_a: id[PC], p_afinidade: 5 });
+  await rest(`ficha_sistema?personagem_id=eq.${id[PC]}`, 'PATCH', { cor_nucleo: '#E5486B' });
+
+  const doMestre = await abrir(browser, MESTRE, { width: 1280, height: 900 });
+  const abrirNaLista = async (pilula: string) => {
+    await doMestre.goto('/');
+    await doMestre.getByRole('tab', { name: pilula }).click();
+    if (pilula === 'NPCs') {
+      await doMestre.getByLabel('Buscar por nome').fill(NPC);
+      await doMestre.getByRole('button', { name: new RegExp(NPC) }).click();
+    } else {
+      await doMestre.getByRole('button', { name: `Abrir a ficha de ${NPC}` }).click();
+    }
+    return painelEnergia(doMestre);
+  };
+  let energia = await abrirNaLista('Familiares');
+  await expect(energia.getByText('Cores do núcleo')).toBeVisible();
+  // As cores do personagem a quem ele está ligado não passam para ele.
+  await expect(energia.locator('.orbitas-energia__grafico')).not.toHaveAttribute('data-cores');
+  await energia.getByRole('button', { name: 'Mar', exact: true }).click();
+  await energia.getByLabel('Núcleo', { exact: true }).fill('#00ff00');
+  await energia.getByRole('button', { name: 'Salvar energia' }).click();
+  await expect(energia.getByText('Energia salva.')).toBeVisible();
+  const escolhidas = await cores(energia);
+  expect(await gravadas(PC)).toMatchObject({ cor_nucleo: '#E5486B' });
+
+  // Reabrir traz as mesmas.
+  energia = await abrirNaLista('Familiares');
+  await expect(energia.getByLabel('Núcleo', { exact: true })).toHaveValue('#00ff00');
+  expect(await cores(energia)).toEqual(escolhidas);
+
+  // Uma página por largura: mudar de largura com a ficha aberta remonta a tela.
+  for (const width of [390, 820, 1280]) {
+    const daDona = await abrir(browser, DONA, { width, height: 900 });
+    await daDona.getByRole('tab', { name: 'Familiares' }).click();
+    await daDona.getByRole('button', { name: `Abrir a ficha de ${NPC}` }).click();
+    const leitura = daDona.locator('.ficha-npc-leitura__secao', { has: daDona.getByRole('heading', { name: 'Energia' }) });
+    await expect(leitura.locator('.orbitas-energia__grafico')).toHaveAttribute('data-cores', 'proprias');
+    expect(await cores(leitura)).toEqual(escolhidas);
+    await expect(leitura.locator('input, select, button')).toHaveCount(0);
+    expect(await daDona.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
+    await daDona.context().close();
+  }
+
+  // Sem vínculo: sem seletores e no padrão, com as cores guardadas para ele.
+  await rest('rpc/desfazer_vinculo', 'POST', { p_personagem: id[NPC] });
+  energia = await abrirNaLista('NPCs');
+  await expect(energia.getByRole('button', { name: 'Salvar energia' })).toBeVisible();
+  await expect(energia.getByText('Cores do núcleo')).toHaveCount(0);
+  await expect(energia.locator('.orbitas-energia__grafico')).not.toHaveAttribute('data-cores');
+  await energia.getByRole('button', { name: 'Salvar energia' }).click();
+  await expect(energia.getByText('Energia salva.')).toBeVisible();
+  expect(await gravadas(NPC)).toMatchObject({ cor_nucleo: '#00ff00' });
   await doMestre.context().close();
 });

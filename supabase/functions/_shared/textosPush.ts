@@ -1,8 +1,8 @@
-// Textos das notificações (F18.1 a F18.3) e a conta da hora em Brasília. Um lugar só:
+// Textos das notificações (F18.1 a F18.3, F17.10) e a conta da hora em Brasília. Um lugar só:
 // as funções do servidor mandam estes textos, e o Guia do mestre mostra os mesmos.
 // Sem importações, para servir ao Deno e ao app.
 
-export type AssuntoPush = 'chat' | 'sessao' | 'lembrete';
+export type AssuntoPush = 'chat' | 'sessao' | 'lembrete' | 'familiar';
 
 /** O que o service worker (public/push-sw.js) lê. */
 export type AvisoPush = {
@@ -11,7 +11,7 @@ export type AvisoPush = {
   /** Avisos do mesmo assunto se juntam: o novo toma o lugar do anterior. */
   assunto: AssuntoPush;
   /** Aba que o toque abre. */
-  destino: 'chat' | 'ficha';
+  destino: 'chat' | 'ficha' | 'familiares';
 };
 
 /** O dia de hoje em Brasília, AAAA-MM-DD. */
@@ -80,6 +80,16 @@ export function avisoDeLembrete(sessao: SessaoMarcada, agora = new Date()): Avis
 export function validadeDoLembrete(sessao: SessaoMarcada, agora = new Date()): number {
   const limite = instanteDaSessao(sessao.data, ehAmanha(sessao.data, agora) ? '00:00' : sessao.hora);
   return Math.max(0, Math.floor((limite - agora.getTime()) / 1000));
+}
+
+/** Para o dono do PC. A frase é a que o mestre lê no app ao ligar (F17.10). */
+export function avisoDeFamiliar(vinculo: { familiar: string; personagem: string }): AvisoPush {
+  return {
+    titulo: 'Novo familiar',
+    corpo: `${vinculo.familiar} agora é familiar de ${vinculo.personagem}.`,
+    assunto: 'familiar',
+    destino: 'familiares',
+  };
 }
 
 export function avisoDeChat(autor: { mestre: boolean; nome: string | null }): AvisoPush {

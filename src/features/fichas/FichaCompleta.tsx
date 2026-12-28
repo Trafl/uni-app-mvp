@@ -40,6 +40,8 @@ type Props = {
   morto?: boolean;
   /** Ficha aberta a partir da de quem o familiar está ligado: volta para ela. */
   onVoltarAoDono?: () => void;
+  /** Sobe a cada pedido de abrir a sub-aba Familiares, vindo do aviso (F17.10). */
+  pedidoFamiliares?: number;
 };
 
 type PropsPrincipal = Props & {
@@ -78,7 +80,7 @@ function marcarDicaCadeadoVista() {
 // A ficha e, no lugar dela, a de um familiar aberto pela aba Familiares (spec
 // 5.14): o mestre edita, o jogador lê. Um familiar pode ter os próprios.
 export function FichaCompleta(props: Props) {
-  const { personagem, papel, morto } = props;
+  const { personagem, papel, morto, pedidoFamiliares } = props;
   const { familiares, ligadoA, recarregar } = useVinculosFicha(personagem.id);
   const [aberto, setAberto] = useState<Familiar | null>(null);
   const [ultimoAberto, setUltimoAberto] = useState<string>();
@@ -89,6 +91,13 @@ export function FichaCompleta(props: Props) {
     window.scrollTo({ top: 0 });
     voltarRef.current?.focus({ preventScroll: true });
   }, [aberto]);
+
+  // O aviso pode falar de um vínculo que a ficha aberta ainda não conhece.
+  useEffect(() => {
+    if (!pedidoFamiliares) return;
+    setAberto(null);
+    recarregar();
+  }, [pedidoFamiliares]);
 
   function voltar() {
     setAberto(null);
@@ -148,6 +157,7 @@ function FichaPrincipal({
   referenciaAmeacaId,
   morto,
   onVoltarAoDono,
+  pedidoFamiliares,
   vinculos,
   recarregarVinculos,
   abaInicial,
@@ -155,6 +165,9 @@ function FichaPrincipal({
   onAbrirFamiliar,
 }: PropsPrincipal) {
   const [abaEscolhida, setSubAbaAtiva] = useState<AbaFichaId>(abaInicial);
+  useEffect(() => {
+    if (pedidoFamiliares) setSubAbaAtiva('familiares');
+  }, [pedidoFamiliares]);
   const { familiares, ligadoA } = vinculos;
   const temFamiliares = familiares.length > 0;
   // Sem o último familiar, a aba some e a ficha volta ao Resumo.
@@ -328,6 +341,7 @@ function FichaPrincipal({
     props: {
       personagemId: personagem.id,
       tipoPersonagem,
+      familiar: ligadoA !== null,
       papel,
       email,
       onRecarregar: handleRecarregar,

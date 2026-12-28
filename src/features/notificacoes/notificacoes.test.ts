@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   avisoDeChat,
+  avisoDeFamiliar,
   avisoDeLembrete,
   avisoDeSessao,
   hojeEmBrasilia,
@@ -10,7 +11,7 @@ import {
   validadeDoLembrete,
 } from '../../../supabase/functions/_shared/textosPush';
 import { ehAparelhoApple } from './aparelho';
-import { lerDestino } from './destino';
+import { abaDoDestino, lerDestino } from './destino';
 import { assuntosDoPapel } from './preferencias';
 import { carimbo, diaEHora, textoDoCartao } from './sessao';
 
@@ -78,6 +79,16 @@ describe('textos das notificações', () => {
     expect(avisoDeChat({ mestre: true, nome: null }).corpo).toBe('Nova mensagem do Mestre');
     expect(avisoDeChat({ mestre: false, nome: null }).corpo).toBe('Nova mensagem no chat');
   });
+
+  it('avisa o familiar com os dois nomes, e mais nada', () => {
+    const vinculo = { familiar: 'Brasa', personagem: 'Trafal', nota: 'segredo' };
+    expect(avisoDeFamiliar(vinculo)).toEqual({
+      titulo: 'Novo familiar',
+      corpo: 'Brasa agora é familiar de Trafal.',
+      assunto: 'familiar',
+      destino: 'familiares',
+    });
+  });
 });
 
 describe('cartão "Próxima sessão"', () => {
@@ -108,13 +119,25 @@ describe('cartão "Próxima sessão"', () => {
 it('só abre as abas conhecidas', () => {
   expect(lerDestino('chat')).toBe('chat');
   expect(lerDestino('ficha')).toBe('ficha');
+  expect(lerDestino('familiares')).toBe('familiares');
   expect(lerDestino('https://exemplo.com')).toBeNull();
   expect(lerDestino(undefined)).toBeNull();
 });
 
+it('Familiares abre dentro da Ficha', () => {
+  expect(abaDoDestino('familiares')).toBe('ficha');
+  expect(abaDoDestino('ficha')).toBe('ficha');
+  expect(abaDoDestino('chat')).toBe('chat');
+});
+
 it('o mestre só configura o chat', () => {
   expect(assuntosDoPapel('mestre').map((a) => a.nome)).toEqual(['Chat']);
-  expect(assuntosDoPapel('jogador').map((a) => a.nome)).toEqual(['Sessão marcada', 'Lembrete da sessão', 'Chat']);
+  expect(assuntosDoPapel('jogador').map((a) => a.nome)).toEqual([
+    'Sessão marcada',
+    'Lembrete da sessão',
+    'Novo familiar',
+    'Chat',
+  ]);
 });
 
 it('reconhece iPhone e iPad, e não o Mac nem o Android', () => {

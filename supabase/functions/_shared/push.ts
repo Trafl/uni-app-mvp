@@ -4,7 +4,8 @@ import { chavePublica, chaveSecreta } from './chaves.ts';
 import type { AssuntoPush, AvisoPush } from './textosPush.ts';
 
 // O que as funções de envio têm em comum (F18.1): quem chamou, quem recebe e o
-// envio. Cada assunto tem a sua função: notify-chat, notify-sessao e notify-lembrete.
+// envio. Cada assunto tem a sua função: notify-chat, notify-sessao, notify-lembrete e
+// notify-familiar.
 
 const CABECALHOS_CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -88,11 +89,13 @@ type Aparelho = { id: string; endpoint: string; chave_p256dh: string; chave_auth
 export async function buscarAparelhos(
   clienteAdmin: SupabaseClient,
   assunto: AssuntoPush,
-  remetente: string | null = null,
+  /** `remetente` não recebe; `familiar` é de quem o aviso fala: só o dono do PC dele recebe. */
+  { remetente = null, familiar }: { remetente?: string | null; familiar?: string } = {},
 ): Promise<Aparelho[] | null> {
   const { data, error } = await clienteAdmin.rpc('destinatarios_push', {
     p_assunto: assunto,
     p_remetente: remetente,
+    ...(familiar === undefined ? {} : { p_familiar: familiar }),
   });
   return error ? null : (data ?? []);
 }

@@ -637,14 +637,14 @@ isOneToOne: false
                   ]
                 },"preferencias_usuario": {
                   Row: {
-                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean,"notificacoes_lembrete": boolean,"notificacoes_sessao": boolean
+                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean,"notificacoes_familiar": boolean,"notificacoes_lembrete": boolean,"notificacoes_sessao": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_lembrete"?: boolean,"notificacoes_sessao"?: boolean
+                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_familiar"?: boolean,"notificacoes_lembrete"?: boolean,"notificacoes_sessao"?: boolean
                   }
                   Update: {
-                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_lembrete"?: boolean,"notificacoes_sessao"?: boolean
+                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_familiar"?: boolean,"notificacoes_lembrete"?: boolean,"notificacoes_sessao"?: boolean
                   }
                   Relationships: [
                     {
@@ -762,6 +762,9 @@ isOneToOne: false
 "autor_do_chat":
 { Args: { "p_email": string }; Returns: { "mestre": boolean,"nome": string | null }[]
                            },
+"aviso_de_familiar":
+{ Args: { "p_familiar": string }; Returns: { "familiar": string,"personagem": string }[]
+                           },
 "check_":
 { Args: { "p_cond": boolean,"p_msg": string }; Returns: undefined
                            },
@@ -784,7 +787,7 @@ isOneToOne: false
 { Args: { "p_personagem": string }; Returns: undefined
                            },
 "destinatarios_push":
-{ Args: { "p_assunto": string,"p_remetente"?: string }; Returns: { "chave_auth": string,"chave_p256dh": string,"endpoint": string,"id": string }[]
+{ Args: { "p_assunto": string,"p_familiar"?: string,"p_remetente"?: string }; Returns: { "chave_auth": string,"chave_p256dh": string,"endpoint": string,"id": string }[]
                            },
 "devolver_lembrete":
 { Args: { "p_guia": string,"p_reservado_em": string }; Returns: undefined

@@ -8,7 +8,7 @@ import { avisoDeChat } from '../_shared/textosPush.ts';
 servirEnvio(async (_req, { email, clienteAdmin }) => {
   const [autor, aparelhos] = await Promise.all([
     clienteAdmin.rpc('autor_do_chat', { p_email: email }),
-    buscarAparelhos(clienteAdmin, 'chat', email),
+    buscarAparelhos(clienteAdmin, 'chat', { remetente: email }),
   ]);
   if (autor.error || !aparelhos) return respostaJson({ erro: 'Falha ao buscar inscrições.' }, 500);
   // Conta fora de usuarios_autorizados.

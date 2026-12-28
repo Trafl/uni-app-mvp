@@ -12,6 +12,8 @@ import {
   type PericiaFicha,
 } from './maestriasPericias';
 import { CAMINHOS_ENERGETICOS } from './maestriasPericias';
+import { lerCores } from './coresEnergia';
+import { OrbitasEnergia } from './OrbitasEnergia';
 import { TabelaPassivos } from './TabelaPassivos';
 import './Personagens.css';
 
@@ -110,10 +112,13 @@ export function EnergiaNpc({
   sistema,
   visao,
   caminhos,
+  comGalaxia = false,
 }: {
   sistema: FichaSistema;
   visao: VisaoCalculo;
   caminhos: CaminhoFicha[];
+  /** Na ficha do familiar: a galáxia, com as cores dele (F17.10). */
+  comGalaxia?: boolean;
 }) {
   const { energia } = visao;
   const comDados = caminhos.filter(
@@ -122,20 +127,34 @@ export function EnergiaNpc({
   return (
     <section className="ficha-npc-leitura__secao">
       <h2>Energia</h2>
+      {comGalaxia && (
+        <OrbitasEnergia
+          nivel={sistema.nivel_energetico}
+          categoria={sistema.categoria_energia}
+          energia={energia}
+          polaridade={sistema.polaridade}
+          cores={lerCores(sistema)}
+        />
+      )}
       <dl className="ficha-npc-leitura__campos">
-        <div className="ficha-npc-leitura__campo">
-          <dt>Nível energético</dt>
-          <dd>{sistema.nivel_energetico}</dd>
-        </div>
-        <div className="ficha-npc-leitura__campo">
-          <dt>Categoria</dt>
-          <dd>{sistema.categoria_energia}</dd>
-        </div>
-        <div className="ficha-npc-leitura__campo">
-          <dt>Teto de PM</dt>
-          <dd>{formatarInteiro(energia.teto)}</dd>
-        </div>
-        {energia.excedente > 0 && (
+        {/* A galáxia já diz o nível, a categoria, o teto e o excedente. */}
+        {!comGalaxia && (
+          <>
+            <div className="ficha-npc-leitura__campo">
+              <dt>Nível energético</dt>
+              <dd>{sistema.nivel_energetico}</dd>
+            </div>
+            <div className="ficha-npc-leitura__campo">
+              <dt>Categoria</dt>
+              <dd>{sistema.categoria_energia}</dd>
+            </div>
+            <div className="ficha-npc-leitura__campo">
+              <dt>Teto de PM</dt>
+              <dd>{formatarInteiro(energia.teto)}</dd>
+            </div>
+          </>
+        )}
+        {!comGalaxia && energia.excedente > 0 && (
           <div className="ficha-npc-leitura__campo">
             <dt>Excedente de PM</dt>
             <dd>

@@ -8,12 +8,14 @@ import type { Papel } from '../auth/papel';
 export type Preferencias = {
   notificacoes_sessao: boolean;
   notificacoes_lembrete: boolean;
+  notificacoes_familiar: boolean;
   notificacoes_chat: boolean;
 };
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
   notificacoes_sessao: true,
   notificacoes_lembrete: true,
+  notificacoes_familiar: true,
   notificacoes_chat: true,
 };
 
@@ -29,21 +31,26 @@ const LEMBRETE: Assunto = {
   nome: 'Lembrete da sessão',
   ajuda: 'Antes da sessão, no tempo que o mestre escolher.',
 };
+const FAMILIAR: Assunto = {
+  coluna: 'notificacoes_familiar',
+  nome: 'Novo familiar',
+  ajuda: 'Quando o mestre liga um familiar ao seu personagem.',
+};
 const CHAT: Assunto = {
   coluna: 'notificacoes_chat',
   nome: 'Chat',
   ajuda: 'Mensagem nova no chat da mesa, com o app fechado.',
 };
 
-/** Os avisos de sessão vão só para os jogadores. */
+/** Os avisos de sessão e de familiar vão só para os jogadores. */
 export function assuntosDoPapel(papel: Papel): Assunto[] {
-  return papel === 'mestre' ? [CHAT] : [SESSAO, LEMBRETE, CHAT];
+  return papel === 'mestre' ? [CHAT] : [SESSAO, LEMBRETE, FAMILIAR, CHAT];
 }
 
 export async function buscarPreferencias(email: string): Promise<Preferencias> {
   const { data, error } = await supabase
     .from('preferencias_usuario')
-    .select('notificacoes_sessao, notificacoes_lembrete, notificacoes_chat')
+    .select('notificacoes_sessao, notificacoes_lembrete, notificacoes_familiar, notificacoes_chat')
     .eq('email', email)
     .maybeSingle();
   if (error) throw error;
