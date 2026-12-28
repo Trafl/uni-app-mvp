@@ -9,9 +9,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espaco-3, 12px);
+  gap: var(--espaco-3);
   flex-wrap: wrap;
-  padding: var(--espaco-3, 12px) 0;
+  padding: 0;
 }
 
 /* Fileira de sub-abas fixa logo abaixo do cabeçalho da ficha ao rolar, para
@@ -21,25 +21,26 @@
   position: sticky;
   top: var(--altura-cabecalho-ficha, 0px);
   z-index: 90;
-  /* Barra de pílulas na moldura dourada (F14.2). Opaca: gruda ao rolar. */
-  padding: var(--espaco-2);
-  background: var(--noite-900);
-  border: 1px solid var(--moldura-borda);
-  border-radius: 40px;
-  box-shadow: var(--moldura-sombra);
+  /* Uma linha só: sobrando, rola para o lado, sem barra. O espaço em volta
+     guarda o brilho da pílula ativa e o contorno do foco. */
+  flex-wrap: nowrap;
+  margin: 0 -6px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .subabas-ficha__acoes {
   display: flex;
   align-items: center;
-  gap: var(--espaco-2, 8px);
+  gap: var(--espaco-2);
   flex-shrink: 0;
 }
 
 .subabas-ficha__botao {
   display: inline-flex;
   align-items: center;
-  gap: var(--espaco-1, 4px);
+  gap: var(--espaco-1);
 }
 
 .subabas-ficha__botao--cadeado {
@@ -57,55 +58,24 @@
 }
 
 .subabas-ficha__conteudo {
-  padding: var(--espaco-4, 16px) 0;
+  padding: var(--espaco-4) 0;
 }
 
-/* Mobile: rolagem horizontal nas abas */
+/* Grudada na faixa compacta, a fileira passa por cima do conteúdo: ganha fundo. */
+.ficha-completa:has(.ficha-completa__cabecalho--compacto) .subabas-ficha__barra > .abas > .abas__nav {
+  background: color-mix(in srgb, var(--noite-950) 94%, transparent);
+}
+
+/* Celular: as ações embaixo das abas */
 @media (max-width: 767px) {
   .subabas-ficha__barra {
     flex-direction: column;
     align-items: stretch;
-    gap: var(--espaco-3, 12px);
+    gap: var(--espaco-3);
   }
 
   .subabas-ficha__acoes {
     justify-content: center;
-  }
-
-  /* Garantir que as abas rolêm horizontalmente em mobile */
-  .subabas-ficha .abas--horizontal .abas__nav {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: thin;
-    scrollbar-color: var(--borda, #ccc) transparent;
-  }
-
-  .subabas-ficha .abas--horizontal .abas__nav::-webkit-scrollbar {
-    height: 4px;
-  }
-
-  .subabas-ficha .abas--horizontal .abas__nav::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .subabas-ficha .abas--horizontal .abas__nav::-webkit-scrollbar-thumb {
-    background-color: var(--borda, #ccc);
-    border-radius: 2px;
-  }
-}
-
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  .subabas-ficha__barra {
-    border-bottom-color: var(--borda, #333);
-  }
-
-  .subabas-ficha .abas--horizontal .abas__nav {
-    scrollbar-color: var(--borda, #444) transparent;
-  }
-
-  .subabas-ficha .abas--horizontal .abas__nav::-webkit-scrollbar-thumb {
-    background-color: var(--borda, #444);
   }
 }
 
@@ -115,7 +85,7 @@
     border-bottom-width: 2px;
   }
 }
-/* Em telas estreitas a fileira de sub-abas quebra linha em vez de empurrar a página. */
+/* A fileira de sub-abas rola por dentro em vez de empurrar a página. */
 .subabas-ficha,
 .subabas-ficha__barra,
 .subabas-ficha .abas {

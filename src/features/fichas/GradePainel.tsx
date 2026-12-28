@@ -31,6 +31,8 @@ type PainelRenderProps = {
 type Props = {
   painis: PainelRenderProps[];
   layoutLiberado?: boolean;
+  /** Arranjo do modelo para a ordem padrão: Passivos e Bônus empilhados ao lado de Recursos. */
+  arranjo?: 'resumo';
   /** O painel `ativo` passa para a posição de `sobre`. */
   onMover?: (ativo: string, sobre: string) => void;
   onRedimensionar?: (id: string, tamanho: Tamanho) => void;
@@ -63,6 +65,7 @@ function anuncios(tituloDe: (id: string) => string): Announcements {
 export function GradePainel({
   painis,
   layoutLiberado = false,
+  arranjo,
   onMover,
   onRedimensionar,
   onDefinirRecolhido,
@@ -105,7 +108,7 @@ export function GradePainel({
     >
       <SortableContext items={ids} strategy={rectSortingStrategy} disabled={!layoutLiberado}>
         <div
-          className={`grade-painel ${layoutLiberado ? 'grade-painel--liberado' : ''}`}
+          className={`grade-painel${layoutLiberado ? ' grade-painel--liberado' : ''}${arranjo ? ` grade-painel--${arranjo}` : ''}`}
           role="region"
           aria-label="Painéis da ficha"
         >

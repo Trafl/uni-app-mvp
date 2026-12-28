@@ -134,6 +134,20 @@
   animation: aura-letal 1.4s ease-in-out infinite alternate;
 }
 
+.ficha-ameaca__poder {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+.ficha-ameaca__poder strong {
+  color: var(--texto);
+  font-size: var(--texto-lg);
+  font-variant-numeric: tabular-nums;
+}
+
 .ficha-ameaca__rotulo {
   display: grid;
   gap: 2px;

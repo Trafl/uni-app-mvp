@@ -28,7 +28,7 @@ export function SubAbasFicha({
   const abas: Aba[] = (temFamiliares ? [...SUB_ABAS, ABA_FAMILIARES] : SUB_ABAS).map((s) => ({
     id: s.id,
     rotulo: s.rotulo,
-    icone: <IconePixel nome={s.icone} familia={s.familia} tamanho={20} />,
+    icone: <IconePixel nome={s.icone} familia={s.id === subAbaAtiva ? 'sol' : 'lua'} tamanho={24} />,
     conteudo: <div className="subabas__painel">{children}</div>,
   }));
 

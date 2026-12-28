@@ -91,7 +91,7 @@
   padding: var(--espaco-3);
   border: 1px solid var(--borda);
   border-radius: var(--raio-medio);
-  background: rgba(12, 10, 29, 0.45);
+  background: color-mix(in srgb, var(--noite-950) 45%, transparent);
   font-size: 0.9375rem;
 }
 
@@ -137,15 +137,9 @@
 }
 
 .familiar {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
-  padding: var(--espaco-4);
-  border: 1px solid var(--moldura-borda);
-  border-radius: var(--moldura-raio);
-  background: var(--moldura-fundo);
-  box-shadow: var(--moldura-sombra);
 }
 
 .familiar__topo {
@@ -219,7 +213,7 @@
 
 .familiar__ajuste {
   padding-top: 14px;
-  border-top: 1px solid rgba(245, 166, 35, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--sol-500) 30%, transparent);
 }
 
 /* O que este vínculo dá (F17.10). */

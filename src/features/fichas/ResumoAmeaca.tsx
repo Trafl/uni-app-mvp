@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { buscarCorAmeaca, buscarPoderTotal } from './ameaca';
+import { formatarInteiro } from './calculo';
 import { BrasaoAmeaca } from './CorAmeaca';
 import { faixaParaNivelAmeaca } from './faixaAmeaca';
 
@@ -9,9 +10,11 @@ type Props = {
   referenciaId?: string | null;
   // O jogador não vê o nível de ameaça do próprio PC, só o Poder total (F17.2).
   ocultarNivel?: boolean;
+  /** Sobe quando a ficha muda: busca de novo sem sumir da tela. */
+  recarga?: number;
 };
 
-export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false }: Props) {
+export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false, recarga }: Props) {
   const [poder, setPoder] = useState<number | null>(null);
   const [nivel, setNivel] = useState<number | null>(null);
 
@@ -35,7 +38,7 @@ export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false 
     return () => {
       ativo = false;
     };
-  }, [personagemId, referenciaId, ocultarNivel]);
+  }, [personagemId, referenciaId, ocultarNivel, recarga]);
 
   const faixa = faixaParaNivelAmeaca(nivel);
   if (poder === null && faixa === null) return null;
@@ -48,7 +51,11 @@ export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false 
           <BrasaoAmeaca nivel={nivel} tamanho="grande" />
         </span>
       )}
-      {poder !== null && <span>Poder total: {poder}</span>}
+      {poder !== null && (
+        <span className="ficha-ameaca__poder">
+          Poder total <strong>{formatarInteiro(poder)}</strong>
+        </span>
+      )}
     </div>
   );
 }

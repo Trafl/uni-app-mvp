@@ -1,0 +1,26 @@
+/* Moldura dourada com filigrana (F16.4), do modelo aprovado
+   design/modelos/ficha.html. A arte vem da era (--ornamento-moldura, em 9
+   fatias); no modo sóbrio fica a borda lisa.
+   Vale para .secao--cartao e para quem usa a classe moldura-joias. */
+.moldura-joias,
+.secao.moldura-joias,
+.secao.secao--cartao,
+.cabecalho-ficha {
+  position: relative;
+  padding: 18px 18px 20px;
+  border: 6px solid transparent;
+  border-image: var(--ornamento-moldura);
+  background: var(--moldura-fundo) padding-box;
+  image-rendering: pixelated;
+}
+
+/* A borda lisa ocupa 5 px a menos: o espaço de dentro compensa, e nada muda de lugar. */
+html[data-sobrio='true'] :is(.moldura-joias, .secao--cartao, .cabecalho-ficha) {
+  border: 1px solid var(--moldura-borda);
+  border-image: none;
+  border-radius: var(--moldura-raio);
+}
+
+html[data-sobrio='true'] :is(.moldura-joias, .secao--cartao) {
+  padding: 23px 23px 25px;
+}

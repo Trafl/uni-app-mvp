@@ -1,17 +1,23 @@
-/* Atributos da proposta D (F14.2): gráfico radar com a forma do personagem
-   e quadros com o número exato, na mistura dos quadrados de A e B. */
+/* Atributos (F16.4; modelo: design/modelos/ficha-radar.html): o gráfico radar
+   com a forma do personagem e um quadro por atributo com o número exato. O
+   arranjo segue a largura do painel, não a da tela. */
+
+.editor-atributos {
+  container-type: inline-size;
+  margin: 0;
+}
 
 .editor-atributos__corpo {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   align-items: center;
-  gap: var(--espaco-5);
-  margin-bottom: var(--espaco-3);
+  gap: 14px;
+  margin-bottom: 14px;
 }
 
 .radar-atributos {
-  flex: 1 1 280px;
-  max-width: 380px;
+  display: block;
+  width: 100%;
+  max-width: 340px;
   height: auto;
   margin: 0 auto;
 }
@@ -19,11 +25,11 @@
 .radar-atributos__grade polygon,
 .radar-atributos__grade line {
   fill: none;
-  stroke: #3A3570;
+  stroke: color-mix(in srgb, var(--lua-500) 35%, transparent);
 }
 
 .radar-atributos__forma {
-  fill: rgba(139, 108, 255, 0.32);
+  fill: color-mix(in srgb, var(--lua-500) 32%, transparent);
   stroke: var(--lua-300);
   stroke-width: 2;
   stroke-linejoin: round;
@@ -32,135 +38,142 @@
 
 .radar-atributos__ponto {
   fill: var(--sol-300);
+  stroke: var(--noite-950);
 }
 
 .radar-atributos__rotulo {
   font-family: var(--fonte-titulo);
   font-size: 13px;
   font-weight: 700;
-  fill: var(--info-claro);
+  fill: var(--texto-suave);
 }
 
 .radar-atributos__rotulo--principal {
-  fill: var(--lua-300);
+  fill: var(--sol-300);
 }
 
-.editor-atributos__corpo .atributos-grade {
-  flex: 1 1 360px;
-  grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr));
+.editor-atributos .atributos-grade {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
 }
 
 .editor-atributos .atributo-card {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--espaco-1) var(--espaco-2);
-  padding: var(--espaco-3) var(--espaco-2);
-  border: 1px solid var(--redondo-borda);
-  border-radius: 12px;
-  background: rgba(12, 10, 29, 0.55);
-  text-align: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--cartao-fundo);
 }
 
 .editor-atributos .atributo-card--principal {
-  border-color: var(--lua-300);
-  background: rgba(139, 108, 255, 0.18);
-  box-shadow: 0 0 12px rgba(139, 108, 255, 0.35);
-}
-
-/* Código, valor, Principal e a conta ocupam a largura; Dado e Sacrifício
-   dividem uma linha. */
-.atributo-card__topo,
-.atributo-card__campo--valor,
-.editor-atributos .atributo-card__principal,
-.editor-atributos .atributo-card__calc {
-  grid-column: 1 / -1;
-}
-
-.editor-atributos .atributo-card__campo:not(.atributo-card__campo--valor) {
-  font-size: 0.75rem;
-  color: var(--texto-suave);
+  border-color: var(--fio-ouro);
+  background: color-mix(in srgb, var(--lua-500) 14%, transparent);
+  box-shadow: var(--botao-brilho);
 }
 
 .atributo-card__topo {
-  display: inline-flex;
-  justify-content: center;
-  gap: var(--espaco-1);
-  font-family: var(--fonte-titulo);
-  font-size: var(--texto-pequeno);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
   color: var(--sol-300);
+  font: 700 1.125rem / 1.2 var(--fonte-titulo);
 }
 
 .atributo-card--principal .atributo-card__topo {
-  color: var(--lua-300);
+  padding-right: 20px;
 }
 
-/* O valor é o número grande do quadro. */
-.atributo-card__campo--valor > span {
+.atributo-card__nome {
+  color: var(--texto-suave);
+  font: 400 0.75rem / 1.2 var(--fonte-texto);
+}
+
+.atributo-card__estrela {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
+  top: 1px;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  background: var(--ornamento-estrela-mini) center / contain no-repeat;
+  image-rendering: pixelated;
 }
 
-.editor-atributos .atributo-card__campo--valor input {
-  min-height: var(--alvo-toque);
-  padding: 0 var(--espaco-1);
-  border: 1px solid transparent;
-  border-radius: var(--raio-pequeno);
-  background: transparent;
-  font-family: var(--fonte-titulo);
-  font-size: 1.625rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  color: var(--texto);
+.editor-atributos .atributo-card__campo {
+  gap: 4px;
+  font-size: 0.8125rem;
 }
 
-.editor-atributos .atributo-card__campo--valor input:hover:not(:disabled),
-.editor-atributos .atributo-card__campo--valor input:focus-visible {
-  border-color: var(--borda);
-  background: var(--noite-950);
+.editor-atributos .atributo-card__campo :is(input, select) {
+  padding: 8px 10px;
 }
 
-.editor-atributos .atributo-card__campo--valor input:disabled {
+.editor-atributos .atributo-card__campo :is(input, select):disabled {
   opacity: 1;
   -webkit-text-fill-color: var(--texto);
 }
 
-.editor-atributos .atributo-card__campo:not(.atributo-card__campo--valor),
-.editor-atributos .atributo-card__principal,
-.editor-atributos .atributo-card__calc {
-  text-align: left;
-}
-
-/* Dado: seta própria e pouco espaço lateral, para "D100" caber na meia coluna
-   do celular (F16.8). */
-.editor-atributos .atributo-card__campo select {
-  appearance: none;
-  padding-inline: 6px 14px;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(-45deg, transparent 50%, currentColor 50%);
-  background-position: right 7px center, right 3px center;
-  background-size: 4px 4px;
-  background-repeat: no-repeat;
-}
-
 .editor-atributos .atributo-card__principal {
-  justify-content: center;
   min-height: var(--alvo-toque);
+  color: var(--texto);
+  font-size: 0.875rem;
 }
 
 .editor-atributos .atributo-card__calc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  border-top-color: color-mix(in srgb, var(--lua-500) 30%, transparent);
   color: var(--texto-suave);
-  border-top-color: rgba(245, 166, 35, 0.25);
-  text-align: center;
+  opacity: 1;
 }
 
-@media (max-width: 767px) {
-  .editor-atributos__corpo .atributos-grade {
+/* Quatro por linha: Dado e Sacrifício dividem uma linha, e o quadro fica mais baixo. */
+@container (min-width: 560px) {
+  .editor-atributos .atributos-grade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .editor-atributos .atributo-card {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px;
+  }
+
+  .editor-atributos .atributo-card > * {
+    grid-column: 1 / -1;
+  }
+
+  .editor-atributos .atributo-card__campo:not(.atributo-card__campo--valor) {
+    grid-column: auto;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .editor-atributos .atributo-card__campo:not(.atributo-card__campo--valor) :is(input, select) {
+    padding-inline: 6px;
+  }
+
+  /* Dado: seta própria e pouco espaço lateral, para "D100" caber na meia
+     coluna (F16.8). */
+  .editor-atributos .atributo-card__campo select {
+    appearance: none;
+    padding-inline: 6px 12px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position: right 6px center, right 2px center;
+    background-size: 4px 4px;
+    background-repeat: no-repeat;
+    font-size: 0.9375rem;
+  }
+}
+
+@container (min-width: 860px) {
+  .editor-atributos__corpo {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
   }
 }
 

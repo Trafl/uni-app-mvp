@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
+import { NOME_ATRIBUTO, salvarAtributos, type AtributoFicha, type CodigoAtributo } from './atributos';
 import { formatarMultiplicador, type AtributoVisao } from './calculo';
 import { DADOS } from './regras/tabelas';
 import type { Passivos } from './regras/passivos';
@@ -120,9 +120,10 @@ export function EditorAtributos({
             <div key={atributo.codigo} className={`atributo-card${atributo.principal ? ' atributo-card--principal' : ''}`}>
               <span className="atributo-card__topo">
                 <span className="atributo-card__codigo">{atributo.codigo}</span>
-                {atributo.principal && <span className="atributo-card__estrela" aria-hidden="true">✦</span>}
+                <span className="atributo-card__nome">{NOME_ATRIBUTO[atributo.codigo]}</span>
+                {atributo.principal && <span className="atributo-card__estrela" aria-hidden="true" />}
               </span>
-              <label className="atributo-card__campo atributo-card__campo--valor">
+              <label className="campo atributo-card__campo atributo-card__campo--valor">
                 <span>Valor</span>
                 <input
                   type="text"
@@ -132,7 +133,7 @@ export function EditorAtributos({
                   disabled={readOnly}
                 />
               </label>
-              <label className="atributo-card__campo">
+              <label className="campo atributo-card__campo">
                 <span>Dado</span>
                 <select
                   value={atributo.dado}
@@ -147,7 +148,7 @@ export function EditorAtributos({
                   ))}
                 </select>
               </label>
-              <label className="atributo-card__campo">
+              <label className="campo atributo-card__campo">
                 <span>Sacrifício %</span>
                 <input
                   type="text"

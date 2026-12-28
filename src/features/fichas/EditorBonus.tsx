@@ -7,6 +7,7 @@ import {
   type BonusFicha,
 } from './calculo';
 import { CAMPOS_BONUS, type CampoBonus } from './regras/bonus';
+import './RecursosBonus.css';
 
 type Props = {
   personagemId: string;
@@ -120,7 +121,7 @@ export function EditorBonus({ personagemId, bonus, onMudou, readOnly = false, mo
       {mostrarTitulo && <h3>Bônus manuais</h3>}
       {erro && <p role="alert">{erro}</p>}
       {bonus.length === 0 ? (
-        <p className="texto-secundario">Nenhum bônus cadastrado.</p>
+        <p className="texto-suave">Nenhum bônus cadastrado.</p>
       ) : (
         <ul className="bonus-lista">
           {bonus.map((item) => (
@@ -130,27 +131,36 @@ export function EditorBonus({ personagemId, bonus, onMudou, readOnly = false, mo
       )}
       {!readOnly && (
         <div className="bonus-novo">
-          <select value={campo} onChange={(e) => setCampo(e.target.value as CampoBonus)} aria-label="Campo do bônus">
-            {CAMPOS_BONUS.map((c) => (
-              <option key={c} value={c}>{ROTULOS_BONUS[c]}</option>
-            ))}
-          </select>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={valor}
-            onChange={(e) => setValor(e.target.value)}
-            placeholder="Valor"
-            aria-label="Valor do novo bônus"
-          />
-          <input
-            type="text"
-            value={nota}
-            onChange={(e) => setNota(e.target.value)}
-            placeholder="Nota (origem)"
-            aria-label="Nota do novo bônus"
-          />
-          <button type="button" className="botao--primario" disabled={salvando} onClick={adicionar}>
+          <label className="campo">
+            <span>Campo</span>
+            <select value={campo} onChange={(e) => setCampo(e.target.value as CampoBonus)} aria-label="Campo do bônus">
+              {CAMPOS_BONUS.map((c) => (
+                <option key={c} value={c}>{ROTULOS_BONUS[c]}</option>
+              ))}
+            </select>
+          </label>
+          <label className="campo">
+            <span>Valor</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={valor}
+              onChange={(e) => setValor(e.target.value)}
+              placeholder="0"
+              aria-label="Valor do novo bônus"
+            />
+          </label>
+          <label className="campo bonus-novo__nota">
+            <span>Nota (origem)</span>
+            <input
+              type="text"
+              value={nota}
+              onChange={(e) => setNota(e.target.value)}
+              placeholder="De onde vem o bônus"
+              aria-label="Nota do novo bônus"
+            />
+          </label>
+          <button type="button" className="botao--secundario" disabled={salvando} onClick={adicionar}>
             Adicionar
           </button>
         </div>

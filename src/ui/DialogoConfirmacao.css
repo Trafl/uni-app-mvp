@@ -12,16 +12,12 @@
 }
 
 .dialogo::backdrop {
-  background: rgba(5, 4, 14, 0.74);
+  background: var(--backdrop-dialogo);
 }
 
 /* A moldura fica fora da área que rola, para não cortar as joias dos cantos. */
-.dialogo__caixa {
-  position: relative;
-  border: 1px solid var(--moldura-borda);
-  border-radius: var(--moldura-raio);
-  background: var(--fundo-elevado);
-  box-shadow: var(--moldura-sombra);
+.dialogo__caixa.moldura-joias {
+  padding: 0;
 }
 
 .dialogo__corpo {

@@ -51,7 +51,7 @@
   height: 30px;
   border: 1px solid var(--borda);
   border-radius: 999px;
-  background: rgba(12, 10, 29, 0.7);
+  background: color-mix(in srgb, var(--noite-950) 70%, transparent);
   transition: background-color var(--transicao), border-color var(--transicao);
 }
 

@@ -56,7 +56,14 @@ export function RadarAtributos({ pontos }: { pontos: readonly PontoRadar[] }) {
       />
       {pontos.map((p, i) => {
         const [x, y] = pontoNoEixo(i, n, fracoes[i]);
-        return <circle key={p.codigo} className="radar-atributos__ponto" cx={x} cy={y} r={p.principal ? 5 : 4} />;
+        const r = p.principal ? 7 : 5.5;
+        return (
+          <polygon
+            key={p.codigo}
+            className="radar-atributos__ponto"
+            points={poligono([[x, y - r], [x + r, y], [x, y + r], [x - r, y]])}
+          />
+        );
       })}
       {pontos.map((p, i) => {
         const [x, y] = pontoNoEixo(i, n, RAIO_ROTULO / RAIO);
@@ -68,7 +75,7 @@ export function RadarAtributos({ pontos }: { pontos: readonly PontoRadar[] }) {
             y={y + 5}
             textAnchor="middle"
           >
-            {p.principal ? `${p.codigo} ✦` : p.codigo}
+            {p.codigo}
           </text>
         );
       })}

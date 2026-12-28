@@ -114,6 +114,43 @@ test('cálculos: o mestre lê a regra e a conta, e edita com a gaveta aberta', a
   await pagina.context().close();
 });
 
+// Com a gaveta aberta o cabeçalho tem pouca largura: nenhuma peça cobre outra (F16.4).
+for (const largura of [1024, 1280, 1440]) {
+  test(`cálculos: a ${largura} px, a gaveta não deixa o cabeçalho sobreposto`, async ({ browser }) => {
+    const pagina = await abrir(browser, MESTRE, { width: largura, height: 900 });
+    await abrirFicha(pagina, 'PCs', PC);
+    await expect(pagina.locator('.atributo-card').first()).toBeVisible();
+    await botao(pagina).click();
+    await expect(cola(pagina)).toBeVisible();
+    const sobrepostos = () =>
+      pagina.evaluate(() => {
+        const pecas = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            '.cabecalho-ficha :is(.cabecalho-ficha__retrato, .cabecalho-ficha__nome, .botao-calculos, .cabecalho-ficha__detalhes, .ficha-ameaca, .anel-recurso, .ajuste-rapido__seletor, .ajuste-rapido__form)',
+          ),
+        ).filter((el) => el.offsetWidth > 0);
+        const pares: string[] = [];
+        pecas.forEach((a, i) =>
+          pecas.slice(i + 1).forEach((b) => {
+            const x = a.getBoundingClientRect();
+            const y = b.getBoundingClientRect();
+            const largo = Math.min(x.right, y.right) - Math.max(x.left, y.left);
+            const alto = Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top);
+            if (largo > 1 && alto > 1) pares.push(`${a.className} x ${b.className}`);
+          }),
+        );
+        return pares;
+      });
+    await expect(pagina.locator('.cabecalho-ficha__retrato')).toBeVisible();
+    expect(await sobrepostos()).toEqual([]);
+    // E na faixa compacta, depois de rolar.
+    await pagina.evaluate(() => window.scrollTo(0, 1200));
+    await expect(pagina.locator('.ficha-completa__cabecalho--compacto')).toHaveCount(1);
+    expect(await sobrepostos()).toEqual([]);
+    await pagina.context().close();
+  });
+}
+
 test('cálculos: no celular, NPC zerado mostra só a regra, sem rolar para o lado', async ({ browser }) => {
   const pagina = await abrir(browser, MESTRE, { width: 390, height: 844 });
   await abrirFicha(pagina, 'NPCs', NPC);

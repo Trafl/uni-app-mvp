@@ -6,6 +6,7 @@ import { LIMITE_RACA, normalizarRaca } from './raca';
 import { RegistrarReset } from './RegistrarReset';
 import { BASES_FICHA_NOVA, BONUS_SORTE_MAX, NIVEIS_RESET, PISO_PM_FISICO } from './regras/tabelas';
 import type { ClasseTipo } from './regras/tipos';
+import './RecursosBonus.css';
 
 type Props = {
   personagemId: string;
@@ -154,18 +155,20 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
       {salvo && <p role="status">Recursos salvos.</p>}
 
       <div className="recursos-grade">
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Nível</span>
           <input type="text" inputMode="numeric" value={rascunho.nivel}
             onChange={(e) => atualizar('nivel', e.target.value)} disabled={readOnly} />
         </label>
-        <div className="recurso-campo">
-          <span>Resets</span>
-          <EstrelasReset resets={Number.parseInt(rascunho.resets, 10) || 0} />
+        <div className="campo recurso-campo">
+          <span className="recurso-campo__resets">
+            Resets
+            <EstrelasReset resets={Number.parseInt(rascunho.resets, 10) || 0} />
+          </span>
           <input type="text" inputMode="numeric" aria-label="Resets" value={rascunho.resets}
             onChange={(e) => atualizar('resets', e.target.value)} disabled={readOnly} />
         </div>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Classe</span>
           <select value={rascunho.classeTipo}
             onChange={(e) => {
@@ -177,7 +180,7 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
             <option value="magico">Mágico</option>
           </select>
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Facção</span>
           <select value={rascunho.faccao}
             onChange={(e) => atualizar('faccao', e.target.value)} disabled={readOnly}>
@@ -186,49 +189,49 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
             <option value="lunar">Lunar</option>
           </select>
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Raça</span>
           <input type="text" maxLength={LIMITE_RACA} value={rascunho.raca}
             onChange={(e) => atualizar('raca', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>HP base</span>
           <input type="text" inputMode="numeric" value={rascunho.hpBase}
             onChange={(e) => atualizar('hpBase', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Estamina base</span>
           <input type="text" inputMode="numeric" value={rascunho.estaminaBase}
             onChange={(e) => atualizar('estaminaBase', e.target.value)} disabled={readOnly} />
         </label>
         {rascunho.classeTipo === 'magico' && (
-          <label className="recurso-campo">
+          <label className="campo recurso-campo">
             <span>Base de PM</span>
             <input type="text" inputMode="numeric" value={rascunho.pmBase}
               onChange={(e) => atualizar('pmBase', e.target.value)} disabled={readOnly} />
           </label>
         )}
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>HP atual (vazio = máx.)</span>
           <input type="text" inputMode="numeric" value={rascunho.hpAtual}
             onChange={(e) => atualizar('hpAtual', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Estamina atual (vazio = máx.)</span>
           <input type="text" inputMode="numeric" value={rascunho.estaminaAtual}
             onChange={(e) => atualizar('estaminaAtual', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>PM atual (vazio = máx.)</span>
           <input type="text" inputMode="numeric" value={rascunho.pmAtual}
             onChange={(e) => atualizar('pmAtual', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>{`Bônus de Sorte (0–${BONUS_SORTE_MAX})`}</span>
           <input type="text" inputMode="numeric" value={rascunho.bonusSorte}
             onChange={(e) => atualizar('bonusSorte', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Pontos físicos reservados</span>
           <input type="text" inputMode="numeric" value={rascunho.pontosReservados}
             onChange={(e) => atualizar('pontosReservados', e.target.value)} disabled={readOnly} />
@@ -270,12 +273,12 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
       </dl>
 
       {!readOnly && (
-        <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>
-          {salvando ? 'Salvando...' : 'Salvar recursos'}
-        </button>
-      )}
-      {!readOnly && (
-        <RegistrarReset personagemId={personagemId} sistema={sistema} semSalvar={semSalvar} onRegistrado={onSalvo} />
+        <div className="recursos-acoes">
+          <button type="button" className="botao--primario" disabled={salvando} onClick={handleSalvar}>
+            {salvando ? 'Salvando...' : 'Salvar recursos'}
+          </button>
+          <RegistrarReset personagemId={personagemId} sistema={sistema} semSalvar={semSalvar} onRegistrado={onSalvo} />
+        </div>
       )}
     </section>
   );

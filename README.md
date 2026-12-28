@@ -99,10 +99,11 @@ A barra (no celular, embaixo; no computador, na lateral) tem **Ficha**,
 
 Na primeira entrada, sem personagem, você cria a sua ficha só com o
 nome. No topo ficam o nome, o retrato, a facção, a classe, a raça e os frascos de
-**Vida**, **Estamina** e **PM**, com botões para somar ou tirar valor. O
-líquido enche até a porcentagem. Quando você perde, uma faixa mais clara mostra
+**Vida**, **Estamina** e **PM**, com botões para somar ou tirar valor. A
+facção é um estandarte pendurado na moldura. Ao rolar, o topo vira uma faixa
+baixa, com o nome e os frascos. O líquido enche até a porcentagem. Quando você perde, uma faixa mais clara mostra
 por um instante onde o nível estava. Com a Estamina abaixo de zero, o frasco
-fica vazio, com a borda vermelha. O movimento para com "reduzir movimento"
+fica vazio, com o vidro vermelho. O movimento para com "reduzir movimento"
 ligado no aparelho e no **Modo sóbrio**.
 O botão pequeno ao lado do nome troca o ícone e o retrato.
 
@@ -257,9 +258,10 @@ Quando o mestre avisa uma sessão, o alto da aba **Ficha** mostra o cartão
 
 ## Aparência
 
-Em **Sistema > Aparência**, escolha a era visual **Medieval** (molduras
-douradas) ou **Cósmica** (linhas finas metálicas) e ligue o **modo
-sóbrio**, que tira molduras e ilustrações e mantém cores e letras. A
+Em **Sistema > Aparência**, escolha a era visual **Medieval** (joias em
+losango nos cantos das molduras) ou **Cósmica** (joias em estrela) e ligue o
+**modo sóbrio**, que troca as molduras por uma borda lisa, tira ilustrações e
+brilhos e mantém cores e letras. A
 escolha fica salva na sua conta e vale em qualquer aparelho.
 
 ## Backup

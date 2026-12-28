@@ -2,12 +2,6 @@
    Modelo: design/modelos/familiares-divisao.html. */
 
 .divisao {
-  position: relative;
-  padding: var(--espaco-4);
-  border: 1px solid var(--moldura-borda);
-  border-radius: var(--moldura-raio);
-  background: var(--moldura-fundo);
-  box-shadow: var(--moldura-sombra);
 }
 
 .divisao h2 {

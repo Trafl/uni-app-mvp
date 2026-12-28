@@ -60,6 +60,7 @@ export const GUIA_ABAS = {
   'ficha-jogador':
     'Sua ficha de personagem: atributos, passivos, recursos, itens, ' +
     'relações e anotações. Use as sub-abas para navegar entre os blocos. ' +
+    'Ao rolar, o nome e os frascos ficam numa faixa no alto. ' +
     'As pílulas dizem de onde veio cada valor a mais ou a menos. ' +
     'Se alguém estiver ligado ao seu personagem, aparece também a sub-aba ' +
     'Familiares, com o que cada vínculo dá. Quando o mestre avisa uma ' +

@@ -60,6 +60,11 @@ export function ehLayoutPadrao(subAba: SubAbaId, layout: PainelLayout[]): boolea
   return layoutsIguais(layout, layoutPadraoSubAba(subAba));
 }
 
+/** Ordem e tamanhos do padrão, com painéis recolhidos ou não: a grade usa o arranjo do modelo (F16.4). */
+export function temArranjoPadrao(subAba: SubAbaId, layout: PainelLayout[]): boolean {
+  return ehLayoutPadrao(subAba, layout.map((p) => ({ ...p, recolhido: false })));
+}
+
 export function layoutsIguais(a: PainelLayout[], b: PainelLayout[]): boolean {
   return (
     a.length === b.length &&

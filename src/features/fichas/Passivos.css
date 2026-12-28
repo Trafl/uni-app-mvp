@@ -1,10 +1,14 @@
-/* Passivos em cartões redondos (proposta D, F14.2): ícone num círculo,
-   total grande e a conta embaixo; as reduções ganham uma barra. */
+/* Passivos em cartões (F16.4; modelo: design/modelos/ficha-radar.html): o
+   ícone num círculo, o total e a conta embaixo; as reduções ganham uma barra. */
+
+.bloco-passivos--cartoes {
+  margin: 0;
+}
 
 .passivos-cartoes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
-  gap: var(--espaco-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -15,68 +19,67 @@
   flex-wrap: wrap;
   align-items: center;
   align-content: flex-start;
-  gap: var(--espaco-3);
+  gap: 6px 12px;
   min-width: 0;
-  padding: var(--espaco-3);
-  border: 1px solid var(--redondo-borda);
-  border-radius: var(--redondo-raio);
-  background: var(--redondo-fundo);
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--cartao-fundo);
 }
 
 .passivo-cartao--poder {
   grid-column: 1 / -1;
-  border-color: var(--sol-500);
-  background: linear-gradient(90deg, rgba(245, 166, 35, 0.18), var(--redondo-fundo));
+  border-color: var(--fio-ouro);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sol-500) 16%, transparent), var(--cartao-fundo));
 }
 
 .passivo-cartao__icone {
   flex: none;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--fio-ouro);
   border-radius: 50%;
-  border: 1px solid var(--sol-500);
-  background: rgba(245, 166, 35, 0.18);
+  background: color-mix(in srgb, var(--sol-500) 14%, transparent);
 }
 
-.passivo-cartao--reducao_magica .passivo-cartao__icone,
-.passivo-cartao--pm .passivo-cartao__icone,
-.passivo-cartao--acoes_rapidas .passivo-cartao__icone {
+.passivo-cartao:is(
+  .passivo-cartao--reducao_magica,
+  .passivo-cartao--pm,
+  .passivo-cartao--acoes_rapidas
+) .passivo-cartao__icone {
   border-color: var(--lua-300);
-  background: rgba(139, 108, 255, 0.18);
+  background: color-mix(in srgb, var(--lua-500) 18%, transparent);
 }
 
 .passivo-cartao__texto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
   flex: 1;
+  display: grid;
+  min-width: 0;
 }
 
 .passivo-cartao__rotulo {
-  font-size: var(--texto-pequeno);
   color: var(--texto-suave);
+  font-size: 0.8125rem;
 }
 
 .passivo-cartao__total {
-  font-family: var(--fonte-titulo);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1.15;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .passivo-cartao--poder .passivo-cartao__total {
-  font-size: 1.75rem;
   color: var(--sol-300);
+  font-size: 1.625rem;
 }
 
 .passivo-cartao__conta {
-  font-size: 0.75rem;
   color: var(--texto-suave);
+  font-size: 0.75rem;
 }
 
 /* As pílulas de origem (F17.11) usam a largura toda, embaixo do valor. */
@@ -86,9 +89,9 @@
 
 .passivo-cartao__barra {
   display: block;
-  height: 8px;
+  height: 6px;
   margin-top: var(--espaco-1);
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--lua-800);
   overflow: hidden;
 }
@@ -100,5 +103,5 @@
 }
 
 .passivo-cartao--reducao_magica .passivo-cartao__barra > span {
-  background: linear-gradient(90deg, #5B44C9, var(--lua-300));
+  background: linear-gradient(90deg, var(--lua-500), var(--lua-300));
 }

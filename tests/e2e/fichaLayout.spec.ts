@@ -51,7 +51,7 @@ function ordem(page: Page) {
   );
 }
 
-const PADRAO_RESUMO = ['recursos', 'atributos', 'passivos', 'bonus', 'energia'];
+const PADRAO_RESUMO = ['recursos', 'passivos', 'bonus', 'atributos', 'energia'];
 
 async function liberar(page: Page) {
   await page.getByRole('button', { name: 'Layout travado' }).click();
@@ -95,7 +95,7 @@ test('layout: arrasta com o mouse pela alça e mantém ao recarregar', async ({ 
   await liberar(page);
   // Painéis recolhidos cabem na tela: origem e destino ficam visíveis.
   await page.getByRole('button', { name: /Recolher tudo/ }).click();
-  await page.getByRole('button', { name: 'Mover painel Recursos' }).scrollIntoViewIfNeeded();
+  await page.locator('[data-painel-id="bonus"]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
 
   const alca = page.getByRole('button', { name: 'Mover painel Energia' });
   const alvo = page.locator('[data-painel-id="recursos"]');
@@ -108,19 +108,19 @@ test('layout: arrasta com o mouse pela alça e mantém ao recarregar', async ({ 
   await page.mouse.move(para.x + 20, para.y + 15, { steps: 3 });
   await page.mouse.up();
 
-  await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+  await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'passivos', 'bonus', 'atributos']);
 
   // Concluir trava e grava o layout no banco.
   await page.getByRole('button', { name: 'Concluir' }).click();
-  await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+  await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'passivos', 'bonus', 'atributos']);
   await expect
     .poll(async () => (await layoutsGravados()).find((l) => l.aba === 'resumo')?.layout.map((p) => p.id))
-    .toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+    .toEqual(['energia', 'recursos', 'passivos', 'bonus', 'atributos']);
 
   // Recarregar: o cadeado volta a travar e o layout continua.
   await page.reload();
   await expect(page.getByRole('button', { name: 'Layout travado' })).toBeVisible();
-  await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+  await expect.poll(() => ordem(page)).toEqual(['energia', 'recursos', 'passivos', 'bonus', 'atributos']);
 });
 
 test('layout: persiste entre aparelhos; restaurar padrão apaga a linha', async ({ browser, page }) => {
@@ -130,7 +130,7 @@ test('layout: persiste entre aparelhos; restaurar padrão apaga a linha', async 
   await liberar(page);
   await page.getByRole('button', { name: 'Descer painel Recursos' }).click();
   await page.getByRole('button', { name: 'Concluir' }).click();
-  const movido = ['atributos', 'recursos', 'passivos', 'bonus', 'energia'];
+  const movido = ['passivos', 'recursos', 'bonus', 'atributos', 'energia'];
   await expect.poll(async () => (await layoutsGravados()).length).toBe(1);
 
   // Aparelho 2 (outro navegador, sem cache): abre com o mesmo layout.
@@ -164,7 +164,7 @@ test('layout: falha ao gravar mostra aviso e "Tentar de novo" envia', async ({ p
   const aviso = page.getByRole('alert').filter({ hasText: 'Layout não salvo.' });
   await expect(aviso).toBeVisible();
   // O layout continua na tela.
-  await expect.poll(() => ordem(page)).toEqual(['atributos', 'recursos', 'passivos', 'bonus', 'energia']);
+  await expect.poll(() => ordem(page)).toEqual(['passivos', 'recursos', 'bonus', 'atributos', 'energia']);
   expect(await layoutsGravados()).toEqual([]);
 
   await page.unroute('**/rest/v1/preferencias_layout**');
@@ -186,20 +186,29 @@ test('layout: teclado move com Espaço e setas; Esc cancela', async ({ page }) =
   await page.keyboard.press('Space');
   await anuncio('Painel Recursos sobre Recursos.');
   await page.keyboard.press('ArrowDown');
-  await anuncio('Painel Recursos sobre Atributos.');
+  await anuncio('Painel Recursos sobre Bônus manuais.');
   await page.keyboard.press('Escape');
   await anuncio('Movimento do painel Recursos cancelado.');
   await expect.poll(() => ordem(page)).toEqual(PADRAO_RESUMO);
 
-  // Espaço pega, seta para baixo leva até Atributos, Espaço solta.
+  // Espera os painéis voltarem ao lugar: pegar no meio da volta mede a posição errada.
+  await expect
+    .poll(() =>
+      page.locator('[data-painel-id]').evaluateAll((els) =>
+        els.every((el) => getComputedStyle(el).transform === 'none' && el.getAnimations().length === 0),
+      ),
+    )
+    .toBe(true);
+
+  // Espaço pega, seta para baixo leva até Bônus manuais, Espaço solta.
   await alcaRecursos.focus();
   await page.keyboard.press('Space');
   await anuncio('Painel Recursos sobre Recursos.');
   await page.keyboard.press('ArrowDown');
-  await anuncio('Painel Recursos sobre Atributos.');
+  await anuncio('Painel Recursos sobre Bônus manuais.');
   await page.keyboard.press('Space');
-  await anuncio('Painel Recursos solto no lugar de Atributos.');
-  await expect.poll(() => ordem(page)).toEqual(['atributos', 'recursos', 'passivos', 'bonus', 'energia']);
+  await anuncio('Painel Recursos solto no lugar de Bônus manuais.');
+  await expect.poll(() => ordem(page)).toEqual(['passivos', 'bonus', 'recursos', 'atributos', 'energia']);
 
   // Restaurar padrão volta à ordem do registro.
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();
@@ -212,10 +221,10 @@ test('layout: subir e descer no celular', async ({ page }) => {
   await liberar(page);
 
   await page.getByRole('button', { name: 'Descer painel Recursos' }).click();
-  await expect.poll(() => ordem(page)).toEqual(['atributos', 'recursos', 'passivos', 'bonus', 'energia']);
+  await expect.poll(() => ordem(page)).toEqual(['passivos', 'recursos', 'bonus', 'atributos', 'energia']);
   await page.getByRole('button', { name: 'Subir painel Energia' }).click();
-  await expect.poll(() => ordem(page)).toEqual(['atributos', 'recursos', 'passivos', 'energia', 'bonus']);
-  await expect(page.getByRole('button', { name: 'Subir painel Atributos' })).toBeDisabled();
+  await expect.poll(() => ordem(page)).toEqual(['passivos', 'recursos', 'bonus', 'energia', 'atributos']);
+  await expect(page.getByRole('button', { name: 'Subir painel Passivos' })).toBeDisabled();
 
   // Sem rolagem horizontal em 390 px com o layout liberado.
   const largura = await page.evaluate(() => document.scrollingElement?.scrollWidth ?? 0);

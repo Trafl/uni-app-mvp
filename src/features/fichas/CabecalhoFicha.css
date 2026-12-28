@@ -1,51 +1,44 @@
-/* Cabeçalho da Ficha — Identidade, recursos e ajuste rápido */
-
-/* Cabeçalho da proposta D (F14.2): céu do crepúsculo e a moldura dourada.
-   Fica fixo pelo bloco .ficha-completa__cabecalho. */
+/* Cabeçalho da Ficha: identidade, recursos e ajuste rápido, na moldura de
+   filigrana (F16.4; modelo: design/modelos/ficha.html). A moldura vem de
+   src/ui/Moldura.css. */
 .cabecalho-ficha {
-  position: relative;
   display: grid;
-  grid-template-columns: 120px 1fr auto;
-  grid-template-rows: auto auto;
-  gap: var(--espaco-4, 16px) var(--espaco-5);
-  align-items: center;
-  padding: var(--espaco-5) var(--espaco-6);
-  background-color: var(--lua-800);
-  background-image: linear-gradient(180deg, #140F33, var(--lua-800)), var(--ceu-estrelas);
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, var(--ceu-estrelas-tamanho);
-  border: 1px solid var(--moldura-borda);
-  border-radius: 18px;
-  box-shadow: var(--moldura-sombra);
+  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-areas:
+    'retrato identidade'
+    'poder poder'
+    'recursos recursos'
+    'ajuste ajuste';
+  gap: 14px;
+}
+
+/* O estandarte da facção passa da borda de cima: o cabeçalho desce para ele caber. */
+.cabecalho-ficha:has(.cabecalho-ficha__faccao) {
+  margin-top: 14px;
 }
 
 .cabecalho-ficha__retrato {
-  grid-row: 1 / 3;
-  min-width: 0;
-  padding: 4px;
-  border-radius: 50%;
+  position: relative;
+  grid-area: retrato;
+  align-self: start;
+  width: 72px;
+  height: 72px;
   border: 2px solid var(--sol-500);
-  box-shadow: 0 0 0 4px var(--noite-950), 0 0 0 5px var(--lua-300);
-  background: radial-gradient(circle at 50% 35%, #5B44C9, #1E1645 70%);
+  border-radius: var(--raio-medio);
+  box-shadow: 0 0 0 2px var(--noite-950), 0 0 0 3px var(--fio-ouro-fraco);
+  background: var(--lua-800);
 }
 
-.cabecalho-ficha__retrato .imagem-ficha {
-  border-radius: 50%;
-  overflow: hidden;
-}
-
-/* O retrato acompanha a largura da coluna (96 px; 72 px no celular) e não
-   invade o nome. */
 .cabecalho-ficha__retrato .imagem-ficha {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 /* Morto (F17.1): sem cor, com a caveira no canto. */
 .cabecalho-ficha__retrato--morto {
-  position: relative;
   border-color: var(--texto-suave);
 }
 
@@ -61,36 +54,48 @@
 }
 
 .cabecalho-ficha__identidade {
+  grid-area: identidade;
   min-width: 0;
 }
 
 .cabecalho-ficha__nome-linha {
   display: flex;
-  align-items: baseline;
-  gap: var(--espaco-3, 12px);
+  align-items: center;
+  gap: 0 var(--espaco-2);
   flex-wrap: wrap;
 }
 
-/* Botão pequeno de ícone e retrato, ao lado do nome. */
+/* Trocar ícone e retrato: um selo no canto do retrato, com a área de toque maior. */
 .cabecalho-ficha__imagens {
-  align-self: center;
-  inline-size: var(--alvo-toque);
-  block-size: var(--alvo-toque);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  position: absolute;
+  bottom: -10px;
+  left: -10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--raio-medio);
-  background: transparent;
+  border: 1px solid var(--fio-ouro);
+  border-radius: 50%;
+  background: var(--noite-950);
   color: var(--lua-300);
   cursor: pointer;
-  transition: background-color var(--transicao), border-color var(--transicao);
+}
+
+.cabecalho-ficha__imagens::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.cabecalho-ficha__imagens svg {
+  width: 18px;
+  height: 18px;
 }
 
 .cabecalho-ficha__imagens:hover {
-  background: var(--fundo-hover);
-  border-color: var(--borda);
+  background: var(--lua-800);
 }
 
 .cabecalho-ficha__imagens:focus-visible {
@@ -98,97 +103,119 @@
   outline-offset: 2px;
 }
 
-.ficha-completa__cabecalho--compacto .cabecalho-ficha__imagens {
-  display: none;
-}
-
 .cabecalho-ficha__nome {
   margin: 0;
-  font-family: var(--fonte-titulo, 'Cinzel', serif);
-  font-size: 2rem;
-  font-weight: 700;
-  color: #FFE7AE;
-  line-height: 1.1;
-}
-
-/* Selo de facção (UI.8): Solar no tom do Sol, Lunar no tom da Lua.
-   Texto em --sol-300 e --lua-300 (contraste de texto normal); borda no 500. */
-.cabecalho-ficha__faccao {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  gap: var(--espaco-1);
-  padding: 2px var(--espaco-3);
-  font-size: var(--texto-pequeno);
-  font-weight: 600;
-  border-radius: var(--raio-grande);
-  white-space: nowrap;
-}
-
-.cabecalho-ficha__faccao--solar {
-  background: var(--destaque-fraco);
+  min-width: 0;
+  font: 700 1.625rem/1.15 var(--fonte-titulo);
   color: var(--sol-300);
-  border: 1px solid var(--sol-500);
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--noite-950) 80%, transparent);
+  overflow-wrap: anywhere;
+}
+
+/* Facção (UI.8): um estandarte pendurado na moldura. O nome fica para o leitor
+   de tela; no modo sóbrio, sem a arte, ele vira a pílula. */
+.cabecalho-ficha__faccao {
+  position: absolute;
+  z-index: 1;
+  top: -20px;
+  right: 18px;
+  width: 56px;
+  height: 92px;
+  background: var(--ornamento-estandarte-solar) center / contain no-repeat;
+  image-rendering: pixelated;
 }
 
 .cabecalho-ficha__faccao--lunar {
-  background: var(--info-fraco);
-  color: var(--lua-300);
-  border: 1px solid var(--lua-500);
+  background-image: var(--ornamento-estandarte-lunar);
+}
+
+html:not([data-sobrio='true']) .cabecalho-ficha__faccao > .icone-pixel {
+  display: none;
+}
+
+html:not([data-sobrio='true']) .cabecalho-ficha__faccao-nome {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html:not([data-sobrio='true']) .cabecalho-ficha:has(.cabecalho-ficha__faccao) .cabecalho-ficha__identidade {
+  padding-right: 66px;
+}
+
+html[data-sobrio='true'] .cabecalho-ficha:has(.cabecalho-ficha__faccao) {
+  margin-top: 0;
 }
 
 /* Pílulas de classe, raça (F17.4) e nível (F14.2). */
+html[data-sobrio='true'] .cabecalho-ficha__faccao,
 .cabecalho-ficha__classe,
 .cabecalho-ficha__raca,
 .cabecalho-ficha__nivel {
+  position: static;
   display: inline-flex;
   align-items: center;
-  gap: var(--espaco-2);
-  min-height: 34px;
-  padding: 0 var(--espaco-3);
-  border-radius: 17px;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--noite-950) 50%, transparent);
+  color: var(--texto);
+  font-size: 0.8125rem;
   font-weight: 600;
-}
-
-.cabecalho-ficha__classe,
-.cabecalho-ficha__raca {
-  border: 1px solid var(--lua-300);
-  background: rgba(139, 108, 255, 0.2);
-  color: var(--info-claro);
+  line-height: 1.4;
 }
 
 /* Texto livre: até 40 letras, quebra linha dentro da pílula. */
 .cabecalho-ficha__raca {
   max-width: 100%;
-  padding-block: var(--espaco-1);
+  border-radius: 14px;
   overflow-wrap: anywhere;
-}
-
-.cabecalho-ficha__nivel {
-  border: 1px solid var(--sol-500);
-  background: var(--destaque-fraco);
-  color: #FFE7AE;
 }
 
 .cabecalho-ficha__detalhes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espaco-2);
-  margin-top: var(--espaco-2);
-  font-size: var(--texto-base, 0.875rem);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* Estrelas de reset em pixel: acesas as que já vieram. */
+.estrelas-reset {
+  display: inline-flex;
+}
+
+.estrela {
+  width: 18px;
+  height: 18px;
+  background: var(--estrela-reset-apagada) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+.estrela--acesa {
+  background-image: var(--estrela-reset);
+}
+
+.cabecalho-ficha .ficha-ameaca {
+  grid-area: poder;
+  margin: 0;
 }
 
 /* Vida, Estamina e PM: frascos redondos com líquido até a porcentagem (F16.6). */
 .cabecalho-ficha__recursos {
+  grid-area: recursos;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-3);
+  justify-content: space-around;
+  gap: var(--espaco-2);
 }
 
 .anel-recurso {
-  --anel-cor: var(--vida);
-  --anel-texto: var(--vida-claro);
   --liquido: var(--vida);
   --liquido-tras: var(--vida-escuro);
   --espuma: var(--vida-espuma);
@@ -199,16 +226,10 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-width: 104px;
-  padding: var(--espaco-2) var(--espaco-3);
-  border-radius: var(--redondo-raio);
-  border: 1px solid color-mix(in srgb, var(--anel-cor) 45%, transparent);
-  background: rgba(12, 10, 29, 0.6);
+  min-width: 0;
 }
 
 .anel-recurso--estamina {
-  --anel-cor: var(--sol-500);
-  --anel-texto: var(--sol-300);
   --liquido: var(--sol-500);
   --liquido-tras: var(--sol-700);
   --espuma: var(--estamina-espuma);
@@ -218,8 +239,6 @@
 }
 
 .anel-recurso--pm {
-  --anel-cor: var(--pm);
-  --anel-texto: var(--pm-claro);
   --liquido: var(--pm);
   --liquido-tras: var(--pm-escuro);
   --espuma: var(--pm-espuma);
@@ -228,9 +247,8 @@
   --vidro-luz: var(--pm-espuma);
 }
 
-/* Abaixo de zero (só a Estamina): frasco vazio e a borda em alerta. */
+/* Abaixo de zero (só a Estamina): frasco vazio e o vidro em alerta. */
 .anel-recurso--alerta {
-  --anel-cor: var(--perigo);
   --vidro-contorno: var(--perigo-contorno);
   --vidro-sombra: var(--perigo-escuro);
   --vidro-luz: var(--perigo-espuma);
@@ -330,279 +348,302 @@
 }
 
 .anel-recurso__nome {
-  font-size: var(--texto-pequeno);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--anel-texto);
+  line-height: 1.3;
+  color: var(--texto);
 }
 
 .anel-recurso__valores {
-  font-size: var(--texto-pequeno);
+  font-size: 0.75rem;
+  color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* Ajuste rápido */
+/* Ajuste rápido: três pílulas iguais e, embaixo, o valor com os dois botões. */
 .cabecalho-ficha__ajuste-rapido {
-  grid-column: 1 / -1;
-  margin-top: var(--espaco-3, 12px);
-  padding-top: var(--espaco-3, 12px);
-  border-top: 1px solid var(--borda, #ddd);
+  grid-area: ajuste;
+  padding-top: 14px;
+  border-top: 1px solid var(--fio-ouro-fraco);
 }
 
 .ajuste-rapido__seletor {
   display: flex;
-  gap: var(--espaco-2, 8px);
-  margin-bottom: var(--espaco-3, 12px);
-  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--espaco-2);
 }
 
 .ajuste-rapido__opcao {
-  padding: var(--espaco-2, 8px) var(--espaco-4, 16px);
-  border: 2px solid var(--borda, #ddd);
-  background: var(--fundo, #fff);
-  color: var(--texto-secundario, #666);
-  font: inherit;
-  font-size: var(--texto-pequeno, 0.8125rem);
-  font-weight: 500;
-  border-radius: var(--raio-medio, 8px);
-  cursor: pointer;
-  transition: all var(--transicao-rapida, 150ms) ease;
+  flex: 1;
   display: inline-flex;
   align-items: center;
-  gap: var(--espaco-1, 4px);
-  min-height: 44px;
+  justify-content: center;
+  gap: var(--espaco-1);
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-2);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--aba-fundo);
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transicao-rapida) ease, color var(--transicao-rapida) ease;
 }
 
 .ajuste-rapido__opcao:hover {
-  border-color: var(--destaque, #d4a843);
-  color: var(--texto-primario, #222);
+  border-color: var(--sol-300);
+  color: var(--texto);
 }
 
-.ajuste-rapido__opcao--ativa {
-  border-color: var(--destaque, #d4a843);
-  background: var(--destaque-fraco, rgba(212, 168, 67, 0.1));
-  color: var(--destaque, #d4a843);
+.ajuste-rapido__opcao.ajuste-rapido__opcao--ativa {
+  border-color: var(--fio-ouro);
+  background: var(--botao-fundo);
+  box-shadow: var(--botao-brilho);
+  color: var(--sol-300);
 }
 
 .ajuste-rapido__form {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2, 8px);
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espaco-2);
 }
 
 .ajuste-rapido__form input {
-  width: 80px;
-  padding: var(--espaco-2, 8px) var(--espaco-3, 12px);
-  border: 1px solid var(--borda, #ddd);
-  border-radius: var(--raio-medio, 8px);
-  font: inherit;
-  font-size: var(--texto-base, 0.875rem);
-  text-align: center;
-}
-
-.ajuste-rapido__form input:focus-visible {
-  outline: 2px solid var(--foco, #0066cc);
-  outline-offset: 2px;
+  width: 100%;
+  min-height: var(--alvo-toque);
 }
 
 .ajuste-rapido__botoes {
   display: flex;
-  gap: var(--espaco-2, 8px);
+  gap: var(--espaco-2);
 }
 
-.ajuste-rapido__botao {
+.ajuste-rapido__botao.ajuste-rapido__botao {
   width: 44px;
   height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--texto-xl, 1.25rem);
-  font-weight: 600;
-  border-radius: var(--raio-medio, 8px);
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.375rem;
+}
+
+/* O sinal já diz o que o botão faz: a estrela não cabe. */
+.ajuste-rapido__botao.ajuste-rapido__botao::before {
+  display: none;
 }
 
 .ajuste-rapido__erro {
-  margin: var(--espaco-2, 8px) 0 0;
-  font-size: var(--texto-pequeno, 0.8125rem);
-  color: var(--perigo, #ff6b6b);
+  margin: var(--espaco-2) 0 0;
+  font-size: var(--texto-pequeno);
+  color: var(--erro-claro);
 }
 
-/* Celular: retrato e nome em cima, anéis em linha, ajuste rápido embaixo. */
-@media (max-width: 767px) {
-  .cabecalho-ficha {
-    grid-template-columns: 84px 1fr;
-    grid-template-rows: auto auto auto;
-    gap: var(--espaco-3, 12px);
-    padding: var(--espaco-4) var(--espaco-3);
-  }
-
-  .cabecalho-ficha__retrato {
-    grid-row: 1;
-  }
-
-  .cabecalho-ficha__identidade {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .cabecalho-ficha__recursos {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--espaco-2);
-  }
-
-  .anel-recurso {
-    min-width: 0;
-    padding: var(--espaco-2) var(--espaco-1);
-  }
-
-  .anel-recurso__valores {
-    font-size: 0.75rem;
-  }
-
+/* Tablet: o ajuste numa linha só e os frascos lado a lado. */
+@media (min-width: 768px) {
   .cabecalho-ficha__ajuste-rapido {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-
-  .cabecalho-ficha__nome {
-    font-size: var(--texto-xl, 1.25rem);
-  }
-
-  /* Faixa compacta ao rolar (spec 5.1): nome e os três anéis pequenos, cada
-     um com a porcentagem. Retrato, classe/nível e ajuste rápido voltam ao
-     subir até o topo da ficha. */
-  .ficha-completa__cabecalho--compacto .cabecalho-ficha {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto;
-    gap: var(--espaco-2);
-    padding: var(--espaco-2) var(--espaco-3);
-    border-radius: 0 0 var(--raio-grande) var(--raio-grande);
-    background-image: linear-gradient(180deg, #140F33, var(--lua-800));
-    background-size: auto;
-  }
-
-  .ficha-completa__cabecalho--compacto .cabecalho-ficha__retrato,
-  .ficha-completa__cabecalho--compacto .cabecalho-ficha__detalhes,
-  .ficha-completa__cabecalho--compacto .vinculo-ficha,
-  .ficha-completa__cabecalho--compacto .cabecalho-ficha__ajuste-rapido,
-  .ficha-completa__cabecalho--compacto .anel-recurso__nome,
-  .ficha-completa__cabecalho--compacto .anel-recurso__valores {
-    display: none;
-  }
-
-  .ficha-completa__cabecalho--compacto .cabecalho-ficha__identidade {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .ficha-completa__cabecalho--compacto .cabecalho-ficha__nome {
-    font-size: var(--texto-base, 1rem);
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .ficha-completa__cabecalho--compacto .cabecalho-ficha__recursos {
-    grid-column: 2;
-    grid-row: 1;
-    display: flex;
-    gap: var(--espaco-1);
-  }
-
-  .ficha-completa__cabecalho--compacto .anel-recurso {
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
-  .ficha-completa__cabecalho--compacto .anel-recurso__grafico {
-    width: 43px;
-  }
-
-  .ficha-completa__cabecalho--compacto .anel-recurso__pct {
-    font-size: 0.6875rem;
-  }
-}
-
-/* Desktop: anéis ao lado do nome e o ajuste rápido numa linha só embaixo;
-   assim o cabeçalho fixo não toma metade da tela. */
-@media (min-width: 1024px) {
-  .cabecalho-ficha {
-    grid-template-columns: 120px minmax(0, 1fr) auto;
-    row-gap: var(--espaco-3);
-    padding: var(--espaco-4) var(--espaco-6);
-  }
-
-  .cabecalho-ficha__recursos {
-    flex-wrap: nowrap;
-  }
-
-  .cabecalho-ficha__ajuste-rapido {
-    grid-column: 2 / -1;
-    grid-row: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--espaco-2);
-    margin: 0;
-    padding: 0;
-    border: 0;
+    gap: var(--espaco-2) var(--espaco-3);
   }
 
   .cabecalho-ficha__ajuste-rapido .ajuste-rapido__seletor {
     margin: 0;
   }
+
+  .cabecalho-ficha__ajuste-rapido .ajuste-rapido__opcao {
+    flex: none;
+    padding: 0 16px 0 12px;
+  }
+
+  .cabecalho-ficha__ajuste-rapido .ajuste-rapido__form {
+    width: 220px;
+  }
+
+  .cabecalho-ficha__ajuste-rapido .ajuste-rapido__erro {
+    margin: 0;
+  }
 }
 
-/* Tablet: retrato menor; anéis embaixo, ocupando a largura. */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* Computador: retrato grande e frascos à direita. Antes disso, com o menu aberto,
+   não sobra largura para o nome. */
+@media (min-width: 1280px) {
   .cabecalho-ficha {
-    grid-template-columns: 96px 1fr;
+    grid-template-columns: 128px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'retrato identidade recursos'
+      'retrato poder recursos'
+      'ajuste ajuste ajuste';
+    grid-template-rows: auto 1fr auto;
+    gap: 10px 24px;
+    padding: 18px;
   }
 
+  .cabecalho-ficha:has(.cabecalho-ficha__faccao) {
+    margin-top: 20px;
+  }
+
+  html:not([data-sobrio='true']) .cabecalho-ficha:has(.cabecalho-ficha__faccao) .cabecalho-ficha__identidade {
+    padding-right: 0;
+  }
+
+  /* O espaço do estandarte fica ao lado dos frascos. */
+  html:not([data-sobrio='true']) .cabecalho-ficha:has(.cabecalho-ficha__faccao) .cabecalho-ficha__recursos {
+    padding-right: 124px;
+  }
+
+  .cabecalho-ficha__faccao {
+    right: 34px;
+    width: 84px;
+    height: 138px;
+  }
+
+  .cabecalho-ficha__retrato {
+    width: 128px;
+    height: 128px;
+  }
+
+  .cabecalho-ficha__nome {
+    font-size: 2.25rem;
+  }
+
+  .cabecalho-ficha .ficha-ameaca {
+    align-self: start;
+    justify-self: start;
+  }
+}
+
+/* A 3x, onde cabem: cada pixel do vidro ocupa 3 px. */
+@media (min-width: 1280px) {
   .cabecalho-ficha__recursos {
-    grid-column: 1 / -1;
+    gap: 20px;
+  }
+
+  .cabecalho-ficha .anel-recurso__grafico {
+    width: 129px;
+  }
+
+  .cabecalho-ficha .anel-recurso__pct {
+    font-size: 1.5rem;
+  }
+
+  .cabecalho-ficha .anel-recurso__nome {
+    font-size: 0.9375rem;
+  }
+
+  .cabecalho-ficha .anel-recurso__valores {
+    font-size: 0.875rem;
   }
 }
 
-.ajuste-rapido__opcao {
-  background: var(--noite-900);
-  border-color: var(--moldura-borda);
-  color: var(--texto);
-  border-radius: 22px;
-}
-
-.ajuste-rapido__opcao:hover {
-  border-color: var(--sol-300);
-}
-
-.ajuste-rapido__opcao.ajuste-rapido__opcao--ativa {
-  border-color: var(--lua-300);
-  background: linear-gradient(180deg, #5B44C9, #3A2A8A);
-  color: var(--texto);
-}
-
-.ajuste-rapido__form input {
+/* Faixa compacta ao rolar (spec 5.1). No celular, só o nome e os três frascos
+   pequenos com a porcentagem; no tablet e no computador, também os valores e o
+   ajuste rápido. O resto volta ao subir até o alto da ficha. */
+.ficha-completa__cabecalho--compacto .cabecalho-ficha.cabecalho-ficha {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'identidade recursos'
+    'ajuste ajuste';
+  grid-template-rows: auto;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 0;
+  border-bottom: 1px solid var(--fio-ouro);
+  border-image: none;
+  border-radius: 0;
   background: var(--noite-950);
-  border-color: var(--borda);
-  color: var(--texto);
 }
 
-.cabecalho-ficha__ajuste-rapido {
-  border-top-color: rgba(245, 166, 35, 0.3);
+.ficha-completa__cabecalho--compacto :is(
+  .cabecalho-ficha__retrato,
+  .cabecalho-ficha__detalhes,
+  .cabecalho-ficha__faccao,
+  .cabecalho-ficha__imagens,
+  .ficha-ameaca,
+  .vinculo-ficha
+) {
+  display: none;
+}
+
+html .ficha-completa__cabecalho--compacto .cabecalho-ficha.cabecalho-ficha :is(
+  .cabecalho-ficha__identidade,
+  .cabecalho-ficha__recursos
+) {
+  align-self: center;
+  padding: 0;
+}
+
+.ficha-completa__cabecalho--compacto .cabecalho-ficha__nome {
+  font-size: var(--texto-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ficha-completa__cabecalho--compacto .cabecalho-ficha__recursos {
+  gap: var(--espaco-1);
+}
+
+.ficha-completa__cabecalho--compacto .cabecalho-ficha .anel-recurso__grafico {
+  width: 43px;
+}
+
+.ficha-completa__cabecalho--compacto .cabecalho-ficha .anel-recurso__pct {
+  font-size: 0.6875rem;
+}
+
+.ficha-completa__cabecalho--compacto .cabecalho-ficha__ajuste-rapido {
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 767px) {
+  .ficha-completa__cabecalho--compacto :is(
+    .cabecalho-ficha__ajuste-rapido,
+    .anel-recurso__nome,
+    .anel-recurso__valores
+  ) {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__nome {
+    font-size: var(--texto-xl);
+  }
+
+  /* Frasco com o nome e o valor ao lado, para a faixa ficar baixa. */
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha__recursos {
+    gap: var(--espaco-4);
+  }
+
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha .anel-recurso {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-items: start;
+    column-gap: var(--espaco-2);
+  }
+
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha .anel-recurso__grafico {
+    grid-row: 1 / 3;
+  }
+
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha :is(.anel-recurso__nome, .anel-recurso__valores) {
+    font-size: 0.8125rem;
+  }
+
+  .ficha-completa__cabecalho--compacto .cabecalho-ficha .anel-recurso__nome {
+    align-self: end;
+  }
 }
 
 /* High contrast */
 @media (prefers-contrast: high) {
-  .cabecalho-ficha {
-    border-width: 2px;
-  }
-
   .ajuste-rapido__opcao {
     border-width: 2px;
   }

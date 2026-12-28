@@ -30,16 +30,10 @@
 }
 
 .aba-chat__moldura {
-  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 220px;
-  padding: var(--espaco-4);
-  border: 1px solid var(--moldura-borda);
-  border-radius: var(--moldura-raio);
-  background: var(--moldura-fundo);
-  box-shadow: var(--moldura-sombra);
 }
 
 .aba-chat__estado,

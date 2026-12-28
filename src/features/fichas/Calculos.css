@@ -122,63 +122,79 @@
   }
 }
 
-/* Sobra menos largura para o cabeçalho, que fica fixo: anéis e nome menores. */
-@media (min-width: 1024px) and (max-width: 1599px) {
+/* Com a gaveta aberta sobra pouca largura: o cabeçalho volta ao arranjo do
+   tablet, com os frascos embaixo do nome (F16.4). */
+@media (min-width: 1280px) and (max-width: 1647px) {
   body:has(.gaveta-calculos) .cabecalho-ficha {
-    grid-template-columns: 88px minmax(0, 1fr) auto;
-    gap: var(--espaco-2) var(--espaco-3);
-    padding: var(--espaco-3) var(--espaco-4);
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-areas:
+      'retrato identidade'
+      'poder poder'
+      'recursos recursos'
+      'ajuste ajuste';
+    grid-template-rows: auto;
+    gap: 14px;
+  }
+
+  body:has(.gaveta-calculos) .cabecalho-ficha__retrato {
+    width: 72px;
+    height: 72px;
   }
 
   body:has(.gaveta-calculos) .cabecalho-ficha__nome {
     font-size: var(--texto-xl);
   }
 
-  body:has(.gaveta-calculos) .cabecalho-ficha__recursos {
-    gap: var(--espaco-1);
-  }
-
-  body:has(.gaveta-calculos) .anel-recurso {
-    min-width: 88px;
-    padding: var(--espaco-1);
-  }
-
-  body:has(.gaveta-calculos) .anel-recurso__grafico {
+  body:has(.gaveta-calculos) .cabecalho-ficha__faccao {
+    right: 18px;
     width: 56px;
+    height: 92px;
   }
 
-  body:has(.gaveta-calculos) .anel-recurso__pct {
-    font-size: 0.8125rem;
+  html:not([data-sobrio='true']) body:has(.gaveta-calculos) .cabecalho-ficha:has(.cabecalho-ficha__faccao) .cabecalho-ficha__identidade {
+    padding-right: 66px;
   }
 
-  body:has(.gaveta-calculos) .anel-recurso__valores {
+  html:not([data-sobrio='true']) body:has(.gaveta-calculos) .cabecalho-ficha:has(.cabecalho-ficha__faccao) .cabecalho-ficha__recursos {
+    padding-right: 0;
+  }
+
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho:not(.ficha-completa__cabecalho--compacto) .anel-recurso__grafico {
+    width: 86px;
+  }
+
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho:not(.ficha-completa__cabecalho--compacto) .anel-recurso__pct {
+    font-size: 1.0625rem;
+  }
+
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho:not(.ficha-completa__cabecalho--compacto) .anel-recurso__valores {
     font-size: 0.75rem;
   }
 }
 
-/* Tela de 1024 px ou pouco mais, com a gaveta: os anéis passam para baixo do nome,
-   e o bônus de afinidade sai do cabeçalho, porque a gaveta já o mostra. */
+/* Na faixa compacta, os frascos ficam só com a porcentagem. */
+@media (min-width: 1024px) and (max-width: 1647px) {
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho--compacto :is(.anel-recurso__nome, .anel-recurso__valores) {
+    display: none;
+  }
+
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho--compacto .cabecalho-ficha__nome-linha {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Dois painéis lado a lado ficariam espremidos. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  body:has(.gaveta-calculos) .grade-painel .painel-grid.painel-grid {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+/* A 1024 px, o bônus de afinidade sai do cabeçalho, porque a gaveta já o mostra. Na
+   faixa, sai o botão, para o nome caber: a gaveta aberta tem o próprio "fechar". */
 @media (min-width: 1024px) and (max-width: 1279px) {
-  body:has(.gaveta-calculos) .cabecalho-ficha {
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-
-  body:has(.gaveta-calculos) .cabecalho-ficha__retrato,
-  body:has(.gaveta-calculos) .cabecalho-ficha__identidade {
-    grid-row: 1;
-  }
-
-  body:has(.gaveta-calculos) .cabecalho-ficha__recursos {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-
-  body:has(.gaveta-calculos) .cabecalho-ficha__ajuste-rapido {
-    grid-row: 3;
-    grid-column: 1 / -1;
-  }
-
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho--compacto .botao-calculos,
   body:has(.gaveta-calculos) .bonus-vinculo {
     display: none;
   }

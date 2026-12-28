@@ -107,32 +107,56 @@
   --perigo-contorno: #5C1212;
   --perigo-espuma: #FFD0D0;
 
+  /* Contorno, sombra e luz das famílias dos ícones em pixel (pixel.css). */
+  --sol-contorno: #4E2606;
+  --sol-luz: #FFE7A8;
+  --lua-contorno: #1C1248;
+  --lua-escuro: #5A3FC2;
+  --lua-luz: #E6DDFF;
+  --osso: #E6E0F5;
+  --osso-contorno: #2A2440;
+  --osso-luz: #FFFFFF;
+
   --estado-icone-cor: var(--sol-300);
   --estado-icone-fundo: rgba(245, 166, 35, 0.12);
 
   --sombra-cartao: 0 2px 8px rgba(0, 0, 0, 0.35);
   --sombra-gaveta: 0 8px 32px rgba(0, 0, 0, 0.5);
   --sombra-toast: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --sombra-barra: 0 -4px 12px rgba(0, 0, 0, 0.3);
+  --sombra-folha: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  --backdrop-dialogo: rgba(5, 4, 14, 0.74);
 
-  /* Slots de ornamento (UI.9). Os pacotes de era em eras.css (gerado por
-     design/pixel/gera_eras.py) trocam estes valores por [data-era], sem tocar
-     nos componentes. Sem era, não há ornamento.
-     - moldura: valor de border-image (9 fatias); raio: border-radius com moldura.
-     - cabecalho: filete sob o título da seção (imagem, tamanho e espaço). */
+  /* Slots de ornamento (UI.9). O eras.css (gerado por design/pixel/gera_eras.py)
+     os preenche por [data-era], sem tocar nos componentes. Sem era, não há ornamento.
+     - moldura: valor de border-image (9 fatias).
+     - estrela: a estrela polar dos títulos; a mini, dos botões principais.
+     - estandarte: a facção no cabeçalho da ficha. */
   --ornamento-moldura: none;
-  --ornamento-cabecalho: none;
-  --ornamento-cabecalho-tamanho: auto;
-  --ornamento-cabecalho-espaco: 0px;
-  /* Joia dos cantos da moldura (F14.2): imagem pequena; sem era, nenhuma. */
-  --ornamento-canto: none;
+  --ornamento-estrela: none;
+  --ornamento-estrela-mini: none;
+  --ornamento-estandarte-solar: none;
+  --ornamento-estandarte-lunar: none;
+  /* Estrelas de reset (0 a 7): são informação, e ficam no modo sóbrio. */
+  --estrela-reset: none;
+  --estrela-reset-apagada: none;
 
-  /* Acabamento da proposta D (F14.2): moldura dourada com filete interno e
-     céu estrelado de fundo. Valem em todas as eras; a era troca o canto. */
-  --moldura-borda: rgba(245, 166, 35, 0.55);
+  /* Peças do modelo da Ficha (F16.4): fio dourado, painel, botão e campo. */
+  --fio-ouro: rgba(245, 166, 35, 0.62);
+  --fio-ouro-fraco: rgba(245, 166, 35, 0.3);
+  --botao-fundo: linear-gradient(180deg, #4A37B0, #2E2178);
+  --botao-brilho: 0 0 14px rgba(139, 108, 255, 0.28);
+  --botao-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px var(--noite-950), var(--botao-brilho);
+  --botao-secundario: rgba(33, 26, 70, 0.55);
+  --texto-botao: #FFF3D6;
+  --aba-fundo: rgba(22, 18, 51, 0.82);
+  --campo-fundo: rgba(12, 10, 29, 0.72);
+  --cartao-fundo: rgba(12, 10, 29, 0.45);
+
+  /* Painel com a moldura de filigrana. No modo sóbrio, borda lisa com raio. */
+  --moldura-borda: var(--fio-ouro);
   --moldura-raio: 14px;
-  --moldura-fundo: linear-gradient(180deg, rgba(33, 26, 70, 0.92), rgba(22, 18, 51, 0.94));
-  --moldura-sombra: inset 0 0 0 3px rgba(12, 10, 29, 0.9), inset 0 0 0 4px rgba(245, 166, 35, 0.22),
-    0 10px 30px rgba(0, 0, 0, 0.35);
+  --moldura-fundo: linear-gradient(180deg, rgba(27, 21, 60, 0.95), rgba(17, 13, 40, 0.97));
   --redondo-borda: rgba(245, 166, 35, 0.45);
   --redondo-fundo: rgba(18, 13, 46, 0.75);
   --redondo-raio: 16px;
@@ -152,18 +176,17 @@
 
 /* Modo sóbrio (preferência do usuário): tira os ornamentos e mantém paleta e tipografia. */
 /* html:root é mais específico que :root[data-era] de eras.css (importado
-   depois): o modo sóbrio sempre ganha da era. Raio "initial" faz cada
-   componente voltar ao raio próprio (o fallback do var()). */
+   depois): o modo sóbrio sempre ganha da era. */
 html:root[data-sobrio='true'] {
   --ornamento-moldura: none;
-  --ornamento-moldura-raio: initial;
-  --ornamento-cabecalho: none;
-  --ornamento-cabecalho-espaco: 0px;
-  --ornamento-canto: none;
-  /* Céu liso e moldura sem filete nem brilho. */
+  --ornamento-estrela: none;
+  --ornamento-estrela-mini: none;
+  --ornamento-estandarte-solar: none;
+  --ornamento-estandarte-lunar: none;
+  /* Céu liso e botão sem brilho. */
   --ceu-estrelas: none;
   --ceu-nebulosa: none;
-  --moldura-sombra: none;
+  --botao-brilho: 0 0 0 transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
