@@ -98,8 +98,12 @@ A barra (no celular, embaixo; no computador, na lateral) tem **Ficha**,
 ## Ficha
 
 Na primeira entrada, sem personagem, você cria a sua ficha só com o
-nome. No topo ficam o nome, o retrato, a facção, a classe, a raça e as barras de
-**Vida**, **Estamina** e **PM**, com botões para somar ou tirar valor.
+nome. No topo ficam o nome, o retrato, a facção, a classe, a raça e os frascos de
+**Vida**, **Estamina** e **PM**, com botões para somar ou tirar valor. O
+líquido enche até a porcentagem. Quando você perde, uma faixa mais clara mostra
+por um instante onde o nível estava. Com a Estamina abaixo de zero, o frasco
+fica vazio, com a borda vermelha. O movimento para com "reduzir movimento"
+ligado no aparelho e no **Modo sóbrio**.
 O botão pequeno ao lado do nome troca o ícone e o retrato.
 
 A ficha tem sub-abas:

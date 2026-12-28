@@ -15,6 +15,9 @@ export const TOKENS_COR = {
   'texto-suave': '#B7AED6',
   perigo: '#FF6B6B',
   vida: '#E5486B',
+  'vida-claro': '#FF9FB3',
+  pm: '#74A8FF',
+  'pm-claro': '#9EC3FF',
 } as const;
 
 export type NomeToken = keyof typeof TOKENS_COR;
@@ -27,10 +30,13 @@ export const PARES_TEXTO: ReadonlyArray<readonly [NomeToken, NomeToken]> = [
   ['sol-500', 'noite-950'], ['sol-500', 'noite-900'],
   ['lua-300', 'noite-950'], ['lua-300', 'noite-900'],
   ['perigo', 'noite-950'], ['perigo', 'noite-900'],
+  ['vida-claro', 'noite-950'], ['vida-claro', 'noite-900'],
+  ['pm-claro', 'noite-950'], ['pm-claro', 'noite-900'],
 ];
 
 // Componentes e ícones (WCAG 3:1). Lua-500 não serve para texto normal.
 export const PARES_COMPONENTE: ReadonlyArray<readonly [NomeToken, NomeToken]> = [
   ['lua-500', 'noite-950'], ['lua-500', 'noite-900'],
   ['vida', 'noite-950'], ['vida', 'noite-900'],
+  ['pm', 'noite-950'], ['pm', 'noite-900'],
 ];

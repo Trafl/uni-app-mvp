@@ -145,7 +145,6 @@
 
   body:has(.gaveta-calculos) .anel-recurso__grafico {
     width: 56px;
-    height: 56px;
   }
 
   body:has(.gaveta-calculos) .anel-recurso__pct {

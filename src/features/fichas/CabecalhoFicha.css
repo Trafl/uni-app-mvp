@@ -179,7 +179,7 @@
   font-size: var(--texto-base, 0.875rem);
 }
 
-/* Anéis de Vida, Estamina e PM com a porcentagem (F14.2). */
+/* Vida, Estamina e PM: frascos redondos com líquido até a porcentagem (F16.6). */
 .cabecalho-ficha__recursos {
   display: flex;
   flex-wrap: wrap;
@@ -188,7 +188,13 @@
 
 .anel-recurso {
   --anel-cor: var(--vida);
-  --anel-texto: #FF9FB3;
+  --anel-texto: var(--vida-claro);
+  --liquido: var(--vida);
+  --liquido-tras: var(--vida-escuro);
+  --espuma: var(--vida-espuma);
+  --vidro-contorno: var(--vida-contorno);
+  --vidro-sombra: var(--vida-escuro);
+  --vidro-luz: var(--vida-espuma);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -203,17 +209,39 @@
 .anel-recurso--estamina {
   --anel-cor: var(--sol-500);
   --anel-texto: var(--sol-300);
+  --liquido: var(--sol-500);
+  --liquido-tras: var(--sol-700);
+  --espuma: var(--estamina-espuma);
+  --vidro-contorno: var(--estamina-contorno);
+  --vidro-sombra: var(--sol-700);
+  --vidro-luz: var(--estamina-espuma);
 }
 
 .anel-recurso--pm {
-  --anel-cor: #74A8FF;
-  --anel-texto: #9EC3FF;
+  --anel-cor: var(--pm);
+  --anel-texto: var(--pm-claro);
+  --liquido: var(--pm);
+  --liquido-tras: var(--pm-escuro);
+  --espuma: var(--pm-espuma);
+  --vidro-contorno: var(--pm-contorno);
+  --vidro-sombra: var(--pm-escuro);
+  --vidro-luz: var(--pm-espuma);
 }
 
+/* Abaixo de zero (só a Estamina): frasco vazio e a borda em alerta. */
+.anel-recurso--alerta {
+  --anel-cor: var(--perigo);
+  --vidro-contorno: var(--perigo-contorno);
+  --vidro-sombra: var(--perigo-escuro);
+  --vidro-luz: var(--perigo-espuma);
+}
+
+/* 86 px: cada pixel do desenho do vidro (43 x 43) ocupa 2 px. */
 .anel-recurso__grafico {
   position: relative;
-  width: 80px;
-  height: 80px;
+  width: 86px;
+  max-width: 100%;
+  aspect-ratio: 1;
 }
 
 .anel-recurso__grafico svg {
@@ -222,22 +250,67 @@
   height: 100%;
 }
 
-.anel-recurso__trilho,
-.anel-recurso__arco {
-  fill: none;
-  stroke-width: 8;
+.anel-recurso__fundo {
+  fill: color-mix(in srgb, var(--noite-950) 88%, transparent);
 }
 
-.anel-recurso__trilho {
-  stroke: #2A2552;
+/* --nivel vai de 0 a 100. Em 0 o líquido fica abaixo do vidro; em 100, no alto. */
+.anel-recurso__nivel {
+  transform: translateY(calc(2px + (100 - var(--nivel)) * 0.79px));
 }
 
-.anel-recurso__arco {
-  stroke: var(--anel-cor);
-  stroke-linecap: round;
-  transition: stroke-dasharray var(--transicao-normal) ease;
+.anel-recurso__onda {
+  fill: var(--liquido);
+  stroke: var(--espuma);
+  stroke-width: 2;
 }
 
+.anel-recurso__onda--tras {
+  fill: var(--liquido-tras);
+  stroke: none;
+}
+
+/* Marca do nível anterior: a mesma altura, que só desce depois de um instante.
+   Parada, fica escondida atrás do líquido. */
+.anel-recurso__antes {
+  fill: var(--liquido);
+  opacity: 0.38;
+  transform: translateY(calc(6px + (100 - var(--nivel)) * 0.79px));
+}
+
+.anel-recurso__vidro-contorno { fill: var(--vidro-contorno); }
+.anel-recurso__vidro-sombra { fill: var(--vidro-sombra); }
+.anel-recurso__vidro-luz { fill: var(--vidro-luz); }
+.anel-recurso__vidro-reflexo { fill: var(--texto); opacity: 0.55; }
+.anel-recurso__vidro-brilho { fill: var(--texto); opacity: 0.35; }
+
+/* Com "reduzir movimento" ou no modo sóbrio, nada disto vale: a onda fica parada
+   e o nível muda de uma vez. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-sobrio='true']) .anel-recurso__nivel {
+    transition: transform 500ms ease-out;
+  }
+
+  html:not([data-sobrio='true']) .anel-recurso__antes {
+    transition: transform 700ms ease-in-out 900ms;
+  }
+
+  /* A onda anda em degraus, para combinar com o pixel art. */
+  html:not([data-sobrio='true']) .anel-recurso__onda {
+    animation: anel-recurso-onda 3.2s steps(12) infinite;
+  }
+
+  html:not([data-sobrio='true']) .anel-recurso__onda--tras {
+    animation-duration: 4.8s;
+    animation-direction: reverse;
+  }
+}
+
+@keyframes anel-recurso-onda {
+  to { transform: translateX(24px); }
+}
+
+/* Contorno escuro, para ler sobre o líquido. */
 .anel-recurso__pct {
   position: absolute;
   inset: 0;
@@ -247,6 +320,13 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--texto);
+  text-shadow: 0 1px 0 var(--noite-950), 1px 0 0 var(--noite-950), 0 -1px 0 var(--noite-950),
+    -1px 0 0 var(--noite-950), 0 2px 4px var(--noite-950);
+}
+
+.anel-recurso--alerta .anel-recurso__pct,
+.anel-recurso--alerta .anel-recurso__valores {
+  color: var(--erro-claro);
 }
 
 .anel-recurso__nome {
@@ -379,15 +459,6 @@
     padding: var(--espaco-2) var(--espaco-1);
   }
 
-  .anel-recurso__grafico {
-    width: 64px;
-    height: 64px;
-  }
-
-  .anel-recurso__pct {
-    font-size: 0.9375rem;
-  }
-
   .anel-recurso__valores {
     font-size: 0.75rem;
   }
@@ -450,8 +521,7 @@
   }
 
   .ficha-completa__cabecalho--compacto .anel-recurso__grafico {
-    width: 44px;
-    height: 44px;
+    width: 43px;
   }
 
   .ficha-completa__cabecalho--compacto .anel-recurso__pct {
@@ -545,7 +615,6 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .anel-recurso__arco,
   .ajuste-rapido__opcao {
     transition: none !important;
   }
