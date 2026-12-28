@@ -112,6 +112,11 @@
   }
 }
 
+/* Lugar guardado até a leitura chegar: não aparece nem é lido. */
+.ficha-ameaca--reserva {
+  visibility: hidden;
+}
+
 /* Resumo da ficha: o brasão grande num quadro com a aura. */
 .ficha-ameaca[data-faixa] {
   flex-wrap: wrap;

@@ -241,13 +241,17 @@ function FichaPrincipal({
 
   // O marcador fica logo abaixo do cabeçalho: quando ele chega à altura da
   // faixa, ela cobre o fim do cabeçalho cheio, sem vão e sem empurrar as abas.
+  // Para baixo a área não tem fim: em janela baixa o marcador começa fora da
+  // tela, e um salto de rolagem o levaria de "fora embaixo" a "fora em cima" sem
+  // o observador avisar.
   useLayoutEffect(() => {
     const marcador = marcadorRef.current;
     if (!marcador || typeof IntersectionObserver === 'undefined') return;
     const altura = alturaFaixa();
-    const observador = new IntersectionObserver(([entrada]) => {
-      setCabecalhoCompacto(!entrada.isIntersecting && entrada.boundingClientRect.top < altura);
-    }, { rootMargin: `-${altura}px 0px 0px 0px` });
+    const observador = new IntersectionObserver((entradas) => {
+      // Com a página ocupada pode vir mais de uma: vale a última.
+      setCabecalhoCompacto(!entradas[entradas.length - 1].isIntersecting);
+    }, { rootMargin: `-${altura}px 0px 1000000px 0px` });
     observador.observe(marcador);
     return () => observador.disconnect();
   }, []);

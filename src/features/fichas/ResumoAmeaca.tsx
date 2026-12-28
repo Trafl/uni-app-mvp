@@ -17,6 +17,7 @@ type Props = {
 export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false, recarga }: Props) {
   const [poder, setPoder] = useState<number | null>(null);
   const [nivel, setNivel] = useState<number | null>(null);
+  const [carregado, setCarregado] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -34,26 +35,33 @@ export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false,
           setPoder(null);
           setNivel(null);
         }
+      })
+      .finally(() => {
+        if (ativo) setCarregado(true);
       });
     return () => {
       ativo = false;
     };
   }, [personagemId, referenciaId, ocultarNivel, recarga]);
 
-  const faixa = faixaParaNivelAmeaca(nivel);
-  if (poder === null && faixa === null) return null;
+  // Enquanto a leitura não chega, o mesmo quadro guarda o lugar, invisível: sem
+  // isso o cabeçalho cresce depois e empurra a ficha inteira.
+  const poderNaTela = carregado ? poder : 0;
+  const nivelNaTela = carregado ? nivel : referenciaId && !ocultarNivel ? 0 : null;
+  const faixa = faixaParaNivelAmeaca(nivelNaTela);
+  if (poderNaTela === null && faixa === null) return null;
 
   return (
-    <div className="ficha-ameaca" data-faixa={faixa?.chave}>
-      {faixa && nivel !== null && (
+    <div className={`ficha-ameaca${carregado ? '' : ' ficha-ameaca--reserva'}`} data-faixa={faixa?.chave}>
+      {faixa && nivelNaTela !== null && (
         <span className="ficha-ameaca__rotulo">
           <small>Nível de ameaça</small>
-          <BrasaoAmeaca nivel={nivel} tamanho="grande" />
+          <BrasaoAmeaca nivel={nivelNaTela} tamanho="grande" />
         </span>
       )}
-      {poder !== null && (
+      {poderNaTela !== null && (
         <span className="ficha-ameaca__poder">
-          Poder total <strong>{formatarInteiro(poder)}</strong>
+          Poder total <strong>{formatarInteiro(poderNaTela)}</strong>
         </span>
       )}
     </div>
