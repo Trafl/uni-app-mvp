@@ -1,0 +1,147 @@
+/* Céu profundo (F16.7), do modelo aprovado design/modelos/ceu-referencias.html.
+   A arte sai de design/modelos/gera_ceu.py --app. A nebulosa, a espiral e o
+   clarão são ampliados 4 vezes; as estrelas e os planetas, 2.
+   As duas nebulosas vêm num quadro grande e vazio, para o navegador as tratar
+   como fundo: do tamanho do desenho, elas viram o "maior conteúdo" da tela, e o
+   teste de desempenho (LCP) passa a medir o céu, e não a ficha. */
+
+.ceu {
+  /* Onde a área da aba começa: o menu lateral passa por cima do céu. */
+  --ceu-esquerda: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    url('./ceu/ceu-nebulosa-violeta.png') left calc(var(--ceu-esquerda) - 390px) top -70px / 2560px 2048px no-repeat,
+    url('./ceu/ceu-nebulosa-azul.png') right -110px top 300px / 2048px 1280px no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.shell--tablet > .ceu {
+  --ceu-esquerda: 88px;
+}
+
+.shell--desktop > .ceu {
+  --ceu-esquerda: var(--sidebar-largura);
+}
+
+/* Três camadas, em ladrilhos maiores que a tela comum e de tamanhos diferentes. */
+.ceu::before,
+.ceu::after,
+.ceu > i {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* Ao fundo, estrelas miúdas e apagadas. */
+.ceu::before {
+  background: url('./ceu/ceu-estrelas-longe.png') 0 0 / 1280px 1024px;
+}
+
+/* As duas da frente piscam, cada uma no seu tempo: as coloridas e as em cruz. */
+.ceu::after {
+  background: url('./ceu/ceu-estrelas-perto.png') 60px 110px / 1664px 1152px;
+}
+
+.ceu > i {
+  background: url('./ceu/ceu-estrelas-cruz.png') 0 0 / 2560px 1600px;
+}
+
+/* A estrela cadente só existe em movimento. */
+.ceu__cadente {
+  display: none;
+  position: absolute;
+  top: 12%;
+  left: 62%;
+  width: 36px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lua-300) 60%, var(--osso-luz));
+  opacity: 0;
+  transform: rotate(-30deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ceu::after {
+    animation: ceu-cintila 7s steps(2) -3s infinite;
+  }
+
+  .ceu > i {
+    animation: ceu-cintila 5s steps(2) infinite;
+  }
+
+  .ceu__cadente {
+    display: block;
+    animation: ceu-cadente 11s steps(30) 2s infinite;
+  }
+}
+
+@keyframes ceu-cintila {
+  50% { opacity: 0.45; }
+}
+
+@keyframes ceu-cadente {
+  0%, 90% { opacity: 0; translate: 0 0; }
+  91% { opacity: 1; }
+  100% { opacity: 0; translate: -200px 115px; }
+}
+
+/* ===== Astros do céu (a base .astro está em Astro.css) ===== */
+
+/* Tela de entrada: a espiral no alto e o clarão embaixo. */
+.astro--espiral {
+  top: -34px;
+  left: calc(50% - 192px);
+  width: 384px;
+  height: 384px;
+  background-image: url('./ceu/ceu-espiral.png');
+}
+
+.astro--clarao {
+  bottom: 4px;
+  left: calc(50% - 200px);
+  width: 400px;
+  height: 176px;
+  background-image: url('./ceu/ceu-clarao.png');
+}
+
+/* Este arquivo chega depois do conteúdo: a fonte do título não disputa a rede com ele. */
+.ceu ~ .tela-login .tela-login__titulo {
+  font-family: var(--fonte-titulo);
+}
+
+/* Margens da Ficha, que tem 1400 px no máximo: só quando sobra espaço dos dois lados. */
+.astro--margem-esquerda,
+.astro--margem-direita {
+  display: none;
+}
+
+.astro--margem-esquerda {
+  top: 58%;
+  left: calc(var(--ceu-esquerda) + 24px);
+  width: 84px;
+  height: 84px;
+  background-image: url('./ceu/ceu-planeta-azul.png');
+}
+
+.astro--margem-direita {
+  top: 34%;
+  right: 34px;
+  width: 68px;
+  height: 68px;
+  background-image: url('./ceu/ceu-lua.png');
+}
+
+@media (min-width: 1880px) {
+  .astro--margem-esquerda,
+  .astro--margem-direita {
+    display: block;
+  }
+}
+
+/* Modo sóbrio: fundo liso. Escondido, o céu nem baixa. */
+html[data-sobrio='true'] .ceu {
+  display: none;
+}

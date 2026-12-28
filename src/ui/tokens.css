@@ -160,16 +160,6 @@
   --redondo-borda: rgba(245, 166, 35, 0.45);
   --redondo-fundo: rgba(18, 13, 46, 0.75);
   --redondo-raio: 16px;
-  --ceu-estrelas:
-    radial-gradient(1.5px 1.5px at 30px 40px, var(--texto) 50%, transparent 51%),
-    radial-gradient(1px 1px at 120px 90px, var(--lua-300) 50%, transparent 51%),
-    radial-gradient(1px 1px at 200px 20px, var(--texto) 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 260px 150px, var(--sol-300) 50%, transparent 51%),
-    radial-gradient(1px 1px at 80px 190px, var(--texto) 50%, transparent 51%);
-  --ceu-estrelas-tamanho: 300px 220px;
-  --ceu-nebulosa:
-    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(139, 108, 255, 0.28), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 90% 5%, rgba(245, 166, 35, 0.16), transparent 70%);
 
   color-scheme: dark;
 }
@@ -183,9 +173,7 @@ html:root[data-sobrio='true'] {
   --ornamento-estrela-mini: none;
   --ornamento-estandarte-solar: none;
   --ornamento-estandarte-lunar: none;
-  /* Céu liso e botão sem brilho. */
-  --ceu-estrelas: none;
-  --ceu-nebulosa: none;
+  /* Botão sem brilho. O céu e as cenas somem em Ceu.css e FundoAba.tsx. */
   --botao-brilho: 0 0 0 transparent;
 }
 

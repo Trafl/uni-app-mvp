@@ -16,8 +16,10 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
 
 const CACHE_REST = 'supabase-rest';
 const CACHE_STORAGE = 'supabase-storage';
+const CACHE_CENAS = 'cenas';
 const EXPIRA_REST_MS = 7 * 24 * 60 * 60 * 1000;
 const EXPIRA_STORAGE_MS = 30 * 24 * 60 * 60 * 1000;
+const EXPIRA_CENAS_MS = 90 * 24 * 60 * 60 * 1000;
 
 async function guardarComValidade(cacheName, request, clonado, validadeMs) {
   try {
@@ -60,6 +62,14 @@ async function responderComCache(cacheName, request, validadeMs) {
   }
 }
 
+// Cenas das abas (F16.7): fora do pré-cache, guardadas quando a aba abre. O nome
+// do arquivo muda com o conteúdo, então a cópia guardada vale sem perguntar à rede.
+async function responderDoCache(cacheName, request, validadeMs) {
+  const cache = await caches.open(cacheName);
+  const guardada = await cache.match(request);
+  return guardada ?? responderComCache(cacheName, request, validadeMs);
+}
+
 // Respostas de erro (4xx/5xx) não entram no cache — só 2xx.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -69,5 +79,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(responderComCache(CACHE_REST, request, EXPIRA_REST_MS));
   } else if (/^\/storage\/v1\//.test(caminho)) {
     event.respondWith(responderComCache(CACHE_STORAGE, request, EXPIRA_STORAGE_MS));
+  } else if (/^\/assets\/.+\.webp$/.test(caminho)) {
+    event.respondWith(responderDoCache(CACHE_CENAS, request, EXPIRA_CENAS_MS));
   }
 });

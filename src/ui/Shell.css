@@ -4,11 +4,7 @@
 .shell {
   display: grid;
   min-height: 100vh;
-  /* Céu estrelado da proposta D (F14.2); liso no modo sóbrio. */
-  background-color: var(--noite-950);
-  background-image: var(--ceu-estrelas), var(--ceu-nebulosa);
-  background-size: var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho),
-    var(--ceu-estrelas-tamanho), var(--ceu-estrelas-tamanho), 100% 100%, 100% 100%;
+  /* Sem fundo próprio: atrás está o céu (Ceu.css) ou, no modo sóbrio, a cor lisa da página. */
   color: var(--texto);
 }
 

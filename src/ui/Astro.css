@@ -1,0 +1,9 @@
+/* Planetas, espiral e clarão (F16.7): arte parada, sempre longe do texto.
+   Ceu.css e FundoAba.css dão a imagem e o lugar de cada um e chegam em ordem que
+   varia: aqui, nunca o atalho `background`, que apagaria a imagem. */
+.astro {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}

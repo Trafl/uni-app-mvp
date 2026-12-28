@@ -3,6 +3,11 @@
 
 Uso:
     python design/modelos/gera_ceu.py design/modelos/arte [pasta_de_previa]
+    python design/modelos/gera_ceu.py --app src/ui/ceu [pasta_de_previa]
+
+A primeira forma refaz a arte dos modelos; a segunda, a do app (F16.7): o mesmo
+desenho, com as três camadas de estrelas em ladrilhos bem maiores e de tamanhos
+diferentes, para a repetição não aparecer nem no computador.
 
 A direção vem das seis imagens que o dono mandou em 26/12/2026
 (design/referencias/2026-12-26-fundo-*.jpg): base bem escura, nebulosa em blocos de
@@ -18,7 +23,9 @@ grava também uma folha ampliada, só para conferir o desenho.
 import math
 import os
 import random
+import struct
 import sys
+import zlib
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
@@ -91,13 +98,14 @@ def nebulosa_blocos(largura, altura, tons, semente, grao=11.0, corte=0.42, passo
 
 # ---------- estrelas ----------
 
-def pontos(lado, quantas, semente, cores):
+def pontos(lado, quantas, semente, cores, altura=None):
     """Ladrilho de estrelas de um pixel. `cores` é uma lista de (cor, peso)."""
-    t = Tela(lado, lado)
+    altura = altura or lado
+    t = Tela(lado, altura)
     sorteio = random.Random(semente)
     saco = [cor for cor, peso in cores for _ in range(peso)]
     for _ in range(quantas):
-        t.ponto(int(sorteio.random() * lado), int(sorteio.random() * lado), sorteio.choice(saco))
+        t.ponto(int(sorteio.random() * lado), int(sorteio.random() * altura), sorteio.choice(saco))
     return t
 
 
@@ -121,18 +129,22 @@ RAIO_OURO = ["#FFF6D8", "#FFD27A", "#B8560F", "#4E2606"]
 RAIO_VIOLETA = ["#E6DDFF", "#C4B5FF", "#8B6CFF", "#5A3FC2", "#2A1F55"]
 
 
-def cruzes(lado, semente):
-    """Ladrilho com poucas estrelas em cruz: uma grande, três médias e algumas pequenas."""
-    t = Tela(lado, lado)
+def cruzes(lado, semente, altura=None, vezes=1):
+    """Ladrilho com poucas estrelas em cruz: uma grande, três médias e algumas pequenas.
+
+    `vezes` repete o grupo, com outros lugares, num ladrilho maior.
+    """
+    altura = altura or lado
+    t = Tela(lado, altura)
     sorteio = random.Random(semente)
     lista = [(14, RAIO_AZUL, 3), (7, RAIO_CIANO, 0), (6, RAIO_OURO, 2), (6, RAIO_VIOLETA, 0),
              (3, RAIO_VIOLETA, 0), (3, RAIO_AZUL, 0), (3, RAIO_OURO, 0),
              (2, RAIO_CIANO, 0), (2, RAIO_VIOLETA, 0), (2, RAIO_AZUL, 0)]
     postas = []
-    for braco, cores, diagonal in lista:
+    for braco, cores, diagonal in lista * vezes:
         for _ in range(200):
             x = braco + 1 + int(sorteio.random() * (lado - 2 * braco - 2))
-            y = braco + 1 + int(sorteio.random() * (lado - 2 * braco - 2))
+            y = braco + 1 + int(sorteio.random() * (altura - 2 * braco - 2))
             if all(math.hypot(x - px, y - py) > 34 + braco + pb for px, py, pb in postas):
                 break
         postas.append((x, y, braco))
@@ -252,15 +264,19 @@ def clarao(largura, altura, tons, semente):
 
 # ---------- tudo ----------
 
+CORES_LONGE = [("#2A1F55", 4), ("#3B2C7A", 4), ("#1F3A85", 3), ("#4A3F6B", 2)]
+CORES_PERTO = [("#8B6CFF", 5), ("#C4B5FF", 4), ("#74A8FF", 4), ("#3CC6C9", 3), ("#E6DDFF", 2), ("#FFFFFF", 2),
+               ("#F5A623", 1)]
+
+
 def pecas():
     return {
         "ceu-nebulosa-violeta": nebulosa_blocos(120, 150, ["#140E30", "#1C1344", "#261958", "#31206B", "#3D287E"], 41,
                                                 passo=0.034, faixa=True),
         "ceu-nebulosa-azul": nebulosa_blocos(84, 64, ["#0F1432", "#131B48", "#18245E", "#1E2D74"], 57, grao=9.0,
                                              passo=0.034),
-        "ceu-estrelas-longe": pontos(160, 78, 71, [("#2A1F55", 4), ("#3B2C7A", 4), ("#1F3A85", 3), ("#4A3F6B", 2)]),
-        "ceu-estrelas-perto": pontos(224, 54, 83, [("#8B6CFF", 5), ("#C4B5FF", 4), ("#74A8FF", 4), ("#3CC6C9", 3),
-                                                   ("#E6DDFF", 2), ("#FFFFFF", 2), ("#F5A623", 1)]),
+        "ceu-estrelas-longe": pontos(160, 78, 71, CORES_LONGE),
+        "ceu-estrelas-perto": pontos(224, 54, 83, CORES_PERTO),
         "ceu-estrelas-cruz": cruzes(288, 97),
         "ceu-planeta-violeta": planeta(72, VIOLETA, 3, pintas="#F5A623"),
         "ceu-planeta-azul": planeta(20, AZUL, 8),
@@ -270,6 +286,51 @@ def pecas():
         "ceu-espiral": espiral(96, ESPIRAL, 12),
         "ceu-clarao": clarao(100, 44, CLARAO, 19),
     }
+
+
+def emoldurar(tela, largura, altura, x0, y0):
+    """O mesmo desenho dentro de um quadro transparente maior."""
+    maior = Tela(largura, altura)
+    for y, linha in enumerate(tela.px):
+        maior.px[y0 + y][x0:x0 + tela.largura] = linha
+    return maior
+
+
+def pecas_app():
+    """As peças do app. As estrelas têm a mesma densidade do modelo, em ladrilhos maiores."""
+    arte = pecas()
+    # Ampliados 2 vezes: 1280 x 1024, 1664 x 1152 e 2560 x 1600 px na tela.
+    arte["ceu-estrelas-longe"] = pontos(640, 998, 71, CORES_LONGE, altura=512)
+    arte["ceu-estrelas-perto"] = pontos(832, 516, 83, CORES_PERTO, altura=576)
+    arte["ceu-estrelas-cruz"] = cruzes(1280, 97, altura=800, vezes=12)
+    # Num quadro grande e vazio, a nebulosa conta como fundo, e não como conteúdo (LCP).
+    arte["ceu-nebulosa-violeta"] = emoldurar(arte["ceu-nebulosa-violeta"], 640, 512, 60, 0)
+    arte["ceu-nebulosa-azul"] = emoldurar(arte["ceu-nebulosa-azul"], 512, 320, 512 - 84, 0)
+    return arte
+
+
+def png_indexado(tela):
+    """PNG com paleta: o mesmo desenho em bem menos bytes que o RGBA."""
+    cores = [None] + sorted({cor for linha in tela.px for cor in linha if cor})
+    bits = next(b for b in (1, 2, 4, 8) if len(cores) <= 2 ** b)
+    indice = {cor: i for i, cor in enumerate(cores)}
+    bruto = bytearray()
+    for linha in tela.px:
+        bruto.append(0)
+        for x in range(0, tela.largura, 8 // bits):
+            byte = 0
+            for cor in (linha[x:x + 8 // bits] + [None] * 8)[:8 // bits]:
+                byte = byte << bits | indice[cor]
+            bruto.append(byte)
+
+    def bloco(tipo, dados):
+        return struct.pack(">I", len(dados)) + tipo + dados + struct.pack(">I", zlib.crc32(tipo + dados))
+
+    paleta = b"".join(bytes.fromhex((cor or "#000000")[1:]) for cor in cores)
+    return (b"\x89PNG\r\n\x1a\n"
+            + bloco(b"IHDR", struct.pack(">IIBBBBB", tela.largura, tela.altura, bits, 3, 0, 0, 0))
+            + bloco(b"PLTE", paleta) + bloco(b"tRNS", b"\0")
+            + bloco(b"IDAT", zlib.compress(bytes(bruto), 9)) + bloco(b"IEND", b""))
 
 
 def previa(arte, caminho, escala=3, margem=14):
@@ -301,17 +362,24 @@ if __name__ == "__main__":
     for saida in (sys.stdout, sys.stderr):
         if hasattr(saida, "reconfigure"):
             saida.reconfigure(encoding="utf-8")
-    if len(sys.argv) < 2:
+    app = "--app" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--app"]
+    if not args:
         sys.exit(__doc__)
-    destino = sys.argv[1]
+    destino = args[0]
     os.makedirs(destino, exist_ok=True)
-    arte = pecas()
+    arte = pecas_app() if app else pecas()
     peso = 0
     for nome, tela in arte.items():
-        tela.salvar(os.path.join(destino, f"{nome}.png"))
-        peso += os.path.getsize(os.path.join(destino, f"{nome}.png"))
+        caminho = os.path.join(destino, f"{nome}.png")
+        if app:
+            with open(caminho, "wb") as arquivo:
+                arquivo.write(png_indexado(tela))
+        else:
+            tela.salvar(caminho)
+        peso += os.path.getsize(caminho)
     print(f"{len(arte)} imagens em {destino}, {peso / 1024:.1f} KB ao todo")
-    if len(sys.argv) > 2:
-        os.makedirs(sys.argv[2], exist_ok=True)
-        previa(arte, os.path.join(sys.argv[2], "previa-ceu.png"))
-        print(f"prévia em {sys.argv[2]}")
+    if len(args) > 1:
+        os.makedirs(args[1], exist_ok=True)
+        previa(arte, os.path.join(args[1], "previa-ceu.png"))
+        print(f"prévia em {args[1]}")
