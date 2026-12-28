@@ -703,7 +703,7 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 
 A documentação de uso é um README em markdown, no repositório. Faz parte da entrega do MVP, não do backlog. A aba "Ajuda" do app mostra a parte do papel de quem usa. O README deve dar ênfase à lore, à linha do tempo, aos links entre personagens, itens e lore, e aos conhecimentos.
 
-- **Manual do jogador:** login, ficha, abas, recursos, passivos e bônus, maestrias e perícias, seções e campos, imagens, itens, relações e afinidade, avisos de afinidade e de transferência de item, versões da ficha, conhecimentos (com texto e imagens), anotações, lore, chat, notificações, backup e limitações conhecidas (como o chat offline e a ausência de suporte ao iPhone).
+- **Manual do jogador:** login, ficha, abas, recursos, passivos e bônus, maestrias e perícias, seções e campos, imagens, itens, relações e afinidade, avisos de afinidade e de transferência de item, versões da ficha, conhecimentos (com texto e imagens), anotações, lore, chat, notificações, backup e limitações conhecidas (como o chat offline e o iPhone, em que as notificações pedem o app na Tela de Início).
 - **Manual do mestre:** tudo do manual do jogador, mais cadastro de jogadores, estrutura da lore (pastas, documentos e linha do tempo), links entre nós com o comando `/`, seletor de imagens, etiquetas obrigatórias nas imagens e comando `/imagem`, liberação de lore, ícones de pasta e capas de documento, texto com imagens na lore, criação de NPCs, visibilidade de seções, campos, anotações, imagens e itens de NPC, cor de ameaça (cálculo, comparação entre fichas e liberação), notas do mestre, guia da aventura do dia, itens (armazém, entrega, retirada), aba do sistema de jogo e backup completo.
 
 Os manuais devem ser atualizados sempre que uma funcionalidade mudar.
@@ -813,7 +813,7 @@ Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porq
 - **midia_referencias:** mídia, tipo de origem (imagem de personagem, item, nó da lore, entrada, anotação, guia ou conhecimento), id de origem. Usada para saber quem pode ver cada imagem.
 - **relacoes:** ficha, alvo (NPC ou PC), afinidade de 1 a 10, nota curta.
 - **notas_mestre:** texto por personagem, lido e editado só pelo mestre.
-- **guias_sessao:** id, título, data e hora opcionais, e quando os jogadores foram avisados e de qual data.
+- **guias_sessao:** id, título, data e hora opcionais, conteúdo em markdown, e quando os jogadores foram avisados e de qual data.
 - **atalhos_sistema:** nome, link, texto de referência, ordem.
 - **pdfs_sistema:** nome, caminho no Storage (pasta própria, fora da biblioteca de pixel art), tamanho (até 15 MB), ordem.
 - **pendencias_mestre:** pendências que esperam a decisão do mestre. Hoje, só a dos itens de PC arquivado: personagem, decisão tomada (retirar ou deixar), data de criação e de resolução. Fica aberta até o mestre decidir.
@@ -963,7 +963,7 @@ Visibilidade do seletor:
 - **Mobile first:** layout pensado para celular, com compatibilidade para PC. Os controles de toque têm tamanho adequado para uso com o dedo. Textos com imagens quebram bem em telas estreitas.
 - **Desempenho:** a lore e as fichas são carregadas sob demanda, para que o app abra rápido mesmo com muitos documentos.
 - **Busca e paginação:** as listas de NPCs, fichas, itens, lore, guias e biblioteca de imagens têm barra de pesquisa e paginação, com 20 itens por página. As contas cadastradas e as relações da ficha seguem a mesma regra; nas relações, a pesquisa só aparece com mais de 8. Nas listas de personagens, a pesquisa e a página continuam ao abrir uma ficha e voltar. Todo campo em que se escolhe um personagem tem pesquisa pelo nome (F17.8).
-- **Compatibilidade de navegadores:** as duas últimas versões de Chrome, Edge e Firefox, no computador e no Android, e o Safari do macOS. O iPhone fica fora do escopo do MVP.
+- **Compatibilidade de navegadores:** as duas últimas versões de Chrome, Edge e Firefox, no computador e no Android, e o Safari do macOS. O iPhone recebe notificações com o app na Tela de Início, mas não entra nos testes do MVP.
 - **Idioma:** interface em português do Brasil.
 - **Testes:** unitários para a lógica de permissão, de itens, de imagens, da cor de ameaça, do poder total e do cálculo de passivos e recursos, e fluxos completos no navegador para login, criação de ficha, upload de imagem (incluindo casos de formato inválido), texto com imagem na lore, liberação de lore, versões da ficha e chat.
 - **Limites gratuitos:** 500 MB de banco e 1 GB de armazenamento de imagens. Ambos são suficientes para uma campanha, com as imagens ajustadas.
@@ -998,7 +998,7 @@ Itens anotados para versões futuras:
 - Confirmação do recebedor em transferências de item.
 - Guia da aventura com links automáticos e modo de sessão em tela cheia.
 - Liberar trechos do guia da aventura para os jogadores.
-- Suporte a iPhone (notificação push e testes no iOS).
+- Testes no iOS.
 - Retrato quadrado 1:1 (1080 × 1080) com recorte.
 - Filtro da linha do tempo por conexão (personagem, lugar ou tema). Para achar falas de um personagem dentro dos textos, vale a busca global, que também está neste backlog.
 - Pastas com data aparecendo na linha do tempo como era, por exemplo "Era dos Reinos, do ano -340 ao 1031".
@@ -1082,7 +1082,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 12. **Seções de jogador:** livres, com confirmação ao apagar, mostrando quantas entradas serão apagadas (5.2).
 13. **Stack:** React, TypeScript e Vite, com Supabase e Vercel. O mestre reativa o Supabase manualmente.
 14. **Campos:** o cabeçalho fica em linhas, para que a visibilidade seja aplicada campo a campo. Os campos de entradas ficam em JSON, com validação no código.
-15. **Push:** Web Push, sem suporte a iPhone.
+15. **Push:** Web Push. No iPhone, só com o app na Tela de Início.
 16. **Imagens:** todas ficam na biblioteca, inclusive as que saem de uso. Apagar é manual (12.7).
 17. **Backup:** ZIP com JSON, `.md` e imagens. Inclui as versões salvas das fichas.
 18. **Licenças:** pacotes de terceiros precisam de licença que permita o uso. Sprites criados pelo grupo não precisam.
