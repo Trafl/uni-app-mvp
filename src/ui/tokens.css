@@ -14,6 +14,9 @@
   --texto-suave: #B7AED6;
   --perigo: #FF6B6B;
   --vida: #E5486B;
+  --vida-claro: #FF9FB3;
+  --pm: #74A8FF;
+  --pm-claro: #9EC3FF;
 
   --fonte-titulo: 'Cinzel', Georgia, serif;
   --fonte-texto: 'Inter', system-ui, sans-serif;
@@ -89,6 +92,20 @@
   --ameaca-perigoso-claro: #FCA5A5;
   --ameaca-letal: #DC2626;
   --ameaca-letal-claro: var(--perigo);
+
+  /* Frascos de Vida, Estamina e PM (F16.6): sombra e contorno do vidro, e a
+     espuma do líquido. São as cores das famílias em design/modelos/gera_arte.py. */
+  --vida-escuro: #A62443;
+  --vida-contorno: #4A0E1E;
+  --vida-espuma: #FFD0DA;
+  --estamina-contorno: #4E2606;
+  --estamina-espuma: #FFE7A8;
+  --pm-escuro: #4A78D6;
+  --pm-contorno: #12265C;
+  --pm-espuma: #DCE9FF;
+  --perigo-escuro: #C23B3B;
+  --perigo-contorno: #5C1212;
+  --perigo-espuma: #FFD0D0;
 
   --estado-icone-cor: var(--sol-300);
   --estado-icone-fundo: rgba(245, 166, 35, 0.12);
