@@ -644,10 +644,10 @@ Regras:
 Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 
 ### 8.1 Visibilidade
-- Visível somente ao mestre. Os jogadores não veem o guia.
+- Visível somente ao mestre. Os jogadores não veem o guia. Quando o mestre avisa uma sessão, eles recebem só o título, a data e a hora.
 
 ### 8.2 Conteúdo
-- Um guia por sessão, com título e data.
+- Um guia por sessão, com título e, se o mestre quiser, data e hora.
 - Texto em markdown, já criado com um modelo de seções:
   - Sinopse
   - Objetivos
@@ -660,7 +660,7 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 - O guia não aceita imagens embutidas no MVP (ver seção 14).
 
 ### 8.3 Uso
-- Lista de guias ordenada por data, com o mais recente em destaque.
+- Lista ordenada por data, com o mais recente em destaque; os guias sem data ficam no grupo "Sem data". O mestre escolhe se avisa os jogadores de uma sessão com data e hora, e se avisa quando elas mudam.
 - Opção de **duplicar** um guia, útil para aventuras que se repetem em formato semelhante.
 - Pensado para ser consultado durante a sessão, com boa legibilidade no celular.
 
@@ -681,10 +681,10 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 ### 9.3 Notificações
 - **Com o app aberto:** contador de mensagens não lidas e aviso visual ou sonoro. Em outra aba, um aviso na tela mostra o nome e o começo da mensagem; tocar nele abre o Chat.
 - **Com o app fechado ou em segundo plano:** notificação push pelo navegador (Chrome, Edge ou Firefox, no computador ou no Android).
-  - O iPhone fica fora do escopo do MVP, sem notificação push nem testes no iOS.
-  - O conteúdo da mensagem não vai na notificação por padrão. A notificação diz só "Nova mensagem no chat".
+  - No iPhone, a notificação só chega com o app na Tela de Início (iOS 16.4 ou mais novo).
+  - O conteúdo da mensagem não vai na notificação por padrão. A notificação diz só quem enviou: "Nova mensagem de *Nome*" ou "Nova mensagem do Mestre".
   - O envio é feito por uma função do servidor (ver seção 12), chamada pelo cliente de quem enviou a mensagem. A mensagem em si continua não sendo gravada.
-- **Preferência:** cada usuário liga ou desliga as notificações.
+- **Preferência:** em Sistema, cada usuário liga as notificações em cada aparelho e escolhe os assuntos: Sessão marcada (jogadores) e Chat.
 - Quem envia a mensagem não recebe notificação da própria mensagem.
 
 ## 10. Backup
@@ -703,7 +703,7 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 
 A documentação de uso é um README em markdown, no repositório. Faz parte da entrega do MVP, não do backlog. A aba "Ajuda" do app mostra a parte do papel de quem usa. O README deve dar ênfase à lore, à linha do tempo, aos links entre personagens, itens e lore, e aos conhecimentos.
 
-- **Manual do jogador:** login, ficha, abas, recursos, passivos e bônus, maestrias e perícias, seções e campos, imagens, itens, relações e afinidade, avisos de afinidade e de transferência de item, versões da ficha, conhecimentos (com texto e imagens), anotações, lore, chat, notificações, backup e limitações conhecidas (como o chat offline e a ausência de suporte ao iPhone).
+- **Manual do jogador:** login, ficha, abas, recursos, passivos e bônus, maestrias e perícias, seções e campos, imagens, itens, relações e afinidade, avisos de afinidade e de transferência de item, versões da ficha, conhecimentos (com texto e imagens), anotações, lore, chat, notificações, backup e limitações conhecidas (como o chat offline e o iPhone, em que as notificações pedem o app na Tela de Início).
 - **Manual do mestre:** tudo do manual do jogador, mais cadastro de jogadores, estrutura da lore (pastas, documentos e linha do tempo), links entre nós com o comando `/`, seletor de imagens, etiquetas obrigatórias nas imagens e comando `/imagem`, liberação de lore, ícones de pasta e capas de documento, texto com imagens na lore, criação de NPCs, visibilidade de seções, campos, anotações, imagens e itens de NPC, cor de ameaça (cálculo, comparação entre fichas e liberação), notas do mestre, guia da aventura do dia, itens (armazém, entrega, retirada), aba do sistema de jogo e backup completo.
 
 Os manuais devem ser atualizados sempre que uma funcionalidade mudar.
@@ -788,7 +788,7 @@ O navegador conversa diretamente com o Supabase. Não existe servidor de aplica�
 Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porque o RLS filtra linhas, e não campos dentro de uma linha. O schema detalhado está no rascunho anexo a esta versão.
 
 - **usuarios_autorizados:** e-mail, papel (mestre ou jogador).
-- **preferencias_usuario:** e-mail, preferência de notificações do chat.
+- **preferencias_usuario:** e-mail, era, modo sóbrio e notificações de sessão e do chat.
 - **configuracao_mesa:** fator do extremo da cor de ameaça (3 vezes por padrão).
 - **personagens (identidade):** id, tipo (PC ou NPC), nome (obrigatório), dono (só PC), NPC liberado ao jogador (somente o nome), nível de ameaça liberado ao jogador (só NPC), atributos liberados ao jogador (só NPC). Todo jogador lê os PCs e os NPCs liberados.
   - **vinculado_a_id** (5.14): a quem o personagem está ligado, ou nulo. Só o mestre grava. A coluna não é lida pela API: o vínculo sai só pela função `vinculos_visiveis`, que devolve ao jogador apenas o que ele pode saber. Por isso a leitura da tabela é liberada coluna a coluna, e **toda coluna nova precisa do próprio `grant select`**.
@@ -813,7 +813,7 @@ Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porq
 - **midia_referencias:** mídia, tipo de origem (imagem de personagem, item, nó da lore, entrada, anotação, guia ou conhecimento), id de origem. Usada para saber quem pode ver cada imagem.
 - **relacoes:** ficha, alvo (NPC ou PC), afinidade de 1 a 10, nota curta.
 - **notas_mestre:** texto por personagem, lido e editado só pelo mestre.
-- **guias_sessao:** id, título, data, conteúdo em markdown.
+- **guias_sessao:** id, título, data e hora opcionais, conteúdo em markdown, e quando os jogadores foram avisados e de qual data.
 - **atalhos_sistema:** nome, link, texto de referência, ordem.
 - **pdfs_sistema:** nome, caminho no Storage (pasta própria, fora da biblioteca de pixel art), tamanho (até 15 MB), ordem.
 - **pendencias_mestre:** pendências que esperam a decisão do mestre. Hoje, só a dos itens de PC arquivado: personagem, decisão tomada (retirar ou deixar), data de criação e de resolução. Fica aberta até o mestre decidir.
@@ -963,7 +963,7 @@ Visibilidade do seletor:
 - **Mobile first:** layout pensado para celular, com compatibilidade para PC. Os controles de toque têm tamanho adequado para uso com o dedo. Textos com imagens quebram bem em telas estreitas.
 - **Desempenho:** a lore e as fichas são carregadas sob demanda, para que o app abra rápido mesmo com muitos documentos.
 - **Busca e paginação:** as listas de NPCs, fichas, itens, lore, guias e biblioteca de imagens têm barra de pesquisa e paginação, com 20 itens por página. As contas cadastradas e as relações da ficha seguem a mesma regra; nas relações, a pesquisa só aparece com mais de 8. Nas listas de personagens, a pesquisa e a página continuam ao abrir uma ficha e voltar. Todo campo em que se escolhe um personagem tem pesquisa pelo nome (F17.8).
-- **Compatibilidade de navegadores:** as duas últimas versões de Chrome, Edge e Firefox, no computador e no Android, e o Safari do macOS. O iPhone fica fora do escopo do MVP.
+- **Compatibilidade de navegadores:** as duas últimas versões de Chrome, Edge e Firefox, no computador e no Android, e o Safari do macOS. O iPhone recebe notificações com o app na Tela de Início, mas não entra nos testes do MVP.
 - **Idioma:** interface em português do Brasil.
 - **Testes:** unitários para a lógica de permissão, de itens, de imagens, da cor de ameaça, do poder total e do cálculo de passivos e recursos, e fluxos completos no navegador para login, criação de ficha, upload de imagem (incluindo casos de formato inválido), texto com imagem na lore, liberação de lore, versões da ficha e chat.
 - **Limites gratuitos:** 500 MB de banco e 1 GB de armazenamento de imagens. Ambos são suficientes para uma campanha, com as imagens ajustadas.
@@ -998,7 +998,7 @@ Itens anotados para versões futuras:
 - Confirmação do recebedor em transferências de item.
 - Guia da aventura com links automáticos e modo de sessão em tela cheia.
 - Liberar trechos do guia da aventura para os jogadores.
-- Suporte a iPhone (notificação push e testes no iOS).
+- Testes no iOS.
 - Retrato quadrado 1:1 (1080 × 1080) com recorte.
 - Filtro da linha do tempo por conexão (personagem, lugar ou tema). Para achar falas de um personagem dentro dos textos, vale a busca global, que também está neste backlog.
 - Pastas com data aparecendo na linha do tempo como era, por exemplo "Era dos Reinos, do ano -340 ao 1031".
@@ -1082,7 +1082,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 12. **Seções de jogador:** livres, com confirmação ao apagar, mostrando quantas entradas serão apagadas (5.2).
 13. **Stack:** React, TypeScript e Vite, com Supabase e Vercel. O mestre reativa o Supabase manualmente.
 14. **Campos:** o cabeçalho fica em linhas, para que a visibilidade seja aplicada campo a campo. Os campos de entradas ficam em JSON, com validação no código.
-15. **Push:** Web Push, sem suporte a iPhone.
+15. **Push:** Web Push. No iPhone, só com o app na Tela de Início.
 16. **Imagens:** todas ficam na biblioteca, inclusive as que saem de uso. Apagar é manual (12.7).
 17. **Backup:** ZIP com JSON, `.md` e imagens. Inclui as versões salvas das fichas.
 18. **Licenças:** pacotes de terceiros precisam de licença que permita o uso. Sprites criados pelo grupo não precisam.

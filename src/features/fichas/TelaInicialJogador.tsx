@@ -3,6 +3,7 @@ import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { FichaCompleta } from './FichaCompleta';
 import { OuvinteChat } from '../chat/OuvinteChat';
 import { AvisosJogador } from './AvisosJogador';
+import { ProximaSessao } from '../notificacoes/ProximaSessao';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
 import { BotaoAjudaAba } from '../ajuda/BotaoAjuda';
@@ -118,7 +119,7 @@ export function TelaInicialJogador({
       case 'chat':
         return <AbaChat email={email} papel={papel} />;
       case 'sistema':
-        return <AbaSistema papel={papel} onSair={onSair} />;
+        return <AbaSistema email={email} papel={papel} onSair={onSair} />;
       case 'personagens':
         return <AbaPersonagensJogador email={email} />;
       case 'conhecimentos':
@@ -168,6 +169,7 @@ export function TelaInicialJogador({
       default:
         return (
           <>
+            <ProximaSessao />
             {imagemSelecionada && (
               <section className="seletor-imagens__resultado">
                 <h2>Prévia temporária</h2>

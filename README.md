@@ -174,14 +174,31 @@ escrever, é preciso já ter criado um personagem.
 
 Em outra aba do app, a mensagem nova toca um som, soma no contador do
 botão **Chat** e mostra um aviso com o começo do texto; toque nele para
-abrir o Chat. Você pode ligar/desligar **notificações push** neste
-aparelho pela aba Chat.
+abrir o Chat. Com o app fechado, o celular mostra "Nova mensagem de" e o
+nome do personagem, sem o texto da mensagem (veja **Notificações**).
 
 ## Sistema (em Mais)
 
 PDFs do sistema de jogo e atalhos de referência cadastrados pelo
 mestre. Você abre os PDFs e segue os links, mas não edita nada. Na
 mesma tela ficam o backup, a aparência, a ajuda e o botão **Sair**.
+
+## Notificações
+
+Em **Sistema > Notificações**, ligue **Receber notificações neste
+aparelho** para receber avisos no celular mesmo com o app fechado. A
+permissão só é pedida nessa hora. Essa chave vale só para o aparelho em
+uso; em **O que avisar**, as chaves valem para todos os seus aparelhos:
+
+- **Sessão marcada:** quando o mestre marca uma sessão ou muda a data.
+  Chega só o título, a data e a hora.
+- **Chat:** mensagem nova no chat da mesa.
+
+Tocar na notificação abre a aba do assunto. No iPhone, ela só chega com o
+app na Tela de Início (iOS 16.4 ou mais novo); a seção mostra os passos.
+
+Quando o mestre avisa uma sessão, o alto da aba **Ficha** mostra o cartão
+**Próxima sessão**, com ou sem notificações ligadas.
 
 ## Aparência
 
@@ -201,7 +218,8 @@ imagens.
 - **Chat offline:** mensagens enviadas com você desconectado **não**
   são entregues depois — o chat não grava nada no servidor. Quem estava
   offline perde a mensagem (o push só avisa que houve mensagem nova).
-- **iPhone:** fora do escopo do MVP.
+- **iPhone:** o app não é testado no iOS. As notificações pedem o app na
+  Tela de Início.
 - **Supabase free:** o projeto pausa após ~1 semana sem uso; reative no
   painel do Supabase (Project Settings → General → Restore project) e
   os dados continuam lá.
@@ -367,10 +385,20 @@ continua na tela inicial, para você retirar ou deixar.
 
 ## Guia da aventura
 
-Aba **Guia** — um guia por sessão (título + data), só você vê. Seções
+Aba **Guia** — um guia por sessão, só você vê. A data e a hora são
+opcionais; os guias sem data ficam no grupo **Sem data**. Seções
 prontas: sinopse, objetivos, cenas, NPCs, lore, itens e checklist
 (checkbox, edição inline). Duplicar cria "(cópia)" editável com os
 links `/` ressincronizados.
+
+**Avisar os jogadores desta sessão** manda uma notificação com o título do
+guia, a data e a hora, e põe a sessão no cartão **Próxima sessão** da Ficha
+deles. O conteúdo do guia não vai. A chave nasce desligada, só liga com a
+data e a hora salvas e a sessão no futuro, e mostra o texto exato antes de
+enviar. Se a data ou a hora mudar depois, o cartão muda sozinho, e a
+notificação nova só sai em **Avisar a mudança**. Desligar tira a sessão do
+cartão. Em **Sistema > Notificações**, você só tem a chave do Chat: os
+avisos de sessão vão para os jogadores.
 
 ## Itens e armazém
 

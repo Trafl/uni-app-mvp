@@ -179,11 +179,20 @@ test('jogador: volta para a busca em Personagens e relaciona alguém digitando o
     await expect(page.getByText(`Mais ${lista.length - faltam - 5}: continue digitando.`).first()).toBeVisible();
     expect(await distancia()).toBeCloseTo(antes, 0);
     // A lista inteira aparece, sem ficar atrás da barra de baixo.
-    const aVista = await page.locator('.seletor-personagem__aviso').evaluate((aviso) => {
-      const { left, bottom } = aviso.getBoundingClientRect();
-      return document.elementFromPoint(left + 5, bottom - 2) === aviso;
-    });
-    expect(aVista).toBe(true);
+    const aVista = () =>
+      page.locator('.seletor-personagem__aviso').evaluate((aviso) => {
+        const { left, bottom } = aviso.getBoundingClientRect();
+        return document.elementFromPoint(left + 5, bottom - 2) === aviso;
+      });
+    await expect.poll(aVista).toBe(true);
+    // Nem quando uma relação acima cresce com a lista já aberta.
+    const crescer = (px: string) =>
+      page.locator('.aba-relacoes__item').last().evaluate((item, valor) => {
+        (item as HTMLElement).style.paddingBottom = valor;
+      }, px);
+    await crescer('150px');
+    await expect.poll(aVista).toBe(true);
+    await crescer('');
     await semSobra(page);
 
     // Texto sem escolha não vale; pelo teclado, escolhe e adiciona.

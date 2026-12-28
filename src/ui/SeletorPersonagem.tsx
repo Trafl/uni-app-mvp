@@ -49,9 +49,18 @@ export function SeletorPersonagem({
         ? `Mais ${resto}: continue digitando.`
         : null;
 
-  // Perto do fim da tela, a página rola o bastante para a lista aparecer.
+  // Perto do fim da tela, a página rola o bastante para a lista aparecer. Com a
+  // lista aberta, isso se repete quando ela cresce ou quando algo que ainda
+  // carregava empurra o campo para baixo.
   useEffect(() => {
-    if (aberta) popupRef.current?.scrollIntoView({ block: 'nearest' });
+    const popup = popupRef.current;
+    if (!aberta || !popup) return;
+    const mostrar = () => popup.scrollIntoView({ block: 'nearest' });
+    mostrar();
+    const observador = new ResizeObserver(mostrar);
+    observador.observe(document.body);
+    observador.observe(popup);
+    return () => observador.disconnect();
   }, [aberta]);
 
   useEffect(() => {

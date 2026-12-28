@@ -11,6 +11,7 @@ import {
 } from './divisaoVinculo';
 import { RECURSOS_DIVISAO, type AlvoDivisao } from './regras/divisao';
 import { CODIGOS_ATRIBUTO, DIVISAO_MAX } from './regras/tabelas';
+import { Chave } from '../../ui/Chave';
 import './DivisaoStatus.css';
 
 const SENTIDOS: readonly { valor: SentidoDivisao; rotulo: string }[] = [
@@ -109,24 +110,12 @@ export function DivisaoStatus({ familiar, dono, divisao: inicial, onMudou }: Pro
   return (
     <section className="divisao moldura-joias" aria-labelledby={`${id}-titulo`}>
       <h2 id={`${id}-titulo`}>Divisão de status</h2>
-      <label className="chave">
-        <span className="chave__texto">
-          <span className="chave__nome">Divide status com quem acompanha</span>
-          <span className="chave__ajuda" id={`${id}-ajuda`}>
-            Só o mestre vê e muda. Vale na hora.
-          </span>
-        </span>
-        <input
-          type="checkbox"
-          role="switch"
-          className="chave__entrada"
-          aria-label="Divide status com quem acompanha"
-          aria-describedby={`${id}-ajuda`}
-          checked={divisao.ligada}
-          onChange={(evento) => void mudar({ ligada: evento.target.checked })}
-        />
-        <span className="chave__trilho" aria-hidden="true" />
-      </label>
+      <Chave
+        nome="Divide status com quem acompanha"
+        ajuda="Só o mestre vê e muda. Vale na hora."
+        ligada={divisao.ligada}
+        onMudar={(ligada) => void mudar({ ligada })}
+      />
       {erro && <p className="divisao__erro" role="alert">{erro}</p>}
 
       {divisao.ligada && (
@@ -189,7 +178,7 @@ export function DivisaoStatus({ familiar, dono, divisao: inicial, onMudou }: Pro
             <div className="divisao__alvos divisao__alvos--recursos" role="group" aria-label="Vida, Estamina e PM">
               {RECURSOS_DIVISAO.map((recurso) => botaoAlvo(recurso, ROTULO_RECURSO_DIVISAO[recurso]))}
             </div>
-            <p className="chave__ajuda">
+            <p className="divisao__ajuda">
               Toque para marcar ou desmarcar. Vida, Estamina e PM entram pelo máximo de cada um e nascem desmarcados.
             </p>
           </div>

@@ -12,6 +12,9 @@ export { Gaveta, useGaveta, type PropsGaveta, type LadoGaveta, type TamanhoGavet
 // DialogoConfirmacao
 export { DialogoConfirmacao, type PropsDialogoConfirmacao, type SaidaDialogo } from './DialogoConfirmacao';
 
+// Chave
+export { Chave, type PropsChave } from './Chave';
+
 // SeletorPersonagem
 export { SeletorPersonagem, type PropsSeletorPersonagem, type OpcaoPersonagem } from './SeletorPersonagem';
 

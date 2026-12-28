@@ -1,7 +1,8 @@
 import { supabase } from '../../shared/supabase';
 import { sincronizarLinks } from '../links/links';
+import { ordenarGuias, type CamposGuia } from './regrasGuia';
 
-// F8.1 — guia da aventura: um guia por sessão (título + data) com seções
+// F8.1 — guia da aventura: um guia por sessão (título, com data e hora opcionais) com seções
 // de tipo fixo. Só o mestre acessa (RLS); o checklist tem itens marcáveis.
 
 export const TIPOS_SECAO_GUIA = [
@@ -29,9 +30,29 @@ export const ROTULO_SECAO_GUIA: Record<TipoSecaoGuia, string> = {
 export type GuiaSessao = {
   id: string;
   titulo: string;
-  data: string;
+  /** AAAA-MM-DD; nulo é anotação do mestre, sem sessão marcada (F18.1). */
+  data: string | null;
+  /** HH:MM, no horário de Brasília; só com a data. */
+  hora: string | null;
   criado_em: string;
+  /** Quando os jogadores foram avisados; nulo é aviso desligado. */
+  aviso_em: string | null;
+  aviso_mudanca_em: string | null;
+  /** A data e a hora que os jogadores receberam por último. */
+  aviso_data: string | null;
+  aviso_hora: string | null;
 };
+
+const COLUNAS_GUIA =
+  'id, titulo, data, hora, criado_em, aviso_em, aviso_mudanca_em, aviso_data, aviso_hora';
+
+const SEM_AVISO = { aviso_em: null, aviso_mudanca_em: null, aviso_data: null, aviso_hora: null };
+
+/** O banco devolve HH:MM:SS; a tela usa HH:MM. */
+function lerGuia(linha: GuiaSessao): GuiaSessao {
+  const semSegundos = (hora: string | null) => hora?.slice(0, 5) ?? null;
+  return { ...linha, hora: semSegundos(linha.hora), aviso_hora: semSegundos(linha.aviso_hora) };
+}
 
 export type SecaoGuia = {
   id: string;
@@ -50,13 +71,9 @@ export type ItemChecklist = {
 };
 
 export async function buscarGuias(): Promise<GuiaSessao[]> {
-  const { data, error } = await supabase
-    .from('guias_sessao')
-    .select('id, titulo, data, criado_em')
-    .order('data', { ascending: false })
-    .order('criado_em', { ascending: false });
+  const { data, error } = await supabase.from('guias_sessao').select(COLUNAS_GUIA);
   if (error) throw error;
-  return data ?? [];
+  return ordenarGuias((data ?? []).map(lerGuia));
 }
 
 export async function buscarSecoesGuia(guiaId: string): Promise<SecaoGuia[]> {
@@ -80,15 +97,11 @@ export async function buscarItensChecklist(secaoIds: readonly string[]): Promise
   return data ?? [];
 }
 
-export async function criarGuia(titulo: string, data: string): Promise<GuiaSessao> {
-  const tituloTratado = titulo.trim();
-  if (!tituloTratado) throw new Error('O título do guia não pode ficar vazio.');
-  if (!data) throw new Error('Informe a data da sessão.');
-
+export async function criarGuia(campos: CamposGuia): Promise<GuiaSessao> {
   const { data: guia, error } = await supabase
     .from('guias_sessao')
-    .insert({ titulo: tituloTratado, data })
-    .select('id, titulo, data, criado_em')
+    .insert(paraGravar(campos))
+    .select(COLUNAS_GUIA)
     .single();
   if (error) throw error;
 
@@ -98,21 +111,54 @@ export async function criarGuia(titulo: string, data: string): Promise<GuiaSessa
   );
   if (erroSecoes) throw erroSecoes;
 
-  return guia as GuiaSessao;
+  return lerGuia(guia);
 }
 
-export async function atualizarGuia(
+function paraGravar({ titulo, data, hora }: CamposGuia) {
+  return { titulo: titulo.trim(), data: data || null, hora: hora || null };
+}
+
+async function gravarGuia(
   guiaId: string,
-  campos: { titulo?: string; data?: string },
-): Promise<void> {
+  mudancas: Partial<Omit<GuiaSessao, 'id' | 'criado_em'>>,
+): Promise<GuiaSessao> {
   const { data, error } = await supabase
     .from('guias_sessao')
-    .update(campos)
+    .update(mudancas)
     .eq('id', guiaId)
-    .select('id')
+    .select(COLUNAS_GUIA)
     .maybeSingle();
+  // 23514: o aviso foi ligado em outro aparelho e a sessão ficaria sem data ou hora.
+  if (error?.code === '23514') {
+    throw new Error('O guia mudou em outro aparelho. Recarregue a página e tente de novo.');
+  }
   if (error) throw error;
   if (!data) throw new Error('O guia não foi encontrado.');
+  return lerGuia(data);
+}
+
+/** `desligarAviso`: a sessão avisada ficou sem data ou sem hora. */
+export async function atualizarGuia(
+  guiaId: string,
+  campos: CamposGuia,
+  desligarAviso = false,
+): Promise<GuiaSessao> {
+  return gravarGuia(guiaId, { ...paraGravar(campos), ...(desligarAviso ? SEM_AVISO : {}) });
+}
+
+/** A sessão sai de "Próxima sessão". Os jogadores não recebem nada. */
+export async function desligarAvisoSessao(guiaId: string): Promise<GuiaSessao> {
+  return gravarGuia(guiaId, SEM_AVISO);
+}
+
+export async function buscarGuia(guiaId: string): Promise<GuiaSessao> {
+  const { data, error } = await supabase
+    .from('guias_sessao')
+    .select(COLUNAS_GUIA)
+    .eq('id', guiaId)
+    .single();
+  if (error) throw error;
+  return lerGuia(data);
 }
 
 export async function apagarGuia(guiaId: string): Promise<void> {
@@ -131,6 +177,7 @@ export async function apagarGuia(guiaId: string): Promise<void> {
 // F8.2 — duplicar cria uma cópia editável: novo guia com o mesmo conteúdo
 // das seções e dos itens do checklist (IDs novos, sem links copiados —
 // a origem 'guia' é o guia novo e nasce vazia até o próximo salvamento).
+// A data e a hora vão junto; o aviso nasce desligado (F18.1).
 export async function duplicarGuia(guiaId: string): Promise<GuiaSessao> {
   const [guias, secoes] = await Promise.all([buscarGuias(), buscarSecoesGuia(guiaId)]);
   const original = guias.find((g) => g.id === guiaId);
@@ -139,11 +186,11 @@ export async function duplicarGuia(guiaId: string): Promise<GuiaSessao> {
 
   const { data: copia, error } = await supabase
     .from('guias_sessao')
-    .insert({ titulo: `${original.titulo} (cópia)`, data: original.data })
-    .select('id, titulo, data, criado_em')
+    .insert({ titulo: `${original.titulo} (cópia)`, data: original.data, hora: original.hora })
+    .select(COLUNAS_GUIA)
     .single();
   if (error) throw error;
-  const novoGuia = copia as GuiaSessao;
+  const novoGuia = lerGuia(copia);
 
   const mapaSecoes = new Map<string, string>();
   for (const secao of secoes) {

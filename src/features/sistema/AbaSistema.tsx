@@ -21,13 +21,14 @@ import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import { Secao } from '../../ui/Secao';
 import { SecaoAparencia } from '../aparencia/SecaoAparencia';
+import { SecaoNotificacoes } from '../notificacoes/SecaoNotificacoes';
 import './Sistema.css';
 
 // F8.3 — aba Sistema de jogo: PDFs do sistema (só o mestre envia/apaga;
 // todos abrem) e atalhos de referência (só o mestre edita; todos leem).
 
 // onSair: o botão Sair fica só aqui, no fim da aba Sistema (Mais > Sistema).
-export function AbaSistema({ papel, onSair }: { papel: Papel; onSair?: () => void }) {
+export function AbaSistema({ email, papel, onSair }: { email: string; papel: Papel; onSair?: () => void }) {
   const [pdfs, setPdfs] = useState<PdfSistema[]>([]);
   const [atalhos, setAtalhos] = useState<AtalhoSistema[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -128,6 +129,7 @@ export function AbaSistema({ papel, onSair }: { papel: Papel; onSair?: () => voi
             }
           />
           <SecaoBackup papel={papel} />
+          <SecaoNotificacoes email={email} papel={papel} />
           <SecaoAparencia />
           <SecaoAjuda papel={papel} />
         </>
