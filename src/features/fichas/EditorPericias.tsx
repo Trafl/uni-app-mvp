@@ -13,7 +13,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { CampoMarkdown } from '../texto/CampoMarkdown';
 import { CODIGOS_ATRIBUTO, type CodigoAtributo } from './atributos';
 import { Arrastavel } from './Arrastavel';
 import { moverItem } from './ordenacaoLista';
@@ -131,20 +131,21 @@ function LinhaPericia({
           </label>
         )}
       </div>
-      <label className="campo">
-        <span>Efeito (markdown, com links — sem imagens)</span>
-        <textarea
-          value={rascunho.efeitoMd}
-          rows={4}
-          onChange={(e) => onAlterar({ efeitoMd: e.target.value })}
-        />
-      </label>
-      {rascunho.efeitoMd.trim() !== '' && (
-        <div className="editor-texto__previa">
-          <span className="sobretitulo">Prévia</span>
-          <MarkdownTexto>{rascunho.efeitoMd}</MarkdownTexto>
-        </div>
-      )}
+      <CampoMarkdown
+        valor={rascunho.efeitoMd}
+        rotulo="Efeito"
+        nome={`Efeito de ${rascunho.nome}`}
+        dica="Aceita markdown e links, sem imagens."
+      >
+        {(campo) => (
+          <textarea
+            {...campo}
+            value={rascunho.efeitoMd}
+            rows={4}
+            onChange={(e) => onAlterar({ efeitoMd: e.target.value })}
+          />
+        )}
+      </CampoMarkdown>
       <div className="entrada-card__acoes">
         <button className="botao--perigo botao--pequeno" type="button" disabled={salvando} onClick={onApagar}>
           Apagar perícia

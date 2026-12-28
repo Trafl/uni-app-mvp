@@ -774,10 +774,13 @@ Pedido do dono em 20/12/2026.
   - *Feito:* `Atributos.css`: seta própria e menos espaço lateral no select do Dado; "D100" cabe a 390, 768, 1024 e 1280 px. `app.css` e `CabecalhoFicha.css`: `object-fit: cover`, `object-position: center 25%` e `display: block` no próprio `<img>` do retrato.
   - *Checks (26/12/2026, lote F16.8, F16.10, F17.2 e F17.6):* `npm run build`; 340 testes unitários (3 novos em `npcsJogador.test.ts`); E2E completo 81/81, com o novo `ajustesRapidos.spec.ts`.
 
-- [ ] **F16.9** Markdown num campo só, com Editar / Visualizar (item 8).
+- [x] **F16.9** Markdown num campo só, com Editar / Visualizar (item 8).
   - *Escopo:* componente `CampoMarkdown` com a barra "Editar | Visualizar", aplicado nos 9 pontos que hoje usam padrões diferentes; Lore e Guia passam a usar o mesmo componente. Abre em Visualizar quando já tem texto e em Editar quando está vazio. Os extras de cada lugar continuam ("/" para linkar e "Inserir imagem").
   - *Situação:* a barra "Editar | Visualizar" aparece na descrição do item, no modelo de Itens (`design/modelos/itens.html`), feito em 23/12/2026 e aprovado pelo dono no mesmo dia.
   - *Pronto quando:* todo campo de markdown do app tem os mesmos dois botões e nenhum mostra escrita e prévia ao mesmo tempo.
+  - *Feito (`feature/f16-9-campo-markdown`), validado pelo dono no app em 27/12/2026:* `CampoMarkdown` (`src/features/texto/`), com os botões do modelo de Itens, em Lore, Guia, Anotações, entradas das seções, Conhecimentos, textos antigos, efeito de maestria, efeito de perícia, notas do mestre e descrição do item. Lore e Guia dividem também o `CampoMarkdownLinks` ("/" e "Inserir imagem"). A escrita fica escondida, e não desmontada, quando se visualiza: o texto, o cursor e o desfazer não se perdem. Depois de criar um item, a descrição volta vazia e em Editar. Na visualização das anotações, entradas e conhecimentos, a legenda da imagem continua editável. Nada mudou em como cada campo salva.
+  - *Checks (27/12/2026):* `npm run build`; 637 testes unitários (5 novos); E2E completo com 114 de 115, com o novo `campoMarkdown.spec.ts`: a trava automática do layout (`fichaLayout.spec.ts`) falhou nessa rodada e passou nas 6 repetições isoladas (falha intermitente, causa não confirmada); telas conferidas com o modelo a 390, 820 e 1280 px.
+  - *Achados, fora do escopo:* o editor das notas do mestre (`EditorNotasMestre.tsx`) não aparece em nenhuma tela desde a F13.4; e o "/" para linkar só existe na Lore e no Guia, embora a spec o prometa nas entradas e anotações (5.2) e nos efeitos de maestria e perícia (5.9), e o README também nos conhecimentos.
 
 - [x] **F16.10** Tirar o castelo e o planeta do cabeçalho da ficha (item 9).
   - *Escopo:* o gerador `design/pixel/gera_eras.py` deixa de emitir `--ilustracao-era`, e o cabeçalho perde essa camada de fundo nos 3 pontos do CSS. As formas ficam guardadas no script, para as cenas da F16.7.

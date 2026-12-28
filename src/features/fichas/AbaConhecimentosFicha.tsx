@@ -374,17 +374,14 @@ function FormularioConhecimento({
           onChange={(evento) => aoMudar({ ...edicao, titulo: evento.target.value })}
         />
       </label>
-      <div className="campo">
-        <span>Conteúdo (markdown — /imagem ou a biblioteca para embutir imagem)</span>
-        <EditorTextoImagem
-          valor={edicao.conteudo_md}
-          onChange={(conteudo_md) => aoMudar({ ...edicao, conteudo_md })}
-          email={email}
-          papel={papel}
-          rotulo="Conteúdo"
-          linhas={10}
-        />
-      </div>
+      <EditorTextoImagem
+        valor={edicao.conteudo_md}
+        onChange={(conteudo_md) => aoMudar({ ...edicao, conteudo_md })}
+        email={email}
+        papel={papel}
+        rotulo="Conteúdo"
+        linhas={10}
+      />
       <button type="submit" className="botao--primario botao--pequeno" disabled={salvando || !edicao.titulo.trim()}>
         {salvando ? 'Salvando...' : 'Salvar'}
       </button>

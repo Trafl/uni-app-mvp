@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ComandoLink, type ComandoLinkHandle } from '../links/ComandoLink';
-import { DicaMarkdown } from '../texto/DicaMarkdown';
-import { MarkdownTexto } from '../texto/MarkdownTexto';
-import { SeletorImagens } from '../imagens/SeletorImagens';
+import { CampoMarkdownLinks } from '../texto/CampoMarkdownLinks';
 import { Paginacao } from '../../shared/Paginacao';
 import { obterPagina, textoContagem } from '../../shared/paginacaoLista';
 import { DialogoConfirmacao } from '../../ui/DialogoConfirmacao';
@@ -508,9 +505,6 @@ function SecaoGuiaEditor({
   onApagarSecao: () => void;
 }) {
   const [conteudo, setConteudo] = useState(secao.conteudo_md);
-  const [seletorImagem, setSeletorImagem] = useState(false);
-  const [visualizando, setVisualizando] = useState(false);
-  const comandoRef = useRef<ComandoLinkHandle>(null);
 
   return (
     <Secao
@@ -545,58 +539,14 @@ function SecaoGuiaEditor({
             });
           }}
         >
-          <div className="editor-md__barra">
-            <button
-              type="button"
-              className={visualizando ? 'botao--secundario botao--pequeno' : 'botao--primario botao--pequeno'}
-              onClick={() => setVisualizando(false)}
-            >
-              Editar
-            </button>
-            <button
-              type="button"
-              className={visualizando ? 'botao--primario botao--pequeno' : 'botao--secundario botao--pequeno'}
-              onClick={() => setVisualizando(true)}
-            >
-              Visualizar
-            </button>
-          </div>
-          {visualizando ? (
-            <div className="editor-md__visualizacao" aria-label="Visualização da seção">
-              <MarkdownTexto>{conteudo}</MarkdownTexto>
-            </div>
-          ) : (
-            <>
-              <label className="campo">
-                <span>Conteúdo (markdown — digite / para linkar)</span>
-                <ComandoLink
-                  ref={comandoRef}
-                  rows={6}
-                  value={conteudo}
-                  onChange={(evento) => setConteudo(evento.target.value)}
-                />
-                <button
-                  type="button"
-                  className="botao--secundario botao--pequeno"
-                  onClick={() => setSeletorImagem(true)}
-                >
-                  Inserir imagem
-                </button>
-              </label>
-              <DicaMarkdown />
-            </>
-          )}
-          {seletorImagem && (
-            <SeletorImagens
-              email={email}
-              papel="mestre"
-              onFechar={() => setSeletorImagem(false)}
-              onSelecionar={(imagemSel) => {
-                comandoRef.current?.inserirMarkdown(`![${imagemSel.nome}](midia:${imagemSel.id})`);
-                setSeletorImagem(false);
-              }}
-            />
-          )}
+          <CampoMarkdownLinks
+            valor={conteudo}
+            onChange={setConteudo}
+            rotulo="Conteúdo"
+            nome={ROTULO_SECAO_GUIA[secao.tipo]}
+            linhas={6}
+            email={email}
+          />
           <button type="submit" className="botao--primario botao--pequeno" disabled={executando}>
             Salvar
           </button>

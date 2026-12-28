@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { criarItem, type CategoriaItem } from './itens';
+import { CampoMarkdown } from '../texto/CampoMarkdown';
 import { CODIGOS_ATRIBUTO, DADOS } from '../fichas/regras/tabelas';
 
 type Props = {
@@ -18,6 +19,8 @@ export function FormularioItem({ personagemId, rotuloBotao = 'Criar item', aoCri
   const [dadoArma, setDadoArma] = useState('');
   const [atributoDano, setAtributoDano] = useState('');
   const [bonus, setBonus] = useState('');
+  // Troca a cada item criado: a descrição volta vazia e aberta para escrever.
+  const [criados, setCriados] = useState(0);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -40,6 +43,7 @@ export function FormularioItem({ personagemId, rotuloBotao = 'Criar item', aoCri
       setDadoArma('');
       setAtributoDano('');
       setBonus('');
+      setCriados((total) => total + 1);
       aoCriar(id);
     } catch (falha: unknown) {
       setErro(falha instanceof Error ? falha.message : String(falha));
@@ -107,14 +111,16 @@ export function FormularioItem({ personagemId, rotuloBotao = 'Criar item', aoCri
           </label>
         </div>
       )}
-      <label className="campo">
-        <span>Descrição</span>
-        <textarea
-          rows={3}
-          value={descricao}
-          onChange={(evento) => setDescricao(evento.target.value)}
-        />
-      </label>
+      <CampoMarkdown key={criados} valor={descricao} rotulo="Descrição">
+        {(campo) => (
+          <textarea
+            {...campo}
+            rows={3}
+            value={descricao}
+            onChange={(evento) => setDescricao(evento.target.value)}
+          />
+        )}
+      </CampoMarkdown>
       <button className="botao--primario" type="submit" disabled={salvando || nome.trim() === ''}>
         {salvando ? 'Criando...' : rotuloBotao}
       </button>

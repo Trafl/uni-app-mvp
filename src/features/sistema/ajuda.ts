@@ -48,6 +48,9 @@ Em **Lembrete (horas antes da sessão)**, escolha de 1 a 72 horas; o campo come�
 ### Sistema
 Envie PDFs do sistema (até 15 MB) e cadastre atalhos de referência com link e ordem. Todo usuário autenticado abre os PDFs e vê os atalhos; só você envia e edita. Em **Notificações**, ligue o recebimento neste aparelho e escolha se quer os avisos do Chat.
 
+### Escrever textos
+Todo campo de texto com markdown tem **Editar** e **Visualizar**. Ele abre em **Visualizar** quando já tem texto e em **Editar** quando está vazio. Trocar de um para o outro não salva: use o botão de salvar da tela.
+
 ### Imagens
 A biblioteca guarda pixel art e ilustrações. Envie ou escolha imagens ao editar fichas, itens, lore, guia e textos.`;
 
@@ -81,6 +84,9 @@ Crie itens, reivindique um item pelo código e veja os ativos e inativos, com bu
 
 ### Sistema
 PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Notificações**, ligue o recebimento neste aparelho e escolha os assuntos: **Sessão marcada**, **Lembrete da sessão** (chega antes da sessão, no tempo que o mestre escolher) e **Chat**. No iPhone, é preciso pôr o app na Tela de Início. Em **Aparência**, escolha a era Medieval (castelo) ou Cósmica (planeta) e o modo sóbrio, que tira o céu, as ilustrações e os brilhos.
+
+### Escrever textos
+Todo campo de texto com markdown tem **Editar** e **Visualizar**. Ele abre em **Visualizar** quando já tem texto e em **Editar** quando está vazio. Trocar de um para o outro não salva: use o botão de salvar da tela.
 
 ### Biblioteca de imagens
 Suas imagens e as compartilhadas. Use ao editar textos, conhecimentos e anotações.

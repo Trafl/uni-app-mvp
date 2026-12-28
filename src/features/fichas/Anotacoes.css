@@ -1,6 +1,6 @@
 /* Área de anotações: editor de textos do painel Anotações e destino Anotações do jogador (UI.7).
-   Saiu de app.css; cores só por tokens. .bloco-texto e .editor-texto__previa
-   continuam em app.css porque as notas do mestre e outros editores usam. */
+   Saiu de app.css; cores só por tokens. .bloco-texto continua
+   em app.css porque as notas do mestre também usam. */
 
 .editor-textos {
   display: grid;

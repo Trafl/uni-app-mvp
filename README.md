@@ -110,6 +110,11 @@ A ficha tem sub-abas:
 - **Itens:** itens e equipamentos da ficha.
 - **Anotações:** anotações, seções com entradas e **Citado em** (onde
   a ficha é mencionada).
+
+**Escrever e ler textos:** todo campo de texto com markdown tem dois
+botões, **Editar** e **Visualizar**. O campo abre em **Visualizar** quando
+já tem texto e em **Editar** quando está vazio. Trocar de um para o outro
+não salva: use o botão de salvar da tela.
 - **Versões:** salve uma versão da ficha e restaure uma anterior. Ficam
   as 5 mais recentes.
 - **Familiares:** quem está ligado ao seu personagem e anda com ele. Só
@@ -382,6 +387,13 @@ Aba **Lore** — o coração da campanha:
   como referência viva.
 - **Busca:** ache documentos pelo título com o caminho completo.
 - **Paginação:** listas longas paginam de 20 em 20.
+
+## Escrever textos (Editar e Visualizar)
+
+Lore, guia, anotações, entradas, conhecimentos, efeitos de maestria e
+perícia e a descrição de um item novo usam o mesmo campo, com **Editar** e
+**Visualizar**. Ele abre em **Visualizar** quando já tem texto e em
+**Editar** quando está vazio. Trocar de um para o outro não salva.
 
 ## Links entre conteúdos (comando `/`)
 

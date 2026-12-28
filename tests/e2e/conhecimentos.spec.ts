@@ -45,6 +45,8 @@ test('conhecimento do jogador: criar, editar e apagar', async ({ page }) => {
 
     // Edita o conteúdo.
     await item.getByRole('button', { name: 'Editar' }).click();
+    // O campo com texto abre em Visualizar (F16.9).
+    await page.locator('.aba-conhecimentos form.lore-form').getByRole('button', { name: 'Editar' }).click();
     await page.locator('.aba-conhecimentos form.lore-form textarea').fill('Texto atualizado');
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
     await expect(item.getByText('Texto atualizado')).toBeVisible({ timeout: 15_000 });
