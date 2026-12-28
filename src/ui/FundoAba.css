@@ -1,0 +1,189 @@
+/* Faixa do alto e peça do fim de cada aba (F16.7), do modelo aprovado
+   design/modelos/itens.html. A cena tem 200 × 64 pixels de arte na faixa e
+   80 × 56 no fim: 2 vezes no celular e no tablet, 3 no computador. */
+
+.shell__main {
+  position: relative;
+}
+
+.faixa-aba {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 124px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* O conteúdo desce, e o título fica no pé da faixa. O "?" da ajuda continua no alto. */
+.shell__main--faixa {
+  --faixa-desce: 48px;
+  padding-top: var(--faixa-desce);
+}
+
+.shell__main--faixa > .ajuda-aba__topo {
+  margin-top: calc(-8px - var(--faixa-desce));
+  margin-bottom: calc(10px + var(--faixa-desce));
+}
+
+/* Fim da página: encosta no pé da janela quando a aba é curta. */
+.fim-aba {
+  position: relative;
+  z-index: -1;
+  flex: none;
+  height: 124px;
+  margin-top: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ===== Cena ===== */
+
+.faixa-aba__cena {
+  /* Até onde vai o título: dali para a esquerda a arte some. */
+  --cena-titulo: 170px;
+  position: absolute;
+  inset: 0;
+  background: right bottom / auto 128px no-repeat;
+  image-rendering: pixelated;
+  -webkit-mask-image: linear-gradient(90deg, transparent var(--cena-titulo), var(--noite-950) calc(var(--cena-titulo) + 64px)),
+    linear-gradient(0deg, transparent, var(--noite-950) 18%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent var(--cena-titulo), var(--noite-950) calc(var(--cena-titulo) + 64px)),
+    linear-gradient(0deg, transparent, var(--noite-950) 18%);
+  mask-composite: intersect;
+}
+
+.faixa-aba:is([data-aba='itens'], [data-aba='conhecimentos'], [data-aba='lore']) .faixa-aba__cena {
+  --cena-titulo: 100px;
+}
+
+.faixa-aba:is([data-aba='personagens'], [data-aba='guia'], [data-aba='armazem'], [data-aba='chat']) .faixa-aba__cena {
+  --cena-titulo: 230px;
+}
+
+.fim-aba--cena {
+  height: 112px;
+}
+
+/* No celular a peça do fim fica bem fraca; no tablet e no computador, inteira. */
+.fim-aba__cena {
+  position: absolute;
+  inset: 0;
+  background: center bottom / auto 112px no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.35;
+}
+
+@media (min-width: 768px) {
+  .fim-aba__cena {
+    background-position: right 24px bottom;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .faixa-aba--cena {
+    height: 196px;
+  }
+
+  .shell__main--faixa-cena {
+    --faixa-desce: 120px;
+  }
+
+  .faixa-aba__cena {
+    background-size: auto 192px;
+  }
+
+  .fim-aba--cena {
+    height: 168px;
+  }
+
+  .fim-aba__cena {
+    background-size: auto 168px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faixa-aba__cena {
+    animation: cena-entra 300ms ease;
+  }
+
+  .fim-aba__cena {
+    animation: cena-entra 300ms ease;
+  }
+}
+
+@keyframes cena-entra {
+  from { opacity: 0; }
+}
+
+/* ===== Planetas (era cósmica, em aba sem cena) ===== */
+
+/* No alto, acima do título e à direita dele. */
+.astro--anel {
+  top: 4px;
+  right: 128px;
+  width: 144px;
+  height: 68px;
+  background-image: url('./ceu/ceu-planeta-anel.png');
+}
+
+.astro--ouro {
+  top: 10px;
+  left: 18px;
+  width: 56px;
+  height: 56px;
+  background-image: url('./ceu/ceu-planeta-ouro.png');
+}
+
+.astro--azul {
+  top: 36px;
+  right: -30px;
+  width: 84px;
+  height: 84px;
+  background-image: url('./ceu/ceu-planeta-azul.png');
+}
+
+.astro--violeta {
+  right: -128px;
+  bottom: -176px;
+  width: 292px;
+  height: 292px;
+  background-image: url('./ceu/ceu-planeta-violeta.png');
+}
+
+.astro--lua {
+  bottom: 18px;
+  left: 22px;
+  width: 68px;
+  height: 68px;
+  background-image: url('./ceu/ceu-lua.png');
+}
+
+/* Com a tela larga, os planetas se espalham à direita do título. */
+@media (min-width: 768px) {
+  .astro--anel {
+    top: 22px;
+    right: 320px;
+  }
+
+  .astro--ouro {
+    top: 14px;
+    right: 180px;
+    left: auto;
+  }
+
+  /* Acima da frase do Chat, que chega à borda no tablet. */
+  .astro--azul {
+    top: 0;
+  }
+
+  .astro--violeta {
+    right: -70px;
+  }
+
+  .astro--lua {
+    left: 60px;
+  }
+}

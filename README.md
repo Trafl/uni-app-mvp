@@ -264,6 +264,15 @@ losango nos cantos das molduras) ou **Cósmica** (joias em estrela) e ligue o
 brilhos e mantém cores e letras. A
 escolha fica salva na sua conta e vale em qualquer aparelho.
 
+Atrás de todas as telas fica um céu estrelado, com nebulosas. Na era
+**Cósmica**, planetas aparecem no alto e no fim das abas. Uma aba com cena
+pronta mostra a cena no lugar deles; sem a cena da sua era, vale a da outra.
+Com "reduzir movimento" ligado no aparelho, as estrelas param de piscar. No
+**modo sóbrio**, o fundo é liso.
+
+Para criar uma cena, siga `design/fundos/playbook-fundos.md`: ele traz o pedido
+para a IA de imagem e o comando que põe o desenho no app.
+
 ## Backup
 
 Em **Sistema**, baixe um arquivo ZIP com tudo o que você pode ver:

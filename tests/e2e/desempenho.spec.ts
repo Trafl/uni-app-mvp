@@ -28,10 +28,15 @@ async function medirLcp(page: Page): Promise<number> {
   await page.waitForTimeout(1000);
   return page.evaluate(
     () =>
-      new Promise<number>((resolver) => {
+      new Promise<number>((resolver, rejeitar) => {
         let ultimo = 0;
         new PerformanceObserver((lista) => {
-          for (const entrada of lista.getEntries()) ultimo = entrada.startTime;
+          for (const entrada of lista.getEntries()) {
+            // Fundo não é conteúdo (F16.7): se o céu for o maior, a medida não vale.
+            const { element } = entrada as PerformanceEntry & { element?: Element | null };
+            if (element?.closest('.ceu, .faixa-aba, .fim-aba')) return rejeitar(new Error('O LCP mediu o fundo.'));
+            ultimo = entrada.startTime;
+          }
         }).observe({ type: 'largest-contentful-paint', buffered: true });
         setTimeout(() => resolver(ultimo), 200);
       }),

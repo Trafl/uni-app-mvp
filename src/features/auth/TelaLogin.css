@@ -1,0 +1,36 @@
+/* Tela de entrada: o painel fica entre a espiral, no alto, e o clarão, embaixo
+   (F16.7, modelo design/modelos/ceu-referencias.html, janela 4). */
+.tela-login {
+  box-sizing: border-box;
+  min-height: 100vh;
+  /* Letra do sistema: baixar a Inter e a Cinzel aqui atrasa a primeira tela no celular.
+     O título troca para a Cinzel com a chegada do céu (Ceu.css). */
+  font-family: system-ui, sans-serif;
+  padding: min(362px, 43vh) var(--margem-tela) var(--espaco-6);
+}
+
+.tela-login__painel {
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.tela-login__titulo {
+  margin: 0 0 var(--espaco-3);
+  color: var(--sol-300);
+  font-size: var(--texto-2xl);
+  line-height: 1.2;
+}
+
+.tela-login__painel p {
+  margin: 0 0 var(--espaco-4);
+}
+
+.tela-login__painel p[role='alert'] {
+  margin: var(--espaco-4) 0 0;
+  color: var(--erro-claro);
+}
+
+html[data-sobrio='true'] .tela-login {
+  padding-top: var(--espaco-10);
+}

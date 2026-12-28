@@ -1,7 +1,10 @@
-import { useState, useEffect, useSyncExternalStore, type ReactNode } from 'react';
-import { ROTULO_ERA, type Era } from '../features/aparencia/aparencia';
+import { useState, useEffect, type ReactNode } from 'react';
+import { ROTULO_ERA } from '../features/aparencia/aparencia';
+import { useAparenciaAtual } from '../features/aparencia/useAparenciaAtual';
 import { useNaoLidasChat } from '../features/chat/useNaoLidasChat';
 import type { Papel } from '../features/auth/papel';
+import { CeuDeFundo } from './CeuDeFundo';
+import { classesFaixa, FaixaAba, FimAba, fundoDaAba } from './FundoAba';
 import { IconePixel } from './IconePixel';
 import type { NomePixelArte } from './pixelArte';
 import './Shell.css';
@@ -60,16 +63,8 @@ function getIcone(destino: Destino, ativo: boolean): ReactNode {
   return <IconePixel nome={ICONE_PIXEL_DESTINO[destino]} familia={ativo ? 'sol' : 'lua'} tamanho={24} />;
 }
 
-// A era está no <html> (data-era) e muda em Sistema > Aparência, sem recarregar.
-function observarEra(avisar: () => void) {
-  const observador = new MutationObserver(avisar);
-  observador.observe(document.documentElement, { attributes: true, attributeFilter: ['data-era'] });
-  return () => observador.disconnect();
-}
-
 function EraAtual() {
-  const era = useSyncExternalStore(observarEra, () => document.documentElement.dataset.era as Era | undefined);
-  if (!era) return null;
+  const { era } = useAparenciaAtual();
   return <p className="shell__era">Era {ROTULO_ERA[era].toLowerCase()}</p>;
 }
 
@@ -137,6 +132,18 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
   // No Chat, a conversa ocupa a tela: só a lista de mensagens rola (F18.3).
   const classeChat = destinoAtual === 'chat' ? ' shell--chat' : '';
 
+  // O céu fica atrás de tudo; a arte da aba rola com a página, dentro do <main>.
+  const aparencia = useAparenciaAtual();
+  const fundo = fundoDaAba(destinoAtual, aparencia);
+  const ceu = <CeuDeFundo margens={destinoAtual === 'ficha' && aparencia.era === 'cosmico'} />;
+  const principal = (
+    <main className={`shell__main${classesFaixa(fundo, destinoAtual)}`} role="main">
+      <FaixaAba fundo={fundo} destino={destinoAtual} />
+      {children}
+      <FimAba fundo={fundo} destino={destinoAtual} />
+    </main>
+  );
+
   const renderItem = (destino: Destino, ativo: boolean, classNameExtra = '') => (
     <button
       key={destino}
@@ -158,6 +165,7 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
   if (isDesktop) {
     return (
       <div className={`shell shell--desktop${sidebarAberta ? '' : ' shell--menu-fechado'}${classeChat}`}>
+        {ceu}
         <aside className="shell__sidebar" aria-label="Navegação principal">
           <div className="shell__marca" aria-hidden="true">
             <img src="/icon.svg" alt="" width={40} height={40} />
@@ -179,9 +187,7 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
             <span className="icone-toggle" aria-hidden="true">{ICONE_TOGGLE}</span>
           </button>
         </aside>
-        <main className="shell__main" role="main">
-          {children}
-        </main>
+        {principal}
       </div>
     );
   }
@@ -189,6 +195,7 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
   if (isTablet) {
     return (
       <div className={`shell shell--tablet${classeChat}`}>
+        {ceu}
         <aside className="shell__rail" aria-label="Navegação principal">
           <nav className="shell__nav" aria-label="Destinos principais">
             {destinosPrincipais.map((destino) => renderItem(destino, destinoAtual === destino))}
@@ -224,9 +231,7 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
             )}
           </div>
         </aside>
-        <main className="shell__main" role="main">
-          {children}
-        </main>
+        {principal}
       </div>
     );
   }
@@ -234,9 +239,8 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
   // Mobile
   return (
     <div className={`shell shell--mobile${classeChat}`}>
-      <main className="shell__main" role="main">
-        {children}
-      </main>
+      {ceu}
+      {principal}
       <nav className="shell__barra-inferior" aria-label="Navegação principal">
         {destinosPrincipais.map((destino) => (
           <button

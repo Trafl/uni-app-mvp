@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { configuracaoSupabaseOk, supabase } from '../shared/supabase';
 import { useSessao } from '../features/auth/useSessao';
 import { buscarPapel, type Papel } from '../features/auth/papel';
@@ -7,6 +7,7 @@ import { TelaLogin } from '../features/auth/TelaLogin';
 import { atualizarServicoPush } from '../features/notificacoes/aparelho';
 import { consumirDestinoDoEndereco, ouvirToqueNaNotificacao } from '../features/notificacoes/destino';
 import type { ImagemSelecionada } from '../features/imagens/SeletorImagens';
+import { CeuDeFundo } from '../ui/CeuDeFundo';
 import { EstadoCarregando } from '../ui/Estado';
 import {
   TODOS_DESTINOS_JOGADOR,
@@ -64,6 +65,17 @@ const MENSAGEM_NAO_CADASTRADA = 'Esta conta Google não foi cadastrada pelo mest
 const estilo = { padding: '16px', fontFamily: 'system-ui, sans-serif' };
 
 type Destino = DestinoJogador | DestinoMestre;
+
+// Telas de antes do Shell, que tem o próprio céu (F16.7). A espiral e o clarão
+// ficam na de entrada, a única com espaço livre.
+function comCeu(tela: ReactNode, livre = false) {
+  return (
+    <>
+      <CeuDeFundo livre={livre} />
+      {tela}
+    </>
+  );
+}
 
 function isDestinoJogador(destino: Destino): destino is DestinoJogador {
   return (TODOS_DESTINOS_JOGADOR as readonly Destino[]).includes(destino);
@@ -212,20 +224,26 @@ export function App() {
       </main>
     );
   }
+  // Dura um instante: o céu começa na tela seguinte, sem disputar a rede com ela.
   if (carregando) return <main style={estilo}><p>Carregando...</p></main>;
   // Conta recusada: o app desconecta, e o aviso continua na tela de login.
-  if (!sessao) return <TelaLogin erro={estado.status === 'nao_autorizado' ? MENSAGEM_NAO_CADASTRADA : undefined} />;
-  if (estado.status === 'carregando') return <main style={estilo}><p>Verificando acesso...</p></main>;
+  if (!sessao) {
+    return comCeu(
+      <TelaLogin erro={estado.status === 'nao_autorizado' ? MENSAGEM_NAO_CADASTRADA : undefined} />,
+      true,
+    );
+  }
+  if (estado.status === 'carregando') return comCeu(<main style={estilo}><p>Verificando acesso...</p></main>);
   if (estado.status === 'nao_autorizado') {
-    return <TelaLogin erro={MENSAGEM_NAO_CADASTRADA} />;
+    return comCeu(<TelaLogin erro={MENSAGEM_NAO_CADASTRADA} />, true);
   }
   if (estado.status === 'erro') {
-    return <main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>;
+    return comCeu(<main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>);
   }
   if (!email) return <main style={estilo}><p role="alert">A conta não possui um e-mail válido.</p></main>;
 
   return (
-    <Suspense fallback={<main style={estilo}><p>Carregando...</p></main>}>
+    <Suspense fallback={comCeu(<main style={estilo}><p>Carregando...</p></main>)}>
       <Shell
         papel={estado.papel}
         destinoAtual={destinoAtual}

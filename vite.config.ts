@@ -3,6 +3,10 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  build: {
+    // Cena de aba (F16.7) nunca vira texto dentro do pacote: baixa só quando a aba abre.
+    assetsInlineLimit: (arquivo) => (arquivo.includes('/ui/cenas/') ? false : undefined),
+  },
   plugins: [
     react(),
     VitePWA({
@@ -13,6 +17,8 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.js',
+      // As estrelas do céu (F16.7) são grandes demais para entrar no CSS.
+      injectManifest: { globPatterns: ['**/*.{js,css,html}', 'assets/ceu-*.png'] },
       manifest: {
         name: 'UniPolaris',
         short_name: 'UniPolaris',
