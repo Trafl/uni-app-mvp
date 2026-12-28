@@ -644,10 +644,10 @@ Regras:
 Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 
 ### 8.1 Visibilidade
-- Visível somente ao mestre. Os jogadores não veem o guia.
+- Visível somente ao mestre. Os jogadores não veem o guia. Quando o mestre avisa uma sessão, eles recebem só o título, a data e a hora.
 
 ### 8.2 Conteúdo
-- Um guia por sessão, com título e data.
+- Um guia por sessão, com título e, se o mestre quiser, data e hora.
 - Texto em markdown, já criado com um modelo de seções:
   - Sinopse
   - Objetivos
@@ -660,7 +660,7 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 - O guia não aceita imagens embutidas no MVP (ver seção 14).
 
 ### 8.3 Uso
-- Lista de guias ordenada por data, com o mais recente em destaque.
+- Lista ordenada por data, com o mais recente em destaque; os guias sem data ficam no grupo "Sem data". O mestre escolhe se avisa os jogadores de uma sessão com data e hora, e se avisa quando elas mudam.
 - Opção de **duplicar** um guia, útil para aventuras que se repetem em formato semelhante.
 - Pensado para ser consultado durante a sessão, com boa legibilidade no celular.
 
@@ -681,10 +681,10 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 ### 9.3 Notificações
 - **Com o app aberto:** contador de mensagens não lidas e aviso visual ou sonoro. Em outra aba, um aviso na tela mostra o nome e o começo da mensagem; tocar nele abre o Chat.
 - **Com o app fechado ou em segundo plano:** notificação push pelo navegador (Chrome, Edge ou Firefox, no computador ou no Android).
-  - O iPhone fica fora do escopo do MVP, sem notificação push nem testes no iOS.
-  - O conteúdo da mensagem não vai na notificação por padrão. A notificação diz só "Nova mensagem no chat".
+  - No iPhone, a notificação só chega com o app na Tela de Início (iOS 16.4 ou mais novo).
+  - O conteúdo da mensagem não vai na notificação por padrão. A notificação diz só quem enviou: "Nova mensagem de *Nome*" ou "Nova mensagem do Mestre".
   - O envio é feito por uma função do servidor (ver seção 12), chamada pelo cliente de quem enviou a mensagem. A mensagem em si continua não sendo gravada.
-- **Preferência:** cada usuário liga ou desliga as notificações.
+- **Preferência:** em Sistema, cada usuário liga as notificações em cada aparelho e escolhe os assuntos: Sessão marcada (jogadores) e Chat.
 - Quem envia a mensagem não recebe notificação da própria mensagem.
 
 ## 10. Backup
@@ -788,7 +788,7 @@ O navegador conversa diretamente com o Supabase. Não existe servidor de aplica�
 Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porque o RLS filtra linhas, e não campos dentro de uma linha. O schema detalhado está no rascunho anexo a esta versão.
 
 - **usuarios_autorizados:** e-mail, papel (mestre ou jogador).
-- **preferencias_usuario:** e-mail, preferência de notificações do chat.
+- **preferencias_usuario:** e-mail, era, modo sóbrio e notificações de sessão e do chat.
 - **configuracao_mesa:** fator do extremo da cor de ameaça (3 vezes por padrão).
 - **personagens (identidade):** id, tipo (PC ou NPC), nome (obrigatório), dono (só PC), NPC liberado ao jogador (somente o nome), nível de ameaça liberado ao jogador (só NPC), atributos liberados ao jogador (só NPC). Todo jogador lê os PCs e os NPCs liberados.
   - **vinculado_a_id** (5.14): a quem o personagem está ligado, ou nulo. Só o mestre grava. A coluna não é lida pela API: o vínculo sai só pela função `vinculos_visiveis`, que devolve ao jogador apenas o que ele pode saber. Por isso a leitura da tabela é liberada coluna a coluna, e **toda coluna nova precisa do próprio `grant select`**.
@@ -813,7 +813,7 @@ Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porq
 - **midia_referencias:** mídia, tipo de origem (imagem de personagem, item, nó da lore, entrada, anotação, guia ou conhecimento), id de origem. Usada para saber quem pode ver cada imagem.
 - **relacoes:** ficha, alvo (NPC ou PC), afinidade de 1 a 10, nota curta.
 - **notas_mestre:** texto por personagem, lido e editado só pelo mestre.
-- **guias_sessao:** id, título, data, conteúdo em markdown.
+- **guias_sessao:** id, título, data e hora opcionais, e quando os jogadores foram avisados e de qual data.
 - **atalhos_sistema:** nome, link, texto de referência, ordem.
 - **pdfs_sistema:** nome, caminho no Storage (pasta própria, fora da biblioteca de pixel art), tamanho (até 15 MB), ordem.
 - **pendencias_mestre:** pendências que esperam a decisão do mestre. Hoje, só a dos itens de PC arquivado: personagem, decisão tomada (retirar ou deixar), data de criação e de resolução. Fica aberta até o mestre decidir.
