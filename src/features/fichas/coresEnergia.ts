@@ -1,4 +1,4 @@
-// Cores de energia do PC (F16.11): três cores escolhidas (núcleo, braços e
+// Cores de energia do PC (F16.11) e do familiar (F17.10): três cores escolhidas (núcleo, braços e
 // brilho) viram as sete variáveis da galáxia (Energia.css). O código guardado é
 // o que a pessoa escolheu; clarear a cor escura é só do desenho.
 import type { CSSProperties } from 'react';

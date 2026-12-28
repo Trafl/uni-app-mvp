@@ -5,7 +5,7 @@ import { buscarPapel, type Papel } from '../features/auth/papel';
 import { aplicarAparencia, buscarAparencia } from '../features/aparencia/aparencia';
 import { TelaLogin } from '../features/auth/TelaLogin';
 import { atualizarServicoPush } from '../features/notificacoes/aparelho';
-import { consumirDestinoDoEndereco, ouvirToqueNaNotificacao } from '../features/notificacoes/destino';
+import { abaDoDestino, consumirDestinoDoEndereco, ouvirToqueNaNotificacao } from '../features/notificacoes/destino';
 import type { ImagemSelecionada } from '../features/imagens/SeletorImagens';
 import { CeuDeFundo } from '../ui/CeuDeFundo';
 import { EstadoCarregando } from '../ui/Estado';
@@ -102,6 +102,8 @@ export function App() {
     imagem: ImagemSelecionada;
   } | null>(null);
   const [destinoAtual, setDestinoAtual] = useState<Destino>('ficha');
+  // Toque no aviso de familiar: a Ficha abre na sub-aba Familiares (F17.10). Navegar encerra o pedido.
+  const [pedidoFamiliares, setPedidoFamiliares] = useState(0);
   const email = sessao?.user.email?.toLowerCase() ?? null;
 
   useEffect(() => {
@@ -137,7 +139,9 @@ export function App() {
         setEstado({ status: 'ok', papel });
         // Veio de uma notificação, com o app fechado: abre a aba dela (F18.1).
         const pedido = consumirDestinoDoEndereco();
-        setDestinoAtual(pedido && destinoDoPapel(pedido, papel) ? pedido : destinoPadrao(papel));
+        const aba = pedido && abaDoDestino(pedido);
+        setDestinoAtual(aba && destinoDoPapel(aba, papel) ? aba : destinoPadrao(papel));
+        if (pedido === 'familiares') setPedidoFamiliares((vez) => vez + 1);
         void atualizarServicoPush();
       })
       .catch((e: unknown) => {
@@ -160,15 +164,18 @@ export function App() {
   useEffect(() => {
     if (!papelAtual) return;
     return ouvirToqueNaNotificacao((destino) => {
-      if (!destinoDoPapel(destino, papelAtual)) return;
+      const aba = abaDoDestino(destino);
+      if (!destinoDoPapel(aba, papelAtual)) return;
       setMostrarSeletorImagens(false);
-      setDestinoAtual(destino);
+      setDestinoAtual(aba);
+      setPedidoFamiliares((vez) => (destino === 'familiares' ? vez + 1 : 0));
       window.scrollTo(0, 0);
     });
   }, [papelAtual]);
 
   function handleNavegar(destino: Destino) {
     setDestinoAtual(destino);
+    setPedidoFamiliares(0);
   }
 
   function renderConteudo() {
@@ -192,6 +199,7 @@ export function App() {
           email={email!}
           papel={estado.papel}
           destinoAtual={isDestinoJogador(destinoAtual) ? destinoAtual : 'ficha'}
+          pedidoFamiliares={pedidoFamiliares}
           onNavegar={handleNavegar}
           onSair={() => void supabase.auth.signOut()}
           onAbrirImagens={() => setMostrarSeletorImagens(true)}

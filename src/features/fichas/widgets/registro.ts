@@ -31,6 +31,8 @@ export interface PainelProps {
   personagemId: string;
   /** Tipo de personagem */
   tipoPersonagem: 'PC' | 'NPC';
+  /** Está ligado a outro personagem (spec 5.14) */
+  familiar?: boolean;
   /** Papel do usuário */
   papel: 'jogador' | 'mestre';
   /** Email do usuário */

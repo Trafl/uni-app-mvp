@@ -15,7 +15,7 @@ type Props = {
   readOnly?: boolean;
   /** Falso dentro de um painel da grade, que já mostra o título. */
   mostrarTitulo?: boolean;
-  /** Só a ficha de PC tem cores próprias (F16.11). */
+  /** Cores próprias: só na ficha de PC (F16.11) e na de familiar (F17.10). */
   comCores?: boolean;
 };
 

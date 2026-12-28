@@ -8,9 +8,9 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 
-// F18.1 e F18.2 — aviso de sessão marcada, lembrete, cartão "Próxima sessão",
+// F18.1, F18.2 e F17.10 — aviso de sessão marcada, lembrete, aviso de familiar, cartão "Próxima sessão",
 // Sistema > Notificações e o toque no aviso. O envio de verdade só dá para conferir no
 // aparelho: aqui a função notify-sessao é trocada por uma que faz a mesma chamada
 // ao banco, com o login de quem pediu, e não envia nada.
@@ -338,8 +338,8 @@ test('Sistema > Notificações: a chave do aparelho e uma por assunto', async ({
   try {
     await doJogador.goto('/');
     await abrirSistema(doJogador);
-    await expect(secao(doJogador).getByRole('switch')).toHaveCount(4);
-    for (const nome of ['Sessão marcada', 'Lembrete da sessão', 'Chat']) {
+    await expect(secao(doJogador).getByRole('switch')).toHaveCount(5);
+    for (const nome of ['Sessão marcada', 'Lembrete da sessão', 'Novo familiar', 'Chat']) {
       await expect(chave(doJogador, nome)).toBeChecked();
     }
 
@@ -347,14 +347,19 @@ test('Sistema > Notificações: a chave do aparelho e uma por assunto', async ({
     await chave(doJogador, 'Sessão marcada').click();
     await expect(secao(doJogador)).toContainText('Preferência salva.');
     const escolhas = () =>
-      lerComoJogador('preferencias_usuario?select=notificacoes_sessao,notificacoes_lembrete,notificacoes_chat');
-    expect(await escolhas()).toEqual([
-      { notificacoes_sessao: false, notificacoes_lembrete: true, notificacoes_chat: true },
-    ]);
+      lerComoJogador(
+        'preferencias_usuario?select=notificacoes_sessao,notificacoes_lembrete,notificacoes_familiar,notificacoes_chat',
+      );
+    const ligadas = { notificacoes_lembrete: true, notificacoes_familiar: true, notificacoes_chat: true };
+    expect(await escolhas()).toEqual([{ ...ligadas, notificacoes_sessao: false }]);
     await chave(doJogador, 'Lembrete da sessão').click();
     await expect
       .poll(escolhas)
-      .toEqual([{ notificacoes_sessao: false, notificacoes_lembrete: false, notificacoes_chat: true }]);
+      .toEqual([{ ...ligadas, notificacoes_sessao: false, notificacoes_lembrete: false }]);
+    await chave(doJogador, 'Novo familiar').click();
+    await expect.poll(escolhas).toEqual([
+      { notificacoes_sessao: false, notificacoes_lembrete: false, notificacoes_familiar: false, notificacoes_chat: true },
+    ]);
 
     // O aparelho: ligar grava a inscrição; desligar tira.
     const aparelho = chave(doJogador, 'Receber notificações neste aparelho');
@@ -373,6 +378,7 @@ test('Sistema > Notificações: a chave do aparelho e uma por assunto', async ({
     await expect(chave(doJogador, 'Sessão marcada')).toBeEnabled();
     await expect(chave(doJogador, 'Sessão marcada')).not.toBeChecked();
     await expect(chave(doJogador, 'Lembrete da sessão')).not.toBeChecked();
+    await expect(chave(doJogador, 'Novo familiar')).not.toBeChecked();
     await expect(chave(doJogador, 'Chat')).toBeChecked();
 
     // A chave do aparelho saiu do Chat.
@@ -395,6 +401,9 @@ test('o aviso mostra o que o servidor mandou, e o toque abre a aba certa', async
   test.setTimeout(90_000);
   const pagina = await preparar(browser, JOGADOR);
   const conversa = pagina.getByRole('heading', { name: 'Chat da mesa' });
+  const abaFamiliares = pagina.getByRole('tab', { name: 'Familiares' });
+  const familiar = `E2E Notificada Brasa ${SUFIXO}`;
+  const cartao = pagina.getByRole('button', { name: `Abrir a ficha de ${familiar}` });
   try {
     // App fechado: a notificação abre o endereço com a aba, que depois some dele.
     await pagina.goto('/?abrir=chat');
@@ -448,6 +457,75 @@ test('o aviso mostra o que o servidor mandou, e o toque abre a aba certa', async
     await expect(conversa).toHaveCount(0);
     await tocar('chat');
     await expect(conversa).toBeVisible();
+
+    // O aviso de familiar abre a sub-aba, com o familiar que a ficha ainda não conhecia.
+    await tocar('ficha');
+    await expect(pagina.locator('.cabecalho-ficha').first()).toBeVisible();
+    await expect(abaFamiliares).toHaveCount(0);
+    const [pc] = await rest(`personagens?select=id&dono_email=eq.${JOGADOR}`, 'GET');
+    await rest('rpc/criar_familiar', 'POST', { p_nome: familiar, p_vinculado_a: pc.id, p_afinidade: 5 });
+    await tocar('familiares');
+    await expect(cartao).toBeVisible();
+    await expect(abaFamiliares).toHaveAttribute('aria-selected', 'true');
+
+    // Dali em diante a pessoa navega como quer: voltar à Ficha não repete o pedido.
+    await pagina.getByRole('button', { name: 'Chat', exact: true }).click();
+    await expect(conversa).toBeVisible();
+    await pagina.getByRole('button', { name: 'Ficha', exact: true }).click();
+    await expect(abaFamiliares).toHaveAttribute('aria-selected', 'false');
+
+    // E com o app fechado.
+    await pagina.goto('/?abrir=familiares');
+    await expect(cartao).toBeVisible({ timeout: 30_000 });
+    expect(new URL(pagina.url()).search).toBe('');
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test('ligar um familiar a um PC pede o aviso do jogador; a um NPC, não', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const [pc, brasa, olmo] = [`E2E Notificada ${SUFIXO}`, `E2E Notificada Brasa ${SUFIXO}`, `E2E Notificada Olmo ${SUFIXO}`];
+  const [criado] = await rest('personagens?select=id', 'POST', { tipo: 'NPC', nome: brasa, dono_email: null });
+  const pagina = await preparar(browser, MESTRE);
+  const pedidos: unknown[] = [];
+  let status = 200;
+  await pagina.route('**/functions/v1/notify-familiar', async (rota) => {
+    if (rota.request().method() === 'OPTIONS') return rota.fallback();
+    pedidos.push(rota.request().postDataJSON());
+    await rota.fulfill({ status, headers: { 'Access-Control-Allow-Origin': '*' }, json: { enviadas: 1 } });
+  });
+  const dialogo = pagina.getByRole('dialog');
+  const confirmar = async (botao: string, frase: string) => {
+    await dialogo.getByRole('button', { name: botao, exact: true }).click();
+    await expect(pagina.getByText(frase)).toBeVisible();
+  };
+  try {
+    await pagina.goto('/');
+    await pagina.getByRole('tab', { name: 'Familiares' }).click();
+
+    await pagina.getByRole('button', { name: 'Ligar personagem' }).click();
+    await escolherPersonagem(dialogo.getByRole('combobox', { name: 'Personagem' }), brasa);
+    await escolherPersonagem(dialogo.getByRole('combobox', { name: 'Ligar a' }), pc);
+    await confirmar('Ligar', `${brasa} agora é familiar de ${pc}.`);
+    // Vai só o id: os nomes e quem recebe, o servidor lê do banco.
+    await expect.poll(() => pedidos).toEqual([{ familiar_id: criado.id }]);
+
+    // Familiar de um NPC: ninguém é avisado.
+    await pagina.getByRole('button', { name: 'Novo familiar' }).click();
+    await dialogo.getByLabel('Nome do familiar').fill(olmo);
+    await escolherPersonagem(dialogo.getByRole('combobox', { name: 'Ligar a' }), brasa);
+    await confirmar('Criar e ligar', `${olmo} agora é familiar de ${brasa}.`);
+    expect(pedidos).toHaveLength(1);
+
+    // Passado para o PC, avisa; se o aviso falhar, o vínculo vale do mesmo jeito.
+    status = 500;
+    await pagina.getByRole('button', { name: `Passar o vínculo de ${olmo}` }).click();
+    await escolherPersonagem(dialogo.getByRole('combobox', { name: 'Passar para' }), pc);
+    await confirmar('Passar vínculo', `${olmo} agora está ligado a ${pc}.`);
+    const [{ id: idOlmo }] = await rest(`personagens?select=id&nome=eq.${olmo}`, 'GET');
+    await expect.poll(() => pedidos).toEqual([{ familiar_id: criado.id }, { familiar_id: idOlmo }]);
+    await expect(pagina.getByRole('alert')).toHaveCount(0);
   } finally {
     await pagina.context().close();
   }

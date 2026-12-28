@@ -27,7 +27,7 @@ type Props = {
   rotuloVoltar?: string;
   /** No lugar do retrato e do nome; aparece antes de a ficha carregar. */
   cabecalho?: ReactNode;
-  /** Mostra os itens todos, com os desativados (familiar, spec 5.14). */
+  /** Ficha de familiar (spec 5.14): todos os itens, com os desativados, e a galáxia. */
   completa?: boolean;
   /** Sobe quando a ficha muda pelo cabeçalho. */
   recarga?: number;
@@ -135,7 +135,7 @@ export function FichaNpcLeitura({
             <>
               <RecursosNpc sistema={dados.sistema} visao={dados.visao} />
               <PassivosNpc visao={dados.visao} />
-              <EnergiaNpc sistema={dados.sistema} visao={dados.visao} caminhos={dados.caminhos} />
+              <EnergiaNpc sistema={dados.sistema} visao={dados.visao} caminhos={dados.caminhos} comGalaxia={completa} />
               <BonusNpc bonus={dados.bonus} />
             </>
           )}

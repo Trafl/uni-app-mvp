@@ -145,7 +145,7 @@ select check_(t_erro_com($q$select * from destinatarios_push('sessao')$q$, 'perm
 select como_postgres();
 select check_(not has_function_privilege('anon', 'proxima_sessao()', 'execute')
   and not has_function_privilege('anon', 'registrar_aviso_sessao(uuid, boolean, text, date, time)', 'execute')
-  and not has_function_privilege('anon', 'destinatarios_push(text, text)', 'execute')
+  and not has_function_privilege('anon', 'destinatarios_push(text, text, uuid)', 'execute')
   and not has_function_privilege('anon', 'autor_do_chat(text)', 'execute'), 'quem não entrou não chama nada');
 
 set role service_role;

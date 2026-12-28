@@ -4,7 +4,7 @@ import { buscarCalculo, type EnergiaCalculada, type FichaSistema } from '../calc
 import { useVersaoItens } from '../versaoItens';
 import { useEffect, useState } from 'react';
 
-export function PainelEnergia({ personagemId, tipoPersonagem, papel, onRecarregar, recarga }: PainelProps) {
+export function PainelEnergia({ personagemId, tipoPersonagem, familiar, papel, onRecarregar, recarga }: PainelProps) {
   const [dados, setDados] = useState<{ sistema: FichaSistema; energia: EnergiaCalculada } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const versaoItens = useVersaoItens(personagemId);
@@ -35,7 +35,7 @@ export function PainelEnergia({ personagemId, tipoPersonagem, papel, onRecarrega
         onSalvo={() => { onRecarregar?.(); }}
         readOnly={!podeEditar}
         mostrarTitulo={false}
-        comCores={tipoPersonagem === 'PC'}
+        comCores={tipoPersonagem === 'PC' || familiar}
       />
     </section>
   );

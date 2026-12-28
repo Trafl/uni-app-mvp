@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { avisarFamiliar } from '../notificacoes/envio';
 import { DialogoConfirmacao } from '../../ui/DialogoConfirmacao';
 import { SeletorPersonagem } from '../../ui/SeletorPersonagem';
 import { Coracoes } from './Coracoes';
@@ -60,14 +61,20 @@ export function DialogoVinculo({ pedido, personagens, vinculos, onFechar, onConc
     if (!dono) throw new Error('Escolha na lista a quem ligar.');
 
     const dados = { donoId, afinidade: Number(afinidade), nota };
+    // O jogador do PC recebe o aviso no celular, sem segurar o diálogo (F17.10).
+    const avisar = (id: string) => {
+      if (dono.tipo === 'PC') void avisarFamiliar(id);
+    };
     if (pedido.acao === 'novo') {
-      await criarFamiliar(nomeNovo, dados);
+      avisar(await criarFamiliar(nomeNovo, dados));
       onConcluir(`${nomeNovo} agora é familiar de ${dono.nome}.`);
     } else if (passando) {
       await ligarFamiliar(passando.id, dados);
+      avisar(passando.id);
       onConcluir(`${passando.nome} agora está ligado a ${dono.nome}.`);
     } else {
       await ligarFamiliar(personagemId, dados);
+      avisar(personagemId);
       onConcluir(`${personagens.find((p) => p.id === personagemId)?.nome} agora é familiar de ${dono.nome}.`);
     }
   }

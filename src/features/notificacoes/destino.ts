@@ -1,13 +1,18 @@
 // O toque numa notificação abre a aba certa (F18.1). Com o app fechado, o service
 // worker abre `/?abrir=<aba>`; com o app aberto, manda uma mensagem para a página.
 
-const DESTINOS = ['chat', 'ficha'] as const;
+const DESTINOS = ['chat', 'ficha', 'familiares'] as const;
 export type DestinoNotificacao = (typeof DESTINOS)[number];
 
 const PARAMETRO = 'abrir';
 
 export function lerDestino(bruto: unknown): DestinoNotificacao | null {
   return DESTINOS.find((destino) => destino === bruto) ?? null;
+}
+
+/** A aba do menu. Familiares é uma sub-aba da Ficha (F17.10). */
+export function abaDoDestino(destino: DestinoNotificacao): 'chat' | 'ficha' {
+  return destino === 'familiares' ? 'ficha' : destino;
 }
 
 /** A aba pedida no endereço, uma vez só: o endereço volta ao normal. */

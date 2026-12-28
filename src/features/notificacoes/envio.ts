@@ -14,6 +14,18 @@ export async function avisarMensagemNoChat(): Promise<void> {
   }
 }
 
+/**
+ * Depois de ligar um familiar a um PC, ou de passar o vínculo para ele (F17.10). Melhor
+ * esforço, como no chat: o vínculo já vale. O servidor lê do banco os nomes e quem recebe.
+ */
+export async function avisarFamiliar(familiarId: string): Promise<void> {
+  try {
+    await supabase.functions.invoke('notify-familiar', { body: { familiar_id: familiarId } });
+  } catch {
+    // O jogador vê o familiar na ficha; só o popup se perde.
+  }
+}
+
 /** A explicação que a função mandou, ou nulo se nem chegou nela. */
 async function lerErroDaFuncao(erro: unknown): Promise<string | null> {
   const contexto = (erro as { context?: unknown }).context;

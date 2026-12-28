@@ -59,6 +59,8 @@ type Props = {
   onSair: () => void;
   onAbrirImagens: () => void;
   imagemSelecionada: ImagemSelecionada | null;
+  /** Sobe a cada toque no aviso de familiar (F17.10). */
+  pedidoFamiliares?: number;
 };
 
 export function TelaInicialJogador({
@@ -69,6 +71,7 @@ export function TelaInicialJogador({
   onSair,
   onAbrirImagens,
   imagemSelecionada,
+  pedidoFamiliares,
 }: Props) {
   const [estado, setEstado] = useState<EstadoTela>({ status: 'carregando' });
   const [nome, setNome] = useState('');
@@ -219,6 +222,7 @@ export function TelaInicialJogador({
                   tipoPersonagem="PC"
                   papel={papel}
                   email={email}
+                  pedidoFamiliares={pedidoFamiliares}
                 />
               </>
             )}

@@ -248,6 +248,8 @@ uso; em **O que avisar**, as chaves valem para todos os seus aparelhos:
   Chega só o título, a data e a hora.
 - **Lembrete da sessão:** antes da sessão, no tempo que o mestre escolher.
   Diz "Hoje às 20h", "Amanhã às 20h" ou o dia, com o título embaixo.
+- **Novo familiar:** quando o mestre liga um familiar ao seu personagem. Diz os
+  dois nomes, e o toque abre a sub-aba **Familiares**.
 - **Chat:** mensagem nova no chat da mesa.
 
 Tocar na notificação abre a aba do assunto. No iPhone, ela só chega com o
@@ -346,7 +348,15 @@ Um familiar pode ter os próprios familiares; só não dá para fechar um
 círculo. O jogador lê a ficha inteira do familiar do PC dele, mesmo com o
 NPC não liberado, e mexe só na Vida, na Estamina e no PM. Na ficha do
 personagem, a sub-aba **Familiares** mostra todos, e só você tem **Mudar
-afinidade**. Um PC ligado continua com o jogador dele.
+afinidade**. Um PC ligado continua com o jogador dele. Quando você liga um
+familiar a um PC, ou passa o vínculo para ele, o jogador desse PC recebe um
+aviso no celular, se tiver ligado.
+
+**Cores de energia:** cada familiar tem as dele. No painel **Energia** da
+ficha dele, escolha o núcleo, os braços e o brilho e use **Salvar energia**.
+O jogador vê as cores na leitura da ficha. Desfeito o vínculo de um NPC, a
+galáxia dele volta ao padrão, e as cores ficam guardadas para quando ele for
+ligado de novo.
 
 **Divisão de status**, no alto da ficha do familiar, só para você: ligue a
 chave, escolha a porcentagem (1 a 100), se o familiar recebe, dá ou os dois, e

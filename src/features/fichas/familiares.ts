@@ -191,14 +191,16 @@ export function opcoesDeDono(
 
 export type DadosVinculo = { donoId: string; afinidade: number; nota: string };
 
-export async function criarFamiliar(nome: string, dados: DadosVinculo): Promise<void> {
-  const { error } = await supabase.rpc('criar_familiar', {
+/** Devolve o id do NPC criado. */
+export async function criarFamiliar(nome: string, dados: DadosVinculo): Promise<string> {
+  const { data, error } = await supabase.rpc('criar_familiar', {
     p_nome: nome,
     p_vinculado_a: dados.donoId,
     p_afinidade: dados.afinidade,
     p_nota: dados.nota,
   });
   if (error) throw error;
+  return data;
 }
 
 /** Liga, ou passa o vínculo de quem já está ligado a alguém. */
