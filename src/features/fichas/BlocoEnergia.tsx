@@ -1,3 +1,4 @@
+import './RecursosBonus.css';
 import { useState } from 'react';
 import { salvarFichaSistema, type CamposEnergia, type EnergiaCalculada, type FichaSistema } from './calculo';
 import { OrbitasEnergia } from './OrbitasEnergia';
@@ -103,12 +104,12 @@ export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Energia salva.</p>}
       <div className="recursos-grade">
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Nível energético (0–5)</span>
           <input type="text" inputMode="numeric" value={rascunho.nivelEnergetico}
             onChange={(e) => atualizar('nivelEnergetico', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Categoria</span>
           <select value={rascunho.categoria}
             onChange={(e) => atualizar('categoria', e.target.value)} disabled={readOnly}>
@@ -117,12 +118,12 @@ export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly
             ))}
           </select>
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Pontos de refinamento</span>
           <input type="text" inputMode="numeric" value={rascunho.pontosRefinamento}
             onChange={(e) => atualizar('pontosRefinamento', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Polaridade</span>
           <input type="text" value={rascunho.polaridade}
             onChange={(e) => atualizar('polaridade', e.target.value)} disabled={readOnly} />

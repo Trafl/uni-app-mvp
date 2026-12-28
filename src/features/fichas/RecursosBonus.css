@@ -1,0 +1,106 @@
+/* Painéis Recursos, Bônus manuais e campos da Energia (F16.4; modelo: design/modelos/ficha.html). */
+.bloco-recursos,
+.bloco-energia,
+.editor-bonus {
+  margin: 0;
+}
+
+.recursos-grade,
+.bonus-novo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px 12px;
+}
+
+.recurso-campo > span {
+  overflow-wrap: anywhere;
+}
+
+/* As estrelas acompanham o número na linha do rótulo, sem deixá-la mais alta. */
+.recurso-campo__resets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.recurso-campo__resets .estrela {
+  width: 14px;
+  height: 14px;
+}
+
+.bloco-energia .recursos-grade {
+  margin-bottom: 14px;
+}
+
+.bloco-recursos .recursos-maximos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 14px 0;
+}
+
+.bloco-recursos .recursos-maximos > div {
+  padding: 8px 10px;
+  border-radius: var(--raio-medio);
+  background: var(--cartao-fundo);
+}
+
+.bloco-recursos .recursos-maximos dt {
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  opacity: 1;
+}
+
+.bloco-recursos .recursos-maximos dd {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.bloco-recursos .recursos-maximos small {
+  margin-top: 2px;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  opacity: 1;
+}
+
+.recursos-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.recursos-acoes .registrar-reset {
+  margin: 0;
+}
+
+.recursos-acoes .registrar-reset > p {
+  margin: 6px 0 0;
+}
+
+.bonus-novo {
+  margin-top: 12px;
+}
+
+.bonus-novo__nota {
+  grid-column: 1 / -1;
+}
+
+.bonus-novo > button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.editor-bonus .bonus-item {
+  gap: var(--espaco-2);
+  padding: 10px 12px;
+  border-radius: var(--raio-medio);
+  background: var(--cartao-fundo);
+}
+
+.editor-bonus .bonus-item input {
+  min-height: var(--alvo-toque);
+}

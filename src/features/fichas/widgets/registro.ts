@@ -98,7 +98,7 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
     titulo: 'Atributos',
     subAba: 'resumo',
     tamanhoPadrao: 'L',
-    ordemPadrao: 2,
+    ordemPadrao: 4,
     componente: PainelAtributos,
   },
   {
@@ -106,7 +106,7 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
     titulo: 'Passivos',
     subAba: 'resumo',
     tamanhoPadrao: 'M',
-    ordemPadrao: 3,
+    ordemPadrao: 2,
     componente: PainelPassivos,
   },
   {
@@ -114,7 +114,7 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
     titulo: 'Bônus manuais',
     subAba: 'resumo',
     tamanhoPadrao: 'S',
-    ordemPadrao: 4,
+    ordemPadrao: 3,
     componente: PainelBonus,
   },
   {
@@ -189,17 +189,17 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
 
 /** Sub-abas disponíveis */
 export const SUB_ABAS = [
-  { id: 'resumo', rotulo: 'Resumo', icone: 'ficha', familia: 'lua' },
-  { id: 'habilidades', rotulo: 'Habilidades', icone: 'habilidades', familia: 'sol' },
-  { id: 'itens', rotulo: 'Itens', icone: 'itens', familia: 'sol' },
-  { id: 'anotacoes', rotulo: 'Anotações', icone: 'anotacoes', familia: 'lua' },
-  { id: 'versoes', rotulo: 'Versões', icone: 'versoes', familia: 'sol' },
-] as const satisfies readonly { id: string; rotulo: string; icone: NomePixelArte; familia: 'sol' | 'lua' }[];
+  { id: 'resumo', rotulo: 'Resumo', icone: 'ficha' },
+  { id: 'habilidades', rotulo: 'Habilidades', icone: 'habilidades' },
+  { id: 'itens', rotulo: 'Itens', icone: 'itens' },
+  { id: 'anotacoes', rotulo: 'Anotações', icone: 'anotacoes' },
+  { id: 'versoes', rotulo: 'Versões', icone: 'versoes' },
+] as const satisfies readonly { id: string; rotulo: string; icone: NomePixelArte }[];
 
 export type SubAbaId = (typeof SUB_ABAS)[number]['id'];
 
 /** Sub-aba dos familiares (spec 5.14): fora do layout, e só quando há algum. */
-export const ABA_FAMILIARES = { id: 'familiares', rotulo: 'Familiares', icone: 'familiares', familia: 'sol' } as const;
+export const ABA_FAMILIARES = { id: 'familiares', rotulo: 'Familiares', icone: 'familiares' } as const;
 
 export type AbaFichaId = SubAbaId | typeof ABA_FAMILIARES.id;
 

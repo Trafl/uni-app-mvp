@@ -12,31 +12,31 @@
   color: var(--texto);
 }
 
-/* Pílula do destino ativo (F14.2): contorno claro da Lua, sem mudar o tamanho. */
-.shell__item--ativo,
-.shell__barra-item--ativo,
-.shell__mais-item--ativo,
-.shell__mais-trigger--ativo {
-  box-shadow: inset 0 0 0 1px var(--lua-300);
+/* Destino ativo: a pílula dourada do modelo da Ficha (F16.4). */
+.shell .shell__item.shell__item--ativo,
+.shell .shell__mais-item.shell__mais-item--ativo,
+.shell .shell__mais-trigger.shell__mais-trigger--ativo {
+  border-color: var(--fio-ouro);
+  background: var(--botao-fundo);
+  box-shadow: var(--botao-brilho);
+  color: var(--sol-300);
 }
 
 /* ===== Desktop (>= 1024px) ===== */
 @media (min-width: 1024px) {
   .shell--desktop {
-    grid-template-columns: var(--sidebar-largura, 72px) 1fr;
+    grid-template-columns: var(--sidebar-largura) minmax(0, 1fr);
     grid-template-rows: 1fr;
   }
 
   .shell__sidebar {
     display: flex;
     flex-direction: column;
-    /* Da Lua (alto) ao Sol (pé), como Lunares e Solares (F14.2). */
-    background: linear-gradient(180deg, rgba(42, 31, 85, 0.85), rgba(12, 10, 29, 0.6) 45%, rgba(60, 36, 10, 0.55));
-    border-right: 1px solid var(--moldura-borda);
-    transition: width 180ms ease;
+    background: color-mix(in srgb, var(--noite-950) 90%, transparent);
+    border-right: 1px solid var(--fio-ouro-fraco);
     overflow: hidden;
     z-index: 10;
-    /* Presa à altura da janela: Lunares no alto e Solares no pé sempre à
+    /* Presa à altura da janela: a marca no alto e a era no pé sempre à
        vista; só os destinos rolam se não couberem. */
     position: sticky;
     top: 0;
@@ -48,42 +48,50 @@
     overflow-y: auto;
   }
 
-  .shell__emblema {
+  .shell__marca {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: var(--espaco-1);
-    padding: var(--espaco-5) var(--espaco-2) var(--espaco-3);
-    font-family: var(--fonte-titulo);
-    font-size: var(--texto-xl);
-    font-weight: 700;
-  }
-
-  .shell__emblema--lua {
-    color: var(--lua-300);
-    border-bottom: 1px solid rgba(196, 181, 255, 0.25);
-  }
-
-  .shell__emblema--sol {
+    gap: 10px;
+    padding: 20px 16px 6px;
     color: var(--sol-300);
-    border-top: 1px solid rgba(245, 166, 35, 0.3);
-    padding: var(--espaco-3) var(--espaco-2) var(--espaco-5);
+    font: 700 var(--texto-xl) / 1 var(--fonte-titulo);
   }
 
-  .shell__sidebar--fechada .shell__emblema-nome {
-    display: none;
+  .shell__marca img {
+    flex: none;
   }
 
-  html[data-sobrio='true'] .shell__emblema {
-    display: none;
+  .shell__era {
+    margin: 0;
+    padding: 0 24px 12px;
+    color: var(--texto-suave);
+    font-size: 0.75rem;
   }
 
-  .shell__sidebar--aberta {
-    --sidebar-largura: 240px;
-  }
-
-  .shell__sidebar--fechada {
+  /* Recolhido, o menu estreita de verdade: a grade lê a largura daqui. */
+  .shell--menu-fechado {
     --sidebar-largura: 72px;
+  }
+
+  .shell--menu-fechado .shell__marca {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .shell--menu-fechado :is(.shell__marca-nome, .shell__era) {
+    display: none;
+  }
+
+  .shell--menu-fechado .shell__item {
+    position: relative;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .shell--menu-fechado .shell__badge {
+    position: absolute;
+    top: 2px;
+    right: 6px;
   }
 
   .shell__nav {
@@ -98,14 +106,14 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 14px;
-    border: none;
-    border-radius: 24px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
     background: transparent;
     color: var(--texto-suave);
     font-family: var(--fonte-texto);
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--texto-base);
+    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
     transition: background 120ms ease, color 120ms ease;
@@ -120,12 +128,6 @@
   .shell__item:focus-visible {
     outline: 2px solid var(--sol-300);
     outline-offset: -2px;
-  }
-
-  .shell__item--ativo {
-    background: linear-gradient(90deg, rgba(139, 108, 255, 0.45), rgba(139, 108, 255, 0.12));
-    color: var(--texto);
-    font-weight: 600;
   }
 
   .shell__icone {
@@ -148,10 +150,8 @@
     transition: opacity 120ms ease;
   }
 
-  .shell__sidebar--fechada .shell__rotulo {
-    opacity: 0;
-    width: 0;
-    overflow: hidden;
+  .shell--menu-fechado .shell__rotulo {
+    display: none;
   }
 
   .shell__badge {
@@ -207,7 +207,7 @@
 /* ===== Tablet (768px - 1023px) ===== */
 @media (min-width: 768px) and (max-width: 1023px) {
   .shell--tablet {
-    grid-template-columns: 72px 1fr;
+    grid-template-columns: 88px minmax(0, 1fr);
     grid-template-rows: 1fr;
   }
 
@@ -225,7 +225,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 12px 8px;
+    padding: 12px 2px;
     flex: 1;
   }
 
@@ -234,9 +234,9 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    padding: 10px 8px;
-    border: none;
-    border-radius: 8px;
+    padding: 8px 0;
+    border: 1px solid transparent;
+    border-radius: var(--raio-grande);
     background: transparent;
     color: var(--texto-suave);
     font-family: var(--fonte-texto);
@@ -257,12 +257,6 @@
   .shell__item:focus-visible {
     outline: 2px solid var(--sol-300);
     outline-offset: -2px;
-  }
-
-  .shell__item--ativo {
-    background: linear-gradient(90deg, rgba(139, 108, 255, 0.45), rgba(139, 108, 255, 0.12));
-    color: var(--texto);
-    font-weight: 600;
   }
 
   .shell__icone {
@@ -303,7 +297,7 @@
   }
 
   .shell__mais-wrapper {
-    padding: 8px;
+    padding: 8px 2px;
     border-top: 1px solid var(--noite-800);
   }
 
@@ -313,9 +307,9 @@
     align-items: center;
     gap: 4px;
     width: 100%;
-    padding: 10px 8px;
-    border: none;
-    border-radius: 8px;
+    padding: 8px 0;
+    border: 1px solid transparent;
+    border-radius: var(--raio-grande);
     background: transparent;
     color: var(--texto-suave);
     font-family: var(--fonte-texto);
@@ -336,11 +330,6 @@
   .shell__mais-trigger:focus-visible {
     outline: 2px solid var(--sol-300);
     outline-offset: -2px;
-  }
-
-  .shell__mais-trigger--ativo {
-    background: var(--lua-800);
-    color: var(--lua-300);
   }
 
   .shell__mais-painel {
@@ -371,8 +360,8 @@
     gap: 12px;
     width: 100%;
     padding: 10px 12px;
-    border: none;
-    border-radius: 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
     background: transparent;
     color: var(--texto-suave);
     font-family: var(--fonte-texto);
@@ -392,11 +381,6 @@
   .shell__mais-item:focus-visible {
     outline: 2px solid var(--sol-300);
     outline-offset: -2px;
-  }
-
-  .shell__mais-item--ativo {
-    background: var(--lua-800);
-    color: var(--lua-300);
   }
 
   .shell__main {
@@ -425,11 +409,11 @@
     grid-template-columns: repeat(5, 1fr);
     position: sticky;
     bottom: 0;
-    background: linear-gradient(180deg, var(--noite-900), var(--noite-950));
-    border-top: 1px solid var(--moldura-borda);
+    background: color-mix(in srgb, var(--noite-950) 95%, transparent);
+    border-top: 1px solid var(--fio-ouro-fraco);
     padding: 4px 4px env(safe-area-inset-bottom, 4px);
     z-index: 100;
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--sombra-barra);
   }
 
   .shell__barra-item {
@@ -437,13 +421,14 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: 8px 4px;
-    border: none;
-    border-radius: 8px;
+    padding: 8px 2px;
+    border: 0;
+    border-top: 2px solid transparent;
+    border-radius: 0;
     background: transparent;
     color: var(--texto-suave);
     font-family: var(--fonte-texto);
-    font-size: 10px;
+    font-size: 0.6875rem;
     font-weight: 500;
     cursor: pointer;
     text-align: center;
@@ -463,14 +448,16 @@
     outline-offset: -2px;
   }
 
-  .shell__barra-item--ativo {
-    background: linear-gradient(180deg, rgba(139, 108, 255, 0.4), rgba(139, 108, 255, 0.12));
-    color: var(--texto);
-    border-radius: 16px;
+  .shell .shell__mais-trigger.shell__mais-trigger--ativo {
+    background: transparent;
+    box-shadow: none;
   }
 
-  .shell__barra-item--ativo .shell__icone {
-    color: var(--lua-300);
+  .shell .shell__mais-trigger.shell__mais-trigger--ativo,
+  .shell .shell__barra-item.shell__barra-item--ativo {
+    border-top-color: var(--sol-500);
+    color: var(--sol-300);
+    font-weight: 600;
   }
 
   .shell__icone {
@@ -519,13 +506,14 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: 8px 4px;
-    border: none;
-    border-radius: 8px;
+    padding: 8px 2px;
+    border: 0;
+    border-top: 2px solid transparent;
+    border-radius: 0;
     background: transparent;
     color: var(--texto-suave);
     font-family: var(--fonte-texto);
-    font-size: 10px;
+    font-size: 0.6875rem;
     font-weight: 500;
     cursor: pointer;
     text-align: center;
@@ -545,11 +533,6 @@
     outline-offset: -2px;
   }
 
-  .shell__mais-trigger--ativo {
-    background: var(--lua-800);
-    color: var(--lua-300);
-  }
-
   .shell__mais-painel--mobile {
     position: fixed;
     left: 0;
@@ -564,7 +547,7 @@
     gap: 4px;
     padding: 12px 16px 16px;
     z-index: 200;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--sombra-folha);
     animation: shellSlideUp 180ms ease;
     max-height: 70vh;
     overflow-y: auto;
@@ -581,8 +564,8 @@
     gap: 12px;
     width: 100%;
     padding: 14px 12px;
-    border: none;
-    border-radius: 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
     background: transparent;
     color: var(--texto-suave);
     font-family: var(--fonte-texto);
@@ -605,10 +588,6 @@
     outline-offset: -2px;
   }
 
-  .shell__mais-item--ativo {
-    background: var(--lua-800);
-    color: var(--lua-300);
-  }
 }
 
 /* Chat (F18.3): a tela tem a altura da janela e só a conversa rola. Em janela

@@ -8,6 +8,13 @@ export const RECURSOS = ['hp', 'estamina', 'pm'] as const;
 
 export const ROTULO_RECURSO: Record<RecursoAjuste, string> = { hp: 'Vida', estamina: 'Estamina', pm: 'PM' };
 
+/** Ícone em pixel de cada recurso; o PM tem o azul próprio (F16.4). */
+export const ICONE_RECURSO = {
+  hp: { nome: 'vida', familia: 'vida' },
+  estamina: { nome: 'estamina', familia: 'sol' },
+  pm: { nome: 'pm', familia: 'pm' },
+} as const;
+
 export const CAMPO_RECURSO = {
   hp: 'hp_atual',
   estamina: 'estamina_atual',

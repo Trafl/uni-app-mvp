@@ -299,15 +299,9 @@
 /* ---------- detalhe do guia (F8.1) ---------- */
 
 .guia-detalhe {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--espaco-4);
-  padding: var(--espaco-3);
-  border: 1px solid var(--moldura-borda);
-  border-radius: var(--moldura-raio);
-  background: var(--moldura-fundo);
-  box-shadow: var(--moldura-sombra);
   scroll-margin-top: 16px;
 }
 
@@ -320,13 +314,6 @@
 
 .secao.guia-secao {
   gap: var(--espaco-2);
-  padding: var(--espaco-3);
-  /* Moldura dourada da proposta D (F14.2); joias pela classe moldura-joias. */
-  position: relative;
-  background: var(--moldura-fundo);
-  border: 1px solid var(--moldura-borda);
-  border-radius: var(--moldura-raio);
-  box-shadow: var(--moldura-sombra);
 }
 
 .guia-secao .secao__cabecalho {

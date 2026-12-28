@@ -20,58 +20,58 @@
 .abas__nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espaco-1, 4px);
+  gap: var(--espaco-1);
 }
 
 .abas--horizontal .abas__nav {
   flex-direction: row;
-  border-bottom: 2px solid var(--borda, #ccc);
+  border-bottom: 2px solid var(--borda);
   padding-bottom: 0;
 }
 
 .abas--vertical .abas__nav {
   flex-direction: column;
-  border-right: 2px solid var(--borda, #ccc);
+  border-right: 2px solid var(--borda);
   padding-right: 0;
 }
 
 .abas--pills .abas__nav,
 .abas--cartas .abas__nav {
   border: none;
-  gap: var(--espaco-2, 8px);
+  gap: var(--espaco-2);
 }
 
 .abas__botao {
   display: inline-flex;
   align-items: center;
-  gap: var(--espaco-2, 8px);
+  gap: var(--espaco-2);
   border: none;
   background: transparent;
-  color: var(--texto-secundario, #666);
+  color: var(--texto-secundario);
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: color var(--transicao-rapida, 150ms) ease,
-    background-color var(--transicao-rapida, 150ms) ease;
+  transition: color var(--transicao-rapida) ease,
+    background-color var(--transicao-rapida) ease;
   position: relative;
 }
 
 .abas--pequeno .abas__botao {
-  padding: var(--espaco-1, 4px) var(--espaco-3, 12px);
-  font-size: var(--texto-pequeno, 0.8125rem);
-  border-radius: var(--raio-pequeno, 4px);
+  padding: var(--espaco-1) var(--espaco-3);
+  font-size: var(--texto-pequeno);
+  border-radius: var(--raio-pequeno);
 }
 
 .abas--medio .abas__botao {
-  padding: var(--espaco-2, 8px) var(--espaco-4, 16px);
-  font-size: var(--texto-base, 0.875rem);
-  border-radius: var(--raio-medio, 6px);
+  padding: var(--espaco-2) var(--espaco-4);
+  font-size: var(--texto-base);
+  border-radius: var(--raio-medio);
 }
 
 .abas--grande .abas__botao {
-  padding: var(--espaco-3, 12px) var(--espaco-5, 20px);
+  padding: var(--espaco-3) var(--espaco-5);
   font-size: var(--texto-base);
-  border-radius: var(--raio-grande, 8px);
+  border-radius: var(--raio-grande);
 }
 
 .abas--linha .abas__botao {
@@ -86,14 +86,14 @@
 }
 
 .abas__botao:hover:not(.abas__botao--desabilitada) {
-  color: var(--texto-primario, #222);
-  background-color: var(--fundo-hover, rgba(0, 0, 0, 0.04));
+  color: var(--texto-primario);
+  background-color: var(--fundo-hover);
 }
 
 .abas__botao:focus-visible {
-  outline: 2px solid var(--foco, #0066cc);
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
-  border-radius: var(--raio-medio, 6px);
+  border-radius: var(--raio-medio);
 }
 
 .abas__botao--desabilitada {
@@ -102,44 +102,47 @@
 }
 
 .abas__botao--ativa {
-  color: var(--texto-primario, #222);
+  color: var(--texto-primario);
   font-weight: 600;
 }
 
 .abas--linha .abas__botao--ativa {
-  border-bottom-color: var(--destaque, #d4a843);
+  border-bottom-color: var(--destaque);
 }
 
 .abas--vertical.abas--linha .abas__botao--ativa {
   border-bottom-color: transparent;
-  border-right-color: var(--destaque, #d4a843);
+  border-right-color: var(--destaque);
 }
 
-/* Pílulas da proposta D (F14.2): redondas; a ativa em Lua com contorno claro. */
+/* Pílulas do modelo da Ficha (F16.4): a ativa com fio dourado, no violeta do botão. */
 .abas--pills .abas__botao {
   min-height: var(--alvo-toque);
-  border-radius: 22px;
-  color: var(--texto);
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--aba-fundo);
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
-.abas--pills .abas__botao--ativa {
-  background: linear-gradient(180deg, #5B44C9, #3A2A8A);
-  box-shadow: inset 0 0 0 1px var(--lua-300);
-  color: var(--texto);
-}
-
+.abas--pills .abas__botao--ativa,
 .abas--pills .abas__botao--ativa:hover:not(.abas__botao--desabilitada) {
-  background: linear-gradient(180deg, #6A52DA, #3A2A8A);
+  border-color: var(--fio-ouro);
+  background: var(--botao-fundo);
+  box-shadow: var(--botao-brilho);
+  color: var(--sol-300);
 }
 
 .abas--cartas .abas__botao {
-  border: 2px solid var(--borda, #ccc);
-  background-color: var(--fundo, #fff);
+  border: 2px solid var(--borda);
+  background-color: var(--fundo-elevado);
 }
 
 .abas--cartas .abas__botao--ativa {
-  border-color: var(--destaque, #d4a843);
-  background-color: var(--destaque-fraco, rgba(212, 168, 67, 0.1));
+  border-color: var(--destaque-claro);
+  background-color: var(--destaque-fraco);
 }
 
 .abas__icone {
@@ -157,10 +160,10 @@
   bottom: -2px;
   left: 0;
   height: 3px;
-  background: var(--destaque, #d4a843);
+  background: var(--destaque);
   border-radius: 2px 2px 0 0;
-  transition: transform var(--transicao-normal, 200ms) ease,
-    width var(--transicao-normal, 200ms) ease;
+  transition: transform var(--transicao-normal) ease,
+    width var(--transicao-normal) ease;
   pointer-events: none;
   z-index: 1;
 }
@@ -175,8 +178,8 @@
 }
 
 .abas__painel {
-  padding: var(--espaco-4, 16px) 0;
-  animation: abas-entrada var(--transicao-normal, 200ms) ease;
+  padding: var(--espaco-4) 0;
+  animation: abas-entrada var(--transicao-normal) ease;
 }
 
 @keyframes abas-entrada {
@@ -191,60 +194,18 @@
 }
 
 .abas--vertical .abas__painel {
-  padding: 0 var(--espaco-4, 16px);
+  padding: 0 var(--espaco-4);
   flex: 1;
   min-width: 0;
 }
 
 .abas--simples .abas__nav {
-  border-bottom: 2px solid var(--borda, #ccc);
+  border-bottom: 2px solid var(--borda);
 }
 
 .abas--simples.abas--pills .abas__nav,
 .abas--simples.abas--cartas .abas__nav {
   border: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  .abas__botao {
-    color: var(--texto-secundario, #aaa);
-  }
-
-  .abas__botao:hover:not(.abas__botao--desabilitada) {
-    color: var(--texto-primario, #eee);
-    background-color: var(--fundo-hover, rgba(255, 255, 255, 0.08));
-  }
-
-  .abas__botao--ativa {
-    color: var(--texto-primario, #eee);
-  }
-
-  .abas--pills .abas__botao--ativa {
-    background-color: var(--destaque-fraco, rgba(212, 168, 67, 0.2));
-    color: var(--destaque-claro, #e8c56d);
-  }
-
-  .abas--cartas .abas__botao {
-    border-color: var(--borda, #444);
-    background-color: var(--fundo-elevado, #1e1e1e);
-  }
-
-  .abas--cartas .abas__botao--ativa {
-    border-color: var(--destaque-claro, #e8c56d);
-    background-color: var(--destaque-fraco, rgba(212, 168, 67, 0.15));
-  }
-
-  .abas__nav {
-    border-color: var(--borda, #444);
-  }
-
-  .abas--linha .abas__botao {
-    border-bottom-color: transparent;
-  }
-
-  .abas--vertical.abas--linha .abas__botao {
-    border-right-color: transparent;
-  }
 }
 
 @media (prefers-contrast: high) {
@@ -281,7 +242,7 @@
   padding: 3px;
   border: 1px solid var(--borda);
   border-radius: 999px;
-  background: rgba(12, 10, 29, 0.5);
+  background: color-mix(in srgb, var(--noite-950) 50%, transparent);
 }
 
 .abas.abas--segmento > .abas__nav > .abas__botao {
@@ -296,7 +257,7 @@
 }
 
 .abas.abas--segmento > .abas__nav > .abas__botao.abas__botao--ativa {
-  background: rgba(139, 108, 255, 0.26);
+  background: color-mix(in srgb, var(--lua-500) 26%, transparent);
   box-shadow: inset 0 0 0 1px var(--lua-300);
   color: var(--texto);
 }

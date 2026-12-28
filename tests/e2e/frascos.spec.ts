@@ -111,9 +111,10 @@ test('frascos: nível, movimento e telas', async ({ page }) => {
     expect(await movimento(page)).toEqual(PARADO);
 
     // Tablet e computador: o cartão tem a largura do conteúdo, sem cobrir o nome.
-    for (const [width, height] of [[820, 1180], [1280, 800]] as const) {
+    // No computador, o frasco cresce para 129 px, como no modelo (F16.4).
+    for (const [width, height, lado] of [[820, 1180, 86], [1280, 800, 129]] as const) {
       await page.setViewportSize({ width, height });
-      expect((await barra(page, 'Vida').boundingBox())!.width).toBeCloseTo(86, 0);
+      expect((await barra(page, 'Vida').boundingBox())!.width).toBeCloseTo(lado, 0);
       expect((await page.locator('.cabecalho-ficha .anel-recurso--hp').boundingBox())!.width).toBeLessThan(170);
     }
 

@@ -30,6 +30,8 @@ type Props = {
   somenteLeitura?: boolean;
   /** Linha "Ligado a Fulano" (spec 5.14). */
   vinculo?: ReactNode;
+  /** Poder total e, para o mestre, o nível de ameaça. */
+  poder?: ReactNode;
   /** Outro jeito de gravar o ajuste rápido: o jogador, na ficha do familiar. */
   gravarRecurso?: (recurso: RecursoAjuste, valor: number) => Promise<void>;
 };
@@ -46,6 +48,7 @@ export function CabecalhoFicha({
   morto = false,
   somenteLeitura = false,
   vinculo,
+  poder,
   gravarRecurso,
 }: Props) {
   const { sistema, maximos, erro, definirAtual } = useRecursosFicha(personagemId, recarga);
@@ -77,42 +80,44 @@ export function CabecalhoFicha({
             <IconePixel nome="caveira" familia="osso" tamanho={48} />
           </span>
         )}
+        {onEditarImagens && (
+          <button
+            type="button"
+            className="cabecalho-ficha__imagens"
+            aria-label="Trocar ícone e retrato"
+            title="Trocar ícone e retrato"
+            onClick={onEditarImagens}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <circle cx="9" cy="10" r="1.6" />
+              <path d="M21 16l-5-5-8 8" />
+            </svg>
+          </button>
+        )}
       </div>
 
       <div className="cabecalho-ficha__identidade">
         <div className="cabecalho-ficha__nome-linha">
           <h1 className="cabecalho-ficha__nome">{nome}</h1>
-          {onEditarImagens && (
-            <button
-              type="button"
-              className="cabecalho-ficha__imagens"
-              aria-label="Trocar ícone e retrato"
-              title="Trocar ícone e retrato"
-              onClick={onEditarImagens}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <circle cx="9" cy="10" r="1.6" />
-                <path d="M21 16l-5-5-8 8" />
-              </svg>
-            </button>
-          )}
           {calculos}
-          <SeloFaccao faccao={sistema.faccao} />
         </div>
         <div className="cabecalho-ficha__detalhes">
           {morto && <SeloMorto />}
+          <SeloFaccao faccao={sistema.faccao} />
           <span className="cabecalho-ficha__classe">
             {sistema.classe_tipo === 'fisico' ? 'Físico' : 'Mágico'}
           </span>
           <PilulaRaca raca={sistema.raca} />
           <span className="cabecalho-ficha__nivel">
             Nível {sistema.nivel}
-            <EstrelasReset resets={sistema.resets} />
           </span>
+          <EstrelasReset resets={sistema.resets} />
         </div>
         {vinculo}
       </div>
+
+      {poder}
 
       <div className="cabecalho-ficha__recursos">
         <AneisRecursos sistema={sistema} maximos={maximos} />

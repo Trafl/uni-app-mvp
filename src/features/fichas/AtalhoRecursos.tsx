@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { IconePixel } from '../../ui/IconePixel';
-import { aplicarAjuste, CAMPO_RECURSO, RECURSOS, ROTULO_RECURSO, type RecursoAjuste } from './ajusteRapido';
+import { aplicarAjuste, CAMPO_RECURSO, ICONE_RECURSO, RECURSOS, ROTULO_RECURSO, type RecursoAjuste } from './ajusteRapido';
 import type { FichaSistema } from './calculo';
 import type { MaximosRecursos } from './useRecursosFicha';
 import './CabecalhoFicha.css';
@@ -13,9 +13,6 @@ type Props = {
   de?: string;
   className?: string;
 };
-
-const FAMILIA_RECURSO = { hp: 'vida', estamina: 'sol', pm: 'lua' } as const;
-const NOME_ICONE = { hp: 'vida', estamina: 'estamina', pm: 'pm' } as const;
 
 // Atalho de Vida, Estamina e PM: cabeçalho da ficha e cartões de familiar.
 export function AtalhoRecursos({ sistema, maximos, gravar, de, className = '' }: Props) {
@@ -62,7 +59,7 @@ export function AtalhoRecursos({ sistema, maximos, gravar, de, className = '' }:
             onClick={() => setRecurso(opcao)}
             aria-pressed={recurso === opcao}
           >
-            <IconePixel nome={NOME_ICONE[opcao]} familia={FAMILIA_RECURSO[opcao]} tamanho={16} />
+            <IconePixel nome={ICONE_RECURSO[opcao].nome} familia={ICONE_RECURSO[opcao].familia} tamanho={24} />
             {ROTULO_RECURSO[opcao]}
           </button>
         ))}

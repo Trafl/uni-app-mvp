@@ -1,7 +1,8 @@
 import { useId, type CSSProperties } from 'react';
 import { FRASCO_ARTE } from '../../ui/frascoArte';
+import { IconePixel } from '../../ui/IconePixel';
 import { formatarInteiro } from './calculo';
-import type { RecursoAjuste } from './ajusteRapido';
+import { ICONE_RECURSO, type RecursoAjuste } from './ajusteRapido';
 
 type Props = {
   recurso: RecursoAjuste;
@@ -71,7 +72,10 @@ export function AnelRecurso({ recurso, rotulo, de, atual, maximo }: Props) {
         </svg>
         <span className="anel-recurso__pct" aria-hidden="true">{pct}%</span>
       </div>
-      <span className="anel-recurso__nome">{rotulo}</span>
+      <span className="anel-recurso__nome">
+        <IconePixel nome={ICONE_RECURSO[recurso].nome} familia={ICONE_RECURSO[recurso].familia} tamanho={16} />
+        {rotulo}
+      </span>
       <span className="anel-recurso__valores">
         {formatarInteiro(atual)} / {formatarInteiro(maximo)}
       </span>

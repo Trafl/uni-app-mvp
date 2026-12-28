@@ -123,9 +123,7 @@ export function Secao({
                   aria-expanded={!recolhida}
                   onClick={handleAlternar}
                 >
-                  <span className="secao__icone-recolher" aria-hidden="true">
-                    {recolhida ? '▶' : '▼'}
-                  </span>
+                  <span className="secao__icone-recolher" aria-hidden="true" />
                   <span className="secao__sr">{recolhida ? 'Expandir' : 'Recolher'}</span>
                 </button>
               )}

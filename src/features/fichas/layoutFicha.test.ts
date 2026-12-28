@@ -6,6 +6,7 @@ import {
   mesclarComRegistro,
   layoutInicial,
   reducerLayout,
+  temArranjoPadrao,
   vizinho,
 } from './layoutFicha';
 
@@ -15,16 +16,16 @@ const ids = (estado: ReturnType<typeof layoutInicial>, subAba: 'resumo' | 'habil
 describe('reducerLayout', () => {
   it('começa no padrão do registro', () => {
     const estado = layoutInicial();
-    expect(ids(estado, 'resumo')).toEqual(['recursos', 'atributos', 'passivos', 'bonus', 'energia']);
+    expect(ids(estado, 'resumo')).toEqual(['recursos', 'passivos', 'bonus', 'atributos', 'energia']);
     expect(ids(estado, 'habilidades')).toEqual(['maestrias', 'pericias', 'caminhos']);
   });
 
   it('move para baixo e para cima e renumera a ordem', () => {
     let estado = layoutInicial();
     estado = reducerLayout(estado, { tipo: 'mover', subAba: 'resumo', ativo: 'recursos', sobre: 'passivos' });
-    expect(ids(estado, 'resumo')).toEqual(['atributos', 'passivos', 'recursos', 'bonus', 'energia']);
-    estado = reducerLayout(estado, { tipo: 'mover', subAba: 'resumo', ativo: 'energia', sobre: 'atributos' });
-    expect(ids(estado, 'resumo')).toEqual(['energia', 'atributos', 'passivos', 'recursos', 'bonus']);
+    expect(ids(estado, 'resumo')).toEqual(['passivos', 'recursos', 'bonus', 'atributos', 'energia']);
+    estado = reducerLayout(estado, { tipo: 'mover', subAba: 'resumo', ativo: 'energia', sobre: 'passivos' });
+    expect(ids(estado, 'resumo')).toEqual(['energia', 'passivos', 'recursos', 'bonus', 'atributos']);
     expect(estado.resumo.map((p) => p.ordem)).toEqual([0, 1, 2, 3, 4]);
   });
 
@@ -55,6 +56,17 @@ describe('reducerLayout', () => {
     expect(estado.resumo.every((p) => p.recolhido)).toBe(true);
     estado = reducerLayout(estado, { tipo: 'definirTodosRecolhidos', subAba: 'resumo', recolhido: false });
     expect(estado.resumo.every((p) => !p.recolhido)).toBe(true);
+  });
+
+  it('arranjo do modelo só na ordem e nos tamanhos padrão, com painéis recolhidos ou não', () => {
+    const inicial = layoutInicial();
+    expect(temArranjoPadrao('resumo', inicial.resumo)).toBe(true);
+    const recolhido = reducerLayout(inicial, { tipo: 'definirRecolhido', subAba: 'resumo', id: 'bonus', recolhido: true });
+    expect(temArranjoPadrao('resumo', recolhido.resumo)).toBe(true);
+    const movido = reducerLayout(inicial, { tipo: 'mover', subAba: 'resumo', ativo: 'energia', sobre: 'recursos' });
+    expect(temArranjoPadrao('resumo', movido.resumo)).toBe(false);
+    const maior = reducerLayout(inicial, { tipo: 'redimensionar', subAba: 'resumo', id: 'bonus', tamanho: 'M' });
+    expect(temArranjoPadrao('resumo', maior.resumo)).toBe(false);
   });
 
   it('restaura o padrão só da sub-aba pedida', () => {
@@ -126,7 +138,7 @@ describe('mesclarComRegistro (UI.6)', () => {
       { id: 'painel-que-saiu', ordem: 1, tamanho: 'L', recolhido: false },
       { id: 'recursos', ordem: 2, tamanho: 'M', recolhido: false },
     ]);
-    expect(lista.map((p) => p.id)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+    expect(lista.map((p) => p.id)).toEqual(['energia', 'recursos', 'passivos', 'bonus', 'atributos']);
     expect(lista.map((p) => p.ordem)).toEqual([0, 1, 2, 3, 4]);
     expect(lista[0]).toMatchObject({ tamanho: 'S', recolhido: true });
     const padrao = layoutInicial().resumo;

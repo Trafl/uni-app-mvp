@@ -2,11 +2,11 @@
    Vale para campos fora de .campo, que antes herdavam o visual claro do navegador.
    :where() zera a especificidade: as regras das telas continuam valendo. */
 :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea, select) {
-  border: 1px solid var(--borda);
+  border: 1px solid var(--fio-ouro-fraco);
   border-radius: var(--raio-pequeno);
   padding: var(--espaco-2) var(--espaco-3);
   color: var(--texto);
-  background: var(--fundo-elevado);
+  background: var(--campo-fundo);
 }
 
 input::placeholder,

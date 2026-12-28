@@ -1,0 +1,74 @@
+/* Botões em pílula (F16.4), do modelo aprovado design/modelos/ficha.html:
+   principal (com a estrela polar), secundário e perigo. Os seletores com
+   :hover:not(:disabled) empatam com os de app.css, que é legado. */
+.botao,
+.botao--primario,
+.botao--secundario,
+.botao--fantasma,
+.botao--perigo,
+button:where(:not([class])) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  padding: 6px 20px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--botao-secundario);
+  color: var(--texto);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.botao--primario {
+  border-color: var(--fio-ouro);
+  background: var(--botao-fundo);
+  box-shadow: var(--botao-sombra);
+  color: var(--texto-botao);
+}
+
+.botao--primario:hover:not(:disabled) {
+  border-color: var(--sol-300);
+  background: var(--botao-fundo);
+  color: var(--texto-botao);
+  filter: brightness(1.12);
+}
+
+/* A estrela polar marca o botão principal; no pequeno não cabe. */
+.botao--primario:not(.botao--pequeno)::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: var(--ornamento-estrela-mini) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+html[data-sobrio='true'] .botao--primario::before {
+  display: none;
+}
+
+.botao--perigo {
+  border-color: color-mix(in srgb, var(--perigo) 60%, transparent);
+  background: var(--erro-fraco);
+  color: var(--erro-claro);
+}
+
+.botao--perigo:hover:not(:disabled) {
+  border-color: var(--perigo);
+  background: color-mix(in srgb, var(--perigo) 26%, transparent);
+}
+
+.botao--pequeno {
+  min-height: 36px;
+  padding: 4px 14px;
+  font-size: 0.875rem;
+}
+
+@media (pointer: coarse) {
+  .botao--pequeno {
+    min-height: var(--alvo-toque);
+  }
+}

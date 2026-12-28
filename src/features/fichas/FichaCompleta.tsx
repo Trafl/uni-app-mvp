@@ -16,7 +16,7 @@ import type { Familiar, VinculosDaFicha } from './familiares';
 import { useMaximosDivisao } from './useMaximosDivisao';
 import { useVinculosFicha } from './useVinculosFicha';
 import { type AbaFichaId, type SubAbaId, obterPainelsComLayout } from './widgets/registro';
-import { criarTravaAutomatica, type Tamanho } from './layoutFicha';
+import { criarTravaAutomatica, temArranjoPadrao, type Tamanho } from './layoutFicha';
 import { useLayoutFicha } from './layout/useLayoutFicha';
 import { sincronizadorLayout } from './layout/armazemLayout';
 import type { Papel } from '../auth/papel';
@@ -53,6 +53,11 @@ type PropsPrincipal = Props & {
 
 // Dica do cadeado: aparece na primeira vez que o layout é liberado (spec 5.3).
 const CHAVE_DICA_CADEADO = 'unipolaris:dica-cadeado-vista';
+
+// Altura aproximada da faixa compacta: no celular ela não tem o ajuste rápido.
+function alturaFaixa(): number {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 768px)').matches ? 112 : 60;
+}
 
 function dicaCadeadoJaVista(): boolean {
   try {
@@ -179,13 +184,11 @@ function FichaPrincipal({
   // Página rolada além do cabeçalho: no celular ele vira uma faixa compacta (spec 5.1).
   const [cabecalhoCompacto, setCabecalhoCompacto] = useState(false);
 
-  // Altura do cabeçalho como aparece na tela (cheio ou compacto).
-  // No celular o cabeçalho cheio rola com a página (só a faixa compacta fica
-  // fixa), então nesse caso a barra de sub-abas gruda no topo.
+  // Altura do cabeçalho fixo. O cheio rola com a página e só a faixa compacta
+  // gruda; antes dela, a barra de sub-abas gruda no topo.
   function alturaCabecalhoVisivel(): number {
     const bloco = cabecalhoRef.current;
-    const celular = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
-    if (celular && !bloco?.classList.contains('ficha-completa__cabecalho--compacto')) return 0;
+    if (!bloco?.classList.contains('ficha-completa__cabecalho--compacto')) return 0;
     const cabecalho = bloco?.firstElementChild;
     return cabecalho instanceof HTMLElement ? cabecalho.offsetHeight : 0;
   }
@@ -226,16 +229,25 @@ function FichaPrincipal({
     atualizar();
     observador.observe(bloco);
     return () => observador.disconnect();
+    // Ao trocar de modo, mede de novo antes de pintar: a barra de sub-abas já
+    // nasce logo abaixo da faixa.
+  }, [cabecalhoCompacto]);
+
+  // Abre do alto: com a rolagem da lista ou da aba anterior, a ficha começaria
+  // já na faixa compacta, sem o retrato, a facção e o poder total.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0 });
   }, []);
 
-  // O marcador fica logo abaixo do cabeçalho: saiu da tela por cima, o
-  // cabeçalho cheio já saiu inteiro e a faixa compacta entra sem deixar vão.
+  // O marcador fica logo abaixo do cabeçalho: quando ele chega à altura da
+  // faixa, ela cobre o fim do cabeçalho cheio, sem vão e sem empurrar as abas.
   useLayoutEffect(() => {
     const marcador = marcadorRef.current;
     if (!marcador || typeof IntersectionObserver === 'undefined') return;
+    const altura = alturaFaixa();
     const observador = new IntersectionObserver(([entrada]) => {
-      setCabecalhoCompacto(!entrada.isIntersecting && entrada.boundingClientRect.top < 0);
-    });
+      setCabecalhoCompacto(!entrada.isIntersecting && entrada.boundingClientRect.top < altura);
+    }, { rootMargin: `-${altura}px 0px 0px 0px` });
     observador.observe(marcador);
     return () => observador.disconnect();
   }, []);
@@ -343,6 +355,15 @@ function FichaPrincipal({
             )
           }
           morto={morto}
+          poder={
+            <ResumoAmeaca
+              personagemId={personagem.id}
+              referenciaId={referenciaAmeacaId}
+              // O jogador só abre esta ficha no próprio PC.
+              ocultarNivel={papel !== 'mestre' && tipoPersonagem === 'PC'}
+              recarga={recarga}
+            />
+          }
           vinculo={
             ligadoA && (
               <VinculoFicha
@@ -363,13 +384,6 @@ function FichaPrincipal({
         <div className="ficha-completa__topo">
           {subtitulo && <p className="ficha-subtitulo">{subtitulo}</p>}
           {acoes}
-          <ResumoAmeaca
-            key={`ameaca-${recarga}`}
-            personagemId={personagem.id}
-            referenciaId={referenciaAmeacaId}
-            // O jogador só abre esta ficha no próprio PC.
-            ocultarNivel={papel !== 'mestre' && tipoPersonagem === 'PC'}
-          />
           {ligadoA &&
             (papel === 'mestre' ? (
               <DivisaoStatus
@@ -467,6 +481,12 @@ function FichaPrincipal({
               <GradePainel
                 painis={painisRender}
                 layoutLiberado={layoutLiberado}
+                // Com o cadeado aberto valem os tamanhos reais, que são os que se arrastam e se mudam.
+                arranjo={
+                  !layoutLiberado && subAbaAtiva === 'resumo' && temArranjoPadrao(subAbaAtiva, layoutEstado[subAbaAtiva])
+                    ? 'resumo'
+                    : undefined
+                }
                 onMover={handleMover}
                 onRedimensionar={handleRedimensionar}
                 onDefinirRecolhido={handleDefinirRecolhido}

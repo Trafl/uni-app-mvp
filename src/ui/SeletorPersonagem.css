@@ -48,11 +48,11 @@
 }
 
 .seletor-personagem__opcao:hover {
-  background: rgba(139, 108, 255, 0.14);
+  background: color-mix(in srgb, var(--lua-500) 14%, transparent);
 }
 
 .seletor-personagem__opcao[aria-selected='true'] {
-  background: rgba(139, 108, 255, 0.26);
+  background: color-mix(in srgb, var(--lua-500) 26%, transparent);
   outline: 2px solid var(--foco);
   outline-offset: -2px;
 }

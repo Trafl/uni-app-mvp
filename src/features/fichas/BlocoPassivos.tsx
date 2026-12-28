@@ -20,10 +20,10 @@ type Props = {
   variante?: 'tabela' | 'cartoes';
 };
 
-const ICONE: Record<string, { nome: NomePixelArte; familia: 'sol' | 'lua' | 'vida' }> = {
+const ICONE: Record<string, { nome: NomePixelArte; familia: 'sol' | 'lua' | 'vida' | 'pm' }> = {
   hp: { nome: 'vida', familia: 'vida' },
   estamina: { nome: 'estamina', familia: 'sol' },
-  pm: { nome: 'pm', familia: 'lua' },
+  pm: { nome: 'pm', familia: 'pm' },
   carga: { nome: 'armazem', familia: 'sol' },
   velocidade: { nome: 'estamina', familia: 'sol' },
   acoes_turno: { nome: 'habilidades', familia: 'sol' },
