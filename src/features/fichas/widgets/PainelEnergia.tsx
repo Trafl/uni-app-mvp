@@ -35,6 +35,7 @@ export function PainelEnergia({ personagemId, tipoPersonagem, papel, onRecarrega
         onSalvo={() => { onRecarregar?.(); }}
         readOnly={!podeEditar}
         mostrarTitulo={false}
+        comCores={tipoPersonagem === 'PC'}
       />
     </section>
   );

@@ -83,6 +83,38 @@ for (const largura of [390, 820, 1280]) {
   });
 }
 
+test('ficha: o Poder total que chega depois não empurra a página', async ({ page }) => {
+  let soltar = () => {};
+  const espera = new Promise<void>((resolver) => (soltar = resolver));
+  await page.route('**/rest/v1/rpc/poder_total*', async (rota) => {
+    await espera;
+    await rota.continue();
+  });
+  await abrirFicha(page, 390);
+  const poder = page.locator('.cabecalho-ficha .ficha-ameaca');
+  const topo = () => page.locator('.grade-painel').evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  await expect(poder).toBeHidden();
+  const antes = await topo();
+  soltar();
+  await expect(poder).toBeVisible();
+  expect(await topo()).toBe(antes);
+});
+
+test('ficha em janela baixa: a faixa compacta entra mesmo com um salto de rolagem', async ({ page }) => {
+  await abrirFicha(page, 1024);
+  // O fim do cabeçalho começa abaixo da tela e termina acima dela.
+  await page.setViewportSize({ width: 1024, height: 300 });
+  const faixa = page.locator('.ficha-completa__cabecalho--compacto');
+  await expect(faixa).toHaveCount(0);
+  const fim = await page.locator('.ficha-completa__marcador').evaluate((el) => el.getBoundingClientRect().top);
+  expect(fim).toBeGreaterThan(300);
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect(faixa).toHaveCount(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(faixa).toHaveCount(0);
+});
+
 test('ficha: abre do alto, mesmo com a aba anterior rolada', async ({ page }) => {
   await abrirFicha(page, 1280);
   await page.setViewportSize({ width: 1280, height: 420 });

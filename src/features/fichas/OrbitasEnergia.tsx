@@ -2,6 +2,7 @@ import { Fragment, useId, useState } from 'react';
 import { formatarInteiro, type EnergiaCalculada } from './calculo';
 import { estagioGalaxia, planetaNovo, polaridadeGalaxia } from './galaxia';
 import { BRACOS, BRILHO_RAIO, CORACAO_RAIO, ESTRELAS, FAISCAS } from './galaxiaArte';
+import { variaveisGalaxia, type CoresEnergia } from './coresEnergia';
 import './Energia.css';
 
 type Props = {
@@ -9,6 +10,8 @@ type Props = {
   categoria: string;
   energia: EnergiaCalculada;
   polaridade?: string;
+  /** Cores próprias (F16.11). Sem elas, a polaridade pinta a galáxia. */
+  cores?: CoresEnergia | null;
 };
 
 const ORBITAS = 5;
@@ -19,8 +22,9 @@ const ANGULOS = [200, 270, 0, 135, 315];
 
 // Nível energético como órbitas acesas em volta do núcleo (proposta D, F14.2).
 // Por trás delas, a galáxia da categoria, com as cores da polaridade (F16.1).
+// Com cores próprias (F16.11), a polaridade só muda o sentido do giro.
 // O movimento (F16.5) mora todo no CSS; parado, o desenho é o dos ângulos acima.
-export function OrbitasEnergia({ nivel, categoria, energia, polaridade = '' }: Props) {
+export function OrbitasEnergia({ nivel, categoria, energia, polaridade = '', cores = null }: Props) {
   const acesas = Math.min(ORBITAS, Math.max(0, Math.trunc(nivel)));
   const estagio = estagioGalaxia(categoria);
   const pol = polaridadeGalaxia(polaridade);
@@ -41,6 +45,8 @@ export function OrbitasEnergia({ nivel, categoria, energia, polaridade = '' }: P
         aria-label={`Nível energético ${acesas} de ${ORBITAS}, categoria ${categoria}`}
         data-estagio={estagio}
         data-polaridade={pol}
+        data-cores={cores ? 'proprias' : undefined}
+        style={cores ? variaveisGalaxia(cores) : undefined}
       >
         {estagio > 0 && (
           <>

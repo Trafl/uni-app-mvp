@@ -13,7 +13,8 @@
   width: 150px;
   height: 150px;
   overflow: visible;
-  /* Cores da galáxia (F16.1). Sem polaridade: Sol no centro, Lua nas pontas. */
+  /* Cores da galáxia (F16.1). Sem polaridade: Sol no centro, Lua nas pontas.
+     O PC com cores próprias (F16.11) preenche as sete no style do desenho. */
   --galaxia-centro: var(--sol-300);
   --galaxia-meio: var(--sol-500);
   --galaxia-borda: var(--lua-500);

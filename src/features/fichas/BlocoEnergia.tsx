@@ -1,6 +1,9 @@
 import './RecursosBonus.css';
 import { useState } from 'react';
 import { salvarFichaSistema, type CamposEnergia, type EnergiaCalculada, type FichaSistema } from './calculo';
+import { CORES_DE_PARTIDA, gravarCores, lerCores, mesmasCores, type CamposCores, type CoresEnergia } from './coresEnergia';
+import { CoresEnergiaCampos } from './CoresEnergiaCampos';
+import { estagioGalaxia, polaridadeGalaxia } from './galaxia';
 import { OrbitasEnergia } from './OrbitasEnergia';
 import { CATEGORIAS_ENERGIA } from './regras/tabelas';
 
@@ -8,10 +11,12 @@ type Props = {
   personagemId: string;
   sistema: FichaSistema;
   energia: EnergiaCalculada;
-  onSalvo: (campos: Partial<CamposEnergia>) => void;
+  onSalvo: (campos: Partial<CamposEnergia & CamposCores>) => void;
   readOnly?: boolean;
   /** Falso dentro de um painel da grade, que já mostra o título. */
   mostrarTitulo?: boolean;
+  /** Só a ficha de PC tem cores próprias (F16.11). */
+  comCores?: boolean;
 };
 
 type Rascunho = {
@@ -36,8 +41,9 @@ function mensagemErro(erro: unknown): string {
 }
 
 
-export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly = false, mostrarTitulo = true }: Props) {
+export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly = false, mostrarTitulo = true, comCores = false }: Props) {
   const [rascunho, setRascunho] = useState<Rascunho>(() => paraRascunho(sistema));
+  const [cores, setCores] = useState<CoresEnergia | null>(() => lerCores(sistema));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [salvo, setSalvo] = useState(false);
@@ -47,6 +53,7 @@ export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly
   if (sistema !== sistemaCarregado) {
     setSistemaCarregado(sistema);
     setRascunho(paraRascunho(sistema));
+    setCores(lerCores(sistema));
   }
 
 
@@ -54,6 +61,13 @@ export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly
     if (readOnly) return;
     setSalvo(false);
     setRascunho((atual) => ({ ...atual, [campo]: valor }));
+  }
+
+  const coresPendentes = comCores && !mesmasCores(cores, lerCores(sistema));
+
+  function mudarCores(novas: CoresEnergia | null) {
+    setSalvo(false);
+    setCores(novas);
   }
 
   async function handleSalvar() {
@@ -74,11 +88,12 @@ export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly
     }
     setErro(null);
     setSalvando(true);
-    const campos: Partial<CamposEnergia> = {
+    const campos: Partial<CamposEnergia & CamposCores> = {
       nivel_energetico: nivel,
       categoria_energia: rascunho.categoria as FichaSistema['categoria_energia'],
       pontos_refinamento: pontos,
       polaridade: rascunho.polaridade,
+      ...(coresPendentes ? gravarCores(cores) : {}),
     };
     try {
       await salvarFichaSistema(personagemId, campos);
@@ -100,7 +115,17 @@ export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly
         categoria={sistema.categoria_energia}
         energia={energia}
         polaridade={sistema.polaridade}
+        cores={comCores ? cores : null}
       />
+      {comCores && !readOnly && (
+        <CoresEnergiaCampos
+          cores={cores}
+          partida={CORES_DE_PARTIDA[polaridadeGalaxia(sistema.polaridade)]}
+          semGalaxia={estagioGalaxia(sistema.categoria_energia) === 0}
+          pendente={coresPendentes}
+          onMudar={mudarCores}
+        />
+      )}
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Energia salva.</p>}
       <div className="recursos-grade">
