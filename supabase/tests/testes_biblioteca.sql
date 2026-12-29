@@ -1,6 +1,6 @@
--- Suíte da aba Biblioteca (F19.1). Rodar como postgres no Supabase local. Reexecutável:
--- tudo numa transação desfeita no fim. Casos: só o mestre lê o espaço dos dois bancos e
--- onde cada imagem é usada; o uso sai das colunas de imagem e dos textos, uma vez por
+-- Suíte da aba Biblioteca (F19.1 e F19.2). Rodar como postgres no Supabase local. Reexecutável:
+-- tudo numa transação desfeita no fim. Casos: quem está cadastrado lê o espaço dos dois
+-- bancos; o jogador só vê as imagens liberadas para ele; só o mestre lê onde cada imagem é usada; o uso sai das colunas de imagem e dos textos, uma vez por
 -- lugar; apagar uma imagem em uso tira a imagem dos lugares sem apagar os lugares.
 create or replace function as_(p_email text) returns void language plpgsql as $$
 begin
@@ -77,6 +77,13 @@ insert into storage.objects (bucket_id, name, metadata) values
   ('sistema', 'sistema/f191.pdf', '{"size": 1000}'),
   ('midias', 'midias/f191-sem-tamanho.png', null);
 
+-- Para o jogador: 5 é pixel art compartilhada, 6 foi ele que enviou e 7 está na ficha dele.
+insert into midias (id, enviado_por, bucket_id, caminho_storage, largura, altura, bytes, nome, etiquetas, tipo, hash_conteudo, pixel_art_compartilhada)
+select b_(n), case n when 6 then 'f191.jogador@exemplo.com' else 'f191.mestre@exemplo.com' end, 'midias',
+       'midias/f191-' || n || '.png', 10, 10, 100, 'F191 ' || n, array['teste'],
+       case n when 5 then 'pixel_art' else 'ilustracao' end, 'f191-' || n, n = 5
+from generate_series(5, 7) n;
+
 -- ---------- o mestre ----------
 
 select as_('f191.mestre@exemplo.com');
@@ -107,11 +114,21 @@ select recusa_(format('select apagar_midia(%L)', b_(1)), 'apagar de novo avisa q
 
 -- ---------- o jogador ----------
 
+select como_postgres();
+insert into imagens_personagem (personagem_id, papel, midia_id) values (b_(1), 'icone', b_(7));
+
 select as_('f191.jogador@exemplo.com');
-select recusa_('select espaco_usado_storage()', 'jogador não lê o banco de imagens');
-select recusa_('select espaco_usado_banco()', 'jogador não lê o banco de dados');
+select check_(espaco_usado_storage() = current_setting('f191.total')::bigint, 'jogador lê o banco de imagens');
+select check_(espaco_usado_banco() > 1000000, 'jogador lê o banco de dados');
+select check_(
+  (select string_agg(nome, ',' order by nome) from midias where nome like 'F191 %') = 'F191 5,F191 6,F191 7',
+  'jogador vê a pixel art compartilhada, a que enviou e a da própria ficha, e não a da lore oculta nem a sem uso');
 select recusa_('select * from usos_das_imagens()', 'jogador não lê onde as imagens são usadas');
 select recusa_(format('select apagar_midia(%L)', b_(2)), 'jogador não apaga imagem');
+-- Quem tem login mas não está cadastrado não lê nada.
+select as_('f191.estranho@exemplo.com');
+select recusa_('select espaco_usado_storage()', 'sem cadastro, não lê o banco de imagens');
+select recusa_('select espaco_usado_banco()', 'sem cadastro, não lê o banco de dados');
 select como_postgres();
 set role anon;
 select recusa_('select espaco_usado_banco()', 'sem login, nada');

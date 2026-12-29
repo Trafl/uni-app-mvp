@@ -3,7 +3,7 @@ import { CHAVE_PUBLICA, SUPABASE_URL, chaveSessao, envLocal, headersRest, sessao
 import { irPara } from './navegacao';
 
 // F19.1: aba Biblioteca do mestre, com o espaço dos dois bancos, todas as imagens, onde
-// cada uma é usada e como apagar.
+// cada uma é usada e como apagar. F19.2: a mesma aba para o jogador.
 
 const MESTRE = 'unipolaris@gmail.com';
 const JOGADOR = envLocal('UNI_EMAIL');
@@ -201,16 +201,58 @@ test('mestre: avisos de espaço, falha de leitura, filtros e páginas', async ({
   expect(await semSobra(page)).toBeLessThanOrEqual(0);
 });
 
-test('jogador: não vê a aba nem lê os números', async ({ page }) => {
+test('jogador: vê os medidores e as imagens dele, sem uso, sem e-mail alheio e sem apagar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  const falsa = (n: number, enviado_por: string) => ({
+    id: `f1920000-0000-4000-8000-00000000000${n}`,
+    bucket_id: 'midias',
+    caminho_storage: `midias/falsa-${n}.png`,
+    caminho_miniatura: null,
+    largura: 10,
+    altura: 10,
+    bytes: 2048,
+    nome: `Falsa ${n}`,
+    etiquetas: ['falsa'],
+    tipo: 'pixel_art',
+    pixel_art_compartilhada: true,
+    enviado_por,
+    enviado_em: new Date(Date.UTC(2026, 0, n)).toISOString(),
+  });
+  await page.route('**/rest/v1/midias?*', (rota) => rota.fulfill({ json: [falsa(1, JOGADOR!), falsa(2, MESTRE)] }));
+  await page.route('**/rest/v1/rpc/espaco_usado_storage*', (rota) => rota.fulfill({ json: 0.85 * 1024 * MB }));
+  let pediuUsos = false;
+  await page.route('**/rest/v1/rpc/usos_das_imagens*', (rota) => {
+    pediuUsos = true;
+    return rota.continue();
+  });
+
   await entrar(page, JOGADOR!);
-  await page.getByRole('button', { name: 'Mais opções' }).first().click();
-  await expect(page.getByRole('menuitem', { name: 'Sistema' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Biblioteca' })).toHaveCount(0);
+  await irPara(page, 'Biblioteca');
+  await expect(page.getByRole('group', { name: 'Banco de imagens' })).toContainText('Está enchendo. Avise o mestre.');
+  // Este número vem do banco de verdade.
+  await expect(page.getByRole('group', { name: 'Banco de dados' }).getByText(/^[\d.,]+ MB livres$/)).toBeVisible();
+  await expect(page.getByLabel('Uso', { exact: true })).toHaveCount(0);
+
+  const cartoes = page.getByRole('list', { name: 'Imagens que você pode ver' }).getByRole('button');
+  await expect(cartoes).toHaveCount(2);
+  await expect(cartoes.first()).not.toContainText('uso');
+  await cartoes.filter({ hasText: 'Falsa 2' }).click();
+  const doMestre = page.getByRole('dialog', { name: 'Falsa 2' });
+  await expect(doMestre).toContainText('10 × 10 px');
+  await expect(doMestre).not.toContainText('Enviada por');
+  await expect(doMestre.getByRole('button')).toHaveText(['Fechar']);
+  await doMestre.getByRole('button', { name: 'Fechar' }).click();
+  await cartoes.filter({ hasText: 'Falsa 1' }).click();
+  await expect(page.getByRole('dialog', { name: 'Falsa 1' })).toContainText('Você');
+  await page.getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Enviar imagem' }).click();
+  await expect(page.locator('input[type=file]')).toBeAttached();
+  expect(await semSobra(page)).toBeLessThanOrEqual(0);
+  expect(pediuUsos).toBe(false);
 
   const headers = headersRest(String((await sessaoLocal(JOGADOR!)).access_token));
-  for (const funcao of ['espaco_usado_storage', 'espaco_usado_banco', 'usos_das_imagens']) {
-    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${funcao}`, { method: 'POST', headers, body: '{}' });
-    expect(resposta.ok, funcao).toBeFalsy();
-  }
+  const chamar = (funcao: string, corpo: object) =>
+    fetch(`${SUPABASE_URL}/rest/v1/rpc/${funcao}`, { method: 'POST', headers, body: JSON.stringify(corpo) });
+  expect((await chamar('usos_das_imagens', {})).ok).toBeFalsy();
+  expect((await chamar('apagar_midia', { p_midia: falsa(1, '').id })).ok).toBeFalsy();
 });

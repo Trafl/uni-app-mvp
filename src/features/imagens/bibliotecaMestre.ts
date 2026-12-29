@@ -1,9 +1,10 @@
 import { filtrarPorNome } from '../../shared/paginacaoLista';
 import { supabase } from '../../shared/supabase';
+import type { Papel } from '../auth/papel';
 import type { FiltroTipoImagem, ImagemBiblioteca } from './bibliotecaImagens';
 
-// Dados da aba Biblioteca do mestre (F19.1): o espaço dos dois bancos e todas as
-// imagens, com o tamanho e onde cada uma é usada.
+// Dados da aba Biblioteca (F19.1 e F19.2): o espaço dos dois bancos e as imagens, com o
+// tamanho e, só para o mestre, onde cada uma é usada.
 
 const KB = 1024;
 const MB = 1024 * KB;
@@ -36,6 +37,12 @@ export type Banco = {
   rotuloLimite: string;
   detalhe: string;
   avisos: Record<Exclude<NivelEspaco, 'normal'>, string>;
+};
+
+// O jogador não apaga imagens nem faz backup: só pode avisar.
+export const AVISOS_JOGADOR: Banco['avisos'] = {
+  aviso: 'Está enchendo. Avise o mestre.',
+  cheio: 'Quase sem espaço. Avise o mestre.',
 };
 
 // Limites do plano gratuito do Supabase.
@@ -115,7 +122,9 @@ export async function buscarTudo<T>(
   }
 }
 
-export async function buscarImagensMestre(): Promise<ImagemMestre[]> {
+// O banco só devolve ao jogador as imagens que ele pode ver: a pixel art compartilhada, as
+// que ele enviou e as de conteúdo liberado para ele. O uso (que daria nomes ocultos) fica vazio.
+export async function buscarImagensDaAba(papel: Papel): Promise<ImagemMestre[]> {
   const [midias, usos] = await Promise.all([
     buscarTudo((de, ate) =>
       supabase
@@ -125,7 +134,9 @@ export async function buscarImagensMestre(): Promise<ImagemMestre[]> {
         .order('id')
         .range(de, ate),
     ),
-    buscarTudo((de, ate) => supabase.rpc('usos_das_imagens').order('midia_id').range(de, ate)),
+    papel === 'mestre'
+      ? buscarTudo((de, ate) => supabase.rpc('usos_das_imagens').order('midia_id').range(de, ate))
+      : [],
   ]);
   const porImagem = new Map(usos.map((linha) => [linha.midia_id, linha.usos as unknown as UsoImagem[]]));
   return midias.map((midia) => ({ ...midia, usos: porImagem.get(midia.id) ?? [] }));

@@ -89,7 +89,7 @@ for (const tamanho of [
     await entrarComo(page, EMAIL_JOGADOR!);
     await page.goto('/');
     const achados: Achado[] = [];
-    for (const destino of ['Ficha', 'Itens', 'Conhecimentos', 'Chat', 'Relações', 'Anotações', 'Personagens', 'Sistema']) {
+    for (const destino of ['Ficha', 'Itens', 'Conhecimentos', 'Chat', 'Relações', 'Anotações', 'Personagens', 'Biblioteca', 'Sistema']) {
       await irPara(page, destino);
       await auditar(page, `jogador/${destino}`, achados);
     }

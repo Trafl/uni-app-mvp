@@ -4,6 +4,7 @@ import { DialogoConfirmacao } from '../../ui/DialogoConfirmacao';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import { Secao } from '../../ui/Secao';
+import type { Papel } from '../auth/papel';
 import {
   apagarImagemBiblioteca,
   criarUrlImagemCompleta,
@@ -12,9 +13,10 @@ import {
 } from './bibliotecaImagens';
 import {
   avisoApagar,
+  AVISOS_JOGADOR,
   BANCOS,
   buscarEspacoUsado,
-  buscarImagensMestre,
+  buscarImagensDaAba,
   filtrarImagensMestre,
   formatarTamanhoImagem,
   medirEspaco,
@@ -28,7 +30,7 @@ import {
 } from './bibliotecaMestre';
 import { enviarImagemValidada } from './enviarImagemValidada';
 import { UploadImagem } from './UploadImagem';
-import './AbaBibliotecaMestre.css';
+import './AbaBiblioteca.css';
 
 function mensagemErro(falha: unknown): string {
   if (falha instanceof Error) return falha.message;
@@ -37,7 +39,7 @@ function mensagemErro(falha: unknown): string {
 }
 
 // Quanto há de livre num dos bancos. `recarga` muda quando algo entra ou sai dele.
-function Medidor({ banco, recarga }: { banco: Banco; recarga: number }) {
+function Medidor({ banco, avisos, recarga }: { banco: Banco; avisos: Banco['avisos']; recarga: number }) {
   const [usado, setUsado] = useState<number | null>(null);
   const [falhou, setFalhou] = useState(false);
   const [tentativa, setTentativa] = useState(0);
@@ -91,7 +93,7 @@ function Medidor({ banco, recarga }: { banco: Banco; recarga: number }) {
           </div>
           <p>{medido.uso}</p>
           <p className="medidor__detalhe">{banco.detalhe}</p>
-          {medido.nivel !== 'normal' && <p className="medidor__aviso">{banco.avisos[medido.nivel]}</p>}
+          {medido.nivel !== 'normal' && <p className="medidor__aviso">{avisos[medido.nivel]}</p>}
         </>
       ) : (
         <p role="status">Lendo o espaço...</p>
@@ -144,10 +146,12 @@ function Previa({ imagem, url }: { imagem: ImagemMestre; url: string | null | un
   return <span>{url === undefined ? '' : 'Sem prévia'}</span>;
 }
 
-// Aba Biblioteca do mestre (F19.1): o espaço livre dos dois bancos e todas as imagens da
-// campanha, com onde cada uma é usada. O jogador não vê esta aba, e o banco recusa a ele
-// os números. Para escolher uma imagem, o caminho continua sendo o SeletorImagens.
-export function AbaBibliotecaMestre() {
+// Aba Biblioteca (F19.1): o espaço livre dos dois bancos e as imagens. O mestre vê todas,
+// com onde cada uma é usada, e apaga. O jogador (F19.2) vê as que o banco libera para ele,
+// envia, e não apaga nem fica sabendo onde são usadas. Para escolher uma imagem, o caminho
+// continua sendo o SeletorImagens.
+export function AbaBiblioteca({ papel, email }: { papel: Papel; email: string }) {
+  const mestre = papel === 'mestre';
   const [imagens, setImagens] = useState<ImagemMestre[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
@@ -166,7 +170,7 @@ export function AbaBibliotecaMestre() {
   useEffect(() => {
     let ativo = true;
     setErro(null);
-    buscarImagensMestre()
+    buscarImagensDaAba(papel)
       .then((dados) => {
         if (ativo) setImagens(dados);
       })
@@ -176,7 +180,7 @@ export function AbaBibliotecaMestre() {
     return () => {
       ativo = false;
     };
-  }, [recarga]);
+  }, [papel, recarga]);
 
   const filtradas = useMemo(
     () => filtrarImagensMestre(imagens ?? [], { busca, tipo, uso, ordem }),
@@ -219,7 +223,12 @@ export function AbaBibliotecaMestre() {
       <Secao titulo="Espaço" nivelTitulo={3} className="moldura-joias">
         <div className="biblioteca__medidores">
           {BANCOS.map((banco) => (
-            <Medidor key={banco.funcao} banco={banco} recarga={recarga} />
+            <Medidor
+              key={banco.funcao}
+              banco={banco}
+              avisos={mestre ? banco.avisos : AVISOS_JOGADOR}
+              recarga={recarga}
+            />
           ))}
         </div>
       </Secao>
@@ -277,20 +286,22 @@ export function AbaBibliotecaMestre() {
                   <option value="retrato">Retrato</option>
                 </select>
               </label>
-              <label className="campo">
-                <span>Uso</span>
-                <select value={uso} onChange={aoFiltrar<FiltroUso>(setUso)}>
-                  <option value="todas">Todas</option>
-                  <option value="em_uso">Em uso</option>
-                  <option value="sem_uso">Sem uso</option>
-                </select>
-              </label>
+              {mestre && (
+                <label className="campo">
+                  <span>Uso</span>
+                  <select value={uso} onChange={aoFiltrar<FiltroUso>(setUso)}>
+                    <option value="todas">Todas</option>
+                    <option value="em_uso">Em uso</option>
+                    <option value="sem_uso">Sem uso</option>
+                  </select>
+                </label>
+              )}
               <label className="campo">
                 <span>Ordem</span>
                 <select value={ordem} onChange={aoFiltrar<OrdemMestre>(setOrdem)}>
                   <option value="recentes">Recentes</option>
                   <option value="maiores">Maiores</option>
-                  <option value="mais_usadas">Mais usadas</option>
+                  {mestre && <option value="mais_usadas">Mais usadas</option>}
                 </select>
               </label>
             </div>
@@ -303,10 +314,16 @@ export function AbaBibliotecaMestre() {
                 titulo=""
                 tamanho="pequeno"
                 icone={<IconePixel nome="biblioteca" tamanho={48} />}
-                mensagem={total === 0 ? 'Nenhuma imagem enviada ainda.' : 'Nenhuma imagem corresponde aos filtros.'}
+                mensagem={
+                  total > 0
+                    ? 'Nenhuma imagem corresponde aos filtros.'
+                    : mestre
+                      ? 'Nenhuma imagem enviada ainda.'
+                      : 'Nenhuma imagem para ver ainda.'
+                }
               />
             ) : (
-              <ul className="biblioteca__grade" aria-label="Imagens da campanha">
+              <ul className="biblioteca__grade" aria-label={mestre ? 'Imagens da campanha' : 'Imagens que você pode ver'}>
                 {resultado.itens.map((imagem) => (
                   <li key={imagem.id}>
                     <button type="button" className="biblioteca__imagem" onClick={() => setAberta(imagem)}>
@@ -317,9 +334,11 @@ export function AbaBibliotecaMestre() {
                       <span className="biblioteca__dado">
                         {ROTULO_TIPO[imagem.tipo] ?? imagem.tipo} · {formatarTamanhoImagem(imagem.bytes)}
                       </span>
-                      <span className={`biblioteca__dado${imagem.usos.length ? '' : ' biblioteca__dado--livre'}`}>
-                        {textoUsos(imagem.usos.length)}
-                      </span>
+                      {mestre && (
+                        <span className={`biblioteca__dado${imagem.usos.length ? '' : ' biblioteca__dado--livre'}`}>
+                          {textoUsos(imagem.usos.length)}
+                        </span>
+                      )}
                     </button>
                   </li>
                 ))}
@@ -356,12 +375,16 @@ export function AbaBibliotecaMestre() {
         aberto={aberta !== null}
         titulo={aberta?.nome}
         rotuloCancelar="Fechar"
-        rotuloConfirmar="Apagar"
-        // Apagar ainda não apaga: troca este diálogo pelo de confirmação.
-        onConfirmar={() => {
-          setApagando(aberta);
-          setAberta(null);
-        }}
+        {...(mestre
+          ? {
+              rotuloConfirmar: 'Apagar',
+              // Apagar ainda não apaga: troca este diálogo pelo de confirmação.
+              onConfirmar: () => {
+                setApagando(aberta);
+                setAberta(null);
+              },
+            }
+          : { saidas: [] })}
         onFechar={() => setAberta(null)}
       >
         {aberta && (
@@ -378,14 +401,15 @@ export function AbaBibliotecaMestre() {
               <dd>
                 {aberta.largura} × {aberta.altura} px
               </dd>
-              {aberta.enviado_por && (
+              {/* O jogador não vê o e-mail dos outros, como no Chat. */}
+              {aberta.enviado_por && (mestre || aberta.enviado_por === email) && (
                 <>
                   <dt>Enviada por</dt>
-                  <dd>{aberta.enviado_por}</dd>
+                  <dd>{mestre ? aberta.enviado_por : 'Você'}</dd>
                 </>
               )}
             </dl>
-            {aberta.usos.length === 0 ? (
+            {!mestre ? null : aberta.usos.length === 0 ? (
               <p>Sem uso. Pode apagar sem afetar nada.</p>
             ) : (
               <>

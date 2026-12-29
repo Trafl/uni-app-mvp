@@ -90,6 +90,11 @@ export const GUIA_ABAS = {
     'PCs dos outros jogadores e NPCs que o mestre liberou. O seu PC fica ' +
     'na aba Ficha. Em "Arquivados" ficam os mortos, com a caveira, e entre ' +
     'eles os seus personagens antigos. Abra cada um para ver a ficha.',
+  'biblioteca-jogador':
+    'As imagens que você pode ver: a pixel art compartilhada, as que você enviou ' +
+    'e as de conteúdo liberado para você. "Enviar imagem" guarda uma nova; a pixel ' +
+    'art enviada fica disponível a todos. Só o mestre apaga. No alto, quanto espaço ' +
+    'ainda resta no banco de imagens e no banco de dados.',
   'sistema-jogador':
     'PDFs do sistema de jogo e atalhos da campanha. Você só visualiza ' +
     'e abre — quem organiza é o mestre. Em Notificações, ligue os avisos ' +

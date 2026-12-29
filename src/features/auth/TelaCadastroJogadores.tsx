@@ -18,8 +18,8 @@ const AbaFamiliaresMestre = lazy(() =>
   import('../fichas/AbaFamiliaresMestre').then((m) => ({ default: m.AbaFamiliaresMestre })),
 );
 const AbaArmazemMestre = lazy(() => import('../itens/AbaArmazemMestre').then((m) => ({ default: m.AbaArmazemMestre })));
-const AbaBibliotecaMestre = lazy(() =>
-  import('../imagens/AbaBibliotecaMestre').then((m) => ({ default: m.AbaBibliotecaMestre })),
+const AbaBiblioteca = lazy(() =>
+  import('../imagens/AbaBiblioteca').then((m) => ({ default: m.AbaBiblioteca })),
 );
 const AbaLoreMestre = lazy(() => import('../lore/AbaLoreMestre').then((m) => ({ default: m.AbaLoreMestre })));
 const AbaGuiaMestre = lazy(() => import('../guia/AbaGuiaMestre').then((m) => ({ default: m.AbaGuiaMestre })));
@@ -135,7 +135,7 @@ export function TelaCadastroJogadores({
       case 'armazem':
         return <AbaArmazemMestre email={email} />;
       case 'biblioteca':
-        return <AbaBibliotecaMestre />;
+        return <AbaBiblioteca papel="mestre" email={email} />;
       case 'fichas':
       default:
         return (

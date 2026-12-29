@@ -63,7 +63,7 @@ for (const largura of [375, 390]) {
     await page.goto('/');
 
     // Todos os destinos do jogador (spec de interface 4.1), inclusive os do Mais.
-    const abas = ['Ficha', 'Itens', 'Conhecimentos', 'Chat', 'Relações', 'Anotações', 'Personagens', 'Sistema'];
+    const abas = ['Ficha', 'Itens', 'Conhecimentos', 'Chat', 'Relações', 'Anotações', 'Personagens', 'Biblioteca', 'Sistema'];
     for (const nomeAba of abas) {
       await irPara(page, nomeAba);
       await page.waitForTimeout(400);

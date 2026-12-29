@@ -162,7 +162,7 @@ A ficha de cada personagem tem estas abas:
 
 A barra de abas é fixa e predefinida, visível em todas as telas. As abas mudam conforme o papel de quem usa. A lista proposta está em debate (seção 16.2).
 
-- **Jogador:** Chat, Lore, Ficha, NPC e Sistema de jogo e ajuda. O jogador não vê o armazém de itens.
+- **Jogador:** Chat, Lore, Ficha, NPC, Biblioteca e Sistema de jogo e ajuda. O jogador não vê o armazém de itens.
 - **Mestre:** Chat, Lore, Fichas, NPC, Armazém de itens, Biblioteca, Guia da aventura e Sistema de jogo e ajuda.
 
 Sistema de jogo e ajuda ficam numa aba só, nos dois papéis: PDFs e links de referência, com o manual do papel.
@@ -173,7 +173,7 @@ Cada aba:
 - **Ficha:** a ficha do PC ativo do jogador (seção 5.3). O mestre vê a lista de fichas de PC.
 - **NPC:** lista de NPCs. O jogador vê só os liberados, com nome e ícone, como na regra de NPC liberado (seção 5.1). O mestre vê todos, com a ficha completa.
 - **Armazém de itens:** os itens sem dono, com as regras da seção 6. Só o mestre acessa esta aba.
-- **Biblioteca:** o espaço usado e o livre do banco de imagens e do banco de dados, e todas as imagens da campanha, com o tamanho e onde cada uma é usada. Só o mestre acessa esta aba.
+- **Biblioteca:** o espaço usado e o livre do banco de imagens e do banco de dados, e as imagens da campanha, com o tamanho. O mestre vê todas, com onde cada uma é usada, e pode apagar. O jogador vê só as imagens que pode ver (seção 12.7) e pode enviar, mas não apaga nem vê onde são usadas.
 - **Guia da aventura:** só o mestre (seção 8).
 - **Sistema de jogo:** o PDF do sistema, enviado pelo mestre, e uma lista de links de referência com nome, link (opcional), texto de referência (opcional) e ordem. Só o mestre envia e edita. Todos veem. O PDF tem limite de 15 MB e fica no Storage privado, em pasta própria, separada da biblioteca de pixel art (decisão 83). A integração com o sistema fica para o backlog.
 - **Chat:** seção 9.
@@ -903,7 +903,7 @@ Os campos de entradas são guardados em JSON, com validação no código. Os cam
 - Capas de documentos e imagens em textos usam imagens enviadas por quem tem permissão.
 
 **Limites:**
-- A aba Biblioteca mostra ao mestre o espaço usado e o livre do banco de imagens (1 GB) e do banco de dados (500 MB), com aviso a partir de 80% e de 95%. Apagar uma imagem em uso pede confirmação, e os lugares que a usavam ficam sem imagem. A biblioteca de pixel art ocupa pouco espaço: cada imagem pesa poucos KB.
+- A aba Biblioteca mostra ao mestre e aos jogadores o espaço usado e o livre do banco de imagens (1 GB) e do banco de dados (500 MB), com aviso a partir de 80% e de 95%. Apagar uma imagem em uso pede confirmação, e os lugares que a usavam ficam sem imagem. A biblioteca de pixel art ocupa pouco espaço: cada imagem pesa poucos KB. Ao jogador, o aviso pede para falar com o mestre.
 - O plano gratuito oferece 1 GB de armazenamento. Com imagens de 200 a 500 KB, cabem entre cerca de 2.000 e 5.000 imagens de tamanho grande, o que sobra para uma mesa.
 
 ### 12.8 Texto com imagens: como é guardado
