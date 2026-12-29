@@ -775,7 +775,7 @@ Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porq
 
 - **usuarios_autorizados:** e-mail, papel (mestre ou jogador).
 - **preferencias_usuario:** e-mail, era, modo sóbrio e notificações de sessão, de lembrete, de familiar e do chat.
-- **configuracao_mesa:** fator do extremo da cor de ameaça (3 vezes por padrão).
+- **configuracao_mesa:** sem uso desde os sete níveis de ameaça (5.8). Continua no banco e no backup.
 - **personagens (identidade):** id, tipo (PC ou NPC), nome (obrigatório), dono (só PC), NPC liberado ao jogador (somente o nome), nível de ameaça liberado ao jogador (só NPC), atributos liberados ao jogador (só NPC). Todo jogador lê os PCs e os NPCs liberados.
   - **vinculado_a_id** (5.14): a quem o personagem está ligado, ou nulo. Só o mestre grava. A coluna não é lida pela API: o vínculo sai só pela função `vinculos_visiveis`, que devolve ao jogador apenas o que ele pode saber. Por isso a leitura da tabela é liberada coluna a coluna, e **toda coluna nova precisa do próprio `grant select`**.
   - Ligar, criar, desfazer e ajustar os recursos passam por funções: `ligar_familiar`, `criar_familiar`, `desfazer_vinculo` e `ajustar_recurso_familiar`. Um trigger recusa o círculo e o vínculo com quem está morto.
