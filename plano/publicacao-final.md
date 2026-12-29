@@ -103,9 +103,9 @@ npx supabase@3.8.0 db dump --remote --data-only --use-copy -f "$HOME\backup-unip
 
 ### Passo 4. O antes e o depois das fichas, para o mestre
 - **Quem:** Claude gera, só lendo o banco real. O mestre confere e responde.
-- **Trava (dono, 28/12/2026):** nada vai para a `main` antes de o mestre aprovar.
+- **Trava (dono, 28/12/2026):** nada vai para a `main` antes de o mestre aprovar. **Cumprida em 29/12/2026.**
 - **Situação:** o mestre respondeu em 29/12/2026 (`fichas-revisao-respondida.pdf`, fora do repositório), e esse documento é a fonte da verdade. A conversão traz as respostas na lista `ajustes`: Icarus, Daberu, Black, a energia de Trafal, Black e Lykaon, o PM do Salazar, e a Vida e a Estamina mantidas dos vilões, com um "Bônus de vilão" do que falta. A defesa da Armadura negra vira efeito nas duas reduções.
-- **Falta:** o mestre marcar "Aprovo os valores de depois". As caixas do documento vieram vazias.
+- **Aprovado:** o mestre aprovou os valores de depois; o dono confirmou em 29/12/2026. As caixas do documento tinham vindo vazias.
 - **Até o dia:** a conversão usa a **Vida atual gravada** de Salazar, Glacies, Varg e Lykaon, e a **Estamina atual** dos mesmos, menos o Varg. Se um deles gastar algo antes disso, encha de novo primeiro. E não cadastre à mão os efeitos da Armadura negra: a conversão para, para não somar duas vezes.
 - **Se alguma ficha mudar até o dia,** gere o comparativo de novo antes do passo 6.
 - **Voltar atrás:** não se aplica, só lê.
