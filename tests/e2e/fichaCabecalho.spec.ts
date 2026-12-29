@@ -89,12 +89,12 @@ test('ficha: sub-abas trocam pelo teclado (UI.3)', async ({ page }) => {
   await expect(resumo).toHaveAttribute('aria-selected', 'true');
 });
 
-test('ficha: selo de facção só aparece com facção (UI.8)', async ({ page }) => {
+test('ficha: selo de ascensão só aparece com ascensão (UI.8)', async ({ page }) => {
   test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !EMAIL, 'Supabase local ou UNI_EMAIL não configurado.');
   await abrirFichaJogador(page);
 
   const selo = page.locator('.cabecalho-ficha__faccao');
-  const faccao = page.getByRole('combobox', { name: /^Facção/ });
+  const faccao = page.getByRole('combobox', { name: /^Ascensão/ });
   const salvar = page.getByRole('button', { name: 'Salvar recursos' });
 
   // O layout salvo pode trazer o painel Recursos recolhido (fichaLayout.spec).
@@ -120,17 +120,17 @@ test('ficha: selo de facção só aparece com facção (UI.8)', async ({ page })
     await expect(faccao).toHaveValue(valor);
   }
 
-  // Começa sem facção, para o teste ser reexecutável.
+  // Começa sem ascensão, para o teste ser reexecutável.
   await expect(faccao).toBeVisible();
   if ((await faccao.inputValue()) !== '') await escolher('');
   await expect(selo).toHaveCount(0);
 
   await escolher('solar');
-  await expect(selo).toHaveText('Facção Solar');
+  await expect(selo).toHaveText('Ascensão Solar');
   await expect(selo).toHaveClass(/cabecalho-ficha__faccao--solar/);
 
   await escolher('lunar');
-  await expect(selo).toHaveText('Facção Lunar');
+  await expect(selo).toHaveText('Ascensão Lunar');
   await expect(selo).toHaveClass(/cabecalho-ficha__faccao--lunar/);
 
   await escolher('');

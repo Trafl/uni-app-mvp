@@ -6,9 +6,9 @@ import type { LiberacaoLore, NoLore } from '../lore/lore';
 // qualquer PC dele, então a aba precisa refinar por personagem_id).
 export function idsCobertosPorLiberacoes(
   liberacoes: readonly Pick<LiberacaoLore, 'no_id' | 'modo'>[],
-  nos: readonly NoLore[],
+  nos: readonly Pick<NoLore, 'id' | 'pai_id'>[],
 ): Set<string> {
-  const filhosDe = new Map<string | null, NoLore[]>();
+  const filhosDe = new Map<string | null, Pick<NoLore, 'id' | 'pai_id'>[]>();
   for (const no of nos) {
     const lista = filhosDe.get(no.pai_id) ?? [];
     lista.push(no);

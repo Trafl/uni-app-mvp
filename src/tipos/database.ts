@@ -191,6 +191,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"faccao_ligacoes": {
+                  Row: {
+                    "criado_em": string,"faccao_id": string,"id": string,"no_id": string | null,"personagem_id": string | null,"secreta": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"faccao_id": string,"id"?: string,"no_id"?: string | null,"personagem_id"?: string | null,"secreta"?: boolean
+                  }
+                  Update: {
+                    "criado_em"?: string,"faccao_id"?: string,"id"?: string,"no_id"?: string | null,"personagem_id"?: string | null,"secreta"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "faccao_ligacoes_faccao_id_fkey"
+      columns: ["faccao_id"]
+isOneToOne: false
+      referencedRelation: "faccoes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "faccao_ligacoes_no_id_fkey"
+      columns: ["no_id"]
+isOneToOne: false
+      referencedRelation: "nos_lore"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "faccao_ligacoes_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"faccoes": {
+                  Row: {
+                    "cor": string,"criado_em": string,"descricao": string,"id": string,"midia_id": string | null,"nome": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cor": string,"criado_em"?: string,"descricao"?: string,"id"?: string,"midia_id"?: string | null,"nome": string
+                  }
+                  Update: {
+                    "cor"?: string,"criado_em"?: string,"descricao"?: string,"id"?: string,"midia_id"?: string | null,"nome"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "faccoes_midia_id_fkey"
+      columns: ["midia_id"]
+isOneToOne: false
+      referencedRelation: "midias"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ficha_sistema": {
                   Row: {
                     "atualizado_em": string,"bases_codice": boolean,"bonus_sorte": number,"categoria_energia": string,"classe_tipo": string,"cor_bracos": string | null,"cor_brilho": string | null,"cor_nucleo": string | null,"estamina_atual": number | null,"estamina_base": number,"excedente_pm": number | null,"faccao": string | null,"hp_atual": number | null,"hp_base": number,"nivel": number,"nivel_energetico": number,"personagem_id": string,"pm_atual": number | null,"pm_base": number,"polaridade": string,"pontos_fisicos_reservados": number,"pontos_refinamento": number,"raca": string | null,"resets": number,"teto_pm": number | null

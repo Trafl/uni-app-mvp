@@ -94,7 +94,7 @@ Antes de mandar, passe pela checklist da seção 8. Depois, mande:
 | Chave | O que é | Valores |
 |---|---|---|
 | `classe_tipo` | Classe do Códice: Físico ou Mágico. O **nome** da classe (ex.: "Guerreiro Lunar") vai no cabeçalho. | `"fisico"` ou `"magico"` |
-| `faccao` | Facção da ficha. Aparece como selo no cabeçalho. | `"solar"`, `"lunar"` ou `null` (sem facção) |
+| `faccao` | Ascensão da ficha (Solar ou Lunar). Aparece como selo no cabeçalho. | `"solar"`, `"lunar"` ou `null` (sem ascensão) |
 | `raca` | Raça do personagem, em texto livre. Aparece ao lado da classe no cabeçalho. Não vai em `cabecalho`. | texto de até 40 letras, ou `null` (sem raça) |
 | `nivel` | Nível atual. | inteiro, a partir de 1 |
 | `resets` | Quantos resets o personagem já fez. Na ficha original podem aparecer como estrelas. | inteiro de 0 a 7 |

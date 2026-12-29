@@ -44,7 +44,7 @@ test('ficha: moldura e estandarte mudam com a era e somem no modo sóbrio', asyn
   const medieval = await moldura();
   expect(medieval).toContain('data:image/svg+xml');
   expect(await arte()).toContain('data:image/svg+xml');
-  await expect(faccao).toHaveText('Facção Solar');
+  await expect(faccao).toHaveText('Ascensão Solar');
 
   await html.evaluate((el) => el.setAttribute('data-era', 'cosmico'));
   expect(await moldura()).toContain('data:image/svg+xml');

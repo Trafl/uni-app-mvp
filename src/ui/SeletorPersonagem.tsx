@@ -16,7 +16,11 @@ export type PropsSeletorPersonagem = {
   obrigatorio?: boolean;
   desabilitado?: boolean;
   className?: string;
+  /** Quando a lista não é só de personagens. */
+  textos?: { nenhum: string; lista: string };
 };
+
+const TEXTOS = { nenhum: 'Nenhum personagem encontrado.', lista: 'Personagens encontrados' };
 
 // Campo com busca para escolher um personagem (F17.8), no padrão combobox com
 // lista: o foco fica sempre no campo, e as setas só mudam a opção marcada.
@@ -31,6 +35,7 @@ export function SeletorPersonagem({
   obrigatorio,
   desabilitado,
   className,
+  textos = TEXTOS,
 }: PropsSeletorPersonagem) {
   const id = useId();
   const idLista = `${id}-lista`;
@@ -44,7 +49,7 @@ export function SeletorPersonagem({
   const { visiveis, resto } = buscarOpcoes(opcoes, digitado ?? '');
   const aviso =
     visiveis.length === 0
-      ? 'Nenhum personagem encontrado.'
+      ? textos.nenhum
       : resto > 0
         ? `Mais ${resto}: continue digitando.`
         : null;
@@ -146,7 +151,7 @@ export function SeletorPersonagem({
           // Sem o preventDefault, tocar na lista tiraria o foco do campo, e
           // ela fecharia antes da escolha.
           <div ref={popupRef} className="seletor-personagem__popup" onMouseDown={(evento) => evento.preventDefault()}>
-            <ul id={idLista} role="listbox" aria-label="Personagens encontrados">
+            <ul id={idLista} role="listbox" aria-label={textos.lista}>
               {visiveis.map((opcao, indice) => (
                 <li
                   key={opcao.id}

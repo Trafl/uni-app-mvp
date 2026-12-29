@@ -29,6 +29,8 @@ export const TABELAS_BACKUP = [
   'midia_referencias',
   'nos_lore',
   'liberacoes_lore',
+  'faccoes',
+  'faccao_ligacoes',
   'liberacoes_pc',
   'links',
   'guias_sessao',

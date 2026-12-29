@@ -89,6 +89,7 @@ O mestre é também o administrador do sistema, com acesso total: pode fazer tud
 | Notas do mestre | Lê e edita | Não vê |
 | Anotações do jogador | Vê | Lê e edita as próprias |
 | Lore (pastas e documentos), inclusive texto e imagens | Cria, edita, apaga, libera e envia imagens | Lê o que foi liberado |
+| Facções (7.11) | Cria, edita, apaga, liga e marca ligação secreta | Vê só as que têm algo visível para ele |
 | Conhecimentos criados pelo jogador, inclusive texto e imagens | Vê | Cria e edita os da própria ficha |
 | Guia da aventura do dia | Cria, edita e apaga | Não vê |
 | Linkar PCs, NPCs, itens e lore em textos (lore, guia, entradas e anotações) | Sim | Só itens da própria ficha (ver seção 16) |
@@ -162,8 +163,8 @@ A ficha de cada personagem tem estas abas:
 
 A barra de abas é fixa e predefinida, visível em todas as telas. As abas mudam conforme o papel de quem usa. A lista proposta está em debate (seção 16.2).
 
-- **Jogador:** Chat, Lore, Ficha, NPC, Biblioteca e Sistema de jogo e ajuda. O jogador não vê o armazém de itens.
-- **Mestre:** Chat, Lore, Fichas, NPC, Armazém de itens, Biblioteca, Guia da aventura e Sistema de jogo e ajuda.
+- **Jogador:** Chat, Lore, Ficha, NPC, Facções, Biblioteca e Sistema de jogo e ajuda. O jogador não vê o armazém de itens.
+- **Mestre:** Chat, Lore, Fichas, NPC, Armazém de itens, Facções, Biblioteca, Guia da aventura e Sistema de jogo e ajuda.
 
 Sistema de jogo e ajuda ficam numa aba só, nos dois papéis: PDFs e links de referência, com o manual do papel.
 
@@ -173,6 +174,7 @@ Cada aba:
 - **Ficha:** a ficha do PC ativo do jogador (seção 5.3). O mestre vê a lista de fichas de PC.
 - **NPC:** lista de NPCs. O jogador vê só os liberados, com nome e ícone, como na regra de NPC liberado (seção 5.1). O mestre vê todos, com a ficha completa.
 - **Armazém de itens:** os itens sem dono, com as regras da seção 6. Só o mestre acessa esta aba.
+- **Facções:** as facções da campanha, com os assuntos e os personagens de cada uma (seção 7.11). O mestre cria e liga; o jogador vê só o que já descobriu.
 - **Biblioteca:** o espaço usado e o livre do banco de imagens e do banco de dados, e as imagens da campanha, com o tamanho. O mestre vê todas, com onde cada uma é usada, e pode apagar. O jogador vê só as imagens que pode ver (seção 12.7) e pode enviar, mas não apaga nem vê onde são usadas.
 - **Guia da aventura:** só o mestre (seção 8).
 - **Sistema de jogo:** o PDF do sistema, enviado pelo mestre, e uma lista de links de referência com nome, link (opcional), texto de referência (opcional) e ordem. Só o mestre envia e edita. Todos veem. O PDF tem limite de 15 MB e fica no Storage privado, em pasta própria, separada da biblioteca de pixel art (decisão 83). A integração com o sistema fica para o backlog.
@@ -624,6 +626,18 @@ Regras:
 - Pastas podem ser criadas, renomeadas, movidas e apagadas pelo mestre.
 - Ao apagar uma pasta que tem documentos, o app pede para escolher a pasta de destino dos documentos ou confirmar a exclusão de tudo. Para confirmar a exclusão de tudo, o mestre digita o nome da pasta.
 
+### 7.11 Facções
+
+- O mestre cria, edita e apaga facções. Cada uma tem nome, cor e, se ele quiser, descrição e um ícone da biblioteca de imagens.
+- **Cor da facção:** uma cor livre, com oito cores prontas de atalho. O código fica guardado como foi escolhido; se a cor for escura demais para o fundo, só o desenho clareia.
+- Documentos da lore, NPCs e PCs podem ser ligados a uma ou mais facções. Pastas não.
+- O jogador vê uma facção só quando ela tem pelo menos um documento liberado para a sua ficha, um NPC liberado ou um PC, com ligação não secreta. Dentro dela, vê só esses. As contagens seguem a mesma regra.
+- Quem vê a facção lê o nome, a cor, a descrição e o ícone.
+- O mestre pode marcar uma ligação como secreta. O documento ou o personagem continua visível onde já era, mas nenhum jogador vê que ele é da facção, nem o dono do PC.
+- Ligar a uma facção não libera nada.
+- Apagar uma facção não apaga os documentos nem os personagens.
+- O banco aplica essas regras: o que o jogador não pode ver não é enviado ao aparelho dele.
+
 ## 8. Guia da aventura do dia (mestre)
 
 Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
@@ -794,6 +808,8 @@ Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porq
 - **nos_lore:** id, pai, tipo (pasta ou documento), título, conteúdo em markdown, ordem, imagem de ícone ou capa (referência a uma mídia), ano do mundo (inteiro, pode ser negativo), texto de exibição da data, posição dentro do ano (número fracionário).
 - **links:** origem (nó da lore, entrada, anotação de ficha, maestria ou guia da aventura) e destino (nó da lore, personagem ou item). Atualizada a cada salvamento do texto, para montar a lista de referências.
 - **liberacoes_lore:** nó, personagem liberado (só PC), modo (recursivo ou só o nó).
+- **faccoes:** id, nome, cor (código hexadecimal), descrição e ícone (referência a uma mídia).
+- **faccao_ligacoes:** facção, documento da lore ou personagem, e se é secreta.
 - **conhecimentos:** id, personagem (PC), título, conteúdo em markdown. Só os criados pelo jogador. Os liberados pelo mestre são derivados de `liberacoes_lore`, como referências vivas ao nó.
 - **midias:** id, caminho no Storage, largura, altura, tamanho em bytes, quem enviou, data de envio, hash do conteúdo (para não guardar a mesma imagem duas vezes), nome, etiquetas (pelo menos uma), tipo (pixel art, ilustração ou retrato), indicação de pixel art compartilhada (aparece na aba Biblioteca do seletor).
 - **midia_referencias:** mídia, tipo de origem (imagem de personagem, item, nó da lore, entrada, anotação, guia ou conhecimento), id de origem. Usada para saber quem pode ver cada imagem.
@@ -1032,6 +1048,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 | Marcar morte de PC e decidir sobre os itens dele | Mestre |
 | Sistema de jogo (PDF e links) | Mestre gerencia; todos veem |
 | Lore (pastas e documentos) | Mestre; jogadores, só o que for liberado para a sua ficha |
+| Facção e ligação com ela | Mestre; jogadores, só a ligação não secreta com algo que já podem ver |
 | Ícone de pasta e capa de documento | Mesma regra do nó ao qual pertencem |
 | Imagem embutida em texto da lore | Mesma regra do documento onde aparece |
 | Link para nó da lore | Quem tem acesso ao destino vê o nome; os demais veem "conteúdo não liberado" |
@@ -1179,6 +1196,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 123. **CON de equipamento:** fora do HP e da Estamina, salvo efeito marcado (6.10). O equipamento que já existia começa sem a marca.
 124. **Fichas que já existiam:** conversão única das bases, com backup antes. O HP não muda, salvo onde o ciclo anterior contava duas vezes; a Estamina passa a ser a do Códice para todos.
 125. **Fora das contas do app:** o bônus de sacrifício de maestria.
+126. **Facções (mestre, 29/12/2026):** aparecem sozinhas conforme o conteúdo é liberado, e o mestre pode deixar uma ligação secreta. O campo Solar ou Lunar da ficha passa a se chamar "Ascensão".
 
 ### 16.2 Pontos a confirmar
 

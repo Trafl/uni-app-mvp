@@ -7,7 +7,7 @@ import type { Papel } from '../auth/papel';
 export const MANUAL_MESTRE = `## Manual do mestre
 
 ### Navegação
-A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armazém**, **Biblioteca** e **Sistema**, com o botão **Sair** no fim de Sistema.
+A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armazém**, **Facções**, **Biblioteca** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Contas
 Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC. Embaixo, **Contas cadastradas** mostra quem já pode entrar, com busca pelo e-mail.
@@ -43,6 +43,9 @@ Em **Mais > Biblioteca**, dois medidores mostram quanto resta no **banco de imag
 ### Lore
 A árvore de documentos do mundo. Crie pastas e documentos, use a linha do tempo, imagens de ícone/capa e o comando \`/\` para linkar nós, fichas e itens. **Liberar** uma pasta ou documento para uma ficha faz o conteúdo aparecer na aba Lore do jogador — revogar remove na hora. Use **Buscar na lore** para achar documentos pelo título.
 
+### Facções
+Em **Mais > Facções**, **Nova facção** cria uma com nome, cor e, se quiser, descrição e ícone. Abra a facção e ligue documentos da lore, NPCs e PCs em **Adicionar documento ou personagem**; dá para ligar também no documento, na Lore, e no **Resumo** da ficha. A facção aparece sozinha para o jogador quando algo dela já está liberado para ele. Ligar não libera nada, mas o nome dos PCs é visível a todos: um PC ligado sem segredo mostra a facção a todos. Com **Ligação secreta**, nenhum jogador vê aquela ligação, nem o dono do PC. **Apagar** remove só a facção e as ligações.
+
 ### Guia
 Um guia por sessão, com data e hora opcionais e seções prontas: sinopse, objetivos, cenas, NPCs, lore, itens e checklist. **Só você vê os guias** — o jogador nunca tem acesso. Duplicar cria uma cópia editável.
 
@@ -62,7 +65,7 @@ A biblioteca guarda pixel art e ilustrações. Envie ou escolha imagens ao edita
 export const MANUAL_JOGADOR = `## Manual do jogador
 
 ### Navegação
-A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens**, **Biblioteca** e **Sistema**, com o botão **Sair** no fim de Sistema.
+A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens**, **Facções**, **Biblioteca** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Ficha
 Sua ficha de PC, com Vida, Estamina e PM no topo, em frascos que enchem até a porcentagem, e as sub-abas **Resumo** (recursos, passivos calculados em cartões, bônus, atributos com o gráfico radar e energia, com um planeta girando em cada órbita acesa), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). O que soma ou tira de um valor aparece numa pílula com a origem (equipamento, maestria ou a nota do bônus manual): no atributo, embaixo do **Total**, e nos passivos, em que **Calculado** é o que a ficha dá sozinha e **Bônus**, tudo o que vem de fora. A **Raça** é um texto livre de até 40 letras, no painel **Recursos**, e aparece ao lado da classe. **Registrar reset**, no mesmo painel, guarda na base o que você ganhou por nível, soma um reset e volta para o nível 1. O teto e o excedente de PM são calculados pelo nível energético e pela categoria. Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
@@ -77,6 +80,9 @@ Sem PC ativo, a aba Ficha oferece **Importar ficha pronta (JSON)**: baixe o play
 
 ### Personagens
 Veja as fichas dos outros jogadores e dos NPCs liberados pelo mestre. Em **Jogadores**, abra um PC vivo para ver só as partes liberadas. Em **NPCs**, veja os blocos marcados como visíveis. Em **Arquivados** ficam os personagens mortos, com a caveira e a palavra **Morto**; o que foi seu aparece com **Seu personagem** ao lado. A insígnia ao lado do nome é o **nível de ameaça**, comparado com o seu PC ativo: toque nela, ou em **Entenda os níveis**, para ver quanto poder cada uma significa.
+
+### Facções
+Em **Mais > Facções** ficam as facções que você já descobriu. Abra uma para ver juntos os assuntos da lore e os personagens dela que você conhece, com busca e filtro. A lista cresce conforme o mestre libera documentos e NPCs.
 
 ### Relações
 As relações de afinidade que você cria aparecem para o mestre em tempo real. Em **Relacionar com**, digite parte do nome e escolha na lista. A linha com a marca **familiar** é de quem está ligado ao seu personagem: nela você muda só a nota.

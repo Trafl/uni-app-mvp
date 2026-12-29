@@ -21,6 +21,7 @@ Roteiro único para levar o `develop` à produção. Escrito em 28/12/2026 e ens
 | Marcar como morto, desarquivar, apagar PC, "Apagar" item | Dão erro |
 | Backup do app | Sai sem os personagens |
 | Biblioteca (mestre e jogador) | Dá erro ao ler o banco de dados e as imagens |
+| Facções (mestre e jogador), e o bloco Facções na Lore e na ficha | Dão erro |
 | Aviso do chat no celular | Não sai |
 | Chat, com o app aberto | Funciona |
 
@@ -116,9 +117,9 @@ npx supabase@3.8.0 db dump --remote --data-only --use-copy -f "$HOME\backup-unip
 npx supabase@3.8.0 migration list --remote
 ```
 
-- **Esperado:** no lado remoto, tudo até `20261230000000`, e as catorze do passo 9 vazias.
-- **Se `20261229000000` ou `20261230000000` estiverem vazias:** o plano diz que foram aplicadas, mas o registro não sabe. Não é problema: o passo 9 aplica as duas de novo, antes das catorze, e o resultado é o mesmo.
-- **Se alguma das catorze já aparecer:** pare. A integração do GitHub pode ter agido (passo 1).
+- **Esperado:** no lado remoto, tudo até `20261230000000`, e as quinze do passo 9 vazias.
+- **Se `20261229000000` ou `20261230000000` estiverem vazias:** o plano diz que foram aplicadas, mas o registro não sabe. Não é problema: o passo 9 aplica as duas de novo, antes das quinze, e o resultado é o mesmo.
+- **Se alguma das quinze já aparecer:** pare. A integração do GitHub pode ter agido (passo 1).
 
 Confira também pelos objetos, no SQL Editor. As duas respostas devem ser verdadeiras:
 
@@ -210,12 +211,13 @@ npx supabase@3.8.0 db push --remote --dry-run
 12. `20270111000000_imagens_texto_lore`
 13. `20270112000000_espaco_para_jogador`
 14. `20270113000000_niveis_ameaca`
+15. `20270114000000_faccoes`
 
 ```powershell
 npx supabase@3.8.0 db push --remote
 ```
 
-- **Conferir**, no SQL Editor. O esperado é `11`, `lembrete-sessao` e `chave_do_lembrete`:
+- **Conferir**, no SQL Editor. O esperado é `12`, `lembrete-sessao` e `chave_do_lembrete`:
 
 ```sql
 select count(to_regprocedure(f)) as funcoes from unnest(array[
@@ -223,7 +225,8 @@ select count(to_regprocedure(f)) as funcoes from unnest(array[
   'public.divisao_recebida(uuid)', 'public.registrar_aviso_sessao(uuid,boolean,text,date,time)',
   'public.reservar_lembretes(text)', 'public.aviso_de_familiar(uuid)',
   'public.destinatarios_push(text,text,uuid)', 'public.espaco_usado_banco()',
-  'public.usos_das_imagens()', 'public.nivel_ameaca(uuid,uuid)']) f;
+  'public.usos_das_imagens()', 'public.nivel_ameaca(uuid,uuid)',
+  'public.no_liberado_para_ficha_ativa(uuid)']) f;
 select jobname from cron.job;
 select name from vault.secrets where name = 'chave_do_lembrete';
 ```
@@ -327,5 +330,6 @@ O projeto gratuito do Supabase pausa depois de cerca de 7 dias sem uso; pausado,
 - a conversão, duas vezes (a segunda não muda nada), e o desfazer do passo 10, sem diferença nenhuma;
 - as 52 migrações num banco limpo, já com as duas últimas (Biblioteca e imagens da lore), e os testes delas em seguida. A última foi aplicada com um documento antigo já gravado, e registrou a imagem do texto dele. As duas não foram ensaiadas sobre as fichas inventadas: nenhuma mexe em ficha.
 - depois desse ensaio entrou `20270112000000_espaco_para_jogador` (29/12/2026), que só troca a permissão de duas funções de leitura. Ela foi aplicada e testada no banco local, fora do ensaio.
+- `20270114000000_faccoes` (29/12/2026) também entrou depois: cria duas tabelas e refaz `midia_visivel` e `usos_das_imagens`. Aplicada e testada só no banco local.
 
 **Não ensaiado:** os comandos da CLI contra o projeto real, o deploy, a conversão com as fichas de verdade, a publicação das funções com as chaves novas e a notificação em aparelho.

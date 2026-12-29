@@ -17,7 +17,7 @@ export type NomeCena =
   | 'lore';
 
 // Ficha, Fichas e Sistema não têm cena: só o céu (decisão do dono, 23/12/2026).
-// A Biblioteca também não, como no modelo aprovado (F19.1).
+// A Biblioteca e as Facções também não, como nos modelos aprovados (F19.1 e F20.1).
 // Lore e Guia dividem a mesma.
 export const CENA_DO_DESTINO: Partial<Record<Destino, NomeCena>> = {
   itens: 'itens',

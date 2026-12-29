@@ -29,6 +29,7 @@ import { CampoMarkdownLinks } from '../texto/CampoMarkdownLinks';
 import { ReferenciadoPor } from '../links/ReferenciadoPor';
 import { sincronizarLinks } from '../links/links';
 import { ImagemNoEditor } from './ImagemNoEditor';
+import { FaccoesDoConteudo } from '../faccoes/FaccoesDoConteudo';
 import { obterPagina } from '../../shared/paginacaoLista';
 import { Paginacao } from '../../shared/Paginacao';
 import { AbasSimples, type Aba as AbaUi } from '../../ui/Abas';
@@ -635,16 +636,19 @@ function PainelEdicaoNo({
   }
   if (edicao.tipo === 'conteudo' && no.tipo === 'documento') {
     return (
-      <EdicaoDocumento
-        // Reabre com o conteúdo novo se a árvore recarregar enquanto o
-        // painel está montado (o estado inicial não acompanha props).
-        key={`${no.conteudo_md}|${no.ano_mundo}|${no.texto_data}`}
-        no={no}
-        imagem={imagem}
-        email={email}
-        aoCancelar={aoCancelar}
-        onExecutar={onExecutar}
-      />
+      <>
+        <EdicaoDocumento
+          // Reabre com o conteúdo novo se a árvore recarregar enquanto o
+          // painel está montado (o estado inicial não acompanha props).
+          key={`${no.conteudo_md}|${no.ano_mundo}|${no.texto_data}`}
+          no={no}
+          imagem={imagem}
+          email={email}
+          aoCancelar={aoCancelar}
+          onExecutar={onExecutar}
+        />
+        <FaccoesDoConteudo tipo="documento" id={no.id} />
+      </>
     );
   }
   return null;

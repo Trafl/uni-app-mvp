@@ -33,6 +33,7 @@ const ROTULOS: Record<Destino, string> = {
   lore: 'Lore',
   guia: 'Guia',
   armazem: 'Armazém',
+  faccoes: 'Facções',
   biblioteca: 'Biblioteca',
 };
 
@@ -57,6 +58,7 @@ const ICONE_PIXEL_DESTINO: Record<Destino, NomePixelArte> = {
   lore: 'lore',
   guia: 'guia',
   armazem: 'armazem',
+  faccoes: 'faccoes',
   biblioteca: 'biblioteca',
 };
 

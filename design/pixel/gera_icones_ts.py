@@ -37,6 +37,7 @@ IDS = {
     "Relações": "relacoes",
     "Equipamento": "equipamento",
     "Personagens": "personagens",
+    "Facções": "faccoes",
 }
 
 

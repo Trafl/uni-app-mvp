@@ -181,10 +181,10 @@ export function BlocoRecursos({ personagemId, sistema, visao, onSalvo, readOnly 
           </select>
         </label>
         <label className="campo recurso-campo">
-          <span>Facção</span>
+          <span>Ascensão</span>
           <select value={rascunho.faccao}
             onChange={(e) => atualizar('faccao', e.target.value)} disabled={readOnly}>
-            <option value="">Sem facção</option>
+            <option value="">Sem ascensão</option>
             <option value="solar">Solar</option>
             <option value="lunar">Lunar</option>
           </select>

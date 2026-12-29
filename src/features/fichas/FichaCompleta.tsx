@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CabecalhoFicha } from './CabecalhoFicha';
 import { SubAbasFicha } from './SubAbasFicha';
 import { GradePainel } from './GradePainel';
@@ -24,6 +24,11 @@ import type { PainelProps } from './widgets/registro';
 import { Gaveta } from '../../ui/Gaveta';
 import { BotaoCalculos, GavetaCalculos } from './Calculos';
 import './FichaCompleta.css';
+
+// Só o mestre abre: o jogador não baixa.
+const FaccoesDoConteudo = lazy(() =>
+  import('../faccoes/FaccoesDoConteudo').then((m) => ({ default: m.FaccoesDoConteudo })),
+);
 
 type Props = {
   personagem: { id: string; nome: string };
@@ -525,6 +530,12 @@ function FichaPrincipal({
               <CitadoEm personagemId={personagem.id} />
             )}
           </div>
+        )}
+
+        {papel === 'mestre' && !naAbaFamiliares && subAbaAtiva === 'resumo' && (
+          <Suspense fallback={null}>
+            <FaccoesDoConteudo tipo="personagem" id={personagem.id} />
+          </Suspense>
         )}
 
         {/* Liberação da ficha: a do NPC no fim, depois das sub-abas (pedido do
