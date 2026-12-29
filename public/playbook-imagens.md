@@ -36,7 +36,7 @@ Referências de estilo (para olhar, nunca para copiar): os ícones de inventári
 | Papel | Cor |
 |---|---|
 | Noite (fundo, contorno) | `#0C0A1D`, `#161233`, `#211A46`, `#2A1F55` |
-| Lua (luz fria, rim light, magia) | `#8B6CFF`, `#C4B5FF`, `#5B44C9` |
+| Lua (luz fria, rim light, magia) | `#8B6CFF`, `#C4B5FF`, `#5A3FC2` |
 | Sol (luz quente, ouro, brilho) | `#F5A623`, `#FFD27A`, `#B8560F` |
 | Claro (pontos de brilho) | `#F4F0FF` |
 | Vida e fogo (quando o item pede) | `#E5486B`, `#FF6B6B` |

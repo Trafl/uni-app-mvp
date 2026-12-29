@@ -1,10 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { configuracaoSupabaseOk, supabase } from '../shared/supabase';
 import { useSessao } from '../features/auth/useSessao';
 import { buscarPapel, type Papel } from '../features/auth/papel';
 import { aplicarAparencia, buscarAparencia } from '../features/aparencia/aparencia';
 import { TelaLogin } from '../features/auth/TelaLogin';
+import { atualizarServicoPush } from '../features/notificacoes/aparelho';
+import { abaDoDestino, consumirDestinoDoEndereco, ouvirToqueNaNotificacao } from '../features/notificacoes/destino';
 import type { ImagemSelecionada } from '../features/imagens/SeletorImagens';
+import { CeuDeFundo } from '../ui/CeuDeFundo';
 import { EstadoCarregando } from '../ui/Estado';
 import {
   TODOS_DESTINOS_JOGADOR,
@@ -63,6 +66,17 @@ const estilo = { padding: '16px', fontFamily: 'system-ui, sans-serif' };
 
 type Destino = DestinoJogador | DestinoMestre;
 
+// Telas de antes do Shell, que tem o próprio céu (F16.7). A espiral e o clarão
+// ficam na de entrada, a única com espaço livre.
+function comCeu(tela: ReactNode, livre = false) {
+  return (
+    <>
+      <CeuDeFundo livre={livre} />
+      {tela}
+    </>
+  );
+}
+
 function isDestinoJogador(destino: Destino): destino is DestinoJogador {
   return (TODOS_DESTINOS_JOGADOR as readonly Destino[]).includes(destino);
 }
@@ -75,6 +89,10 @@ function destinoPadrao(papel: Papel): Destino {
   return papel === 'jogador' ? 'ficha' : 'fichas';
 }
 
+function destinoDoPapel(destino: Destino, papel: Papel): boolean {
+  return papel === 'jogador' ? isDestinoJogador(destino) : isDestinoMestre(destino);
+}
+
 export function App() {
   const { sessao, carregando } = useSessao();
   const [estado, setEstado] = useState<EstadoPapel>({ status: 'carregando' });
@@ -84,6 +102,8 @@ export function App() {
     imagem: ImagemSelecionada;
   } | null>(null);
   const [destinoAtual, setDestinoAtual] = useState<Destino>('ficha');
+  // Toque no aviso de familiar: a Ficha abre na sub-aba Familiares (F17.10). Navegar encerra o pedido.
+  const [pedidoFamiliares, setPedidoFamiliares] = useState(0);
   const email = sessao?.user.email?.toLowerCase() ?? null;
 
   useEffect(() => {
@@ -117,24 +137,45 @@ export function App() {
         }
         lembrarPapel(email, papel);
         setEstado({ status: 'ok', papel });
-        setDestinoAtual(destinoPadrao(papel));
+        // Veio de uma notificação, com o app fechado: abre a aba dela (F18.1).
+        const pedido = consumirDestinoDoEndereco();
+        const aba = pedido && abaDoDestino(pedido);
+        setDestinoAtual(aba && destinoDoPapel(aba, papel) ? aba : destinoPadrao(papel));
+        if (pedido === 'familiares') setPedidoFamiliares((vez) => vez + 1);
+        void atualizarServicoPush();
       })
       .catch((e: unknown) => {
-        if (ativo) setEstado({ status: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
+        // O erro do Supabase (PostgrestError) não é um Error, mas tem message.
+        const mensagem =
+          e instanceof Error
+            ? e.message
+            : typeof e === 'object' && e !== null && 'message' in e && typeof e.message === 'string'
+              ? e.message
+              : String(e);
+        if (ativo) setEstado({ status: 'erro', mensagem });
       });
     return () => {
       ativo = false;
     };
   }, [email]);
 
+  // Toque numa notificação com o app já aberto (F18.1).
+  const papelAtual = estado.status === 'ok' ? estado.papel : null;
   useEffect(() => {
-    if (estado.status === 'ok') {
-      setDestinoAtual(destinoPadrao(estado.papel));
-    }
-  }, [estado]);
+    if (!papelAtual) return;
+    return ouvirToqueNaNotificacao((destino) => {
+      const aba = abaDoDestino(destino);
+      if (!destinoDoPapel(aba, papelAtual)) return;
+      setMostrarSeletorImagens(false);
+      setDestinoAtual(aba);
+      setPedidoFamiliares((vez) => (destino === 'familiares' ? vez + 1 : 0));
+      window.scrollTo(0, 0);
+    });
+  }, [papelAtual]);
 
   function handleNavegar(destino: Destino) {
     setDestinoAtual(destino);
+    setPedidoFamiliares(0);
   }
 
   function renderConteudo() {
@@ -158,6 +199,7 @@ export function App() {
           email={email!}
           papel={estado.papel}
           destinoAtual={isDestinoJogador(destinoAtual) ? destinoAtual : 'ficha'}
+          pedidoFamiliares={pedidoFamiliares}
           onNavegar={handleNavegar}
           onSair={() => void supabase.auth.signOut()}
           onAbrirImagens={() => setMostrarSeletorImagens(true)}
@@ -190,23 +232,28 @@ export function App() {
       </main>
     );
   }
+  // Dura um instante: o céu começa na tela seguinte, sem disputar a rede com ela.
   if (carregando) return <main style={estilo}><p>Carregando...</p></main>;
   // Conta recusada: o app desconecta, e o aviso continua na tela de login.
-  if (!sessao) return <TelaLogin erro={estado.status === 'nao_autorizado' ? MENSAGEM_NAO_CADASTRADA : undefined} />;
-  if (estado.status === 'carregando') return <main style={estilo}><p>Verificando acesso...</p></main>;
+  if (!sessao) {
+    return comCeu(
+      <TelaLogin erro={estado.status === 'nao_autorizado' ? MENSAGEM_NAO_CADASTRADA : undefined} />,
+      true,
+    );
+  }
+  if (estado.status === 'carregando') return comCeu(<main style={estilo}><p>Verificando acesso...</p></main>);
   if (estado.status === 'nao_autorizado') {
-    return <TelaLogin erro={MENSAGEM_NAO_CADASTRADA} />;
+    return comCeu(<TelaLogin erro={MENSAGEM_NAO_CADASTRADA} />, true);
   }
   if (estado.status === 'erro') {
-    return <main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>;
+    return comCeu(<main style={estilo}><p role="alert">Não foi possível verificar o acesso: {estado.mensagem}</p></main>);
   }
   if (!email) return <main style={estilo}><p role="alert">A conta não possui um e-mail válido.</p></main>;
 
   return (
-    <Suspense fallback={<main style={estilo}><p>Carregando...</p></main>}>
+    <Suspense fallback={comCeu(<main style={estilo}><p>Carregando...</p></main>)}>
       <Shell
         papel={estado.papel}
-        email={email}
         destinoAtual={destinoAtual}
         onNavegar={handleNavegar}
       >

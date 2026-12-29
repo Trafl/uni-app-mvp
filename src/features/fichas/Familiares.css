@@ -1,0 +1,350 @@
+/* Familiares (spec 5.14): aba da ficha, vínculo no cabeçalho e lista do mestre.
+   Modelos: design/modelos/familiares.html e familiares-mestre.html. Cores só por tokens. */
+
+.vinculo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.vinculo__nota {
+  flex-basis: 100%;
+  /* A fonte não traz itálico, e o app desliga a inclinação sintética. */
+  font-synthesis: style;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+/* Dez corações numa linha, como no modelo. */
+.vinculo .aba-relacoes__afinidade {
+  gap: 0;
+}
+
+.vinculo-ficha {
+  display: grid;
+  gap: 4px;
+  margin-top: var(--espaco-2);
+}
+
+.vinculo-ficha__ligado {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+  overflow-wrap: anywhere;
+}
+
+.vinculo-ficha__ligado strong {
+  color: var(--texto);
+}
+
+.vinculo-ficha__dono {
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-1);
+  border: 0;
+  background: none;
+  color: var(--sol-300);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.bonus-vinculo {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.bonus-vinculo strong {
+  color: var(--destaque-claro);
+}
+
+/* ---------- aba da ficha ---------- */
+
+.familiares__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-3);
+}
+
+.familiares__topo h2 {
+  margin: 0;
+}
+
+.familiares__ajuda {
+  flex: none;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  padding: 0;
+}
+
+.familiares__explicacao {
+  margin: 0 0 var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: color-mix(in srgb, var(--noite-950) 45%, transparent);
+  font-size: 0.9375rem;
+}
+
+.familiares__regra {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+.familiares__faixas {
+  margin-bottom: var(--espaco-4);
+}
+
+.familiares__faixas summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--alvo-toque);
+  color: var(--lua-300);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.familiares__faixas summary:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* A tabela cabe no celular: o título quebra em vez de rolar para o lado. */
+.familiares__faixas .tabela-passivos {
+  display: table;
+  white-space: normal;
+}
+
+.familiares__lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.familiar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.familiar__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.familiar__topo .imagem-ficha {
+  width: 48px;
+  height: 48px;
+}
+
+.familiar__topo > div {
+  min-width: 0;
+}
+
+.familiar__nome {
+  margin: 0;
+  color: var(--sol-300);
+  font: 700 1.25rem/1.2 var(--fonte-titulo);
+  overflow-wrap: anywhere;
+}
+
+.familiar__detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.familiar__vinculo {
+  display: grid;
+  gap: 4px;
+}
+
+.familiar__vinculo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.familiar__vinculo button,
+.familiar__pe button {
+  min-height: var(--alvo-toque);
+}
+
+.familiar__editar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+
+.familiar__recursos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+.familiar__recursos .anel-recurso {
+  min-width: 0;
+  padding: var(--espaco-2) var(--espaco-1);
+}
+
+.familiar__ajuste {
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--sol-500) 30%, transparent);
+}
+
+/* O que este vínculo dá (F17.10). */
+.vinculo-da {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+  padding-top: 14px;
+  border-top: 1px solid var(--redondo-borda);
+  overflow-wrap: anywhere;
+}
+
+.vinculo-da__legenda {
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+.vinculo-da__bloco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.vinculo-da__bloco h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  color: var(--texto);
+  font: 600 0.9375rem/1.3 var(--fonte-texto);
+}
+
+.vinculo-da__pilula {
+  padding: 2px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.vinculo-da__bloco ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.vinculo-da__bloco li strong {
+  color: var(--destaque-claro);
+}
+
+.vinculo-da__bloco p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+.familiar__pe {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.familiar__erro {
+  margin: 0;
+  color: var(--erro-claro);
+}
+
+.familiar__voltar {
+  min-height: var(--alvo-toque);
+  margin-bottom: var(--espaco-3);
+}
+
+/* No cartão o ajuste ocupa a largura: três botões iguais e o campo ao lado do − e do +. */
+.familiar__ajuste .ajuste-rapido__opcao {
+  flex: 1;
+  justify-content: center;
+  padding-inline: var(--espaco-2);
+}
+
+.familiar__ajuste .ajuste-rapido__form {
+  flex-wrap: nowrap;
+}
+
+.familiar__ajuste .ajuste-rapido__form input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  text-align: left;
+  min-height: var(--alvo-toque);
+}
+
+/* ---------- lista do mestre ---------- */
+
+.familiares-mestre .ficha-item--linha span span strong {
+  font-size: inherit;
+}
+
+.familiares-mestre__legenda {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.dialogo-vinculo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+}
+
+.dialogo-vinculo p {
+  margin: 0;
+}
+
+.dialogo-vinculo__afinidade {
+  display: grid;
+  gap: 6px;
+}
+
+.dialogo-vinculo input,
+.dialogo-vinculo select,
+.familiar__editar select {
+  min-height: var(--alvo-toque);
+}
+
+@media (min-width: 900px) {
+  .familiares__lista,
+  .familiares-mestre .lista-paginada__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

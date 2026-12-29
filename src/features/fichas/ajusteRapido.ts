@@ -4,6 +4,17 @@
 
 export type RecursoAjuste = 'hp' | 'estamina' | 'pm';
 
+export const RECURSOS = ['hp', 'estamina', 'pm'] as const;
+
+export const ROTULO_RECURSO: Record<RecursoAjuste, string> = { hp: 'Vida', estamina: 'Estamina', pm: 'PM' };
+
+/** Ícone em pixel de cada recurso; o PM tem o azul próprio (F16.4). */
+export const ICONE_RECURSO = {
+  hp: { nome: 'vida', familia: 'vida' },
+  estamina: { nome: 'estamina', familia: 'sol' },
+  pm: { nome: 'pm', familia: 'pm' },
+} as const;
+
 export const CAMPO_RECURSO = {
   hp: 'hp_atual',
   estamina: 'estamina_atual',
@@ -30,13 +41,13 @@ export function lerValorAjuste(texto: string): number | null {
 
 /**
  * Novo valor atual, ou nulo quando o ajuste não muda nada (campo vazio ou zero,
- * ou o recurso já está no limite). Um valor que já passou do máximo (o máximo
- * caiu depois) não é reduzido pelo "+": o valor atual não muda sozinho.
+ * ou o recurso já está no limite). Um valor gravado acima do máximo (o máximo
+ * caiu depois) aparece no máximo, e o ajuste parte dali (spec 5.11).
  */
 export function aplicarAjuste({ recurso, atual, maximo, valor, operacao }: EntradaAjuste): number | null {
   const quantia = lerValorAjuste(valor);
   if (quantia === null) return null;
-  const base = atual ?? maximo;
+  const base = Math.min(atual ?? maximo, maximo);
 
   let novo: number;
   if (operacao === 'mais') {

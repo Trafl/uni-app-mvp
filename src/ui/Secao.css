@@ -15,60 +15,22 @@
 }
 
 .secao--destaque {
-  background: var(--destaque-fraco, rgba(212, 168, 67, 0.1));
-  border: 1px solid var(--destaque, #d4a843);
-  border-radius: var(--raio-grande, 12px);
+  background: var(--destaque-fraco);
+  border: 1px solid var(--destaque-claro);
+  border-radius: var(--raio-grande);
 }
 
 .secao--suave {
-  background: var(--fundo-elevado, #fafafa);
-  border: 1px solid var(--borda, #eee);
-  border-radius: var(--raio-grande, 12px);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-grande);
 }
 
 .secao--borda {
   background: transparent;
-  border: 1px solid var(--borda, #ddd);
-  border-radius: var(--raio-medio, 8px);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
 }
-
-/* Moldura dourada da proposta D (F14.2), em todas as eras. */
-.secao--cartao {
-  position: relative;
-  background: var(--moldura-fundo);
-  border: 1px solid var(--moldura-borda);
-  border-radius: var(--moldura-raio);
-  box-shadow: var(--moldura-sombra);
-}
-
-/* Joias da moldura (F14.2): canto de cima à esquerda e de baixo à direita.
-   O desenho vem da era (--ornamento-canto); sem era ou no modo sóbrio, nada. */
-.moldura-joias::before,
-.moldura-joias::after,
-.secao--cartao::before,
-.secao--cartao::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  width: 14px;
-  height: 14px;
-  background: var(--ornamento-canto) center / contain no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-.moldura-joias::before,
-.secao--cartao::before {
-  top: -7px;
-  left: 22px;
-}
-
-.moldura-joias::after,
-.secao--cartao::after {
-  bottom: -7px;
-  right: 22px;
-}
-
 
 .secao--invisivel {
   background: transparent;
@@ -77,23 +39,23 @@
 }
 
 .secao--pequeno {
-  padding: var(--espaco-3, 12px) var(--espaco-4, 16px);
-  gap: var(--espaco-2, 8px);
+  padding: var(--espaco-3) var(--espaco-4);
+  gap: var(--espaco-2);
 }
 
 .secao--medio {
-  padding: var(--espaco-4, 16px) var(--espaco-5, 20px);
-  gap: var(--espaco-3, 12px);
+  padding: var(--espaco-4) var(--espaco-5);
+  gap: var(--espaco-3);
 }
 
 .secao--grande {
-  padding: var(--espaco-6, 24px) var(--espaco-6, 24px);
-  gap: var(--espaco-4, 16px);
+  padding: var(--espaco-6) var(--espaco-6);
+  gap: var(--espaco-4);
 }
 
 .secao--fluido {
-  padding: var(--espaco-4, 16px) var(--espaco-5, 20px);
-  gap: var(--espaco-3, 12px);
+  padding: var(--espaco-4) var(--espaco-5);
+  gap: var(--espaco-3);
 }
 
 .secao--largura-total {
@@ -106,39 +68,58 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--espaco-3, 12px);
-  margin-bottom: calc(var(--espaco-2, 8px) * -1);
-}
-
-/* Filete da era sob o título (UI.9); seção invisível não ganha ornamento. */
-.secao:not(.secao--invisivel) > .secao__cabecalho:has(.secao__titulo) {
-  padding-bottom: var(--ornamento-cabecalho-espaco);
-  background: var(--ornamento-cabecalho) left bottom / var(--ornamento-cabecalho-tamanho) no-repeat;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-1);
 }
 
 .secao__titulos {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-1, 4px);
+  gap: var(--espaco-1);
   min-width: 0;
   flex: 1;
 }
 
 .secao__titulo {
   margin: 0;
-  font-size: var(--texto-xl, 1.25rem);
-  font-weight: 600;
+  font-size: var(--texto-xl);
+  font-weight: 700;
   font-family: var(--fonte-titulo);
-  color: var(--texto-primario, #222);
+  color: var(--sol-300);
   line-height: 1.3;
   word-break: break-word;
   cursor: default;
 }
 
+/* A estrela polar antes do título (F16.4); vem do slot e some no modo sóbrio. */
+.secao:not(.secao--invisivel) > .secao__cabecalho .secao__titulo {
+  position: relative;
+  padding-left: 32px;
+}
+
+.secao:not(.secao--invisivel) > .secao__cabecalho .secao__titulo::before {
+  content: '';
+  position: absolute;
+  top: calc(0.65em - 11px);
+  left: 0;
+  width: 22px;
+  height: 22px;
+  background: var(--ornamento-estrela) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+html[data-sobrio='true'] .secao:not(.secao--invisivel) > .secao__cabecalho .secao__titulo {
+  padding-left: 0;
+}
+
+html[data-sobrio='true'] .secao__titulo::before {
+  display: none;
+}
+
 .secao__titulo:focus-visible {
-  outline: 2px solid var(--foco, #0066cc);
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
-  border-radius: var(--raio-pequeno, 4px);
+  border-radius: var(--raio-pequeno);
 }
 
 .secao--recolhivel .secao__titulo {
@@ -146,13 +127,13 @@
 }
 
 .secao--recolhivel .secao__titulo:hover {
-  color: var(--destaque, #d4a843);
+  color: var(--texto-botao);
 }
 
 .secao__descricao {
   margin: 0;
-  font-size: var(--texto-base, 0.875rem);
-  color: var(--texto-secundario, #666);
+  font-size: var(--texto-base);
+  color: var(--texto-secundario);
   line-height: 1.5;
 }
 
@@ -160,41 +141,46 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espaco-2, 8px);
+  gap: var(--espaco-2);
   flex-shrink: 0;
 }
 
 .secao__botao-recolher {
   display: inline-flex;
   align-items: center;
-  gap: var(--espaco-1, 4px);
-  padding: var(--espaco-1, 4px) var(--espaco-2, 8px);
+  justify-content: center;
+  min-width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  margin: -10px -10px -10px 0;
+  padding: 0;
   border: none;
   background: transparent;
-  color: var(--texto-secundario, #666);
+  color: var(--texto-secundario);
   font: inherit;
-  font-size: var(--texto-pequeno, 0.8125rem);
+  font-size: var(--texto-pequeno);
   cursor: pointer;
-  border-radius: var(--raio-pequeno, 4px);
-  transition: color var(--transicao-rapida, 150ms) ease,
-    background-color var(--transicao-rapida, 150ms) ease;
+  border-radius: var(--raio-pequeno);
+  transition: color var(--transicao-rapida) ease,
+    background-color var(--transicao-rapida) ease;
 }
 
 .secao__botao-recolher:hover {
-  color: var(--texto-primario, #222);
-  background-color: var(--fundo-hover, rgba(0, 0, 0, 0.04));
+  color: var(--texto-primario);
+  background-color: var(--fundo-hover);
 }
 
 .secao__botao-recolher:focus-visible {
-  outline: 2px solid var(--foco, #0066cc);
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 
+/* Triângulo dourado, desenhado aqui: aponta para baixo aberta, para a direita recolhida. */
 .secao__icone-recolher {
-  display: inline-flex;
-  transition: transform var(--transicao-normal, 200ms) ease;
-  font-size: 0.75rem;
-  line-height: 1;
+  width: 12px;
+  height: 8px;
+  background: var(--sol-500);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: transform var(--transicao-normal) ease;
 }
 
 .secao--recolhida .secao__icone-recolher {
@@ -215,7 +201,7 @@
 
 .secao__conteudo {
   width: 100%;
-  animation: secao-entrada var(--transicao-normal, 200ms) ease;
+  animation: secao-entrada var(--transicao-normal) ease;
 }
 
 @keyframes secao-entrada {
@@ -236,55 +222,14 @@
 .secao__subsecao {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-3, 12px);
-  padding-top: var(--espaco-2, 8px);
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-2);
 }
 
 .secao__divisor {
   border: none;
-  border-top: 1px solid var(--borda, #ddd);
-  margin: var(--espaco-4, 16px) 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  .secao--destaque {
-    background: var(--destaque-fraco, rgba(212, 168, 67, 0.15));
-    border-color: var(--destaque-claro, #e8c56d);
-  }
-
-  .secao--suave {
-    background: var(--fundo-elevado, #1e1e1e);
-    border-color: var(--borda, #333);
-  }
-
-  .secao--borda {
-    border-color: var(--borda, #444);
-  }
-
-  .secao__titulo {
-    color: var(--texto-primario, #eee);
-  }
-
-  .secao--recolhivel .secao__titulo:hover {
-    color: var(--destaque-claro, #e8c56d);
-  }
-
-  .secao__descricao {
-    color: var(--texto-secundario, #aaa);
-  }
-
-  .secao__botao-recolher {
-    color: var(--texto-secundario, #aaa);
-  }
-
-  .secao__botao-recolher:hover {
-    color: var(--texto-primario, #eee);
-    background-color: var(--fundo-hover, rgba(255, 255, 255, 0.08));
-  }
-
-  .secao__divisor {
-    border-top-color: var(--borda, #444);
-  }
+  border-top: 1px solid var(--borda);
+  margin: var(--espaco-4) 0;
 }
 
 @media (prefers-contrast: high) {

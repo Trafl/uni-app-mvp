@@ -17,8 +17,8 @@ type Props = {
 
 const PARTES: { chave: ParteFichaPc; rotulo: string }[] = [
   { chave: 'nome', rotulo: 'Nome da ficha' },
-  { chave: 'nivel_ameaca', rotulo: 'Cor de ameaça' },
-  { chave: 'atributos', rotulo: 'Atributos e cálculo (recursos, passivos, energia, bônus e caminhos)' },
+  { chave: 'nivel_ameaca', rotulo: 'Nível de ameaça' },
+  { chave: 'atributos', rotulo: 'Atributos e cálculo (raça, recursos, passivos, energia, bônus e caminhos)' },
   { chave: 'imagens', rotulo: 'Imagens' },
   { chave: 'secoes', rotulo: 'Seções (inclui as entradas)' },
   { chave: 'anotacoes', rotulo: 'Anotações' },

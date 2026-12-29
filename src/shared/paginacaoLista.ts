@@ -2,9 +2,12 @@ export type ItemComNome = {
   nome: string;
 };
 
+/** Nome do que a lista mostra, para a contagem (ex.: "familiar", "familiares"). */
+export type NomeDaLista = { um: string; varios: string };
+
 const ITENS_POR_PAGINA = 20;
 
-function normalizar(texto: string): string {
+export function normalizar(texto: string): string {
   return texto
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -12,10 +15,24 @@ function normalizar(texto: string): string {
     .trim();
 }
 
-export function filtrarPorNome<T extends ItemComNome>(itens: readonly T[], busca: string): T[] {
+/** Busca pelo nome e, se houver, por um texto extra (ex.: a quem o familiar está ligado). */
+export function filtrarPorNome<T extends ItemComNome>(
+  itens: readonly T[],
+  busca: string,
+  textoExtra?: (item: T) => string | null | undefined,
+): T[] {
   const termo = normalizar(busca);
   if (!termo) return [...itens];
-  return itens.filter((item) => normalizar(item.nome).includes(termo));
+  return itens.filter(
+    (item) =>
+      normalizar(item.nome).includes(termo) || normalizar(textoExtra?.(item) ?? '').includes(termo),
+  );
+}
+
+/** "12 familiares" com a lista inteira; "2 de 12" com busca ou filtro. */
+export function textoContagem(achados: number, total: number, reduzida: boolean, nome: NomeDaLista): string {
+  if (reduzida) return `${achados} de ${total}`;
+  return `${total} ${total === 1 ? nome.um : nome.varios}`;
 }
 
 export function obterPagina<T>(itens: readonly T[], paginaSolicitada: number) {

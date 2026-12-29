@@ -14,6 +14,9 @@
   --texto-suave: #B7AED6;
   --perigo: #FF6B6B;
   --vida: #E5486B;
+  --vida-claro: #FF9FB3;
+  --pm: #74A8FF;
+  --pm-claro: #9EC3FF;
 
   --fonte-titulo: 'Cinzel', Georgia, serif;
   --fonte-texto: 'Inter', system-ui, sans-serif;
@@ -77,18 +80,46 @@
   --neutro-claro: var(--texto);
   --neutro-fraco: rgba(183, 174, 214, 0.15);
 
-  /* Faixas do nível de ameaça (F14.3): cor da borda e da aura, e o tom claro
-     do nome da faixa (texto sobre os fundos escuros). */
-  --ameaca-inofensivo: #93C5FD;
-  --ameaca-inofensivo-claro: #BFDBFE;
-  --ameaca-fraco: #3B82F6;
-  --ameaca-fraco-claro: #93C5FD;
-  --ameaca-equilibrado: #22C55E;
-  --ameaca-equilibrado-claro: #86EFAC;
-  --ameaca-perigoso: #EF4444;
-  --ameaca-perigoso-claro: #FCA5A5;
-  --ameaca-letal: #DC2626;
-  --ameaca-letal-claro: var(--perigo);
+  /* Níveis de ameaça (F16.13): cor da borda e da aura, e o tom claro
+     do nome do nível (texto sobre os fundos escuros). */
+  --ameaca-inofensivo: #A9C1DA;
+  --ameaca-inofensivo-claro: #E6F2FF;
+  --ameaca-fraco: #5B95F5;
+  --ameaca-fraco-claro: #CFE2FF;
+  --ameaca-equilibrado: #34C46E;
+  --ameaca-equilibrado-claro: #C3F7D3;
+  --ameaca-desafio: #FFD23F;
+  --ameaca-desafio-claro: #FFF3B8;
+  --ameaca-perigoso: #FF7A2B;
+  --ameaca-perigoso-claro: #FFD7B0;
+  --ameaca-letal: #E5263F;
+  --ameaca-letal-claro: #FFB3BB;
+  --ameaca-deus: #C084FC;
+  --ameaca-deus-claro: #FDF4FF;
+
+  /* Frascos de Vida, Estamina e PM (F16.6): sombra e contorno do vidro, e a
+     espuma do líquido. São as cores das famílias em design/modelos/gera_arte.py. */
+  --vida-escuro: #A62443;
+  --vida-contorno: #4A0E1E;
+  --vida-espuma: #FFD0DA;
+  --estamina-contorno: #4E2606;
+  --estamina-espuma: #FFE7A8;
+  --pm-escuro: #4A78D6;
+  --pm-contorno: #12265C;
+  --pm-espuma: #DCE9FF;
+  --perigo-escuro: #C23B3B;
+  --perigo-contorno: #5C1212;
+  --perigo-espuma: #FFD0D0;
+
+  /* Contorno, sombra e luz das famílias dos ícones em pixel (pixel.css). */
+  --sol-contorno: #4E2606;
+  --sol-luz: #FFE7A8;
+  --lua-contorno: #1C1248;
+  --lua-escuro: #5A3FC2;
+  --lua-luz: #E6DDFF;
+  --osso: #E6E0F5;
+  --osso-contorno: #2A2440;
+  --osso-luz: #FFFFFF;
 
   --estado-icone-cor: var(--sol-300);
   --estado-icone-fundo: rgba(245, 166, 35, 0.12);
@@ -96,62 +127,58 @@
   --sombra-cartao: 0 2px 8px rgba(0, 0, 0, 0.35);
   --sombra-gaveta: 0 8px 32px rgba(0, 0, 0, 0.5);
   --sombra-toast: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --sombra-barra: 0 -4px 12px rgba(0, 0, 0, 0.3);
+  --sombra-folha: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  --backdrop-dialogo: rgba(5, 4, 14, 0.74);
 
-  /* Slots de ornamento (UI.9). Os pacotes de era em eras.css (gerado por
-     design/pixel/gera_eras.py) trocam estes valores por [data-era], sem tocar
-     nos componentes. Sem era, não há ornamento.
-     - moldura: valor de border-image (9 fatias); raio: border-radius com moldura.
-     - cabecalho: filete sob o título da seção (imagem, tamanho e espaço).
-     - ilustracao-era: ilustração pixel da era; exibir: display dela. */
+  /* Slots de ornamento (UI.9). O eras.css (gerado por design/pixel/gera_eras.py)
+     os preenche por [data-era], sem tocar nos componentes. Sem era, não há ornamento.
+     - moldura: valor de border-image (9 fatias).
+     - estrela: a estrela polar dos títulos; a mini, dos botões principais.
+     - estandarte: a facção no cabeçalho da ficha. */
   --ornamento-moldura: none;
-  --ornamento-cabecalho: none;
-  --ornamento-cabecalho-tamanho: auto;
-  --ornamento-cabecalho-espaco: 0px;
-  --ilustracao-era: none;
-  --ilustracao-exibir: none;
-  /* Joia dos cantos da moldura (F14.2): imagem pequena; sem era, nenhuma. */
-  --ornamento-canto: none;
+  --ornamento-estrela: none;
+  --ornamento-estrela-mini: none;
+  --ornamento-estandarte-solar: none;
+  --ornamento-estandarte-lunar: none;
+  /* Estrelas de reset (0 a 7): são informação, e ficam no modo sóbrio. */
+  --estrela-reset: none;
+  --estrela-reset-apagada: none;
 
-  /* Acabamento da proposta D (F14.2): moldura dourada com filete interno e
-     céu estrelado de fundo. Valem em todas as eras; a era troca o canto. */
-  --moldura-borda: rgba(245, 166, 35, 0.55);
+  /* Peças do modelo da Ficha (F16.4): fio dourado, painel, botão e campo. */
+  --fio-ouro: rgba(245, 166, 35, 0.62);
+  --fio-ouro-fraco: rgba(245, 166, 35, 0.3);
+  --botao-fundo: linear-gradient(180deg, #4A37B0, #2E2178);
+  --botao-brilho: 0 0 14px rgba(139, 108, 255, 0.28);
+  --botao-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px var(--noite-950), var(--botao-brilho);
+  --botao-secundario: rgba(33, 26, 70, 0.55);
+  --texto-botao: #FFF3D6;
+  --aba-fundo: rgba(22, 18, 51, 0.82);
+  --campo-fundo: rgba(12, 10, 29, 0.72);
+  --cartao-fundo: rgba(12, 10, 29, 0.45);
+
+  /* Painel com a moldura de filigrana. No modo sóbrio, borda lisa com raio. */
+  --moldura-borda: var(--fio-ouro);
   --moldura-raio: 14px;
-  --moldura-fundo: linear-gradient(180deg, rgba(33, 26, 70, 0.92), rgba(22, 18, 51, 0.94));
-  --moldura-sombra: inset 0 0 0 3px rgba(12, 10, 29, 0.9), inset 0 0 0 4px rgba(245, 166, 35, 0.22),
-    0 10px 30px rgba(0, 0, 0, 0.35);
+  --moldura-fundo: linear-gradient(180deg, rgba(27, 21, 60, 0.95), rgba(17, 13, 40, 0.97));
   --redondo-borda: rgba(245, 166, 35, 0.45);
   --redondo-fundo: rgba(18, 13, 46, 0.75);
   --redondo-raio: 16px;
-  --ceu-estrelas:
-    radial-gradient(1.5px 1.5px at 30px 40px, var(--texto) 50%, transparent 51%),
-    radial-gradient(1px 1px at 120px 90px, var(--lua-300) 50%, transparent 51%),
-    radial-gradient(1px 1px at 200px 20px, var(--texto) 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 260px 150px, var(--sol-300) 50%, transparent 51%),
-    radial-gradient(1px 1px at 80px 190px, var(--texto) 50%, transparent 51%);
-  --ceu-estrelas-tamanho: 300px 220px;
-  --ceu-nebulosa:
-    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(139, 108, 255, 0.28), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 90% 5%, rgba(245, 166, 35, 0.16), transparent 70%);
 
   color-scheme: dark;
 }
 
 /* Modo sóbrio (preferência do usuário): tira os ornamentos e mantém paleta e tipografia. */
 /* html:root é mais específico que :root[data-era] de eras.css (importado
-   depois): o modo sóbrio sempre ganha da era. Raio "initial" faz cada
-   componente voltar ao raio próprio (o fallback do var()). */
+   depois): o modo sóbrio sempre ganha da era. */
 html:root[data-sobrio='true'] {
   --ornamento-moldura: none;
-  --ornamento-moldura-raio: initial;
-  --ornamento-cabecalho: none;
-  --ornamento-cabecalho-espaco: 0px;
-  --ilustracao-era: none;
-  --ilustracao-exibir: none;
-  --ornamento-canto: none;
-  /* Céu liso e moldura sem filete nem brilho. */
-  --ceu-estrelas: none;
-  --ceu-nebulosa: none;
-  --moldura-sombra: none;
+  --ornamento-estrela: none;
+  --ornamento-estrela-mini: none;
+  --ornamento-estandarte-solar: none;
+  --ornamento-estandarte-lunar: none;
+  /* Botão sem brilho. O céu e as cenas somem em Ceu.css e FundoAba.tsx. */
+  --botao-brilho: 0 0 0 transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

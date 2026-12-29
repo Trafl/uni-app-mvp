@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
+  apagarPersonagens,
   chaveSessao,
   garantirUsuarioTeste,
   headersRest,
@@ -24,7 +25,7 @@ async function apagarNpc(token: string, nome: string) {
   const linhas = (await resposta.json()) as { id: string }[];
   for (const { id } of linhas) {
     await fetch(`${SUPABASE_URL}/rest/v1/itens?personagem_id=eq.${id}`, { method: 'DELETE', headers: headersRest(token) });
-    await fetch(`${SUPABASE_URL}/rest/v1/personagens?id=eq.${id}`, { method: 'DELETE', headers: headersRest(token) });
+    await apagarPersonagens(`id=eq.${id}`, headersRest(token));
   }
 }
 
@@ -43,10 +44,10 @@ test('importação: o mestre cola o JSON, confere e importa um NPC', async ({ pa
     versao: 1,
     tipo: 'NPC',
     nome,
-    sistema: { classe_tipo: 'magico', faccao: 'lunar', nivel: 7 },
+    sistema: { classe_tipo: 'magico', faccao: 'lunar', raca: 'Povo do Mar', nivel: 7 },
     atributos: { INT: { valor: 210, dado: 'D8', principal: true } },
     maestrias: [{ nome: 'Olhar Prismático', atributo: 'INT', raridade: 'rara' }],
-    cabecalho: [{ chave: 'Raça', valor: 'Humano' }],
+    cabecalho: [{ chave: 'Idade', valor: '54' }],
     secoes: [{ nome: 'Selos', entradas: [{ titulo: 'Selo da Maré' }] }],
     itens: [{ nome: 'Arpão', categoria: 'equipamento', dado_arma: 'D8' }],
   };
@@ -83,17 +84,18 @@ test('importação: o mestre cola o JSON, confere e importa um NPC', async ({ pa
     await expect(page.locator('.aba-fichas__aviso')).toHaveText(`NPC "${nome}" importado.`);
     await page.getByRole('button', { name: new RegExp(nome) }).click();
     await expect(page.locator('.cabecalho-ficha__nome')).toHaveText(nome);
+    await expect(page.locator('.cabecalho-ficha__raca')).toHaveText('Raça Povo do Mar');
 
     // No banco: ficha completa, criada como NPC oculto.
     const resposta = await fetch(
-      `${SUPABASE_URL}/rest/v1/personagens?nome=eq.${encodeURIComponent(nome)}&select=tipo,liberado_ao_jogador,ficha_sistema(nivel,faccao),itens(nome,categoria),maestrias_personagem(nome)`,
+      `${SUPABASE_URL}/rest/v1/personagens?nome=eq.${encodeURIComponent(nome)}&select=tipo,liberado_ao_jogador,ficha_sistema(nivel,faccao,raca),itens(nome,categoria),maestrias_personagem(nome)`,
       { headers: headersRest(token) },
     );
     expect(await resposta.json()).toEqual([
       {
         tipo: 'NPC',
         liberado_ao_jogador: false,
-        ficha_sistema: { nivel: 7, faccao: 'lunar' },
+        ficha_sistema: { nivel: 7, faccao: 'lunar', raca: 'Povo do Mar' },
         itens: [{ nome: 'Arpão', categoria: 'equipamento' }],
         maestrias_personagem: [{ nome: 'Olhar Prismático' }],
       },

@@ -1,13 +1,17 @@
-import { useId } from 'react';
-import { estagioGalaxia, polaridadeGalaxia } from './galaxia';
+import { Fragment, useId, useState } from 'react';
+import { formatarInteiro, type EnergiaCalculada } from './calculo';
+import { estagioGalaxia, planetaNovo, polaridadeGalaxia } from './galaxia';
 import { BRACOS, BRILHO_RAIO, CORACAO_RAIO, ESTRELAS, FAISCAS } from './galaxiaArte';
+import { variaveisGalaxia, type CoresEnergia } from './coresEnergia';
 import './Energia.css';
 
 type Props = {
   nivel: number;
   categoria: string;
-  tetoPm: number | null;
+  energia: EnergiaCalculada;
   polaridade?: string;
+  /** Cores próprias (F16.11). Sem elas, a polaridade pinta a galáxia. */
+  cores?: CoresEnergia | null;
 };
 
 const ORBITAS = 5;
@@ -18,10 +22,15 @@ const ANGULOS = [200, 270, 0, 135, 315];
 
 // Nível energético como órbitas acesas em volta do núcleo (proposta D, F14.2).
 // Por trás delas, a galáxia da categoria, com as cores da polaridade (F16.1).
-export function OrbitasEnergia({ nivel, categoria, tetoPm, polaridade = '' }: Props) {
+// Com cores próprias (F16.11), a polaridade só muda o sentido do giro.
+// O movimento (F16.5) mora todo no CSS; parado, o desenho é o dos ângulos acima.
+export function OrbitasEnergia({ nivel, categoria, energia, polaridade = '', cores = null }: Props) {
   const acesas = Math.min(ORBITAS, Math.max(0, Math.trunc(nivel)));
   const estagio = estagioGalaxia(categoria);
   const pol = polaridadeGalaxia(polaridade);
+  // Órbitas acesas antes da última subida: as que vieram depois entram com brilho.
+  const [subida, setSubida] = useState({ acesas, antes: acesas });
+  if (subida.acesas !== acesas) setSubida({ acesas, antes: subida.acesas });
   // Ids únicos: os degradês ficam dentro de cada desenho e herdam as cores da
   // polaridade do próprio SVG.
   const id = useId().replace(/:/g, '');
@@ -36,6 +45,8 @@ export function OrbitasEnergia({ nivel, categoria, tetoPm, polaridade = '' }: Pr
         aria-label={`Nível energético ${acesas} de ${ORBITAS}, categoria ${categoria}`}
         data-estagio={estagio}
         data-polaridade={pol}
+        data-cores={cores ? 'proprias' : undefined}
+        style={cores ? variaveisGalaxia(cores) : undefined}
       >
         {estagio > 0 && (
           <>
@@ -102,13 +113,23 @@ export function OrbitasEnergia({ nivel, categoria, tetoPm, polaridade = '' }: Pr
           </>
         )}
         {RAIOS.map((r, i) => (
-          <circle
-            key={r}
-            className={i < acesas ? 'orbitas-energia__orbita orbitas-energia__orbita--acesa' : 'orbitas-energia__orbita'}
-            cx="85"
-            cy="85"
-            r={r}
-          />
+          <Fragment key={r}>
+            <circle
+              className={i < acesas ? 'orbitas-energia__orbita orbitas-energia__orbita--acesa' : 'orbitas-energia__orbita'}
+              cx="85"
+              cy="85"
+              r={r}
+            />
+            {i < acesas && (
+              <circle
+                className={`orbitas-energia__rastro orbitas-energia__ritmo--${i + 1}`}
+                cx="85"
+                cy="85"
+                r={r}
+                pathLength={100}
+              />
+            )}
+          </Fragment>
         ))}
         <circle className="orbitas-energia__nucleo" cx="85" cy="85" r="12" />
         {estagio > 0 && (
@@ -123,7 +144,20 @@ export function OrbitasEnergia({ nivel, categoria, tetoPm, polaridade = '' }: Pr
         {RAIOS.slice(0, acesas).map((r, i) => {
           const a = (ANGULOS[i] * Math.PI) / 180;
           return (
-            <circle key={r} className="orbitas-energia__planeta" cx={85 + Math.cos(a) * r} cy={85 + Math.sin(a) * r} r="4" />
+            <g key={r} className={`orbitas-energia__volta orbitas-energia__ritmo--${i + 1}`}>
+              <circle
+                className={
+                  planetaNovo(i, subida.antes, acesas)
+                    ? 'orbitas-energia__planeta orbitas-energia__planeta--novo'
+                    : 'orbitas-energia__planeta'
+                }
+                cx={85 + Math.cos(a) * r}
+                cy={85 + Math.sin(a) * r}
+                r="4"
+                // Sem isto, o brilho voltaria ao recolher e abrir o painel.
+                onAnimationEnd={() => setSubida({ acesas, antes: acesas })}
+              />
+            </g>
           );
         })}
       </svg>
@@ -135,8 +169,16 @@ export function OrbitasEnergia({ nivel, categoria, tetoPm, polaridade = '' }: Pr
           Categoria <strong>{categoria}</strong>
         </p>
         <p>
-          Teto de PM <strong>{tetoPm === null ? '—' : tetoPm.toLocaleString('pt-BR')}</strong>
+          Teto de PM <strong>{formatarInteiro(energia.teto)}</strong>
         </p>
+        <p>
+          Excedente de PM <strong>{formatarInteiro(energia.excedente)}</strong>
+        </p>
+        {energia.excedente > 0 && (
+          <p>
+            Bônus na ação de energia <strong>+{energia.bonus}%</strong>
+          </p>
+        )}
       </div>
     </div>
   );

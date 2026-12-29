@@ -3,6 +3,7 @@ import { buscarPcAtivo, criarPc, type PcAtivo } from './pcAtivo';
 import { FichaCompleta } from './FichaCompleta';
 import { OuvinteChat } from '../chat/OuvinteChat';
 import { AvisosJogador } from './AvisosJogador';
+import { ProximaSessao } from '../notificacoes/ProximaSessao';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
 import type { Papel } from '../auth/papel';
 import { BotaoAjudaAba } from '../ajuda/BotaoAjuda';
@@ -19,6 +20,8 @@ const AbaItensFicha = lazy(() => import('./AbaItensFicha').then((m) => ({ defaul
 const AbaConhecimentosFicha = lazy(() => import('./AbaConhecimentosFicha').then((m) => ({ default: m.AbaConhecimentosFicha })));
 const AbaRelacoesFicha = lazy(() => import('./AbaRelacoesFicha').then((m) => ({ default: m.AbaRelacoesFicha })));
 const AbaPersonagensJogador = lazy(() => import('./AbaPersonagensJogador').then((m) => ({ default: m.AbaPersonagensJogador })));
+const AbaFaccoes = lazy(() => import('../faccoes/AbaFaccoes').then((m) => ({ default: m.AbaFaccoes })));
+const AbaBiblioteca = lazy(() => import('../imagens/AbaBiblioteca').then((m) => ({ default: m.AbaBiblioteca })));
 const AbaSistema = lazy(() => import('../sistema/AbaSistema').then((m) => ({ default: m.AbaSistema })));
 const AbaChat = lazy(() => import('../chat/AbaChat').then((m) => ({ default: m.AbaChat })));
 
@@ -30,6 +33,8 @@ const GUIA_POR_DESTINO: Record<DestinoJogador, ChaveGuiaAba> = {
   relacoes: 'relacoes-jogador',
   anotacoes: 'anotacoes-jogador',
   personagens: 'npcs-jogador',
+  faccoes: 'faccoes-jogador',
+  biblioteca: 'biblioteca-jogador',
   sistema: 'sistema-jogador',
 } as const satisfies Record<DestinoJogador, ChaveGuiaAba>;
 
@@ -58,16 +63,19 @@ type Props = {
   onSair: () => void;
   onAbrirImagens: () => void;
   imagemSelecionada: ImagemSelecionada | null;
+  /** Sobe a cada toque no aviso de familiar (F17.10). */
+  pedidoFamiliares?: number;
 };
 
 export function TelaInicialJogador({
   email,
   papel,
   destinoAtual,
-  onNavegar: _onNavegar,
+  onNavegar,
   onSair,
   onAbrirImagens,
   imagemSelecionada,
+  pedidoFamiliares,
 }: Props) {
   const [estado, setEstado] = useState<EstadoTela>({ status: 'carregando' });
   const [nome, setNome] = useState('');
@@ -116,11 +124,15 @@ export function TelaInicialJogador({
 
     switch (destinoAtual) {
       case 'chat':
-        return <AbaChat email={email} />;
+        return <AbaChat email={email} papel={papel} />;
       case 'sistema':
-        return <AbaSistema papel={papel} onSair={onSair} />;
+        return <AbaSistema email={email} papel={papel} onSair={onSair} />;
       case 'personagens':
         return <AbaPersonagensJogador email={email} />;
+      case 'faccoes':
+        return <AbaFaccoes papel="jogador" email={email} />;
+      case 'biblioteca':
+        return <AbaBiblioteca papel="jogador" email={email} />;
       case 'conhecimentos':
         if (!pcAtivo) return <SemPcParaAba titulo="Conhecimentos" carregando={estado.status === 'carregando'} />;
         return <AbaConhecimentosFicha personagemId={pcAtivo.id} papel={papel} email={email} />;
@@ -128,9 +140,11 @@ export function TelaInicialJogador({
         if (!pcAtivo) return <SemPcParaAba titulo="Itens" carregando={estado.status === 'carregando'} />;
         return (
           <AbaItensFicha
+            icone="itens"
             personagemId={pcAtivo.id}
             podeEditar
             podeTransferir
+            podeApagar
             podeAlternarAtivo
             papel={papel}
             email={email}
@@ -167,6 +181,7 @@ export function TelaInicialJogador({
       default:
         return (
           <>
+            <ProximaSessao />
             {imagemSelecionada && (
               <section className="seletor-imagens__resultado">
                 <h2>Prévia temporária</h2>
@@ -216,6 +231,7 @@ export function TelaInicialJogador({
                   tipoPersonagem="PC"
                   papel={papel}
                   email={email}
+                  pedidoFamiliares={pedidoFamiliares}
                 />
               </>
             )}
@@ -226,7 +242,12 @@ export function TelaInicialJogador({
 
   return (
     <>
-      <OuvinteChat email={email} />
+      <OuvinteChat
+        email={email}
+        papel={papel}
+        chatNaTela={destinoAtual === 'chat'}
+        onAbrirChat={() => onNavegar('chat')}
+      />
       <div className="ajuda-aba__topo">
         <BotaoAjudaAba guia={GUIA_POR_DESTINO[destinoAtual] ?? 'ficha-jogador'} />
       </div>

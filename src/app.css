@@ -14,9 +14,6 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse at top left, var(--lua-800), transparent 38rem),
-    var(--fundo);
 }
 
 button,
@@ -181,11 +178,6 @@ button:disabled {
   flex: 1;
 }
 
-.botao--pequeno {
-  padding: 4px 10px;
-  font-size: 0.8rem;
-}
-
 .campo {
   display: grid;
   min-width: 0;
@@ -212,36 +204,6 @@ button:disabled {
   min-height: 112px;
   resize: vertical;
   line-height: 1.5;
-}
-
-.botao--primario {
-  border-color: var(--sol-500);
-  color: var(--noite-950);
-  background: var(--sol-500);
-  font-weight: 700;
-}
-
-.botao--primario:hover:not(:disabled) {
-  border-color: var(--sol-300);
-  color: var(--noite-950);
-  background: var(--sol-300);
-}
-
-.botao--perigo {
-  border-color: var(--perigo);
-  color: var(--perigo);
-  background: var(--fundo-elevado);
-}
-
-.botao--perigo:hover:not(:disabled) {
-  border-color: var(--perigo);
-  background: var(--erro-fraco);
-}
-
-.botao--pequeno {
-  min-height: 34px;
-  padding: 6px 10px;
-  font-size: 0.84rem;
 }
 
 .lista-secoes {
@@ -521,6 +483,21 @@ button:disabled {
   gap: 14px;
 }
 
+/* Contas cadastradas, embaixo do cadastro (F17.8). */
+.contas-cadastradas {
+  max-width: 520px;
+  margin-top: var(--espaco-6);
+}
+
+.contas-cadastradas__conta {
+  margin: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--redondo-borda);
+  border-radius: var(--redondo-raio);
+  background: var(--redondo-fundo);
+  overflow-wrap: anywhere;
+}
+
 .seletor-imagens__abas {
   display: flex;
   flex-wrap: wrap;
@@ -671,23 +648,6 @@ button:disabled {
   margin-top: 20px;
 }
 
-.editor-texto {
-  display: grid;
-  gap: 10px;
-}
-
-.editor-texto__barra {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.editor-texto__dica {
-  margin: 0;
-}
-
 .editor-texto__comando {
   border: 1px solid var(--borda);
   border-radius: 10px;
@@ -755,21 +715,6 @@ button:disabled {
   overflow: auto;
   padding: 16px;
   background: var(--fundo);
-}
-
-.editor-texto__previa {
-  display: grid;
-  gap: 10px;
-  border: 1px dashed var(--borda);
-  border-radius: 10px;
-  padding: 14px;
-  background: var(--fundo-elevado);
-}
-
-.editor-texto__previa-texto {
-  color: var(--texto);
-  line-height: 1.55;
-  white-space: pre-wrap;
 }
 
 .editor-texto__figura {
@@ -986,6 +931,17 @@ button:disabled {
   height: 96px;
 }
 
+/* A foto é o próprio <img> com a classe: sem isto ela estica. No retrato, o
+   recorte fica no terço de cima, onde costuma estar o rosto (F16.8). */
+img.imagem-ficha {
+  object-fit: cover;
+}
+
+img.imagem-ficha--retrato {
+  display: block;
+  object-position: center 25%;
+}
+
 .imagem-ficha img {
   width: 100%;
   height: 100%;
@@ -1011,32 +967,6 @@ button:disabled {
   display: flex;
   gap: 14px;
   align-items: center;
-}
-
-.espaco-storage {
-  display: grid;
-  gap: 6px;
-  margin: 0 0 14px;
-}
-
-.espaco-storage__rotulo {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--texto-suave);
-}
-
-.espaco-storage__barra {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--fundo-hover);
-  overflow: hidden;
-}
-
-.espaco-storage__preenchimento {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--sol-500);
-  transition: width 0.3s ease;
 }
 
 .markdown-texto {
@@ -1150,6 +1080,7 @@ button:disabled {
 
 .atributo-card {
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 10px 12px;
   border: 1px solid var(--borda);
@@ -1203,14 +1134,8 @@ button:disabled {
 }
 
 .ameaca-seletor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 10px;
-}
-
-.ameaca-seletor select {
-  width: auto;
+  max-width: 420px;
+  margin: 0 0 var(--espaco-3);
 }
 
 .editor-cabecalho {
@@ -1252,15 +1177,6 @@ button:disabled {
   gap: 6px;
   align-items: center;
   flex-wrap: wrap;
-}
-
-.botao--pequeno {
-  padding: 4px 10px;
-  font-size: 0.85rem;
-}
-
-.botao--perigo {
-  color: var(--perigo);
 }
 
 .texto-suave {
@@ -1308,37 +1224,8 @@ button:disabled {
   font-size: 1.05rem;
 }
 
-.recursos-grade {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 10px;
-  margin: 0 0 12px;
-}
-
-.recurso-campo {
-  display: grid;
-  gap: 2px;
-  font-size: 0.8rem;
-}
-
-.recurso-campo input,
-.recurso-campo select {
-  padding: 4px 8px;
-}
-
-.estrelas-reset {
-  display: inline-flex;
-  gap: 2px;
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.estrela {
-  color: var(--texto-suave);
-}
-
-.estrela--acesa {
-  color: var(--sol-300);
+.registrar-reset {
+  margin-top: var(--espaco-3);
 }
 
 .recursos-maximos {
@@ -1437,21 +1324,6 @@ button:disabled {
   min-width: 120px;
 }
 
-.bonus-novo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
-.bonus-novo select {
-  max-width: 170px;
-}
-
-.bonus-novo input {
-  padding: 4px 8px;
-}
-
 /* Energia, caminhos, maestrias e perícias (F2R.9, spec 5.9 e 5.12) */
 .bloco-energia {
   margin: 0 0 18px;
@@ -1520,12 +1392,6 @@ button:disabled {
 
 .campo--checkbox input {
   width: auto;
-}
-
-.maestria-card textarea,
-.pericia-card textarea {
-  width: 100%;
-  font: inherit;
 }
 
 .texto-antigo {
@@ -1752,84 +1618,6 @@ button:disabled {
   margin-top: 8px;
 }
 
-/* ---------- chat da mesa (F9.1) ---------- */
-
-.aba-chat {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.chat-mensagens {
-  list-style: none;
-  margin: 0;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 50vh;
-  overflow-y: auto;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-}
-
-.chat-msg {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--neutro-fraco);
-}
-
-.chat-msg--propria {
-  background: var(--info-fraco);
-}
-
-.chat-msg__de {
-  font-weight: 600;
-  font-size: 0.85em;
-}
-
-.chat-msg__hora {
-  margin-left: auto;
-  font-size: 0.75em;
-  opacity: 0.6;
-}
-
-.chat-form {
-  display: flex;
-  gap: 8px;
-}
-
-.chat-form input {
-  flex: 1;
-}
-
-.chat-push {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--borda);
-  font-size: 0.9em;
-}
-
-/* F9.3 — contador de não lidas na aba Chat */
-.chat-nao-lidas {
-  display: inline-block;
-  min-width: 1.2em;
-  margin-left: 6px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--perigo);
-  color: var(--noite-950);
-  font-size: 0.75em;
-  font-weight: 700;
-  line-height: 1.5;
-  text-align: center;
-  vertical-align: middle;
-}
-
 /* ============================================================
    F11.3 — toque e layout para celular
    Alvo de toque de 48×48 (spec F11.3) e navegação usável em
@@ -1842,10 +1630,6 @@ button:disabled {
 @media (pointer: coarse) {
   button {
     min-height: 48px;
-  }
-
-  .botao--pequeno {
-    min-height: 44px;
   }
 
   input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
@@ -1988,22 +1772,6 @@ body {
 
 .ajuda-aba__texto p {
   margin: 0 0 8px;
-}
-
-/* ---------- editor markdown unificado (F11.3 backlog) ---------- */
-
-.editor-md__barra {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.editor-md__visualizacao {
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  padding: 12px 14px;
-  background: var(--fundo-elevado);
-  min-height: 80px;
 }
 
 /* ---------- cola de comandos markdown (F11.3 backlog) ---------- */

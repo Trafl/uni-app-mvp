@@ -480,6 +480,20 @@
   "functions": {
     "validar-upload-imagem": {
       "verify_jwt": false
+    },
+    // Quem chama é o agendador do banco, sem pessoa logada: a função confere a chave dele (F18.2).
+    "notify-lembrete": {
+      "verify_jwt": false
+    },
+    // Declaradas para a integração do GitHub publicar no merge: ela só leva as desta lista.
+    "notify-chat": {
+      "verify_jwt": true
+    },
+    "notify-sessao": {
+      "verify_jwt": true
+    },
+    "notify-familiar": {
+      "verify_jwt": true
     }
   },
 

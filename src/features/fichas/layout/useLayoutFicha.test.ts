@@ -13,7 +13,7 @@ describe('aplicarCarregado', () => {
     const estado = aplicarCarregado(novo(), {
       resumo: [{ id: 'energia', ordem: 0, tamanho: 'L', recolhido: true }],
     });
-    expect(ids(estado.layout.resumo)).toEqual(['energia', 'recursos', 'atributos', 'passivos', 'bonus']);
+    expect(ids(estado.layout.resumo)).toEqual(['energia', 'recursos', 'passivos', 'bonus', 'atributos']);
     expect(estado.layout.resumo[0]).toMatchObject({ tamanho: 'L', recolhido: true });
     expect(abasAlteradas(estado)).toEqual([]);
   });
@@ -21,7 +21,7 @@ describe('aplicarCarregado', () => {
   it('null volta a aba ao padrão', () => {
     let estado = aplicarCarregado(novo(), { resumo: [{ id: 'energia', ordem: 0, tamanho: 'L', recolhido: false }] });
     estado = aplicarCarregado(estado, { resumo: null });
-    expect(ids(estado.layout.resumo)).toEqual(['recursos', 'atributos', 'passivos', 'bonus', 'energia']);
+    expect(ids(estado.layout.resumo)).toEqual(['recursos', 'passivos', 'bonus', 'atributos', 'energia']);
   });
 
   it('mantém mudança local ainda não gravada, que passa a ser gravada', () => {

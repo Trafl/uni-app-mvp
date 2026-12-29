@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { cadastrarJogador } from './usuariosAutorizados';
+import { ContasCadastradas } from './ContasCadastradas';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
-import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } from '../../shared/espacoStorage';
 import { buscarPendenciasAbertas, decidirPendenciaItens, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
 import { AbaFichasMestre } from '../fichas/AbaFichasMestre';
 import { OuvinteChat } from '../chat/OuvinteChat';
@@ -14,7 +14,14 @@ import { EstadoCarregando } from '../../ui/Estado';
 
 // Destinos fora de Fichas > PCs carregam sob demanda (aba inativa não monta; UI.10).
 const AbaNpcsMestre = lazy(() => import('../fichas/AbaNpcsMestre').then((m) => ({ default: m.AbaNpcsMestre })));
+const AbaFamiliaresMestre = lazy(() =>
+  import('../fichas/AbaFamiliaresMestre').then((m) => ({ default: m.AbaFamiliaresMestre })),
+);
 const AbaArmazemMestre = lazy(() => import('../itens/AbaArmazemMestre').then((m) => ({ default: m.AbaArmazemMestre })));
+const AbaFaccoes = lazy(() => import('../faccoes/AbaFaccoes').then((m) => ({ default: m.AbaFaccoes })));
+const AbaBiblioteca = lazy(() =>
+  import('../imagens/AbaBiblioteca').then((m) => ({ default: m.AbaBiblioteca })),
+);
 const AbaLoreMestre = lazy(() => import('../lore/AbaLoreMestre').then((m) => ({ default: m.AbaLoreMestre })));
 const AbaGuiaMestre = lazy(() => import('../guia/AbaGuiaMestre').then((m) => ({ default: m.AbaGuiaMestre })));
 const AbaSistema = lazy(() => import('../sistema/AbaSistema').then((m) => ({ default: m.AbaSistema })));
@@ -26,16 +33,19 @@ const GUIA_POR_DESTINO: Record<DestinoMestre, ChaveGuiaAba> = {
   chat: 'chat',
   guia: 'guia',
   armazem: 'armazem',
+  faccoes: 'faccoes',
+  biblioteca: 'biblioteca',
   sistema: 'sistema',
 } as const satisfies Record<DestinoMestre, ChaveGuiaAba>;
 
 // Sub-abas de Fichas (spec de interface 4.1: "Fichas, com NPCs dentro").
 // O cadastro de jogadores também fica aqui (decisão do dono, 19/12/2026).
-type SubAbaFichas = 'fichas-pcs' | 'fichas-npcs' | 'fichas-jogadores';
+type SubAbaFichas = 'fichas-pcs' | 'fichas-npcs' | 'fichas-familiares' | 'fichas-jogadores';
 
 const GUIA_POR_SUBABA: Record<SubAbaFichas, ChaveGuiaAba> = {
   'fichas-pcs': 'fichas',
   'fichas-npcs': 'npcs',
+  'fichas-familiares': 'familiares',
   'fichas-jogadores': 'jogadores',
 };
 
@@ -51,7 +61,7 @@ type Props = {
 export function TelaCadastroJogadores({
   email,
   destinoAtual,
-  onNavegar: _onNavegar,
+  onNavegar,
   onSair,
   onAbrirImagens,
   imagemSelecionada,
@@ -60,7 +70,7 @@ export function TelaCadastroJogadores({
   const [cadastrando, setCadastrando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
-  const [espacoUsado, setEspacoUsado] = useState<number | null>(null);
+  const [cadastros, setCadastros] = useState(0);
   const [pendencias, setPendencias] = useState<PendenciaMestre[]>([]);
   const [subAbaFichas, setSubAbaFichas] = useState<SubAbaFichas>('fichas-pcs');
 
@@ -85,13 +95,6 @@ export function TelaCadastroJogadores({
 
   useEffect(() => {
     let ativo = true;
-    buscarEspacoUsadoStorage()
-      .then((bytes) => {
-        if (ativo) setEspacoUsado(bytes);
-      })
-      .catch(() => {
-        if (ativo) setEspacoUsado(null);
-      });
     buscarPendenciasAbertas()
       .then((lista) => {
         if (ativo) setPendencias(lista);
@@ -112,6 +115,7 @@ export function TelaCadastroJogadores({
     try {
       const emailCadastrado = await cadastrarJogador(emailCampo);
       setEmailCampo('');
+      setCadastros((total) => total + 1);
       setSucesso(`${emailCadastrado} cadastrado como jogador. A pessoa já pode entrar com essa conta Google.`);
     } catch (falha: unknown) {
       setErro(falha instanceof Error ? falha.message : String(falha));
@@ -123,15 +127,19 @@ export function TelaCadastroJogadores({
   function renderConteudo() {
     switch (destinoAtual) {
       case 'chat':
-        return <AbaChat email={email} />;
+        return <AbaChat email={email} papel="mestre" />;
       case 'sistema':
-        return <AbaSistema papel="mestre" onSair={onSair} />;
+        return <AbaSistema email={email} papel="mestre" onSair={onSair} />;
       case 'lore':
         return <AbaLoreMestre email={email} />;
       case 'guia':
         return <AbaGuiaMestre email={email} />;
       case 'armazem':
         return <AbaArmazemMestre email={email} />;
+      case 'faccoes':
+        return <AbaFaccoes papel="mestre" email={email} />;
+      case 'biblioteca':
+        return <AbaBiblioteca papel="mestre" email={email} />;
       case 'fichas':
       default:
         return (
@@ -142,24 +150,6 @@ export function TelaCadastroJogadores({
                 <p>Esta imagem ainda não está vinculada a um conteúdo.</p>
                 <ImagemSelecionadaPreview imagem={imagemSelecionada} />
                 <button type="button" onClick={onAbrirImagens}>Escolher outra imagem</button>
-              </section>
-            )}
-            {espacoUsado !== null && (
-              <section className="espaco-storage" aria-label="Espaço usado do armazenamento">
-                <p className="espaco-storage__rotulo">{formatarEspacoUsado(espacoUsado)}</p>
-                <div
-                  className="espaco-storage__barra"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={LIMITE_STORAGE_BYTES}
-                  aria-valuenow={espacoUsado}
-                  aria-label="Espaço usado do armazenamento"
-                >
-                  <div
-                    className="espaco-storage__preenchimento"
-                    style={{ width: `${Math.min(100, (espacoUsado / LIMITE_STORAGE_BYTES) * 100)}%` }}
-                  />
-                </div>
               </section>
             )}
             {pendencias.length > 0 && (
@@ -225,31 +215,43 @@ export function TelaCadastroJogadores({
       ),
     },
     {
+      id: 'fichas-familiares',
+      rotulo: 'Familiares',
+      conteudo: (
+        <Suspense fallback={<EstadoCarregando mensagem="Carregando..." />}>
+          <AbaFamiliaresMestre email={email} />
+        </Suspense>
+      ),
+    },
+    {
       id: 'fichas-jogadores',
       // "Contas": cadastro dos e-mails dos jogadores (não confundir com a aba PCs).
       rotulo: 'Contas',
       conteudo: (
-        <section className="cadastro-jogadores">
-          <p>Informe o e-mail usado na conta Google. O papel será Jogador.</p>
-          <form onSubmit={handleCadastrar}>
-            <label className="campo" htmlFor="email-jogador">
-              <span>E-mail do jogador</span>
-              <input
-                id="email-jogador"
-                type="email"
-                autoComplete="email"
-                required
-                value={emailCampo}
-                onChange={(evento) => setEmailCampo(evento.target.value)}
-              />
-            </label>
-            <button className="botao--primario" type="submit" disabled={cadastrando}>
-              {cadastrando ? 'Cadastrando...' : 'Cadastrar jogador'}
-            </button>
-            {erro && <p role="alert">{erro}</p>}
-            {sucesso && <p role="status">{sucesso}</p>}
-          </form>
-        </section>
+        <>
+          <section className="cadastro-jogadores">
+            <p>Informe o e-mail usado na conta Google. O papel será Jogador.</p>
+            <form onSubmit={handleCadastrar}>
+              <label className="campo" htmlFor="email-jogador">
+                <span>E-mail do jogador</span>
+                <input
+                  id="email-jogador"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={emailCampo}
+                  onChange={(evento) => setEmailCampo(evento.target.value)}
+                />
+              </label>
+              <button className="botao--primario" type="submit" disabled={cadastrando}>
+                {cadastrando ? 'Cadastrando...' : 'Cadastrar jogador'}
+              </button>
+              {erro && <p role="alert">{erro}</p>}
+              {sucesso && <p role="status">{sucesso}</p>}
+            </form>
+          </section>
+          <ContasCadastradas recarga={cadastros} />
+        </>
       ),
     },
   ];
@@ -259,7 +261,12 @@ export function TelaCadastroJogadores({
 
   return (
     <>
-      <OuvinteChat email={email} />
+      <OuvinteChat
+        email={email}
+        papel="mestre"
+        chatNaTela={destinoAtual === 'chat'}
+        onAbrirChat={() => onNavegar('chat')}
+      />
       <div className="ajuda-aba__topo">
         <BotaoAjudaAba guia={guiaAtual ?? 'fichas'} />
       </div>

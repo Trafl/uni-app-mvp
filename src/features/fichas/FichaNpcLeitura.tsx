@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { formatarInteiro } from './calculo';
@@ -17,15 +17,31 @@ import {
 } from './npcsJogador';
 import { CorAmeacaChip } from './CorAmeaca';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
+import { TotalAtributo } from './OrigensBonus';
 import './Personagens.css';
-import { buscarItensFicha, type ItemFicha } from './AbaItensFicha';
+import { AbaItensFicha, buscarItensFicha, type ItemFicha } from './AbaItensFicha';
 
 type Props = {
   personagem: { id: string; nome: string };
   onVoltar: () => void;
+  rotuloVoltar?: string;
+  /** No lugar do retrato e do nome; aparece antes de a ficha carregar. */
+  cabecalho?: ReactNode;
+  /** Ficha de familiar (spec 5.14): todos os itens, com os desativados, e a galáxia. */
+  completa?: boolean;
+  /** Sobe quando a ficha muda pelo cabeçalho. */
+  recarga?: number;
 };
 
-export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
+export function FichaNpcLeitura({
+  personagem,
+  onVoltar,
+  rotuloVoltar = 'Voltar para a lista',
+  cabecalho,
+  completa = false,
+  recarga,
+}: Props) {
+  const voltarRef = useRef<HTMLButtonElement>(null);
   const [dados, setDados] = useState<FichaNpcLeitura | null>(null);
   const [itens, setItens] = useState<ItemFicha[]>([]);
   const [erro, setErro] = useState<string | null>(null);
@@ -43,19 +59,28 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
     // O RLS só devolve itens de NPC marcados como visíveis (spec 6.7).
     buscarItensFicha(personagem.id)
       .then((lista) => {
-        if (ativo) setItens(lista.filter((item) => item.ativo));
+        if (ativo) setItens(completa ? lista : lista.filter((item) => item.ativo));
       })
       .catch(() => {});
     return () => {
       ativo = false;
     };
-  }, [personagem.id, tentativa]);
+  }, [personagem.id, tentativa, recarga]);
+
+  // A ficha do familiar troca a tela inteira: começa do alto, com o foco na volta.
+  useEffect(() => {
+    if (!cabecalho) return;
+    window.scrollTo({ top: 0 });
+    voltarRef.current?.focus({ preventScroll: true });
+    // Só ao abrir.
+  }, []);
 
   return (
     <section className="aba-fichas ficha-npc-leitura">
-      <button type="button" className="botao--secundario" onClick={onVoltar}>
-        Voltar para a lista
+      <button ref={voltarRef} type="button" className="botao--secundario familiar__voltar" onClick={onVoltar}>
+        {rotuloVoltar}
       </button>
+      {cabecalho}
       {erro && (
         <Estado
           tipo="erro"
@@ -68,15 +93,17 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
       {!dados && !erro && <EstadoCarregando mensagem="Carregando ficha..." />}
       {dados && (
         <>
-          <section className="ficha-resumo ficha-resumo--com-imagem">
-            <ImagemFichaOuPadrao personagemId={personagem.id} papel="retrato" />
-            <div>
-              <h2>Ficha</h2>
-              <h3>
-                {personagem.nome} <CorAmeacaChip alvoId={personagem.id} />
-              </h3>
-            </div>
-          </section>
+          {!cabecalho && (
+            <section className="ficha-resumo ficha-resumo--com-imagem">
+              <ImagemFichaOuPadrao personagemId={personagem.id} papel="retrato" />
+              <div>
+                <h2>Ficha</h2>
+                <h3>
+                  {personagem.nome} <CorAmeacaChip alvoId={personagem.id} nome={personagem.nome} />
+                </h3>
+              </div>
+            </section>
+          )}
 
           {dados.atributos.length > 0 && (
             <section className="editor-atributos ficha-npc-leitura__secao">
@@ -97,6 +124,7 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
                       {atributo.valor}
                       {atributo.dado && <small> {atributo.dado}</small>}
                     </p>
+                    <TotalAtributo atributo={dados.visao?.atributos.find((a) => a.codigo === atributo.codigo)} />
                   </div>
                 ))}
               </div>
@@ -107,14 +135,15 @@ export function FichaNpcLeitura({ personagem, onVoltar }: Props) {
             <>
               <RecursosNpc sistema={dados.sistema} visao={dados.visao} />
               <PassivosNpc visao={dados.visao} />
-              <EnergiaNpc sistema={dados.sistema} caminhos={dados.caminhos} />
+              <EnergiaNpc sistema={dados.sistema} visao={dados.visao} caminhos={dados.caminhos} comGalaxia={completa} />
               <BonusNpc bonus={dados.bonus} />
             </>
           )}
           <MaestriasNpc maestrias={dados.maestrias} />
           <PericiasNpc pericias={dados.pericias} />
 
-          {itens.length > 0 && (
+          {completa && itens.length > 0 && <AbaItensFicha personagemId={personagem.id} />}
+          {!completa && itens.length > 0 && (
             <section className="ficha-npc-leitura__secao">
               <h2>Itens</h2>
               <ul className="aba-itens__lista">

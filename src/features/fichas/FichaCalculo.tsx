@@ -104,7 +104,7 @@ export function FichaCalculo({ personagemId }: Props) {
         personagemId={personagemId}
         atributos={dados.atributos}
         passivos={visao.passivos}
-        comEquipamento={visao.atributos}
+        totais={visao.atributos}
         onSalvo={(atributos) => setDados((atual) => (atual ? { ...atual, atributos } : atual))}
       />
       <BlocoPassivos
@@ -116,6 +116,7 @@ export function FichaCalculo({ personagemId }: Props) {
       <BlocoEnergia
         personagemId={personagemId}
         sistema={dados.sistema}
+        energia={visao.energia}
         onSalvo={mesclarSistema}
       />
       <EditorCaminhos personagemId={personagemId} />

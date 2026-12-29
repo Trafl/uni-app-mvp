@@ -6,6 +6,9 @@ import './ui/tokens.css';
 import './ui/eras.css';
 import './app.css';
 import './ui/base.css';
+import './ui/Moldura.css';
+import './ui/Botao.css';
+import './ui/Campo.css';
 
 // Página de amostra da interface (UI.2 e UI.3), em /amostra: só no modo de desenvolvimento
 // e no build do E2E (`vite build --mode e2e`). No build de produção a condição é falsa e o

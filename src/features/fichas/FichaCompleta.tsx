@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CabecalhoFicha } from './CabecalhoFicha';
 import { SubAbasFicha } from './SubAbasFicha';
 import { GradePainel } from './GradePainel';
@@ -8,14 +8,27 @@ import { ResumoAmeaca } from './ResumoAmeaca';
 import { CitadoEm } from '../links/CitadoEm';
 import { EditorSecoes } from './EditorSecoes';
 import { EditorImagensFicha } from './EditorImagensFicha';
-import { type SubAbaId, obterPainelsComLayout } from './widgets/registro';
-import { criarTravaAutomatica, type Tamanho } from './layoutFicha';
+import { AbaFamiliares } from './AbaFamiliares';
+import { DivisaoLeitura, DivisaoStatus } from './DivisaoStatus';
+import { FichaFamiliarLeitura } from './FichaFamiliarLeitura';
+import { VinculoFicha } from './VinculoFicha';
+import type { Familiar, VinculosDaFicha } from './familiares';
+import { useMaximosDivisao } from './useMaximosDivisao';
+import { useVinculosFicha } from './useVinculosFicha';
+import { type AbaFichaId, type SubAbaId, obterPainelsComLayout } from './widgets/registro';
+import { criarTravaAutomatica, temArranjoPadrao, type Tamanho } from './layoutFicha';
 import { useLayoutFicha } from './layout/useLayoutFicha';
 import { sincronizadorLayout } from './layout/armazemLayout';
 import type { Papel } from '../auth/papel';
 import type { PainelProps } from './widgets/registro';
 import { Gaveta } from '../../ui/Gaveta';
+import { BotaoCalculos, GavetaCalculos } from './Calculos';
 import './FichaCompleta.css';
+
+// Só o mestre abre: o jogador não baixa.
+const FaccoesDoConteudo = lazy(() =>
+  import('../faccoes/FaccoesDoConteudo').then((m) => ({ default: m.FaccoesDoConteudo })),
+);
 
 type Props = {
   personagem: { id: string; nome: string };
@@ -26,12 +39,32 @@ type Props = {
   subtitulo?: string;
   /** Ações do mestre sobre a ficha (marcar morte do PC, apagar NPC). */
   acoes?: ReactNode;
-  /** PC de referência da cor de ameaça (spec 5.8); escolhido fora da ficha. */
+  /** PC de referência do nível de ameaça (spec 5.8); escolhido fora da ficha. */
   referenciaAmeacaId?: string;
+  /** PC arquivado: marca de morto no cabeçalho (F17.1). */
+  morto?: boolean;
+  /** Ficha aberta a partir da de quem o familiar está ligado: volta para ela. */
+  onVoltarAoDono?: () => void;
+  /** Sobe a cada pedido de abrir a sub-aba Familiares, vindo do aviso (F17.10). */
+  pedidoFamiliares?: number;
+};
+
+type PropsPrincipal = Props & {
+  vinculos: VinculosDaFicha;
+  recarregarVinculos: () => void;
+  abaInicial: AbaFichaId;
+  /** Familiar cuja ficha acabou de fechar. */
+  focarFamiliar?: string;
+  onAbrirFamiliar: (familiar: Familiar) => void;
 };
 
 // Dica do cadeado: aparece na primeira vez que o layout é liberado (spec 5.3).
 const CHAVE_DICA_CADEADO = 'unipolaris:dica-cadeado-vista';
+
+// Altura aproximada da faixa compacta: no celular ela não tem o ajuste rápido.
+function alturaFaixa(): number {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 768px)').matches ? 112 : 60;
+}
 
 function dicaCadeadoJaVista(): boolean {
   try {
@@ -49,7 +82,77 @@ function marcarDicaCadeadoVista() {
   }
 }
 
-export function FichaCompleta({
+// A ficha e, no lugar dela, a de um familiar aberto pela aba Familiares (spec
+// 5.14): o mestre edita, o jogador lê. Um familiar pode ter os próprios.
+export function FichaCompleta(props: Props) {
+  const { personagem, papel, morto, pedidoFamiliares } = props;
+  const { familiares, ligadoA, recarregar } = useVinculosFicha(personagem.id);
+  const [aberto, setAberto] = useState<Familiar | null>(null);
+  const [ultimoAberto, setUltimoAberto] = useState<string>();
+  const voltarRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!aberto) return;
+    window.scrollTo({ top: 0 });
+    voltarRef.current?.focus({ preventScroll: true });
+  }, [aberto]);
+
+  // O aviso pode falar de um vínculo que a ficha aberta ainda não conhece.
+  useEffect(() => {
+    if (!pedidoFamiliares) return;
+    setAberto(null);
+    recarregar();
+  }, [pedidoFamiliares]);
+
+  function voltar() {
+    setAberto(null);
+    recarregar();
+  }
+
+  if (aberto && papel !== 'mestre') {
+    return (
+      <FichaFamiliarLeitura
+        familiar={aberto}
+        dono={{ nome: personagem.nome, vivo: !morto }}
+        onVoltar={voltar}
+      />
+    );
+  }
+  if (aberto) {
+    return (
+      <>
+        <button ref={voltarRef} type="button" className="botao--secundario familiar__voltar" onClick={voltar}>
+          Voltar para {personagem.nome}
+        </button>
+        <FichaCompleta
+          key={aberto.id}
+          personagem={{ id: aberto.id, nome: aberto.nome }}
+          tipoPersonagem={aberto.tipo}
+          papel={papel}
+          email={props.email}
+          referenciaAmeacaId={props.referenciaAmeacaId}
+          morto={!aberto.ativo}
+          onVoltarAoDono={voltar}
+        />
+      </>
+    );
+  }
+  return (
+    <FichaPrincipal
+      {...props}
+      vinculos={{ familiares, ligadoA }}
+      recarregarVinculos={recarregar}
+      abaInicial={ultimoAberto ? 'familiares' : 'resumo'}
+      focarFamiliar={ultimoAberto}
+      onAbrirFamiliar={(familiar) => {
+        setUltimoAberto(familiar.id);
+        setAberto(familiar);
+      }}
+    />
+  );
+}
+
+function FichaPrincipal({
   personagem,
   tipoPersonagem,
   papel,
@@ -57,8 +160,26 @@ export function FichaCompleta({
   subtitulo,
   acoes,
   referenciaAmeacaId,
-}: Props) {
-  const [subAbaAtiva, setSubAbaAtiva] = useState<SubAbaId>('resumo');
+  morto,
+  onVoltarAoDono,
+  pedidoFamiliares,
+  vinculos,
+  recarregarVinculos,
+  abaInicial,
+  focarFamiliar,
+  onAbrirFamiliar,
+}: PropsPrincipal) {
+  const [abaEscolhida, setSubAbaAtiva] = useState<AbaFichaId>(abaInicial);
+  useEffect(() => {
+    if (pedidoFamiliares) setSubAbaAtiva('familiares');
+  }, [pedidoFamiliares]);
+  const { familiares, ligadoA } = vinculos;
+  const temFamiliares = familiares.length > 0;
+  // Sem o último familiar, a aba some e a ficha volta ao Resumo.
+  const abaAtiva: AbaFichaId = abaEscolhida === 'familiares' && !temFamiliares ? 'resumo' : abaEscolhida;
+  // Familiares não tem painéis nem layout; o resto da ficha não a conhece.
+  const naAbaFamiliares = abaAtiva === 'familiares';
+  const subAbaAtiva: SubAbaId = abaAtiva === 'familiares' ? 'resumo' : abaAtiva;
   const [layoutLiberado, setLayoutLiberado] = useState(false);
   // Layout por usuário, ficha e sub-aba (UI.6): grava em preferencias_layout ao travar.
   const {
@@ -70,6 +191,9 @@ export function FichaCompleta({
   const [recarga, setRecarga] = useState(0);
   // Pop-up "Imagens da ficha", aberto pelo botão ao lado do nome.
   const [imagensAbertas, setImagensAbertas] = useState(false);
+  // Gaveta "Cálculos" (F17.7), só do mestre: fica aberta enquanto ele edita.
+  const [calculosAbertos, setCalculosAbertos] = useState(false);
+  const fecharCalculos = useCallback(() => setCalculosAbertos(false), []);
   const [mostrarDica, setMostrarDica] = useState(false);
   const fichaRef = useRef<HTMLDivElement>(null);
   const cabecalhoRef = useRef<HTMLDivElement>(null);
@@ -78,13 +202,11 @@ export function FichaCompleta({
   // Página rolada além do cabeçalho: no celular ele vira uma faixa compacta (spec 5.1).
   const [cabecalhoCompacto, setCabecalhoCompacto] = useState(false);
 
-  // Altura do cabeçalho como aparece na tela (cheio ou compacto).
-  // No celular o cabeçalho cheio rola com a página (só a faixa compacta fica
-  // fixa), então nesse caso a barra de sub-abas gruda no topo.
+  // Altura do cabeçalho fixo. O cheio rola com a página e só a faixa compacta
+  // gruda; antes dela, a barra de sub-abas gruda no topo.
   function alturaCabecalhoVisivel(): number {
     const bloco = cabecalhoRef.current;
-    const celular = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
-    if (celular && !bloco?.classList.contains('ficha-completa__cabecalho--compacto')) return 0;
+    if (!bloco?.classList.contains('ficha-completa__cabecalho--compacto')) return 0;
     const cabecalho = bloco?.firstElementChild;
     return cabecalho instanceof HTMLElement ? cabecalho.offsetHeight : 0;
   }
@@ -92,7 +214,7 @@ export function FichaCompleta({
   // Ao trocar de sub-aba com a barra já grudada, a aba nova começa logo abaixo
   // dela; sem isso a página fica no meio (ou depois) do conteúdo novo.
   const handleMudarSubAba = useCallback((id: string) => {
-    setSubAbaAtiva(id as SubAbaId);
+    setSubAbaAtiva(id as AbaFichaId);
     const bloco = subAbasRef.current;
     if (!bloco) return;
     const inicio = bloco.getBoundingClientRect().top + window.scrollY - alturaCabecalhoVisivel();
@@ -125,16 +247,29 @@ export function FichaCompleta({
     atualizar();
     observador.observe(bloco);
     return () => observador.disconnect();
+    // Ao trocar de modo, mede de novo antes de pintar: a barra de sub-abas já
+    // nasce logo abaixo da faixa.
+  }, [cabecalhoCompacto]);
+
+  // Abre do alto: com a rolagem da lista ou da aba anterior, a ficha começaria
+  // já na faixa compacta, sem o retrato, a facção e o poder total.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0 });
   }, []);
 
-  // O marcador fica logo abaixo do cabeçalho: saiu da tela por cima, o
-  // cabeçalho cheio já saiu inteiro e a faixa compacta entra sem deixar vão.
+  // O marcador fica logo abaixo do cabeçalho: quando ele chega à altura da
+  // faixa, ela cobre o fim do cabeçalho cheio, sem vão e sem empurrar as abas.
+  // Para baixo a área não tem fim: em janela baixa o marcador começa fora da
+  // tela, e um salto de rolagem o levaria de "fora embaixo" a "fora em cima" sem
+  // o observador avisar.
   useLayoutEffect(() => {
     const marcador = marcadorRef.current;
     if (!marcador || typeof IntersectionObserver === 'undefined') return;
-    const observador = new IntersectionObserver(([entrada]) => {
-      setCabecalhoCompacto(!entrada.isIntersecting && entrada.boundingClientRect.top < 0);
-    });
+    const altura = alturaFaixa();
+    const observador = new IntersectionObserver((entradas) => {
+      // Com a página ocupada pode vir mais de uma: vale a última.
+      setCabecalhoCompacto(!entradas[entradas.length - 1].isIntersecting);
+    }, { rootMargin: `-${altura}px 0px 1000000px 0px` });
     observador.observe(marcador);
     return () => observador.disconnect();
   }, []);
@@ -143,6 +278,8 @@ export function FichaCompleta({
   const handleRecarregar = useCallback(() => {
     setRecarga((v) => v + 1);
   }, []);
+
+  useMaximosDivisao({ personagemId: personagem.id, papel, vinculos, recarga, onMudou: handleRecarregar });
 
   // Cadeado: começa travado (inclusive ao recarregar) e volta a travar após
   // 5 minutos sem interação no modo liberado.
@@ -209,6 +346,7 @@ export function FichaCompleta({
     props: {
       personagemId: personagem.id,
       tipoPersonagem,
+      familiar: ligadoA !== null,
       papel,
       email,
       onRecarregar: handleRecarregar,
@@ -234,6 +372,32 @@ export function FichaCompleta({
           onRecarregar={handleRecarregar}
           recarga={recarga}
           onEditarImagens={() => setImagensAbertas(true)}
+          calculos={
+            papel === 'mestre' && (
+              <BotaoCalculos aberta={calculosAbertos} onAlternar={() => setCalculosAbertos((aberta) => !aberta)} />
+            )
+          }
+          morto={morto}
+          poder={
+            <ResumoAmeaca
+              personagemId={personagem.id}
+              nome={personagem.nome}
+              referenciaId={referenciaAmeacaId}
+              // O jogador só abre esta ficha no próprio PC.
+              ocultarNivel={papel !== 'mestre' && tipoPersonagem === 'PC'}
+              recarga={recarga}
+            />
+          }
+          vinculo={
+            ligadoA && (
+              <VinculoFicha
+                dono={ligadoA.nome}
+                afinidade={ligadoA.afinidade}
+                nota={ligadoA.nota}
+                onVoltar={onVoltarAoDono}
+              />
+            )
+          }
         />
       </div>
       <div className="ficha-completa__marcador" ref={marcadorRef} aria-hidden="true" />
@@ -244,11 +408,21 @@ export function FichaCompleta({
         <div className="ficha-completa__topo">
           {subtitulo && <p className="ficha-subtitulo">{subtitulo}</p>}
           {acoes}
-          <ResumoAmeaca
-            key={`ameaca-${recarga}`}
-            personagemId={personagem.id}
-            referenciaId={referenciaAmeacaId}
-          />
+          {ligadoA &&
+            (papel === 'mestre' ? (
+              <DivisaoStatus
+                key={ligadoA.id}
+                familiar={personagem}
+                dono={ligadoA}
+                divisao={ligadoA.divisao}
+                onMudou={() => {
+                  recarregarVinculos();
+                  handleRecarregar();
+                }}
+              />
+            ) : (
+              <DivisaoLeitura familiar={personagem.nome} dono={ligadoA.nome} divisao={ligadoA.divisao} />
+            ))}
         </div>
 
         <Gaveta
@@ -273,15 +447,28 @@ export function FichaCompleta({
           )}
         </Gaveta>
 
+        {papel === 'mestre' && (
+          <GavetaCalculos
+            aberta={calculosAbertos}
+            onFechar={fecharCalculos}
+            personagemId={personagem.id}
+            referenciaAmeacaId={referenciaAmeacaId}
+            recarga={recarga}
+            nome={personagem.nome}
+            vinculos={vinculos}
+          />
+        )}
+
         {/* Sub-abas + Grade de painéis */}
         <div ref={subAbasRef}>
           <SubAbasFicha
-            subAbaAtiva={subAbaAtiva}
+            subAbaAtiva={abaAtiva}
+            temFamiliares={temFamiliares}
             onMudarSubAba={handleMudarSubAba}
-            onExpandirTudo={handleExpandirTudo}
-            onRecolherTudo={handleRecolherTudo}
+            onExpandirTudo={naAbaFamiliares ? undefined : handleExpandirTudo}
+            onRecolherTudo={naAbaFamiliares ? undefined : handleRecolherTudo}
             temLayoutLiberado={layoutLiberado}
-            onToggleLayout={handleToggleLayout}
+            onToggleLayout={naAbaFamiliares ? undefined : handleToggleLayout}
           >
             {mostrarDica && (
               <div className="ficha-completa__dica-cadeado" role="note">
@@ -302,15 +489,35 @@ export function FichaCompleta({
                 </button>
               </div>
             )}
-            <GradePainel
-              painis={painisRender}
-              layoutLiberado={layoutLiberado}
-              onMover={handleMover}
-              onRedimensionar={handleRedimensionar}
-              onDefinirRecolhido={handleDefinirRecolhido}
-              onRestaurarPadrao={handleRestaurarPadrao}
-              onConcluir={travar}
-            />
+            {naAbaFamiliares ? (
+              <AbaFamiliares
+                donoId={personagem.id}
+                donoNome={personagem.nome}
+                recarga={recarga}
+                familiares={familiares}
+                papel={papel}
+                donoVivo={!morto}
+                focarId={focarFamiliar}
+                onAbrir={onAbrirFamiliar}
+                onMudou={recarregarVinculos}
+              />
+            ) : (
+              <GradePainel
+                painis={painisRender}
+                layoutLiberado={layoutLiberado}
+                // Com o cadeado aberto valem os tamanhos reais, que são os que se arrastam e se mudam.
+                arranjo={
+                  !layoutLiberado && subAbaAtiva === 'resumo' && temArranjoPadrao(subAbaAtiva, layoutEstado[subAbaAtiva])
+                    ? 'resumo'
+                    : undefined
+                }
+                onMover={handleMover}
+                onRedimensionar={handleRedimensionar}
+                onDefinirRecolhido={handleDefinirRecolhido}
+                onRestaurarPadrao={handleRestaurarPadrao}
+                onConcluir={travar}
+              />
+            )}
           </SubAbasFicha>
         </div>
 
@@ -323,6 +530,12 @@ export function FichaCompleta({
               <CitadoEm personagemId={personagem.id} />
             )}
           </div>
+        )}
+
+        {papel === 'mestre' && !naAbaFamiliares && subAbaAtiva === 'resumo' && (
+          <Suspense fallback={null}>
+            <FaccoesDoConteudo tipo="personagem" id={personagem.id} />
+          </Suspense>
         )}
 
         {/* Liberação da ficha: a do NPC no fim, depois das sub-abas (pedido do

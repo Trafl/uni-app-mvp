@@ -9,8 +9,20 @@ export { Secao, SubSecao, DivisorSecao, type PropsSecao, type VarianteSecao, typ
 // Gaveta
 export { Gaveta, useGaveta, type PropsGaveta, type LadoGaveta, type TamanhoGaveta } from './Gaveta';
 
+// DialogoConfirmacao
+export { DialogoConfirmacao, type PropsDialogoConfirmacao, type SaidaDialogo } from './DialogoConfirmacao';
+
+// Chave
+export { Chave, type PropsChave } from './Chave';
+
+// SeletorPersonagem
+export { SeletorPersonagem, type PropsSeletorPersonagem, type OpcaoPersonagem } from './SeletorPersonagem';
+
 // MenuAcoes
 export { MenuAcoes, type PropsMenuAcoes, type GrupoMenuAcoes, type ItemMenuAcoes } from './MenuAcoes';
+
+// Parcela
+export { Parcela, Parcelas, type PropsParcela, type OrigemParcela } from './Parcela';
 
 // Estado
 export {

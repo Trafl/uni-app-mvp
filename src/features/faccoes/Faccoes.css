@@ -1,0 +1,253 @@
+/* Facções (F20.1), do modelo aprovado design/modelos/faccoes.html. A cor da facção fica no
+   emblema, no fio da esquerda e na marca; o texto continua na cor do app. */
+.faccoes,
+.faccao-conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--espaco-4);
+}
+
+.faccoes__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.faccoes__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.faccoes__voltar {
+  justify-self: start;
+}
+
+.ficha-item.faccao-linha {
+  border-left: 4px solid var(--cor-faccao);
+}
+
+/* ---------- emblema ---------- */
+
+.faccao-emblema {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--cor-faccao);
+  border-radius: var(--raio-pequeno);
+  background: var(--campo-fundo);
+}
+
+.faccao-emblema--grande {
+  width: 80px;
+  height: 80px;
+}
+
+.faccao-emblema img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.faccao-emblema .faccao-emblema__pixel {
+  image-rendering: pixelated;
+}
+
+.faccao-emblema .icone-pixel {
+  --c-contorno: var(--noite-950);
+  --c-base: var(--cor-faccao);
+  --c-sombra: color-mix(in srgb, var(--cor-faccao) 62%, var(--noite-950));
+  --c-luz: color-mix(in srgb, var(--cor-faccao) 45%, white);
+}
+
+.faccao-marca {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--cor-faccao);
+}
+
+/* ---------- facção aberta ---------- */
+
+.faccao-aberta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding-left: var(--espaco-3);
+  border-left: 4px solid var(--cor-faccao);
+}
+
+.faccao-aberta__nome {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* O foco vem do app, para o leitor de tela; não é um controle. */
+.faccao-aberta__nome:focus {
+  outline: none;
+}
+
+.faccao-aberta__contagem {
+  margin: 0;
+}
+
+.faccao-aberta__texto,
+.faccao-aberta__acoes {
+  grid-column: 1 / -1;
+}
+
+.faccao-aberta__texto {
+  margin: var(--espaco-2) 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.faccao-aberta__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+
+.faccao-documento {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.faccao-membro__acoes {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.faccao-membro__acoes .chave {
+  flex: 1 1 200px;
+  padding: 0;
+}
+
+/* ---------- formulário ---------- */
+
+.faccao-form {
+  display: grid;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-4);
+}
+
+.faccao-form .faccao-form__cor {
+  width: 100%;
+  height: var(--alvo-toque);
+  padding: 4px;
+  cursor: pointer;
+}
+
+.faccao-form__prontas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin-top: 10px;
+}
+
+.faccao-form__pronta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 4px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--campo-fundo);
+  color: var(--texto);
+  font-size: 0.8125rem;
+}
+
+.faccao-form__pronta[aria-pressed='true'],
+.faccao-form__pronta[aria-pressed='true']:hover {
+  border-color: var(--sol-300);
+  box-shadow: inset 0 0 0 1px var(--sol-300);
+}
+
+.dialogo__texto .faccao-form__aviso {
+  margin: var(--espaco-2) 0 0;
+  color: var(--aviso-claro);
+  font-size: 0.8125rem;
+}
+
+.faccao-form__icone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- na Lore e na ficha ---------- */
+
+.faccoes-conteudo {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+  margin: var(--espaco-3) 0;
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+}
+
+.faccoes-conteudo h3,
+.faccoes-conteudo p {
+  margin: 0;
+}
+
+.faccoes-conteudo__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faccoes-conteudo__pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--campo-fundo);
+  font-size: var(--texto-pequeno);
+  overflow-wrap: anywhere;
+}
+
+.faccoes-conteudo__pilula button {
+  width: var(--alvo-toque);
+  min-width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.125rem;
+}
+
+.faccoes-conteudo__novo {
+  display: grid;
+  gap: var(--espaco-3);
+  width: min(100%, 420px);
+}
+
+.faccoes-conteudo__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}

@@ -5,6 +5,17 @@ export const CODIGOS_ATRIBUTO = ['FOR', 'CON', 'DES', 'AGI', 'INT', 'VON', 'PER'
 
 export type CodigoAtributo = (typeof CODIGOS_ATRIBUTO)[number];
 
+export const NOME_ATRIBUTO: Record<CodigoAtributo, string> = {
+  FOR: 'Força',
+  CON: 'Constituição',
+  DES: 'Destreza',
+  AGI: 'Agilidade',
+  INT: 'Inteligência',
+  VON: 'Vontade',
+  PER: 'Percepção',
+  CAR: 'Carisma',
+};
+
 export type AtributoFicha = {
   codigo: CodigoAtributo;
   valor: number;

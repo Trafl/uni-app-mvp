@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../../shared/supabase';
-import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { DescricaoItem } from '../itens/DescricaoItem';
 import { FormularioItem } from '../itens/FormularioItem';
 import { AcoesItemFicha } from '../itens/AcoesItemFicha';
+import { ApagarItemFicha } from '../itens/ApagarItemFicha';
 import { GradeItens } from '../itens/GradeItens';
 import { ImagemItemEditor } from '../itens/ImagemItemEditor';
 import { EfeitosEquipamento } from '../itens/EfeitosEquipamento';
@@ -103,9 +104,7 @@ function ConteudoItem({
           aoMudar={aoMudar ?? (() => {})}
         />
       )}
-      {item.descricao_md.trim() !== '' && (
-        <MarkdownTexto>{item.descricao_md}</MarkdownTexto>
-      )}
+      <DescricaoItem>{item.descricao_md}</DescricaoItem>
     </>
   );
 }
@@ -186,6 +185,7 @@ export function AbaItensFicha({
   podeEditar = false,
   podeTransferir = false,
   podeRetirar = false,
+  podeApagar = false,
   podeAlternarAtivo = false,
   podeMarcarVisivel = false,
   papel,
@@ -193,6 +193,7 @@ export function AbaItensFicha({
   aoMudar,
   mostrarTitulo = true,
   semEquipamentosAtivos = false,
+  icone = 'equipamento',
 }: {
   personagemId: string;
   // Criação e reivindicação (jogador na própria ficha).
@@ -201,6 +202,8 @@ export function AbaItensFicha({
   podeTransferir?: boolean;
   // Retirada para o armazém (só o mestre, spec 6.5).
   podeRetirar?: boolean;
+  // "Apagar" do jogador na própria ficha: o item volta ao armazém (F17.5).
+  podeApagar?: boolean;
   // Ativar/desativar (spec 6.6): dono da ficha ou mestre.
   podeAlternarAtivo?: boolean;
   // Flag "visível ao jogador" por item (spec 6.7): só mestre em NPC.
@@ -214,6 +217,8 @@ export function AbaItensFicha({
   // Verdadeiro na sub-aba Itens da ficha: os equipamentos ativos ficam no
   // painel Equipamentos, logo acima, e não se repetem aqui.
   semEquipamentosAtivos?: boolean;
+  // Na ficha, a armadura; a aba Itens do menu passa "itens", o baú (F16.12).
+  icone?: 'itens' | 'equipamento';
 }) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -318,6 +323,7 @@ export function AbaItensFicha({
         {podeRetirar && (
           <AcoesItemFicha itemId={item.id} modo="retirar" aoConcluir={carregar} />
         )}
+        {podeApagar && <ApagarItemFicha item={item} aoConcluir={carregar} />}
       </>
     );
   }
@@ -326,7 +332,7 @@ export function AbaItensFicha({
     <section className="aba-itens">
       {mostrarTitulo && (
         <h2 className="aba-itens__titulo">
-          <IconePixel nome="itens" tamanho={24} />
+          <IconePixel nome={icone} tamanho={24} />
           Itens
         </h2>
       )}
@@ -374,12 +380,13 @@ export function AbaItensFicha({
           tipo="vazio"
           titulo=""
           tamanho="pequeno"
-          icone={<IconePixel nome="itens" tamanho={48} />}
+          icone={<IconePixel nome={icone} tamanho={48} />}
           mensagem={podeEditar ? 'Nenhum item. Crie um acima ou reivindique pelo ID.' : 'Nenhum item.'}
         />
       ) : (
         <GradeItens
           itens={lista}
+          icone={icone}
           renderizarItem={(item) => (
             <ConteudoItem
               item={item}

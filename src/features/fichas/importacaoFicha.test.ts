@@ -27,16 +27,26 @@ describe('validarFichaImportada', () => {
     expect(r.ficha.nome).toBe('Vigia');
   });
 
+  it('aceita a base de PM e a marca do efeito, só em CON', () => {
+    const com = (alvo: string) => texto({
+      sistema: { classe_tipo: 'magico', pm_base: 600 },
+      itens: [{ nome: 'Anel', categoria: 'equipamento', efeitos: [{ alvo, tipo: 'fixo', valor: 10, conta_recursos: true }] }],
+    });
+    expect(validarFichaImportada(com('CON')).ok).toBe(true);
+    expect(erros(com('FOR'))[0]).toContain('"conta_recursos" só vale com "alvo": "CON"');
+    expect(erros(texto({ sistema: { pm_base: -1 } }))[0]).toContain('pm_base');
+  });
+
   it('aceita ficha completa colada com cerca de código', () => {
     const completo = {
       ...base,
-      sistema: { classe_tipo: 'magico', faccao: 'lunar', nivel: 12, resets: 1, hp_atual: null, categoria_energia: 'C' },
+      sistema: { classe_tipo: 'magico', faccao: 'lunar', raca: 'Humano', nivel: 12, resets: 1, hp_atual: null, categoria_energia: 'C' },
       atributos: { INT: { valor: 340, dado: 'D10', principal: true }, FOR: { valor: -5 } },
       bonus: [{ campo: 'pm', valor: 50, nota: 'Lente' }],
       maestrias: [{ nome: 'Olhar', atributo: 'INT', tipo: 'aprendizado', raridade: 'rara', nivel: 2, pontos: 150 }],
       pericias: [{ nome: 'Navegação', nivel: null, atributo: '' }],
       caminhos: [{ caminho: 'vibracao', nivel_dominio: 2 }],
-      cabecalho: [{ chave: 'Raça', valor: 'Humano' }],
+      cabecalho: [{ chave: 'Idade', valor: '54' }],
       secoes: [{ nome: 'Selos', entradas: [{ titulo: 'Maré', campos: [{ chave: 'Grau', valor: 'II' }] }] }],
       anotacoes: { texto_md: 'Nota' },
       notas_mestre: 'Segredo',
@@ -105,6 +115,15 @@ describe('validarFichaImportada', () => {
         'Chave desconhecida em "sistema": "cor".',
       ]),
     );
+  });
+
+  it('raça: texto de até 40 letras ou null', () => {
+    const msg = 'sistema.raca é texto de até 40 letras, ou null.';
+    for (const raca of [null, '', 'Elfa', 'é'.repeat(40), `  ${'a'.repeat(40)}  `]) {
+      expect(validarFichaImportada(texto({ sistema: { raca } })).ok).toBe(true);
+    }
+    expect(erros(texto({ sistema: { raca: 'a'.repeat(41) } }))).toEqual([msg]);
+    expect(erros(texto({ sistema: { raca: 7 } }))).toEqual([msg]);
   });
 
   it('maestrias: no máximo 5 por atributo e Reset sem pontos', () => {

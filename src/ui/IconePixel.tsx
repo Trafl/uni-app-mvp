@@ -5,7 +5,7 @@ import './pixel.css';
 type Props = {
   nome: NomePixelArte;
   tamanho?: number;
-  familia?: 'sol' | 'lua' | 'vida';
+  familia?: 'sol' | 'lua' | 'vida' | 'pm' | 'osso';
   // Sem título, o ícone é decorativo (aria-hidden). Com título, vira imagem com nome.
   titulo?: string;
 };

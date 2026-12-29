@@ -12,22 +12,38 @@
 .icone-pixel__luz { fill: var(--c-luz); }
 
 .icone-pixel--sol {
-  --c-contorno: #4E2606;
-  --c-base: #F5A623;
-  --c-sombra: #B8560F;
-  --c-luz: #FFE7A8;
+  --c-contorno: var(--sol-contorno);
+  --c-base: var(--sol-500);
+  --c-sombra: var(--sol-700);
+  --c-luz: var(--sol-luz);
 }
 
 .icone-pixel--lua {
-  --c-contorno: #1C1248;
-  --c-base: #8B6CFF;
-  --c-sombra: #5A3FC2;
-  --c-luz: #E6DDFF;
+  --c-contorno: var(--lua-contorno);
+  --c-base: var(--lua-500);
+  --c-sombra: var(--lua-escuro);
+  --c-luz: var(--lua-luz);
 }
 
 .icone-pixel--vida {
-  --c-contorno: #4A0E1E;
-  --c-base: #E5486B;
-  --c-sombra: #A62443;
-  --c-luz: #FFD0DA;
+  --c-contorno: var(--vida-contorno);
+  --c-base: var(--vida);
+  --c-sombra: var(--vida-escuro);
+  --c-luz: var(--vida-espuma);
+}
+
+/* O azul do PM, para não se confundir com o violeta da interface (F16.4). */
+.icone-pixel--pm {
+  --c-contorno: var(--pm-contorno);
+  --c-base: var(--pm);
+  --c-sombra: var(--pm-escuro);
+  --c-luz: var(--pm-espuma);
+}
+
+/* Só da caveira, a marca de morto (F17.1). */
+.icone-pixel--osso {
+  --c-contorno: var(--osso-contorno);
+  --c-base: var(--osso);
+  --c-sombra: var(--texto-suave);
+  --c-luz: var(--osso-luz);
 }

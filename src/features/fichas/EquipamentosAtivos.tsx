@@ -3,6 +3,7 @@ import { buscarItensFicha, EVENTO_ITENS_ALTERADOS, type ItemFicha } from './AbaI
 import { Estado } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import { EfeitosEquipamento } from '../itens/EfeitosEquipamento';
+import { DescricaoItem } from '../itens/DescricaoItem';
 import '../itens/Itens.css';
 
 // Equipamentos ativos em leitura na aba Ficha (spec 6.10 e 5.13).
@@ -43,7 +44,7 @@ export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
         tipo="vazio"
         titulo=""
         tamanho="pequeno"
-        icone={<IconePixel nome="itens" tamanho={48} />}
+        icone={<IconePixel nome="equipamento" tamanho={48} />}
         mensagem="Nenhum equipamento ativo."
       />
     );
@@ -68,6 +69,7 @@ export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
               podeEditar={false}
               aoMudar={() => {}}
             />
+            <DescricaoItem>{item.descricao_md}</DescricaoItem>
           </li>
         ))}
       </ul>

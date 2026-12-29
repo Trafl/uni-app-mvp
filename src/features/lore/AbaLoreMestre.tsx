@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
   aplicarPosicionamento,
   apagarPastaLore,
@@ -25,13 +25,11 @@ import {
 } from './lore';
 import { LinhaDoTempo } from './LinhaDoTempo';
 import { listarFichasPc, type FichaPcResumo } from '../fichas/fichasMestre';
-import { ComandoLink, type ComandoLinkHandle } from '../links/ComandoLink';
-import { DicaMarkdown } from '../texto/DicaMarkdown';
-import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { CampoMarkdownLinks } from '../texto/CampoMarkdownLinks';
 import { ReferenciadoPor } from '../links/ReferenciadoPor';
 import { sincronizarLinks } from '../links/links';
 import { ImagemNoEditor } from './ImagemNoEditor';
-import { SeletorImagens } from '../imagens/SeletorImagens';
+import { FaccoesDoConteudo } from '../faccoes/FaccoesDoConteudo';
 import { obterPagina } from '../../shared/paginacaoLista';
 import { Paginacao } from '../../shared/Paginacao';
 import { AbasSimples, type Aba as AbaUi } from '../../ui/Abas';
@@ -39,6 +37,7 @@ import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import './Lore.css';
 import { MenuAcoes } from '../../ui/MenuAcoes';
+import { SeletorPersonagem } from '../../ui/SeletorPersonagem';
 
 // Aba Lore do mestre (spec 7.1/7.2/7.10, F6.2): árvore de pastas e
 // documentos com criar, renomear, mover, editar conteúdo/data e apagar.
@@ -637,17 +636,19 @@ function PainelEdicaoNo({
   }
   if (edicao.tipo === 'conteudo' && no.tipo === 'documento') {
     return (
-      <EdicaoDocumento
-        // Reabre com o conteúdo novo se a árvore recarregar enquanto o
-        // painel está montado (o estado inicial não acompanha props).
-        key={`${no.conteudo_md}|${no.ano_mundo}|${no.texto_data}`}
-        no={no}
-        imagem={imagem}
-        papel="mestre"
-        email={email}
-        aoCancelar={aoCancelar}
-        onExecutar={onExecutar}
-      />
+      <>
+        <EdicaoDocumento
+          // Reabre com o conteúdo novo se a árvore recarregar enquanto o
+          // painel está montado (o estado inicial não acompanha props).
+          key={`${no.conteudo_md}|${no.ano_mundo}|${no.texto_data}`}
+          no={no}
+          imagem={imagem}
+          email={email}
+          aoCancelar={aoCancelar}
+          onExecutar={onExecutar}
+        />
+        <FaccoesDoConteudo tipo="documento" id={no.id} />
+      </>
     );
   }
   return null;
@@ -987,14 +988,12 @@ function EdicaoImagem({
 function EdicaoDocumento({
   no,
   imagem,
-  papel,
   email,
   aoCancelar,
   onExecutar,
 }: {
   no: NoLore;
   imagem?: ImagemNo;
-  papel: 'mestre';
   email: string;
   aoCancelar: () => void;
   onExecutar: (acao: () => Promise<unknown>) => void;
@@ -1002,10 +1001,7 @@ function EdicaoDocumento({
   const [conteudo, setConteudo] = useState(no.conteudo_md);
   const [ano, setAno] = useState(no.ano_mundo?.toString() ?? '');
   const [textoData, setTextoData] = useState(no.texto_data ?? '');
-  const [seletorImagem, setSeletorImagem] = useState(false);
   const [capaAmpliada, setCapaAmpliada] = useState(false);
-  const [visualizando, setVisualizando] = useState(false);
-  const comandoRef = useRef<ComandoLinkHandle>(null);
   const capaUrl = imagem?.urlCompleta ?? null;
   return (
     <form
@@ -1044,58 +1040,14 @@ function EdicaoDocumento({
           <img src={capaUrl} alt={`Capa de ${no.titulo}`} />
         </div>
       )}
-      <div className="editor-md__barra">
-        <button
-          type="button"
-          className={visualizando ? 'botao--secundario botao--pequeno' : 'botao--primario botao--pequeno'}
-          onClick={() => setVisualizando(false)}
-        >
-          Editar
-        </button>
-        <button
-          type="button"
-          className={visualizando ? 'botao--primario botao--pequeno' : 'botao--secundario botao--pequeno'}
-          onClick={() => setVisualizando(true)}
-        >
-          Visualizar
-        </button>
-      </div>
-      {visualizando ? (
-        <div className="editor-md__visualizacao" aria-label="Visualização do documento">
-          <MarkdownTexto>{conteudo}</MarkdownTexto>
-        </div>
-      ) : (
-        <>
-          <label className="campo">
-            <span>Conteúdo (markdown — digite / para linkar)</span>
-            <ComandoLink
-              ref={comandoRef}
-              rows={10}
-              value={conteudo}
-              onChange={(evento) => setConteudo(evento.target.value)}
-            />
-            <button
-              type="button"
-              className="botao--secundario botao--pequeno"
-              onClick={() => setSeletorImagem(true)}
-            >
-              Inserir imagem
-            </button>
-          </label>
-          <DicaMarkdown />
-        </>
-      )}
-      {seletorImagem && (
-        <SeletorImagens
-          email={email}
-          papel={papel}
-          onFechar={() => setSeletorImagem(false)}
-          onSelecionar={(imagemSel) => {
-            comandoRef.current?.inserirMarkdown(`![${imagemSel.nome}](midia:${imagemSel.id})`);
-            setSeletorImagem(false);
-          }}
-        />
-      )}
+      <CampoMarkdownLinks
+        valor={conteudo}
+        onChange={setConteudo}
+        rotulo="Conteúdo"
+        nome={`Conteúdo de ${no.titulo}`}
+        linhas={10}
+        email={email}
+      />
       <label className="campo">
         <span>Ano do mundo</span>
         <input
@@ -1190,18 +1142,12 @@ function PainelLiberacao({
         </div>
       )}
 
-      <label className="campo">
-        <span>Ficha de PC</span>
-        <select value={pcId} onChange={(evento) => setPcId(evento.target.value)}>
-          <option value="">Escolher ficha...</option>
-          {pcs.map((pc) => (
-            <option key={pc.id} value={pc.id}>
-              {pc.nome}
-              {pc.ativo ? '' : ' (arquivada)'}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SeletorPersonagem
+        rotulo="Ficha de PC"
+        opcoes={pcs.map((pc) => ({ id: pc.id, nome: pc.nome, tipo: 'PC', detalhe: pc.ativo ? undefined : 'morto' }))}
+        valor={pcId}
+        onMudar={setPcId}
+      />
 
       {ehPasta && (
         <>

@@ -1,0 +1,41 @@
+/* Total do atributo com a origem de cada parte (F17.11). Só tokens. */
+
+.atributo-total {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  padding-top: var(--espaco-2);
+  border-top: 1px dashed var(--borda);
+}
+
+.atributo-total__soma {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.atributo-total__soma strong {
+  color: var(--texto);
+  font-size: var(--texto-xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* Na tabela de Passivos, a linha de baixo diz de onde veio o bônus da de cima. */
+.tabela-passivos .com-origens > td {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.tabela-passivos .linha-origens > td {
+  padding-top: 2px;
+  padding-bottom: 10px;
+  font-weight: 400;
+  white-space: normal;
+}

@@ -3,13 +3,14 @@ import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
   SENHA_E2E,
+  apagarPersonagens,
   chaveSessao,
   envLocal,
   garantirPcAtivo,
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 
 // Avisos de transferência (F5.4, spec 6.4): quando o jogador passa um item
 // para outro PC, o mestre e os dois jogadores recebem "X mandou algo para
@@ -63,10 +64,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
       method: 'DELETE',
       headers: headersRest(tokenMestre),
     });
-    await fetch(`${SUPABASE_URL}/rest/v1/personagens?id=eq.${resto.id}`, {
-      method: 'DELETE',
-      headers: headersRest(tokenMestre),
-    });
+    await apagarPersonagens(`id=eq.${resto.id}`, headersRest(tokenMestre));
   }
 
   // Itens de aviso esquecidos na ficha do jogador.
@@ -77,7 +75,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
 
   // PC do destinatário via REST (política: PC próprio ativo).
   const tokenDestino = String((await sessaoLocal(DESTINATARIO)).access_token);
-  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
     method: 'POST',
     headers: { ...headersRest(tokenDestino), Prefer: 'return=representation' },
     body: JSON.stringify({
@@ -139,9 +137,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
 
     // Transferência pela interface — é ela que dispara o aviso.
     await item.getByRole('button', { name: 'Transferir' }).click();
-    await item.getByLabel('Destino para transferir').selectOption({
-      label: `E2E PC Aviso ${SUFIXO}`,
-    });
+    await escolherPersonagem(item.getByLabel('Destino para transferir'), `E2E PC Aviso ${SUFIXO}`);
     await item.getByRole('button', { name: 'Confirmar transferência' }).click();
     await expect(item).toHaveCount(0);
 
@@ -173,10 +169,7 @@ test('transferência de item avisa mestre e os dois jogadores, sem nomear o item
         method: 'DELETE',
         headers: headersRest(tokenLimpeza),
       });
-      await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E PC Aviso*`, {
-        method: 'DELETE',
-        headers: headersRest(tokenLimpeza),
-      });
+      await apagarPersonagens('nome=like.E2E PC Aviso*', headersRest(tokenLimpeza));
     } catch {
       // Limpeza best-effort.
     }

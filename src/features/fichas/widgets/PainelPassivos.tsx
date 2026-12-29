@@ -1,7 +1,6 @@
 import { type PainelProps } from './registro';
 import { BlocoPassivos } from '../BlocoPassivos';
-import { buscarAtributos } from '../atributos';
-import { buscarEfeitosAtivos, buscarFichaSistema, buscarBonus, buscarMaestriasResumo, montarVisaoCalculo, type VisaoCalculo } from '../calculo';
+import { buscarCalculo, type VisaoCalculo } from '../calculo';
 import { useEffect, useState } from 'react';
 import { useVersaoItens } from '../versaoItens';
 
@@ -12,19 +11,9 @@ export function PainelPassivos({ personagemId, tipoPersonagem, papel, onRecarreg
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([
-      buscarAtributos(personagemId),
-      buscarFichaSistema(personagemId),
-      buscarBonus(personagemId),
-      buscarMaestriasResumo(personagemId),
-      buscarEfeitosAtivos(personagemId),
-    ])
-      .then(([atributos, sistema, bonus, maestrias, efeitos]) => {
-        if (!ativo) return;
-        if (sistema) {
-          const v = montarVisaoCalculo({ sistema, atributos, bonus, maestrias, efeitos });
-          setVisao(v);
-        }
+    buscarCalculo(personagemId)
+      .then((dados) => {
+        if (ativo && dados) setVisao(dados.visao);
       })
       .catch((falha: unknown) => {
         if (ativo) setErro(falha instanceof Error ? falha.message : String(falha));

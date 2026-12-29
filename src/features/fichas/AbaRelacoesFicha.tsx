@@ -2,9 +2,14 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ImagemFichaOuPadrao } from './ImagemFichaOuPadrao';
 import { FichaPcLiberada } from './FichaPcLiberada';
 import { CorAmeacaChip } from './CorAmeaca';
+import { Coracoes } from './Coracoes';
+import { SeloMorto } from './SeloMorto';
+import { listarIdsMeusPcs } from './pcAtivo';
 import { enviarAviso, fraseAvisoAfinidade } from './avisos';
+import { ListaPaginada, LISTA_INICIAL } from '../../shared/ListaPaginada';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
+import { SeletorPersonagem } from '../../ui/SeletorPersonagem';
 import './Relacoes.css';
 import type { Papel } from '../auth/papel';
 import { listarLiberacoesParaMim } from './liberacaoPc';
@@ -27,25 +32,6 @@ type Props = {
   referenciaAmeacaId?: string;
 };
 
-// Afinidade de 1 a 10 em corações pixel: cheios na cor da vida, vazios só
-// com contorno. Leitor de tela ouve "Afinidade N de 10".
-function Coracoes({ afinidade }: { afinidade: number }) {
-  const cheios = Math.max(0, Math.min(10, afinidade));
-  const rotulo = `Afinidade ${cheios} de 10`;
-  return (
-    <span className="aba-relacoes__afinidade" role="img" aria-label={rotulo} title={rotulo}>
-      {Array.from({ length: 10 }, (_, i) => (
-        <span
-          key={i}
-          className={`aba-relacoes__coracao aba-relacoes__coracao--${i < cheios ? 'cheio' : 'vazio'}`}
-        >
-          <IconePixel nome="vida" familia="vida" tamanho={14} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
 function afinidadeValida(texto: string): number | null {
   const numero = Number.parseInt(texto.trim(), 10);
   return Number.isInteger(numero) && numero >= 1 && numero <= 10 ? numero : null;
@@ -55,6 +41,8 @@ function LinhaRelacao({
   relacao,
   podeEditar,
   podeAbrirFicha,
+  mostrarAmeaca,
+  papel,
   referenciaAmeacaId,
   personagemId,
   nomeDono,
@@ -65,6 +53,8 @@ function LinhaRelacao({
   relacao: RelacaoFicha;
   podeEditar: boolean;
   podeAbrirFicha: boolean;
+  mostrarAmeaca: boolean;
+  papel: Papel;
   referenciaAmeacaId?: string;
   personagemId: string;
   nomeDono: string;
@@ -72,6 +62,8 @@ function LinhaRelacao({
   onAbrirFicha: () => void;
   onMudou: () => void;
 }) {
+  // Enquanto o vínculo existe, a afinidade e a exclusão são só do mestre (spec 5.14).
+  const soNota = relacao.familiar && papel !== 'mestre';
   const [editando, setEditando] = useState(false);
   const [afinidade, setAfinidade] = useState(String(relacao.afinidade));
   const [nota, setNota] = useState(relacao.notaCurta ?? '');
@@ -79,7 +71,7 @@ function LinhaRelacao({
   const [salvando, setSalvando] = useState(false);
 
   async function salvar() {
-    const novaAfinidade = afinidadeValida(afinidade);
+    const novaAfinidade = soNota ? relacao.afinidade : afinidadeValida(afinidade);
     if (novaAfinidade === null) {
       setErro('Afinidade deve ser um número de 1 a 10.');
       return;
@@ -87,7 +79,7 @@ function LinhaRelacao({
     setErro(null);
     setSalvando(true);
     try {
-      await atualizarRelacao(relacao.id, { afinidade: novaAfinidade, notaCurta: nota });
+      await atualizarRelacao(relacao.id, soNota ? { notaCurta: nota } : { afinidade: novaAfinidade, notaCurta: nota });
       setEditando(false);
       onMudou();
       // Aviso da spec 5.4: só quando o jogador altera a afinidade da própria
@@ -118,14 +110,22 @@ function LinhaRelacao({
     }
   }
 
+  const morto = relacao.alvoTipo === 'PC' && !relacao.alvoAtivo;
+  const icone = <ImagemFichaOuPadrao personagemId={relacao.alvoId} papel="icone" />;
+
   return (
-    <li className="aba-relacoes__item">
+    <div className="aba-relacoes__item">
       <div className="aba-relacoes__linha">
-        <ImagemFichaOuPadrao personagemId={relacao.alvoId} papel="icone" />
+        {morto ? <span className="imagem-morto">{icone}</span> : icone}
         <strong>{relacao.alvoNome}</strong>
         <span className="texto-suave">{relacao.alvoTipo === 'NPC' ? 'NPC' : 'PC'}</span>
+        {relacao.familiar && <span className="aba-relacoes__familiar">familiar</span>}
+        {morto && <SeloMorto />}
         <Coracoes afinidade={relacao.afinidade} />
-        <CorAmeacaChip alvoId={relacao.alvoId} referenciaId={referenciaAmeacaId} />
+        {/* Morto não ameaça ninguém: fica só o selo (F17.1). */}
+        {mostrarAmeaca && !morto && (
+          <CorAmeacaChip alvoId={relacao.alvoId} nome={relacao.alvoNome} referenciaId={referenciaAmeacaId} />
+        )}
         {podeAbrirFicha && (
           <button type="button" className="botao--secundario botao--pequeno" onClick={onAbrirFicha}>
             Ver ficha
@@ -149,15 +149,19 @@ function LinhaRelacao({
       {!editando && relacao.notaCurta && <p className="aba-relacoes__nota">{relacao.notaCurta}</p>}
       {editando && (
         <div className="relacao-edicao">
-          <label className="campo">
-            <span>Afinidade (1 a 10)</span>
-            <input
-              type="text"
-              inputMode="numeric"
-              value={afinidade}
-              onChange={(evento) => setAfinidade(evento.target.value)}
-            />
-          </label>
+          {soNota ? (
+            <p className="texto-suave">Só o mestre muda a afinidade com um familiar.</p>
+          ) : (
+            <label className="campo">
+              <span>Afinidade (1 a 10)</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={afinidade}
+                onChange={(evento) => setAfinidade(evento.target.value)}
+              />
+            </label>
+          )}
           <label className="campo">
             <span>Nota curta</span>
             <input
@@ -170,14 +174,16 @@ function LinhaRelacao({
             <button type="button" className="botao--primario botao--pequeno" disabled={salvando} onClick={() => void salvar()}>
               Salvar
             </button>
-            <button
-              type="button"
-              className="botao--secundario botao--pequeno"
-              disabled={salvando}
-              onClick={() => void remover()}
-            >
-              Remover
-            </button>
+            {!soNota && (
+              <button
+                type="button"
+                className="botao--secundario botao--pequeno"
+                disabled={salvando}
+                onClick={() => void remover()}
+              >
+                Remover
+              </button>
+            )}
             <button
               type="button"
               className="botao--secundario botao--pequeno"
@@ -190,7 +196,7 @@ function LinhaRelacao({
           {erro && <p role="alert">{erro}</p>}
         </div>
       )}
-    </li>
+    </div>
   );
 }
 
@@ -205,9 +211,12 @@ export function AbaRelacoesFicha({
   const [relacoes, setRelacoes] = useState<RelacaoFicha[] | null>(null);
   const [alvos, setAlvos] = useState<AlvoRelacao[]>([]);
   const [pcsLiberados, setPcsLiberados] = useState<Set<string>>(new Set());
+  // PCs do próprio jogador (um arquivado pode ser alvo): sem ameaça (F17.2).
+  const [meusPcs, setMeusPcs] = useState<Set<string>>(new Set());
   const [fichaAberta, setFichaAberta] = useState<{ id: string; nome: string } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
+  const [lista, setLista] = useState(LISTA_INICIAL);
 
   const recarregar = useCallback(() => setRecarga((valor) => valor + 1), []);
 
@@ -217,10 +226,12 @@ export function AbaRelacoesFicha({
       buscarRelacoesFicha(personagemId),
       listarAlvosRelacao(personagemId),
       listarLiberacoesParaMim(),
+      papel === 'jogador' ? listarIdsMeusPcs(email) : new Set<string>(),
     ])
-      .then(([lista, listaAlvos, liberacoes]) => {
+      .then(([listaRelacoes, listaAlvos, liberacoes, meus]) => {
         if (!ativo) return;
-        setRelacoes(lista);
+        setMeusPcs(meus);
+        setRelacoes(listaRelacoes);
         setAlvos(listaAlvos);
         setPcsLiberados(
           new Set(
@@ -236,7 +247,7 @@ export function AbaRelacoesFicha({
     return () => {
       ativo = false;
     };
-  }, [personagemId, recarga, email]);
+  }, [personagemId, recarga, email, papel]);
 
   const [alvoNovo, setAlvoNovo] = useState('');
   const [afinidadeNova, setAfinidadeNova] = useState('5');
@@ -251,7 +262,7 @@ export function AbaRelacoesFicha({
     evento.preventDefault();
     const afinidade = afinidadeValida(afinidadeNova);
     if (!alvoNovo || afinidade === null) {
-      setErroNovo('Escolha um alvo e uma afinidade de 1 a 10.');
+      setErroNovo('Escolha um personagem da lista e uma afinidade de 1 a 10.');
       return;
     }
     setErroNovo(null);
@@ -303,7 +314,7 @@ export function AbaRelacoesFicha({
   return (
     <section className="aba-relacoes">
       <h2 className="aba-relacoes__titulo">
-        <IconePixel nome="vida" familia="vida" tamanho={24} />
+        <IconePixel nome="relacoes" tamanho={24} />
         Relações
       </h2>
       {relacoes.length === 0 && (
@@ -311,17 +322,25 @@ export function AbaRelacoesFicha({
           tipo="vazio"
           titulo=""
           tamanho="pequeno"
-          icone={<IconePixel nome="vida" familia="vida" tamanho={48} />}
+          icone={<IconePixel nome="relacoes" tamanho={48} />}
           mensagem={podeEditar ? 'Nenhuma relação. Adicione uma abaixo.' : 'Nenhuma relação.'}
         />
       )}
       {relacoes.length > 0 && (
-        <ul className="aba-relacoes__lista">
-          {relacoes.map((relacao) => (
+        <ListaPaginada
+          itens={relacoes.map((relacao) => ({ ...relacao, nome: relacao.alvoNome }))}
+          chave={(relacao) => relacao.id}
+          estado={lista}
+          onMudar={setLista}
+          nome={{ um: 'relação', varios: 'relações' }}
+          // Numa ficha com poucas relações, o campo só ocuparia espaço.
+          buscaAcimaDe={8}
+          renderizarItem={(relacao) => (
             <LinhaRelacao
-              key={relacao.id}
               relacao={relacao}
               podeEditar={podeEditar}
+              papel={papel}
+              mostrarAmeaca={!meusPcs.has(relacao.alvoId)}
               referenciaAmeacaId={referenciaAmeacaId}
               personagemId={personagemId}
               nomeDono={nomePersonagem}
@@ -335,22 +354,23 @@ export function AbaRelacoesFicha({
               }
               onMudou={recarregar}
             />
-          ))}
-        </ul>
+          )}
+        />
       )}
       {podeEditar && (
         <form className="relacao-nova" onSubmit={(evento) => void handleAdicionar(evento)}>
-          <label className="campo">
-            <span>Relacionar com</span>
-            <select value={alvoNovo} onChange={(evento) => setAlvoNovo(evento.target.value)} required>
-              <option value="">Escolher...</option>
-              {alvosDisponiveis.map((alvo) => (
-                <option key={alvo.id} value={alvo.id}>
-                  {alvo.nome} ({alvo.tipo === 'NPC' ? 'NPC' : 'PC'})
-                </option>
-              ))}
-            </select>
-          </label>
+          <SeletorPersonagem
+            rotulo="Relacionar com"
+            opcoes={alvosDisponiveis.map((alvo) => ({
+              id: alvo.id,
+              nome: alvo.nome,
+              tipo: alvo.tipo,
+              detalhe: alvo.tipo === 'PC' && !alvo.ativo ? 'morto' : undefined,
+            }))}
+            valor={alvoNovo}
+            onMudar={setAlvoNovo}
+            obrigatorio
+          />
           <label className="campo">
             <span>Afinidade</span>
             <select value={afinidadeNova} onChange={(evento) => setAfinidadeNova(evento.target.value)}>

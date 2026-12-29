@@ -1,8 +1,7 @@
 /* Área de lore (UI.7): aba Lore do mestre (árvore, busca, linha do tempo,
    liberação, imagem de nó e editor de documento). Saiu de app.css; cores só
    por tokens. .lore-form também é usado pelo formulário de Conhecimentos,
-   que importa este arquivo. .editor-md__* fica em app.css porque o Guia
-   também usa. */
+   que importa este arquivo. */
 
 .aba-lore {
   display: flex;

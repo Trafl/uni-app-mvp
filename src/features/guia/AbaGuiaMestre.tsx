@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ComandoLink, type ComandoLinkHandle } from '../links/ComandoLink';
-import { DicaMarkdown } from '../texto/DicaMarkdown';
-import { MarkdownTexto } from '../texto/MarkdownTexto';
-import { SeletorImagens } from '../imagens/SeletorImagens';
+import { CampoMarkdownLinks } from '../texto/CampoMarkdownLinks';
 import { Paginacao } from '../../shared/Paginacao';
-import { obterPagina } from '../../shared/paginacaoLista';
+import { obterPagina, textoContagem } from '../../shared/paginacaoLista';
+import { DialogoConfirmacao } from '../../ui/DialogoConfirmacao';
 import {
   ROTULO_SECAO_GUIA,
   TIPOS_SECAO_GUIA,
@@ -26,6 +24,17 @@ import {
   type SecaoGuia,
   type TipoSecaoGuia,
 } from './guias';
+import { AvisoSessao, DialogoPararDeAvisar } from './AvisoSessao';
+import { FormularioGuia } from './FormularioGuia';
+import {
+  camposDoGuia,
+  camposMudaram,
+  dataNaLista,
+  filtrarGuias,
+  ordenarGuias,
+  sessaoPassou,
+  type CamposGuia,
+} from './regrasGuia';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import { Secao } from '../../ui/Secao';
@@ -33,14 +42,17 @@ import './Guia.css';
 
 // F8.1 — guia da aventura (só mestre): um guia por sessão, seções editáveis
 // com links '/' e checklist marcável. Jogador não vê nada (RLS).
+// F18.1 — data e hora opcionais, e o aviso da sessão aos jogadores.
+// F18.2 — o lembrete automático, no tempo que o mestre escolher.
+
+const CAMPOS_VAZIOS: CamposGuia = { titulo: '', data: '', hora: '' };
 
 export function AbaGuiaMestre({ email }: { email: string }) {
   const [guias, setGuias] = useState<GuiaSessao[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [guiaId, setGuiaId] = useState<string | null>(null);
-  const [tituloNovo, setTituloNovo] = useState('');
-  const [dataNova, setDataNova] = useState('');
+  const [novo, setNovo] = useState<CamposGuia>(CAMPOS_VAZIOS);
 
   const [detalhe, setDetalhe] = useState<GuiaDetalhe | null>(null);
   const [carregandoDetalhe, setCarregandoDetalhe] = useState(false);
@@ -49,7 +61,6 @@ export function AbaGuiaMestre({ email }: { email: string }) {
   const [pagina, setPagina] = useState(1);
 
   const carregar = useCallback(async () => {
-    setCarregando(true);
     try {
       setGuias(await buscarGuias());
       setErro('');
@@ -67,11 +78,9 @@ export function AbaGuiaMestre({ email }: { email: string }) {
   const carregarDetalhe = useCallback(async (id: string) => {
     setCarregandoDetalhe(true);
     try {
-      const [guia] = await buscarGuias().then((lista) => lista.filter((g) => g.id === id));
-      if (!guia) throw new Error('O guia não foi encontrado.');
       const secoes = await buscarSecoesGuia(id);
       const itens = await buscarItensChecklist(secoes.map((s) => s.id));
-      setDetalhe({ guia, secoes, itens });
+      setDetalhe({ guiaId: id, secoes, itens });
       setErro('');
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível carregar o guia.');
@@ -104,6 +113,12 @@ export function AbaGuiaMestre({ email }: { email: string }) {
 
   const guia = guias.find((g) => g.id === guiaId) ?? null;
 
+  // Título, data, hora e aviso mudam só a linha: recarregar tudo perderia o que o
+  // mestre está escrevendo nas seções.
+  const trocarNaLista = useCallback((mudado: GuiaSessao) => {
+    setGuias((lista) => ordenarGuias(lista.map((g) => (g.id === mudado.id ? mudado : g))));
+  }, []);
+
   return (
     <section className="guia-mestre">
       <h2 className="guia-mestre__titulo">
@@ -133,41 +148,24 @@ export function AbaGuiaMestre({ email }: { email: string }) {
         />
       )}
 
-      <form
-        className="guia-novo"
-        onSubmit={(evento) => {
-          evento.preventDefault();
-          void executar(async () => {
-            const criado = await criarGuia(tituloNovo, dataNova);
-            setTituloNovo('');
-            setDataNova('');
-            setGuiaId(criado.id);
-          });
-        }}
-      >
-        <label className="campo">
-          <span>Novo guia — título</span>
-          <input
-            type="text"
-            required
-            value={tituloNovo}
-            onChange={(evento) => setTituloNovo(evento.target.value)}
-            placeholder="Sessão 12 — A queda da torre"
-          />
-        </label>
-        <label className="campo">
-          <span>Data da sessão</span>
-          <input
-            type="date"
-            required
-            value={dataNova}
-            onChange={(evento) => setDataNova(evento.target.value)}
-          />
-        </label>
-        <button type="submit" className="botao--primario botao--pequeno" disabled={acaoPendente}>
-          Criar guia
-        </button>
-      </form>
+      <Secao titulo="Novo guia" nivelTitulo={3} className="moldura-joias guia-secao">
+        <FormularioGuia
+          campos={novo}
+          onMudar={setNovo}
+          exemplo="Sessão 13 — O moinho velho"
+          onEnviar={() =>
+            void executar(async () => {
+              const criado = await criarGuia(novo);
+              setNovo(CAMPOS_VAZIOS);
+              setGuiaId(criado.id);
+            })
+          }
+        >
+          <button type="submit" className="botao--primario" disabled={acaoPendente}>
+            Criar guia
+          </button>
+        </FormularioGuia>
+      </Secao>
 
       {carregando ? (
         <EstadoCarregando mensagem="Carregando guias..." />
@@ -180,7 +178,7 @@ export function AbaGuiaMestre({ email }: { email: string }) {
           mensagem="Nenhum guia ainda. Crie o primeiro acima."
         />
       ) : (
-        <>
+        <Secao titulo="Guias" nivelTitulo={3} className="moldura-joias guia-secao">
           <label className="campo guia-busca">
             <span>Buscar guia</span>
             <input
@@ -208,25 +206,23 @@ export function AbaGuiaMestre({ email }: { email: string }) {
             }
             onMudarPagina={setPagina}
           />
-        </>
+        </Secao>
       )}
 
       {guia && (
         <DetalheGuia
           key={guia.id}
           guia={guia}
-          detalhe={detalhe}
-          carregando={carregandoDetalhe}
+          detalhe={detalhe?.guiaId === guia.id && !carregandoDetalhe ? detalhe : null}
           email={email}
           executando={acaoPendente}
           onExecutar={executar}
-          onApagar={() =>
-            executar(async () => {
-              if (!window.confirm(`Apagar o guia "${guia.titulo}"?`)) return;
-              await apagarGuia(guia.id);
-              setGuiaId(null);
-            })
-          }
+          onMudou={trocarNaLista}
+          onApagar={async () => {
+            await apagarGuia(guia.id);
+            setGuiaId(null);
+            await carregar();
+          }}
           onAdicionarSecao={(tipo) =>
             executar(async () => {
               await adicionarSecaoGuia(guia.id, tipo);
@@ -239,7 +235,8 @@ export function AbaGuiaMestre({ email }: { email: string }) {
 }
 
 // F8.2 — lista por data (mais recente primeiro e em destaque), busca por
-// título sem diferenciar acentos e paginação de 20 (F0.9).
+// título sem diferenciar acentos e paginação de 20 (F0.9). Os guias sem data
+// ficam no fim, no grupo "Sem data" (F18.1).
 function ListaGuias({
   guias,
   busca,
@@ -259,72 +256,78 @@ function ListaGuias({
   onDuplicar: (id: string) => void;
   onMudarPagina: (pagina: number) => void;
 }) {
-  const termo = normalizar(busca);
-  const filtrados = termo
-    ? guias.filter((g) => normalizar(g.titulo).includes(termo))
-    : guias;
+  const filtrados = filtrarGuias(guias, busca);
   const { itens: paginaItens, pagina: paginaAtual, totalPaginas } = obterPagina(
     filtrados,
     pagina,
   );
-  const maisRecenteId = guias[0]?.id ?? null;
+  const maisRecenteId = guias.find((g) => g.data)?.id ?? null;
+  const comData = paginaItens.filter((g) => g.data);
+  const semData = paginaItens.filter((g) => !g.data);
 
-  if (filtrados.length === 0) {
-    return (
-      <Estado
-        tipo="vazio"
-        titulo=""
-        tamanho="pequeno"
-        icone={<IconePixel nome="guia" tamanho={48} />}
-        mensagem="Nenhum guia encontrado para a busca."
-      />
-    );
-  }
+  const linha = (g: GuiaSessao) => (
+    <li key={g.id} className="guia-lista__linha">
+      <button
+        type="button"
+        className={g.id === guiaId ? 'guia-item guia-item--ativo' : 'guia-item'}
+        aria-expanded={g.id === guiaId}
+        onClick={() => onSelecionar(g.id)}
+      >
+        <span className="guia-item__texto">
+          <strong>{g.titulo}</strong>
+          {g.data && (
+            <span className="guia-item__data">
+              {dataNaLista(g)}
+              {g.id === maisRecenteId && <span className="guia-destaque"> · mais recente</span>}
+            </span>
+          )}
+        </span>
+      </button>
+      <div className="guia-lista__pe">
+        {g.aviso_em && <span className="guia-avisado">Jogadores avisados</span>}
+        <button
+          type="button"
+          className="botao--secundario botao--pequeno"
+          aria-label={`Duplicar ${g.titulo}`}
+          disabled={executando}
+          onClick={() => onDuplicar(g.id)}
+        >
+          Duplicar
+        </button>
+      </div>
+    </li>
+  );
 
   return (
     <>
-      <ul className="guia-lista">
-        {paginaItens.map((g) => (
-          <li key={g.id} className="guia-lista__linha">
-            <button
-              type="button"
-              className={
-                g.id === guiaId ? 'guia-item guia-item--ativo' : 'guia-item'
-              }
-              onClick={() => onSelecionar(g.id)}
-            >
-              <strong>{g.titulo}</strong>
-              <span className="texto-suave">
-                {formatarData(g.data)}
-                {g.id === maisRecenteId && <span className="guia-destaque"> · mais recente</span>}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="botao--secundario botao--pequeno"
-              disabled={executando}
-              onClick={() => onDuplicar(g.id)}
-            >
-              Duplicar
-            </button>
-          </li>
-        ))}
-      </ul>
+      <p role="status" className="guia-contagem">
+        {textoContagem(filtrados.length, guias.length, busca.trim() !== '', { um: 'guia', varios: 'guias' })}
+      </p>
+      {filtrados.length === 0 && (
+        <Estado
+          tipo="vazio"
+          titulo=""
+          tamanho="pequeno"
+          icone={<IconePixel nome="guia" tamanho={48} />}
+          mensagem="Nenhum guia encontrado para a busca."
+        />
+      )}
+      {comData.length > 0 && (
+        <ul className="guia-lista" aria-label="Guias com data">{comData.map(linha)}</ul>
+      )}
+      {semData.length > 0 && (
+        <>
+          <h4 id="guias-sem-data" className="guia-grupo">Sem data</h4>
+          <ul className="guia-lista" aria-labelledby="guias-sem-data">{semData.map(linha)}</ul>
+        </>
+      )}
       <Paginacao pagina={paginaAtual} totalPaginas={totalPaginas} aoMudar={onMudarPagina} />
     </>
   );
 }
 
-function normalizar(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase('pt-BR')
-    .trim();
-}
-
 type GuiaDetalhe = {
-  guia: GuiaSessao;
+  guiaId: string;
   secoes: SecaoGuia[];
   itens: ItemChecklist[];
 };
@@ -332,69 +335,123 @@ type GuiaDetalhe = {
 function DetalheGuia({
   guia,
   detalhe,
-  carregando,
   email,
   executando,
   onExecutar,
+  onMudou,
   onApagar,
   onAdicionarSecao,
 }: {
   guia: GuiaSessao;
+  /** Nulo enquanto as seções carregam. */
   detalhe: GuiaDetalhe | null;
-  carregando: boolean;
   email: string;
   executando: boolean;
   onExecutar: (acao: () => Promise<unknown>) => void;
-  onApagar: () => void;
+  onMudou: (guia: GuiaSessao) => void;
+  onApagar: () => Promise<void>;
   onAdicionarSecao: (tipo: TipoSecaoGuia) => void;
 }) {
-  const [titulo, setTitulo] = useState(guia.titulo);
-  const [data, setData] = useState(guia.data);
+  const [campos, setCampos] = useState(() => camposDoGuia(guia));
+  const [salvando, setSalvando] = useState(false);
+  const [salvo, setSalvo] = useState(false);
+  const [erro, setErro] = useState('');
+  const [avisoDesligado, setAvisoDesligado] = useState(false);
+  const [dialogo, setDialogo] = useState<'parar' | 'apagar' | null>(null);
+  const ref = useRef<HTMLElement>(null);
   const secoes = detalhe?.secoes ?? [];
   const tiposPresentes = new Set(secoes.map((s) => s.tipo));
-  const tiposFaltando = TIPOS_SECAO_GUIA.filter((t) => !tiposPresentes.has(t));
+  const tiposFaltando = detalhe ? TIPOS_SECAO_GUIA.filter((t) => !tiposPresentes.has(t)) : [];
+  const avisoValendo = guia.aviso_em !== null && !sessaoPassou(guia);
 
-  if (carregando || !detalhe) return <EstadoCarregando mensagem="Carregando guia..." />;
+  // O guia abre embaixo da lista: a tela vai até ele.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'start' });
+  }, []);
+
+  async function gravar(desligarAviso: boolean) {
+    const gravado = await atualizarGuia(guia.id, campos, desligarAviso);
+    setCampos(camposDoGuia(gravado));
+    setAvisoDesligado(desligarAviso && avisoValendo);
+    setSalvo(true);
+    onMudou(gravado);
+  }
+
+  async function salvar() {
+    setErro('');
+    const semSessao = !campos.data || !campos.hora;
+    // A sessão sai do cartão dos jogadores: pede a mesma confirmação da chave.
+    if (avisoValendo && semSessao) {
+      setDialogo('parar');
+      return;
+    }
+    setSalvando(true);
+    try {
+      await gravar(guia.aviso_em !== null && semSessao);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível salvar o guia.');
+    } finally {
+      setSalvando(false);
+    }
+  }
 
   return (
-    <article className="guia-detalhe">
-      <form
-        className="guia-cabecalho"
-        onSubmit={(evento) => {
-          evento.preventDefault();
-          onExecutar(async () => {
-            await atualizarGuia(guia.id, { titulo: titulo.trim(), data });
-          });
+    <article ref={ref} className="guia-detalhe moldura-joias" aria-labelledby="guia-aberto">
+      <h3 id="guia-aberto" className="guia-detalhe__titulo">{guia.titulo}</h3>
+      <FormularioGuia
+        campos={campos}
+        onMudar={(novos) => {
+          setSalvo(false);
+          setCampos(novos);
         }}
+        onEnviar={() => void salvar()}
       >
-        <label className="campo">
-          <span>Título</span>
-          <input type="text" required value={titulo} onChange={(e) => setTitulo(e.target.value)} />
-        </label>
-        <label className="campo">
-          <span>Data da sessão</span>
-          <input type="date" required value={data} onChange={(e) => setData(e.target.value)} />
-        </label>
-        <div className="guia-cabecalho__acoes">
-          <button type="submit" className="botao--primario botao--pequeno" disabled={executando}>
-            Salvar
-          </button>
-          <button
-            type="button"
-            className="botao--secundario botao--pequeno"
-            onClick={onApagar}
-            disabled={executando}
-          >
-            Apagar guia
-          </button>
-        </div>
-      </form>
+        <button type="submit" className="botao--primario" disabled={salvando}>
+          Salvar
+        </button>
+        <button type="button" className="botao--perigo" onClick={() => setDialogo('apagar')}>
+          Apagar guia
+        </button>
+        <span role="status" className="guia-form__salvo">{salvo ? 'Guia salvo.' : ''}</span>
+      </FormularioGuia>
+      {erro && <p role="alert" className="guia-form__erro">{erro}</p>}
 
+      <AvisoSessao
+        guia={guia}
+        porSalvar={camposMudaram(campos, guia)}
+        acabouDeDesligar={avisoDesligado}
+        onMudou={(mudado, desligou) => {
+          setAvisoDesligado(desligou);
+          onMudou(mudado);
+        }}
+      />
+      <DialogoPararDeAvisar
+        aberto={dialogo === 'parar'}
+        onConfirmar={() => gravar(true)}
+        onFechar={() => setDialogo(null)}
+      />
+      <DialogoConfirmacao
+        aberto={dialogo === 'apagar'}
+        titulo="Apagar este guia?"
+        rotuloConfirmar="Apagar guia"
+        rotuloOcupado="Apagando..."
+        onConfirmar={onApagar}
+        onFechar={() => setDialogo(null)}
+      >
+        <p>O guia "{guia.titulo}" e as seções dele são apagados.</p>
+        {avisoValendo && (
+          <p className="dialogo__aviso">
+            A sessão sai de "Próxima sessão" na Ficha dos jogadores, e o lembrete é cancelado.
+          </p>
+        )}
+      </DialogoConfirmacao>
+
+      {!detalhe && <EstadoCarregando mensagem="Carregando guia..." />}
       {secoes.map((secao) => (
         <SecaoGuiaEditor
           key={secao.id}
           secao={secao}
-          itens={detalhe.itens.filter((i) => i.secao_id === secao.id)}
+          itens={detalhe!.itens.filter((i) => i.secao_id === secao.id)}
           email={email}
           executando={executando}
           onExecutar={onExecutar}
@@ -448,14 +505,11 @@ function SecaoGuiaEditor({
   onApagarSecao: () => void;
 }) {
   const [conteudo, setConteudo] = useState(secao.conteudo_md);
-  const [seletorImagem, setSeletorImagem] = useState(false);
-  const [visualizando, setVisualizando] = useState(false);
-  const comandoRef = useRef<ComandoLinkHandle>(null);
 
   return (
     <Secao
       titulo={ROTULO_SECAO_GUIA[secao.tipo]}
-      nivelTitulo={3}
+      nivelTitulo={4}
       className="moldura-joias guia-secao"
       acoes={
         <button
@@ -485,58 +539,14 @@ function SecaoGuiaEditor({
             });
           }}
         >
-          <div className="editor-md__barra">
-            <button
-              type="button"
-              className={visualizando ? 'botao--secundario botao--pequeno' : 'botao--primario botao--pequeno'}
-              onClick={() => setVisualizando(false)}
-            >
-              Editar
-            </button>
-            <button
-              type="button"
-              className={visualizando ? 'botao--primario botao--pequeno' : 'botao--secundario botao--pequeno'}
-              onClick={() => setVisualizando(true)}
-            >
-              Visualizar
-            </button>
-          </div>
-          {visualizando ? (
-            <div className="editor-md__visualizacao" aria-label="Visualização da seção">
-              <MarkdownTexto>{conteudo}</MarkdownTexto>
-            </div>
-          ) : (
-            <>
-              <label className="campo">
-                <span>Conteúdo (markdown — digite / para linkar)</span>
-                <ComandoLink
-                  ref={comandoRef}
-                  rows={6}
-                  value={conteudo}
-                  onChange={(evento) => setConteudo(evento.target.value)}
-                />
-                <button
-                  type="button"
-                  className="botao--secundario botao--pequeno"
-                  onClick={() => setSeletorImagem(true)}
-                >
-                  Inserir imagem
-                </button>
-              </label>
-              <DicaMarkdown />
-            </>
-          )}
-          {seletorImagem && (
-            <SeletorImagens
-              email={email}
-              papel="mestre"
-              onFechar={() => setSeletorImagem(false)}
-              onSelecionar={(imagemSel) => {
-                comandoRef.current?.inserirMarkdown(`![${imagemSel.nome}](midia:${imagemSel.id})`);
-                setSeletorImagem(false);
-              }}
-            />
-          )}
+          <CampoMarkdownLinks
+            valor={conteudo}
+            onChange={setConteudo}
+            rotulo="Conteúdo"
+            nome={ROTULO_SECAO_GUIA[secao.tipo]}
+            linhas={6}
+            email={email}
+          />
           <button type="submit" className="botao--primario botao--pequeno" disabled={executando}>
             Salvar
           </button>
@@ -647,10 +657,4 @@ function ItemChecklistLinha({
       </button>
     </li>
   );
-}
-
-function formatarData(data: string): string {
-  const [ano, mes, dia] = data.split('-').map(Number);
-  if (!ano || !mes || !dia) return data;
-  return `${dia.toString().padStart(2, '0')}/${mes.toString().padStart(2, '0')}/${ano}`;
 }

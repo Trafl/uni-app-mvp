@@ -15,8 +15,8 @@ import {
 import './Aparencia.css';
 
 const DESCRICAO_ERA: Record<Era, string> = {
-  medieval: 'Castelo no cabeçalho da ficha, filete e joias em losango.',
-  cosmico: 'Planeta no cabeçalho da ficha, filete com órbita e joias em estrela.',
+  medieval: 'Joias em losango nas molduras.',
+  cosmico: 'Joias em estrela nas molduras.',
 };
 
 // Aparência (UI.9) na aba Sistema: era visual e modo sóbrio do próprio

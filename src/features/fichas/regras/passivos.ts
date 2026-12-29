@@ -1,14 +1,13 @@
-import { meioParaCima, porCem } from './aritmetica';
+import { centenas, meioParaCima } from './aritmetica';
 import {
   ACOES_POR_TURNO_DADO,
   ACOES_RAPIDAS_A_CADA,
   ACOES_RAPIDAS_MAX,
   BONUS_EFETIVO,
-  CARGA_POR_100,
+  CARGA_POR_PONTO,
   CODIGOS_ATRIBUTO,
   MULTIPLICADOR,
-  REDUCAO_FISICA_POR_100,
-  REDUCAO_MAGICA_POR_100,
+  REDUCAO_POR_100,
   VELOCIDADE_POR_100,
   comoDado,
   type CodigoAtributo,
@@ -80,15 +79,11 @@ export function calcularPassivos(entrada: EntradaPassivos): Passivos {
   const inteligencia = pontosDe(atributos, 'INT');
   const forcaVontade = pontosDe(atributos, 'VON');
 
-  const carga = porCem(forca, CARGA_POR_100, 0);
-  const velocidade = porCem(agilidade, VELOCIDADE_POR_100, 1);
-  const reducaoFisica = porCem(constituicao, REDUCAO_FISICA_POR_100, 1);
-  // Redução mágica: média de INT e VON, +4% por 100 pontos.
-  const reducaoMagica = meioParaCima(
-    (inteligencia + forcaVontade) * REDUCAO_MAGICA_POR_100,
-    100 * 100 * 2,
-    1,
-  );
+  const carga = meioParaCima(CARGA_POR_PONTO * Math.max(0, forca), 100, 0);
+  const velocidade = VELOCIDADE_POR_100 * centenas(agilidade);
+  const reducaoFisica = REDUCAO_POR_100 * centenas(constituicao);
+  // Redução mágica: primeiro a média de INT e VON, depois as centenas fechadas.
+  const reducaoMagica = REDUCAO_POR_100 * centenas((inteligencia + forcaVontade) / 2);
   const acoesRapidas = Math.min(
     ACOES_RAPIDAS_MAX,
     Math.max(0, Math.floor(destreza / ACOES_RAPIDAS_A_CADA)),

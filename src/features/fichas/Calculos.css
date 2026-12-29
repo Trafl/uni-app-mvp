@@ -1,0 +1,208 @@
+/* Gaveta "Cálculos" (F17.7): regras do Códice e a conta da ficha. Só tokens. */
+
+.botao-calculos {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--moldura-borda);
+  border-radius: var(--raio-medio);
+  background: var(--noite-900);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-calculos:hover,
+.botao-calculos[aria-expanded='true'] {
+  border-color: var(--sol-300);
+  background: var(--fundo-hover);
+}
+
+.botao-calculos:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.calculos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+  overflow-wrap: break-word;
+}
+
+.calculos__regra + .calculos__regra,
+.calculos__regra + .tabela-passivos {
+  margin-top: var(--espaco-4);
+}
+
+.calculos__regra h4 {
+  margin: 0 0 var(--espaco-1);
+  color: var(--sol-300);
+  font-size: var(--texto-base);
+}
+
+.calculos__regra p {
+  margin: 0;
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
+}
+
+.calculos__conta {
+  display: grid;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--lua-500);
+  background: var(--info-fraco);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A conta da ficha, as pílulas do que veio de fora e o total. */
+.calculos__linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-1);
+}
+
+.calculos__rotulo {
+  color: var(--lua-300);
+  font-size: var(--texto-pequeno);
+  font-weight: 700;
+}
+
+/* As tabelas cabem na gaveta: o texto quebra em vez de rolar para o lado. */
+.calculos .tabela-passivos {
+  display: table;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.calculos .calculos__teto {
+  font-size: 0.8125rem;
+}
+
+.calculos .calculos__teto :is(th, td) {
+  padding-inline: var(--espaco-1);
+  text-align: right;
+}
+
+.calculos .tabela-passivos [aria-current] {
+  background: var(--destaque-fraco);
+  color: var(--sol-300);
+  font-weight: 700;
+}
+
+/* Com a gaveta aberta, a página abre espaço: nada da ficha fica atrás dela. */
+@media (max-width: 1023px) {
+  /* O campo que ganha foco para acima da gaveta, e não atrás. */
+  html:has(.gaveta-calculos) {
+    scroll-padding-bottom: max(50vh, 300px);
+  }
+
+  body:has(.gaveta-calculos) {
+    padding-bottom: max(50vh, 300px);
+  }
+}
+
+/* No tablet, começa depois do trilho da navegação. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .gaveta-calculos {
+    left: 72px;
+  }
+}
+
+@media (min-width: 1024px) {
+  body:has(.gaveta-calculos) {
+    padding-right: 400px;
+  }
+}
+
+/* Com a gaveta aberta sobra pouca largura: o cabeçalho volta ao arranjo do
+   tablet, com os frascos embaixo do nome (F16.4). */
+@media (min-width: 1280px) and (max-width: 1647px) {
+  body:has(.gaveta-calculos) .cabecalho-ficha {
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-areas:
+      'retrato identidade'
+      'poder poder'
+      'recursos recursos'
+      'ajuste ajuste';
+    grid-template-rows: auto;
+    gap: 14px;
+  }
+
+  body:has(.gaveta-calculos) .cabecalho-ficha__retrato {
+    width: 72px;
+    height: 72px;
+  }
+
+  body:has(.gaveta-calculos) .cabecalho-ficha__nome {
+    font-size: var(--texto-xl);
+  }
+
+  body:has(.gaveta-calculos) .cabecalho-ficha__faccao {
+    right: 18px;
+    width: 56px;
+    height: 92px;
+  }
+
+  html:not([data-sobrio='true']) body:has(.gaveta-calculos) .cabecalho-ficha:has(.cabecalho-ficha__faccao) .cabecalho-ficha__identidade {
+    padding-right: 66px;
+  }
+
+  html:not([data-sobrio='true']) body:has(.gaveta-calculos) .cabecalho-ficha:has(.cabecalho-ficha__faccao) .cabecalho-ficha__recursos {
+    padding-right: 0;
+  }
+
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho:not(.ficha-completa__cabecalho--compacto) .anel-recurso__grafico {
+    width: 86px;
+  }
+
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho:not(.ficha-completa__cabecalho--compacto) .anel-recurso__pct {
+    font-size: 1.0625rem;
+  }
+
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho:not(.ficha-completa__cabecalho--compacto) .anel-recurso__valores {
+    font-size: 0.75rem;
+  }
+}
+
+/* Na faixa compacta, os frascos ficam só com a porcentagem. */
+@media (min-width: 1024px) and (max-width: 1647px) {
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho--compacto :is(.anel-recurso__nome, .anel-recurso__valores) {
+    display: none;
+  }
+
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho--compacto .cabecalho-ficha__nome-linha {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Dois painéis lado a lado ficariam espremidos. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  body:has(.gaveta-calculos) .grade-painel .painel-grid.painel-grid {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+/* A 1024 px, o bônus de afinidade sai do cabeçalho, porque a gaveta já o mostra. Na
+   faixa, sai o botão, para o nome caber: a gaveta aberta tem o próprio "fechar". */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body:has(.gaveta-calculos) .ficha-completa__cabecalho--compacto .botao-calculos,
+  body:has(.gaveta-calculos) .bonus-vinculo {
+    display: none;
+  }
+}
+
+/* A faixa compacta do celular só tem o nome e os anéis. */
+@media (max-width: 767px) {
+  .ficha-completa__cabecalho--compacto .botao-calculos {
+    display: none;
+  }
+}

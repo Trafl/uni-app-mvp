@@ -7,7 +7,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 
 // Efeitos de equipamento (F15.2): o mestre cria um equipamento no armazém,
 // adiciona efeitos (+300 CON e +10% de HP) e entrega ao PC do jogador. Na
@@ -35,10 +35,10 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
 
   try {
     const busca = await fetch(
-      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id`,
+      `${SUPABASE_URL}/rest/v1/personagens?dono_email=eq.${encodeURIComponent(JOGADOR!)}&tipo=eq.PC&ativo=eq.true&select=id,nome`,
       { headers: headersRest(tokenMestre) },
     );
-    const pc = ((await busca.json()) as { id: string }[])[0];
+    const pc = ((await busca.json()) as { id: string; nome: string }[])[0];
     test.skip(!pc, 'Jogador sem PC ativo.');
 
     // Mestre: cria o equipamento no armazém e edita os efeitos.
@@ -75,11 +75,18 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
     await efeitos.getByLabel('Tipo').selectOption('fixo');
     await efeitos.getByLabel('Valor').fill('5');
     await efeitos.getByRole('button', { name: 'Adicionar efeito' }).click();
+    // Remover pede confirmação (F17.5): cancelar mantém o efeito.
+    const confirmacao = mestre.getByRole('dialog', { name: 'Remover +5 kg Carga?' });
     await efeitos.getByRole('button', { name: 'Remover +5 kg Carga' }).click();
+    await confirmacao.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(confirmacao).toHaveCount(0);
+    await expect(efeitos.getByText('+5 kg Carga')).toBeVisible();
+    await efeitos.getByRole('button', { name: 'Remover +5 kg Carga' }).click();
+    await confirmacao.getByRole('button', { name: 'Remover' }).click();
     await expect(efeitos.getByText('+5 kg Carga')).toHaveCount(0);
 
     await item.getByRole('button', { name: 'Entregar' }).click();
-    await item.getByLabel(/Destino para entrega/).selectOption(pc.id);
+    await escolherPersonagem(item.getByLabel(/Destino para entrega/), pc.nome);
     await item.getByRole('button', { name: 'Confirmar entrega' }).click();
     await expect(mestre.locator('.aba-itens__item', { hasText: nome })).toHaveCount(0);
     await contextoMestre.close();
@@ -94,12 +101,12 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
 
     const passivos = jogador.getByRole('list', { name: 'Passivos' });
     const hp = passivos.locator('.passivo-cartao--hp');
-    await expect(hp).toContainText('de equipamento');
-    await expect(hp).toContainText(nome);
+    await expect(hp).toContainText('de bônus');
+    await expect(hp).toContainText(`(10%) de ${nome}`);
     const con = jogador
       .locator('.atributo-card')
       .filter({ has: jogador.locator('.atributo-card__codigo', { hasText: /^CON$/ }) });
-    await expect(con).toContainText(`+300 ${nome}`);
+    await expect(con).toContainText(`+300 de ${nome}`);
 
     // Na aba Itens, o jogador lê e edita os efeitos do próprio equipamento.
     await irPara(jogador, 'Itens');
@@ -113,6 +120,10 @@ test('efeitos de equipamento: mestre edita, ficha do jogador calcula e mostra a 
     await efeitosJogador.getByRole('button', { name: 'Adicionar efeito' }).click();
     await expect(efeitosJogador.getByText('+7 kg Carga')).toBeVisible();
     await efeitosJogador.getByRole('button', { name: 'Remover +7 kg Carga' }).click();
+    await jogador
+      .getByRole('dialog', { name: 'Remover +7 kg Carga?' })
+      .getByRole('button', { name: 'Remover' })
+      .click();
     await expect(efeitosJogador.getByText('+7 kg Carga')).toHaveCount(0);
     await efeitosJogador.getByRole('button', { name: 'Fechar efeitos' }).click();
 

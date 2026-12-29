@@ -153,14 +153,14 @@ isOneToOne: false
                   ]
                 },"efeitos_item": {
                   Row: {
-                    "alvo": string,"criado_em": string,"id": string,"item_id": string,"ordem": number,"tipo": string,"valor": number
+                    "alvo": string,"conta_recursos": boolean,"criado_em": string,"id": string,"item_id": string,"ordem": number,"tipo": string,"valor": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "alvo": string,"criado_em"?: string,"id"?: string,"item_id": string,"ordem"?: number,"tipo": string,"valor": number
+                    "alvo": string,"conta_recursos"?: boolean,"criado_em"?: string,"id"?: string,"item_id": string,"ordem"?: number,"tipo": string,"valor": number
                   }
                   Update: {
-                    "alvo"?: string,"criado_em"?: string,"id"?: string,"item_id"?: string,"ordem"?: number,"tipo"?: string,"valor"?: number
+                    "alvo"?: string,"conta_recursos"?: boolean,"criado_em"?: string,"id"?: string,"item_id"?: string,"ordem"?: number,"tipo"?: string,"valor"?: number
                   }
                   Relationships: [
                     {
@@ -191,16 +191,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"ficha_sistema": {
+                },"faccao_ligacoes": {
                   Row: {
-                    "atualizado_em": string,"bonus_sorte": number,"categoria_energia": string,"classe_tipo": string,"estamina_atual": number | null,"estamina_base": number,"excedente_pm": number | null,"faccao": string | null,"hp_atual": number | null,"hp_base": number,"nivel": number,"nivel_energetico": number,"personagem_id": string,"pm_atual": number | null,"polaridade": string,"pontos_fisicos_reservados": number,"pontos_refinamento": number,"resets": number,"teto_pm": number | null
+                    "criado_em": string,"faccao_id": string,"id": string,"no_id": string | null,"personagem_id": string | null,"secreta": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id": string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"resets"?: number,"teto_pm"?: number | null
+                    "criado_em"?: string,"faccao_id": string,"id"?: string,"no_id"?: string | null,"personagem_id"?: string | null,"secreta"?: boolean
                   }
                   Update: {
-                    "atualizado_em"?: string,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id"?: string,"pm_atual"?: number | null,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"resets"?: number,"teto_pm"?: number | null
+                    "criado_em"?: string,"faccao_id"?: string,"id"?: string,"no_id"?: string | null,"personagem_id"?: string | null,"secreta"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "faccao_ligacoes_faccao_id_fkey"
+      columns: ["faccao_id"]
+isOneToOne: false
+      referencedRelation: "faccoes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "faccao_ligacoes_no_id_fkey"
+      columns: ["no_id"]
+isOneToOne: false
+      referencedRelation: "nos_lore"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "faccao_ligacoes_personagem_id_fkey"
+      columns: ["personagem_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"faccoes": {
+                  Row: {
+                    "cor": string,"criado_em": string,"descricao": string,"id": string,"midia_id": string | null,"nome": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cor": string,"criado_em"?: string,"descricao"?: string,"id"?: string,"midia_id"?: string | null,"nome": string
+                  }
+                  Update: {
+                    "cor"?: string,"criado_em"?: string,"descricao"?: string,"id"?: string,"midia_id"?: string | null,"nome"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "faccoes_midia_id_fkey"
+      columns: ["midia_id"]
+isOneToOne: false
+      referencedRelation: "midias"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ficha_sistema": {
+                  Row: {
+                    "atualizado_em": string,"bases_codice": boolean,"bonus_sorte": number,"categoria_energia": string,"classe_tipo": string,"cor_bracos": string | null,"cor_brilho": string | null,"cor_nucleo": string | null,"estamina_atual": number | null,"estamina_base": number,"excedente_pm": number | null,"faccao": string | null,"hp_atual": number | null,"hp_base": number,"nivel": number,"nivel_energetico": number,"personagem_id": string,"pm_atual": number | null,"pm_base": number,"polaridade": string,"pontos_fisicos_reservados": number,"pontos_refinamento": number,"raca": string | null,"resets": number,"teto_pm": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"bases_codice"?: boolean,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"cor_bracos"?: string | null,"cor_brilho"?: string | null,"cor_nucleo"?: string | null,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id": string,"pm_atual"?: number | null,"pm_base"?: number,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"raca"?: string | null,"resets"?: number,"teto_pm"?: number | null
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"bases_codice"?: boolean,"bonus_sorte"?: number,"categoria_energia"?: string,"classe_tipo"?: string,"cor_bracos"?: string | null,"cor_brilho"?: string | null,"cor_nucleo"?: string | null,"estamina_atual"?: number | null,"estamina_base"?: number,"excedente_pm"?: number | null,"faccao"?: string | null,"hp_atual"?: number | null,"hp_base"?: number,"nivel"?: number,"nivel_energetico"?: number,"personagem_id"?: string,"pm_atual"?: number | null,"pm_base"?: number,"polaridade"?: string,"pontos_fisicos_reservados"?: number,"pontos_refinamento"?: number,"raca"?: string | null,"resets"?: number,"teto_pm"?: number | null
                   }
                   Relationships: [
                     {
@@ -273,14 +325,14 @@ isOneToOne: false
                   ]
                 },"guias_sessao": {
                   Row: {
-                    "conteudo_md": string,"criado_em": string,"data": string,"id": string,"titulo": string
+                    "aviso_data": string | null,"aviso_em": string | null,"aviso_hora": string | null,"aviso_mudanca_em": string | null,"conteudo_md": string,"criado_em": string,"data": string | null,"hora": string | null,"id": string,"lembrete_em": string | null,"lembrete_horas": number,"lembrete_sai_em": string | null,"titulo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "conteudo_md"?: string,"criado_em"?: string,"data": string,"id"?: string,"titulo": string
+                    "aviso_data"?: string | null,"aviso_em"?: string | null,"aviso_hora"?: string | null,"aviso_mudanca_em"?: string | null,"conteudo_md"?: string,"criado_em"?: string,"data"?: string | null,"hora"?: string | null,"id"?: string,"lembrete_em"?: string | null,"lembrete_horas"?: number,"lembrete_sai_em"?: string | null,"titulo": string
                   }
                   Update: {
-                    "conteudo_md"?: string,"criado_em"?: string,"data"?: string,"id"?: string,"titulo"?: string
+                    "aviso_data"?: string | null,"aviso_em"?: string | null,"aviso_hora"?: string | null,"aviso_mudanca_em"?: string | null,"conteudo_md"?: string,"criado_em"?: string,"data"?: string | null,"hora"?: string | null,"id"?: string,"lembrete_em"?: string | null,"lembrete_horas"?: number,"lembrete_sai_em"?: string | null,"titulo"?: string
                   }
                   Relationships: [
                     
@@ -585,14 +637,14 @@ isOneToOne: false
                   ]
                 },"personagens": {
                   Row: {
-                    "ativo": boolean,"atributos_liberados_ao_jogador": boolean,"criado_em": string,"dono_email": string | null,"id": string,"liberado_ao_jogador": boolean,"nivel_ameaca_liberado": boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"]
+                    "ativo": boolean,"atributos_liberados_ao_jogador": boolean,"criado_em": string,"divisao_alvos": string[],"divisao_dono_estamina": number | null,"divisao_dono_hp": number | null,"divisao_dono_pm": number | null,"divisao_familiar_estamina": number | null,"divisao_familiar_hp": number | null,"divisao_familiar_pm": number | null,"divisao_ligada": boolean,"divisao_porcentagem": number,"divisao_sentido": string,"dono_email": string | null,"id": string,"liberado_ao_jogador": boolean,"nivel_ameaca_liberado": boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"]
+                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"divisao_alvos"?: string[],"divisao_dono_estamina"?: number | null,"divisao_dono_hp"?: number | null,"divisao_dono_pm"?: number | null,"divisao_familiar_estamina"?: number | null,"divisao_familiar_hp"?: number | null,"divisao_familiar_pm"?: number | null,"divisao_ligada"?: boolean,"divisao_porcentagem"?: number,"divisao_sentido"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome": string,"tipo": Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id"?: string | null
                   }
                   Update: {
-                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome"?: string,"tipo"?: Database["public"]['Enums']["tipo_personagem"]
+                    "ativo"?: boolean,"atributos_liberados_ao_jogador"?: boolean,"criado_em"?: string,"divisao_alvos"?: string[],"divisao_dono_estamina"?: number | null,"divisao_dono_hp"?: number | null,"divisao_dono_pm"?: number | null,"divisao_familiar_estamina"?: number | null,"divisao_familiar_hp"?: number | null,"divisao_familiar_pm"?: number | null,"divisao_ligada"?: boolean,"divisao_porcentagem"?: number,"divisao_sentido"?: string,"dono_email"?: string | null,"id"?: string,"liberado_ao_jogador"?: boolean,"nivel_ameaca_liberado"?: boolean,"nome"?: string,"tipo"?: Database["public"]['Enums']["tipo_personagem"],"vinculado_a_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -601,6 +653,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "usuarios_autorizados"
       referencedColumns: ["email"]
+    },{
+      foreignKeyName: "personagens_vinculado_a_id_fkey"
+      columns: ["vinculado_a_id"]
+isOneToOne: false
+      referencedRelation: "personagens"
+      referencedColumns: ["id"]
     }
                   ]
                 },"preferencias_layout": {
@@ -631,14 +689,14 @@ isOneToOne: false
                   ]
                 },"preferencias_usuario": {
                   Row: {
-                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean
+                    "email": string,"era": string,"modo_sobrio": boolean,"notificacoes_chat": boolean,"notificacoes_familiar": boolean,"notificacoes_lembrete": boolean,"notificacoes_sessao": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean
+                    "email": string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_familiar"?: boolean,"notificacoes_lembrete"?: boolean,"notificacoes_sessao"?: boolean
                   }
                   Update: {
-                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean
+                    "email"?: string,"era"?: string,"modo_sobrio"?: boolean,"notificacoes_chat"?: boolean,"notificacoes_familiar"?: boolean,"notificacoes_lembrete"?: boolean,"notificacoes_sessao"?: boolean
                   }
                   Relationships: [
                     {
@@ -735,8 +793,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "apagar_midia":
+            "ajustar_recurso_familiar":
+{ Args: { "p_familiar": string,"p_recurso": string,"p_valor": number }; Returns: undefined
+                           },
+"alvo_visivel":
+{ Args: { "p_alvo": string }; Returns: boolean
+                           },
+"apagar_midia":
 { Args: { "p_midia": string }; Returns: string
+                           },
+"apagar_pc":
+{ Args: { "p_personagem": string }; Returns: number
                            },
 "apagar_pasta":
 { Args: { "p_destino"?: string,"p_pasta": string }; Returns: number
@@ -744,19 +811,43 @@ isOneToOne: false
 "as_":
 { Args: { "p_email": string }; Returns: undefined
                            },
+"autor_do_chat":
+{ Args: { "p_email": string }; Returns: { "mestre": boolean,"nome": string | null }[]
+                           },
+"aviso_de_familiar":
+{ Args: { "p_familiar": string }; Returns: { "familiar": string,"personagem": string }[]
+                           },
 "check_":
 { Args: { "p_cond": boolean,"p_msg": string }; Returns: undefined
                            },
 "como_postgres":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
-"cor_ameaca":
-{ Args: { "p_alvo": string,"p_referencia"?: string }; Returns: number
+"criar_familiar":
+{ Args: { "p_afinidade": number,"p_nome": string,"p_nota"?: string,"p_vinculado_a": string }; Returns: string
                            },
 "decidir_pendencia_itens":
 { Args: { "p_decisao": string,"p_pendencia": string }; Returns: undefined
                            },
+"desarquivar_pc":
+{ Args: { "p_personagem": string }; Returns: undefined
+                           },
+"desfazer_vinculo":
+{ Args: { "p_personagem": string }; Returns: undefined
+                           },
+"destinatarios_push":
+{ Args: { "p_assunto": string,"p_familiar"?: string,"p_remetente"?: string }; Returns: { "chave_auth": string,"chave_p256dh": string,"endpoint": string,"id": string }[]
+                           },
+"devolver_lembrete":
+{ Args: { "p_guia": string,"p_reservado_em": string }; Returns: undefined
+                           },
+"devolver_item":
+{ Args: { "p_item": string }; Returns: undefined
+                           },
 "eh_dono":
+{ Args: { "p_personagem": string }; Returns: boolean
+                           },
+"eh_familiar_meu":
 { Args: { "p_personagem": string }; Returns: boolean
                            },
 "eh_mestre":
@@ -771,14 +862,52 @@ isOneToOne: false
 "enviar_aviso_realtime":
 { Args: { "p_evento": string,"p_payload": Json,"p_topico": string }; Returns: undefined
                            },
+"espaco_usado_banco":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "espaco_usado_storage":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"nivel_ameaca":
+{ Args: { "p_alvo": string,"p_referencia"?: string }; Returns: number
+                           },
+"usos_das_imagens":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "midia_id": string,"usos": Json
+            }[]
                            },
 "importar_ficha":
 { Args: { "p_ficha": Json }; Returns: string
                            },
+"divisao_recebida":
+{ Args: { "p_personagem": string }; Returns: { "alvo": string,"de_id": string | null,"de_nome": string | null,"valor": number }[]
+                           },
+"gravar_maximos_divisao":
+{ Args: { "p_estamina": number,"p_hp": number,"p_personagem": string,"p_pm": number }; Returns: boolean
+                           },
+"proxima_sessao":
+{ Args: Record<PropertyKey, never>; Returns: { "data": string,"hora": string,"titulo": string }[]
+                           },
+"disparar_lembretes":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"reservar_lembretes":
+{ Args: { "p_chave": string }; Returns: { "data": string,"hora": string,"id": string,"lembrete_em": string,"titulo": string }[]
+                           },
+"registrar_aviso_sessao":
+{ Args: { "p_data": string,"p_guia": string,"p_hora": string,"p_mudanca": boolean,"p_titulo": string }; Returns: { "data": string,"hora": string,"titulo": string }[]
+                           },
+"salvar_divisao":
+{ Args: { "p_alvos": string[],"p_familiar": string,"p_ligada": boolean,"p_porcentagem": number,"p_sentido": string }; Returns: undefined
+                           },
+"ligar_familiar":
+{ Args: { "p_afinidade": number,"p_nota"?: string,"p_personagem": string,"p_vinculado_a": string }; Returns: undefined
+                           },
 "marcar_morte_pc":
 { Args: { "p_personagem": string }; Returns: string
+                           },
+"marcar_morte_pc_com_itens":
+{ Args: { "p_itens"?: string,"p_personagem": string }; Returns: number
                            },
 "midia_visivel":
 { Args: { "p_midia": string }; Returns: boolean
@@ -816,6 +945,9 @@ isOneToOne: false
 "reivindicar_item":
 { Args: { "p_item": string,"p_personagem": string }; Returns: undefined
                            },
+"relacao_de_vinculo":
+{ Args: { "p_alvo": string,"p_personagem": string }; Returns: boolean
+                           },
 "resolver_link":
 { Args: { "p_id": string,"p_tipo": string }; Returns: Json
                            },
@@ -836,6 +968,9 @@ isOneToOne: false
                            },
 "transferir_item":
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined
+                           },
+"vinculos_visiveis":
+{ Args: Record<PropertyKey, never>; Returns: { "divisao_alvos": string[],"divisao_ligada": boolean,"divisao_porcentagem": number,"divisao_sentido": string,"personagem_id": string,"vinculado_a_id": string }[]
                            }
           }
           Enums: {

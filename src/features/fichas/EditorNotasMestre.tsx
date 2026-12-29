@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { MarkdownTexto } from '../texto/MarkdownTexto';
+import { CampoMarkdown } from '../texto/CampoMarkdown';
 import { buscarNotaMestre, salvarNotaMestre } from './notasMestre';
 
 type Props = {
@@ -51,25 +51,20 @@ export function EditorNotasMestre({ personagemId }: Props) {
       {carregando && <p className="texto-suave" role="status">Carregando notas...</p>}
       {!carregando && (
         <form onSubmit={(evento) => void handleSalvar(evento)}>
-          <label className="campo" htmlFor="notas-mestre">
-            <span>Notas do mestre (markdown)</span>
-            <textarea
-              id="notas-mestre"
-              value={texto}
-              rows={8}
-              disabled={salvando}
-              onChange={(evento) => {
-                setTexto(evento.target.value);
-                setSalvo(false);
-              }}
-            />
-          </label>
-          {texto.trim() !== '' && (
-            <div className="editor-texto__previa">
-              <span className="sobretitulo">Prévia</span>
-              <MarkdownTexto>{texto}</MarkdownTexto>
-            </div>
-          )}
+          <CampoMarkdown id="notas-mestre" valor={texto} rotulo="Notas do mestre" dica="Aceita markdown.">
+            {(campo) => (
+              <textarea
+                {...campo}
+                value={texto}
+                rows={8}
+                disabled={salvando}
+                onChange={(evento) => {
+                  setTexto(evento.target.value);
+                  setSalvo(false);
+                }}
+              />
+            )}
+          </CampoMarkdown>
           {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
           <div className="bloco-texto__acoes">
             <button className="botao--primario botao--pequeno" type="submit" disabled={salvando}>

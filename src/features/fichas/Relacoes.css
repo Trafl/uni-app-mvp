@@ -8,15 +8,6 @@
   gap: var(--espaco-2);
 }
 
-.aba-relacoes__lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Cartão redondo (proposta D, estilo C, F14.2). */
 .aba-relacoes__item {
   border: 1px solid var(--redondo-borda);
@@ -32,22 +23,15 @@
   gap: var(--espaco-2) var(--espaco-3);
 }
 
-.aba-relacoes__afinidade {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-}
-
-/* Coração vazio: só o contorno, no tom do texto suave. */
-.aba-relacoes__coracao--vazio .icone-pixel {
-  --c-contorno: var(--texto-suave);
-  --c-base: var(--fundo-hover);
-  --c-sombra: var(--fundo-hover);
-  --c-luz: var(--fundo-hover);
-}
-
-.aba-relacoes__coracao {
-  display: inline-flex;
+/* Marca de quem está ligado a este personagem (spec 5.14). */
+.aba-relacoes__familiar {
+  padding: 2px var(--espaco-2);
+  border: 1px solid var(--lua-300);
+  border-radius: var(--raio-grande);
+  color: var(--info-claro);
+  background: var(--info-fraco);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
 }
 
 .aba-relacoes__nota {

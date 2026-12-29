@@ -33,7 +33,7 @@ export type BonusAplicado = {
 };
 
 export type OpcoesBonus = {
-  // Teto aplicado ao total (calculado + bônus). Usado nos percentuais (80%).
+  // Teto aplicado ao total (calculado + bônus). Usado nas reduções e no PM.
   tetoTotal?: number;
   // Teto aplicado só ao calculado, antes de somar o bônus.
   tetoCalculado?: number;

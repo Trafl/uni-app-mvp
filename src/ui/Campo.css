@@ -1,0 +1,18 @@
+/* Campos de formulário (F16.4), do modelo aprovado design/modelos/ficha.html. */
+.campo {
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.campo input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'])),
+.campo select,
+.campo textarea {
+  min-height: var(--alvo-toque);
+  padding: 8px 12px;
+  border: 1px solid var(--fio-ouro-fraco);
+  border-radius: var(--raio-pequeno);
+  background: var(--campo-fundo);
+  color: var(--texto);
+  font-size: 1rem;
+}

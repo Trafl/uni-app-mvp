@@ -4,22 +4,22 @@
 .grade-painel {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--espaco-4, 16px);
+  gap: 22px;
   width: 100%;
 }
 
 .grade-painel--vazia {
   grid-column: 1 / -1;
-  padding: var(--espaco-10, 40px);
+  padding: var(--espaco-10);
   text-align: center;
-  background: var(--fundo-elevado, #fafafa);
-  border: 2px dashed var(--borda, #ddd);
-  border-radius: var(--raio-grande, 16px);
+  background: var(--fundo-elevado);
+  border: 2px dashed var(--borda);
+  border-radius: var(--raio-grande);
 }
 
 .grade-painel__vazio {
   margin: 0;
-  color: var(--texto-secundario, #666);
+  color: var(--texto-secundario);
   font-style: italic;
 }
 
@@ -44,28 +44,38 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espaco-2, 8px);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
+}
+
+/* Recolhido, o painel fica só com o título: não estica até o vizinho. */
+.painel-grid--recolhido {
+  align-self: start;
+}
+
+/* Com S, M e L ao lado, o título fica inteiro e os botões descem de linha se não couberem. */
+.grade-painel.grade-painel--liberado .secao__titulos {
+  flex-basis: max-content;
 }
 
 /* Modo liberado: grade pontilhada de fundo e contorno tracejado em Sol. */
 .grade-painel--liberado {
-  background-image: radial-gradient(var(--destaque-fraco, rgba(245, 166, 35, 0.15)) 1px, transparent 1px);
+  background-image: radial-gradient(var(--destaque-fraco) 1px, transparent 1px);
   background-size: 24px 24px;
   background-position: -1px -1px;
 }
 
 .grade-painel--liberado .painel-grid {
-  outline: 2px dashed var(--sol-500, #F5A623);
+  outline: 2px dashed var(--sol-500);
   outline-offset: 2px;
-  border-radius: var(--raio-medio, 10px);
-  padding-left: var(--alvo-toque, 44px);
+  border-radius: var(--raio-medio);
+  padding-left: var(--alvo-toque);
 }
 
 .painel-grid--arrastando {
   z-index: 10;
   opacity: 0.85;
-  box-shadow: 0 8px 24px var(--backdrop, rgba(0, 0, 0, 0.2));
+  box-shadow: var(--sombra-gaveta);
 }
 
 /* Alça de arrasto: área de toque de 44 px. Só ela bloqueia o gesto de rolagem,
@@ -77,12 +87,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--alvo-toque, 44px);
-  height: var(--alvo-toque, 44px);
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
   padding: 0;
   border: 0;
   background: transparent;
-  border-radius: var(--raio-pequeno, 6px);
+  border-radius: var(--raio-pequeno);
   cursor: grab;
   touch-action: none;
 }
@@ -93,58 +103,58 @@
 }
 
 .painel-grid__alca:hover {
-  background: var(--fundo-hover, rgba(0, 0, 0, 0.04));
+  background: var(--fundo-hover);
 }
 
 .painel-grid__alca:focus-visible {
-  outline: 2px solid var(--foco, #0066cc);
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 
 .painel-grid__controles {
   display: flex;
   align-items: center;
-  gap: var(--espaco-1, 4px);
+  gap: var(--espaco-1);
   flex-wrap: wrap;
 }
 
 .painel-grid__tamanhos {
   display: inline-flex;
-  gap: var(--espaco-1, 4px);
+  gap: var(--espaco-1);
 }
 
 .painel-grid__botao {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--alvo-toque, 44px);
-  min-height: var(--alvo-toque, 44px);
-  padding: 0 var(--espaco-2, 8px);
-  border: 1px solid var(--borda, #ddd);
-  background: var(--fundo, #fff);
-  color: var(--texto-secundario, #666);
+  min-width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-2);
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  color: var(--texto-secundario);
   font: inherit;
-  font-size: var(--texto-pequeno, 0.875rem);
+  font-size: var(--texto-pequeno);
   font-weight: 600;
-  border-radius: var(--raio-pequeno, 6px);
+  border-radius: var(--raio-pequeno);
   cursor: pointer;
-  transition: background var(--transicao-rapida, 0ms), border-color var(--transicao-rapida, 0ms), color var(--transicao-rapida, 0ms);
+  transition: background var(--transicao-rapida), border-color var(--transicao-rapida), color var(--transicao-rapida);
 }
 
 .painel-grid__botao:hover:not(:disabled) {
-  background: var(--fundo-hover, rgba(0, 0, 0, 0.04));
-  border-color: var(--destaque, #F5A623);
-  color: var(--destaque-claro, #8a6516);
+  background: var(--fundo-hover);
+  border-color: var(--destaque);
+  color: var(--destaque-claro);
 }
 
 .painel-grid__botao[aria-pressed='true'] {
-  border-color: var(--destaque, #F5A623);
-  background: var(--destaque-fraco, rgba(245, 166, 35, 0.15));
-  color: var(--destaque-claro, #8a6516);
+  border-color: var(--destaque);
+  background: var(--destaque-fraco);
+  color: var(--destaque-claro);
 }
 
 .painel-grid__botao:focus-visible {
-  outline: 2px solid var(--foco, #0066cc);
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 
@@ -160,22 +170,22 @@
   z-index: 20;
   display: flex;
   justify-content: flex-end;
-  gap: var(--espaco-2, 8px);
-  margin-top: var(--espaco-4, 16px);
-  padding: var(--espaco-3, 12px) 0;
-  background: var(--fundo, #fff);
-  border-top: 1px solid var(--borda, #ddd);
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+  padding: var(--espaco-3) 0;
+  background: var(--fundo);
+  border-top: 1px solid var(--borda);
 }
 
 .grade-painel__barra .botao {
-  min-height: var(--alvo-toque, 44px);
+  min-height: var(--alvo-toque);
 }
 
 /* Celular: uma coluna. Tamanho é ignorado; só a ordem muda (alça ou subir/descer). */
 @media (max-width: 767px) {
   .grade-painel {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--espaco-3, 12px);
+    gap: var(--espaco-3);
   }
 
   .painel-grid--S,
@@ -210,12 +220,32 @@
   .painel-grid--M,
   .painel-grid--L { grid-column: span 6; }
 
+  .grade-painel--resumo > .painel-grid { grid-column: span 6; }
+
   /* Subir e descer são o recurso do celular; no tablet e no desktop, alça e teclado. */
   .painel-grid__botao--ordem { display: none; }
 }
 
 @media (min-width: 1024px) {
   .painel-grid__botao--ordem { display: none; }
+
+  /* Resumo na ordem e nos tamanhos padrão (F16.4): Recursos ao lado de Passivos
+     e Bônus empilhados; Atributos e Energia na largura toda. */
+  .grade-painel--resumo {
+    grid-template-rows: auto 1fr;
+  }
+
+  .grade-painel--resumo > [data-painel-id='recursos'] {
+    grid-row: 1 / 3;
+  }
+
+  .grade-painel--resumo > :is([data-painel-id='passivos'], [data-painel-id='bonus']) {
+    grid-column: 7 / -1;
+  }
+
+  .grade-painel--resumo > [data-painel-id='energia'] {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (prefers-contrast: high) {

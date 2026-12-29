@@ -46,8 +46,12 @@ O mestre é também o administrador do sistema, com acesso total: pode fazer tud
 | Ver seções, campos do cabeçalho, anotações e itens de um NPC liberado | Sim | Só o que o mestre marcar como visível |
 | Criar e editar fichas | Sim (todas) | Só a própria |
 | Apagar fichas de NPC | Sim | Não |
-| Apagar fichas de PC | Sim, mas o certo é arquivar | Não |
-| Marcar morte de PC (arquiva a ficha) | Sim | Não |
+| Criar familiar, ligar, passar e desfazer o vínculo (5.14) | Sim | Não |
+| Editar a ficha de um familiar | Sim | Não; se o familiar for um PC, o dono dele continua editando |
+| Ler a ficha inteira de quem está ligado ao próprio PC (5.14) | Sim | Sim, menos as Notas do mestre e as Versões |
+| Ajustar Vida, Estamina e PM de quem está ligado ao próprio PC | Sim | Sim, com os dois vivos |
+| Apagar fichas de PC | Sim, só as arquivadas (decisão 86) | Não |
+| Marcar morte de PC (arquiva a ficha) e desarquivar | Sim | Não |
 | Editar ficha arquivada (PC morto) | Sim | Não, só leitura |
 | Decidir sobre itens de PC arquivado (6.9) | Sim | Não |
 | Criar, renomear, reordenar e apagar seções e campos | Sim (em qualquer ficha) | Só na própria ficha |
@@ -71,7 +75,7 @@ O mestre é também o administrador do sistema, com acesso total: pode fazer tud
 | Passar item para outro PC | Sim | Sim |
 | Ativar ou desativar item na ficha | Sim | Sim, na própria ficha |
 | Relações (NPCs e PCs conhecidos) | Ver e editar todas | Ver e editar as próprias |
-| Afinidade (1 a 10 corações) | Define em qualquer relação | Define nas próprias relações |
+| Afinidade (1 a 10 corações) | Define em qualquer relação | Define nas próprias relações, menos com um familiar (5.14) |
 | Sistema de jogo (PDF e links, seção 5.5) | Gerencia | Vê |
 | Notas do mestre | Lê e edita | Não vê |
 | Anotações do jogador | Vê | Lê e edita as próprias |
@@ -96,7 +100,7 @@ O mestre é também o administrador do sistema, com acesso total: pode fazer tud
 ## 5. Fichas
 
 ### 5.1 Tipos
-- **PC:** personagem jogador. Tem um dono. Cada jogador tem um PC ativo por vez. Só o mestre marca a morte de um personagem. Quando ele faz isso, a ficha fica arquivada, e o jogador cria outro. A nova ficha começa zerada (seção 16.1, decisão 82). Os itens do personagem morto ficam na ficha arquivada (seção 6.9), que fica só para leitura do jogador. O mestre pode apagar um PC, mas o certo é arquivar (decisão 86).
+- **PC:** personagem jogador. Tem um dono. Cada jogador tem um PC ativo por vez. Só o mestre marca a morte de um personagem. Quando ele faz isso, a ficha fica arquivada, e o jogador cria outro. A nova ficha começa zerada (seção 16.1, decisão 82). Os itens do personagem morto ficam na ficha arquivada (seção 6.9), que fica só para leitura do jogador. O mestre pode desarquivar a ficha, se o jogador não tiver outro PC ativo, e pode apagar um PC, mas só a partir dos arquivados (decisão 86).
 - **NPC:** personagem controlado pelo mestre. Ao ser liberado, o jogador vê somente o nome, e o resto fica oculto até o mestre liberar cada parte.
 
 ### 5.2 Estrutura
@@ -104,7 +108,7 @@ O mestre é também o administrador do sistema, com acesso total: pode fazer tud
 A ficha tem uma parte de sistema e uma parte livre. A parte de sistema são os blocos fixos das seções 5.8 a 5.13, iguais em toda ficha, de PC ou NPC. A parte livre são as seções, as entradas e as anotações, criadas por quem edita a ficha.
 
 - **Nome:** campo obrigatório da ficha, guardado fora do cabeçalho. É o único dado de um NPC que o jogador vê ao liberar a ficha.
-- **Cabeçalho:** campos chave/valor criados livremente (raça, classe, idade, cor da aura etc.). Cada ficha tem os campos que fizerem sentido para ela. Em NPC, cada campo pode ser marcado como *visível ao jogador*. Os oito atributos base, o nível, os resets e os recursos não ficam aqui (ver seções 5.8 e 5.11).
+- **Cabeçalho:** campos chave/valor criados livremente (nome da classe, idade, cor da aura etc.). Cada ficha tem os campos que fizerem sentido para ela. Em NPC, cada campo pode ser marcado como *visível ao jogador*. Os oito atributos base, o nível, os resets, a raça (campo próprio desde a F17.4) e os recursos não ficam aqui (ver seções 5.8 e 5.11).
 - **Seções:** blocos criados por quem edita a ficha. O usuário pode criar, renomear, reordenar e apagar seções quando quiser. Cada ficha tem as próprias seções. Por exemplo, a ficha da Trafal tem Tatuagens, Livros e Selos, mas outras fichas podem ter seções completamente diferentes.
 - **Entradas dentro das seções:** cada entrada tem título, campos chave/valor opcionais e descrição em markdown. Também são criadas, editadas, reordenadas e apagadas livremente. O comando `/` funciona nas entradas e nas anotações (ver seção 7.8).
 - **Apagar seção:** o app pede confirmação e mostra quantas entradas ela tem, como "Apagar a seção Tatuagens e suas 5 entradas?".
@@ -132,6 +136,7 @@ A ficha de cada personagem tem estas abas:
 
 - Cada relação liga a ficha a um NPC ou a outro PC, com um valor de afinidade de **1 a 10 corações**.
 - **Quem define a afinidade:** o mestre, em qualquer relação, e o jogador, nas relações da própria ficha.
+- **Familiar (5.14):** enquanto o vínculo existir, só o mestre muda a afinidade e apaga a relação. O jogador muda a nota.
 - O jogador vê apenas as próprias relações. Ele não vê relações de outros personagens.
 - As relações de um NPC, com PCs ou com outros NPCs, são vistas só pelo mestre.
 - Se a relação aponta para outro PC, o jogador vê só o nome, não a ficha desse PC.
@@ -341,6 +346,60 @@ Regras do Códice, capítulos 1, 4, 5 e 7.1 e 7.3. O app calcula no navegador, a
 
 Bloco de leitura, igual para todos, sem dado do personagem, com as tabelas do Códice que a ficha usa: fórmula de dano, multiplicadores por dado, bônus efetivo por dado e custos de Estamina. Fórmula de dano: (rolagem do ataque + rolagem da arma) × multiplicador. Sem maestria de ataque, usa FOR. Custos de Estamina (Códice 5.3): ação física 50; ação mágica de origem física 70; ação mágica de origem externa que envolve o corpo 45; ação puramente mágica 0.
 
+### 5.14 Familiares
+
+**O que é:** familiar é quem está ligado a um personagem e anda com ele. Não é só bicho: pode ser um animal, um espírito, uma criatura invocada, um aprendiz, um parente ou uma arma com vontade. Cada um tem a própria ficha, com a própria Vida, Estamina e PM, e a própria vontade. O app fala em vínculo, e não em posse: "ligado a Fulano".
+
+Não existe um tipo de personagem novo. Familiar é um NPC, ou um PC, com um vínculo.
+
+**Regras do vínculo**
+
+- Um PC ou NPC pode ser ligado a outro PC ou NPC, a um só por vez. Um personagem pode ter quantos familiares o mestre quiser.
+- Um familiar pode ter os próprios familiares. O vínculo só não pode fechar um círculo: ninguém é ligado a si mesmo, nem a quem já está ligado a ele, direto ou por outros familiares. O banco recusa.
+- Só o mestre cria um familiar, liga um personagem que já existe, passa o vínculo para outro e desfaz o vínculo. Só personagens vivos entram num vínculo novo.
+- Passar ou desfazer o vínculo de alguém não mexe em quem está ligado a ele.
+- Ao desfazer, o NPC volta para a lista de NPCs. O PC só deixa de aparecer como familiar.
+
+**Nota e afinidade**
+
+- O vínculo tem uma nota curta, que diz a natureza dele ("Pacto de sangue"), e uma afinidade de 1 a 10 corações, que diz a força. O mestre informa as duas ao ligar e ao passar o vínculo.
+- As duas ficam na relação entre o personagem e o familiar (5.4), criada ao ligar. Se essa relação já existe, ela recebe a nota e a afinidade novas.
+- **Só o mestre muda a afinidade e apaga essa relação** enquanto o vínculo existir. O jogador vê os corações e pode mudar a nota, na aba Relações, onde a linha traz a marca "familiar".
+- Ao desfazer ou passar o vínculo, a relação anterior continua como uma relação comum, e o jogador volta a poder mudar a afinidade dela.
+- A afinidade não muda nenhuma conta da ficha.
+
+**O jogador e os familiares do próprio PC**
+
+- **Lê a ficha inteira** do familiar, mesmo que o mestre não tenha liberado o NPC: atributos, poder total, recursos, passivos, bônus, energia, caminhos, maestrias, perícias, cabeçalho, seções, imagens, itens e anotações. Não vê as Notas do mestre nem as Versões. O nível de ameaça segue a regra da seção 5.8.
+- **Usa o atalho** de Vida, Estamina e PM do familiar. É a única coisa que ele altera. Vida e PM param em zero; a Estamina pode ficar negativa.
+- Não edita mais nada: nem campos da ficha, nem itens. O jogador vê os itens do familiar, mas não os ativa, transfere, reivindica nem apaga.
+- Isso vale só para quem está ligado direto ao PC dele. Os familiares de um familiar ele vê como qualquer NPC, pelo que o mestre liberar.
+
+**O mestre** edita a ficha do familiar como a de qualquer NPC e usa o atalho em qualquer familiar. Nos familiares de um NPC, só ele usa o atalho.
+
+**Os outros jogadores** veem um familiar como veem qualquer NPC, pelo que o mestre liberar (5.2). O app não mostra a eles a quem o familiar está ligado.
+
+**PC ligado como familiar**
+
+- Continua sendo PC: tem dono, aparece na lista de PCs, fala no chat, e o jogador dele continua editando a ficha.
+- O jogador do personagem a quem ele está ligado tem o acesso de qualquer familiar: lê a ficha inteira, com as anotações, e usa o atalho. Não altera mais nada.
+- O jogador do PC ligado vê, na própria ficha, "Ligado a Fulano". Se Fulano for um NPC não liberado, o vínculo não aparece para ele, para o nome não vazar. A nota e a afinidade ele não vê, porque são da ficha do outro (5.4).
+
+**Morte e exclusão**
+
+- Se o PC morre, os familiares continuam ligados a ele. O jogador dele continua lendo as fichas, mas o atalho para de funcionar. O vínculo fica assim até o mestre passar ou desfazer.
+- Se quem morre é um PC ligado como familiar, o vínculo também continua, e só o mestre mexe na Vida, na Estamina e no PM dele: ficha arquivada é só leitura para os jogadores.
+- Se um personagem é apagado, quem estava ligado a ele deixa de ser familiar.
+
+**Onde aparece**
+
+- **Ficha:** aba "Familiares", depois de Versões, só quando o personagem tem familiar. O jogador vê a do próprio PC; o mestre, a de qualquer personagem. Cada familiar é um cartão com ícone, nome, nível, raça, corações, nota, Vida, Estamina, PM, o atalho e "Abrir ficha". Só o mestre vê "Mudar afinidade". Na ficha de um familiar, quem abre é o mestre: o jogador não vê esta aba ali.
+- **Ficha do familiar:** o cabeçalho diz "Ligado a Fulano", com a nota, os corações e o caminho de volta.
+- **Fichas do mestre:** pílulas "PCs | NPCs | Familiares | Contas". "NPCs" mostra só quem não tem vínculo. "Familiares" mostra todos os ligados, com busca pelo nome do familiar e pelo nome de quem ele está ligado. O PC ligado aparece em "PCs" e em "Familiares".
+- **Links e lore:** o familiar aparece como qualquer personagem, para quem pode vê-lo (7.8).
+
+O familiar NPC não fala no chat: quem fala por ele é o mestre.
+
 ## 6. Itens
 
 ### 6.1 Regras gerais
@@ -405,7 +464,8 @@ Itens e equipamentos seguem a mesma lógica: a mesma tabela, o mesmo ID, o armaz
 
 ### 6.9 Itens de PC arquivado
 
-- Quando o mestre marca a morte de um PC, nenhum item é movido. Os itens ficam na ficha arquivada.
+- Desde a F17.1, o mestre decide sobre os itens no próprio ato de marcar a morte: devolver ao armazém ou deixar na ficha. As regras de aviso abaixo valem só para as pendências antigas, ainda abertas.
+- Antes, quando o mestre marcava a morte de um PC, nenhum item era movido. Os itens ficavam na ficha arquivada.
 - O mestre recebe um aviso pendente, com o nome do personagem e a quantidade de itens, perguntando o que fazer. As opções são:
   - **Retirar:** os itens voltam ao armazém (seção 6.5).
   - **Deixar com o personagem:** os itens continuam na ficha arquivada.
@@ -478,6 +538,7 @@ Qualquer nó da lore pode ser ligado a outro, mesmo que estejam em pastas difere
 - **Link para nó apagado:** o link mostra "conteúdo removido".
 - **Referenciado por:** cada documento mostra, no fim, a lista de nós que o citam. A lista só mostra os nós que o usuário pode ver.
 - **Guia da aventura:** os links do guia (NPCs, PCs, lore e itens) usam o mesmo mecanismo, com o comando `/`.
+- **Familiares (5.14):** entram na busca e nos links como qualquer NPC. O jogador do personagem a quem o familiar está ligado vê o nome e abre o link, mesmo com o NPC não liberado.
 - **Link para PC:** o nome do PC aparece no texto para quem puder ler o documento, porque os nomes são conhecidos pelo grupo. A ficha abre para o dono, para o mestre e para os jogadores que receberam liberação (seção 5.10). Para os demais, o nome aparece sem navegação.
 - **Citado em (PC):** a ficha de PC mostra a lista de documentos da lore que o citam. A lista respeita a visibilidade de quem está olhando, e aparece para o dono e para o mestre.
 - Um link não libera nada. Liberar um nó não libera os nós que ele cita, e um link para um nó não liberado não dá acesso a ele.
@@ -658,7 +719,10 @@ O navegador conversa diretamente com o Supabase. Não existe servidor de aplica�
 | Upload e leitura de imagens | Storage, com bucket privado e RLS nos objetos |
 | Biblioteca de imagens | Mesmo Storage para todas as imagens. Quem vê cada imagem segue a visibilidade do conteúdo que a usa. A pixel art compartilhada pode ser escrita por qualquer usuário autenticado |
 | PDF do sistema de jogo | Mesmo Storage privado, em pasta própria, fora da biblioteca de pixel art. Leitura por todos os usuários autenticados, escrita só pelo mestre |
-| Marcar morte de PC | Função SQL restrita ao mestre: arquiva a ficha e abre a pendência dos itens, se houver |
+| Marcar morte de PC | Função SQL restrita ao mestre: arquiva a ficha e, no mesmo ato, devolve os itens ao armazém ou os deixa na ficha |
+| Desarquivar e apagar PC | Funções SQL restritas ao mestre: desarquivar falha se o dono tiver outro PC ativo; apagar só vale para PC arquivado e devolve os itens ao armazém |
+| Ligar, criar e desfazer familiar | Funções SQL restritas ao mestre, que gravam o vínculo e a relação em uma operação. O banco recusa o vínculo que fecha um círculo |
+| Ajustar Vida, Estamina e PM de um familiar | Função SQL para o mestre e para o jogador do personagem a quem ele está ligado. Muda só os três valores |
 | Decidir sobre itens de PC arquivado | Função SQL restrita ao mestre: retira os itens ou só fecha a pendência |
 | Linha do tempo | Consulta ordenada por ano e posição, com o mesmo RLS dos nós da lore |
 | Busca de imagens por nome e etiqueta | Consulta no Postgres, com o mesmo RLS das mídias |
@@ -676,10 +740,12 @@ Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porq
 - **preferencias_usuario:** e-mail, preferência de notificações do chat.
 - **configuracao_mesa:** fator do extremo da cor de ameaça (3 vezes por padrão).
 - **personagens (identidade):** id, tipo (PC ou NPC), nome (obrigatório), dono (só PC), NPC liberado ao jogador (somente o nome), nível de ameaça liberado ao jogador (só NPC), atributos liberados ao jogador (só NPC). Todo jogador lê os PCs e os NPCs liberados.
+  - **vinculado_a_id** (5.14): a quem o personagem está ligado, ou nulo. Só o mestre grava. A coluna não é lida pela API: o vínculo sai só pela função `vinculos_visiveis`, que devolve ao jogador apenas o que ele pode saber. Por isso a leitura da tabela é liberada coluna a coluna, e **toda coluna nova precisa do próprio `grant select`**.
+  - Ligar, criar, desfazer e ajustar os recursos passam por funções: `ligar_familiar`, `criar_familiar`, `desfazer_vinculo` e `ajustar_recurso_familiar`. Um trigger recusa o círculo e o vínculo com quem está morto.
 - **campos_cabecalho:** id, personagem, chave, valor, ordem, visível ao jogador (só NPC). Um campo por linha, para que campos ocultos não sejam enviados junto com os visíveis.
 - **atributos_personagem:** personagem, código (um dos oito: FOR, CON, DES, AGI, INT, VON, PER, CAR), valor inteiro, dado (D4, D6, D8, D10, D12, D20, D100 ou vazio), principal (sim ou não), sacrifício em percentual. Criada automaticamente com os oito atributos em cada ficha nova.
 - **textos_personagem:** personagem, tipo (anotações; maestrias e perícias só como texto antigo, em leitura), texto em markdown, visível ao jogador (só NPC). Uma linha por tipo e por personagem. Tabela separada, pelo mesmo motivo.
-- **ficha_sistema:** uma linha por personagem, criada por trigger: classe (físico ou mágico), nível, resets, HP base, Estamina base, HP, Estamina e PM atuais (nulo significa no máximo), Bônus de Sorte, pontos físicos reservados, nível energético, categoria, teto de PM, excedente de PM, pontos de refinamento e polaridade. Segue a visibilidade dos atributos.
+- **ficha_sistema:** uma linha por personagem, criada por trigger: classe (físico ou mágico), nível, resets, HP base, Estamina base, HP, Estamina e PM atuais (nulo significa no máximo), Bônus de Sorte, pontos físicos reservados, nível energético, categoria, teto de PM, excedente de PM, pontos de refinamento, polaridade e raça (texto livre de até 40 letras, F17.4). Segue a visibilidade dos atributos.
 - **bonus_ficha:** id, personagem, campo (hp, estamina, pm, carga, velocidade, reducao_fisica, reducao_magica, acoes_rapidas ou acoes_turno), valor numérico, nota, ordem. Um bônus por linha. Segue a visibilidade dos atributos.
 - **maestrias_personagem:** id, personagem, nome, tipo (aprendizado ou reset), raridade, nível (1 a 5), atributo, pontos, ações extras, efeito em markdown, ordem, visível ao jogador (só NPC). No máximo 5 por atributo, validado por trigger.
 - **pericias_personagem:** id, personagem, nome, nível opcional, atributo opcional, efeito em markdown, custo em texto, ordem, visível ao jogador (só NPC).
@@ -845,7 +911,7 @@ Visibilidade do seletor:
 - **PWA:** instalável na tela inicial, com abertura rápida pelo cache.
 - **Mobile first:** layout pensado para celular, com compatibilidade para PC. Os controles de toque têm tamanho adequado para uso com o dedo. Textos com imagens quebram bem em telas estreitas.
 - **Desempenho:** a lore e as fichas são carregadas sob demanda, para que o app abra rápido mesmo com muitos documentos.
-- **Busca e paginação:** as listas de NPCs, fichas, itens, lore, guias e biblioteca de imagens têm barra de pesquisa e paginação, com 20 itens por página.
+- **Busca e paginação:** as listas de NPCs, fichas, itens, lore, guias e biblioteca de imagens têm barra de pesquisa e paginação, com 20 itens por página. As contas cadastradas e as relações da ficha seguem a mesma regra; nas relações, a pesquisa só aparece com mais de 8. Nas listas de personagens, a pesquisa e a página continuam ao abrir uma ficha e voltar. Todo campo em que se escolhe um personagem tem pesquisa pelo nome (F17.8).
 - **Compatibilidade de navegadores:** as duas últimas versões de Chrome, Edge e Firefox, no computador e no Android, e o Safari do macOS. O iPhone fica fora do escopo do MVP.
 - **Idioma:** interface em português do Brasil.
 - **Testes:** unitários para a lógica de permissão, de itens, de imagens, da cor de ameaça, do poder total e do cálculo de passivos e recursos, e fluxos completos no navegador para login, criação de ficha, upload de imagem (incluindo casos de formato inválido), texto com imagem na lore, liberação de lore, versões da ficha e chat.
@@ -904,6 +970,8 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 |---|---|
 | Ficha de PC | Dono e mestre; outros jogadores só se o dono liberar a eles, por parte (5.10), ou se a ficha estiver arquivada |
 | Ficha de NPC | Mestre; jogadores, só o nome, se o mestre liberar a ficha |
+| Ficha de um familiar (5.14) | Mestre; o jogador do personagem a quem ele está ligado lê tudo, menos as Notas do mestre e as Versões; os outros, como em qualquer NPC ou PC |
+| Vínculo de um familiar | Mestre; o jogador do personagem a quem ele está ligado; o dono do PC ligado, se puder ver o outro personagem |
 | Seção de NPC | Mestre; jogadores, só se a seção estiver marcada como visível |
 | Campo do cabeçalho de NPC | Mestre; jogadores, só os campos marcados como visíveis |
 | Anotações de NPC | Mestre; jogadores, só se o mestre liberar |
@@ -1034,7 +1102,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 83. **PDF do sistema de jogo:** fica no Storage, em pasta própria, separada da biblioteca de pixel art.
 84. **Itens de PC morto:** ficam na ficha arquivada. O mestre recebe um aviso pendente para retirá-los ou deixá-los com o personagem (6.9).
 85. **Itens de PC arquivado:** os jogadores não os transferem nem reivindicam. Só o mestre os retira.
-86. **Apagar PC:** o mestre pode apagar, mas o certo é arquivar. O jogador não apaga fichas de PC.
+86. **Apagar PC:** o mestre pode apagar, mas o certo é arquivar. O jogador não apaga fichas de PC. **Complemento (F17.1):** só dá para apagar a partir dos arquivados, e os itens da ficha voltam ao armazém.
 87. **Maestrias:** listas estruturadas (5.9). Substituída a decisão do texto em markdown. O atributo Principal é marcado à mão (5.8).
 88. **Efeito mecânico das maestrias no MVP:** só as ações extras por turno. Não altera dado, bônus efetivo nem poder total. Os demais efeitos ficam no backlog (5.9).
 89. **Ficha arquivada:** só leitura para o jogador. Itens e relações ficam como estão.
@@ -1058,6 +1126,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 107. **Estamina:** segue o Códice 5.3 (50, 70, 45 e 0). A cola da ficha antiga, com o dobro, não vale.
 108. **Estamina base:** é um campo por ficha. Na Trafal, 1.480, que com nível 127 e 1 reset resulta em 8.280 (conta pelos níveis do ciclo atual; ver pontos a confirmar na seção 16.2).
 117. **HP por nível ganho:** o HP conta os níveis de todos os ciclos, e não só o nível atual. Na Trafal, 149 níveis do ciclo anterior somam +29.800 e o HP máximo é 60.700 (a ficha de 30.900 ignorava esses níveis).
+118. **Familiares (F17.3):** familiar é um NPC ou PC com um vínculo, sem tipo novo. Um familiar pode ter familiares; só o círculo é proibido. Só o mestre liga, passa, desfaz e muda a afinidade. O jogador lê a ficha inteira do familiar do próprio PC e ajusta só Vida, Estamina e PM (5.14).
 109. **Maestrias e perícias:** estruturadas. No máximo 5 maestrias por atributo. Em NPC, visibilidade por linha.
 110. **Itens e equipamentos:** mesma tabela e mesmas regras, com campo de categoria. Equipamento tem dado da arma e bônus.
 111. **Visibilidade dos blocos novos:** recursos, passivos, energia, caminhos e bônus seguem a parte atributos e poder total. Maestrias e perícias seguem a parte maestrias e perícias. Não há parte de liberação nova.

@@ -19,6 +19,8 @@ export type EfeitoItem = {
   tipo: TipoEfeito;
   valor: number;
   ordem: number;
+  // Só em CON: conta também para Vida e Estamina (spec 6.10).
+  contaRecursos: boolean;
 };
 
 function comoEfeito(linha: {
@@ -28,6 +30,7 @@ function comoEfeito(linha: {
   tipo: string;
   valor: number;
   ordem: number;
+  conta_recursos: boolean;
 }): EfeitoItem {
   return {
     id: linha.id,
@@ -36,6 +39,7 @@ function comoEfeito(linha: {
     tipo: linha.tipo === 'percentual' ? 'percentual' : 'fixo',
     valor: Number(linha.valor),
     ordem: linha.ordem,
+    contaRecursos: linha.conta_recursos,
   };
 }
 
@@ -45,7 +49,7 @@ export async function buscarEfeitosDosItens(itemIds: readonly string[]): Promise
   if (itemIds.length === 0) return mapa;
   const { data, error } = await supabase
     .from('efeitos_item')
-    .select('id, item_id, alvo, tipo, valor, ordem')
+    .select('id, item_id, alvo, tipo, valor, ordem, conta_recursos')
     .in('item_id', [...itemIds])
     .order('ordem')
     .order('criado_em');
@@ -59,14 +63,33 @@ export async function buscarEfeitosDosItens(itemIds: readonly string[]): Promise
 
 export async function criarEfeito(
   itemId: string,
-  efeito: { alvo: AlvoEfeito; tipo: TipoEfeito; valor: number },
+  efeito: { alvo: AlvoEfeito; tipo: TipoEfeito; valor: number; contaRecursos?: boolean },
   ordem: number,
 ): Promise<void> {
   descartarLeiturasFicha();
   const { error } = await supabase
     .from('efeitos_item')
-    .insert({ item_id: itemId, alvo: efeito.alvo, tipo: efeito.tipo, valor: efeito.valor, ordem });
+    .insert({
+      item_id: itemId,
+      alvo: efeito.alvo,
+      tipo: efeito.tipo,
+      valor: efeito.valor,
+      ordem,
+      // O banco só aceita a marca em efeito de CON.
+      conta_recursos: efeito.alvo === 'CON' && efeito.contaRecursos === true,
+    });
   if (error) throw error;
+}
+
+export async function definirContaRecursos(id: string, contaRecursos: boolean): Promise<void> {
+  descartarLeiturasFicha();
+  const { data, error } = await supabase
+    .from('efeitos_item')
+    .update({ conta_recursos: contaRecursos })
+    .eq('id', id)
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Sem permissão para alterar este efeito.');
 }
 
 export async function apagarEfeito(id: string): Promise<void> {

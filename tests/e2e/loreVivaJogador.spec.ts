@@ -3,6 +3,7 @@ import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
   chaveSessao,
+  enviarImagemTeste,
   envLocal,
   headersRest,
   sessaoLocal,
@@ -88,6 +89,65 @@ test('lore liberada aparece viva na aba Lore e some ao revogar', async ({ page }
         method: 'DELETE',
         headers: { ...headersMestre, Prefer: 'return=minimal' },
       }).catch(() => undefined);
+    }
+  }
+});
+
+test('a imagem dentro do texto aparece para o jogador e para o mestre', async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const s = Date.now().toString(36);
+  const headers = await headersDe(MESTRE);
+  const pcId = await pcAtivoDoJogador();
+  const midiaId = await enviarImagemTeste(headers.Authorization.replace('Bearer ', ''), `E2E Texto ${s}`, 'e2e-texto');
+  const [pasta] = await rest<{ id: string }[]>('nos_lore', headers, {
+    method: 'POST',
+    body: JSON.stringify({ tipo: 'pasta', titulo: `MundoImg ${s}` }),
+  });
+  const [doc] = await rest<{ id: string }[]>('nos_lore', headers, {
+    method: 'POST',
+    body: JSON.stringify({
+      tipo: 'documento',
+      titulo: `DocImgTexto ${s}`,
+      pai_id: pasta.id,
+      conteudo_md: `Veja o mapa\n\n![mapa ${s}](midia:${midiaId})`,
+    }),
+  });
+  const aberta = (pagina: Page) =>
+    expect
+      .poll(
+        () =>
+          pagina
+            .getByRole('img', { name: `mapa ${s}` })
+            .evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).naturalWidth)),
+        { timeout: 20_000 },
+      )
+      .toEqual([1]);
+
+  const doMestre = await browser.newPage();
+  try {
+    await rest('liberacoes_lore', headers, {
+      method: 'POST',
+      body: JSON.stringify({ no_id: doc.id, personagem_id: pcId, modo: 'so_no' }),
+    });
+    await entrarComoJogador(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Conhecimentos', exact: true }).click();
+    await expect(page.getByText('Veja o mapa')).toBeVisible({ timeout: 15_000 });
+    await aberta(page);
+
+    await doMestre.addInitScript(
+      ({ chave, valor }) => window.localStorage.setItem(chave, JSON.stringify(valor)),
+      { chave: chaveSessao(), valor: await sessaoLocal(MESTRE) },
+    );
+    await doMestre.goto('/');
+    await doMestre.getByRole('button', { name: 'Lore' }).click();
+    await doMestre.getByLabel('Buscar na lore').fill(`DocImgTexto ${s}`);
+    await doMestre.getByRole('button', { name: `DocImgTexto ${s}` }).first().click();
+    await aberta(doMestre);
+  } finally {
+    await doMestre.close();
+    for (const caminho of [`liberacoes_lore?no_id=eq.${doc.id}`, `nos_lore?id=eq.${doc.id}`, `nos_lore?id=eq.${pasta.id}`, `midias?id=eq.${midiaId}`]) {
+      await fetch(`${SUPABASE_URL}/rest/v1/${caminho}`, { method: 'DELETE', headers });
     }
   }
 });

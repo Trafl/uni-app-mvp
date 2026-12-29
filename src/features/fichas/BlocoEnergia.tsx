@@ -1,42 +1,39 @@
+import './RecursosBonus.css';
 import { useState } from 'react';
-import { salvarFichaSistema, type CamposEnergia, type FichaSistema } from './calculo';
+import { salvarFichaSistema, type CamposEnergia, type EnergiaCalculada, type FichaSistema } from './calculo';
+import { CORES_DE_PARTIDA, gravarCores, lerCores, mesmasCores, type CamposCores, type CoresEnergia } from './coresEnergia';
+import { CoresEnergiaCampos } from './CoresEnergiaCampos';
+import { estagioGalaxia, polaridadeGalaxia } from './galaxia';
 import { OrbitasEnergia } from './OrbitasEnergia';
+import { CATEGORIAS_ENERGIA } from './regras/tabelas';
 
 type Props = {
   personagemId: string;
   sistema: FichaSistema;
-  onSalvo: (campos: Partial<CamposEnergia>) => void;
+  energia: EnergiaCalculada;
+  onSalvo: (campos: Partial<CamposEnergia & CamposCores>) => void;
   readOnly?: boolean;
   /** Falso dentro de um painel da grade, que já mostra o título. */
   mostrarTitulo?: boolean;
+  /** Cores próprias: só na ficha de PC (F16.11) e na de familiar (F17.10). */
+  comCores?: boolean;
 };
 
 type Rascunho = {
   nivelEnergetico: string;
   categoria: string;
-  tetoPm: string;
-  excedentePm: string;
   pontosRefinamento: string;
   polaridade: string;
 };
 
-const CATEGORIAS = ['D', 'C', 'B', 'A', 'S'] as const;
 
 function paraRascunho(s: FichaSistema): Rascunho {
   return {
     nivelEnergetico: String(s.nivel_energetico),
     categoria: s.categoria_energia,
-    tetoPm: s.teto_pm === null ? '' : String(s.teto_pm),
-    excedentePm: s.excedente_pm === null ? '' : String(s.excedente_pm),
     pontosRefinamento: String(s.pontos_refinamento),
     polaridade: s.polaridade,
   };
-}
-
-function inteiroOuNulo(texto: string): number | null {
-  const t = texto.trim();
-  if (t === '') return null;
-  return Number.parseInt(t, 10);
 }
 
 function mensagemErro(erro: unknown): string {
@@ -44,8 +41,9 @@ function mensagemErro(erro: unknown): string {
 }
 
 
-export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false, mostrarTitulo = true }: Props) {
+export function BlocoEnergia({ personagemId, sistema, energia, onSalvo, readOnly = false, mostrarTitulo = true, comCores = false }: Props) {
   const [rascunho, setRascunho] = useState<Rascunho>(() => paraRascunho(sistema));
+  const [cores, setCores] = useState<CoresEnergia | null>(() => lerCores(sistema));
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [salvo, setSalvo] = useState(false);
@@ -55,6 +53,7 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false,
   if (sistema !== sistemaCarregado) {
     setSistemaCarregado(sistema);
     setRascunho(paraRascunho(sistema));
+    setCores(lerCores(sistema));
   }
 
 
@@ -64,12 +63,17 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false,
     setRascunho((atual) => ({ ...atual, [campo]: valor }));
   }
 
+  const coresPendentes = comCores && !mesmasCores(cores, lerCores(sistema));
+
+  function mudarCores(novas: CoresEnergia | null) {
+    setSalvo(false);
+    setCores(novas);
+  }
+
   async function handleSalvar() {
     if (readOnly) return;
     const nivel = Number.parseInt(rascunho.nivelEnergetico.trim(), 10);
     const pontos = Number.parseInt(rascunho.pontosRefinamento.trim(), 10);
-    const teto = inteiroOuNulo(rascunho.tetoPm);
-    const excedente = inteiroOuNulo(rascunho.excedentePm);
     if (!Number.isInteger(nivel) || nivel < 0 || nivel > 5) {
       setErro('Nível energético deve ser inteiro de 0 a 5.');
       return;
@@ -78,19 +82,18 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false,
       setErro('Pontos de refinamento deve ser inteiro maior ou igual a zero.');
       return;
     }
-    if (![...CATEGORIAS].includes(rascunho.categoria as (typeof CATEGORIAS)[number])) {
+    if (!(CATEGORIAS_ENERGIA as readonly string[]).includes(rascunho.categoria)) {
       setErro('Categoria de energia inválida.');
       return;
     }
     setErro(null);
     setSalvando(true);
-    const campos: Partial<CamposEnergia> = {
+    const campos: Partial<CamposEnergia & CamposCores> = {
       nivel_energetico: nivel,
       categoria_energia: rascunho.categoria as FichaSistema['categoria_energia'],
-      teto_pm: teto,
-      excedente_pm: excedente,
       pontos_refinamento: pontos,
       polaridade: rascunho.polaridade,
+      ...(coresPendentes ? gravarCores(cores) : {}),
     };
     try {
       await salvarFichaSistema(personagemId, campos);
@@ -110,42 +113,42 @@ export function BlocoEnergia({ personagemId, sistema, onSalvo, readOnly = false,
       <OrbitasEnergia
         nivel={sistema.nivel_energetico}
         categoria={sistema.categoria_energia}
-        tetoPm={sistema.teto_pm}
+        energia={energia}
         polaridade={sistema.polaridade}
+        cores={comCores ? cores : null}
       />
+      {comCores && !readOnly && (
+        <CoresEnergiaCampos
+          cores={cores}
+          partida={CORES_DE_PARTIDA[polaridadeGalaxia(sistema.polaridade)]}
+          semGalaxia={estagioGalaxia(sistema.categoria_energia) === 0}
+          pendente={coresPendentes}
+          onMudar={mudarCores}
+        />
+      )}
       {erro && <p role="alert">{erro}</p>}
       {salvo && <p role="status">Energia salva.</p>}
       <div className="recursos-grade">
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Nível energético (0–5)</span>
           <input type="text" inputMode="numeric" value={rascunho.nivelEnergetico}
             onChange={(e) => atualizar('nivelEnergetico', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Categoria</span>
           <select value={rascunho.categoria}
             onChange={(e) => atualizar('categoria', e.target.value)} disabled={readOnly}>
-            {CATEGORIAS.map((c) => (
+            {CATEGORIAS_ENERGIA.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
         </label>
-        <label className="recurso-campo">
-          <span>Teto de PM (vazio = não informado)</span>
-          <input type="text" inputMode="numeric" value={rascunho.tetoPm}
-            onChange={(e) => atualizar('tetoPm', e.target.value)} disabled={readOnly} />
-        </label>
-        <label className="recurso-campo">
-          <span>Excedente de PM (vazio = não informado)</span>
-          <input type="text" inputMode="numeric" value={rascunho.excedentePm}
-            onChange={(e) => atualizar('excedentePm', e.target.value)} disabled={readOnly} />
-        </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Pontos de refinamento</span>
           <input type="text" inputMode="numeric" value={rascunho.pontosRefinamento}
             onChange={(e) => atualizar('pontosRefinamento', e.target.value)} disabled={readOnly} />
         </label>
-        <label className="recurso-campo">
+        <label className="campo recurso-campo">
           <span>Polaridade</span>
           <input type="text" value={rascunho.polaridade}
             onChange={(e) => atualizar('polaridade', e.target.value)} disabled={readOnly} />

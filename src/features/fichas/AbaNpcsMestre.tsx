@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ListaPaginada } from '../../shared/ListaPaginada';
+import { ListaPaginada, LISTA_INICIAL, type FiltroLista } from '../../shared/ListaPaginada';
 import { FichaCompleta } from './FichaCompleta';
-import { CorAmeacaChip, SeletorPcReferencia } from './CorAmeaca';
+import { SeletorPcReferencia } from './CorAmeaca';
+import { LinhaPersonagem } from './LinhaPersonagem';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import './Personagens.css';
 import { apagarNpc, criarNpc, listarNpcs, type NpcResumo } from './npcsMestre';
@@ -10,6 +11,12 @@ import { ImportarFicha } from './ImportarFicha';
 type Props = {
   email: string;
 };
+
+const FILTROS: FiltroLista<NpcResumo>[] = [
+  { id: 'todos', rotulo: 'Todos' },
+  { id: 'liberados', rotulo: 'Liberados', aceita: (npc) => npc.liberadoAoJogador },
+  { id: 'nao-liberados', rotulo: 'Não liberados', aceita: (npc) => !npc.liberadoAoJogador },
+];
 
 export function AbaNpcsMestre({ email }: Props) {
   const [npcs, setNpcs] = useState<NpcResumo[] | null>(null);
@@ -22,6 +29,8 @@ export function AbaNpcsMestre({ email }: Props) {
   const [recarga, setRecarga] = useState(0);
   const [referenciaAmeaca, setReferenciaAmeaca] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
+  // Fica aqui para continuar igual ao abrir uma ficha e voltar (F17.8).
+  const [estadoLista, setEstadoLista] = useState(LISTA_INICIAL);
 
   useEffect(() => {
     let ativo = true;
@@ -75,10 +84,16 @@ export function AbaNpcsMestre({ email }: Props) {
     }
   }
 
+  function voltarParaLista() {
+    setSelecionado(null);
+    // A liberação pode ter mudado com a ficha aberta, e o filtro depende dela.
+    recarregar();
+  }
+
   if (selecionado) {
     return (
       <section className="aba-fichas">
-        <button type="button" className="botao--secundario" onClick={() => setSelecionado(null)}>
+        <button type="button" className="botao--secundario" onClick={voltarParaLista}>
           Voltar para a lista
         </button>
         {erro && <Estado tipo="erro" titulo="" tamanho="pequeno" mensagem={erro} />}
@@ -162,12 +177,18 @@ export function AbaNpcsMestre({ email }: Props) {
         itens={npcs}
         chave={(npc) => npc.id}
         renderizarItem={(npc) => (
-          <button type="button" className="ficha-item" onClick={() => setSelecionado(npc)}>
-            <strong>{npc.nome}</strong>
-            <span>{npc.liberadoAoJogador ? 'Liberado ao jogador' : 'Não liberado'}</span>
-            <CorAmeacaChip alvoId={npc.id} referenciaId={referenciaAmeaca || undefined} />
-          </button>
+          <LinhaPersonagem
+            personagem={npc}
+            detalhe={npc.liberadoAoJogador ? 'Liberado ao jogador' : 'Não liberado'}
+            referenciaAmeacaId={referenciaAmeaca || undefined}
+            onAbrir={() => setSelecionado(npc)}
+          />
         )}
+        estado={estadoLista}
+        onMudar={setEstadoLista}
+        nome={{ um: 'NPC', varios: 'NPCs' }}
+        filtros={FILTROS}
+        mensagemVazia="Nenhum NPC cadastrado."
       />
     </section>
   );

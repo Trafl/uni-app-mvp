@@ -45,9 +45,17 @@
   font-weight: 400;
 }
 
-.acoes-item--aberto select {
-  width: auto;
-  min-width: 140px;
+/* Escolha do destino: uma linha só dela, com espaço para digitar o nome. */
+.acoes-item--aberto:has(> .seletor-personagem) {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-3);
+  margin-left: 0;
+}
+
+.acoes-item--aberto > .seletor-personagem {
+  flex: 1 1 220px;
+  max-width: 360px;
 }
 
 .item-inativo {
@@ -106,6 +114,17 @@
   margin: 4px 0 0;
   font-size: 0.85rem;
   color: var(--texto-suave);
+}
+
+/* O poder especial do item costuma estar só na descrição: ela fica sempre
+   aberta e com destaque. */
+.item-descricao {
+  margin-top: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--sol-500);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--sol-500) 8%, transparent);
+  overflow-wrap: anywhere;
 }
 
 .aba-itens__titulo {
@@ -182,17 +201,34 @@
 
 .efeitos-equipamento__efeito {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--espaco-2);
   padding: 2px 10px;
   border: 1px solid var(--redondo-borda);
-  border-radius: 999px;
+  border-radius: 24px;
   background: var(--fundo-elevado);
   font-size: 0.85rem;
 }
 
 .efeitos-equipamento__efeito--dano {
   border-color: var(--sol-500);
+}
+
+.efeitos-equipamento__conta {
+  color: var(--texto-suave);
+}
+
+/* Marca "Conta para Vida e Estamina", só em efeito de CON (F17.9). */
+.efeitos-equipamento__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 44px;
+}
+
+.efeitos-equipamento__novo .efeitos-equipamento__marca {
+  grid-column: 1 / -1;
 }
 
 .efeitos-equipamento__alternar {

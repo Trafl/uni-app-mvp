@@ -1,0 +1,372 @@
+/* Chat da mesa e aviso de mensagem nova (F18.3; modelo: design/modelos/chat.html). */
+
+/* A conversa ocupa a tela: o título em cima, o campo de escrever sempre
+   embaixo, e só a lista de mensagens rola. A altura vem de .shell--chat. */
+.aba-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 880px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0 var(--margem-tela) var(--espaco-3);
+}
+
+.aba-chat__titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--espaco-1);
+  color: var(--sol-300);
+  font: 700 var(--texto-2xl) / 1.2 var(--fonte-titulo);
+}
+
+.aba-chat__frase {
+  margin: 0 0 var(--espaco-3);
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+}
+
+.aba-chat__moldura {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 220px;
+}
+
+.aba-chat__estado,
+.aba-chat__erro,
+.aba-chat__sem-personagem {
+  flex: none;
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--texto-pequeno);
+}
+
+.aba-chat__estado {
+  color: var(--aviso-claro);
+}
+
+.aba-chat__erro {
+  margin: var(--espaco-2) 0 0;
+}
+
+.aba-chat__sem-personagem {
+  margin: 10px 0 0;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--borda);
+  color: var(--texto-suave);
+}
+
+.chat-mensagens {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--borda) transparent;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+/* Com poucas mensagens, elas ficam encostadas no campo de escrever. */
+.chat-mensagens > :first-child {
+  margin-top: auto;
+}
+
+.chat-mensagens:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.chat-mensagens__vazio {
+  margin-bottom: auto;
+  color: var(--texto-suave);
+  font-size: var(--texto-pequeno);
+  text-align: center;
+}
+
+/* Fio que separa os dias. */
+.chat-dia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.chat-dia::before,
+.chat-dia::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--borda);
+}
+
+/* ---------- mensagem ---------- */
+
+.chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin-top: 10px;
+}
+
+/* Seguida da mesma pessoa: sem ícone e sem nome, alinhada com a de cima. */
+.chat-msg--segue {
+  margin-top: 0;
+}
+
+.chat-msg--outro.chat-msg--segue {
+  padding-left: 48px;
+}
+
+.chat-msg--propria {
+  justify-content: flex-end;
+}
+
+.chat-msg__corpo {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+  max-width: min(100%, 34rem);
+}
+
+.chat-msg--propria .chat-msg__corpo {
+  justify-items: end;
+  max-width: min(88%, 34rem);
+}
+
+.chat-msg__de {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  color: var(--lua-300);
+  font: 600 0.8125rem/1.3 var(--fonte-texto);
+}
+
+.chat-msg__nome {
+  overflow-wrap: anywhere;
+}
+
+.chat-msg--mestre .chat-msg__de {
+  color: var(--sol-300);
+}
+
+.chat-msg__de .selo-morto {
+  gap: 4px;
+  padding: 0 8px 0 4px;
+  font-size: 0.75rem;
+}
+
+.chat-msg__balao {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px 10px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 4px 14px 14px 14px;
+  background: color-mix(in srgb, var(--noite-800) 80%, transparent);
+}
+
+/* As mensagens de quem olha: à direita, em lilás. */
+.chat-msg--propria .chat-msg__balao {
+  border-color: color-mix(in srgb, var(--lua-300) 50%, transparent);
+  border-radius: 14px 4px 14px 14px;
+  background: color-mix(in srgb, var(--lua-500) 26%, transparent);
+}
+
+/* O mestre, com o fio dourado, para diferenciar de relance. */
+.chat-msg--mestre .chat-msg__balao {
+  border-color: color-mix(in srgb, var(--sol-500) 62%, transparent);
+  background: color-mix(in srgb, var(--sol-500) 10%, transparent);
+}
+
+.chat-msg--segue .chat-msg__balao {
+  border-radius: 14px;
+}
+
+.chat-msg__texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-msg__hora {
+  flex: none;
+  margin-left: auto;
+  color: var(--texto-suave);
+  font-size: 0.6875rem;
+  line-height: 1.6;
+}
+
+/* ---------- ícone de quem fala ---------- */
+
+.icone-autor {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--sol-500) 30%, transparent);
+  border-radius: var(--raio-pequeno);
+}
+
+.icone-autor .imagem-ficha {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.icone-autor--morto {
+  border-color: var(--texto-suave);
+  filter: grayscale(1) brightness(0.8);
+}
+
+.icone-autor--mestre {
+  border-color: color-mix(in srgb, var(--sol-500) 62%, transparent);
+  background: color-mix(in srgb, var(--noite-950) 82%, transparent);
+}
+
+/* ---------- campo de escrever ---------- */
+
+.chat-form {
+  display: flex;
+  flex: none;
+  gap: var(--espaco-2);
+  margin-top: 10px;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--borda);
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--alvo-toque);
+}
+
+.chat-form button {
+  min-height: var(--alvo-toque);
+}
+
+/* ---------- aviso de mensagem nova, em outra aba ---------- */
+
+/* Acima do menu no celular. Fica por cima do cabeçalho fixo da ficha (100) e
+   por baixo do painel "Mais" (200). */
+.toast.aviso-chat {
+  position: fixed;
+  z-index: 150;
+  right: 12px;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--sol-500) 30%, transparent);
+  border-left: 4px solid var(--lua-300);
+  border-radius: var(--raio-medio);
+  background: var(--noite-900);
+  animation: aviso-chat-entra 250ms ease-out;
+}
+
+.toast.aviso-chat--mestre {
+  border-left-color: var(--sol-500);
+}
+
+.aviso-chat .toast__abrir {
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 4px 8px 10px;
+  border-radius: 0;
+}
+
+.aviso-chat .toast__icone {
+  width: 40px;
+  height: 40px;
+}
+
+.aviso-chat .toast__titulo {
+  overflow: hidden;
+  color: var(--lua-300);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aviso-chat--mestre .toast__titulo {
+  color: var(--sol-300);
+}
+
+.aviso-chat .toast__mensagem {
+  display: -webkit-box;
+  margin: 1px 0 0;
+  overflow: hidden;
+  color: var(--texto);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.aviso-chat .toast__botao-fechar {
+  width: var(--alvo-toque);
+  height: auto;
+  min-height: var(--alvo-toque);
+  padding: 0;
+  border-radius: 0;
+  font-size: 1.375rem;
+}
+
+.aviso-chat .toast__abrir:focus-visible,
+.aviso-chat .toast__botao-fechar:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: -3px;
+}
+
+@keyframes aviso-chat-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Tablet e computador: no canto de baixo, à direita (o menu fica do lado). */
+@media (min-width: 768px) {
+  .toast.aviso-chat {
+    right: 24px;
+    bottom: 24px;
+    left: auto;
+    width: 380px;
+  }
+}
+
+html[data-sobrio='true'] .toast.aviso-chat {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast.aviso-chat {
+    animation: none;
+  }
+}

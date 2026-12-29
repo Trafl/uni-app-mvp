@@ -49,7 +49,7 @@ test('busca encontra documento em pasta aninhada e mostra o caminho', async ({ p
 
     // Clicar no documento abre o editor.
     await item.getByRole('button', { name: nomeDoc }).click();
-    await expect(page.locator('.lore-documento textarea')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.lore-documento')).toBeVisible({ timeout: 15_000 });
 
     // Busca sem resultado avisa.
     await page.getByLabel('Buscar na lore').fill('zzz-inexistente-zzz');

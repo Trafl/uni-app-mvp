@@ -129,7 +129,7 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
 
   const flags: { campo: FlagPersonagemNpc; rotulo: string; valor: boolean }[] = [
     { campo: 'liberado_ao_jogador', rotulo: 'Nome da ficha', valor: dados.nome },
-    { campo: 'nivel_ameaca_liberado', rotulo: 'Cor de ameaça', valor: dados.corAmeaca },
+    { campo: 'nivel_ameaca_liberado', rotulo: 'Nível de ameaça', valor: dados.corAmeaca },
     { campo: 'atributos_liberados_ao_jogador', rotulo: 'Atributos', valor: dados.atributos },
   ];
 
@@ -235,7 +235,7 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
           ))}
         </fieldset>
       )}
-      <p className="liberacao-npc__dica">Recursos, passivos, energia e bônus seguem a marcação "Atributos". Maestrias e perícias têm marcação própria em cada item.</p>
+      <p className="liberacao-npc__dica">Raça, recursos, passivos, energia e bônus seguem a marcação "Atributos". Maestrias e perícias têm marcação própria em cada item.</p>
       <p className="liberacao-npc__dica">Ícone e retrato são liberados individualmente nos cartões de imagem abaixo.</p>
     </section>
   );

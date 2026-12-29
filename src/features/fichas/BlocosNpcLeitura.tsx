@@ -1,5 +1,5 @@
 import { MarkdownTexto } from '../texto/MarkdownTexto';
-import { formatarInteiro, formatarPassivo, ROTULOS_BONUS, type VisaoCalculo } from './calculo';
+import { formatarInteiro, ROTULOS_BONUS, valorAtual, type VisaoCalculo } from './calculo';
 import type { BonusFicha, FichaSistema } from './calculo';
 import { EstrelasReset } from './EstrelasReset';
 import {
@@ -12,12 +12,13 @@ import {
   type PericiaFicha,
 } from './maestriasPericias';
 import { CAMINHOS_ENERGETICOS } from './maestriasPericias';
+import { lerCores } from './coresEnergia';
+import { OrbitasEnergia } from './OrbitasEnergia';
+import { TabelaPassivos } from './TabelaPassivos';
 import './Personagens.css';
 
-const fmt = formatarPassivo;
-
 function atualOuMaximo(atual: number | null, maximo: number | null): string {
-  return formatarInteiro(atual ?? maximo);
+  return formatarInteiro(maximo === null ? atual : valorAtual(atual, maximo));
 }
 
 export function RecursosNpc({ sistema, visao }: { sistema: FichaSistema; visao: VisaoCalculo }) {
@@ -40,6 +41,12 @@ export function RecursosNpc({ sistema, visao }: { sistema: FichaSistema; visao: 
           <dt>Classe</dt>
           <dd>{sistema.classe_tipo === 'magico' ? 'Mágico' : 'Físico'}</dd>
         </div>
+        {sistema.raca && (
+          <div className="ficha-npc-leitura__campo">
+            <dt>Raça</dt>
+            <dd>{sistema.raca}</dd>
+          </div>
+        )}
         <div className="ficha-npc-leitura__campo">
           <dt>HP</dt>
           <dd>
@@ -74,30 +81,7 @@ export function PassivosNpc({ visao }: { visao: VisaoCalculo }) {
   return (
     <section className="ficha-npc-leitura__secao">
       <h2>Passivos</h2>
-      <table className="tabela-passivos" tabIndex={0} aria-label="Passivos">
-        <thead>
-          <tr>
-            <th>Campo</th>
-            <th>Calculado</th>
-            <th>Bônus</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Poder total</td>
-            <td colSpan={3}>{formatarInteiro(visao.passivos.poderTotal)}</td>
-          </tr>
-          {visao.linhas.map((linha) => (
-            <tr key={linha.campo}>
-              <td>{linha.rotulo}</td>
-              <td>{fmt(linha.campo, linha.calculado)}</td>
-              <td>{linha.bonus === 0 ? '—' : fmt(linha.campo, linha.bonus)}</td>
-              <td>{fmt(linha.campo, linha.total)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <TabelaPassivos visao={visao} />
     </section>
   );
 }
@@ -124,32 +108,58 @@ export function BonusNpc({ bonus }: { bonus: readonly BonusFicha[] }) {
   );
 }
 
-export function EnergiaNpc({ sistema, caminhos }: { sistema: FichaSistema; caminhos: CaminhoFicha[] }) {
+export function EnergiaNpc({
+  sistema,
+  visao,
+  caminhos,
+  comGalaxia = false,
+}: {
+  sistema: FichaSistema;
+  visao: VisaoCalculo;
+  caminhos: CaminhoFicha[];
+  /** Na ficha do familiar: a galáxia, com as cores dele (F17.10). */
+  comGalaxia?: boolean;
+}) {
+  const { energia } = visao;
   const comDados = caminhos.filter(
     (c) => c.nivel_dominio > 0 || c.anotacoes.trim() !== '',
   );
   return (
     <section className="ficha-npc-leitura__secao">
       <h2>Energia</h2>
+      {comGalaxia && (
+        <OrbitasEnergia
+          nivel={sistema.nivel_energetico}
+          categoria={sistema.categoria_energia}
+          energia={energia}
+          polaridade={sistema.polaridade}
+          cores={lerCores(sistema)}
+        />
+      )}
       <dl className="ficha-npc-leitura__campos">
-        <div className="ficha-npc-leitura__campo">
-          <dt>Nível energético</dt>
-          <dd>{sistema.nivel_energetico}</dd>
-        </div>
-        <div className="ficha-npc-leitura__campo">
-          <dt>Categoria</dt>
-          <dd>{sistema.categoria_energia}</dd>
-        </div>
-        {sistema.teto_pm !== null && (
-          <div className="ficha-npc-leitura__campo">
-            <dt>Teto de PM</dt>
-            <dd>{formatarInteiro(sistema.teto_pm)}</dd>
-          </div>
+        {/* A galáxia já diz o nível, a categoria, o teto e o excedente. */}
+        {!comGalaxia && (
+          <>
+            <div className="ficha-npc-leitura__campo">
+              <dt>Nível energético</dt>
+              <dd>{sistema.nivel_energetico}</dd>
+            </div>
+            <div className="ficha-npc-leitura__campo">
+              <dt>Categoria</dt>
+              <dd>{sistema.categoria_energia}</dd>
+            </div>
+            <div className="ficha-npc-leitura__campo">
+              <dt>Teto de PM</dt>
+              <dd>{formatarInteiro(energia.teto)}</dd>
+            </div>
+          </>
         )}
-        {sistema.excedente_pm !== null && sistema.excedente_pm !== 0 && (
+        {!comGalaxia && energia.excedente > 0 && (
           <div className="ficha-npc-leitura__campo">
             <dt>Excedente de PM</dt>
-            <dd>{formatarInteiro(sistema.excedente_pm)}</dd>
+            <dd>
+              {formatarInteiro(energia.excedente)} (+{energia.bonus}% na ação de energia)
+            </dd>
           </div>
         )}
         {sistema.pontos_refinamento > 0 && (

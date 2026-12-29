@@ -20,13 +20,20 @@ export type EfeitoEquipamento = {
   tipo: TipoEfeito;
   // Na unidade que a pessoa lê: 300 pontos, 2 (= 2%), 1,5 (= 1,5 m/s), 25 (= 25%).
   valor: number;
-  // Nome do equipamento, para mostrar a origem.
-  origem: string;
+  // Nome do equipamento, para mostrar a origem. Nulo: quem olha não vê o item.
+  origem: string | null;
+  // Só em CON: conta também para Vida e Estamina (spec 6.10).
+  contaRecursos?: boolean;
 };
+
+// A CON de equipamento fica fora da Vida e da Estamina, salvo efeito marcado.
+export function contaParaRecursos(efeito: EfeitoEquipamento): boolean {
+  return efeito.alvo !== 'CON' || efeito.contaRecursos === true;
+}
 
 // Quanto um efeito somou, já na unidade interna do campo.
 export type ParcelaEfeito = {
-  origem: string;
+  origem: string | null;
   tipo: TipoEfeito;
   valor: number;
   quantia: number;

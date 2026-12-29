@@ -242,9 +242,28 @@ export type PropsToast = {
   duracao?: number;
   onFechar: (id: string) => void;
   acao?: AcaoEstado;
+  /** No lugar do ícone do tipo. */
+  icone?: ReactNode;
+  /** Com isto, o corpo inteiro vira botão: abre e fecha o aviso. */
+  onAbrir?: () => void;
+  /** O que o corpo faz, para o leitor de tela (vem depois do texto). */
+  rotuloAbrir?: string;
+  className?: string;
 };
 
-export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, acao }: PropsToast) {
+export function Toast({
+  id,
+  tipo,
+  titulo,
+  mensagem,
+  duracao = 5000,
+  onFechar,
+  acao,
+  icone,
+  onAbrir,
+  rotuloAbrir,
+  className,
+}: PropsToast) {
   const [visivel, setVisivel] = useState(true);
 
   // Esconde o aviso e avisa o pai, para que ele remova o item da lista.
@@ -263,19 +282,33 @@ export function Toast({ id, tipo, titulo, mensagem, duracao = 5000, onFechar, ac
 
   if (!visivel) return null;
 
+  const iconeFinal = icone ?? ICONES[tipo];
+
   return (
     <div
-      className={`toast toast--${tipo}`}
+      className={`toast toast--${tipo}${className ? ` ${className}` : ''}`}
       role={tipo === 'erro' ? 'alert' : 'status'}
       aria-live={tipo === 'erro' ? 'assertive' : 'polite'}
     >
-      <div className="toast__icone" aria-hidden="true">
-        {ICONES[tipo === 'erro' ? 'erro' : tipo === 'sucesso' ? 'sucesso' : tipo === 'aviso' ? 'aviso' : 'info']}
-      </div>
-      <div className="toast__conteudo">
-        <strong className="toast__titulo">{titulo}</strong>
-        {mensagem && <p className="toast__mensagem">{mensagem}</p>}
-      </div>
+      {onAbrir ? (
+        // Dentro de um botão só cabem elementos de linha: spans, e não div e p.
+        <button type="button" className="toast__abrir" onClick={() => { onAbrir(); fechar(); }}>
+          <span className="toast__icone" aria-hidden="true">{iconeFinal}</span>
+          <span className="toast__conteudo">
+            <strong className="toast__titulo">{titulo}</strong>
+            {mensagem && <span className="toast__mensagem">{mensagem}</span>}
+            {rotuloAbrir && <span className="visually-hidden"> {rotuloAbrir}</span>}
+          </span>
+        </button>
+      ) : (
+        <>
+          <div className="toast__icone" aria-hidden="true">{iconeFinal}</div>
+          <div className="toast__conteudo">
+            <strong className="toast__titulo">{titulo}</strong>
+            {mensagem && <p className="toast__mensagem">{mensagem}</p>}
+          </div>
+        </>
+      )}
       <button
         type="button"
         className="toast__botao-fechar"

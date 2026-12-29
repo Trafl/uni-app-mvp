@@ -1,6 +1,8 @@
 import type { LinhaBonus, VisaoCalculo } from './calculo';
 import { formatarInteiro, formatarPassivo, percentualReducao } from './calculo';
 import { EditorBonus } from './EditorBonus';
+import { OrigensBonus } from './OrigensBonus';
+import { TabelaPassivos } from './TabelaPassivos';
 import type { BonusFicha } from './calculo';
 import { IconePixel } from '../../ui/IconePixel';
 import type { NomePixelArte } from '../../ui/pixelArte';
@@ -18,10 +20,10 @@ type Props = {
   variante?: 'tabela' | 'cartoes';
 };
 
-const ICONE: Record<string, { nome: NomePixelArte; familia: 'sol' | 'lua' | 'vida' }> = {
+const ICONE: Record<string, { nome: NomePixelArte; familia: 'sol' | 'lua' | 'vida' | 'pm' }> = {
   hp: { nome: 'vida', familia: 'vida' },
   estamina: { nome: 'estamina', familia: 'sol' },
-  pm: { nome: 'pm', familia: 'lua' },
+  pm: { nome: 'pm', familia: 'pm' },
   carga: { nome: 'armazem', familia: 'sol' },
   velocidade: { nome: 'estamina', familia: 'sol' },
   acoes_turno: { nome: 'habilidades', familia: 'sol' },
@@ -33,21 +35,18 @@ const REDUCOES = new Set(['reducao_fisica', 'reducao_magica']);
 
 const fmt = formatarPassivo;
 
-// "calculado 60.700", "60.700 + 6.070 de equipamento + 100 de bônus".
-function conta(linha: LinhaBonus): string {
-  const partes = [fmt(linha.campo, linha.calculado)];
-  if (linha.efeitos !== 0) partes.push(`${fmt(linha.campo, linha.efeitos)} de equipamento`);
-  if (linha.bonus !== 0) partes.push(`${fmt(linha.campo, linha.bonus)} de bônus`);
-  return partes.length === 1 ? `calculado ${partes[0]}` : partes.join(' + ');
-}
-
-// Origem de cada efeito: "Anel do Vigor +6.070".
-function origens(linha: LinhaBonus): string {
-  return linha.efeitosItens.map((p) => `${p.origem} ${p.quantia < 0 ? '' : '+'}${fmt(linha.campo, p.quantia)}`).join(' · ');
+// "calculado 60.700", "60.700 + 7.170 de bônus". Quando o total para no teto
+// (PM e reduções), diz "no teto".
+function conta({ campo, calculado, bonus, cortadoEm }: LinhaBonus): string {
+  const texto =
+    bonus === 0
+      ? `calculado ${fmt(campo, calculado)}`
+      : `${fmt(campo, calculado)} ${bonus < 0 ? '−' : '+'} ${fmt(campo, Math.abs(bonus))} de bônus`;
+  return cortadoEm === null ? texto : `${texto}, no teto`;
 }
 
 // Bloco de passivos calculados (spec 5.11): cada campo mostra calculado,
-// soma dos bônus e total. O poder total não aceita bônus.
+// bônus, total e de onde veio cada parte. O poder total não aceita bônus.
 export function BlocoPassivos({
   personagemId,
   visao,
@@ -84,15 +83,13 @@ export function BlocoPassivos({
                   <span className="passivo-cartao__rotulo">{linha.rotulo}</span>
                   <strong className="passivo-cartao__total">{fmt(linha.campo, linha.total)}</strong>
                   <span className="passivo-cartao__conta">{conta(linha)}</span>
-                  {linha.efeitosItens.length > 0 && (
-                    <span className="passivo-cartao__origens">{origens(linha)}</span>
-                  )}
                   {reducao && linha.total !== null && (
                     <span className="passivo-cartao__barra" aria-hidden="true">
                       <span style={{ width: `${percentualReducao(linha.total)}%` }} />
                     </span>
                   )}
                 </span>
+                <OrigensBonus de={linha.rotulo} parcelas={linha.parcelas} campo={linha.campo} />
               </li>
             );
           })}
@@ -106,32 +103,7 @@ export function BlocoPassivos({
 
   return (
     <section className="bloco-passivos">
-      <table className="tabela-passivos" tabIndex={0} aria-label="Passivos">
-        <thead>
-          <tr>
-            <th>Campo</th>
-            <th>Calculado</th>
-            <th>Equipamento</th>
-            <th>Bônus</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Poder total</td>
-            <td colSpan={4}>{formatarInteiro(visao.passivos.poderTotal)}</td>
-          </tr>
-          {visao.linhas.map((linha) => (
-            <tr key={linha.campo}>
-              <td>{linha.rotulo}</td>
-              <td>{fmt(linha.campo, linha.calculado)}</td>
-              <td title={origens(linha) || undefined}>{linha.efeitos === 0 ? '—' : fmt(linha.campo, linha.efeitos)}</td>
-              <td>{linha.bonus === 0 ? '—' : fmt(linha.campo, linha.bonus)}</td>
-              <td>{fmt(linha.campo, linha.total)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <TabelaPassivos visao={visao} />
       {comBonus && (
         <EditorBonus personagemId={personagemId} bonus={bonus} onMudou={onBonusMudou} readOnly={readOnly} />
       )}

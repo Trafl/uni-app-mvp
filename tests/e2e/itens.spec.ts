@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import {
   CHAVE_PUBLICA,
@@ -7,7 +8,7 @@ import {
   headersRest,
   sessaoLocal,
 } from './supabaseLocal';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 
 // Itens (F4.2–F4.4): jogador cria e reivindica na própria ficha; mestre cria
 // no armazém, entrega a um PC e retira de volta. Limpeza via REST no fim.
@@ -58,7 +59,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     const pc = await pcAtivoDoJogador(tokenMestre);
 
     // NPC de destino para simular loot (o jogador não vê o item na ficha).
-    const respostaNpc = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+    const respostaNpc = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
       method: 'POST',
       headers: { ...headersRest(tokenMestre), Prefer: 'return=representation' },
       body: JSON.stringify({ tipo: 'NPC', nome: nomeNpc, liberado_ao_jogador: true }),
@@ -91,7 +92,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     const itemEntrega = paginaMestre.locator('.aba-itens__item', { hasText: nomeEntrega });
     await expect(itemEntrega).toBeVisible();
     await itemEntrega.getByRole('button', { name: 'Entregar' }).click();
-    await itemEntrega.getByLabel(/Destino para entrega/).selectOption(pc.id);
+    await escolherPersonagem(itemEntrega.getByLabel(/Destino para entrega/), pc.nome);
     await itemEntrega.getByRole('button', { name: 'Confirmar entrega' }).click();
     await expect(paginaMestre.locator('.aba-itens__item', { hasText: nomeEntrega })).toHaveCount(0);
 
@@ -101,7 +102,7 @@ test('itens: criar, reivindicar, entregar e retirar', async ({ browser }) => {
     const itemLoot = paginaMestre.locator('.aba-itens__item', { hasText: nomeLoot });
     await expect(itemLoot).toBeVisible();
     await itemLoot.getByRole('button', { name: 'Entregar' }).click();
-    await itemLoot.getByLabel(/Destino para entrega/).selectOption(idNpc);
+    await escolherPersonagem(itemLoot.getByLabel(/Destino para entrega/), nomeNpc);
     await itemLoot.getByRole('button', { name: 'Confirmar entrega' }).click();
     await expect(paginaMestre.locator('.aba-itens__item', { hasText: nomeLoot })).toHaveCount(0);
     await contextoMestre.close();
@@ -172,6 +173,7 @@ test('itens: abas, busca e paginação', async ({ browser }) => {
   test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');
 
   const tokenJogador = String((await sessaoLocal(JOGADOR!)).access_token);
+  const tokenMestre = String((await sessaoLocal(MESTRE)).access_token);
   const pc = await pcAtivoDoJogador(tokenJogador);
   const PREFIXO = 'E2E Pagina';
 
@@ -232,7 +234,121 @@ test('itens: abas, busca e paginação', async ({ browser }) => {
   } finally {
     await fetch(`${SUPABASE_URL}/rest/v1/itens?nome=like.${encodeURIComponent(PREFIXO)}*`, {
       method: 'DELETE',
-      headers: headersRest(tokenJogador),
+      // Só o mestre apaga item de vez (F17.5).
+      headers: headersRest(tokenMestre),
     });
+  }
+});
+
+// F17.5: o jogador apaga e o item volta ao armazém; pega de volta pelo ID; o
+// mestre apaga de vez. Cancelar não muda nada, e a API não apaga pelo jogador.
+test('itens: apagar com confirmação, pegar de volta e apagar de vez', async ({ browser }) => {
+  test.skip(!SUPABASE_URL || !CHAVE_PUBLICA || !JOGADOR, 'Supabase local ou UNI_EMAIL não configurado.');
+  test.setTimeout(120_000);
+
+  const tokenJogador = String((await sessaoLocal(JOGADOR!)).access_token);
+  const tokenMestre = String((await sessaoLocal(MESTRE)).access_token);
+  const pc = await pcAtivoDoJogador(tokenMestre);
+  const nome = `E2E Espada Apagar ${Date.now()}`;
+  const id = `E2E${String(Date.now()).slice(-7)}`;
+  const url = `${SUPABASE_URL}/rest/v1/itens?id=eq.${id}`;
+  // Onde o item está, visto pelo mestre: id da ficha, null (armazém) ou undefined (não existe).
+  const onde = async () => {
+    const resposta = await fetch(`${url}&select=personagem_id`, { headers: headersRest(tokenMestre) });
+    return ((await resposta.json()) as { personagem_id: string | null }[])[0]?.personagem_id;
+  };
+
+  try {
+    const semear = await fetch(`${SUPABASE_URL}/rest/v1/itens`, {
+      method: 'POST',
+      headers: { ...headersRest(tokenJogador), Prefer: 'return=minimal' },
+      body: JSON.stringify({ id, nome, personagem_id: pc.id, categoria: 'equipamento', dado_arma: 'D8' }),
+    });
+    expect(semear.ok, await semear.text()).toBeTruthy();
+
+    // Pela API, o token do jogador não apaga nem o próprio item.
+    await fetch(url, { method: 'DELETE', headers: headersRest(tokenJogador) });
+    expect(await onde()).toBe(pc.id);
+
+    const contextoJogador = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await injetarSessao(contextoJogador, JOGADOR!);
+    const pagina = await contextoJogador.newPage();
+    await pagina.goto('/');
+    await irPara(pagina, 'Itens');
+    const item = pagina.locator('.aba-itens__item', { hasText: nome });
+    const botaoApagar = item.getByRole('button', { name: 'Apagar', exact: true });
+    const dialogo = pagina.getByRole('dialog', { name: `Apagar ${nome}?` });
+
+    await botaoApagar.click();
+    await expect(dialogo).toContainText('volta para o armazém do mestre');
+    await expect(dialogo).toContainText(id);
+    await expect(dialogo).toContainText('Este equipamento está ativo: os efeitos dele deixam de valer.');
+    const axe = await new AxeBuilder({ page: pagina }).include('dialog').analyze();
+    expect(axe.violations.map((v) => v.id)).toEqual([]);
+    expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+    // Cancelar e Esc não mudam nada.
+    await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(dialogo).toHaveCount(0);
+    await expect(botaoApagar).toBeFocused();
+    await botaoApagar.click();
+    await pagina.keyboard.press('Escape');
+    await expect(dialogo).toHaveCount(0);
+    await expect(item).toBeVisible();
+    expect(await onde()).toBe(pc.id);
+
+    // Inativo, o equipamento não tem efeito valendo: sem o aviso.
+    await item.getByRole('button', { name: 'Desativar' }).click();
+    await pagina.getByRole('tab', { name: /^Inativos/ }).click();
+    await botaoApagar.click();
+    await expect(dialogo).toBeVisible();
+    await expect(dialogo).not.toContainText('está ativo');
+
+    // Confirmar manda ao armazém.
+    await dialogo.getByRole('button', { name: 'Apagar' }).click();
+    await expect(dialogo).toHaveCount(0);
+    await expect(item).toHaveCount(0);
+    expect(await onde()).toBeNull();
+
+    // Pelo ID, o jogador pega de volta, e o item volta ativo.
+    await pagina.getByRole('tab', { name: /^Ativos/ }).click();
+    await pagina.getByLabel('ID do item para reivindicar').fill(id);
+    await pagina.getByRole('button', { name: 'Reivindicar' }).click();
+    await expect(item).toBeVisible();
+    expect(await onde()).toBe(pc.id);
+
+    // Apaga outra vez, para o mestre apagar de vez.
+    await botaoApagar.click();
+    await dialogo.getByRole('button', { name: 'Apagar' }).click();
+    await expect(item).toHaveCount(0);
+    await contextoJogador.close();
+
+    const contextoMestre = await browser.newContext();
+    await injetarSessao(contextoMestre, MESTRE);
+    const paginaMestre = await contextoMestre.newPage();
+    await paginaMestre.goto('/');
+    await irPara(paginaMestre, 'Armazém');
+    await paginaMestre.getByLabel('Buscar por nome').fill(nome);
+    const itemArmazem = paginaMestre.locator('.aba-itens__item', { hasText: nome });
+    await expect(itemArmazem).toContainText(id);
+    const dialogoMestre = paginaMestre.getByRole('dialog', { name: `Apagar ${nome} de vez?` });
+    const pedirApagar = async () => {
+      await itemArmazem.getByRole('button', { name: `Ações de ${nome}` }).click();
+      await paginaMestre.getByRole('menuitem', { name: 'Apagar de vez' }).click();
+      await expect(dialogoMestre).toContainText('Não tem volta.');
+    };
+
+    await pedirApagar();
+    await dialogoMestre.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(dialogoMestre).toHaveCount(0);
+    expect(await onde()).toBeNull();
+
+    await pedirApagar();
+    await dialogoMestre.getByRole('button', { name: 'Apagar de vez' }).click();
+    await expect(itemArmazem).toHaveCount(0);
+    expect(await onde()).toBeUndefined();
+    await contextoMestre.close();
+  } finally {
+    await fetch(url, { method: 'DELETE', headers: headersRest(tokenMestre) });
   }
 });

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo da Ficha · UniPolaris</title>
+  <!-- As mesmas fontes do app (index.html). Sem internet, caem em Georgia e na fonte do sistema. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    // ficha.html#sobrio mostra o modo sóbrio (sem arte).
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só o que é da Ficha; o cabeçalho, o ajuste rápido e o resto estão em modelos.css. */
+    .abas { margin-top: 14px; }
+
+    .grade {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .coluna {
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+    .campos,
+    .bonus {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+    .bonus { margin: 12px 0 14px; }
+    .bonus__nota { grid-column: 1 / -1; }
+    .maximos {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .maximos .cartao { padding: 8px 10px; }
+    .maximos strong {
+      display: block;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+    .maximos span {
+      font-size: 0.75rem;
+      color: var(--texto-suave);
+    }
+    .atributos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .atributo {
+      display: grid;
+      gap: 6px;
+    }
+    .atributo__sigla {
+      font: 700 1.125rem/1.2 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    .atributo__nome {
+      margin-left: 4px;
+      font: 400 0.75rem/1 var(--fonte-texto);
+      color: var(--texto-suave);
+    }
+    .atributo__calculo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 12px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(139, 108, 255, 0.3);
+      font-size: 0.75rem;
+      color: var(--texto-suave);
+    }
+    .nota-modelo {
+      margin-top: 22px;
+      font-size: 0.8125rem;
+      color: var(--texto-suave);
+    }
+
+    @media (min-width: 900px) {
+      .grade { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
+      .grade__larga { grid-column: 1 / -1; }
+      .atributos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <!-- Formas que os frascos usam: a onda em degraus e o recorte redondo. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="onda" d="M-24 90V4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4V90Z" />
+      <clipPath id="vaso"><circle cx="43" cy="43" r="38.5" /></clipPath>
+    </defs>
+  </svg>
+
+  <!-- Navegação do computador (some no celular). -->
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca">
+      <img class="px" src="../../public/icon.svg" alt="" />
+      UniPolaris
+    </div>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <main class="pagina">
+    <header class="cabecalho moldura">
+      <img class="cabecalho__estandarte px so-com-arte" src="arte/estandarte-sol.png" alt="Facção: Solares" />
+
+      <div class="retrato"><img class="px" src="arte/retrato.png" alt="Retrato de Trafal" /></div>
+
+      <div class="cabecalho__identidade">
+        <h1 class="cabecalho__nome">Trafal</h1>
+        <p class="cabecalho__detalhes">
+          <span class="pilula">Físico</span>
+          <span class="pilula">Nível 12</span>
+          <span class="pilula so-sem-arte">Solares</span>
+        </p>
+        <span class="resets" role="img" aria-label="2 de 7 resets">
+          <img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" />
+        </span>
+      </div>
+
+      <!-- Só o número: o PC não vê o próprio nível de ameaça (F17.2). -->
+      <p class="cabecalho__poder">Poder total <strong>2.924</strong></p>
+
+      <div class="cabecalho__recursos">
+        <div class="frasco frasco--vida" style="--nivel: 72; --antes: 86">
+          <div class="frasco__vaso" role="progressbar" aria-label="Vida atual" aria-valuemin="0" aria-valuemax="2650" aria-valuenow="1908" aria-valuetext="1.908 de 2.650 (72%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <rect class="frasco__antes" width="86" height="90" />
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">72%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+          <span class="frasco__valores">1.908 / 2.650</span>
+        </div>
+
+        <div class="frasco frasco--estamina" style="--nivel: 40">
+          <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual" aria-valuemin="0" aria-valuemax="1050" aria-valuenow="420" aria-valuetext="420 de 1.050 (40%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">40%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+          <span class="frasco__valores">420 / 1.050</span>
+        </div>
+
+        <div class="frasco frasco--pm" style="--nivel: 100">
+          <div class="frasco__vaso" role="progressbar" aria-label="PM atual" aria-valuemin="0" aria-valuemax="310" aria-valuenow="310" aria-valuetext="310 de 310 (100%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">100%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+          <span class="frasco__valores">310 / 310</span>
+        </div>
+      </div>
+
+      <section class="ajuste" aria-label="Ajuste rápido de recursos">
+        <div class="ajuste__seletor" role="group" aria-label="Escolher recurso">
+          <button type="button" class="aba" aria-pressed="true"><img class="px" src="arte/icone-vida.png" alt="" />Vida</button>
+          <button type="button" class="aba" aria-pressed="false"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</button>
+          <button type="button" class="aba" aria-pressed="false"><img class="px" src="arte/icone-pm.png" alt="" />PM</button>
+        </div>
+        <div class="ajuste__linha">
+          <label class="campo">
+            <span class="visually-hidden">Valor a adicionar ou subtrair</span>
+            <input type="number" inputmode="numeric" min="1" placeholder="Valor" />
+          </label>
+          <button type="button" class="botao botao--perigo botao--quadrado" aria-label="Subtrair de Vida">−</button>
+          <button type="button" class="botao botao--quadrado" aria-label="Adicionar a Vida">+</button>
+        </div>
+      </section>
+    </header>
+
+    <div class="abas" role="tablist" aria-label="Partes da ficha">
+      <button type="button" class="aba" role="tab" aria-selected="true"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Resumo</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-habilidades-lua.png" alt="" />Habilidades</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-anotacoes-lua.png" alt="" />Anotações</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-versoes-lua.png" alt="" />Versões</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-familiares-lua.png" alt="" />Familiares <span class="pilula pilula--novo">novo</span></button>
+    </div>
+
+    <div class="grade">
+      <section class="moldura" aria-labelledby="t-recursos">
+        <h2 class="titulo" id="t-recursos">Recursos <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <div class="campos">
+          <label class="campo">Nível <input type="number" value="12" /></label>
+          <label class="campo">Resets <input type="number" value="2" /></label>
+          <label class="campo">Classe <select><option>Físico</option><option>Mágico</option></select></label>
+          <label class="campo">Facção <select><option>Solares</option><option>Lunares</option><option>Sem facção</option></select></label>
+          <label class="campo">HP base <input type="number" value="0" /></label>
+          <label class="campo">Estamina base <input type="number" value="0" /></label>
+          <label class="campo">HP atual (vazio = máx.) <input type="number" value="1908" /></label>
+          <label class="campo">Estamina atual (vazio = máx.) <input type="number" value="420" /></label>
+          <label class="campo">PM atual (vazio = máx.) <input type="number" placeholder="máximo" /></label>
+          <label class="campo">Bônus de Sorte (0–6) <input type="number" value="0" /></label>
+          <label class="campo">Pontos físicos reservados <input type="number" value="0" /></label>
+        </div>
+        <div class="maximos">
+          <div class="cartao"><span>HP máximo</span><strong>2.650</strong></div>
+          <div class="cartao"><span>Estamina máxima</span><strong>1.050</strong></div>
+          <div class="cartao"><span>PM máximo</span><strong>310</strong></div>
+        </div>
+        <button type="button" class="botao botao--estrela">Salvar recursos</button>
+      </section>
+
+      <div class="coluna">
+      <section class="moldura" aria-labelledby="t-passivos">
+        <h2 class="titulo" id="t-passivos">Passivos <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <table class="tabela">
+          <thead>
+            <tr><th scope="col">Campo</th><th scope="col">Calculado</th><th scope="col">Bônus</th><th scope="col">Total</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Poder total</td><td>2.924</td><td>—</td><td>2.924</td></tr>
+            <tr><td>HP máximo</td><td>2.650</td><td>—</td><td>2.650</td></tr>
+            <tr><td>Estamina máxima</td><td>1.050</td><td>—</td><td>1.050</td></tr>
+            <tr><td>PM máximo</td><td>310</td><td>—</td><td>310</td></tr>
+            <tr><td>Carga</td><td>326 kg</td><td>—</td><td>326 kg</td></tr>
+            <tr><td>Velocidade</td><td>24,1 m/s</td><td>—</td><td>24,1 m/s</td></tr>
+            <tr><td>Redução física</td><td>15,9%</td><td>—</td><td>15,9%</td></tr>
+            <tr><td>Redução mágica</td><td>6,1%</td><td>—</td><td>6,1%</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="moldura" aria-labelledby="t-bonus">
+        <h2 class="titulo" id="t-bonus">Bônus manuais <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <p class="legenda">Nenhum bônus cadastrado.</p>
+        <div class="bonus">
+          <label class="campo">Campo <select><option>Estamina máxima</option><option>HP máximo</option><option>PM máximo</option></select></label>
+          <label class="campo">Valor <input type="number" placeholder="0" /></label>
+          <label class="campo bonus__nota">Nota (origem) <input type="text" placeholder="De onde vem o bônus" /></label>
+        </div>
+        <button type="button" class="botao botao--secundario">Adicionar</button>
+      </section>
+      </div>
+
+      <section class="moldura grade__larga" aria-labelledby="t-atributos">
+        <h2 class="titulo" id="t-atributos">Atributos <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <div class="atributos">
+          <div class="cartao atributo">
+            <h3 class="atributo__sigla">FOR<span class="atributo__nome">Força</span></h3>
+            <label class="campo">Valor <input type="number" value="435" /></label>
+            <label class="campo">Dado <select><option>D6</option><option>D4</option></select></label>
+            <label class="campo">Sacrifício % <input type="number" value="0" /></label>
+            <label class="marcar"><input type="checkbox" />Principal</label>
+            <p class="atributo__calculo"><span>Multiplicador —</span><span>Bônus efetivo —</span></p>
+          </div>
+          <div class="cartao atributo">
+            <h3 class="atributo__sigla">CON<span class="atributo__nome">Constituição</span></h3>
+            <label class="campo">Valor <input type="number" value="530" /></label>
+            <label class="campo">Dado <select><option>D6</option><option>D4</option></select></label>
+            <label class="campo">Sacrifício % <input type="number" value="0" /></label>
+            <label class="marcar"><input type="checkbox" />Principal</label>
+            <p class="atributo__calculo"><span>Multiplicador —</span><span>Bônus efetivo —</span></p>
+          </div>
+          <div class="cartao atributo">
+            <h3 class="atributo__sigla">DES<span class="atributo__nome">Destreza</span></h3>
+            <label class="campo">Valor <input type="number" value="620" /></label>
+            <label class="campo">Dado <select><option>D6</option><option>D4</option></select></label>
+            <label class="campo">Sacrifício % <input type="number" value="0" /></label>
+            <label class="marcar"><input type="checkbox" checked />Principal</label>
+            <p class="atributo__calculo"><span>Multiplicador —</span><span>Bônus efetivo —</span></p>
+          </div>
+          <div class="cartao atributo">
+            <h3 class="atributo__sigla">AGI<span class="atributo__nome">Agilidade</span></h3>
+            <label class="campo">Valor <input type="number" value="603" /></label>
+            <label class="campo">Dado <select><option>D6</option><option>D4</option></select></label>
+            <label class="campo">Sacrifício % <input type="number" value="0" /></label>
+            <label class="marcar"><input type="checkbox" />Principal</label>
+            <p class="atributo__calculo"><span>Multiplicador —</span><span>Bônus efetivo —</span></p>
+          </div>
+          <div class="cartao atributo">
+            <h3 class="atributo__sigla">INT<span class="atributo__nome">Inteligência</span></h3>
+            <label class="campo">Valor <input type="number" value="124" /></label>
+            <label class="campo">Dado <select><option>D4</option><option>D6</option></select></label>
+            <label class="campo">Sacrifício % <input type="number" value="0" /></label>
+            <label class="marcar"><input type="checkbox" />Principal</label>
+            <p class="atributo__calculo"><span>Multiplicador —</span><span>Bônus efetivo —</span></p>
+          </div>
+          <div class="cartao atributo">
+            <h3 class="atributo__sigla">VON<span class="atributo__nome">Vontade</span></h3>
+            <label class="campo">Valor <input type="number" value="181" /></label>
+            <label class="campo">Dado <select><option>D4</option><option>D6</option></select></label>
+            <label class="campo">Sacrifício % <input type="number" value="0" /></label>
+            <label class="marcar"><input type="checkbox" />Principal</label>
+            <p class="atributo__calculo"><span>Multiplicador —</span><span>Bônus efetivo —</span></p>
+          </div>
+          <div class="cartao atributo">
+            <h3 class="atributo__sigla">PER<span class="atributo__nome">Percepção</span></h3>
+            <label class="campo">Valor <input type="number" value="374" /></label>
+            <label class="campo">Dado <select><option>D6</option><option>D4</option></select></label>
+            <label class="campo">Sacrifício % <input type="number" value="0" /></label>
+            <label class="marcar"><input type="checkbox" />Principal</label>
+            <p class="atributo__calculo"><span>Multiplicador —</span><span>Bônus efetivo —</span></p>
+          </div>
+          <div class="cartao atributo">
+            <h3 class="atributo__sigla">CAR<span class="atributo__nome">Carisma</span></h3>
+            <label class="campo">Valor <input type="number" value="57" /></label>
+            <label class="campo">Dado <select><option>D4</option><option>D6</option></select></label>
+            <label class="campo">Sacrifício % <input type="number" value="0" /></label>
+            <label class="marcar"><input type="checkbox" />Principal</label>
+            <p class="atributo__calculo"><span>Multiplicador —</span><span>Bônus efetivo —</span></p>
+          </div>
+        </div>
+        <button type="button" class="botao botao--estrela">Salvar atributos</button>
+      </section>
+    </div>
+
+    <p class="nota-modelo">
+      Modelo parado da F16.4: os números são de exemplo e o retrato é um desenho de marcação.
+      Energia e Liberação da ficha seguem o mesmo padrão de painel.
+    </p>
+  </main>
+
+  <!-- Navegação do celular (some no computador). -->
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+</body>
+</html>

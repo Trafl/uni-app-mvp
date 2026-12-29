@@ -10,7 +10,7 @@ vi.mock('../../shared/supabase', () => ({
   },
 }));
 
-import { buscarCorAmeaca, buscarPoderTotal, listarPcsReferencia } from './ameaca';
+import { buscarNivelAmeaca, buscarPoderTotal, listarPcsReferencia } from './ameaca';
 
 beforeEach(() => {
   estado.falso = criarSupabaseFalso();
@@ -34,16 +34,16 @@ describe('poder total', () => {
   });
 });
 
-describe('cor de ameaça', () => {
+describe('nível de ameaça', () => {
   it('jogador não manda referência: o banco usa o PC ativo dele', async () => {
-    estado.falso.responderRpc('cor_ameaca', { data: 0.4 });
-    await expect(buscarCorAmeaca('npc-1')).resolves.toBe(0.4);
-    expect(estado.falso.rpcs[0]).toEqual({ nome: 'cor_ameaca', args: { p_alvo: 'npc-1', p_referencia: undefined } });
+    estado.falso.responderRpc('nivel_ameaca', { data: 4 });
+    await expect(buscarNivelAmeaca('npc-1')).resolves.toBe(4);
+    expect(estado.falso.rpcs[0]).toEqual({ nome: 'nivel_ameaca', args: { p_alvo: 'npc-1', p_referencia: undefined } });
   });
 
   it('mestre informa o PC de referência; nulo vira "sem referência"', async () => {
-    await buscarCorAmeaca('npc-1', 'pc-2');
-    await buscarCorAmeaca('npc-1', null);
+    await buscarNivelAmeaca('npc-1', 'pc-2');
+    await buscarNivelAmeaca('npc-1', null);
     expect(estado.falso.rpcs.map((r) => r.args)).toEqual([
       { p_alvo: 'npc-1', p_referencia: 'pc-2' },
       { p_alvo: 'npc-1', p_referencia: undefined },

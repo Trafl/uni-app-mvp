@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo da Ficha: origem dos modificadores · UniPolaris</title>
+  <!-- As mesmas fontes do app (index.html). Sem internet, caem em Georgia e na fonte do sistema. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    // ficha-origens.html#sobrio mostra o modo sóbrio (sem arte).
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* A Ficha é a do modelo aprovado (ficha.html). Aqui entra só o que a F17.11 traz:
+       o total do atributo com as parcelas e a linha de origem na tabela de Passivos.
+       A pílula (.parcela) está em modelos.css. */
+    .abas { margin-top: 14px; }
+
+    /* Barra só do modelo: liga e desliga o que modifica a ficha. */
+    .modelo-barra {
+      margin-bottom: 14px;
+    }
+    .modelo-barra summary {
+      display: flex;
+      align-items: center;
+      min-height: var(--alvo-toque);
+      font-weight: 600;
+      color: var(--texto);
+      cursor: pointer;
+    }
+    .modelo-barra__corpo {
+      display: grid;
+      gap: 12px;
+      padding: 6px 0 4px;
+    }
+    .modelo-barra__grupo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .modelo-barra__grupo .legenda { flex-basis: 100%; }
+
+    .grade {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .coluna {
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+    .campos,
+    .bonus {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+    .bonus { margin: 12px 0 14px; }
+    .bonus__nota { grid-column: 1 / -1; }
+    .maximos {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .maximos .cartao { padding: 8px 10px; }
+    .maximos strong {
+      display: block;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+    .maximos span {
+      font-size: 0.75rem;
+      color: var(--texto-suave);
+    }
+
+    .atributos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .atributo {
+      display: grid;
+      align-content: start;
+      gap: 6px;
+    }
+    .atributo__sigla {
+      font: 700 1.125rem/1.2 var(--fonte-titulo);
+      color: var(--sol-300);
+    }
+    .atributo__nome {
+      margin-left: 4px;
+      font: 400 0.75rem/1 var(--fonte-texto);
+      color: var(--texto-suave);
+    }
+    .atributo__calculo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 12px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--borda);
+      font-size: 0.75rem;
+      color: var(--texto-suave);
+    }
+
+    /* F17.11, no atributo: o total e de onde veio cada parte. Só aparece quando algo soma ou tira. */
+    .atributo__mais {
+      display: grid;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--borda);
+    }
+    .atributo__soma {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--texto-suave);
+    }
+    .atributo__soma strong {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      color: var(--texto);
+    }
+
+    /* F17.11, nos passivos: a linha de baixo diz de onde veio o bônus da linha de cima. */
+    .tabela .com-origens td {
+      padding-bottom: 2px;
+      border-bottom: 0;
+    }
+    .tabela .tabela__origens td {
+      padding-top: 2px;
+      padding-bottom: 10px;
+      font-weight: 400;
+      text-align: left;
+      white-space: normal;
+    }
+
+    /* Bônus manuais já lançados: a nota é o nome que a pílula mostra. */
+    .bonus-lista {
+      display: grid;
+      gap: 8px;
+    }
+    .bonus-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 2px 10px;
+    }
+    .bonus-item__campo {
+      font-size: 0.8125rem;
+      color: var(--texto-suave);
+    }
+    .bonus-item__valor { font-weight: 700; }
+    .bonus-item .botao {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    @media (min-width: 900px) {
+      .grade { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); align-items: start; }
+      .grade__larga { grid-column: 1 / -1; }
+      .atributos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    /* Os dois rótulos de "Ver como" ficam numa linha só. */
+    #ver .segmento__opcao { white-space: nowrap; }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <!-- Formas que os frascos usam: a onda em degraus e o recorte redondo. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="onda" d="M-24 90V4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4h4v-2h4v-2h8v2h4v2h4V90Z" />
+      <clipPath id="vaso"><circle cx="43" cy="43" r="38.5" /></clipPath>
+    </defs>
+  </svg>
+
+  <!-- Navegação do computador (some no celular). -->
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca">
+      <img class="px" src="../../public/icon.svg" alt="" />
+      UniPolaris
+    </div>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <main class="pagina">
+    <!-- Barra só do modelo: no app, cada origem é ligada no lugar dela (aba Itens, Familiares, Maestrias, Bônus manuais). -->
+    <details class="nao-desenhado modelo-barra" id="barra">
+      <summary>Só do modelo: ligar e desligar o que modifica a ficha</summary>
+      <div class="modelo-barra__corpo">
+        <div class="modelo-barra__grupo" role="group" aria-label="Itens equipados">
+          <span class="legenda">Itens equipados</span>
+          <button type="button" class="aba" aria-pressed="true" data-origem="espada">Espada longa</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="cinto">Cinto do touro</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="manoplas">Manoplas de ferro</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="bracelete">Bracelete de força</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="anel">Anel do Vigor</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="armadura">Armadura pesada</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="mochila">Mochila reforçada</button>
+        </div>
+        <div class="modelo-barra__grupo" role="group" aria-label="Familiar, maestria e bônus manuais">
+          <span class="legenda">Familiar, maestria e bônus manuais</span>
+          <button type="button" class="aba" aria-pressed="true" data-origem="brasa">Brasa</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="passo">Passo leve</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="bencao">Bênção do templo</button>
+          <button type="button" class="aba" aria-pressed="true" data-origem="raca">Raça</button>
+        </div>
+        <div class="modelo-barra__grupo">
+          <button type="button" class="botao botao--secundario botao--menor" data-tudo="liga">Ligar tudo</button>
+          <button type="button" class="botao botao--secundario botao--menor" data-tudo="desliga">Desligar tudo</button>
+        </div>
+        <div class="modelo-barra__grupo">
+          <span class="legenda" id="ver-rotulo">Ver como</span>
+          <div class="segmento" role="radiogroup" aria-labelledby="ver-rotulo" id="ver">
+            <button type="button" class="segmento__opcao" role="radio" aria-checked="true" data-valor="ve">Vê os itens</button>
+            <button type="button" class="segmento__opcao" role="radio" aria-checked="false" tabindex="-1" data-valor="nao-ve">Não vê os itens</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <header class="cabecalho moldura" id="cabecalho">
+      <img class="cabecalho__estandarte px so-com-arte" src="arte/estandarte-sol.png" alt="Facção: Solares" />
+
+      <div class="retrato"><img class="px" src="arte/retrato.png" alt="Retrato de Trafal" /></div>
+
+      <div class="cabecalho__identidade">
+        <h1 class="cabecalho__nome">Trafal</h1>
+        <p class="cabecalho__detalhes">
+          <span class="pilula">Físico</span>
+          <span class="pilula">Nível 127</span>
+          <span class="pilula so-sem-arte">Solares</span>
+        </p>
+        <span class="resets" role="img" aria-label="1 de 7 resets">
+          <img class="px" src="arte/reset.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" /><img class="px" src="arte/reset-apagado.png" alt="" />
+        </span>
+      </div>
+
+      <!-- Só o número: o PC não vê o próprio nível de ameaça (F17.2). O Poder total soma só os valores base. -->
+      <p class="cabecalho__poder">Poder total <strong>2.924</strong></p>
+
+      <div class="cabecalho__recursos">
+        <div class="frasco frasco--vida" data-recurso="vida" style="--nivel: 72">
+          <div class="frasco__vaso" role="progressbar" aria-label="Vida atual" aria-valuemin="0" aria-valuemax="62200" aria-valuenow="44784" aria-valuetext="44.784 de 62.200 (72%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-vida.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">72%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-vida.png" alt="" />Vida</span>
+          <span class="frasco__valores">44.784 / 62.200</span>
+        </div>
+
+        <div class="frasco frasco--estamina" data-recurso="estamina" style="--nivel: 40">
+          <div class="frasco__vaso" role="progressbar" aria-label="Estamina atual" aria-valuemin="0" aria-valuemax="5980" aria-valuenow="2392" aria-valuetext="2.392 de 5.980 (40%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-sol.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">40%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</span>
+          <span class="frasco__valores">2.392 / 5.980</span>
+        </div>
+
+        <div class="frasco frasco--pm" data-recurso="pm" style="--nivel: 100">
+          <div class="frasco__vaso" role="progressbar" aria-label="PM atual" aria-valuemin="0" aria-valuemax="326" aria-valuenow="326" aria-valuetext="326 de 326 (100%)">
+            <svg viewBox="0 0 86 86" aria-hidden="true" focusable="false">
+              <circle class="frasco__fundo" cx="43" cy="43" r="39" />
+              <g clip-path="url(#vaso)">
+                <g class="frasco__nivel">
+                  <use class="frasco__tras" href="#onda" x="-12" />
+                  <use class="frasco__frente" href="#onda" />
+                </g>
+              </g>
+            </svg>
+            <img class="frasco__vidro" src="arte/frasco-pm.png" alt="" />
+            <span class="frasco__pct" aria-hidden="true">100%</span>
+          </div>
+          <span class="frasco__nome"><img class="px" src="arte/icone-pm.png" alt="" />PM</span>
+          <span class="frasco__valores">326 / 326</span>
+        </div>
+      </div>
+
+      <section class="ajuste" aria-label="Ajuste rápido de recursos">
+        <div class="ajuste__seletor" role="group" aria-label="Escolher recurso">
+          <button type="button" class="aba" aria-pressed="true"><img class="px" src="arte/icone-vida.png" alt="" />Vida</button>
+          <button type="button" class="aba" aria-pressed="false"><img class="px" src="arte/icone-estamina.png" alt="" />Estamina</button>
+          <button type="button" class="aba" aria-pressed="false"><img class="px" src="arte/icone-pm.png" alt="" />PM</button>
+        </div>
+        <div class="ajuste__linha">
+          <label class="campo">
+            <span class="visually-hidden">Valor a adicionar ou subtrair</span>
+            <input type="number" inputmode="numeric" min="1" placeholder="Valor" />
+          </label>
+          <button type="button" class="botao botao--perigo botao--quadrado" aria-label="Subtrair de Vida">−</button>
+          <button type="button" class="botao botao--quadrado" aria-label="Adicionar a Vida">+</button>
+        </div>
+      </section>
+    </header>
+
+    <div class="abas" role="tablist" aria-label="Partes da ficha">
+      <button type="button" class="aba" role="tab" aria-selected="true"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Resumo</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-habilidades-lua.png" alt="" />Habilidades</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-anotacoes-lua.png" alt="" />Anotações</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-versoes-lua.png" alt="" />Versões</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-familiares-lua.png" alt="" />Familiares</button>
+    </div>
+
+    <div class="grade">
+      <section class="moldura" aria-labelledby="t-recursos">
+        <h2 class="titulo" id="t-recursos">Recursos <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <div class="campos">
+          <label class="campo">Nível <input type="number" value="127" /></label>
+          <label class="campo">Resets <input type="number" value="1" /></label>
+          <label class="campo">Classe <select><option>Físico</option><option>Mágico</option></select></label>
+          <label class="campo">Facção <select><option>Solares</option><option>Lunares</option><option>Sem facção</option></select></label>
+          <label class="campo">HP base <input type="number" value="32000" /></label>
+          <label class="campo">Estamina base <input type="number" value="600" /></label>
+          <label class="campo">HP atual (vazio = máx.) <input type="number" value="44784" /></label>
+          <label class="campo">Estamina atual (vazio = máx.) <input type="number" value="2392" /></label>
+          <label class="campo">PM atual (vazio = máx.) <input type="number" placeholder="máximo" /></label>
+          <label class="campo">Bônus de Sorte (0–6) <input type="number" value="0" /></label>
+          <label class="campo">Pontos físicos reservados <input type="number" value="0" /></label>
+        </div>
+        <div class="maximos" id="maximos">
+          <div class="cartao"><span>HP máximo</span><strong data-maximo="vida">62.200</strong></div>
+          <div class="cartao"><span>Estamina máxima</span><strong data-maximo="estamina">5.980</strong></div>
+          <div class="cartao"><span>PM máximo</span><strong data-maximo="pm">326</strong></div>
+        </div>
+        <button type="button" class="botao botao--estrela">Salvar recursos</button>
+      </section>
+
+      <div class="coluna">
+      <section class="moldura" aria-labelledby="t-passivos">
+        <h2 class="titulo" id="t-passivos">Passivos <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <table class="tabela">
+          <thead>
+            <tr><th scope="col">Campo</th><th scope="col">Calculado</th><th scope="col">Bônus</th><th scope="col">Total</th></tr>
+          </thead>
+          <!-- As linhas são montadas pelo script, com a conta do Códice. -->
+          <tbody id="passivos"></tbody>
+        </table>
+      </section>
+
+      <section class="moldura" aria-labelledby="t-bonus">
+        <h2 class="titulo" id="t-bonus">Bônus manuais <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <div class="bonus-lista" id="bonus-lista"></div>
+        <div class="bonus">
+          <label class="campo">Campo <select><option>Estamina máxima</option><option>HP máximo</option><option>PM máximo</option></select></label>
+          <label class="campo">Valor <input type="number" placeholder="0" /></label>
+          <label class="campo bonus__nota">Nota (origem) <input type="text" placeholder="De onde vem o bônus" /></label>
+        </div>
+        <button type="button" class="botao botao--secundario">Adicionar</button>
+      </section>
+      </div>
+
+      <section class="moldura grade__larga" aria-labelledby="t-atributos">
+        <h2 class="titulo" id="t-atributos">Atributos <span class="titulo__recolher" aria-hidden="true"></span></h2>
+        <!-- Os cartões são montados pelo script: os campos do modelo aprovado e, embaixo, o total com as parcelas. -->
+        <div class="atributos" id="atributos"></div>
+        <button type="button" class="botao botao--estrela">Salvar atributos</button>
+      </section>
+    </div>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>O que é:</strong> a aba Resumo da Ficha aprovada (ficha.html), com a origem de cada valor a mais (F17.11). A tela abre com tudo ligado.</li>
+        <li><strong>Como andar:</strong> a barra tracejada do alto é só do modelo. Aberta, cada botão liga ou desliga uma origem (um item equipado, o familiar, a maestria ou um bônus manual), e a ficha refaz a conta. "Ver como" mostra a ficha para quem não pode ver os itens. Só esses botões respondem; os campos da ficha estão parados, como no modelo aprovado.</li>
+        <li><strong>No atributo:</strong> quando algo soma ou tira, o cartão ganha a linha "Total" e uma pílula por origem. Sem nada, o cartão fica como no modelo aprovado.</li>
+        <li><strong>Na tabela de Passivos:</strong> "Calculado" é o que a ficha dá sozinha, com os atributos base. "Bônus" é tudo o que vem de fora. No app de hoje, o "Calculado" já conta o atributo com o equipamento; o total é o mesmo. A linha de baixo diz de onde veio cada parte. HP, Estamina e PM usam a mesma tabela; os três cartões de Recursos continuam só com o total.</li>
+        <li><strong>Duas linhas a mais na tabela:</strong> Ações rápidas e Ações por turno, que o app já calcula. É nas ações por turno que a maestria aparece.</li>
+        <li><strong>Tipos de origem:</strong> equipamento (bolsa), familiar (duas estrelas), maestria (espadas) e bônus manual (lápis). O ícone diz o tipo, e o texto diz o nome.</li>
+        <li><strong>Porcentagem:</strong> "+22 (5%) de Cinto do touro" traz o valor que entrou e a porcentagem do item, tirada do valor base.</li>
+        <li><strong>Valor negativo:</strong> a pílula perde o ouro e traz o sinal de menos. A cor não é o único aviso.</li>
+        <li><strong>O que vem pelo atributo:</strong> quando um valor sobe porque um atributo subiu, a pílula diz por qual: "+640 pela CON de Anel do Vigor". Se o atributo recebeu de mais de uma origem, diz "pela FOR a mais" (ou "a menos"), com o ícone da Ficha, e os nomes estão no cartão do atributo.</li>
+        <li><strong>CON de equipamento:</strong> só aumenta HP e Estamina se o efeito estiver marcado para isso (item 19 do plano). Aqui o Anel do Vigor está marcado. A CON que vem do familiar não aumenta os dois.</li>
+        <li><strong>Bônus manual:</strong> a pílula usa a nota como nome. Sem nota, diz "de bônus manual". O bônus de raça entra assim.</li>
+        <li><strong>Quem não vê os itens:</strong> o nome some, e os itens viram uma pílula só, "de equipamento". Serve para o jogador que abre um NPC com itens escondidos.</li>
+        <li><strong>Muitas origens:</strong> todas aparecem, e as pílulas quebram a linha. A FOR tem cinco, para testar. Nome comprido quebra dentro da pílula.</li>
+        <li><strong>Fora do modelo:</strong> o teto de PM (item 19), a cola (F17.7) e a aba Itens, onde o item é equipado.</li>
+        <li><strong>Números de exemplo:</strong> a ficha segue as contas do Códice, com os números da tabela "Em números" do item 19: HP 60.700, Estamina 5.340, PM 305, carga 300 kg e velocidade 24 m/s. Os itens, a maestria e os bônus são inventados. Os ícones de maestria e de bônus manual reaproveitam desenhos que já existem; o desenho próprio fica para a tarefa.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <!-- Navegação do celular (some no computador). -->
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes e de montarVisaoCalculo.
+    (function () {
+      var SIGLAS = ['FOR', 'CON', 'DES', 'AGI', 'INT', 'VON', 'PER', 'CAR'];
+      var NOMES = { FOR: 'Força', CON: 'Constituição', DES: 'Destreza', AGI: 'Agilidade', INT: 'Inteligência', VON: 'Vontade', PER: 'Percepção', CAR: 'Carisma' };
+
+      // Tabelas do Códice (item 19 do plano).
+      var MULTIPLICADOR = { D4: 130, D6: 200, D8: 260, D10: 330, D12: 390, D20: 650, D100: 1300 };
+      var BONUS_EFETIVO = { D4: 1, D6: 2, D8: 2, D10: 2, D12: 3, D20: 4, D100: 20 };
+      var ACOES_POR_TURNO = { D4: 1, D6: 2, D8: 2, D10: 3, D12: 3, D20: 4, D100: 5 };
+
+      // Ficha de exemplo: classe Física, nível 127, 1 reset. "atual" vazio quer dizer cheio.
+      var FICHA = {
+        nivel: 127,
+        resets: 1,
+        vidaBase: 32000,
+        estaminaBase: 600,
+        base: { FOR: 435, CON: 530, DES: 620, AGI: 603, INT: 124, VON: 181, PER: 374, CAR: 57 },
+        dado: { FOR: 'D6', CON: 'D6', DES: 'D6', AGI: 'D6', INT: 'D4', VON: 'D4', PER: 'D6', CAR: 'D4' },
+        principal: 'DES',
+        atual: { vida: 44784, estamina: 2392, pm: null }
+      };
+
+      // O que modifica a ficha. "pct" é porcentagem do valor base; "fixo" soma direto.
+      // "marcado" é a marca "Conta para Vida e Estamina" do efeito sobre a CON (item 19).
+      // As reduções andam em décimos de ponto percentual: 20 quer dizer 2,0%.
+      var ORIGENS = [
+        { id: 'espada', tipo: 'item', nome: 'Espada longa', efeitos: [{ alvo: 'FOR', fixo: 70 }] },
+        { id: 'cinto', tipo: 'item', nome: 'Cinto do touro', efeitos: [{ alvo: 'FOR', pct: 5 }] },
+        { id: 'manoplas', tipo: 'item', nome: 'Manoplas de ferro', efeitos: [{ alvo: 'FOR', fixo: 15 }] },
+        { id: 'bracelete', tipo: 'item', nome: 'Bracelete de força', efeitos: [{ alvo: 'FOR', fixo: 10 }] },
+        { id: 'anel', tipo: 'item', nome: 'Anel do Vigor', efeitos: [{ alvo: 'CON', pct: 15, marcado: true }] },
+        { id: 'armadura', tipo: 'item', nome: 'Armadura pesada', efeitos: [{ alvo: 'AGI', fixo: -30 }, { alvo: 'reducaoFisica', fixo: 20 }] },
+        { id: 'mochila', tipo: 'item', nome: 'Mochila reforçada', efeitos: [{ alvo: 'carga', fixo: 50 }] },
+        // Brasa divide 20% dos atributos base dela (familiares-divisao.html).
+        { id: 'brasa', tipo: 'familiar', nome: 'Brasa', efeitos: [
+          { alvo: 'FOR', fixo: 4 }, { alvo: 'CON', fixo: 6 }, { alvo: 'DES', fixo: 8 }, { alvo: 'AGI', fixo: 11 },
+          { alvo: 'INT', fixo: 12 }, { alvo: 'VON', fixo: 9 }, { alvo: 'PER', fixo: 8 }, { alvo: 'CAR', fixo: 2 }] },
+        { id: 'passo', tipo: 'maestria', nome: 'Passo leve', atributo: 'AGI', efeitos: [{ alvo: 'acoesTurno', fixo: 1 }] },
+        { id: 'bencao', tipo: 'manual', nome: 'Bênção do templo', efeitos: [{ alvo: 'vida', fixo: 1000 }] },
+        { id: 'raca', tipo: 'manual', nome: 'Raça', efeitos: [{ alvo: 'carga', fixo: 25 }] }
+      ];
+      var ICONE = { item: 'icone-itens-lua.png', familiar: 'icone-familiares-lua.png', maestria: 'icone-habilidades-lua.png', manual: 'icone-anotacoes-lua.png', ficha: 'icone-ficha-lua.png' };
+      var TIPO = { item: 'Equipamento', familiar: 'Familiar', maestria: 'Maestria', manual: 'Bônus manual', ficha: 'Atributo' };
+
+      function centenas(valor) { return Math.floor(valor / 100); }
+
+      // Cada linha da tabela: a conta do Códice e de quais atributos ela depende.
+      // "soMarcado": da CON que veio de fora, só conta a que está marcada para Vida e Estamina.
+      var LINHAS = [
+        { campo: 'poder', rotulo: 'Poder total', de: [],
+          conta: function () { return SIGLAS.reduce(function (soma, sigla) { return soma + FICHA.base[sigla]; }, 0); } },
+        { campo: 'vida', rotulo: 'HP máximo', de: ['CON'], soMarcado: true,
+          conta: function (con) { return FICHA.vidaBase + 200 * (FICHA.nivel - 1) + 500 * centenas(con) + 1000 * FICHA.resets; } },
+        { campo: 'estamina', rotulo: 'Estamina máxima', de: ['CON'], soMarcado: true,
+          conta: function (con) { return FICHA.estaminaBase + 8 * con + 500 * FICHA.resets; } },
+        { campo: 'pm', rotulo: 'PM máximo', de: ['INT', 'VON'],
+          conta: function (inteligencia, vontade) { return Math.max(inteligencia + vontade, 300); } },
+        { campo: 'carga', rotulo: 'Carga', unidade: ' kg', de: ['FOR'],
+          conta: function (forca) { return 75 * centenas(forca); } },
+        { campo: 'velocidade', rotulo: 'Velocidade', unidade: ' m/s', de: ['AGI'],
+          conta: function (agilidade) { return 4 * centenas(agilidade); } },
+        { campo: 'reducaoFisica', rotulo: 'Redução física', decimos: true, teto: 600, de: ['CON'],
+          conta: function (con) { return 5 * centenas(con); } },
+        { campo: 'reducaoMagica', rotulo: 'Redução mágica', decimos: true, de: ['INT', 'VON'],
+          conta: function (inteligencia, vontade) { return 5 * centenas((inteligencia + vontade) / 2); } },
+        { campo: 'acoesRapidas', rotulo: 'Ações rápidas', de: ['DES'],
+          conta: function (destreza) { return Math.min(5, Math.floor(destreza / 200)); } },
+        { campo: 'acoesTurno', rotulo: 'Ações por turno', de: [],
+          conta: function () { return ACOES_POR_TURNO[FICHA.dado.AGI]; } }
+      ];
+
+      // O estado do modelo: o que está ligado e quem está olhando.
+      var ligado = {};
+      ORIGENS.forEach(function (origem) { ligado[origem.id] = true; });
+      var naoVe = false;
+
+      function milhar(numero) { return String(numero).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+      function somar(lista) { return lista.reduce(function (total, item) { return total + item.valor; }, 0); }
+      function parte(valor, pct) { return Math.floor((valor * pct + 50) / 100); } // meio para cima, em conta inteira
+      function formatar(linha, valor) {
+        if (linha && linha.decimos) return (valor / 10).toFixed(1).replace('.', ',') + '%';
+        return milhar(valor) + ((linha && linha.unidade) || '');
+      }
+      function comSinal(linha, valor) { return (valor < 0 ? '−' : '+') + formatar(linha, Math.abs(valor)); }
+
+      // A conta toda: cada atributo e cada linha com o valor próprio, as parcelas e o total.
+      function contar() {
+        var ativos = ORIGENS.filter(function (origem) { return ligado[origem.id]; });
+        var atributos = {};
+        SIGLAS.forEach(function (sigla) {
+          var base = FICHA.base[sigla];
+          var parcelas = [];
+          ativos.forEach(function (origem) {
+            origem.efeitos.forEach(function (efeito) {
+              if (efeito.alvo !== sigla) return;
+              parcelas.push({ tipo: origem.tipo, origem: origem, pct: efeito.pct || 0, marcado: !!efeito.marcado,
+                valor: efeito.pct ? parte(base, efeito.pct) : efeito.fixo });
+            });
+          });
+          atributos[sigla] = { base: base, parcelas: parcelas, total: base + somar(parcelas),
+            maestria: ativos.some(function (origem) { return origem.tipo === 'maestria' && origem.atributo === sigla; }) };
+        });
+
+        var linhas = {};
+        LINHAS.forEach(function (linha) {
+          var contam = linha.de.map(function (sigla) {
+            return atributos[sigla].parcelas.filter(function (parcela) { return !linha.soMarcado || parcela.marcado; });
+          });
+          var calculado = linha.conta.apply(null, linha.de.map(function (sigla) { return FICHA.base[sigla]; }));
+          var comOQueVeio = linha.conta.apply(null, linha.de.map(function (sigla, indice) { return FICHA.base[sigla] + somar(contam[indice]); }));
+          var parcelas = [];
+          // 1. O que vem pelo atributo: uma parcela só, que diz por qual atributo.
+          if (comOQueVeio !== calculado) {
+            var fontes = [];
+            contam.forEach(function (lista) {
+              lista.forEach(function (parcela) { if (parcela.valor !== 0 && fontes.indexOf(parcela.origem) < 0) fontes.push(parcela.origem); });
+            });
+            parcelas.push({ tipo: fontes.length === 1 ? fontes[0].tipo : 'ficha', valor: comOQueVeio - calculado, siglas: linha.de, fontes: fontes });
+          }
+          // 2. O que soma direto no valor: efeito de item, maestria e bônus manual, nessa ordem.
+          ativos.forEach(function (origem) {
+            origem.efeitos.forEach(function (efeito) {
+              if (efeito.alvo === linha.campo) parcelas.push({ tipo: origem.tipo, origem: origem, pct: 0, valor: efeito.fixo });
+            });
+          });
+          // 3. Por último, o teto.
+          var total = calculado + somar(parcelas);
+          if (linha.teto) total = Math.min(total, linha.teto);
+          linhas[linha.campo] = { calculado: calculado, parcelas: parcelas, total: total };
+        });
+        return { ativos: ativos, atributos: atributos, linhas: linhas };
+      }
+
+      // Para quem não vê os itens: o nome some, e os itens viram uma parcela só.
+      function paraQuemOlha(parcelas) {
+        if (!naoVe) return parcelas;
+        var itens = parcelas.filter(function (parcela) { return parcela.tipo === 'item' && !parcela.siglas; });
+        var soma = somar(itens);
+        var saida = [];
+        var posto = false;
+        parcelas.forEach(function (parcela) {
+          if (itens.indexOf(parcela) < 0) { saida.push(parcela); return; }
+          if (!posto && soma !== 0) saida.push({ tipo: 'item', valor: soma, pct: 0 });
+          posto = true;
+        });
+        return saida;
+      }
+      function nomeDe(origem) {
+        if (!origem || (naoVe && origem.tipo === 'item')) return 'equipamento';
+        return origem.nome || 'bônus manual';
+      }
+      function textoDe(parcela) {
+        if (!parcela.siglas) return 'de ' + nomeDe(parcela.origem);
+        var porOnde = 'pela ' + parcela.siglas.join(' e ');
+        if (parcela.fontes.length === 1) return porOnde + ' de ' + nomeDe(parcela.fontes[0]);
+        return porOnde + (parcela.valor > 0 ? ' a mais' : ' a menos');
+      }
+      function htmlParcela(parcela, linha) {
+        var pct = parcela.pct && !naoVe ? ' (' + parcela.pct + '%)' : '';
+        return '<span class="parcela' + (parcela.valor < 0 ? ' parcela--menos' : '') + '" data-tipo="' + parcela.tipo + '">' +
+          '<img class="px" src="arte/' + ICONE[parcela.tipo] + '" alt="' + TIPO[parcela.tipo] + '" />' +
+          '<span>' + comSinal(linha, parcela.valor) + pct + ' ' + textoDe(parcela) + '</span></span>';
+      }
+      function htmlOrigens(parcelas, linha) {
+        return '<p class="origens">' + paraQuemOlha(parcelas).map(function (parcela) { return htmlParcela(parcela, linha); }).join('') + '</p>';
+      }
+
+      // Os cartões de atributo entram uma vez só; depois muda apenas o total e as parcelas.
+      var areaAtributos = document.getElementById('atributos');
+      areaAtributos.innerHTML = SIGLAS.map(function (sigla) {
+        var dado = FICHA.dado[sigla];
+        return '<div class="cartao atributo" data-atributo="' + sigla + '">' +
+          '<h3 class="atributo__sigla">' + sigla + '<span class="atributo__nome">' + NOMES[sigla] + '</span></h3>' +
+          '<label class="campo">Valor <input type="number" value="' + FICHA.base[sigla] + '" /></label>' +
+          '<label class="campo">Dado <select><option>' + dado + '</option><option>' + (dado === 'D6' ? 'D4' : 'D6') + '</option></select></label>' +
+          '<label class="campo">Sacrifício % <input type="number" value="0" /></label>' +
+          '<label class="marcar"><input type="checkbox"' + (sigla === FICHA.principal ? ' checked' : '') + ' />Principal</label>' +
+          '<div class="atributo__mais" hidden></div>' +
+          '<p class="atributo__calculo"><span>Multiplicador ×' + milhar(MULTIPLICADOR[dado]) + '</span><span data-efetivo></span></p>' +
+          '</div>';
+      }).join('');
+
+      function pintarFrascos(linhas) {
+        document.querySelectorAll('#cabecalho .frasco').forEach(function (frasco) {
+          var recurso = frasco.dataset.recurso;
+          var maximo = linhas[recurso].total;
+          var atual = FICHA.atual[recurso] === null ? maximo : Math.min(FICHA.atual[recurso], maximo);
+          var pct = Math.round((atual / maximo) * 100);
+          var vaso = frasco.querySelector('.frasco__vaso');
+          frasco.style.setProperty('--nivel', pct);
+          frasco.querySelector('.frasco__pct').textContent = pct + '%';
+          frasco.querySelector('.frasco__valores').textContent = milhar(atual) + ' / ' + milhar(maximo);
+          vaso.setAttribute('aria-valuemax', maximo);
+          vaso.setAttribute('aria-valuenow', atual);
+          vaso.setAttribute('aria-valuetext', milhar(atual) + ' de ' + milhar(maximo) + ' (' + pct + '%)');
+        });
+      }
+
+      function desenhar() {
+        var conta = contar();
+
+        // Atributos: o total e uma pílula por origem.
+        SIGLAS.forEach(function (sigla) {
+          var atributo = conta.atributos[sigla];
+          var cartao = areaAtributos.querySelector('[data-atributo="' + sigla + '"]');
+          var mais = cartao.querySelector('.atributo__mais');
+          mais.hidden = atributo.parcelas.length === 0;
+          mais.innerHTML = atributo.parcelas.length
+            ? '<p class="atributo__soma"><span>Total</span><strong>' + milhar(atributo.total) + '</strong></p>' + htmlOrigens(atributo.parcelas)
+            : '';
+          // O bônus efetivo só vale com maestria no atributo.
+          cartao.querySelector('[data-efetivo]').textContent = 'Bônus efetivo ' + (atributo.maestria ? '+' + BONUS_EFETIVO[FICHA.dado[sigla]] : '—');
+        });
+
+        // Passivos: calculado, bônus e total; embaixo, de onde veio o bônus.
+        document.getElementById('passivos').innerHTML = LINHAS.map(function (linha) {
+          var valores = conta.linhas[linha.campo];
+          var bonus = valores.total - valores.calculado;
+          var temOrigens = valores.parcelas.length > 0;
+          return '<tr data-linha="' + linha.campo + '"' + (temOrigens ? ' class="com-origens"' : '') + '>' +
+            '<td>' + linha.rotulo + '</td><td>' + formatar(linha, valores.calculado) + '</td>' +
+            '<td>' + (bonus === 0 ? '—' : comSinal(linha, bonus)) + '</td><td>' + formatar(linha, valores.total) + '</td></tr>' +
+            (temOrigens
+              ? '<tr class="tabela__origens" data-origens="' + linha.campo + '"><td colspan="4">' +
+                '<span class="visually-hidden">De onde vem o bônus de ' + linha.rotulo + ': </span>' + htmlOrigens(valores.parcelas, linha) + '</td></tr>'
+              : '');
+        }).join('');
+
+        // Recursos: os três máximos e os frascos acompanham o total.
+        document.querySelectorAll('#maximos [data-maximo]').forEach(function (campo) {
+          campo.textContent = milhar(conta.linhas[campo.dataset.maximo].total);
+        });
+        pintarFrascos(conta.linhas);
+
+        // Bônus manuais: a lista do que está lançado. A nota é o nome que a pílula mostra.
+        var manuais = conta.ativos.filter(function (origem) { return origem.tipo === 'manual'; });
+        document.getElementById('bonus-lista').innerHTML = manuais.length
+          ? manuais.map(function (origem) {
+            var efeito = origem.efeitos[0];
+            var linha = LINHAS.filter(function (item) { return item.campo === efeito.alvo; })[0];
+            return '<div class="cartao bonus-item" data-bonus="' + origem.id + '">' +
+              '<span class="bonus-item__campo">' + linha.rotulo + '</span>' +
+              '<span><span class="bonus-item__valor">' + comSinal(linha, efeito.fixo) + '</span> · ' + origem.nome + '</span>' +
+              '<button type="button" class="botao botao--secundario botao--menor">Remover</button></div>';
+          }).join('')
+          : '<p class="legenda">Nenhum bônus cadastrado.</p>';
+
+        // Barra do modelo.
+        document.querySelectorAll('#barra [data-origem]').forEach(function (botao) {
+          botao.setAttribute('aria-pressed', String(ligado[botao.dataset.origem]));
+        });
+      }
+
+      document.getElementById('barra').addEventListener('click', function (evento) {
+        var botao = evento.target.closest('button');
+        if (!botao) return;
+        if (botao.dataset.origem) ligado[botao.dataset.origem] = !ligado[botao.dataset.origem];
+        else if (botao.dataset.tudo) ORIGENS.forEach(function (origem) { ligado[origem.id] = botao.dataset.tudo === 'liga'; });
+        else return;
+        desenhar();
+      });
+
+      // "Ver como": uma escolha entre duas, com as setas do teclado.
+      var opcoes = Array.prototype.slice.call(document.querySelectorAll('#ver [role="radio"]'));
+      opcoes.forEach(function (opcao, indice) {
+        opcao.addEventListener('click', function () {
+          opcoes.forEach(function (outra) {
+            outra.setAttribute('aria-checked', String(outra === opcao));
+            outra.tabIndex = outra === opcao ? 0 : -1;
+          });
+          naoVe = opcao.dataset.valor === 'nao-ve';
+          desenhar();
+        });
+        opcao.addEventListener('keydown', function (evento) {
+          var passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[evento.key];
+          if (!passo) return;
+          evento.preventDefault();
+          var proxima = opcoes[(indice + passo + opcoes.length) % opcoes.length];
+          proxima.focus();
+          proxima.click();
+        });
+      });
+
+      // ficha-origens.html#barra abre a barra do modelo.
+      if (location.hash === '#barra') document.getElementById('barra').open = true;
+
+      desenhar();
+    })();
+  </script>
+</body>
+</html>

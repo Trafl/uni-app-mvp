@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo de Facções · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash.indexOf('sobrio') !== -1) document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    .vista > .moldura { margin-bottom: 18px; }
+    .vista__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 12px; }
+    .vista__topo .titulo { margin: 0; }
+
+    /* A cor da facção aparece no emblema e no fio da esquerda. O texto continua na cor do app. */
+    .faccao { border-left: 4px solid var(--cor); }
+    .emblema {
+      flex: none; display: grid; place-items: center; width: 48px; height: 48px; overflow: hidden;
+      border: 1px solid var(--cor); border-radius: var(--raio-pequeno); background: rgba(12, 10, 29, 0.6); color: var(--cor);
+    }
+    .emblema svg { width: 32px; height: 32px; }
+    .emblema img { width: 100%; height: 100%; object-fit: contain; }
+    .emblema--grande { width: 80px; height: 80px; }
+    .emblema--grande svg { width: 56px; height: 56px; }
+    .marca { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--cor); }
+
+    .aberta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; align-items: center; margin-top: 14px; border-left: 4px solid var(--cor); }
+    .aberta h1 { margin: 0; overflow-wrap: anywhere; outline: none; }
+    .aberta__texto { grid-column: 1 / -1; margin-top: 6px; }
+    .aberta__acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+    .grupo + .grupo { margin-top: 20px; }
+    .grupo h2 { margin-bottom: 10px; }
+    .linha__acoes { justify-content: space-between; align-items: center; }
+    .linha .chave { flex: 1 1 200px; padding: 0; }
+    .linha .chave__nome { font-size: 0.875rem; }
+    .doc-simbolo { display: grid; place-items: center; }
+    .doc-simbolo img { width: 32px; height: 32px; }
+
+    .cores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
+    .cores legend { margin-bottom: 4px; font-size: 0.8125rem; color: var(--texto-suave); }
+    .cores button {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 4px;
+      border: 1px solid var(--borda); border-radius: var(--raio-pequeno); background: rgba(12, 10, 29, 0.5);
+      color: var(--texto); font: 400 0.8125rem/1.2 var(--fonte-texto); cursor: pointer;
+    }
+    .cores button[aria-pressed='true'] { border: 2px solid var(--sol-300); }
+    .cor-livre { margin-bottom: 10px; }
+    .cor-livre input { min-height: var(--alvo-toque); height: var(--alvo-toque); padding: 4px; cursor: pointer; }
+    .cor-aviso { margin: 8px 0 0; font-size: 0.8125rem; color: var(--aviso-claro); }
+    .cor-aviso[hidden] { display: none; }
+    .cores button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+    .form { display: grid; gap: 14px; }
+    .form__icone { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .tags button { min-width: 28px; min-height: 28px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+    .onde { display: grid; gap: 14px; }
+    .ver-como { margin: 12px 0; }
+    @media (min-width: 900px) {
+      .onde { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cores { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+      .dialogo--largo { width: 640px; }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <!-- Estandarte de facção, em pixel, na cor de quem usa (provisório). -->
+    <symbol id="estandarte" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <path fill="currentColor" d="M2 1h12v1H2zM3 3h10v8h-1v1h-1v1h-1v-1H9v-1H7v1H6v1H5v-1H4v-1H3z" />
+      <path fill="#0c0a1d" opacity=".55" d="M7 4h2v1h1v1h1v1h-1v1H9v1H7V8H6V7H5V6h1V5h1z" />
+    </symbol>
+  </svg>
+
+  <nav class="lateral" aria-label="Navegação" id="lateral"></nav>
+
+  <!-- 1. A aba: todas as facções que quem olha pode ver. -->
+  <main class="pagina vista" id="vista-lista">
+    <div class="vista__topo">
+      <h1 class="titulo titulo--pagina">Facções</h1>
+      <button type="button" class="botao botao--estrela" id="nova" data-so="mestre">Nova facção</button>
+    </div>
+    <section class="moldura" aria-label="Lista de facções">
+      <label class="campo">Buscar por nome <input type="search" id="busca" /></label>
+      <p class="lista-contagem" id="contagem" aria-live="polite"></p>
+      <ul class="lista-linhas" id="lista"></ul>
+      <p class="legenda" id="vazio" hidden></p>
+    </section>
+
+    <section class="moldura" data-so="mestre" aria-labelledby="t-onde">
+      <h2 class="titulo" id="t-onde">Onde mais o mestre marca</h2>
+      <div class="onde">
+        <div class="cartao">
+          <h3>Lore, no documento "O pacto do Conselho"</h3>
+          <div class="tags" id="tags-doc"></div>
+          <button type="button" class="botao botao--secundario botao--menor">Adicionar facção</button>
+        </div>
+        <div class="cartao">
+          <h3>Ficha de "Sábia Nuria" (NPC ou PC)</h3>
+          <div class="tags" id="tags-npc"></div>
+          <button type="button" class="botao botao--secundario botao--menor">Adicionar facção</button>
+        </div>
+        <div class="cartao">
+          <h3>Ficha: o campo Solar ou Lunar muda de nome</h3>
+          <label class="campo">Ascensão
+            <select><option>Sem ascensão</option><option selected>Solar</option><option>Lunar</option></select>
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 2. A facção aberta. -->
+  <main class="pagina vista" id="vista-faccao" hidden>
+    <p class="voltar"><button type="button" class="botao botao--secundario" id="voltar">Voltar para Facções</button></p>
+    <header class="moldura aberta" id="aberta">
+      <span class="emblema emblema--grande" id="f-emblema"></span>
+      <div>
+        <h1 class="titulo titulo--pagina" id="f-nome" tabindex="-1"></h1>
+        <p class="legenda" id="f-conta"></p>
+      </div>
+      <p class="aberta__texto" id="f-texto"></p>
+      <div class="aberta__acoes" data-so="mestre">
+        <button type="button" class="botao botao--secundario botao--menor" id="editar">Editar</button>
+        <button type="button" class="botao botao--perigo botao--menor" id="apagar">Apagar</button>
+      </div>
+    </header>
+    <section class="moldura">
+      <div data-so="mestre">
+        <div class="seletor">
+          <label class="campo">Adicionar documento ou personagem
+            <input type="search" id="adicionar" autocomplete="off" placeholder="Digite o nome" />
+          </label>
+          <ul class="seletor__lista" id="opcoes" hidden></ul>
+        </div>
+        <br />
+      </div>
+      <label class="campo">Buscar nesta facção <input type="search" id="busca-membro" /></label>
+      <div class="abas" role="group" aria-label="Mostrar" id="filtros" style="margin-top: 10px">
+        <button type="button" class="aba aba--texto" data-filtro="">Tudo</button>
+        <button type="button" class="aba aba--texto" data-filtro="assunto">Assuntos</button>
+        <button type="button" class="aba aba--texto" data-filtro="personagem">Personagens</button>
+      </div>
+      <p class="lista-contagem" id="m-conta" aria-live="polite"></p>
+      <div id="membros"></div>
+    </section>
+  </main>
+
+  <!-- 3. O documento aberto a partir da facção. -->
+  <main class="pagina vista" id="vista-doc" hidden>
+    <p class="voltar"><button type="button" class="botao botao--secundario" id="voltar-faccao"></button></p>
+    <article class="moldura" style="margin-top: 14px">
+      <h1 class="titulo" id="d-nome"></h1>
+      <p class="legenda" id="d-caminho"></p>
+      <p id="d-texto"></p>
+    </article>
+  </main>
+
+  <div class="pagina" style="padding-top: 0">
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <div class="segmento ver-como" role="radiogroup" aria-label="Ver como">
+        <button type="button" class="segmento__opcao" role="radio" data-papel="jogador">Jogador</button>
+        <button type="button" class="segmento__opcao" role="radio" data-papel="mestre">Mestre</button>
+      </div>
+      <ul>
+        <li><strong>Onde fica:</strong> Mais > Facções, nos dois papéis. No computador, direto no menu lateral.</li>
+        <li><strong>O que o jogador vê:</strong> só a facção que tem algum assunto ou personagem visível para ele, e só esses. As contagens também contam só o visível. "Mão Cinzenta" existe para o mestre e não aparece para o jogador.</li>
+        <li><strong>Ligação secreta:</strong> "Sábia Nuria" está liberada e continua em Personagens, mas o jogador não vê que ela é do Conselho. O segredo vale para todos os jogadores, também para o dono de um PC marcado.</li>
+        <li><strong>PCs:</strong> o nome de um PC já é público. Marcar um PC sem o segredo mostra a facção a todos os jogadores.</li>
+        <li><strong>Descrição, cor e ícone</strong> são lidos por quem vê a facção. O que é segredo fica num documento da lore.</li>
+        <li><strong>Cor:</strong> uma só, livre, escolhida como nas cores de energia, com oito cores prontas de atalho. Escura demais, só o desenho clareia.</li>
+        <li><strong>Várias facções:</strong> um documento ou personagem pode ter mais de uma. Pastas não recebem facção, só documentos.</li>
+        <li><strong>Apagar uma facção</strong> não apaga os documentos nem os personagens.</li>
+        <li><strong>Sem ícone,</strong> vale o estandarte na cor da facção. O desenho do estandarte e o ícone do menu são provisórios.</li>
+        <li><strong>Exemplos:</strong> nomes e textos são inventados.</li>
+      </ul>
+    </aside>
+  </div>
+
+  <nav class="inferior" aria-label="Navegação" id="inferior"></nav>
+
+  <dialog class="dialogo dialogo--largo" id="form" aria-labelledby="form-titulo">
+    <form class="moldura dialogo__caixa form" method="dialog">
+      <h2 class="titulo" id="form-titulo"></h2>
+      <label class="campo">Nome <input type="text" id="form-nome" maxlength="60" /></label>
+      <div>
+        <label class="campo cor-livre">Cor da facção <input type="color" id="form-cor" /></label>
+        <div class="cores" role="group" aria-label="Cores prontas"></div>
+        <p class="cor-aviso" id="cor-aviso" role="status" hidden>Esta cor é escura demais para o fundo: no desenho ela aparece mais clara. O código guardado continua o que você escolheu.</p>
+      </div>
+      <label class="campo">Descrição (opcional; os jogadores que veem a facção leem) <textarea id="form-texto"></textarea></label>
+      <div class="form__icone">
+        <span class="emblema" id="form-emblema"></span>
+        <button type="button" class="botao botao--secundario botao--menor" id="form-imagem">Escolher ícone</button>
+        <button type="button" class="botao botao--secundario botao--menor" id="form-sem">Usar o estandarte</button>
+      </div>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="button" class="botao botao--estrela" id="form-salvar">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialogo" id="confirma" aria-labelledby="c-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="c-titulo"></h2>
+      <p>Os documentos e os personagens continuam no app. Só a facção e as ligações com ela são apagadas. Não tem volta.</p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="button" class="botao botao--perigo" id="c-apagar">Apagar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes, e quem esconde é o banco.
+    (function () {
+      var CORES = { Dourado: '#f2c14e', Violeta: '#a78bfa', Azul: '#74a8ff', Verde: '#5fcf8a', Vermelho: '#f0686e', Laranja: '#f0944d', Rosa: '#ef8fc4', Prata: '#b9bfd6' };
+      // [tipo, nome, detalhe, visível ao jogador, texto]
+      var COISAS = {
+        pacto: ['assunto', 'O pacto do Conselho', 'Planeta Thessa > Reino de Brenn', true, 'Sete cadeiras, sete votos. Nenhum rei de Brenn é coroado sem que o Conselho se reúna.'],
+        sala: ['assunto', 'A sala das sete cadeiras', 'Planeta Thessa > Reino de Brenn', true, 'Fica sob o castelo. Uma das cadeiras está vazia há doze anos.'],
+        traicao: ['assunto', 'Quem quebrou o pacto', 'Planeta Thessa > Reino de Brenn', false, ''],
+        rota: ['assunto', 'Rota das caravanas', 'Planeta Thessa > Continente Norte', true, 'O caminho que liga Brenn ao porto da Maré.'],
+        cinzas: ['assunto', 'A guerra das cinzas', 'Planeta Thessa > Continente Norte', false, ''],
+        mirela: ['personagem', 'Capitã Mirela', 'NPC', true], nuria: ['personagem', 'Sábia Nuria', 'NPC', true],
+        aster: ['personagem', 'Velho Aster', 'NPC', false], iza: ['personagem', 'Mercadora Iza', 'NPC', true],
+        lyra: ['personagem', 'Lyra', 'PC', true]
+      };
+      var F = [
+        { nome: 'Conselho', cor: 'Dourado', icone: 'estandarte-sol.png', texto: 'Os sete que decidem quem governa Brenn.', membros: { pacto: 0, sala: 0, traicao: 0, mirela: 0, nuria: 1, aster: 0 } },
+        { nome: 'Mão Cinzenta', cor: 'Vermelho', icone: '', texto: 'Ninguém sabe que ela existe.', membros: { cinzas: 0, aster: 0, nuria: 1 } },
+        { nome: 'Ordem da Maré', cor: 'Azul', icone: '', texto: 'Marinheiros e mercadores do porto.', membros: { rota: 0, iza: 0, lyra: 0 } }
+      ];
+      // Cor pronta ou código livre. Escura demais, só o desenho clareia, como nas cores de energia.
+      function codigo(cor) { return CORES[cor] || cor; }
+      function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
+      function luz(c) { return c.reduce(function (s, v, i) { v /= 255; return s + (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)) * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+      function aparece(c) { return (luz(c) + 0.05) / (luz(rgb('#161233')) + 0.05) >= 4.4; }
+      function pintar(cor) {
+        var c = rgb(codigo(cor));
+        for (var i = 0; i < 64 && !aparece(c); i++) {
+          var maior = Math.max.apply(null, c);
+          c = maior < 250 ? c.map(function (v) { return Math.min(255, (v + 4) * 1.08); }) : c.map(function (v) { return v + (255 - v) * 0.06; });
+        }
+        return 'rgb(' + c.map(Math.round).join(',') + ')';
+      }
+      var papel = 'jogador', atual = null, filtro = '', rascunho = null;
+      function $(id) { return document.getElementById(id); }
+      function criar(tag, classe, texto) { var n = document.createElement(tag); if (classe) n.className = classe; if (texto != null) n.textContent = texto; return n; }
+      function norm(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+      function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+      function visiveis(f) { return Object.keys(f.membros).filter(function (id) { return papel === 'mestre' || (COISAS[id][3] && !f.membros[id]); }); }
+      function doJogador(f) { return Object.keys(f.membros).some(function (id) { return COISAS[id][3] && !f.membros[id]; }); }
+      function conta(f) {
+        var ids = visiveis(f), a = ids.filter(function (id) { return COISAS[id][0] === 'assunto'; }).length;
+        return plural(a, 'assunto', 'assuntos') + ' · ' + plural(ids.length - a, 'personagem', 'personagens');
+      }
+      function emblema(no, f) {
+        no.style.setProperty('--cor', pintar(f.cor));
+        no.innerHTML = f.icone ? '<img class="px" alt="" src="arte/' + f.icone + '" />' : '<svg aria-hidden="true"><use href="#estandarte" /></svg>';
+        return no;
+      }
+      function mostrarVista(id) { ['vista-lista', 'vista-faccao', 'vista-doc'].forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+
+      function menu() {
+        var itens = papel === 'mestre'
+          ? [['ficha', 'Fichas'], ['lore', 'Lore'], ['chat', 'Chat'], ['guia', 'Guia']]
+          : [['ficha', 'Ficha'], ['itens', 'Itens'], ['conhecimentos', papel === 'mestre' ? 'Lore' : 'Conhecimentos'], ['chat', 'Chat']];
+        function item(i) { return '<a href="#"><img class="px" src="arte/icone-' + i[0] + '-lua.png" alt="" />' + i[1] + '</a>'; }
+        $('lateral').innerHTML = '<div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>' + itens.map(item).join('') +
+          '<a href="#" aria-current="page"><svg width="24" height="24" style="color:#f2c14e" aria-hidden="true"><use href="#estandarte" /></svg>Facções</a>' + item(['mais', 'Mais']) + '<p class="lateral__era">Era medieval</p>';
+        $('inferior').innerHTML = itens.map(item).join('') + '<a href="#" aria-current="page"><img class="px" src="arte/icone-mais-sol.png" alt="" />Mais</a>';
+      }
+
+      function lista() {
+        var todas = F.filter(function (f) { return papel === 'mestre' || doJogador(f); }), termo = norm($('busca').value);
+        var achadas = todas.filter(function (f) { return norm(f.nome).indexOf(termo) !== -1; });
+        $('contagem').textContent = termo ? achadas.length + ' de ' + todas.length : plural(todas.length, 'facção', 'facções');
+        $('vazio').hidden = achadas.length > 0;
+        $('vazio').textContent = todas.length ? 'Nenhum resultado encontrado.' : papel === 'mestre' ? 'Nenhuma facção criada.' : 'Nenhuma facção descoberta ainda.';
+        $('lista').textContent = '';
+        achadas.forEach(function (f) {
+          var li = criar('li', 'cartao linha faccao'), abrir = criar('button', 'linha__abrir'), texto = criar('span', 'linha__texto');
+          li.style.setProperty('--cor', pintar(f.cor));
+          abrir.type = 'button';
+          texto.append(criar('span', 'linha__nome', f.nome), criar('span', 'linha__detalhe', conta(f)));
+          if (papel === 'mestre') texto.append(criar('span', 'linha__detalhe', doJogador(f) ? 'Os jogadores já veem' : 'Nenhum jogador vê ainda'));
+          abrir.append(emblema(criar('span', 'emblema'), f), texto, criar('span', 'linha__seta'));
+          abrir.addEventListener('click', function () { abrirFaccao(f); });
+          li.append(abrir);
+          $('lista').append(li);
+        });
+      }
+
+      function abrirFaccao(f) {
+        atual = f; filtro = ''; $('busca-membro').value = ''; $('adicionar').value = ''; $('opcoes').hidden = true;
+        $('aberta').style.setProperty('--cor', pintar(f.cor));
+        emblema($('f-emblema'), f);
+        $('f-nome').textContent = f.nome; $('f-texto').textContent = f.texto; $('f-texto').hidden = !f.texto;
+        membros(); mostrarVista('vista-faccao'); $('f-nome').focus();
+      }
+      function linhaMembro(id) {
+        var c = COISAS[id], li = criar('li', 'cartao linha'), abrir = criar('button', 'linha__abrir'), texto = criar('span', 'linha__texto');
+        abrir.type = 'button';
+        var icone;
+        if (c[0] === 'personagem') { icone = criar('img', 'linha__icone px'); icone.src = 'arte/retrato.png'; icone.alt = ''; }
+        else { icone = criar('span', 'linha__icone doc-simbolo'); icone.innerHTML = '<img class="px" src="arte/icone-lore-lua.png" alt="" />'; }
+        texto.append(criar('span', 'linha__nome', c[1]), criar('span', 'linha__detalhe', c[2]));
+        abrir.append(icone, texto, criar('span', 'linha__seta'));
+        abrir.addEventListener('click', function () {
+          if (c[0] !== 'assunto') return;
+          $('d-nome').textContent = c[1]; $('d-caminho').textContent = c[2]; $('d-texto').textContent = c[4] || 'Texto do documento.';
+          $('voltar-faccao').textContent = 'Voltar para ' + atual.nome; mostrarVista('vista-doc');
+        });
+        li.append(abrir);
+        if (papel === 'mestre') {
+          texto.append(criar('span', 'linha__detalhe', c[2] === 'PC' ? 'Nome visível a todos' : c[3] ? 'Já liberado' : 'Não liberado'));
+          var acoes = criar('div', 'linha__acoes'), chave = criar('label', 'chave'), entrada = criar('input', 'chave__entrada'), rotulo = criar('span', 'chave__texto');
+          entrada.type = 'checkbox'; entrada.checked = !!atual.membros[id];
+          rotulo.append(criar('span', 'chave__nome', 'Ligação secreta'));
+          entrada.addEventListener('change', function () { atual.membros[id] = entrada.checked ? 1 : 0; membros(); });
+          chave.append(rotulo, entrada, criar('span', 'chave__trilho'));
+          var tirar = criar('button', 'botao botao--secundario botao--menor', 'Tirar');
+          tirar.type = 'button'; tirar.setAttribute('aria-label', 'Tirar ' + c[1] + ' de ' + atual.nome);
+          tirar.addEventListener('click', function () { delete atual.membros[id]; membros(); });
+          acoes.append(chave, tirar); li.append(acoes);
+        }
+        return li;
+      }
+      function membros() {
+        $('f-conta').textContent = conta(atual);
+        document.querySelectorAll('[data-filtro]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filtro === filtro)); b.setAttribute('aria-selected', String(b.dataset.filtro === filtro)); });
+        var ids = visiveis(atual), termo = norm($('busca-membro').value);
+        var achados = ids.filter(function (id) { return (!filtro || COISAS[id][0] === filtro) && norm(COISAS[id][1]).indexOf(termo) !== -1; });
+        $('m-conta').textContent = achados.length === ids.length ? plural(ids.length, 'resultado', 'resultados') : achados.length + ' de ' + ids.length;
+        $('membros').textContent = '';
+        [['assunto', 'Assuntos'], ['personagem', 'Personagens']].forEach(function (g) {
+          var doGrupo = achados.filter(function (id) { return COISAS[id][0] === g[0]; });
+          if (!doGrupo.length) return;
+          var caixa = criar('div', 'grupo'), ul = criar('ul', 'lista-linhas');
+          caixa.append(criar('h2', 'titulo', g[1]), ul);
+          doGrupo.forEach(function (id) { ul.append(linhaMembro(id)); });
+          $('membros').append(caixa);
+        });
+        if (!achados.length) $('membros').append(criar('p', 'legenda', ids.length ? 'Nenhum resultado encontrado.' : 'Nada nesta facção ainda.'));
+      }
+
+      $('adicionar').addEventListener('input', function () {
+        var termo = norm(this.value), caixa = $('opcoes');
+        caixa.textContent = '';
+        Object.keys(COISAS).filter(function (id) { return termo && !(id in atual.membros) && norm(COISAS[id][1]).indexOf(termo) !== -1; }).slice(0, 5).forEach(function (id) {
+          var li = criar('li', 'seletor__opcao', COISAS[id][1]);
+          li.append(criar('span', 'seletor__tipo', COISAS[id][0] === 'assunto' ? 'Documento' : COISAS[id][2]));
+          li.addEventListener('click', function () { atual.membros[id] = 0; $('adicionar').value = ''; caixa.hidden = true; membros(); });
+          caixa.append(li);
+        });
+        caixa.hidden = !caixa.children.length;
+      });
+
+      function abrirForm(f) {
+        rascunho = { alvo: f, cor: f ? f.cor : 'Violeta', icone: f ? f.icone : '' };
+        $('form-titulo').textContent = f ? 'Editar facção' : 'Nova facção';
+        $('form-nome').value = f ? f.nome : ''; $('form-texto').value = f ? f.texto : '';
+        cores(); $('form').showModal();
+      }
+      function cores() {
+        var caixa = document.querySelector('.cores');
+        caixa.querySelectorAll('button').forEach(function (b) { b.remove(); });
+        Object.keys(CORES).forEach(function (nome) {
+          var b = criar('button'), marca = criar('span', 'marca');
+          b.type = 'button'; b.setAttribute('aria-pressed', String(codigo(nome) === codigo(rascunho.cor)));
+          marca.style.setProperty('--cor', CORES[nome]); b.append(marca, nome);
+          b.addEventListener('click', function () { rascunho.cor = nome; cores(); });
+          caixa.append(b);
+        });
+        $('form-cor').value = codigo(rascunho.cor);
+        $('cor-aviso').hidden = aparece(rgb(codigo(rascunho.cor)));
+        emblema($('form-emblema'), rascunho);
+        $('form-sem').hidden = !rascunho.icone;
+      }
+      $('form-cor').addEventListener('input', function () { rascunho.cor = this.value; cores(); });
+      $('form-imagem').addEventListener('click', function () { rascunho.icone = 'familiar-chama.png'; cores(); });
+      $('form-sem').addEventListener('click', function () { rascunho.icone = ''; cores(); });
+      $('form-salvar').addEventListener('click', function () {
+        var nome = $('form-nome').value.trim();
+        if (!nome) { $('form-nome').focus(); return; }
+        var f = rascunho.alvo || { membros: {} };
+        f.nome = nome; f.cor = rascunho.cor; f.icone = rascunho.icone; f.texto = $('form-texto').value.trim();
+        if (!rascunho.alvo) F.push(f);
+        F.sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+        $('form').close(); lista(); abrirFaccao(f);
+      });
+      $('nova').addEventListener('click', function () { abrirForm(null); });
+      $('editar').addEventListener('click', function () { abrirForm(atual); });
+      $('apagar').addEventListener('click', function () { $('c-titulo').textContent = 'Apagar a facção "' + atual.nome + '"?'; $('confirma').showModal(); });
+      $('c-apagar').addEventListener('click', function () { F.splice(F.indexOf(atual), 1); $('confirma').close(); lista(); mostrarVista('vista-lista'); });
+      document.querySelectorAll('[data-fechar]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
+      $('voltar').addEventListener('click', function () { lista(); mostrarVista('vista-lista'); });
+      $('voltar-faccao').addEventListener('click', function () { mostrarVista('vista-faccao'); });
+      $('busca').addEventListener('input', lista);
+      $('busca-membro').addEventListener('input', membros);
+      document.querySelectorAll('[data-filtro]').forEach(function (b) { b.addEventListener('click', function () { filtro = b.dataset.filtro; membros(); }); });
+
+      function tags(id, itens) {
+        itens.forEach(function (t) {
+          var p = criar('span', 'pilula'), m = criar('span', 'marca'), x = criar('button', '', '×');
+          m.style.setProperty('--cor', CORES[t[1]]); x.type = 'button'; x.setAttribute('aria-label', 'Tirar ' + t[0]);
+          p.append(m, t[0] + (t[2] ? ' · secreta' : ''), x); $(id).append(p);
+        });
+      }
+      tags('tags-doc', [['Conselho', 'Dourado']]);
+      tags('tags-npc', [['Conselho', 'Dourado', 1], ['Mão Cinzenta', 'Vermelho', 1]]);
+
+      function verComo(qual) {
+        papel = qual;
+        document.querySelectorAll('[data-papel]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.papel === qual)); });
+        document.querySelectorAll('[data-so]').forEach(function (n) { n.hidden = n.dataset.so !== qual; });
+        menu(); lista(); mostrarVista('vista-lista');
+      }
+      document.querySelectorAll('[data-papel]').forEach(function (b) { b.addEventListener('click', function () { verComo(b.dataset.papel); }); });
+      verComo(location.hash.indexOf('mestre') !== -1 ? 'mestre' : 'jogador');
+      if (location.hash.indexOf('aberta') !== -1) abrirFaccao(F[0]);
+    })();
+  </script>
+</body>
+</html>

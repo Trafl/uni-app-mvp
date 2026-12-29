@@ -1,11 +1,12 @@
 import { type ReactNode } from 'react';
 import { AbasSimples, type Aba } from '../../ui/Abas';
 import { IconePixel } from '../../ui/IconePixel';
-import { SUB_ABAS, type SubAbaId } from './widgets/registro';
+import { ABA_FAMILIARES, SUB_ABAS, type AbaFichaId } from './widgets/registro';
 import './SubAbasFicha.css';
 
 type Props = {
-  subAbaAtiva: SubAbaId;
+  subAbaAtiva: AbaFichaId;
+  temFamiliares?: boolean;
   onMudarSubAba: (id: string) => void;
   onExpandirTudo?: () => void;
   onRecolherTudo?: () => void;
@@ -16,6 +17,7 @@ type Props = {
 
 export function SubAbasFicha({
   subAbaAtiva,
+  temFamiliares = false,
   onMudarSubAba,
   onExpandirTudo,
   onRecolherTudo,
@@ -23,10 +25,10 @@ export function SubAbasFicha({
   onToggleLayout,
   children,
 }: Props) {
-  const abas: Aba[] = SUB_ABAS.map((s) => ({
+  const abas: Aba[] = (temFamiliares ? [...SUB_ABAS, ABA_FAMILIARES] : SUB_ABAS).map((s) => ({
     id: s.id,
     rotulo: s.rotulo,
-    icone: <IconePixel nome={s.icone} familia={s.familia} tamanho={20} />,
+    icone: <IconePixel nome={s.icone} familia={s.id === subAbaAtiva ? 'sol' : 'lua'} tamanho={24} />,
     conteudo: <div className="subabas__painel">{children}</div>,
   }));
 

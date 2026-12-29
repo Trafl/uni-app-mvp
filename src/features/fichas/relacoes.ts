@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/supabase';
+import { listarVinculos } from './familiares';
 
 export type RelacaoFicha = {
   id: string;
@@ -8,12 +9,15 @@ export type RelacaoFicha = {
   alvoAtivo: boolean;
   afinidade: number;
   notaCurta: string | null;
+  /** O alvo está ligado a este personagem (spec 5.14). */
+  familiar: boolean;
 };
 
 export type AlvoRelacao = {
   id: string;
   nome: string;
   tipo: 'PC' | 'NPC';
+  ativo: boolean;
 };
 
 // O RLS já devolve só os alvos que o jogador pode ver: PCs (só o nome importa)
@@ -21,11 +25,11 @@ export type AlvoRelacao = {
 export async function listarAlvosRelacao(personagemId: string): Promise<AlvoRelacao[]> {
   const { data, error } = await supabase
     .from('personagens')
-    .select('id, nome, tipo')
+    .select('id, nome, tipo, ativo')
     .neq('id', personagemId)
     .order('nome');
   if (error) throw error;
-  return (data ?? []).map((p) => ({ id: p.id, nome: p.nome, tipo: p.tipo as 'PC' | 'NPC' }));
+  return (data ?? []).map((p) => ({ id: p.id, nome: p.nome, tipo: p.tipo as 'PC' | 'NPC', ativo: p.ativo }));
 }
 
 export async function buscarRelacoesFicha(personagemId: string): Promise<RelacaoFicha[]> {
@@ -39,10 +43,13 @@ export async function buscarRelacoesFicha(personagemId: string): Promise<Relacao
   const lista = relacoes ?? [];
   if (lista.length === 0) return [];
 
-  const { data: alvos, error: erroAlvos } = await supabase
-    .from('personagens')
-    .select('id, nome, tipo, ativo')
-    .in('id', lista.map((relacao) => relacao.alvo_id));
+  const [{ data: alvos, error: erroAlvos }, vinculos] = await Promise.all([
+    supabase
+      .from('personagens')
+      .select('id, nome, tipo, ativo')
+      .in('id', lista.map((relacao) => relacao.alvo_id)),
+    listarVinculos(),
+  ]);
 
   if (erroAlvos) throw erroAlvos;
   const porId = new Map((alvos ?? []).map((alvo) => [alvo.id, alvo]));
@@ -59,6 +66,7 @@ export async function buscarRelacoesFicha(personagemId: string): Promise<Relacao
         alvoAtivo: alvo.ativo,
         afinidade: relacao.afinidade,
         notaCurta: relacao.nota_curta,
+        familiar: vinculos.get(relacao.alvo_id) === personagemId,
       };
     })
     .filter((relacao): relacao is RelacaoFicha => relacao !== null);

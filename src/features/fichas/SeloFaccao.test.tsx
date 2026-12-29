@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SeloFaccao } from './SeloFaccao';
 
 describe('SeloFaccao', () => {
-  it('não mostra selo quando a ficha não tem facção', () => {
+  it('não mostra selo quando a ficha não tem ascensão', () => {
     expect(renderToStaticMarkup(<SeloFaccao faccao={null} />)).toBe('');
   });
 
@@ -27,8 +27,8 @@ describe('SeloFaccao', () => {
     expect(html).toContain('icone-pixel--lua');
   });
 
-  it('dá nome acessível com a palavra Facção', () => {
+  it('dá nome acessível com a palavra Ascensão', () => {
     const html = renderToStaticMarkup(<SeloFaccao faccao="lunar" />);
-    expect(html).toContain('visually-hidden">Facção </span>');
+    expect(html).toContain('visually-hidden">Ascensão </span>');
   });
 });

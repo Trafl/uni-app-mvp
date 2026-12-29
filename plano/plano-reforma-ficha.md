@@ -1,5 +1,7 @@
 # Plano da reforma da ficha (fase F2R)
 
+> **As contas mudaram na F17.9 (27/12/2026):** valem a spec v1.40 (5.11) e o código em `src/features/fichas/regras/`. As seções 4 e 8 abaixo já trazem as regras novas; o resto é o registro da reforma.
+
 **Base:** spec v1.39 (`spec/spec-rpg-mvp-v1.39.md`), plano técnico e `plano/tarefas.md` (fase F2R).
 **Para quem executa:** este arquivo é o roteiro das tarefas F2R.1 a F2R.12. Ele não repete regra de produto: quando algo for regra, vale a spec. Aqui ficam o schema alvo, o módulo de cálculo, a ordem de execução e as armadilhas.
 
@@ -123,46 +125,46 @@ TypeScript puro, sem Supabase e sem React, em `src/features/fichas/regras/`. Vit
 
 | Arquivo | Conteúdo |
 |---|---|
-| `tabelas.ts` | `DADOS`, `MULTIPLICADOR`, `BONUS_EFETIVO`, `ACOES_POR_TURNO`, `CUSTO_PROXIMO_NIVEL` (100, 200, 400, 800), `CUSTOS_ESTAMINA` (50, 70, 45, 0), constantes de HP e Estamina por nível |
-| `aritmetica.ts` | `meioParaCima(numerador, denominador, casas)` em inteiros; `porCem(pontos, taxaCentesimos)` |
+| `tabelas.ts` | `DADOS`, `MULTIPLICADOR`, `BONUS_EFETIVO`, `ACOES_POR_TURNO`, `CUSTO_PROXIMO_NIVEL` (100, 200, 400, 800), `CUSTOS_ESTAMINA` (100, 140, 90, 50, 0), bases, ganhos, teto de PM e tetos de redução |
+| `aritmetica.ts` | `meioParaCima(numerador, denominador, casas)` em inteiros; `centenas(pontos)` |
 | `passivos.ts` | `calcularPassivos(entrada)` devolve carga, velocidade, reduções, ações rápidas, ações por turno, bônus efetivo e multiplicador por atributo, níveis de PER e CAR, poder total |
-| `recursos.ts` | `calcularRecursos(entrada)` devolve HP, Estamina e PM máximos, com o detalhamento |
+| `recursos.ts` | `calcularRecursos(entrada)` devolve HP, Estamina e PM máximos, com o detalhamento; `tetoPm`, `excedentePm` e `registrarReset` |
 | `bonus.ts` | `aplicarBonus(campo, calculado, bonus[], teto?)` devolve `{ calculado, bonus, total }` |
 | `maestrias.ts` | `proximoNivel(maestria)`, `contarPorAtributo`, `atributoTemMaestria` |
 
 **Regras (spec 5.11):**
 
-- Pontos proporcionais: `pontos / 100 × taxa`. Degraus: ações rápidas (`floor(DES / 200)`, máximo 5 no calculado) e HP por CON (`500 × floor(CON / 100)`).
-- Conta sempre em inteiros. Exemplo: 715 pontos de CON dão 21,45%. O resultado correto é 21,5 (meio para cima). Em ponto flutuante daria 21,4.
+- Só centenas fechadas: `floor(pontos / 100) × taxa` (carga 75 kg, velocidade 4 m/s, reduções 0,5%). Outros degraus: ações rápidas (`floor(DES / 200)`, máximo 5 no calculado) e HP por CON (`500 × floor(CON / 100)`).
+- Conta sempre em inteiros. Na redução mágica, a média de INT e VON vem antes das centenas.
 - Carga em kg inteiro. Velocidade e percentuais com uma casa.
-- Teto de 80% nos percentuais, aplicado ao total (calculado mais bônus). O teto de 5 nas ações rápidas vale para o calculado; o bônus manual soma depois.
+- Teto no total (calculado mais bônus): 60% na redução física da classe Física, 40% na mágica da classe Mágica; as outras não têm teto. O teto de 5 nas ações rápidas vale para o calculado; o bônus manual soma depois.
 - Dado vazio: o que depende dele devolve `null` (a interface mostra traço).
 - `pontosFormaFloor`: pontos de forma arredondam para baixo antes da conta (preparado para o backlog de formas; a entrada aceita pontos sobrescritos).
-- **HP por nível ganho:** `niveisGanhos = soma(NIVEIS_RESET[0..resets-1] − 1) + (nivel − 1)`, com `NIVEIS_RESET = [150, 300, 450, 600, 750, 900, 999]`. HP = `hpBase + 200 × niveisGanhos + 500 × floor(CON / 100) + 1000 × resets` (físico; mágico usa 75). A Estamina usa só `(nivel − 1)` do ciclo atual (spec 16.2, a confirmar). A regra de ciclos a partir do 2º reset ainda não foi conferida com uma ficha real.
-- PM máximo: `INT + VON`, mais `4 × (nivel − 1)` se a classe for mágica. **A conferir com o dono:** o Códice 1.4 diz "+4 por nível" e o 7.1 diz "+4 PM" a cada subida; o plano usa "por nível acima do 1º". Deixar a constante isolada em `tabelas.ts`.
+- **HP** = `hpBase + 200 × (nivel − 1) + 500 × floor(CON / 100) + 1000 × resets` (físico; mágico usa 75). Os ciclos anteriores ficam em `hpBase`, e "Registrar reset" faz essa soma. **Estamina** = `estaminaBase + 8 × CON + 500 × resets`, sem nível. A CON de equipamento só entra nas duas com o efeito marcado.
+- **PM** físico = `max(INT + VON, 300)`; mágico = `pmBase + INT + VON + 4 × (nivel − 1)`. Os dois param no teto do nível energético e da categoria; o que passa é o excedente.
 
 **Teste de referência (a ficha da Trafal):**
 
-Entrada: nível 127, 1 reset (149 níveis do ciclo anterior), classe Físico, HP base 2.200, Estamina base 1.480. Atributos: FOR 435 D6, CON 530 D6, DES 620 D6, AGI 603 D6, PER 374 D6, INT 124 D4, CAR 57 D4, VON 181 D4. Maestrias: Corpo Relâmpago (AGI, ações extras 1) e as de DES, CON, INT e PER. Nenhuma de FOR e CAR.
+Entrada: nível 127, 1 reset (149 níveis do ciclo anterior), classe Físico, HP base 32.000, Estamina base 600. Atributos: FOR 435 D6, CON 530 D6, DES 620 D6, AGI 603 D6, PER 374 D6, INT 124 D4, CAR 57 D4, VON 181 D4. Maestrias: Corpo Relâmpago (AGI, ações extras 1) e as de DES, CON, INT e PER. Nenhuma de FOR e CAR.
 
 | Saída | Valor |
 |---|---|
 | Poder total | 2.924 |
-| Carga | 326 kg |
-| Velocidade | 24,1 m/s |
-| Redução física | 15,9% |
-| Redução mágica | 6,1% |
+| Carga | 300 kg |
+| Velocidade | 24,0 m/s |
+| Redução física | 2,5% |
+| Redução mágica | 0,5% |
 | Ações rápidas | 3 |
 | Ações por turno | 3 (2 do D6 e 1 da maestria) |
 | PER e CAR | 374 e 57 pontos |
-| HP máximo | 60.700 (2.200 + 55.000 + 2.500 + 1.000). A ficha anterior, com 30.900, ignorava os 149 níveis do ciclo anterior |
-| Estamina máxima | 8.280 (1.480 + 6.300 + 500) |
-| PM máximo | 305 |
+| HP máximo | 60.700 (32.000 + 25.200 + 2.500 + 1.000). A base já inclui os 149 níveis do ciclo anterior |
+| Estamina máxima | 5.340 (600 + 4.240 + 500) |
+| PM máximo | 305, antes do teto |
 | Bônus efetivo | FOR +2 sem maestria, CON +2, DES +2, AGI +2, PER +2, INT +1, CAR +1 sem maestria, VON +1 sem maestria |
 | Multiplicador | D6 ×200, D4 ×130 |
-| Com bônus de +350 em Estamina | total 8.630 |
+| Com bônus de +350 em Estamina | total 5.690 |
 
-Casos extras de teste: níveis ganhos com 0 reset (só o nível atual), com 1 reset (149 + nível − 1) e com 2 resets (149 + 299 + nível − 1, regra a confirmar), pontos de forma (FOR 435 × 1,5 = 652 e carga 489; CON 715 e 21,5%; CON 795 e 23,9%; velocidade com AGI 814 = 32,6), teto de 80%, dado vazio, nível 1 sem reset (HP base + 500 por 100 de CON), classe mágica, DES 1.000 (máximo 5), bônus negativo.
+Casos extras de teste: o Luca, da classe Mágica (item 19 de `proximas-atualizacoes.md`), centenas fechadas, piso de 300 de PM, teto e excedente de PM, reset, tetos de redução por classe, dado vazio, nível 1 sem reset (HP base + 500 por 100 de CON), classe mágica, DES 1.000 (máximo 5), bônus negativo.
 
 ## 5. Interface (F2R.8 a F2R.11)
 
@@ -219,6 +221,8 @@ Enquanto a F2R não terminar, **não** executar F2.19 a F2.22, F4.1, F4.2, F4.6 
 9. **Manual:** cada PR indica o manual correspondente (F11.1 e F12.5).
 
 ## 8. Pontos que o executor deve confirmar com o dono
+
+**Respondidos em 26/12/2026, com o Códice (F17.9):** a Estamina não sobe por nível; os custos são 100, 140, 90, 50 e 0; o teto e o excedente de PM são calculados; o PM mágico ganha 4 por nível acima do 1º. Continua em aberto a recuperação de HP por turno. As perguntas originais:
 
 - Estamina: soma os níveis dos ciclos anteriores como o HP, ou só o ciclo atual (ficha atual: 8.280, base 1.480)?
 - A ficha V2 da Trafal usa os custos de Estamina 100, 140 e 90 nos "Cálculos prontos" e na cola de mesa (82, 59 e 92 ações). A spec segue o Códice (50, 70 e 45; decisão 107). A ficha precisa ser corrigida, ou a decisão 107 revista.

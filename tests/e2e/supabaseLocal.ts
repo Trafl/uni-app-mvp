@@ -63,7 +63,7 @@ export async function garantirPcAtivo(email: string, nome: string): Promise<stri
   ).json()) as { id: string }[];
   if (existentes[0]) return existentes[0].id;
 
-  const criacao = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+  const criacao = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
     method: 'POST',
     headers: { ...headersRest(token), Prefer: 'return=representation' },
     body: JSON.stringify({ tipo: 'PC', nome, dono_email: email, ativo: true }),
@@ -72,6 +72,20 @@ export async function garantirPcAtivo(email: string, nome: string): Promise<stri
   if (!criacao.ok) throw new Error(`Não foi possível criar PC ativo para ${email}: ${corpo}`);
   const [criado] = JSON.parse(corpo) as { id: string }[];
   return criado.id;
+}
+
+/**
+ * Apaga personagens de teste pelo filtro do PostgREST (ex.: "nome=like.E2E*").
+ * PC só se apaga depois de arquivado (F17.1), e com itens o banco recusa:
+ * apague os itens antes. Precisa do token do mestre.
+ */
+export async function apagarPersonagens(filtro: string, headers: Record<string, string>): Promise<void> {
+  await fetch(`${SUPABASE_URL}/rest/v1/personagens?${filtro}&tipo=eq.PC&ativo=eq.true`, {
+    method: 'PATCH',
+    headers,
+    body: JSON.stringify({ ativo: false }),
+  });
+  await fetch(`${SUPABASE_URL}/rest/v1/personagens?${filtro}`, { method: 'DELETE', headers });
 }
 
 // PNG 1×1 usado como imagem e miniatura nos uploads de teste.

@@ -44,6 +44,15 @@ describe('tokens de cor (spec de interface v1.0, seção 3.1)', () => {
 });
 
 describe('variáveis CSS da interface', () => {
+  it('nenhuma cor fixa nos componentes: só tokens.css e eras.css declaram cor (F16.4)', () => {
+    const fixas = Object.entries(CSS)
+      .filter(([arquivo]) => arquivo !== './tokens.css' && arquivo !== './eras.css')
+      .flatMap(([arquivo, css]) =>
+        Array.from(css.matchAll(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/gi), (m) => `${arquivo}: ${m[0]}`),
+      );
+    expect(fixas).toEqual([]);
+  });
+
   const declaradas = (css: string) =>
     new Set(Array.from(css.matchAll(/(--[a-z0-9-]+)\s*:/g), (m) => m[1]));
 

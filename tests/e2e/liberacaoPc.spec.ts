@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { irPara } from './navegacao';
+import { escolherPersonagem, irPara } from './navegacao';
 import {
   CHAVE_PUBLICA,
   SUPABASE_URL,
   SENHA_E2E,
+  apagarPersonagens,
   chaveSessao,
   envLocal,
   headersRest,
@@ -51,19 +52,13 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
   });
 
   // Limpa restos de execuções anteriores antes de semear.
-  await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E PC Destino*`, {
-    method: 'DELETE',
-    headers: headersRest(tokenMestre),
-  });
-  await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.PC de teste liberação*`, {
-    method: 'DELETE',
-    headers: headersRest(tokenMestre),
-  });
+  await apagarPersonagens('nome=like.E2E PC Destino*', headersRest(tokenMestre));
+  await apagarPersonagens('nome=like.PC de teste liberação*', headersRest(tokenMestre));
 
   // O destinatário cria o próprio PC via REST (política: PC próprio ativo).
   const sessaoDestino = await sessaoLocal(DESTINATARIO);
   const tokenDestino = String(sessaoDestino.access_token);
-  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+  const pcResposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
     method: 'POST',
     headers: { ...headersRest(tokenDestino), Prefer: 'return=representation' },
     body: JSON.stringify({
@@ -112,9 +107,7 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
     // No celular e no tablet, Relações fica no menu Mais.
     await irPara(paginaDono, 'Relações');
     const formulario = paginaDono.locator('.relacao-nova');
-    await formulario.getByLabel('Relacionar com').selectOption({
-      label: `E2E PC Destino ${SUFIXO} (PC)`,
-    });
+    await escolherPersonagem(formulario.getByLabel('Relacionar com'), `E2E PC Destino ${SUFIXO}`);
     await paginaDono.getByRole('button', { name: 'Adicionar relação' }).click();
 
     // O dono não é destinatário da liberação: para ele não há "Ver ficha".
@@ -170,14 +163,8 @@ test('liberação de PC: dono libera partes e destinatário abre a ficha', async
   } finally {
     // Limpeza: o mestre apaga os PCs de teste; relações e liberações caem em cascata.
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.E2E PC Destino*`, {
-        method: 'DELETE',
-        headers: headersRest(tokenMestre),
-      });
-      await fetch(`${SUPABASE_URL}/rest/v1/personagens?nome=like.PC de teste liberação*`, {
-        method: 'DELETE',
-        headers: headersRest(tokenMestre),
-      });
+      await apagarPersonagens('nome=like.E2E PC Destino*', headersRest(tokenMestre));
+      await apagarPersonagens('nome=like.PC de teste liberação*', headersRest(tokenMestre));
       // A liberação fica no PC do dono (que não é apagado): revoga direto.
       await fetch(
         `${SUPABASE_URL}/rest/v1/liberacoes_pc?jogador_email=eq.${encodeURIComponent(DESTINATARIO)}`,

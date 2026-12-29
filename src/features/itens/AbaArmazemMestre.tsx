@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { buscarItensArmazem, type ItemArmazem } from './itens';
+import { apagarItemDeVez, buscarItensArmazem, type ItemArmazem } from './itens';
 import { AcoesItemFicha } from './AcoesItemFicha';
 import { FormularioItem } from './FormularioItem';
 import { GradeItens } from './GradeItens';
 import { ImagemItemEditor } from './ImagemItemEditor';
 import { EfeitosEquipamento } from './EfeitosEquipamento';
+import { DialogoConfirmacao } from '../../ui/DialogoConfirmacao';
 import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import './Itens.css';
@@ -15,6 +16,7 @@ import './Itens.css';
 export function AbaArmazemMestre({ email }: { email: string }) {
   const [itens, setItens] = useState<ItemArmazem[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [apagando, setApagando] = useState<ItemArmazem | null>(null);
 
   const carregar = useCallback(() => {
     buscarItensArmazem()
@@ -67,6 +69,7 @@ export function AbaArmazemMestre({ email }: { email: string }) {
       ) : (
         <GradeItens
           itens={itens}
+          icone="armazem"
           renderizarItem={(item) => (
             <>
               <h4>
@@ -92,6 +95,11 @@ export function AbaArmazemMestre({ email }: { email: string }) {
                         {
                           rotulo: 'Copiar código',
                           aoEscolher: () => void navigator.clipboard?.writeText(item.id).catch(() => {}),
+                        },
+                        {
+                          rotulo: 'Apagar de vez',
+                          perigo: true,
+                          aoEscolher: () => setApagando(item),
                         },
                       ],
                     },
@@ -119,6 +127,24 @@ export function AbaArmazemMestre({ email }: { email: string }) {
           )}
         />
       )}
+      <DialogoConfirmacao
+        aberto={apagando !== null}
+        titulo={`Apagar ${apagando?.nome} de vez?`}
+        rotuloConfirmar="Apagar de vez"
+        rotuloOcupado="Apagando..."
+        onConfirmar={async () => {
+          if (!apagando) return;
+          await apagarItemDeVez(apagando.id);
+          carregar();
+        }}
+        onFechar={() => setApagando(null)}
+      >
+        <p>
+          O item some do armazém{apagando?.categoria === 'equipamento' ? ', com os efeitos dele' : ''}, e
+          ninguém mais consegue pegar pelo ID <code>{apagando?.id}</code>.
+        </p>
+        <p className="dialogo__aviso">Não tem volta.</p>
+      </DialogoConfirmacao>
     </section>
   );
 }

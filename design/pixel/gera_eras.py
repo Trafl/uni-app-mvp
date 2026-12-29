@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-# Pacotes de era (UI.9, spec de interface 3.2 e 3.4): moldura de 9 fatias,
-# filete de título e ilustração de cada era, em pixel, com as primitivas e o
-# sombreamento do rascunho v2 (gera_icones_v2.py). Nada é copiado das imagens
-# de referência.
+# Pacotes de era (UI.9, spec de interface 3.2 e 3.4): a moldura dourada com
+# filigrana, em 9 fatias (F16.4), com a joia de cada era nos cantos, e as peças
+# comuns às eras: estrela polar, estandarte da facção e estrela de reset. O
+# desenho aprovado está em design/modelos/gera_arte.py. Nada é copiado das
+# imagens de referência.
 #
 # Uso:
 #   python design/pixel/gera_eras.py css src/ui/eras.css
@@ -16,16 +17,15 @@ import os
 import sys
 from urllib.parse import quote
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(AQUI, "..", "modelos"))
+sys.path.insert(0, AQUI)
 
-from gera_icones_v2 import anel, circ, mascara, menos, poli, rect, sombrear, uniao  # noqa: E402
+import gera_arte as arte  # noqa: E402
+from gera_icone_app import estrela4  # noqa: E402
+from gera_icones_v2 import circ, mascara, menos, poli, rect, sombrear, uniao  # noqa: E402
 
-# Cores: as de tokens.ts e as quatro camadas das famílias de pixel.css.
-COR = {
-    "sol-300": "#FFD27A", "sol-500": "#F5A623", "sol-700": "#B8560F",
-    "lua-300": "#C4B5FF", "lua-500": "#8B6CFF", "lua-800": "#2A1F55",
-    "lua-sombra": "#5A3FC2",
-}
+# As quatro camadas das famílias de pixel.css.
 FAMILIA = {
     "sol": {"o": "#4E2606", "b": "#F5A623", "s": "#B8560F", "h": "#FFE7A8"},
     "lua": {"o": "#1C1248", "b": "#8B6CFF", "s": "#5A3FC2", "h": "#E6DDFF"},
@@ -38,13 +38,25 @@ ESCALA = 2
 # ---------- saída SVG ----------
 
 def svg_pixels(largura, altura, pixels):
-    """pixels: {(x, y): cor}. Agrupa por cor num path por cor."""
+    """pixels: {(x, y): cor}. Um path por cor, com um retângulo por trecho seguido da linha."""
     por_cor = {}
-    for (x, y), cor in sorted(pixels.items(), key=lambda item: (item[0][1], item[0][0])):
-        por_cor.setdefault(cor, []).append(f"M{x} {y}h1v1h-1z")
+    for y in range(altura):
+        x = 0
+        while x < largura:
+            cor, inicio = pixels.get((x, y)), x
+            while x < largura and pixels.get((x, y)) == cor:
+                x += 1
+            if cor:
+                por_cor.setdefault(cor, []).append(f"M{inicio} {y}h{x - inicio}v1h-{x - inicio}z")
     caminhos = "".join(f'<path fill="{cor}" d="{"".join(d)}"/>' for cor, d in por_cor.items())
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{largura}" height="{altura}" '
             f'viewBox="0 0 {largura} {altura}" shape-rendering="crispEdges">{caminhos}</svg>')
+
+
+def svg_tela(tela):
+    """Uma peça de gera_arte.py em SVG."""
+    return svg_pixels(tela.largura, tela.altura,
+                      {(x, y): cor for y, linha in enumerate(tela.px) for x, cor in enumerate(linha) if cor})
 
 
 def pixels_sombreados(fn, n, familia):
@@ -58,133 +70,49 @@ def url_svg(svg):
 
 
 # ---------- moldura de 9 fatias ----------
-# Grade 12 × 12, fatia de 4: os cantos ficam fixos e as bordas esticam.
-# canto: linhas de cima para baixo do canto superior esquerdo (4 × 4), com a
-# cor de cada letra; '.' é transparente. Os outros cantos são espelhos.
+# Grade 48 × 48, fatia de 16: os cantos ficam fixos e as bordas esticam. O fio e
+# a filigrana são os mesmos em todas as eras; a era troca só a joia do canto.
 
-N_MOLDURA = 12
-FATIA = 4
+FATIA = 16
 
 
-def moldura(canto, cores, borda):
-    pixels = {}
-    for y, linha in enumerate(canto):
-        for x, letra in enumerate(linha):
-            if letra == ".":
-                continue
-            cor = cores[letra]
-            ultimo = N_MOLDURA - 1
-            for px, py in ((x, y), (ultimo - x, y), (x, ultimo - y), (ultimo - x, ultimo - y)):
-                pixels[(px, py)] = cor
-    # Bordas: a linha do canto continua reta pelo meio.
-    for i in range(FATIA, N_MOLDURA - FATIA):
-        for profundidade, letra in enumerate(borda):
-            if letra == ".":
-                continue
-            cor = cores[letra]
-            ultimo = N_MOLDURA - 1
-            pixels[(i, profundidade)] = cor
-            pixels[(i, ultimo - profundidade)] = cor
-            pixels[(profundidade, i)] = cor
-            pixels[(ultimo - profundidade, i)] = cor
-    return svg_pixels(N_MOLDURA, N_MOLDURA, pixels)
+def moldura_medieval():
+    """A do modelo aprovado: losango dourado com o miolo da Lua."""
+    return arte.moldura()
 
 
-# Medieval: borda dourada escura (--sol-700), canto recortado em dois degraus
-# e uma pedra de ouro (--sol-300) no canto.
-MOLDURA_MEDIEVAL = moldura(
-    ["..oo",
-     ".o..",
-     "o.d.",
-     "o..."],
-    {"o": COR["sol-700"], "d": COR["sol-300"]},
-    "o",
-)
-
-# Cósmica: linha fina de metal escuro (sombra da Lua), canto em um degrau e
-# uma estrela (--lua-300) no canto.
-MOLDURA_COSMICA = moldura(
-    [".ooo",
-     "o...",
-     "o.e.",
-     "o..."],
-    {"o": COR["lua-sombra"], "e": COR["lua-300"]},
-    "o",
-)
+def moldura_cosmica():
+    """A mesma moldura, com uma estrela de quatro pontas da Lua no lugar do losango."""
+    t = arte.moldura()
+    for y in range(9):
+        for x in range(9):
+            if estrela4(4.5, 4.5, 4.4, 2.2)(x + 0.5, y + 0.5):
+                t.px[y][x] = None
+    # os fios de fora encostam na estrela
+    t.chapado(uniao(rect(7, 3, 9, 4), rect(3, 7, 4, 9)), arte.OURO)
+    t.chapado(estrela4(4.5, 4.5, 4.4, 1.3), "#C4B5FF")
+    t.chapado(rect(3, 3, 6, 6), "#C4B5FF")
+    t.chapado(rect(4, 4, 5, 5), "#FFFFFF")
+    t.espelhar()
+    return t
 
 
-# ---------- canto da moldura (F14.2, 7 × 7) ----------
-# Joia nos cantos da moldura dourada da proposta D: a moldura é a mesma em
-# todas as eras; a era troca só este desenho.
+# ---------- peças comuns às eras ----------
+# slot: (peça, legenda). As estrelas de reset valem também no modo sóbrio.
 
-def canto(linhas, cores):
-    pixels = {}
-    for y, linha in enumerate(linhas):
-        for x, letra in enumerate(linha):
-            if letra != ".":
-                pixels[(x, y)] = cores[letra]
-    return svg_pixels(len(linhas[0]), len(linhas), pixels)
-
-
-# Medieval: losango de ouro com brilho.
-CANTO_MEDIEVAL = canto(
-    ["...o...",
-     "..ooo..",
-     ".oohoo.",
-     "oohhhoo",
-     ".oohoo.",
-     "..ooo..",
-     "...o..."],
-    {"o": COR["sol-500"], "h": COR["sol-300"]},
-)
-
-# Cósmica: estrela de quatro pontas da Lua.
-CANTO_COSMICO = canto(
-    ["...o...",
-     "...o...",
-     "..oho..",
-     "oohhhoo",
-     "..oho..",
-     "...o...",
-     "...o..."],
-    {"o": COR["lua-300"], "h": "#FFFFFF"},
-)
-
-
-# ---------- filete de título (48 × 5) ----------
-
-def filete_medieval():
-    pixels = {}
-    losango = poli([(2.5, 0), (5, 2.5), (2.5, 5), (0, 2.5)])
-    for y in range(5):
-        for x in range(6):
-            if losango(x + 0.5, y + 0.5):
-                borda = not (losango(x - 0.5, y + 0.5) and losango(x + 1.5, y + 0.5)
-                             and losango(x + 0.5, y - 0.5) and losango(x + 0.5, y + 1.5))
-                pixels[(x, y)] = COR["sol-700"] if borda else COR["sol-500"]
-    for x in range(7, 44):
-        pixels[(x, 2)] = COR["sol-700"]
-    pixels[(45, 2)] = COR["sol-700"]
-    pixels[(47, 2)] = COR["sol-700"]
-    return svg_pixels(48, 5, pixels)
-
-
-def filete_cosmico():
-    pixels = {}
-    orbita = anel(2.5, 2.5, 2.5, 1)
-    for y in range(5):
-        for x in range(5):
-            if orbita(x + 0.5, y + 0.5):
-                pixels[(x, y)] = COR["lua-500"]
-    pixels[(2, 2)] = COR["lua-300"]
-    for x in range(7, 40):
-        pixels[(x, 2)] = COR["lua-sombra"]
-    pixels[(43, 1)] = COR["lua-300"]
-    pixels[(46, 3)] = COR["lua-300"]
-    return svg_pixels(48, 5, pixels)
+COMUNS = {
+    "--ornamento-estrela": (arte.estrela_polar(11), "Estrela polar dos títulos (11 × 11)"),
+    "--ornamento-estrela-mini": (arte.estrela_polar(9), "Estrela dos botões (9 × 9)"),
+    "--ornamento-estandarte-solar": (arte.estandarte("sol"), "Estandarte Solar (28 × 46)"),
+    "--ornamento-estandarte-lunar": (arte.estandarte("lua"), "Estandarte Lunar (28 × 46)"),
+    "--estrela-reset": (arte.reset(True), "Reset feito (9 × 9)"),
+    "--estrela-reset-apagada": (arte.reset(False), "Reset por fazer (9 × 9)"),
+}
 
 
 # ---------- ilustrações (48 × 48) ----------
+# Fora do app desde a F16.10 (o cabeçalho da ficha perdeu o castelo e o
+# planeta). As formas ficam aqui, e na página de rascunho, para as cenas da F16.7.
 
 def forma_castelo(n):
     # Torre de menagem entre duas torres, com ameias, portão em arco,
@@ -248,17 +176,13 @@ def ilustracao(fn, familia):
 ERAS = {
     "medieval": {
         "nome": "Medieval",
-        "moldura": MOLDURA_MEDIEVAL,
-        "filete": filete_medieval(),
-        "canto": CANTO_MEDIEVAL,
+        "moldura": svg_tela(moldura_medieval()),
         "ilustracao": ilustracao(forma_castelo, "sol"),
         "legenda": "Castelo (família Sol)",
     },
     "cosmico": {
         "nome": "Cósmica",
-        "moldura": MOLDURA_COSMICA,
-        "filete": filete_cosmico(),
-        "canto": CANTO_COSMICO,
+        "moldura": svg_tela(moldura_cosmica()),
         "ilustracao": ilustracao(forma_planeta, "lua"),
         "legenda": "Planeta com anel (família Lua)",
     },
@@ -271,19 +195,14 @@ def css():
         "   Pacotes de era (UI.9): preenchem os slots de ornamento de tokens.css.",
         "   O modo sóbrio (tokens.css) esvazia os mesmos slots. */",
         "",
+        ":root[data-era] {",
     ]
+    linhas += [f"  {slot}: {url_svg(svg_tela(peca))};" for slot, (peca, _legenda) in COMUNS.items()]
+    linhas += ["}", ""]
     for era, pacote in ERAS.items():
-        px_fatia = FATIA * ESCALA
         linhas += [
             f":root[data-era='{era}'] {{",
-            f"  --ornamento-moldura: {url_svg(pacote['moldura'])} {FATIA} / {px_fatia}px / 0 stretch;",
-            "  --ornamento-moldura-raio: 0;",
-            f"  --ornamento-cabecalho: {url_svg(pacote['filete'])};",
-            f"  --ornamento-cabecalho-tamanho: {48 * ESCALA}px {5 * ESCALA}px;",
-            f"  --ornamento-cabecalho-espaco: {5 * ESCALA + 6}px;",
-            f"  --ilustracao-era: {url_svg(pacote['ilustracao'])};",
-            "  --ilustracao-exibir: block;",
-            f"  --ornamento-canto: {url_svg(pacote['canto'])};",
+            f"  --ornamento-moldura: {url_svg(pacote['moldura'])} {FATIA} / {FATIA * ESCALA}px / 0 stretch;",
             "}",
             "",
         ]
@@ -298,17 +217,17 @@ def pagina():
 <section class="era">
   <h2>{html.escape(pacote['nome'])}</h2>
   <div class="linha">
-    <figure><div class="moldura-grande">{pacote['moldura']}</div><figcaption>Moldura (9 fatias, 12 × 12)</figcaption></figure>
-    <figure><div class="filete">{pacote['filete']}</div><figcaption>Filete de título (48 × 5)</figcaption></figure>
-    <figure><div class="canto">{pacote['canto']}</div><figcaption>Canto da moldura (7 × 7)</figcaption></figure>
+    <figure><div class="moldura-grande">{pacote['moldura']}</div><figcaption>Moldura (9 fatias, 48 × 48)</figcaption></figure>
     <figure><div class="ilustracao">{pacote['ilustracao']}</div><figcaption>{html.escape(pacote['legenda'])}</figcaption></figure>
   </div>
   <div class="cartao" style="border-image: {moldura_css} {FATIA} / {FATIA * ESCALA}px / 0 stretch;">
     <h3>Atributos</h3>
-    <div class="filete-uso">{pacote['filete']}</div>
-    <p>Moldura e filete aplicados num cartão, no tamanho real.</p>
+    <p>Moldura aplicada num cartão, no tamanho real.</p>
   </div>
 </section>""")
+    pecas = "".join(
+        f'<figure><div class="peca">{svg_tela(peca)}</div><figcaption>{html.escape(legenda)}</figcaption></figure>'
+        for peca, legenda in COMUNS.values())
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -326,20 +245,20 @@ def pagina():
   figure {{ margin: 0; background: #161233; border: 1px solid #2A1F55; border-radius: 8px;
            padding: 12px; display: grid; gap: 8px; justify-items: center; }}
   figcaption {{ font-size: 13px; color: #B7AED6; }}
-  .moldura-grande svg {{ width: 96px; height: 96px; }}
-  .filete svg {{ width: 192px; height: 20px; }}
-  .canto svg {{ width: 56px; height: 56px; }}
+  .moldura-grande svg {{ width: 192px; height: 192px; }}
+  .peca svg {{ zoom: 4; }}
   .ilustracao svg {{ width: 192px; height: 192px; }}
   .cartao {{ margin-top: 16px; max-width: 360px; background: #161233; padding: 16px 20px;
-            border: 8px solid transparent; }}
-  .filete-uso svg {{ width: 96px; height: 10px; display: block; margin-top: 6px; }}
+            border: 6px solid transparent; background-clip: padding-box; }}
 </style>
 </head>
 <body>
 <h1>Rascunho das eras (UI.9)</h1>
-<p>Moldura, filete e ilustração de cada era, desenhados por primitivas e com o
-sombreamento do rascunho v2. Tamanho ampliado em cima; tamanho real no cartão.</p>
+<p>Moldura e ilustração de cada era, e as peças comuns às duas, desenhadas por
+primitivas. Tamanho ampliado em cima; tamanho real no cartão.</p>
 {''.join(blocos)}
+<h2>Peças comuns às eras</h2>
+<div class="linha">{pecas}</div>
 </body>
 </html>
 """

@@ -30,9 +30,10 @@ test('guia da aventura: criar, editar seções, checklist e apagar', async ({
     ).toBeVisible({ timeout: 30_000 });
 
     // Cria o guia: título + data da sessão.
-    await page.getByLabel('Novo guia — título').fill(titulo);
-    await page.getByLabel('Data da sessão').fill('2026-12-22');
-    await page.getByRole('button', { name: 'Criar guia' }).click();
+    const novoGuia = page.locator('.guia-secao', { has: page.getByRole('heading', { name: 'Novo guia' }) });
+    await novoGuia.getByLabel('Título').fill(titulo);
+    await novoGuia.getByLabel('Data (opcional)').fill('2026-12-22');
+    await novoGuia.getByRole('button', { name: 'Criar guia' }).click();
 
     const itemGuia = page.locator('.guia-item', { hasText: titulo });
     await expect(itemGuia).toBeVisible({ timeout: 15_000 });
@@ -102,8 +103,8 @@ test('guia da aventura: criar, editar seções, checklist e apagar', async ({
     ]);
 
     // Apaga o guia pela interface.
-    page.once('dialog', (dialog) => void dialog.accept());
     await page.getByRole('button', { name: 'Apagar guia' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Apagar guia' }).click();
     await expect(itemGuia).toHaveCount(0, { timeout: 15_000 });
     guiaIds.length = 0; // já apagado
   } finally {

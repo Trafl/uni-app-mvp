@@ -22,8 +22,8 @@ function normalizar(texto: string): string {
     .trim();
 }
 
-// Nomes aceitos para cada alvo (já normalizados). "Defesa" sozinha é ambígua
-// (física ou mágica) e fica sem leitura.
+// Nomes aceitos para cada alvo (já normalizados). "Defesa" sozinha vale para os
+// dois: entra na redução física e na mágica (spec 5.11).
 const NOMES_ALVO: readonly [AlvoEfeito, readonly string[]][] = [
   ['FOR', ['for', 'forca']],
   ['CON', ['con', 'constituicao']],
@@ -54,17 +54,16 @@ const ALVOS_EM_PORCENTO = new Set<AlvoEfeito>(['reducao_fisica', 'reducao_magica
 
 const NUMERO = /^([+\-\u2212])?\s*(\d+(?:[.,]\d+)?)\s*(%?)\s*(.*)$/;
 
-function lerPedaco(pedaco: string): EfeitoSugerido | null {
+function lerPedaco(pedaco: string): EfeitoSugerido[] {
   const casou = NUMERO.exec(pedaco.trim());
-  if (!casou) return null;
+  if (!casou) return [];
   const [, sinal, numero, porcento, resto] = casou;
   const nome = normalizar(resto).replace(/^de /, '').replace(/[.!]$/, '');
   const alvo = MAPA_ALVO.get(nome) ?? MAPA_ALVO.get(`de ${nome}`);
-  if (!alvo) return null;
+  const alvos = nome === 'defesa' ? [...ALVOS_EM_PORCENTO] : alvo ? [alvo] : [];
   const valor = Number.parseFloat(numero.replace(',', '.')) * (sinal === '-' || sinal === '\u2212' ? -1 : 1);
-  if (!Number.isFinite(valor) || valor === 0) return null;
-  const tipo: TipoEfeito = porcento && !ALVOS_EM_PORCENTO.has(alvo) ? 'percentual' : 'fixo';
-  return { alvo, tipo, valor };
+  if (!Number.isFinite(valor) || valor === 0) return [];
+  return alvos.map((a) => ({ alvo: a, tipo: porcento && !ALVOS_EM_PORCENTO.has(a) ? 'percentual' : 'fixo', valor }));
 }
 
 export function lerBonus(texto: string | null | undefined): LeituraBonus {
@@ -75,8 +74,8 @@ export function lerBonus(texto: string | null | undefined): LeituraBonus {
     .map((p) => p.trim())
     .filter((p) => p !== '');
   for (const pedaco of pedacos) {
-    const efeito = lerPedaco(pedaco);
-    if (efeito) efeitos.push(efeito);
+    const lidos = lerPedaco(pedaco);
+    if (lidos.length > 0) efeitos.push(...lidos);
     else naoLidos.push(pedaco);
   }
   return { efeitos, naoLidos };

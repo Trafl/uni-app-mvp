@@ -59,6 +59,8 @@ test('ícone na árvore, capa com tela cheia e inserir imagem no texto', async (
     await expect(page.locator('.lore-capa-ampliada')).toHaveCount(0);
 
     // "Inserir imagem" abre o seletor; escolher da biblioteca grava midia:ID.
+    // O documento já tem texto, então abre em Visualizar (F16.9).
+    await page.locator('.lore-documento').getByRole('button', { name: 'Editar' }).click();
     await page.getByRole('button', { name: 'Inserir imagem' }).click();
     await expect(page.getByRole('tab', { name: 'Minhas imagens' })).toBeVisible({ timeout: 15_000 });
     await page.getByRole('tab', { name: 'Minhas imagens' }).click();

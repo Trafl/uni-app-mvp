@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo da Biblioteca · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    /* Só o que é da Biblioteca; moldura, campos, botões, diálogo e paginação estão em modelos.css. */
+    .biblioteca { display: grid; align-content: start; gap: 16px; }
+    .biblioteca > .titulo--pagina { margin: 18px 0 0; }
+
+    /* 1. Espaço */
+    .medidores { display: grid; gap: 12px; }
+    .medidor__topo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px 12px;
+    }
+    .medidor__nome { font: 600 1rem/1.3 var(--fonte-texto); color: var(--sol-300); }
+    .medidor__livre { font: 700 1.25rem/1.2 var(--fonte-texto); font-variant-numeric: tabular-nums; }
+    .medidor__barra {
+      height: 14px;
+      margin: 10px 0 8px;
+      border: 2px solid var(--noite-950);
+      box-shadow: 0 0 0 1px var(--borda);
+      background: var(--noite-950);
+    }
+    .medidor__barra i { display: block; height: 100%; min-width: 4px; background: var(--lua-500); }
+    .medidor__uso { font-variant-numeric: tabular-nums; }
+    .medidor__detalhe { margin-top: 2px; }
+    .medidor__aviso { margin-top: 8px; font-weight: 600; }
+    .medidor[data-nivel='aviso'] .medidor__barra i { background: var(--sol-500); }
+    .medidor[data-nivel='aviso'] .medidor__aviso { color: var(--aviso-claro); }
+    .medidor[data-nivel='cheio'] .medidor__barra i { background: var(--perigo); }
+    .medidor[data-nivel='cheio'] .medidor__aviso { color: var(--perigo-espuma); }
+
+    /* 2. Imagens */
+    .imagens__topo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .imagens__topo .titulo { margin: 0; }
+    .filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .filtros > :first-child { grid-column: 1 / -1; }
+    .grade {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      list-style: none;
+    }
+    .imagem {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      align-content: start;
+      gap: 2px;
+      padding: 10px;
+      border: 1px solid var(--borda);
+      border-radius: var(--raio-pequeno);
+      background: rgba(33, 26, 70, 0.6);
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .imagem:hover { border-color: var(--lua-300); }
+    .imagem:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+    .imagem__quadro {
+      display: grid;
+      place-items: center;
+      height: 96px;
+      margin-bottom: 6px;
+      background: var(--noite-950);
+      overflow: hidden;
+    }
+    .imagem__quadro img { max-width: 100%; height: 80px; object-fit: contain; }
+    .imagem__nome { font-weight: 600; overflow-wrap: anywhere; }
+    .imagem__dado { font-size: 0.8125rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+    .imagem__livre { color: var(--sol-300); }
+
+    /* detalhe */
+    .detalhe__quadro { display: grid; place-items: center; height: 150px; margin-bottom: 12px; background: var(--noite-950); }
+    .detalhe__quadro img { height: 128px; max-width: 100%; object-fit: contain; }
+    .detalhe__dados { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 12px; }
+    .detalhe__dados dt { color: var(--texto-suave); }
+    .detalhe__dados dd { margin: 0; overflow-wrap: anywhere; }
+    .detalhe__usos { margin: 4px 0 14px; padding-left: 20px; }
+
+    .ver-como { margin-top: 14px; }
+
+    @media (min-width: 700px) {
+      .medidores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filtros { grid-template-columns: 2fr repeat(3, minmax(0, 1fr)); }
+      .filtros > :first-child { grid-column: auto; }
+      .grade { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+    }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-guia-lua.png" alt="" />Guia</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Armazém</a>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-biblioteca-sol.svg" alt="" />Biblioteca</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Sistema</a>
+    <p class="lateral__era">Era medieval</p>
+  </nav>
+
+  <main class="pagina biblioteca">
+    <h1 class="titulo titulo--pagina">Biblioteca</h1>
+
+    <section class="moldura" aria-labelledby="t-espaco">
+      <h2 class="titulo" id="t-espaco">Espaço</h2>
+      <!-- Os dois medidores são montados pelo script, conforme o estado escolhido nas notas. -->
+      <div class="medidores" id="medidores"></div>
+    </section>
+
+    <section class="moldura" aria-labelledby="t-imagens">
+      <div class="imagens__topo">
+        <h2 class="titulo" id="t-imagens">Imagens</h2>
+        <button type="button" class="botao botao--estrela botao--menor">Enviar imagem</button>
+      </div>
+      <div class="filtros">
+        <label class="campo">Buscar por nome ou etiqueta <input type="search" id="busca" /></label>
+        <label class="campo">Tipo
+          <select id="tipo"><option value="">Todos</option><option>Pixel art</option><option>Ilustração</option><option>Retrato</option></select>
+        </label>
+        <label class="campo">Uso
+          <select id="uso"><option value="">Todas</option><option value="sim">Em uso</option><option value="nao">Sem uso</option></select>
+        </label>
+        <label class="campo">Ordem
+          <select id="ordem"><option value="recentes">Recentes</option><option value="maiores">Maiores</option><option value="usadas">Mais usadas</option></select>
+        </label>
+      </div>
+      <p class="lista-contagem" id="contagem" aria-live="polite"></p>
+      <ul class="grade" id="grade"></ul>
+      <p class="legenda" id="vazio" hidden>Nenhuma imagem corresponde aos filtros.</p>
+      <nav class="paginacao" id="paginacao" aria-label="Paginação">
+        <button type="button" class="botao botao--secundario botao--menor" id="anterior">Anterior</button>
+        <span id="pagina"></span>
+        <button type="button" class="botao botao--secundario botao--menor" id="proxima">Próxima</button>
+      </nav>
+    </section>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <div class="segmento ver-como" role="radiogroup" aria-label="Estado do espaço">
+        <button type="button" class="segmento__opcao" role="radio" data-estado="hoje">Hoje</button>
+        <button type="button" class="segmento__opcao" role="radio" data-estado="cheio">Quase cheio</button>
+        <button type="button" class="segmento__opcao" role="radio" data-estado="erro">Sem leitura</button>
+      </div>
+      <ul>
+        <li><strong>Onde fica:</strong> Mais > Biblioteca, só para o mestre. A barra de espaço sai do topo de Contas e passa a viver aqui.</li>
+        <li><strong>Banco de imagens:</strong> soma as imagens e os PDFs do sistema, porque os dois dividem o mesmo 1 GB do plano gratuito.</li>
+        <li><strong>Banco de dados:</strong> fichas, itens, lore, guias e versões, com 500 MB no plano gratuito. Mesmo vazio, o Supabase já ocupa uma parte.</li>
+        <li><strong>Cores:</strong> lilás até 79%, dourado a partir de 80% e vermelho a partir de 95%, sempre com um aviso escrito.</li>
+        <li><strong>Tocar numa imagem</strong> abre o tamanho, quem enviou e onde ela é usada, com o botão de apagar. Em uso, o app avisa quantos lugares ficam sem ela.</li>
+        <li><strong>"Maiores" e "Sem uso"</strong> são novos: servem para achar o que apagar quando faltar espaço.</li>
+        <li><strong>O seletor de imagens</strong> das fichas, itens e textos continua como hoje.</li>
+        <li><strong>Exemplos:</strong> em "Hoje", os totais são os lidos no app em 28/12/2026. As imagens, os nomes e os outros números são inventados. Aqui a página tem 8 imagens; no app são 20. O ícone do menu é provisório.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Fichas</a>
+    <a href="#"><img class="px" src="arte/icone-lore-lua.png" alt="" />Lore</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-guia-lua.png" alt="" />Guia</a>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-mais-sol.png" alt="" />Mais</a>
+  </nav>
+
+  <dialog class="dialogo" id="detalhe" aria-labelledby="d-nome">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="d-nome"></h2>
+      <div class="detalhe__quadro"><img class="px" id="d-imagem" alt="" /></div>
+      <dl class="detalhe__dados" id="d-dados"></dl>
+      <p id="d-usada"></p>
+      <ul class="detalhe__usos" id="d-usos"></ul>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Fechar</button>
+        <button type="button" class="botao botao--perigo" id="d-apagar">Apagar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialogo" id="confirma" aria-labelledby="c-titulo">
+    <div class="moldura dialogo__caixa">
+      <h2 class="titulo" id="c-titulo"></h2>
+      <p class="dialogo__aviso" id="c-aviso"></p>
+      <div class="dialogo__botoes">
+        <button type="button" class="botao botao--secundario" data-fechar>Cancelar</button>
+        <button type="button" class="botao botao--perigo" id="c-apagar">Apagar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var POR_PAGINA = 8; // no app são 20
+      var ESTADOS = {
+        hoje: [
+          { nome: 'Banco de imagens', usado: 1, total: 1024, rotulo: '1 GB', detalhe: 'Imagens e PDFs do sistema' },
+          { nome: 'Banco de dados', usado: 14.2, total: 500, rotulo: '500 MB', detalhe: 'Fichas, itens, lore, guias e versões' }
+        ],
+        cheio: [
+          { nome: 'Banco de imagens', usado: 860, total: 1024, rotulo: '1 GB', detalhe: 'Imagens e PDFs do sistema' },
+          { nome: 'Banco de dados', usado: 481, total: 500, rotulo: '500 MB', detalhe: 'Fichas, itens, lore, guias e versões' }
+        ]
+      };
+      var AVISOS = {
+        'Banco de imagens': ['Está enchendo. Ordene por "Maiores" para achar o que apagar.', 'Quase sem espaço: logo não dará para enviar imagens.'],
+        'Banco de dados': ['Está enchendo. Faça um backup em Sistema.', 'Quase sem espaço: logo o app pode parar de salvar. Faça um backup em Sistema.']
+      };
+      var I = [
+        ['Retrato de Trafal', 'retrato.png', 'Retrato', 412, '1080 × 1080', 'ana@exemplo.com', ['Ficha de Trafal (retrato)']],
+        ['Baú das relíquias', 'cena-itens.png', 'Ilustração', 686, '1600 × 900', 'mestre@exemplo.com', ['Lore: As relíquias', 'Guia: Sessão 12']],
+        ['Poção de cura', 'item-pocao.png', 'Pixel art', 2, '32 × 32', 'mestre@exemplo.com', ['Item: Poção de cura', 'Item: Poção maior', 'Item: Frasco vazio']],
+        ['Estandarte Solar', 'estandarte-sol.png', 'Pixel art', 3, '48 × 64', 'mestre@exemplo.com', ['Lore: Solares']],
+        ['Estandarte Lunar', 'estandarte-lua.png', 'Pixel art', 3, '48 × 64', 'mestre@exemplo.com', ['Lore: Lunares']],
+        ['Chama', 'familiar-chama.png', 'Pixel art', 2, '32 × 32', 'bia@exemplo.com', ['Familiar: Brasa']],
+        ['Rascunho do mapa', 'ceu-nebulosa-azul.png', 'Ilustração', 1240, '1600 × 1200', 'mestre@exemplo.com', []],
+        ['Retrato antigo', 'retrato-mar.png', 'Retrato', 388, '1080 × 1080', 'ana@exemplo.com', []],
+        ['Sombra', 'familiar-sombra.png', 'Pixel art', 2, '32 × 32', 'caio@exemplo.com', ['Familiar: Véu']],
+        ['Retrato da guardiã', 'retrato-mata.png', 'Retrato', 401, '1080 × 1080', 'mestre@exemplo.com', ['Ficha de Mirra (retrato)']]
+      ].map(function (x, i) { return { nome: x[0], arquivo: x[1], tipo: x[2], kb: x[3], lados: x[4], dono: x[5], usos: x[6], ordem: i }; });
+
+      function $(id) { return document.getElementById(id); }
+      function criar(tag, classe, texto) {
+        var no = document.createElement(tag);
+        if (classe) no.className = classe;
+        if (texto != null) no.textContent = texto;
+        return no;
+      }
+      function numero(v) { return v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); }
+      function tamanho(kb) { return kb < 1024 ? numero(kb) + ' KB' : numero(kb / 1024) + ' MB'; }
+      function usos(q) { return q === 0 ? 'Sem uso' : q === 1 ? 'Usada em 1 lugar' : 'Usada em ' + q + ' lugares'; }
+      function normalizar(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+
+      function mostrarEspaco(estado) {
+        var caixa = $('medidores');
+        caixa.textContent = '';
+        document.querySelectorAll('[data-estado]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.estado === estado)); });
+        (ESTADOS[estado] || ESTADOS.hoje).forEach(function (m) {
+          var cartao = criar('div', 'cartao medidor');
+          var topo = criar('div', 'medidor__topo');
+          topo.append(criar('h3', 'medidor__nome', m.nome));
+          cartao.append(topo);
+          if (estado === 'erro') {
+            cartao.append(criar('p', 'legenda', 'Não foi possível ler o espaço agora.'));
+            var de_novo = criar('button', 'botao botao--secundario botao--menor', 'Tentar de novo');
+            de_novo.type = 'button';
+            de_novo.addEventListener('click', function () { mostrarEspaco('hoje'); });
+            cartao.append(de_novo);
+            caixa.append(cartao);
+            return;
+          }
+          var pct = m.usado / m.total * 100;
+          var nivel = pct >= 95 ? 2 : pct >= 80 ? 1 : 0;
+          cartao.dataset.nivel = ['', 'aviso', 'cheio'][nivel];
+          topo.append(criar('span', 'medidor__livre', numero(m.total - m.usado) + ' MB livres'));
+          var barra = criar('div', 'medidor__barra');
+          var texto = numero(m.usado) + ' MB usados de ' + m.rotulo + ' (' + (pct < 1 ? 'menos de 1' : Math.round(pct)) + '%)';
+          barra.setAttribute('role', 'progressbar');
+          barra.setAttribute('aria-label', m.nome);
+          barra.setAttribute('aria-valuemin', '0');
+          barra.setAttribute('aria-valuemax', '100');
+          barra.setAttribute('aria-valuenow', String(Math.round(pct)));
+          barra.setAttribute('aria-valuetext', texto);
+          var cheia = criar('i');
+          cheia.style.width = pct + '%';
+          barra.append(cheia);
+          cartao.append(barra, criar('p', 'medidor__uso', texto), criar('p', 'legenda medidor__detalhe', m.detalhe));
+          if (nivel) cartao.append(criar('p', 'medidor__aviso', AVISOS[m.nome][nivel - 1]));
+          caixa.append(cartao);
+        });
+      }
+
+      var pagina = 1;
+      var alvo = null;
+      function mostrar() {
+        var termo = normalizar($('busca').value);
+        var achadas = I.filter(function (x) {
+          return (!termo || normalizar(x.nome).indexOf(termo) !== -1)
+            && (!$('tipo').value || x.tipo === $('tipo').value)
+            && (!$('uso').value || (x.usos.length > 0) === ($('uso').value === 'sim'));
+        }).sort(function (a, b) {
+          var o = $('ordem').value;
+          return o === 'maiores' ? b.kb - a.kb : o === 'usadas' ? b.usos.length - a.usos.length : a.ordem - b.ordem;
+        });
+        var paginas = Math.max(1, Math.ceil(achadas.length / POR_PAGINA));
+        pagina = Math.min(pagina, paginas);
+        var grade = $('grade');
+        grade.textContent = '';
+        achadas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).forEach(function (x) {
+          var li = criar('li');
+          var botao = criar('button', 'imagem');
+          botao.type = 'button';
+          var quadro = criar('span', 'imagem__quadro');
+          var img = criar('img', 'px');
+          img.src = 'arte/' + x.arquivo;
+          img.alt = '';
+          quadro.append(img);
+          botao.append(quadro, criar('span', 'imagem__nome', x.nome), criar('span', 'imagem__dado', x.tipo + ' · ' + tamanho(x.kb)),
+            criar('span', 'imagem__dado' + (x.usos.length ? '' : ' imagem__livre'), usos(x.usos.length)));
+          botao.addEventListener('click', function () { abrir(x); });
+          li.append(botao);
+          grade.append(li);
+        });
+        $('contagem').textContent = achadas.length === I.length ? I.length + ' imagens' : achadas.length + ' de ' + I.length + ' imagens';
+        $('vazio').hidden = achadas.length > 0;
+        $('paginacao').hidden = paginas < 2;
+        $('pagina').textContent = 'Página ' + pagina + ' de ' + paginas;
+        $('anterior').disabled = pagina === 1;
+        $('proxima').disabled = pagina === paginas;
+      }
+
+      function abrir(x) {
+        alvo = x;
+        $('d-nome').textContent = x.nome;
+        $('d-imagem').src = 'arte/' + x.arquivo;
+        var dados = $('d-dados');
+        dados.textContent = '';
+        [['Tipo', x.tipo], ['Tamanho', tamanho(x.kb)], ['Dimensões', x.lados + ' px'], ['Enviada por', x.dono]].forEach(function (d) {
+          dados.append(criar('dt', '', d[0]), criar('dd', '', d[1]));
+        });
+        $('d-usada').textContent = x.usos.length ? usos(x.usos.length) + ':' : 'Sem uso. Pode apagar sem afetar nada.';
+        var lista = $('d-usos');
+        lista.textContent = '';
+        lista.hidden = !x.usos.length;
+        x.usos.forEach(function (u) { lista.append(criar('li', '', u)); });
+        $('detalhe').showModal();
+        $('detalhe').querySelector('[data-fechar]').focus();
+      }
+      document.querySelectorAll('[data-fechar]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
+      $('d-apagar').addEventListener('click', function () {
+        $('detalhe').close();
+        $('c-titulo').textContent = 'Apagar "' + alvo.nome + '"?';
+        $('c-aviso').textContent = 'Não tem volta. ' + (alvo.usos.length === 0 ? 'A imagem não é usada em nenhum lugar.'
+          : alvo.usos.length === 1 ? 'O lugar que a usa fica sem imagem.' : 'Os ' + alvo.usos.length + ' lugares que a usam ficam sem imagem.');
+        $('confirma').showModal();
+        $('confirma').querySelector('[data-fechar]').focus();
+      });
+      $('c-apagar').addEventListener('click', function () { I.splice(I.indexOf(alvo), 1); $('confirma').close(); mostrar(); });
+      ['busca', 'tipo', 'uso', 'ordem'].forEach(function (id) { $(id).addEventListener('input', function () { pagina = 1; mostrar(); }); });
+      $('anterior').addEventListener('click', function () { pagina -= 1; mostrar(); });
+      $('proxima').addEventListener('click', function () { pagina += 1; mostrar(); });
+      document.querySelectorAll('[data-estado]').forEach(function (b) { b.addEventListener('click', function () { mostrarEspaco(b.dataset.estado); }); });
+      mostrarEspaco('hoje');
+      mostrar();
+    })();
+  </script>
+</body>
+</html>

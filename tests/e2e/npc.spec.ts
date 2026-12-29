@@ -48,7 +48,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     corpoNpc(nomeLiberado, true, true),
     corpoNpc(nomeOculto, false, false),
   ]) {
-    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens`, {
+    const resposta = await fetch(`${SUPABASE_URL}/rest/v1/personagens?select=id,nome`, {
       method: 'POST',
       headers: { ...headersRest(tokenMestre), Prefer: 'return=representation' },
       body: JSON.stringify(npc),
@@ -57,6 +57,14 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     criados.push(...((await resposta.json()) as { id: string; nome: string }[]));
   }
   const liberado = criados.find((n) => n.nome === nomeLiberado)!;
+
+  // Raça (F17.4): segue os atributos liberados.
+  const raca = await fetch(`${SUPABASE_URL}/rest/v1/ficha_sistema?personagem_id=eq.${liberado.id}`, {
+    method: 'PATCH',
+    headers: headersRest(tokenMestre),
+    body: JSON.stringify({ raca: 'Espírito da noite' }),
+  });
+  expect(raca.ok, await raca.text()).toBeTruthy();
 
   // Item de NPC oculto (F4.6): o jogador não vê até o mestre marcar a flag.
   const idItemNpc = `E2EITM${String(Date.now()).slice(-4)}`;
@@ -113,6 +121,7 @@ test('NPC liberado mostra os blocos novos; NPC não liberado não aparece', asyn
     // Abre o NPC liberado: recursos, passivos e maestrias aparecem.
     await pagina.getByRole('button', { name: new RegExp(nomeLiberado) }).click();
     await expect(pagina.getByRole('heading', { name: 'Recursos' })).toBeVisible();
+    await expect(pagina.getByText('Espírito da noite', { exact: true })).toBeVisible();
     await expect(pagina.getByRole('heading', { name: 'Passivos' })).toBeVisible();
     await expect(pagina.getByRole('cell', { name: 'Poder total' })).toBeVisible();
     await expect(pagina.getByRole('heading', { name: 'Maestrias' })).toBeVisible();
