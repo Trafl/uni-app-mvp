@@ -114,6 +114,7 @@ Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem
   - **Texto do lembrete conforme a distância:** no mesmo dia, "Hoje às 20h"; na véspera, "Amanhã às 20h"; antes disso, o dia ("Sábado, 26/12, às 20h"). O título do guia vai embaixo.
 - **Aviso de "sessão cancelada":** o modelo foi aprovado sem ele. Fica como ideia para depois, se o dono quiser.
 - **Energia aprovado (26/12/2026):** o painel em movimento e as três cores do núcleo. Com a aprovação ficam valendo os tempos do modelo (planetas em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s), o traço de luz nas órbitas acesas, o brilho do planeta novo, os atalhos Sol, Lua, Vida e Mar e o "Voltar ao padrão". A conta que clareia a cor escura continua sendo um exemplo: a definitiva é da F16.11.
+- **Biblioteca aprovado (28/12/2026):** os dois medidores de espaço (imagens e dados), as cores a partir de 80% e 95%, o filtro de uso, a ordem "Maiores" e o detalhe da imagem com onde ela é usada.
 
 ## O que é marcação
 
@@ -129,6 +130,7 @@ Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem
 - Em `familiares-divisao.html`, os **nomes** e os **números** são de exemplo: os máximos próprios são os dos outros modelos, e as parcelas seguem as contas do Códice (item 19 do plano). A barra **"Ver como"**, no alto, é só do modelo: troca entre o que o mestre vê e o que o jogador vê. Um script faz as contas e liga os controles só para o modelo responder; no app isso é das contas da ficha e dos componentes. O ajuste rápido, os frascos do cartão e os campos de editar a ficha aparecem só como uma linha tracejada ("como no modelo aprovado").
 - Em `ficha-origens.html`, os **itens**, a **maestria** e os **bônus** são inventados, e a ficha usa os números da tabela "Em números" do item 19 do plano (nível 127, um reset), diferentes dos de `ficha.html`. Os **ícones** de maestria (espadas) e de bônus manual (lápis) reaproveitam desenhos que já existem; o desenho próprio fica para a tarefa. A **barra tracejada** do alto é só do modelo: liga e desliga cada origem e troca para a visão de quem não vê os itens. Um script faz as contas só para o modelo responder; no app isso é das contas da ficha. Os campos da ficha estão parados, como em `ficha.html`.
 - Em `ceu-referencias.html`, os **painéis** de cada janela servem só para mostrar o céu atrás de texto, e a **posição dos planetas** é um exemplo: no app ela depende do tamanho da tela. A arte é própria, desenhada por script; as seis imagens de referência não aparecem na página.
+- Em `biblioteca.html`, os totais do estado "Hoje" são os lidos em 28/12/2026; as **imagens**, os **nomes** e os outros **números** são de exemplo. O **ícone** do menu (`arte/icone-biblioteca-*.svg`) é provisório. Os botões "Hoje", "Quase cheio" e "Sem leitura", nas notas, trocam o estado dos medidores.
 - Em `energia.html`, um script pequeno liga os campos ao desenho só para o modelo responder; no app isso é do componente. A conta que clareia a cor escura é um exemplo: a definitiva é da F16.11.
 
 ## Refazer a arte

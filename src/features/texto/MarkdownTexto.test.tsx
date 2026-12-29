@@ -26,4 +26,22 @@ describe('MarkdownTexto', () => {
     );
     expect(html).not.toContain('javascript:');
   });
+
+  it('imagem da biblioteca chega a quem busca o link dela', () => {
+    const html = renderToStaticMarkup(
+      <MarkdownTexto>{'![mapa](midia:7c1e4a92-0000-4000-8000-000000000001)'}</MarkdownTexto>,
+    );
+    // Sem o endereço, viraria um <img> vazio, que nunca abre.
+    expect(html).toContain('markdown-texto__imagem-carregando');
+    expect(html).not.toContain('<img');
+  });
+
+  it('midia: só vale como imagem, e com um id', () => {
+    const html = renderToStaticMarkup(
+      <MarkdownTexto>{'[link](midia:7c1e4a92) ![x](midia:alert(1)) ![y](javascript:alert(1))'}</MarkdownTexto>,
+    );
+    expect(html).not.toContain('midia:');
+    expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('carregando');
+  });
 });

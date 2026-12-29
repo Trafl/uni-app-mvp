@@ -7,8 +7,7 @@ export const GUIA_ABAS = {
   jogadores:
     'Cadastre aqui o e-mail Google de cada jogador. Quem não estiver ' +
     'cadastrado não entra no app. Embaixo ficam as contas já cadastradas, ' +
-    'com busca pelo e-mail. Use "Biblioteca de imagens" no topo ' +
-    'para gerenciar as imagens da campanha.',
+    'com busca pelo e-mail.',
   fichas:
     'Gerencie as fichas de PC e NPC: crie, arquive e abra cada ficha. ' +
     'Dentro da ficha você edita atributos, passivos, itens, relações, ' +
@@ -33,6 +32,11 @@ export const GUIA_ABAS = {
     'Em cada equipamento, "Editar efeitos" cadastra os bônus que a ficha ' +
     'calcula; o editor sugere efeitos lidos do texto do bônus. ' +
     'No menu "⋯", "Apagar de vez" remove o item para sempre.',
+  biblioteca:
+    'Aqui você vê quanto espaço ainda resta no banco de imagens e no banco ' +
+    'de dados, e todas as imagens da campanha. Toque numa imagem para ver o ' +
+    'tamanho, quem enviou e onde ela é usada, ou para apagar. Para abrir ' +
+    'espaço, ordene por "Maiores" ou escolha "Sem uso".',
   lore:
     'A lore é a enciclopedia do mundo: monte a árvore de pastas e ' +
     'documentos, use a linha do tempo para ordenar por ano, busque ' +

@@ -813,8 +813,16 @@ isOneToOne: false
 "enviar_aviso_realtime":
 { Args: { "p_evento": string,"p_payload": Json,"p_topico": string }; Returns: undefined
                            },
+"espaco_usado_banco":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "espaco_usado_storage":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"usos_das_imagens":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "midia_id": string,"usos": Json
+            }[]
                            },
 "importar_ficha":
 { Args: { "p_ficha": Json }; Returns: string

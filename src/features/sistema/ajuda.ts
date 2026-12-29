@@ -7,7 +7,7 @@ import type { Papel } from '../auth/papel';
 export const MANUAL_MESTRE = `## Manual do mestre
 
 ### Navegação
-A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armazém** e **Sistema**, com o botão **Sair** no fim de Sistema.
+A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. Em **Mais** ficam **Armazém**, **Biblioteca** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Contas
 Em **Fichas > Contas**, cadastre jogadores pelo e-mail da conta Google. Eles passam a poder criar a própria ficha de PC. Embaixo, **Contas cadastradas** mostra quem já pode entrar, com busca pelo e-mail.
@@ -36,6 +36,9 @@ O **bônus de afinidade** aparece no cartão, na ficha do familiar e em **Cálcu
 
 ### Armazém
 Guarda itens sem dono. Você pode enviar itens do armazém para uma ficha: toque em **Entregar** e digite o nome do PC ou NPC. O item que um jogador apaga volta para cá. No menu **⋯** do item, **Apagar de vez** remove para sempre, com confirmação.
+
+### Biblioteca
+Em **Mais > Biblioteca**, dois medidores mostram quanto resta no **banco de imagens** (imagens e PDFs, 1 GB) e no **banco de dados** (fichas, itens, lore, guias e versões, 500 MB). A barra fica dourada a partir de 80% e vermelha a partir de 95%, com um aviso. Embaixo ficam todas as imagens da campanha, com busca, tipo, uso e ordem. Toque numa imagem para ver o tamanho, quem enviou e onde ela é usada. **Apagar** pede confirmação e não tem volta: os lugares que usavam a imagem ficam sem ela. **Enviar imagem** guarda uma nova.
 
 ### Lore
 A árvore de documentos do mundo. Crie pastas e documentos, use a linha do tempo, imagens de ícone/capa e o comando \`/\` para linkar nós, fichas e itens. **Liberar** uma pasta ou documento para uma ficha faz o conteúdo aparecer na aba Lore do jogador — revogar remove na hora. Use **Buscar na lore** para achar documentos pelo título.

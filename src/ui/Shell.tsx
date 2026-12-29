@@ -33,6 +33,7 @@ const ROTULOS: Record<Destino, string> = {
   lore: 'Lore',
   guia: 'Guia',
   armazem: 'Armazém',
+  biblioteca: 'Biblioteca',
 };
 
 const ICONE_TOGGLE = (
@@ -56,6 +57,7 @@ const ICONE_PIXEL_DESTINO: Record<Destino, NomePixelArte> = {
   lore: 'lore',
   guia: 'guia',
   armazem: 'armazem',
+  biblioteca: 'biblioteca',
 };
 
 // O destino atual no dourado do Sol; os outros, no violeta da Lua (F16.4).

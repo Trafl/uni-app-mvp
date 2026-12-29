@@ -969,32 +969,6 @@ img.imagem-ficha--retrato {
   align-items: center;
 }
 
-.espaco-storage {
-  display: grid;
-  gap: 6px;
-  margin: 0 0 14px;
-}
-
-.espaco-storage__rotulo {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--texto-suave);
-}
-
-.espaco-storage__barra {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--fundo-hover);
-  overflow: hidden;
-}
-
-.espaco-storage__preenchimento {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--sol-500);
-  transition: width 0.3s ease;
-}
-
 .markdown-texto {
   line-height: 1.55;
 }

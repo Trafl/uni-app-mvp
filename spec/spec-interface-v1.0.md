@@ -118,7 +118,7 @@ Mecanismo: atributo `data-era` no `<html>`. Componentes usam apenas tokens e slo
 **Celular (abaixo de 768 px):** barra inferior com quatro destinos fixos e um botão "Mais".
 
 - Jogador: Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Personagens, Sistema).
-- Mestre: Fichas (abas PCs, NPCs e Contas) · Lore · Chat · Guia · Mais (Armazém, Sistema).
+- Mestre: Fichas (abas PCs, NPCs e Contas) · Lore · Chat · Guia · Mais (Armazém, Biblioteca, Sistema).
 - O botão "Sair" fica só no fim de Sistema, para os dois papéis (decisão do dono, 19/12/2026).
 - Chat mostra contador de não lidas (o hook `useNaoLidasChat` já existe).
 
@@ -346,7 +346,7 @@ Backlog: busca global, atalhos de teclado, modo claro.
 5. **Trava:** volta sozinha após 5 minutos sem interação e ao recarregar a página.
 6. **Nome do app:** UniPolaris.
 7. **Barra do jogador:** Ficha · Itens · Conhecimentos · Chat · Mais.
-8. **Barra do mestre:** Fichas (com NPCs dentro) · Lore · Chat · Guia · Mais (Armazém, Sistema). Interpretação a confirmar: Armazém e Sistema foram para "Mais".
+8. **Barra do mestre:** Fichas (com NPCs dentro) · Lore · Chat · Guia · Mais (Armazém, Biblioteca, Sistema). Interpretação a confirmar: Armazém e Sistema foram para "Mais".
 4. **Layout:** por personagem e sub-aba. Cada ficha guarda a própria organização.
 9. **Modo claro:** fora desta versão. Vai para o backlog.
 10. **Migração `preferencias_layout`:** aprovada (seção 6).

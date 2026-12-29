@@ -175,6 +175,10 @@ def icones():
                        poli([(6, 3), (20, 3), (16, 8), (20, 13), (6, 13)])), "lua")
     f["Armazém"] = (menos(uniao(rect(3, 4, 21, 10), rect(3, 10, 21, 21)),
                           rect(3, 9.5, 21, 10.5), rect(11, 14, 13, 18)), "sol")
+    # Quadro com montanhas e estrela (F19.1).
+    f["Biblioteca"] = (uniao(menos(rect(1, 3, 23, 21), rect(4, 6, 20, 18)),
+                             poli([(4, 18), (9, 9), (13, 15), (15.5, 12), (20, 18)]),
+                             circ(16, 8.6, 1.6)), "sol")
     f["Vida"] = (uniao(circ(8, 9, 5), circ(16, 9, 5),
                        poli([(3.6, 11), (20.4, 11), (12, 21)])), "vida")
     f["Estamina"] = (poli([(15, 1), (5, 14), (11, 14), (9, 23), (19, 9), (13, 9), (16, 1)]), "sol")
