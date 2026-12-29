@@ -1005,12 +1005,12 @@ Pedido do dono em 28/12/2026, feito no mesmo dia por decisão dele, enquanto o m
   - *Situação:* modelo `design/modelos/maestrias.html` aprovado pelo dono em 29/12/2026. Implementada no local, sem mudança no banco: `CartaoHabilidade.tsx`, `useEdicaoHabilidades.ts` e `rascunhosHabilidades.ts`, com `cartaoHabilidade.test.tsx` e `tests/e2e/cartoesHabilidades.spec.ts`. **Validada pelo dono no app em 29/12/2026.**
   - *Pronto quando:* o card aparece e o Editar abre a edição completa, sem perder texto não salvo; o dono validou no app.
 
-- [ ] **F21.2** Mensagem do chat enviada com o app fechado aparece ao abrir (relato do dono, 29/12/2026).
+- [x] **F21.2** Mensagem do chat enviada com o app fechado aparece ao abrir (relato do dono, 29/12/2026).
   - *Causa:* o servidor não guardava as mensagens (regra 9.2 da spec); o aviso chegava, mas o texto só existia para quem estava conectado na hora. Achado junto: depois de uma queda da conexão, o `realtime-js` 2.11.15 reabre o socket e cancela a volta dos canais, e o Chat ficava "desconectado" até recarregar o app.
   - *Escopo:* o servidor guarda cada mensagem por 12 horas; ao abrir, ao reconectar e ao voltar para a tela, o app busca o que falta e o põe no histórico do aparelho, que continua de 2 dias. O Chat refaz o canal sozinho depois de uma queda.
   - *Decisões do dono (29/12/2026):* guardar no servidor, e por 12 horas, só como passagem.
-  - *Banco:* migração `20270115000000_mensagens_chat.sql`: tabela só de leitura para a mesa, `enviar_mensagem_chat` (o nome sai do login) e a limpeza de hora em hora no pg_cron. Aplicada só no banco local.
-  - *Situação:* implementada na branch `feature/f21-2-chat-app-fechado`, com `supabase/tests/testes_mensagens_chat.sql` e `tests/e2e/chatAppFechado.spec.ts`, que falham sem a correção. O texto da spec (9.2, 9.3 e decisão 127) e a frase do topo do Chat ("fica neste aparelho", sem o "só") esperam o dono. Falta a validação do dono no app e, depois de publicada, no celular.
+  - *Banco:* migração `20270115000000_mensagens_chat.sql`: tabela só de leitura para a mesa, `enviar_mensagem_chat` (o nome sai do login) e a limpeza de hora em hora no pg_cron. Aplicada no banco real em 29/12/2026, antes do merge.
+  - *Situação:* implementada na branch `feature/f21-2-chat-app-fechado`, com `supabase/tests/testes_mensagens_chat.sql` e `tests/e2e/chatAppFechado.spec.ts`, que falham sem a correção. **Publicada na `v1.1.0` e validada pelo dono no celular em 29/12/2026:** a mensagem apareceu ao tocar no aviso. O dono aprovou o texto da spec (9.2, 9.3 e decisão 127) no mesmo dia.
   - *Checks (29/12/2026):* tipos sem erro; `npm test` 695/695; `testes_mensagens_chat.sql` (21) e `testes_notificacoes.sql`; E2E completo com 159 de 161. As duas falhas: uma corrida no teste novo, corrigida e repetida 10 de 10; e o LCP da ficha (6,1 a 6,8 s, limite de 2,5 s), que falha igual no código sem esta mudança, medido no mesmo momento (6,8 s).
   - *Pronto quando:* a mensagem enviada com o app fechado aparece ao abrir pelo aviso e pelo ícone; o dono validou no app.
 
