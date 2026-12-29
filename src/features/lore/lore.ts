@@ -142,12 +142,14 @@ export function nosDaSubarvoreLore(no: NoLore, todos: readonly NoLore[]): Set<st
   return ids;
 }
 
+type NoDoCaminho = Pick<NoLore, 'id' | 'titulo' | 'pai_id'>;
+
 // Caminho de um nó até a raiz ("Planeta > Reino > Cidade"), para buscas e
 // para diferenciar nomes repetidos (F6.4/F6.10).
-export function caminhoDoNo(no: NoLore, todos: readonly NoLore[]): string {
+export function caminhoDoNo(no: NoDoCaminho, todos: readonly NoDoCaminho[]): string {
   const porId = new Map(todos.map((n) => [n.id, n]));
   const partes: string[] = [];
-  let atual: NoLore | undefined = no;
+  let atual: NoDoCaminho | undefined = no;
   const visitados = new Set<string>();
   while (atual && !visitados.has(atual.id)) {
     visitados.add(atual.id);

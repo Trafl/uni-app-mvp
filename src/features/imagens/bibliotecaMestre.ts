@@ -174,6 +174,8 @@ export function rotuloUso({ origem, nome, dono }: UsoImagem): string {
       return `Item: ${nome}`;
     case 'lore':
       return `Lore: ${nome}`;
+    case 'faccao':
+      return `Facção: ${nome}`;
     case 'guia':
       return `Guia: ${nome}`;
     case 'conhecimento':

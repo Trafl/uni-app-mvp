@@ -981,3 +981,13 @@ Pedido do dono em 28/12/2026, feito no mesmo dia por decisão dele, enquanto o m
   - *Banco:* migração `20270112000000_espaco_para_jogador.sql`: `espaco_usado_storage` e `espaco_usado_banco` passam a responder a quem está cadastrado. Nada mais muda nas permissões. Aplicada só no banco local.
   - *Situação:* implementada na branch `feature/f19-2-biblioteca-jogador`. `supabase/tests/testes_biblioteca.sql`, `npm test` (693) e o E2E completo (148) passaram em 29/12/2026. O dono aprovou o texto da spec (RPG 5.5 e 12.7; interface 4.1) no mesmo dia. Validada pelo dono no app em 29/12/2026.
   - *Pronto quando:* o jogador abre a Biblioteca, vê os medidores e só as imagens liberadas para ele, e envia uma imagem; o banco recusa a ele o uso das imagens e apagar.
+
+## F20. Facções
+
+- [x] **F20.1** Aba Facções (pedido do mestre, 29/12/2026).
+  - *Escopo:* Mais > Facções, nos dois papéis. O mestre cria a facção (nome, cor livre, descrição e ícone) e liga documentos da lore, NPCs e PCs; o jogador abre a facção e vê juntos os assuntos e os personagens que já descobriu, com busca e filtro. O mestre também liga pelo documento, na Lore, e pelo Resumo da ficha.
+  - *Decisões do dono (29/12/2026):* a facção aparece sozinha com o primeiro conteúdo visível, e uma ligação pode ser secreta; pastas, itens e imagens não entram; uma cor só, livre; o campo Solar ou Lunar da ficha passa a se chamar "Ascensão" (a coluna `faccao` não muda).
+  - *Banco:* migração `20270114000000_faccoes.sql`, aplicada só no local. O RLS decide a facção, a contagem e o ícone que o jogador recebe. O ícone fica fora de `midia_referencias`, que todos leem, para não denunciar facção escondida. O documento conta pela ficha do PC ativo.
+  - *Situação:* modelo `design/modelos/faccoes.html` e texto da spec aprovados pelo dono em 29/12/2026. Implementada na branch `feature/f20-1-faccoes`. **Validada pelo dono no app em 29/12/2026.** O desenho do estandarte, no menu e na facção sem ícone, é provisório.
+  - *Checks (29/12/2026):* tipos sem erro; `npm test` 681/681; `testes_faccoes.sql` e as outras suítes SQL, com as que gravam num banco descartável; E2E completo, com `tests/e2e/faccoes.spec.ts`; telas conferidas em 390 e 1280 px.
+  - *Pronto quando:* o mestre cria uma facção e a liga a documentos e a NPCs; o jogador vê só os assuntos e personagens dela já liberados para ele; o dono validou no app.

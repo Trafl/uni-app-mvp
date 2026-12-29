@@ -20,6 +20,7 @@ const AbaItensFicha = lazy(() => import('./AbaItensFicha').then((m) => ({ defaul
 const AbaConhecimentosFicha = lazy(() => import('./AbaConhecimentosFicha').then((m) => ({ default: m.AbaConhecimentosFicha })));
 const AbaRelacoesFicha = lazy(() => import('./AbaRelacoesFicha').then((m) => ({ default: m.AbaRelacoesFicha })));
 const AbaPersonagensJogador = lazy(() => import('./AbaPersonagensJogador').then((m) => ({ default: m.AbaPersonagensJogador })));
+const AbaFaccoes = lazy(() => import('../faccoes/AbaFaccoes').then((m) => ({ default: m.AbaFaccoes })));
 const AbaBiblioteca = lazy(() => import('../imagens/AbaBiblioteca').then((m) => ({ default: m.AbaBiblioteca })));
 const AbaSistema = lazy(() => import('../sistema/AbaSistema').then((m) => ({ default: m.AbaSistema })));
 const AbaChat = lazy(() => import('../chat/AbaChat').then((m) => ({ default: m.AbaChat })));
@@ -32,6 +33,7 @@ const GUIA_POR_DESTINO: Record<DestinoJogador, ChaveGuiaAba> = {
   relacoes: 'relacoes-jogador',
   anotacoes: 'anotacoes-jogador',
   personagens: 'npcs-jogador',
+  faccoes: 'faccoes-jogador',
   biblioteca: 'biblioteca-jogador',
   sistema: 'sistema-jogador',
 } as const satisfies Record<DestinoJogador, ChaveGuiaAba>;
@@ -127,6 +129,8 @@ export function TelaInicialJogador({
         return <AbaSistema email={email} papel={papel} onSair={onSair} />;
       case 'personagens':
         return <AbaPersonagensJogador email={email} />;
+      case 'faccoes':
+        return <AbaFaccoes papel="jogador" email={email} />;
       case 'biblioteca':
         return <AbaBiblioteca papel="jogador" email={email} />;
       case 'conhecimentos':

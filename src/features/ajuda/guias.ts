@@ -32,6 +32,11 @@ export const GUIA_ABAS = {
     'Em cada equipamento, "Editar efeitos" cadastra os bônus que a ficha ' +
     'calcula; o editor sugere efeitos lidos do texto do bônus. ' +
     'No menu "⋯", "Apagar de vez" remove o item para sempre.',
+  faccoes:
+    'As facções da campanha, com os documentos da lore e os personagens de ' +
+    'cada uma. Crie a facção, abra e use "Adicionar documento ou personagem". ' +
+    'O jogador só vê a facção quando algo dela já está liberado para ele. ' +
+    'Com "Ligação secreta", ninguém além de você vê aquela ligação.',
   biblioteca:
     'Aqui você vê quanto espaço ainda resta no banco de imagens e no banco ' +
     'de dados, e todas as imagens da campanha. Toque numa imagem para ver o ' +
@@ -90,6 +95,10 @@ export const GUIA_ABAS = {
     'PCs dos outros jogadores e NPCs que o mestre liberou. O seu PC fica ' +
     'na aba Ficha. Em "Arquivados" ficam os mortos, com a caveira, e entre ' +
     'eles os seus personagens antigos. Abra cada um para ver a ficha.',
+  'faccoes-jogador':
+    'As facções que você já descobriu. Abra uma para ver juntos os assuntos da ' +
+    'lore e os personagens dela que você conhece. A lista cresce conforme o ' +
+    'mestre libera documentos e NPCs.',
   'biblioteca-jogador':
     'As imagens que você pode ver: a pixel art compartilhada, as que você enviou ' +
     'e as de conteúdo liberado para você. "Enviar imagem" guarda uma nova; a pixel ' +

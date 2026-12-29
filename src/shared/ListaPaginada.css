@@ -18,6 +18,10 @@
   list-style: none;
 }
 
+.lista-paginada__grupo {
+  margin: var(--espaco-2) 0 0;
+}
+
 .lista-paginada__item {
   min-width: 0;
 }

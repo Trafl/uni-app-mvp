@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import {
   filtrarPorNome,
   normalizar,
@@ -48,6 +48,8 @@ type Props<T extends ItemComNome> = {
   mensagemVazia?: string;
   /** Texto da busca ou do filtro que não achou nada. */
   mensagemSemResultado?: string;
+  /** Título acima dos itens; os do mesmo grupo já vêm juntos em `itens`. */
+  grupo?: (item: T) => string;
 };
 
 export function ListaPaginada<T extends ItemComNome>({
@@ -63,6 +65,7 @@ export function ListaPaginada<T extends ItemComNome>({
   buscaAcimaDe = 0,
   mensagemVazia = 'Nenhum item cadastrado.',
   mensagemSemResultado = 'Nenhum resultado encontrado.',
+  grupo,
 }: Props<T>) {
   const { busca } = estado;
   const filtro = filtros.find((opcao) => opcao.id === estado.filtro) ?? filtros[0];
@@ -105,11 +108,18 @@ export function ListaPaginada<T extends ItemComNome>({
         {itens.length > 0 && textoContagem(filtrados.length, itens.length, reduzida, nome)}
       </p>
       {resultado.itens.length > 0 ? (
-        <ul className="lista-paginada__lista">
-          {resultado.itens.map((item) => (
-            <li key={chave(item)} className="lista-paginada__item">{renderizarItem(item)}</li>
-          ))}
-        </ul>
+        [...new Set(resultado.itens.map((item) => grupo?.(item)))].map((titulo) => (
+          <Fragment key={titulo ?? ''}>
+            {titulo && <h3 className="lista-paginada__grupo">{titulo}</h3>}
+            <ul className="lista-paginada__lista">
+              {resultado.itens
+                .filter((item) => grupo?.(item) === titulo)
+                .map((item) => (
+                  <li key={chave(item)} className="lista-paginada__item">{renderizarItem(item)}</li>
+                ))}
+            </ul>
+          </Fragment>
+        ))
       ) : (
         <Estado
           tipo="vazio"

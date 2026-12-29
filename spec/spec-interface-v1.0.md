@@ -111,14 +111,15 @@ Mecanismo: atributo `data-era` no `<html>`. Componentes usam apenas tokens e slo
 | Relações | sim (dentro de Mais) | — |
 | Anotações | sim (dentro de Mais) | — |
 | Personagens (PCs e NPCs liberados) | sim (dentro de Mais) | — |
+| Facções | sim (dentro de Mais) | sim (dentro de Mais) |
 | Chat | sim | sim |
 | Guia | — | sim |
 | Sistema | sim (dentro de Mais) | sim (dentro de Mais) |
 
 **Celular (abaixo de 768 px):** barra inferior com quatro destinos fixos e um botão "Mais".
 
-- Jogador: Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Personagens, Biblioteca, Sistema).
-- Mestre: Fichas (abas PCs, NPCs e Contas) · Lore · Chat · Guia · Mais (Armazém, Biblioteca, Sistema).
+- Jogador: Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Personagens, Facções, Biblioteca, Sistema).
+- Mestre: Fichas (abas PCs, NPCs e Contas) · Lore · Chat · Guia · Mais (Armazém, Facções, Biblioteca, Sistema).
 - O botão "Sair" fica só no fim de Sistema, para os dois papéis (decisão do dono, 19/12/2026).
 - Chat mostra contador de não lidas (o hook `useNaoLidasChat` já existe).
 
@@ -144,7 +145,7 @@ Busca global: lupa no topo do celular, `Ctrl/Cmd+K` no desktop. Procura personag
 ### 5.1 Cabeçalho do personagem
 
 - Retrato, nome, classe, nível com resets em estrelas (0 a 7).
-- **Facção:** selo Solar (tom do Sol) ou Lunar (tom da Lua), ao lado do nome. Vem do campo `faccao` de `ficha_sistema` (seção 6.1). Ficha sem facção não mostra selo. Quem edita é quem edita o bloco de recursos.
+- **Ascensão:** selo Solar (tom do Sol) ou Lunar (tom da Lua), ao lado do nome. Vem do campo `faccao` de `ficha_sistema` (seção 6.1). Ficha sem ascensão não mostra selo. Quem edita é quem edita o bloco de recursos.
 - **Raça (F17.4):** pílula com o texto, ao lado da classe. Vem do campo `raca` de `ficha_sistema` (seção 6.2). Ficha sem raça não mostra pílula. Quem edita é quem edita o bloco de recursos.
 - Três barras: Vida, Estamina e PM, cada uma com atual e máximo.
 - **Ajuste rápido:** um campo numérico, um seletor de três botões (Vida, Estamina, PM) e dois botões, **−** e **+**. O jogador digita o valor, escolhe o recurso e toca em − para descontar ou em + para somar. O último recurso escolhido fica marcado.
@@ -245,9 +246,9 @@ Testes SQL, nos quatro casos de permissão: mestre não lê o layout do jogador;
 
 ### 6.1 Campo `faccao` em `ficha_sistema`
 
-Decisão do dono em 16/12/2026: a facção é um campo da ficha, não texto livre no cabeçalho.
+Decisão do dono em 16/12/2026: a ascensão é um campo da ficha, não texto livre no cabeçalho.
 
-- Coluna: `faccao text null check (faccao in ('solar', 'lunar'))`. Nulo significa sem facção, e a interface não mostra selo.
+- Coluna: `faccao text null check (faccao in ('solar', 'lunar'))`. Nulo significa sem ascensão, e a interface não mostra selo.
 - Migração sugerida: `20261217093000_faccao_ficha.sql`. Depois de `preferencias_layout`.
 - RLS: nenhuma policy nova. A coluna segue as policies de `ficha_sistema`, com a mesma visibilidade dos atributos e a mesma escrita (`pode_editar_ficha`).
 - Versões: `salvar_versao` passa a gravar `faccao` dentro de `sistema`. `restaurar_versao` aplica o valor só se a chave existir, para não quebrar versões antigas.
@@ -320,7 +321,7 @@ Ficam depois de F2R.11, porque os painéis usam os componentes de cálculo que a
 - **UI.5** Modo cadeado e arrasto (mouse, toque e teclado), com reducer testado. *Pronto quando:* E2E arrasta e o layout se mantém até recarregar (em memória, sem banco).
 - **UI.6** Persistência: migração `preferencias_layout`, RLS, testes dos quatro casos e hook com cache offline. *Pronto quando:* suíte SQL passa e layout persiste entre aparelhos. Exige aprovação do dono para a migração.
 - **UI.7** Migração das telas restantes (itens, relações, conhecimentos, anotações, NPCs, lore, guia, armazém, sistema) para `src/ui/`. *Pronto quando:* CSS antigo de cada área removido e regressão E2E passando.
-- **UI.8** Facção Solar ou Lunar: campo `faccao` em `ficha_sistema`, lista fechada, selo no cabeçalho (seção 6.1).
+- **UI.8** Ascensão Solar ou Lunar: campo `faccao` em `ficha_sistema`, lista fechada, selo no cabeçalho (seção 6.1).
 - **UI.9** Temas de era (`medieval` e `cosmico`), modo sóbrio e ilustrações. *Pronto quando:* trocar a era não exige editar nenhum componente.
 - **UI.10** Auditoria final: axe no Playwright, desempenho no celular, screenshots aprovados pelo dono. *Pronto quando:* sem violação crítica ou séria nas telas principais.
 
@@ -346,12 +347,12 @@ Backlog: busca global, atalhos de teclado, modo claro.
 5. **Trava:** volta sozinha após 5 minutos sem interação e ao recarregar a página.
 6. **Nome do app:** UniPolaris.
 7. **Barra do jogador:** Ficha · Itens · Conhecimentos · Chat · Mais.
-8. **Barra do mestre:** Fichas (com NPCs dentro) · Lore · Chat · Guia · Mais (Armazém, Biblioteca, Sistema). Interpretação a confirmar: Armazém e Sistema foram para "Mais".
+8. **Barra do mestre:** Fichas (com NPCs dentro) · Lore · Chat · Guia · Mais (Armazém, Facções, Biblioteca, Sistema). Interpretação a confirmar: Armazém e Sistema foram para "Mais".
 4. **Layout:** por personagem e sub-aba. Cada ficha guarda a própria organização.
 9. **Modo claro:** fora desta versão. Vai para o backlog.
 10. **Migração `preferencias_layout`:** aprovada (seção 6).
 11. **Estilo pixel, emblemas de Sol e Lua e ícones:** aprovados. Ajuste de acabamento pendente: o cadeado aberto. Entra na UI.1.
-12. **Facção Solar ou Lunar:** selo no cabeçalho. Campo `faccao` em `ficha_sistema`, com lista fechada (solar, lunar), vazio para ficha sem facção (seção 6.1).
+12. **Ascensão Solar ou Lunar:** selo no cabeçalho. Campo `faccao` em `ficha_sistema`, com lista fechada (solar, lunar), vazio para ficha sem ascensão (seção 6.1).
 
 ### 13.2 Em aberto
 

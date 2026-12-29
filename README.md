@@ -93,14 +93,15 @@ no fim de **Mais > Sistema**.
 
 A barra (no celular, embaixo; no computador, na lateral) tem **Ficha**,
 **Itens**, **Conhecimentos** e **Chat**. O botão **Mais** abre
-**Relações**, **Anotações**, **Personagens**, **Biblioteca** e **Sistema**.
+**Relações**, **Anotações**, **Personagens**, **Facções**, **Biblioteca** e
+**Sistema**.
 
 ## Ficha
 
 Na primeira entrada, sem personagem, você cria a sua ficha só com o
-nome. No topo ficam o nome, o retrato, a facção, a classe, a raça e os frascos de
+nome. No topo ficam o nome, o retrato, a ascensão, a classe, a raça e os frascos de
 **Vida**, **Estamina** e **PM**, com botões para somar ou tirar valor. A
-facção é um estandarte pendurado na moldura. Ao rolar, o topo vira uma faixa
+ascensão (Solar ou Lunar) é um estandarte pendurado na moldura. Ao rolar, o topo vira uma faixa
 baixa, com o nome e os frascos. O líquido enche até a porcentagem. Quando você perde, uma faixa mais clara mostra
 por um instante onde o nível estava. Com a Estamina abaixo de zero, o frasco
 fica vazio, com o vidro vermelho. O movimento para com "reduzir movimento"
@@ -171,6 +172,15 @@ voltam ao armazém ou ficam na ficha, bloqueados.
   marcados como visíveis.
 - **Arquivados:** os PCs mortos, com a caveira e a palavra **Morto**. Um PC
   que foi seu aparece com **Seu personagem** ao lado, para você reler a ficha.
+
+## Facções (em Mais)
+
+As facções que você já descobriu. Uma facção aparece quando algo dela já está
+visível para você: um documento da lore liberado para a sua ficha, um NPC
+liberado ou um PC. Abra a facção para ver juntos os **Assuntos** e os
+**Personagens**, com busca e filtro, e toque em cada um para ler. A lista e as
+contagens mostram só o que você já pode ver, e crescem conforme o mestre
+libera mais.
 
 ## Relações (em Mais)
 
@@ -318,7 +328,7 @@ Tudo do manual do jogador, mais:
 ## Navegação
 
 A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. O botão **Mais**
-abre **Armazém**, **Biblioteca** e **Sistema**.
+abre **Armazém**, **Facções**, **Biblioteca** e **Sistema**.
 
 ## Cadastrar jogadores
 
@@ -330,7 +340,7 @@ Aba **Fichas > Contas**: cadastre pelo e-mail Google. Embaixo ficam as
 Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas, com busca, a
 contagem e páginas de 20; em **NPCs**, dá para ver só os liberados ou só os
 não liberados. Ao abrir uma ficha e voltar, a busca, o filtro e a página
-continuam como estavam. Crie e edite fichas. Na ficha, a **facção** (Solar
+continuam como estavam. Crie e edite fichas. Na ficha, a **ascensão** (Solar
 ou Lunar) aparece como selo no cabeçalho, e a **raça** (texto livre, até 40
 letras) como pílula ao lado da classe. A raça segue a liberação dos atributos. Em NPCs, controle a
 visibilidade de nome, nível de ameaça, atributos, cada seção, anotação,
@@ -443,6 +453,25 @@ Aba **Lore** — o coração da campanha:
   como referência viva.
 - **Busca:** ache documentos pelo título com o caminho completo.
 - **Paginação:** listas longas paginam de 20 em 20.
+
+## Facções
+
+Em **Mais > Facções**, **Nova facção** cria uma com nome, cor (livre ou uma das
+oito prontas) e, se quiser, descrição e ícone. Abra a facção e use **Adicionar
+documento ou personagem** para ligar documentos da lore, NPCs e PCs; pastas não
+entram. Dá para ligar também no próprio documento, na Lore, e no **Resumo** da
+ficha, no bloco **Facções**.
+
+- **Quem vê:** a facção aparece sozinha para o jogador quando algo dela já está
+  liberado para ele. Ligar não libera nada. Na lista, "Nenhum jogador vê ainda"
+  avisa que ela continua escondida. O nome dos PCs é visível a todos: ligar um
+  PC sem segredo mostra a facção a todos os jogadores.
+- **Ligação secreta:** o documento ou o personagem continua visível onde já
+  era, mas nenhum jogador vê que ele é da facção, nem o dono do PC.
+- **Descrição, cor e ícone** são lidos por quem vê a facção. O que é segredo
+  fica num documento da lore.
+- **Apagar** remove só a facção e as ligações; os documentos e os personagens
+  continuam.
 
 ## Escrever textos (Editar e Visualizar)
 

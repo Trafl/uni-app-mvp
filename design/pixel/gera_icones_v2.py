@@ -339,6 +339,10 @@ def icones():
     f["Relações"] = (maos_dadas(), "lua")
     f["Equipamento"] = (peitoral_com_espada(), "sol")
     f["Personagens"] = (personagens(), "lua")
+    # Estandarte das facções (F20.1): no app, a cor é a de cada facção.
+    f["Facções"] = (menos(uniao(rect(2, 2, 22, 5),
+                                poli([(5, 5), (19, 5), (19, 22), (12, 17), (5, 22)])),
+                          estrela4(12, 11, 4.6, 1.7)), "sol")
     return f
 
 
