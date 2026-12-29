@@ -1,6 +1,15 @@
 # Publicação final do UniPolaris
 
-Roteiro único para levar o `develop` à produção. Escrito em 28/12/2026 e refeito em 29/12/2026, com a decisão de publicar pelo merge na `main`. **O app, as funções e as tabelas de produção ainda não mudaram:** até aqui só entrou o endereço do projeto no Vault (passo 2).
+**Publicado em 29/12/2026.** Os passos 1 a 10 estão feitos: o dono testou o app no ar e confirmou. Faltam os passos 11 (celulares) e 12 (alguns dias depois).
+
+- **O que aconteceu:** o merge na `main` (PR 193, 14:57) publicou o app. A integração do Supabase terminou com sucesso, mas não aplicou as migrações nem as funções; as duas coisas foram feitas pela CLI, pelo plano B do passo 8. A conversão terminou às 15:01.
+- **Conferido:** quinze migrações, cinco funções, as mesmas quantidades de registros e as onze fichas com a Vida, a Estamina e a energia aprovadas pelo mestre.
+- **Lembrete da sessão:** o agendador rodou de 15 em 15 minutos, sem erro. O envio em aparelho ainda não foi testado.
+- **Chaves antigas:** falta desativar `anon` e `service_role`, no painel. O app no ar usa a publicável nova, e as funções preferem as novas.
+- **Para o próximo merge na `main`:** se "Deploy to production" continuar desligada, as migrações e as funções vão pela CLI.
+- **Backup do dia:** pasta `backup-unipolaris`, fora do projeto. A cópia das fichas no banco (`copia_f17_9`) foi apagada no mesmo dia, com o ok do dono, depois de conferida contra ele.
+
+O resto deste documento é o roteiro, escrito em 28/12/2026 e refeito em 29/12/2026, antes da publicação.
 
 - **Ordem decidida por você (29/12/2026):** o merge na `main` publica o app, as migrações e as funções, e é o último gatilho. Substitui a de 27/12/2026, que deixava o banco por último.
 - **Nomes de chave aparecem; valores, nunca.** Backup e relatório têm dado real: guarde fora desta pasta, porque o repositório é público.
