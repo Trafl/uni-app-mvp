@@ -193,7 +193,7 @@ export const REGISTRO_PAINEIS: PainelDef[] = [
 export const SUB_ABAS = [
   { id: 'resumo', rotulo: 'Resumo', icone: 'ficha' },
   { id: 'habilidades', rotulo: 'Habilidades', icone: 'habilidades' },
-  { id: 'itens', rotulo: 'Itens', icone: 'itens' },
+  { id: 'itens', rotulo: 'Itens', icone: 'equipamento' },
   { id: 'anotacoes', rotulo: 'Anotações', icone: 'anotacoes' },
   { id: 'versoes', rotulo: 'Versões', icone: 'versoes' },
 ] as const satisfies readonly { id: string; rotulo: string; icone: NomePixelArte }[];

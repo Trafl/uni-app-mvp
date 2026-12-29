@@ -27,8 +27,8 @@ export const GUIA_ABAS = {
     'desfaça. A busca acha pelo nome e por quem está ligado. Na ficha do ' +
     'familiar, "Divisão de status" faz um receber parte dos atributos do outro.',
   armazem:
-    'O armazém guarda os itens da campanha. Cadastre itens aqui e ' +
-    'distribua-os para as fichas pela aba Itens de cada personagem. ' +
+    'O armazém guarda os itens da campanha. Cadastre itens aqui e use ' +
+    '"Entregar" para mandar cada um à ficha de um PC ou NPC. ' +
     'Em cada equipamento, "Editar efeitos" cadastra os bônus que a ficha ' +
     'calcula; o editor sugere efeitos lidos do texto do bônus. ' +
     'No menu "⋯", "Apagar de vez" remove o item para sempre.',
@@ -70,7 +70,8 @@ export const GUIA_ABAS = {
     'Familiares, com o que cada vínculo dá. Quando o mestre avisa uma ' +
     'sessão, o cartão "Próxima sessão" aparece no alto.',
   'itens-jogador':
-    'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades. ' +
+    'Itens que o personagem carrega. Crie um item ou pegue um pelo ID; em cada um, ' +
+    'ative, desative ou transfira para o personagem de outro jogador. ' +
     'A CON de um equipamento só aumenta Vida e Estamina com a marca ligada no efeito. ' +
     'Os efeitos de um equipamento ativo (pílulas no item) entram sozinhos na ficha; ' +
     'use "Editar efeitos" no equipamento para cadastrá-los. ' +
@@ -82,8 +83,9 @@ export const GUIA_ABAS = {
     'uma, digite parte do nome em "Relacionar com" e escolha na lista. ' +
     'A afinidade com um familiar só o mestre muda.',
   'anotacoes-jogador':
-    'Anotações livres do jogador sobre o personagem e a aventura. Com texto, ' +
-    'elas abrem em "Visualizar"; para mudar, toque em "Editar".',
+    'Esta tela ainda está em construção. Suas anotações ficam na aba Ficha, ' +
+    'na sub-aba Anotações: com texto, elas abrem em "Visualizar"; para mudar, ' +
+    'toque em "Editar".',
   'npcs-jogador':
     'PCs dos outros jogadores e NPCs que o mestre liberou. O seu PC fica ' +
     'na aba Ficha. Em "Arquivados" ficam os mortos, com a caveira, e entre ' +
@@ -106,7 +108,7 @@ export type ChaveGuiaAba = keyof typeof GUIA_ABAS;
 // Sub-abas da ficha (AbasFicha): guias curtos por seção.
 export const GUIA_SUBABAS_FICHA = {
   ficha: 'Dados principais do personagem: atributos, passivos, recursos e maestrias.',
-  itens: 'Itens que o personagem carrega. Use as ações para equipar, usar ou registrar quantidades.',
+  itens: 'Itens que o personagem carrega, com os equipamentos ativos em cima.',
   conhecimentos:
     'Sua aba Lore: conhecimentos que você anotou e os documentos da lore que o mestre liberou para a sua ficha.',
   relacoes: 'Relações do personagem com NPCs e outros PCs liberados.',

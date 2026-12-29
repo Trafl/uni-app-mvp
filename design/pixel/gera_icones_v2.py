@@ -99,7 +99,47 @@ def sombrear(m, n, escuro=None, fio=None):
     return codigos
 
 
+# Desenho em partes: cada uma é sombreada sozinha, com contorno próprio, e cobre as de
+# trás. O tom muda a parte inteira e separa duas partes da mesma família de cor.
+TONS = {"base": {}, "claro": {"b": "h"}, "escuro": {"b": "s", "h": "b"},
+        "contorno": {"b": "o", "s": "o", "h": "o"}}
+
+
+def pilha(*partes):
+    """Forma feita de partes (forma, tom), da de trás para a da frente."""
+    def forma(x, y):
+        return any(f(x, y) for f, _ in partes)
+    forma.partes = partes
+    return forma
+
+
+def grupos_da_pilha(partes, n):
+    grade = {}
+    for forma, tom in partes:
+        for classe, pixels in grupos_da_forma(forma, n).items():
+            for p in pixels:
+                grade[p] = TONS[tom].get(classe, classe)
+    grupos = {}
+    for p in sorted(grade, key=lambda p: (p[1], p[0])):
+        grupos.setdefault(grade[p], []).append(p)
+    return grupos
+
+
+def mapa(meio, x0, y0):
+    """Desenho simétrico feito à mão: metade esquerda, com # cheio e x no tom do contorno."""
+    linhas = [m + m[::-1] for m in meio]
+
+    def tem(simbolos):
+        def f(x, y):
+            i, j = int(y) - y0, int(x) - x0
+            return 0 <= i < len(linhas) and 0 <= j < len(linhas[i]) and linhas[i][j] in simbolos
+        return f
+    return com_escuro(tem("#x"), tem("x"))
+
+
 def grupos_da_forma(fn, n):
+    if hasattr(fn, "partes"):
+        return grupos_da_pilha(fn.partes, n)
     escuro, fio = getattr(fn, "escuro", None), getattr(fn, "fio", None)
     return sombrear(mascara(fn, n), n, mascara(escuro, n) if escuro else None,
                     mascara(fio, n) if fio else None)
@@ -153,6 +193,76 @@ def forma_lua(n):
     return uniao(menos(crescente, crateras), estrelas)
 
 
+# ---------- ícones em partes, aprovados em design/modelos/icones-menu.html (F16.12) ----------
+
+def espelho(f):
+    return lambda x, y: f(24 - x, y)
+
+
+def livro():
+    capa = uniao(rect(1, 7, 23, 21), rect(10, 20, 14, 22))
+    pagina = poli([(2, 5), (4, 4), (8, 4), (12, 7), (12, 20), (9, 18), (2, 18)])
+    linhas = uniao(rect(5, 8, 9, 9), rect(5, 11, 10, 12), rect(5, 14, 10, 15))
+    p = com_escuro(pagina, linhas)
+    e = com_escuro(espelho(pagina), espelho(linhas))
+    return pilha((capa, "escuro"), (p, "base"), (e, "base"))
+
+
+def pagina_pena():
+    folha = com_escuro(rect(2, 4, 17, 23),
+                       uniao(rect(5, 9, 10, 10), rect(5, 12, 9, 13), rect(5, 19, 14, 20)))
+    pena = poli([(23, 0), (23, 6), (19, 12), (13, 14.5), (11, 12), (14, 6), (19, 1.5)])
+    haste = barra(7.5, 18, 20, 4, 1.3)
+    return pilha((folha, "base"), (pena, "claro"), (haste, "contorno"))
+
+
+def maos_dadas():
+    """De frente: as mãos se cruzam e os quatro dedos aparecem embaixo."""
+    mao_e = poli([(0, 3), (6, 3), (12, 5), (18, 10), (18, 14), (3, 14), (0, 12)])
+    mao_d = poli([(24, 3), (18, 3), (12, 2), (8, 3), (4, 8), (4, 10), (7, 11), (11, 8), (14, 9), (20, 15), (24, 13)])
+    dedos = [uniao(rect(x, 9, x + 5, y - 3), rect(x + 1, 9, x + 6, y - 1), rect(x + 2, 10, x + 5, y))
+             for x, y in ((14, 18), (10, 21), (6, 22), (2, 19))]
+    return pilha((mao_e, "base"), *[(d, "base") for d in dedos], (mao_d, "escuro"))
+
+
+def bau_aberto():
+    tampa = com_escuro(poli([(4, 1), (20, 1), (23, 9), (23, 12), (1, 12), (1, 9)]), rect(4, 5, 20, 12))
+    moedas = uniao(circ(7.5, 11, 2.8), circ(12, 9.5, 3.4), circ(16.5, 11, 2.8))
+    caixa = com_escuro(rect(1, 12, 23, 23), uniao(rect(5, 13, 6, 22), rect(18, 13, 19, 22)))
+    fecho = rect(10, 11, 14, 17)
+    return pilha((tampa, "escuro"), (moedas, "claro"), (caixa, "base"), (fecho, "claro"))
+
+
+PEITORAL = ["..####....", ".######...", ".#########", "..########", "..########", ".########x", "#########x",
+            "#########x", "#########x", "#########x", ".#x######x", ".##xxxxxxx", "..########", "..#######x",
+            "..xxxxxxxx", "...######x", "...#######", "..xxxxxxxx", "..########", ".#########"]
+
+
+def espada_cruzada(ponta, base):
+    """Espada reta: lâmina clara, guarda atravessada e cabo no tom da sombra."""
+    (px, py), (bx, by) = ponta, base
+    c = math.hypot(bx - px, by - py)
+    ux, uy = (bx - px) / c, (by - py) / c
+    guarda = barra(bx - uy * 5, by + ux * 5, bx + uy * 5, by - ux * 5, 3.2)
+    return [(barra(px, py, bx, by, 4), "claro"), (barra(bx, by, bx + ux * 6, by + uy * 6, 3.6), "escuro"),
+            (guarda, "claro")]
+
+
+def peitoral_com_espada():
+    """Só o peitoral, inteiro, com a espada cruzada no canto de baixo."""
+    return pilha((mapa(PEITORAL, 0, 0), "base"), *espada_cruzada((7.5, 23.5), (18.5, 12.5)))
+
+
+def personagens():
+    def busto(cx, topo):
+        cabeca = uniao(rect(cx - 3, topo, cx + 3, topo + 8), rect(cx - 4, topo + 1, cx + 4, topo + 7))
+        ombros = uniao(rect(cx - 5, topo + 9, cx + 5, 23), rect(cx - 6, topo + 10, cx + 6, 23),
+                       rect(cx - 7, topo + 12, cx + 7, 23))
+        return cabeca, ombros
+    a, b = busto(17, 1), busto(8, 4)
+    return pilha((a[1], "escuro"), (a[0], "escuro"), (b[1], "base"), (b[0], "base"))
+
+
 # ---------- ícones 24 × 24 ----------
 
 def icones():
@@ -161,10 +271,8 @@ def icones():
     f["Ficha"] = (menos(rect(4, 2, 20, 22),
                         rect(7, 6, 17, 7), rect(7, 10, 17, 11),
                         rect(7, 14, 17, 15), rect(7, 18, 14, 19)), "lua")
-    f["Itens"] = (uniao(menos(rect(4, 11, 20, 22), rect(11, 15, 13, 17)),
-                        menos(anel(12, 9, 4.5, 2), rect(0, 11, 24, 24))), "sol")
-    f["Conhecimentos"] = (uniao(poli([(3, 5), (11, 7), (11, 21), (3, 19)]),
-                                poli([(13, 7), (21, 5), (21, 19), (13, 21)])), "lua")
+    f["Itens"] = (bau_aberto(), "sol")
+    f["Conhecimentos"] = (livro(), "lua")
     f["Chat"] = (menos(uniao(rect(3, 4, 21, 17), poli([(7, 16), (7, 22), (13, 16)])),
                        rect(7, 9, 8, 10), rect(11, 9, 12, 10), rect(15, 9, 16, 10)), "lua")
     f["Mais"] = (uniao(rect(3, 3, 11, 11), rect(13, 3, 21, 11),
@@ -203,9 +311,7 @@ def icones():
                      barra(*p(15, 15), *p(19, 19), 2.8),
                      circ(*p(20, 20), 2.3))
     f["Habilidades"] = (uniao(espada(False), espada(True)), "sol")
-    f["Anotações"] = (menos(uniao(barra(7, 17, 19.5, 4.5, 6.4),
-                                  poli([(3.6, 14.4), (9.6, 20.4), (2, 22)])),
-                            barra(13.6, 5.4, 18.6, 10.4, 1.0)), "lua")
+    f["Anotações"] = (pagina_pena(), "lua")
     f["Versões"] = (menos(uniao(rect(4, 2, 20, 5), rect(4, 19, 20, 22),
                                 poli([(6, 5), (18, 5), (13.2, 12), (18, 19), (6, 19), (10.8, 12)])),
                           poli([(10, 7), (14, 7), (12, 9.5)])), "sol")
@@ -229,6 +335,10 @@ def icones():
     f["Bônus manual"] = (uniao(barra(8, 17, 19, 6, 5.6),
                                poli([(4.6, 14.4), (10.4, 20.2), (2.4, 22.2)]),
                                rect(1, 5, 11, 9), rect(4, 2, 8, 12)), "lua")
+    # Relações e Personagens, no menu, e Itens dentro da ficha (F16.12).
+    f["Relações"] = (maos_dadas(), "lua")
+    f["Equipamento"] = (peitoral_com_espada(), "sol")
+    f["Personagens"] = (personagens(), "lua")
     return f
 
 

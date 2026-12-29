@@ -34,6 +34,9 @@ IDS = {
     "Maestria": "maestria",
     "Bônus manual": "bonus-manual",
     "Biblioteca": "biblioteca",
+    "Relações": "relacoes",
+    "Equipamento": "equipamento",
+    "Personagens": "personagens",
 }
 
 

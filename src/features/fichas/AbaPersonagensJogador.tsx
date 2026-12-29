@@ -127,7 +127,7 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
   return (
     <section className="aba-fichas">
       <h2 className="aba-fichas__titulo">
-        <IconePixel nome="ficha" tamanho={24} />
+        <IconePixel nome="personagens" tamanho={24} />
         Personagens
       </h2>
       <div className="aba-fichas__abas">

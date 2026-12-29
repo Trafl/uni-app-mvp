@@ -44,7 +44,7 @@ export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
         tipo="vazio"
         titulo=""
         tamanho="pequeno"
-        icone={<IconePixel nome="itens" tamanho={48} />}
+        icone={<IconePixel nome="equipamento" tamanho={48} />}
         mensagem="Nenhum equipamento ativo."
       />
     );

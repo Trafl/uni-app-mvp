@@ -69,6 +69,7 @@ export function AbaArmazemMestre({ email }: { email: string }) {
       ) : (
         <GradeItens
           itens={itens}
+          icone="armazem"
           renderizarItem={(item) => (
             <>
               <h4>

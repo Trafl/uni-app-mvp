@@ -85,7 +85,7 @@ As relações de afinidade que você cria aparecem para o mestre em tempo real. 
 Documentos da lore que o mestre liberou para a sua ficha, sempre com o conteúdo atual, e os seus conhecimentos com imagens.
 
 ### Itens
-Crie itens, reivindique um item pelo código e veja os ativos e inativos, com busca. Você pode transferir itens para outro PC seu ou para um NPC, quando permitido. **Apagar** devolve o item ao armazém do mestre; para pegar de volta, use o ID que aparece na confirmação.
+Crie itens, reivindique um item pelo código e veja os ativos e inativos, com busca. Você pode transferir um item para o personagem ativo de outro jogador. **Apagar** devolve o item ao armazém do mestre; para pegar de volta, use o ID que aparece na confirmação.
 
 ### Sistema
 PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você abre os PDFs e segue os links, mas não edita nada. Em **Notificações**, ligue o recebimento neste aparelho e escolha os assuntos: **Sessão marcada**, **Lembrete da sessão** (chega antes da sessão, no tempo que o mestre escolher), **Novo familiar** (quando o mestre liga alguém ao seu personagem) e **Chat**. No iPhone, é preciso pôr o app na Tela de Início. Em **Aparência**, escolha a era Medieval (joias em losango nas molduras) ou Cósmica (joias em estrela) e o modo sóbrio, que tira o céu, as molduras trabalhadas, as ilustrações e os brilhos.

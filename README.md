@@ -182,8 +182,8 @@ de busca.
 
 Crie itens na sua ficha, reivindique um item pelo código de 10
 caracteres que o mestre passar e gerencie os seus: ativos e inativos,
-busca e transferência para outro PC seu ou para um NPC, quando
-permitido. Transferências geram aviso para o destinatário e para o
+busca e transferência para o personagem ativo de outro jogador.
+Transferências geram aviso para o destinatário e para o
 mestre, sem expor o nome do item.
 
 **Apagar** tira o item da sua ficha e o manda de volta para o armazém do
