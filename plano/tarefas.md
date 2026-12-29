@@ -63,12 +63,12 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
   - *Depende de:* F1.3.
   - *Pronto quando:* o mestre cadastra um e-mail e esse e-mail consegue entrar.
   - *Situação:* teste local confirmado: pivolluz@gmail.com entrou como mestre, cadastrou uniappmvc@gmail.com como jogador, que conseguiu entrar e foi direcionado à criação da ficha. Registros conferidos no Supabase local; políticas RLS testadas em transação revertida. Build, testes unitários e E2E passam.
-- [ ] **F1.6** ⚠ Conta da campanha (unipolaris@gmail.com) como mestre e dona do login com Google (pedido do dono, 20/12/2026).
+- [x] **F1.6** ⚠ Conta da campanha (unipolaris@gmail.com) como mestre e dona do login com Google (pedido do dono, 20/12/2026).
   - *Pronto quando:* o client OAuth do Google é da conta da campanha; unipolaris@gmail.com entra como mestre; pivolluz@gmail.com passa a jogadora; os E2E usam a conta da campanha como mestre.
   - *Feito:* E2E com unipolaris@gmail.com como mestre (29 arquivos); no Supabase local, unipolaris@gmail.com cadastrada como mestre, com a senha local dos testes, e pivolluz@gmail.com como jogadora; contato do Web Push (`VAPID_SUBJECT`, fora do git) trocado para a conta da campanha.
   - *Google e Supabase real (dono):* client OAuth "Aplicativo da Web" criado no Google Cloud da conta da campanha, com os callbacks do Supabase local e do real; client ID e secret no `.env` da raiz e no `.env.local` (fora do git) e no provedor Google do Supabase real. Comentário do `supabase/config.jsonc` corrigido: as chaves vêm do `.env` da raiz.
   - *Checks:* E2E completo com o novo mestre 77/78, com `desempenho.spec` (LCP da ficha) falhando só na rodada completa, como antes; Supabase local reiniciado: `/auth/v1/authorize?provider=google` leva ao client novo, com o callback local, e o Google mostra "Prosseguir para UniPolaris"; papéis mantidos depois do reinício; o dono entrou com unipolaris@gmail.com pelo Google no app local e caiu como mestre.
-  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.** No Supabase real, falta cadastrar unipolaris@gmail.com como mestre (SQL entregue ao dono).
+  - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.** No Supabase real, a conta foi cadastrada e entrou como mestre em produção (F12.6). Concluída em 28/12/2026.
 
 ## F2. Fichas
 
@@ -473,6 +473,7 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
 - [ ] **F12.2** ⚠ Rodar a suíte de permissão no Supabase real, com login Google, Storage e Realtime de verdade.
   - *Pronto quando:* todos os testes passam no projeto real.
   - *Situação:* banco real montado em 20/12/2026 (projeto `uni-app-mvp`): 38 migrações e a da F12.6, as Edge Functions `validar-upload-imagem` (sem JWT) e `notify-chat`, os secrets do Web Push e as contas unipolaris@gmail.com (mestre) e pivolluz@gmail.com (jogadora). Falta rodar a suíte de permissão no projeto real.
+  - *Decisão do dono (28/12/2026):* antes de levar à `main`, o mestre valida um comparativo de cada personagem do banco real, com os valores de hoje e os de depois da conversão. O comparativo foi gerado em 28/12/2026, só com leitura do banco, e fica fora do repositório. Falta a resposta do mestre.
 - [x] **F12.3** Fluxos completos no navegador: login, criação de ficha, upload com formato inválido, texto com imagem na lore, liberação, versões e chat.
   - *Pronto quando:* todos passam no preview da Vercel.
   - *Situação:* fluxos completos no Supabase local em 19/12/2026. **Validada pelo dono em 19/12/2026.** **Falta rodar no preview da Vercel**, que depende da F0.7 (⚠).
@@ -533,12 +534,12 @@ Legenda de status: `[ ]` pendente, `[x]` concluída.
     - **Spec do produto v1.39:** sem mudança. A lista do que os manuais cobrem continua valendo.
     - **Pendente:** quando a F0.7 estiver feita, conferir o README contra o deploy da Vercel.
 
-- [ ] **F12.6** Permissões dos papéis da API no banco real (pedido do dono, 20/12/2026).
+- [x] **F12.6** Permissões dos papéis da API no banco real (pedido do dono, 20/12/2026).
   - *Pronto quando:* o app lê e grava no banco real como no local; a unipolaris@gmail.com entra como mestre em produção.
   - *Feito:* o login em produção parava em "Não foi possível verificar o acesso: [object Object]". Causa: projetos novos do Supabase não dão aos papéis da API acesso automático às tabelas do `public` (no real, o `authenticated` lia 1 de 35 tabelas). A migração `20261229000000_permissoes_papeis_api.sql` dá a `anon`, `authenticated` e `service_role` o mesmo acesso do local (tabelas, sequências e funções, também para as futuras) e mantém o `anon` sem `importar_ficha` e `gerar_id_item`. Quem filtra continua sendo a RLS, ligada nas 35 tabelas. O `App.tsx` mostra a mensagem do erro do Supabase em vez de "[object Object]".
   - *Checks:* no local, a migração não muda nada (35 de 35 tabelas, `anon` sem `importar_ficha`); suítes SQL passando (aparência 11, efeitos 23, facção 23, fichas 349, importação 41, layout 15, links e imagens 19, login 4, lore 34; a `testes_schema_v1.26`, do schema antigo de referência, já não batia); `tsc` e 337 testes unitários. No banco real, aplicada com a aprovação do dono: 35 de 35 tabelas para `authenticated`, `anon` sem `importar_ficha`, banco em dia. O dono entrou com unipolaris@gmail.com em https://uni-app-mvp.vercel.app e caiu como mestre.
   - *Situação:* feita em 20/12/2026. **Validada pelo dono em 20/12/2026.**
-- [ ] **F12.7** A importação ignora `visivel_ao_jogador` em PC (pedido do dono, 20/12/2026).
+- [x] **F12.7** A importação ignora `visivel_ao_jogador` em PC (pedido do dono, 20/12/2026).
   - *Pronto quando:* um JSON de PC com partes marcadas como visíveis importa sem erro e grava tudo oculto, como o playbook promete.
   - *Feito:* um jogador, depois da morte do PC, importou o PC novo pelo playbook e recebeu "Só texto de NPC pode ser marcado como visível ao jogador": a IA marcou as anotações como visíveis, e a importação gravava o valor que o banco recusa em PC. A migração `20261230000000_importar_visibilidade_pc.sql` recria `importar_ficha` com a visibilidade só valendo em NPC (maestrias, perícias, cabeçalho, seções, anotações e itens). O playbook diz que, num PC, o app ignora a chave. O JSON do jogador foi corrigido à mão para não esperar o deploy.
   - *Checks:* `testes_importacao.sql` com 2 casos novos (PC de jogador com PC morto, tudo marcado como visível: importa e grava oculto); sem a migração os dois falham com a mesma mensagem do jogador, com ela 43 PASS; fichas 349, efeitos 23 e login 4 seguem passando; E2E `importacaoFicha` 3/3.
@@ -941,6 +942,17 @@ Pedidos do dono em 22/12/2026. O detalhe está nos itens 14 e 15 de `plano/proxi
   - *Escopo:* a mensagem leva o nome de exibição (o PC vivo do jogador, ou "Mestre", em dourado) e o identificador do personagem; o e-mail deixa de aparecer e de ser enviado aos outros. O histórico é apagado do aparelho 2 dias depois do envio (ao abrir o app, a cada mensagem e de hora em hora), e as mensagens antigas, só com e-mail, saem na atualização. Aviso curto na tela quando chega mensagem com o app aberto em outra aba. O popup com o app fechado passa a dizer "Nova mensagem de *Nome*"; essa parte depende da F18.1.
   - *Situação:* modelo aprovado pelo dono em 24/12/2026: `design/modelos/chat.html` (a conversa com o ícone e o nome de cada personagem e o mestre como "Mestre", o aviso na tela com o app aberto em outra aba, o contador do menu e o texto do popup). As escolhas do modelo, aprovadas com ele, estão no item 15 do plano e fazem parte do escopo. Para a implementação: o aviso parte do `Toast` de `src/ui/Estado.tsx`, com o corpo inteiro como botão, e o contador é o `shell__badge` de hoje.
   - *Feito (`feature/f18-3-chat-nomes`), validado pelo dono em 27/12/2026:* a mensagem leva o identificador e o nome do personagem (ou "Mestre"), sem o e-mail; sem PC vivo, vale o último, com o selo de morto. O histórico sai do aparelho 2 dias depois do envio, e as mensagens antigas saem na atualização. Tela do Chat e aviso na tela como no modelo. Ícone novo `estrela-polar`. Sem mudança no banco: o nome dos PCs já é visível a todos os autorizados. Testes: `conversa.test.ts`, `identidade.test.ts` e `tests/e2e/chatNomes.spec.ts`.
-  - *A confirmar pelo dono:* o plano não diz como fala o jogador que nunca criou um personagem. Por ora ele lê a conversa e, no lugar do campo, vê "Crie seu personagem na aba Ficha para escrever no chat."
+  - *Confirmado pelo dono em 28/12/2026:* o jogador que nunca criou um personagem lê a conversa e, no lugar do campo, vê "Crie seu personagem na aba Ficha para escrever no chat."
   - *Popup com o app fechado:* feito junto da F18.1 ("Chat da mesa", "Nova mensagem de *Nome*" ou "Nova mensagem do Mestre"); falta testar no aparelho. O dono aprovou o texto novo da seção 9 da spec (v1.40) em 27/12/2026.
   - *Pronto quando:* no chat ninguém vê e-mail, só nomes de personagem e "Mestre"; mensagem com mais de 2 dias não está mais no aparelho; com o app aberto em outra aba aparece o aviso na tela; com o app fechado o popup diz quem enviou.
+
+## F19. Biblioteca do mestre
+
+Pedido do dono em 28/12/2026, feito no mesmo dia por decisão dele, enquanto o mestre confere o comparativo da F12.2.
+
+- [x] **F19.1** Aba Biblioteca com o espaço do banco de imagens e do banco de dados.
+  - *Escopo:* Mais > Biblioteca, só para o mestre. No alto, dois medidores com o usado, o livre e o total: banco de imagens (imagens e PDFs do sistema, 1 GB) e banco de dados (500 MB). Embaixo, todas as imagens, com busca, tipo, uso (em uso ou sem uso), ordem (recentes, maiores ou mais usadas) e 20 por página; tocar numa imagem mostra o tamanho, quem enviou e onde ela é usada, e permite apagar com confirmação. A barra de espaço sai do topo de Contas.
+  - *Banco:* migração `20270110000000_biblioteca.sql`. `espaco_usado_banco` lê o tamanho do banco; `espaco_usado_storage` passa a somar o que o Storage guarda, com as miniaturas; `usos_das_imagens` diz onde cada imagem é usada, inclusive dentro dos textos da lore e do guia; `apagar_midia` passa a aceitar imagem em uso, e o item, a lore ou a ficha ficam sem ela. As quatro são só do mestre.
+  - *Situação:* a ideia foi aprovada pelo dono em 28/12/2026. Modelo aprovado pelo dono no mesmo dia: `design/modelos/biblioteca.html`. Implementada na branch `feature/f19-1-biblioteca`, com `supabase/tests/testes_biblioteca.sql` e `tests/e2e/biblioteca.spec.ts`; `npm test` 686/686 e E2E completo 147/147; o dono aprovou o texto da spec (v1.40, abas do mestre e 12.7) em 28/12/2026. **Validada pelo dono no app em 28/12/2026.**
+  - *Corrigido junto (28/12/2026), a pedido do dono:* a imagem dentro do texto não aparecia. O renderizador descartava o endereço `midia:` em toda leitura de texto, também para o mestre; e, na lore, a imagem do texto não entrava em `midia_referencias`, então o jogador não podia lê-la. Migração `20270111000000_imagens_texto_lore.sql`, com `supabase/tests/testes_imagens_lore.sql`. `npm test` 688/688; E2E completo 147 de 148: a medida de desempenho da ficha passou do limite uma vez e, repetida sozinha, passou 6 de 6.
+  - *Pronto quando:* o mestre vê quanto há de livre nos dois bancos, acha as imagens maiores e as sem uso, e apaga uma delas; o jogador não vê a aba nem consegue ler os números.

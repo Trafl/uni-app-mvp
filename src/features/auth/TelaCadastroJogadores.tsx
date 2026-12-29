@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { cadastrarJogador } from './usuariosAutorizados';
 import { ContasCadastradas } from './ContasCadastradas';
 import { ImagemSelecionadaPreview, type ImagemSelecionada } from '../imagens/SeletorImagens';
-import { buscarEspacoUsadoStorage, formatarEspacoUsado, LIMITE_STORAGE_BYTES } from '../../shared/espacoStorage';
 import { buscarPendenciasAbertas, decidirPendenciaItens, rotuloPendencia, type PendenciaMestre } from '../fichas/pendencias';
 import { AbaFichasMestre } from '../fichas/AbaFichasMestre';
 import { OuvinteChat } from '../chat/OuvinteChat';
@@ -19,6 +18,9 @@ const AbaFamiliaresMestre = lazy(() =>
   import('../fichas/AbaFamiliaresMestre').then((m) => ({ default: m.AbaFamiliaresMestre })),
 );
 const AbaArmazemMestre = lazy(() => import('../itens/AbaArmazemMestre').then((m) => ({ default: m.AbaArmazemMestre })));
+const AbaBibliotecaMestre = lazy(() =>
+  import('../imagens/AbaBibliotecaMestre').then((m) => ({ default: m.AbaBibliotecaMestre })),
+);
 const AbaLoreMestre = lazy(() => import('../lore/AbaLoreMestre').then((m) => ({ default: m.AbaLoreMestre })));
 const AbaGuiaMestre = lazy(() => import('../guia/AbaGuiaMestre').then((m) => ({ default: m.AbaGuiaMestre })));
 const AbaSistema = lazy(() => import('../sistema/AbaSistema').then((m) => ({ default: m.AbaSistema })));
@@ -30,6 +32,7 @@ const GUIA_POR_DESTINO: Record<DestinoMestre, ChaveGuiaAba> = {
   chat: 'chat',
   guia: 'guia',
   armazem: 'armazem',
+  biblioteca: 'biblioteca',
   sistema: 'sistema',
 } as const satisfies Record<DestinoMestre, ChaveGuiaAba>;
 
@@ -66,7 +69,6 @@ export function TelaCadastroJogadores({
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [cadastros, setCadastros] = useState(0);
-  const [espacoUsado, setEspacoUsado] = useState<number | null>(null);
   const [pendencias, setPendencias] = useState<PendenciaMestre[]>([]);
   const [subAbaFichas, setSubAbaFichas] = useState<SubAbaFichas>('fichas-pcs');
 
@@ -91,13 +93,6 @@ export function TelaCadastroJogadores({
 
   useEffect(() => {
     let ativo = true;
-    buscarEspacoUsadoStorage()
-      .then((bytes) => {
-        if (ativo) setEspacoUsado(bytes);
-      })
-      .catch(() => {
-        if (ativo) setEspacoUsado(null);
-      });
     buscarPendenciasAbertas()
       .then((lista) => {
         if (ativo) setPendencias(lista);
@@ -139,6 +134,8 @@ export function TelaCadastroJogadores({
         return <AbaGuiaMestre email={email} />;
       case 'armazem':
         return <AbaArmazemMestre email={email} />;
+      case 'biblioteca':
+        return <AbaBibliotecaMestre />;
       case 'fichas':
       default:
         return (
@@ -149,24 +146,6 @@ export function TelaCadastroJogadores({
                 <p>Esta imagem ainda não está vinculada a um conteúdo.</p>
                 <ImagemSelecionadaPreview imagem={imagemSelecionada} />
                 <button type="button" onClick={onAbrirImagens}>Escolher outra imagem</button>
-              </section>
-            )}
-            {espacoUsado !== null && (
-              <section className="espaco-storage" aria-label="Espaço usado do armazenamento">
-                <p className="espaco-storage__rotulo">{formatarEspacoUsado(espacoUsado)}</p>
-                <div
-                  className="espaco-storage__barra"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={LIMITE_STORAGE_BYTES}
-                  aria-valuenow={espacoUsado}
-                  aria-label="Espaço usado do armazenamento"
-                >
-                  <div
-                    className="espaco-storage__preenchimento"
-                    style={{ width: `${Math.min(100, (espacoUsado / LIMITE_STORAGE_BYTES) * 100)}%` }}
-                  />
-                </div>
               </section>
             )}
             {pendencias.length > 0 && (

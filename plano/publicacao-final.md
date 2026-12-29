@@ -19,6 +19,7 @@ Roteiro único para levar o `develop` à produção. Escrito em 28/12/2026 e ens
 | Cartão "Próxima sessão" e chaves de notificação em Sistema | Dão erro |
 | Marcar como morto, desarquivar, apagar PC, "Apagar" item | Dão erro |
 | Backup do app | Sai sem os personagens |
+| Biblioteca do mestre | Dá erro ao ler o banco de dados e as imagens |
 | Aviso do chat no celular | Não sai |
 | Chat, com o app aberto | Funciona |
 
@@ -117,9 +118,9 @@ npx vite-node scripts/relatorio-codice.ts "$HOME\backup-unipolaris\backup.zip" "
 npx supabase@3.8.0 migration list --remote
 ```
 
-- **Esperado:** no lado remoto, tudo até `20261230000000`, e as dez seguintes vazias.
+- **Esperado:** no lado remoto, tudo até `20261230000000`, e as doze seguintes vazias.
 - **Se `20261229000000` ou `20261230000000` estiverem vazias:** o plano diz que foram aplicadas, mas o registro não sabe. Não é problema: o passo 9 aplica as duas de novo, antes das dez, e o resultado é o mesmo.
-- **Se alguma das dez já aparecer:** pare. A integração do GitHub pode ter agido (passo 1).
+- **Se alguma das doze já aparecer:** pare. A integração do GitHub pode ter agido (passo 1).
 
 Confira também pelos objetos, no SQL Editor. As duas respostas devem ser verdadeiras:
 
@@ -207,19 +208,22 @@ npx supabase@3.8.0 db push --remote --dry-run
 8. `20270107000000_lembrete_sessao`
 9. `20270108000000_cores_energia`
 10. `20270109000000_aviso_familiar`
+11. `20270110000000_biblioteca`
+12. `20270111000000_imagens_texto_lore`
 
 ```powershell
 npx supabase@3.8.0 db push --remote
 ```
 
-- **Conferir**, no SQL Editor. O esperado é `8`, `lembrete-sessao` e `chave_do_lembrete`:
+- **Conferir**, no SQL Editor. O esperado é `10`, `lembrete-sessao` e `chave_do_lembrete`:
 
 ```sql
 select count(to_regprocedure(f)) as funcoes from unnest(array[
   'public.devolver_item(text)', 'public.apagar_pc(uuid)', 'public.vinculos_visiveis()',
   'public.divisao_recebida(uuid)', 'public.registrar_aviso_sessao(uuid,boolean,text,date,time)',
   'public.reservar_lembretes(text)', 'public.aviso_de_familiar(uuid)',
-  'public.destinatarios_push(text,text,uuid)']) f;
+  'public.destinatarios_push(text,text,uuid)', 'public.espaco_usado_banco()',
+  'public.usos_das_imagens()']) f;
 select jobname from cron.job;
 select name from vault.secrets where name = 'chave_do_lembrete';
 ```
@@ -254,7 +258,7 @@ commit;
 1. Entrar com o Google como mestre e como jogador. Um e-mail não cadastrado é recusado.
 2. Abrir a ficha da Trafal, do Thorne e do Icarus e comparar com o relatório.
 3. Enviar uma imagem.
-4. Abrir Guia, Familiares, Relações, Armazém e Sistema.
+4. Abrir Guia, Familiares, Relações, Armazém, Biblioteca (os dois medidores mostram números) e Sistema.
 5. Mandar mensagem no chat entre duas contas.
 6. Fazer um backup pelo app novo.
 7. Listar quem ficou sem a raça copiada do cabeçalho e preencher à mão:
@@ -315,6 +319,6 @@ O projeto gratuito do Supabase pausa depois de cerca de 7 dias sem uso; pausado,
 **Ensaiado (28/12/2026),** num contêiner descartável com a mesma imagem do Postgres local e fichas inventadas:
 - as 38 migrações antigas e as duas de 29 e 30/12, e então as dez novas em ordem, sem erro;
 - a conversão, duas vezes (a segunda não muda nada), e o desfazer do passo 10, sem diferença nenhuma;
-- as 50 migrações num banco limpo.
+- as 52 migrações num banco limpo, já com as duas últimas (Biblioteca e imagens da lore), e os testes delas em seguida. A última foi aplicada com um documento antigo já gravado, e registrou a imagem do texto dele. As duas não foram ensaiadas sobre as fichas inventadas: nenhuma mexe em ficha.
 
 **Não ensaiado:** os comandos da CLI contra o projeto real, o deploy, a conversão com as fichas de verdade, a publicação das funções com as chaves novas e a notificação em aparelho.

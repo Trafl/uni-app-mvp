@@ -33,6 +33,7 @@ IDS = {
     "Cálculos": "calculos",
     "Maestria": "maestria",
     "Bônus manual": "bonus-manual",
+    "Biblioteca": "biblioteca",
 }
 
 

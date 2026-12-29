@@ -32,10 +32,10 @@ describe('cena da aba (F16.7)', () => {
     expect(escolherCena('armazem', 'medieval', arquivos)).toBeNull();
   });
 
-  it('Lore e Guia dividem a cena; Ficha, Fichas e Sistema não têm', () => {
+  it('Lore e Guia dividem a cena; Ficha, Fichas, Biblioteca e Sistema não têm', () => {
     expect(escolherCena('guia', 'medieval', arquivos)?.topo).toBe('lm-topo');
     const semCena = [...TODOS_DESTINOS_JOGADOR, ...TODOS_DESTINOS_MESTRE].filter((d) => !CENA_DO_DESTINO[d]);
-    expect([...new Set(semCena)].sort()).toEqual(['ficha', 'fichas', 'sistema']);
+    expect([...new Set(semCena)].sort()).toEqual(['biblioteca', 'ficha', 'fichas', 'sistema']);
   });
 
   it('as cenas no app têm nome conhecido e até 60 KB', () => {

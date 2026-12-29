@@ -302,7 +302,7 @@ Tudo do manual do jogador, mais:
 ## Navegação
 
 A barra tem **Fichas**, **Lore**, **Chat** e **Guia**. O botão **Mais**
-abre **Armazém** e **Sistema**.
+abre **Armazém**, **Biblioteca** e **Sistema**.
 
 ## Cadastrar jogadores
 
@@ -314,7 +314,7 @@ Aba **Fichas > Contas**: cadastre pelo e-mail Google. Embaixo ficam as
 Em **Fichas**, as abas **PCs** e **NPCs** listam as fichas, com busca, a
 contagem e páginas de 20; em **NPCs**, dá para ver só os liberados ou só os
 não liberados. Ao abrir uma ficha e voltar, a busca, o filtro e a página
-continuam como estavam. O topo mostra o espaço usado no armazenamento. Crie e edite fichas. Na ficha, a **facção** (Solar
+continuam como estavam. Crie e edite fichas. Na ficha, a **facção** (Solar
 ou Lunar) aparece como selo no cabeçalho, e a **raça** (texto livre, até 40
 letras) como pílula ao lado da classe. A raça segue a liberação dos atributos. Em NPCs, controle a
 visibilidade de nome, cor de ameaça, atributos, cada seção, anotação,
@@ -445,6 +445,22 @@ A biblioteca única guarda pixel art e ilustrações. Ao enviar imagem,
 **etiquetas são obrigatórias**; o comando `/imagem` dentro do texto
 insere uma imagem da biblioteca. Toda imagem só é visível onde o
 conteúdo que a usa é visível.
+
+## Biblioteca
+
+Em **Mais > Biblioteca**, só você vê quanto espaço ainda resta:
+
+- **Banco de imagens:** imagens, miniaturas e PDFs do sistema, até 1 GB.
+- **Banco de dados:** fichas, itens, lore, guias e versões, até 500 MB.
+
+A barra fica dourada a partir de 80% e vermelha a partir de 95%, com um aviso
+do que fazer. Embaixo ficam todas as imagens da campanha, com busca por nome ou
+etiqueta, tipo, uso (**Em uso** ou **Sem uso**), ordem (**Recentes**,
+**Maiores** ou **Mais usadas**) e páginas de 20.
+
+Toque numa imagem para ver o tamanho, as dimensões, quem enviou e onde ela é
+usada. **Apagar** pede confirmação e não tem volta: os lugares que usavam a
+imagem continuam lá, sem ela. **Enviar imagem** guarda uma nova.
 
 ## Notas do mestre
 
