@@ -2,7 +2,7 @@ import { buscarAparelhos, enviarAviso, respostaJson, servirEnvio } from '../_sha
 import { avisoDeChat } from '../_shared/textosPush.ts';
 
 // F9.5 — push do chat: o app chama depois de enviar a mensagem. O popup diz de
-// quem é (F18.3), nunca o texto, que não passa pelo servidor. O nome sai da conta
+// quem é (F18.3), nunca o texto, que esta função não recebe. O nome sai da conta
 // de quem chamou: ninguém avisa em nome de outro.
 
 servirEnvio(async (_req, { email, clienteAdmin }) => {

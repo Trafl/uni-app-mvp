@@ -254,6 +254,10 @@ test('o histórico guarda 2 dias: a vencida sai do aparelho e do contador, e as 
     em: new Date(Date.now() - horas * HORA).toISOString(),
     lida: false,
   });
+  // Só o histórico do aparelho: o que outros testes deixaram no servidor não entra na conta.
+  await pagina.context().route('**/rest/v1/mensagens_chat?*', (rota) =>
+    rota.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: [] }),
+  );
   try {
     // Aparelho que vem da versão anterior: mensagens só com o e-mail (Dexie 1 = IndexedDB 10).
     await pagina.goto('/icon.svg');

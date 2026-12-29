@@ -1,10 +1,13 @@
 import { supabase } from '../../shared/supabase';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
-// F9.1 — chat da mesa: canal único 'mesa-chat' com Realtime broadcast,
-// sem gravação no servidor (a tabela de mensagens fica vazia). As
+// F9.1 — chat da mesa: canal único 'mesa-chat' com Realtime broadcast. As
 // políticas rt_chat_* (migration 20261212100400) liberam leitura e
 // envio para todo usuário autorizado.
+//
+// F21.2 — o servidor guarda cada mensagem por 12 horas (mensagens_chat), só para
+// quem estava com o app fechado ou sem conexão buscá-la ao voltar. O histórico
+// continua no aparelho (historico.ts).
 //
 // F9.2 — o canal é compartilhado por todos os consumidores da página
 // (OuvinteChat global + AbaChat): abrir um segundo canal no mesmo
@@ -47,6 +50,42 @@ let canal: RealtimeChannel | null = null;
 let ouvintes = new Set<Ouvinte>();
 let pronto = false;
 
+// O realtime-js reabre a conexão caída, mas ao fazer isso cancela a volta dos
+// canais: o Chat ficaria desconectado até recarregar o app. Por isso o canal é
+// refeito aqui, só com a conexão já de pé (antes disso ele seria cancelado também).
+const ESPERAS_MS = [1000, 2000, 5000, 10_000];
+let tentativas = 0;
+let relogio: ReturnType<typeof setTimeout> | null = null;
+let trocando = false;
+
+function agendarVolta() {
+  if (relogio || ouvintes.size === 0) return;
+  const espera = ESPERAS_MS[Math.min(tentativas, ESPERAS_MS.length - 1)];
+  relogio = setTimeout(() => {
+    relogio = null;
+    void refazerCanal();
+  }, espera);
+}
+
+async function refazerCanal() {
+  const caido = canal;
+  if (caido) {
+    canal = null;
+    trocando = true;
+    // Esperar: a saída tira da lista qualquer canal com o mesmo nome.
+    await supabase.removeChannel(caido).catch(() => undefined);
+    trocando = false;
+  }
+  if (ouvintes.size === 0 || canal) return;
+  // Sem nenhum canal, a conexão foi fechada, e o novo a reabre.
+  if (supabase.realtime.isConnected() || supabase.getChannels().length === 0) {
+    tentativas += 1;
+    garantirCanal();
+  } else {
+    agendarVolta();
+  }
+}
+
 /**
  * Confere o que chegou pelo canal. Mensagem sem autor ou sem nome vem do app
  * antigo, que mandava o e-mail: fica de fora.
@@ -71,54 +110,73 @@ export function lerMensagemRecebida(bruto: unknown, agora = new Date()): Mensage
 }
 
 function garantirCanal() {
-  if (canal) return;
-  canal = supabase.channel(TOPICO_CHAT, {
+  if (canal || trocando) return;
+  const novo = supabase.channel(TOPICO_CHAT, {
     config: {
       private: true,
       broadcast: { self: true },
     },
   });
-  canal.on('broadcast', { event: EVENTO_MENSAGEM_CHAT }, (bruto) => {
+  canal = novo;
+  novo.on('broadcast', { event: EVENTO_MENSAGEM_CHAT }, (bruto) => {
     const mensagem = lerMensagemRecebida(bruto.payload);
     if (mensagem) {
       for (const ouvinte of ouvintes) ouvinte.aoReceber(mensagem);
     }
   });
-  canal.subscribe((estado) => {
+  novo.subscribe((estado) => {
+    // Um canal já trocado ainda avisa que fechou.
+    if (canal !== novo) return;
     if (estado === 'SUBSCRIBED') {
       pronto = true;
+      tentativas = 0;
       for (const ouvinte of ouvintes) ouvinte.aoPronto?.();
     } else if (estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT' || estado === 'CLOSED') {
       // Queda da conexão: a tela precisa saber para não parecer conectada.
       pronto = false;
       for (const ouvinte of ouvintes) ouvinte.aoCair?.();
+      agendarVolta();
     }
   });
 }
 
-// Envio pelo canal do módulo: não depende de a aba ter guardado a conexão.
-export async function enviarMensagemChat(quem: AutorChat, texto: string): Promise<MensagemChat> {
+const FALHA_NO_ENVIO = 'Mensagem não enviada. Confira a conexão e tente de novo.';
+
+/**
+ * Guarda a mensagem no servidor, que põe o nome de quem fala pelo login, e a manda
+ * a quem está com o app aberto.
+ */
+export async function enviarMensagemChat(texto: string): Promise<MensagemChat> {
   const conteudo = texto.trim();
   if (!conteudo) throw new Error('Escreva uma mensagem antes de enviar.');
   if (!canal || !pronto) throw new Error('Chat desconectado. Aguarde a reconexão e tente de novo.');
-  const mensagem: MensagemChat = {
-    id: crypto.randomUUID(),
-    autor: quem.autor,
-    nome: quem.nome,
-    morto: quem.morto,
-    texto: conteudo,
-    em: new Date().toISOString(),
-  };
-  const resultado = await canal.send({
-    type: 'broadcast',
-    event: EVENTO_MENSAGEM_CHAT,
-    payload: mensagem,
+  const { data, error } = await supabase.rpc('enviar_mensagem_chat', {
+    p_id: crypto.randomUUID(),
+    p_texto: conteudo,
   });
-  // `send` não lança erro: devolve 'ok', 'timed out' ou 'error'.
-  if (resultado !== 'ok') {
-    throw new Error('Mensagem não enviada: a conexão com o chat falhou.');
-  }
+  // P0001: recusa com explicação escrita na função.
+  if (error) throw new Error(error.code === 'P0001' ? error.message : FALHA_NO_ENVIO);
+  const mensagem = lerMensagemRecebida(data);
+  if (!mensagem) throw new Error(FALHA_NO_ENVIO);
+  // Já está guardada: se o canal cair agora, os outros a buscam ao reconectar.
+  await canal?.send({ type: 'broadcast', event: EVENTO_MENSAGEM_CHAT, payload: mensagem });
   return mensagem;
+}
+
+const MAXIMO_BUSCADO = 200;
+
+/** O que o servidor ainda guarda, da mais antiga à mais nova. */
+export async function buscarMensagensGuardadas(): Promise<MensagemChat[]> {
+  const { data, error } = await supabase
+    .from('mensagens_chat')
+    .select('id, autor, nome, morto, texto, em')
+    .order('em', { ascending: false })
+    .limit(MAXIMO_BUSCADO);
+  if (error) throw error;
+  return data
+    .map((linha) => lerMensagemRecebida(linha))
+    .filter((mensagem) => mensagem !== null)
+    .reverse();
 }
 
 // `broadcast.self` faz o remetente receber o próprio eco — sem isso a
@@ -137,11 +195,13 @@ export function conectarChat(
   return {
     desconectar() {
       ouvintes.delete(ouvinte);
-      if (ouvintes.size === 0 && canal) {
-        void supabase.removeChannel(canal);
-        canal = null;
-        pronto = false;
-      }
+      if (ouvintes.size > 0) return;
+      if (relogio) clearTimeout(relogio);
+      relogio = null;
+      tentativas = 0;
+      pronto = false;
+      if (canal) void supabase.removeChannel(canal);
+      canal = null;
     },
   };
 }

@@ -680,17 +680,19 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 - Avisos automáticos (transferência de item e afinidade) não vão para o chat. Eles seguem os canais privados das seções 5.4 e 6.4.
 
 ### 9.2 Armazenamento
-- As mensagens **não são gravadas no servidor**. Elas são retransmitidas em tempo real.
+- As mensagens são retransmitidas em tempo real. O servidor é só passagem: guarda cada uma por **12 horas**, para quem estava com o app fechado ou sem conexão, e depois a apaga.
+- Ao abrir, ao reconectar e ao voltar para a tela, o app busca no servidor o que o aparelho ainda não tem.
+- Só quem é da mesa lê as mensagens guardadas. O nome de quem fala é posto pelo servidor, pelo login; o e-mail não é guardado com elas.
 - Cada aparelho guarda o próprio histórico no navegador (IndexedDB).
 - Cada mensagem é apagada do aparelho 2 dias depois de enviada.
-- Quem estiver offline quando a mensagem é enviada não a recebe depois. Isso deve constar no manual.
+- Quem ficar mais de 12 horas sem abrir o app perde o que foi enviado antes disso. Isso deve constar no manual.
 
 ### 9.3 Notificações
 - **Com o app aberto:** contador de mensagens não lidas e aviso visual ou sonoro. Em outra aba, um aviso na tela mostra o nome e o começo da mensagem; tocar nele abre o Chat.
 - **Com o app fechado ou em segundo plano:** notificação push pelo navegador (Chrome, Edge ou Firefox, no computador ou no Android).
   - No iPhone, a notificação só chega com o app na Tela de Início (iOS 16.4 ou mais novo).
   - O conteúdo da mensagem não vai na notificação por padrão. A notificação diz só quem enviou: "Nova mensagem de *Nome*" ou "Nova mensagem do Mestre".
-  - O envio é feito por uma função do servidor (ver seção 12), chamada pelo cliente de quem enviou a mensagem. A mensagem em si continua não sendo gravada.
+  - O envio é feito por uma função do servidor (ver seção 12), chamada pelo cliente de quem enviou a mensagem. Ela não recebe o texto.
 - **Preferência:** em Sistema, cada usuário liga as notificações em cada aparelho e escolhe os assuntos: Sessão marcada, Lembrete da sessão e Novo familiar (jogadores) e Chat.
 - Quem envia a mensagem não recebe notificação da própria mensagem.
 
@@ -703,7 +705,7 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 - **Mestre:** exporta tudo, inclusive as versões salvas de todas as fichas.
 - **Jogador:** exporta a própria ficha, os itens, as relações, as anotações, as imagens dessas fichas e itens, os conhecimentos, as versões salvas da própria ficha e o que foi liberado para ele, com as imagens dos nós liberados.
 - O backup inclui todas as imagens que o usuário pode ver, inclusive a pixel art, porque as imagens também fazem parte da lore.
-- O backup não inclui o histórico do chat (não é gravado) nem dados de login.
+- O backup não inclui o histórico do chat (o servidor só o guarda por 12 horas) nem dados de login.
 - A importação fica para depois do MVP (ver seção 14).
 
 ## 11. Manuais de uso (entregáveis do MVP)
@@ -787,7 +789,7 @@ O navegador conversa diretamente com o Supabase. Não existe servidor de aplica�
 | Apagar imagem da biblioteca | Função SQL restrita ao mestre. O app avisa antes se a imagem estiver em uso |
 | Chat em tempo real | Realtime, em canal único com autorização para os membros da mesa |
 | Avisos de afinidade e de transferência | Realtime, em canais privados (mestre e envolvidos), sem gravação |
-| Notificação push do chat | Edge Function que envia o aviso sem gravar a mensagem |
+| Notificação push do chat | Edge Function que envia o aviso, sem o texto da mensagem |
 | Lembrete da sessão | Agendador do banco, a cada 15 minutos, que chama uma Edge Function. Cada lembrete sai uma vez só |
 
 ### 12.4 Modelo de dados (principais tabelas)
@@ -827,6 +829,7 @@ Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porq
 - **pdfs_sistema:** nome, caminho no Storage (pasta própria, fora da biblioteca de pixel art), tamanho (até 15 MB), ordem.
 - **pendencias_mestre:** pendências que esperam a decisão do mestre. Hoje, só a dos itens de PC arquivado: personagem, decisão tomada (retirar ou deixar), data de criação e de resolução. Fica aberta até o mestre decidir.
 - **fichas_versoes:** id, personagem, data, nome opcional, conteúdo da ficha em JSON (atributos, recursos, bônus, maestrias, perícias, caminhos, cabeçalho, seções, entradas e anotações, somente texto). Máximo de 5 por ficha.
+- **mensagens_chat:** id, autor (id do personagem ou "mestre"), nome, morto, texto (até 500 letras) e quando foi enviada. Apagada depois de 12 horas. O app só lê; escrever passa pela função `enviar_mensagem_chat`.
 - **inscricoes_push:** usuário e dados de inscrição do navegador.
 
 Imagens nunca são guardadas como URL. A tabela `midias` guarda o caminho interno, e os textos guardam apenas uma referência à mídia (ver seção 12.8).
@@ -996,7 +999,7 @@ Itens anotados para versões futuras:
 - Visualização em grafo das conexões entre lore, PCs, NPCs e itens, além dos links em texto e da lista "Referenciado por".
 - Importar imagens do Google Drive (com o seletor do Google, sem links públicos).
 - Importação de backup, para migrar de banco ou infraestrutura.
-- Histórico de chat no servidor.
+- Histórico de chat no servidor além das 12 horas de passagem (9.2).
 - Conversas privadas no chat.
 - Silenciar chat por período e menções (@nome).
 - Notificações de outros eventos: lore liberada, item recebido, ficha alterada.
@@ -1204,6 +1207,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 124. **Fichas que já existiam:** conversão única das bases, com backup antes. O HP não muda, salvo onde o ciclo anterior contava duas vezes; a Estamina passa a ser a do Códice para todos.
 125. **Fora das contas do app:** o bônus de sacrifício de maestria.
 126. **Facções (mestre, 29/12/2026):** aparecem sozinhas conforme o conteúdo é liberado, e o mestre pode deixar uma ligação secreta. O campo Solar ou Lunar da ficha passa a se chamar "Ascensão".
+127. **Mensagem do chat com o app fechado (dono, 29/12/2026):** o servidor guarda cada mensagem por 12 horas, só para entregá-la a quem estava fora. O histórico de 2 dias continua no aparelho (9.2).
 
 ### 16.2 Pontos a confirmar
 
