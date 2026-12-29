@@ -166,10 +166,19 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
     </button>
   );
 
-  if (isDesktop) {
-    return (
-      <div className={`shell shell--desktop${sidebarAberta ? '' : ' shell--menu-fechado'}${classeChat}`}>
-        {ceu}
+  const desenho = isDesktop
+    ? `shell--desktop${sidebarAberta ? '' : ' shell--menu-fechado'}`
+    : isTablet
+      ? 'shell--tablet'
+      : 'shell--mobile';
+
+  // Um só retorno para os três desenhos: o <main> fica sempre na mesma posição da árvore.
+  // Em outra posição, o React montaria a aba de novo ao girar o aparelho ou redimensionar
+  // a janela, e o que estava sendo digitado se perderia.
+  return (
+    <div className={`shell ${desenho}${classeChat}`}>
+      {ceu}
+      {isDesktop && (
         <aside className="shell__sidebar" aria-label="Navegação principal">
           <div className="shell__marca" aria-hidden="true">
             <img src="/icon.svg" alt="" width={40} height={40} />
@@ -191,15 +200,8 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
             <span className="icone-toggle" aria-hidden="true">{ICONE_TOGGLE}</span>
           </button>
         </aside>
-        {principal}
-      </div>
-    );
-  }
-
-  if (isTablet) {
-    return (
-      <div className={`shell shell--tablet${classeChat}`}>
-        {ceu}
+      )}
+      {isTablet && (
         <aside className="shell__rail" aria-label="Navegação principal">
           <nav className="shell__nav" aria-label="Destinos principais">
             {destinosPrincipais.map((destino) => renderItem(destino, destinoAtual === destino))}
@@ -235,62 +237,56 @@ export function Shell({ papel, destinoAtual, onNavegar, children }: Props) {
             )}
           </div>
         </aside>
-        {principal}
-      </div>
-    );
-  }
-
-  // Mobile
-  return (
-    <div className={`shell shell--mobile${classeChat}`}>
-      {ceu}
+      )}
       {principal}
-      <nav className="shell__barra-inferior" aria-label="Navegação principal">
-        {destinosPrincipais.map((destino) => (
-          <button
-            key={destino}
-            type="button"
-            className={`shell__barra-item ${destinoAtual === destino ? 'shell__barra-item--ativo' : ''}`}
-            onClick={() => handleNavegar(destino)}
-            aria-current={destinoAtual === destino ? 'page' : undefined}
-            aria-label={ROTULOS[destino]}
-          >
-            <span className="shell__icone" aria-hidden="true">{getIcone(destino, destinoAtual === destino)}</span>
-            <span className="shell__rotulo">{ROTULOS[destino]}</span>
-            {destino === 'chat' && seloChat}
-          </button>
-        ))}
-        <div className="shell__mais-wrapper">
-          <button
-            type="button"
-            className={`shell__mais-trigger ${mostraMais ? 'shell__mais-trigger--ativo' : ''}`}
-            onClick={handleToggleMais}
-            aria-label="Mais opções"
-            aria-expanded={mostraMais}
-            aria-haspopup="true"
-          >
-            <span className="shell__icone" aria-hidden="true"><IconePixel nome="mais" familia={mostraMais || maisAtivo ? 'sol' : 'lua'} tamanho={24} /></span>
-            <span className="shell__rotulo">Mais</span>
-          </button>
-          {mostraMais && (
-            <div className="shell__mais-painel shell__mais-painel--mobile" role="menu" aria-label="Opções adicionais">
-              {destinosMais.map((destino) => (
-                <button
-                  key={destino}
-                  type="button"
-                  className={`shell__mais-item ${destinoAtual === destino ? 'shell__mais-item--ativo' : ''}`}
-                  onClick={() => handleNavegar(destino)}
-                  role="menuitem"
-                  aria-current={destinoAtual === destino ? 'page' : undefined}
-                >
-                  <span className="shell__icone" aria-hidden="true">{getIcone(destino, destinoAtual === destino)}</span>
-                  <span>{ROTULOS[destino]}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </nav>
+      {!isDesktop && !isTablet && (
+        <nav className="shell__barra-inferior" aria-label="Navegação principal">
+          {destinosPrincipais.map((destino) => (
+            <button
+              key={destino}
+              type="button"
+              className={`shell__barra-item ${destinoAtual === destino ? 'shell__barra-item--ativo' : ''}`}
+              onClick={() => handleNavegar(destino)}
+              aria-current={destinoAtual === destino ? 'page' : undefined}
+              aria-label={ROTULOS[destino]}
+            >
+              <span className="shell__icone" aria-hidden="true">{getIcone(destino, destinoAtual === destino)}</span>
+              <span className="shell__rotulo">{ROTULOS[destino]}</span>
+              {destino === 'chat' && seloChat}
+            </button>
+          ))}
+          <div className="shell__mais-wrapper">
+            <button
+              type="button"
+              className={`shell__mais-trigger ${mostraMais ? 'shell__mais-trigger--ativo' : ''}`}
+              onClick={handleToggleMais}
+              aria-label="Mais opções"
+              aria-expanded={mostraMais}
+              aria-haspopup="true"
+            >
+              <span className="shell__icone" aria-hidden="true"><IconePixel nome="mais" familia={mostraMais || maisAtivo ? 'sol' : 'lua'} tamanho={24} /></span>
+              <span className="shell__rotulo">Mais</span>
+            </button>
+            {mostraMais && (
+              <div className="shell__mais-painel shell__mais-painel--mobile" role="menu" aria-label="Opções adicionais">
+                {destinosMais.map((destino) => (
+                  <button
+                    key={destino}
+                    type="button"
+                    className={`shell__mais-item ${destinoAtual === destino ? 'shell__mais-item--ativo' : ''}`}
+                    onClick={() => handleNavegar(destino)}
+                    role="menuitem"
+                    aria-current={destinoAtual === destino ? 'page' : undefined}
+                  >
+                    <span className="shell__icone" aria-hidden="true">{getIcone(destino, destinoAtual === destino)}</span>
+                    <span>{ROTULOS[destino]}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }
