@@ -426,10 +426,10 @@ export function montarVisaoCalculo(entrada: {
     };
   });
 
-  // Na classe Física o excedente conta só INT + VON; na Mágica, o PM inteiro,
-  // com equipamento e bônus manuais (Códice, capítulo 6).
+  // Na classe Física o excedente conta INT + VON, ou o piso de 300 (mestre,
+  // 29/12/2026); na Mágica, o PM inteiro, com equipamento e bônus manuais.
   const linhaPm = linhas.find((l) => l.campo === 'pm')!;
-  const pmDoExcedente = classeTipo === 'magico' ? (linhaPm.calculado ?? 0) + linhaPm.bonus : recursos.pm.atributos;
+  const pmDoExcedente = classeTipo === 'magico' ? (linhaPm.calculado ?? 0) + linhaPm.bonus : recursos.pmMaximo;
   const excedente = excedentePm(pmDoExcedente, teto);
 
   return {

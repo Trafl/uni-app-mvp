@@ -21,6 +21,7 @@ vi.mock('./regras/tabelas', async (importOriginal) => {
 });
 
 // Guardados em décimos: a tela mostra 0,5% onde a tabela tem 5.
+const EM_CENTESIMOS = new Set(['CARGA_POR_PONTO']);
 const EM_DECIMOS = new Set(['VELOCIDADE_POR_100', 'REDUCAO_POR_100', 'TETO_REDUCAO']);
 
 function numerosDe(valor: unknown, caminho: string): { caminho: string; valor: number }[] {
@@ -41,8 +42,10 @@ describe('números da cola', () => {
   });
 
   it.each(numeros)('$caminho aparece na cola', ({ caminho, valor }) => {
-    const mostrado = EM_DECIMOS.has(caminho.split('.')[0]) ? valor / 10 : valor;
-    const escrito = mostrado.toLocaleString('pt-BR').replace('.', '\\.');
+    const tabela = caminho.split('.')[0];
+    const casas = EM_CENTESIMOS.has(tabela) ? 2 : 0;
+    const mostrado = casas ? valor / 100 : EM_DECIMOS.has(tabela) ? valor / 10 : valor;
+    const escrito = mostrado.toLocaleString('pt-BR', { minimumFractionDigits: casas }).replace('.', '\\.');
     expect(texto).toMatch(new RegExp(`(?<![\\d.,])${escrito}(?![\\d]|[.,]\\d)`));
   });
 });

@@ -71,7 +71,7 @@ describe('montarVisaoCalculo', () => {
     expect(linha('hp')).toMatchObject({ calculado: 60700, bonus: 0, total: 60700 });
     expect(linha('estamina')).toMatchObject({ calculado: 5340, bonus: 0, total: 5340 });
     expect(linha('pm')).toMatchObject({ calculado: 305, bonus: 0, total: 305 });
-    expect(linha('carga')).toMatchObject({ calculado: 300, total: 300 });
+    expect(linha('carga')).toMatchObject({ calculado: 326, total: 326 });
     expect(linha('velocidade')).toMatchObject({ calculado: 240, total: 240 });
     expect(linha('reducao_fisica')).toMatchObject({ calculado: 25, total: 25 });
     expect(linha('reducao_magica')).toMatchObject({ calculado: 5, total: 5 });
@@ -107,7 +107,7 @@ describe('montarVisaoCalculo', () => {
     expect(reducoes('magico')).toEqual([[925, null], [400, 400]]);
   });
 
-  it('o PM para no teto; na Física, o excedente conta só INT + VON', () => {
+  it('o PM para no teto; na Física, o bônus manual não entra no excedente', () => {
     const v = montarVisaoCalculo({
       sistema: { ...sistemaTrafal, nivel_energetico: 1, categoria_energia: 'C' }, // teto 300
       atributos: trafal,
@@ -118,7 +118,7 @@ describe('montarVisaoCalculo', () => {
     expect(v.energia).toEqual({ teto: 300, excedente: 5, bonus: 0 });
   });
 
-  it('o piso de 300 da classe Física não gera excedente', () => {
+  it('o que o piso de 300 da classe Física passa do teto também vira bônus', () => {
     const v = montarVisaoCalculo({
       sistema: { ...sistemaTrafal, nivel_energetico: 0, categoria_energia: 'D' }, // teto 100
       atributos: trafal.map((a) => (a.codigo === 'INT' || a.codigo === 'VON' ? { ...a, valor: 40 } : a)),
@@ -126,7 +126,7 @@ describe('montarVisaoCalculo', () => {
       maestrias: [],
     });
     expect(v.linhas.find((l) => l.campo === 'pm')).toMatchObject({ calculado: 300, total: 100 });
-    expect(v.energia).toEqual({ teto: 100, excedente: 0, bonus: 0 });
+    expect(v.energia).toEqual({ teto: 100, excedente: 200, bonus: 40 });
   });
 
   it('na Mágica, o excedente conta o PM inteiro, com os bônus', () => {

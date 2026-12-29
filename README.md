@@ -135,8 +135,9 @@ não salva: use o botão de salvar da tela.
   familiar, se o mestre ligou a divisão de status.
 
 O app calcula tudo pelo Códice. A Vida e o PM sobem por nível; a Estamina, só
-com CON e resets. Carga, velocidade e reduções contam centenas fechadas: 99
-pontos não dão nada, 100 dão o primeiro degrau. O PM para no teto do nível
+com CON e resets. A carga é de 0,75 kg por ponto de FOR. Velocidade
+e reduções contam centenas fechadas: 99 pontos não dão nada, 100 dão o
+primeiro degrau. O PM para no teto do nível
 energético e da categoria, e o que passa vira **excedente**, com um bônus na
 ação de energia.
 
@@ -523,8 +524,8 @@ efeitos** abre o editor: atributo do dano, alvo (atributo, passivo ou
 dano), tipo (**Fixo** ou **% da base**) e valor. Se o item tiver texto
 no **Bônus**, o editor mostra o que conseguiu ler dele ("+300 CON, +10%
 de HP") com um botão **Adicionar** para cada efeito; confirme um a um.
-O que não foi lido ("+25%" sem alvo, "+3 defesa") fica listado para você
-cadastrar à mão. O texto do bônus nunca é apagado. Os efeitos vão junto
+O que não foi lido ("+25%" sem alvo) fica listado para você cadastrar à mão.
+"Defesa" vira dois efeitos: redução física e redução mágica. O texto do bônus nunca é apagado. Os efeitos vão junto
 no backup e na importação por JSON e seguem a permissão do item
 (liberação de NPC e de PC incluída).
 

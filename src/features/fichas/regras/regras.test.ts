@@ -49,7 +49,7 @@ describe('calcularPassivos (ficha da Trafal)', () => {
 
   it('reproduz todos os números da ficha', () => {
     expect(p.poderTotal).toBe(2924);
-    expect(p.carga).toBe(300);
+    expect(p.carga).toBe(326);
     expect(p.velocidade).toBe(240);
     expect(p.reducaoFisica).toBe(25);
     expect(p.reducaoMagica).toBe(5);
@@ -68,9 +68,9 @@ describe('calcularPassivos (ficha da Trafal)', () => {
 });
 
 describe('calcularPassivos (casos extras)', () => {
-  it('99 pontos de FOR não dão carga e 100 dão 75 kg', () => {
+  it('a carga conta ponto a ponto: 0,75 kg por ponto de FOR, meio para cima', () => {
     const carga = (valor: number) => calcularPassivos({ atributos: [{ codigo: 'FOR', valor, dado: '' }] }).carga;
-    expect([carga(99), carga(100), carga(-300)]).toEqual([0, 75, 0]);
+    expect([10, 83, 99, 100, 582, -300].map(carga)).toEqual([8, 62, 74, 75, 437, 0]);
   });
 
   it('a redução mágica tira a média antes de contar as centenas', () => {
@@ -85,7 +85,7 @@ describe('calcularPassivos (casos extras)', () => {
       trafal.map((a) => (a.codigo === codigo ? { ...a, pontosOverride: pontos } : a));
     const maestriasTodas = CODIGOS_TODOS.map((c) => ({ atributo: c }));
 
-    expect(calcularPassivos({ atributos: comOverride('FOR', 652), maestrias: maestriasTodas }).carga).toBe(450);
+    expect(calcularPassivos({ atributos: comOverride('FOR', 652), maestrias: maestriasTodas }).carga).toBe(489);
     expect(calcularPassivos({ atributos: comOverride('CON', 715), maestrias: maestriasTodas }).reducaoFisica).toBe(35); // 3,5%
     expect(calcularPassivos({ atributos: comOverride('CON', 795), maestrias: maestriasTodas }).reducaoFisica).toBe(35); // 795 ainda são 7 centenas
     expect(calcularPassivos({ atributos: comOverride('AGI', 814), maestrias: maestriasTodas }).velocidade).toBe(320); // 32 m/s
@@ -102,7 +102,7 @@ describe('calcularPassivos (casos extras)', () => {
     const agi = p.porAtributo.find((a) => a.codigo === 'AGI');
     expect(agi).toMatchObject({ multiplicador: null, bonusEfetivo: null });
     expect(p.acoesPorTurno).toBeNull();
-    expect(p.carga).toBe(300); // não depende de dado
+    expect(p.carga).toBe(326); // não depende de dado
   });
 
   it('reconhece dado em minúsculas e textos inválidos viram vazio', () => {
@@ -145,7 +145,7 @@ describe('calcularRecursos (Trafal e Luca, bases do Códice)', () => {
     });
     expect([r.hpMaximo, r.estaminaMaxima, r.pmMaximo]).toEqual([21650, 2952, 2209]);
     const p = calcularPassivos({ atributos: luca });
-    expect([p.carga, p.velocidade, p.reducaoFisica, p.reducaoMagica]).toEqual([0, 200, 10, 25]);
+    expect([p.carga, p.velocidade, p.reducaoFisica, p.reducaoMagica]).toEqual([62, 200, 10, 25]);
   });
 });
 

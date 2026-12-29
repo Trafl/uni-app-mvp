@@ -100,16 +100,13 @@ npx supabase@3.8.0 db dump --remote --data-only --use-copy -f "$HOME\backup-unip
 - **Voltar atrás:** não se aplica, só lê.
 
 ### Passo 4. O antes e o depois das fichas, para o mestre
-- **Quem:** Claude, com seu ok, a partir do ZIP do passo 3. O mestre confere.
-
-```powershell
-npx vite-node scripts/relatorio-codice.ts "$HOME\backup-unipolaris\backup.zip" "$HOME\backup-unipolaris\relatorio.md" Thorne
-```
-
-- **Decidir aqui:** a Vida base do **Icarus** (32.000) já traz o ciclo anterior? Se sim, tire os dois traços da linha dele em `supabase/conversoes/f17_9_bases_codice.sql` e use `Thorne,Icarus` no comando.
-- **Conferir:** o mestre aprova os números. A Vida de quem tem reset não pode mudar, fora Thorne e Icarus, que caem para o valor certo. A Estamina muda em toda ficha.
-- A conversão exige **uma ficha só** com nome começado por "Thorne". Com nenhuma ou duas, ela para sem gravar nada.
-- **Voltar atrás:** não se aplica, só lê o arquivo.
+- **Quem:** Claude gera, só lendo o banco real. O mestre confere e responde.
+- **Trava (dono, 28/12/2026):** nada vai para a `main` antes de o mestre aprovar.
+- **Situação:** o mestre respondeu em 29/12/2026 (`fichas-revisao-respondida.pdf`, fora do repositório), e esse documento é a fonte da verdade. A conversão traz as respostas na lista `ajustes`: Icarus, Daberu, Black, a energia de Trafal, Black e Lykaon, o PM do Salazar, e a Vida e a Estamina mantidas dos vilões, com um "Bônus de vilão" do que falta. A defesa da Armadura negra vira efeito nas duas reduções.
+- **Falta:** o mestre marcar "Aprovo os valores de depois". As caixas do documento vieram vazias.
+- **Até o dia:** a conversão usa a **Vida atual gravada** de Salazar, Glacies, Varg e Lykaon, e a **Estamina atual** dos mesmos, menos o Varg. Se um deles gastar algo antes disso, encha de novo primeiro. E não cadastre à mão os efeitos da Armadura negra: a conversão para, para não somar duas vezes.
+- **Se alguma ficha mudar até o dia,** gere o comparativo de novo antes do passo 6.
+- **Voltar atrás:** não se aplica, só lê.
 
 ### Passo 5. Conferir o que já está no banco real
 - **Quem:** Claude, com seu ok, ou você. Só leitura.
@@ -233,16 +230,22 @@ select name from vault.secrets where name = 'chave_do_lembrete';
 
 ### Passo 10. Converter as fichas pelo Códice, logo em seguida
 - **Quem:** você, no SQL Editor.
-- **Faça:** cole o arquivo `supabase/conversoes/f17_9_bases_codice.sql` inteiro, já com a decisão do Icarus, e rode.
+- **Faça:** cole o arquivo `supabase/conversoes/f17_9_bases_codice.sql` inteiro, já com as respostas do mestre, e rode.
 - **Por que sem intervalo:** com o app novo e sem a conversão, a Vida de quem tem reset aparece menor (a da Trafal cairia de 60.700 para 30.900). **Ninguém usa "Registrar reset" antes disto.**
-- **Conferir:** a tabela final bate com o relatório do passo 4. Rodar de novo devolve zero linhas.
-- **Voltar atrás:** o bloco abaixo, ensaiado, devolve as bases, o bônus do Thorne e as versões guardadas. Só serve logo depois da conversão, porque apaga mudanças de base feitas desde então. **Se voltar o app antigo, rode também isto:** ele soma os ciclos anteriores por conta própria, e a Vida sairia dobrada.
+- **Conferir:** a tabela final bate com o relatório do passo 4, também nas colunas `bonus_de_vida` e `bonus_de_estamina`. Rodar de novo devolve zero linhas.
+- **Voltar atrás:** o bloco abaixo, ensaiado, devolve as bases, a energia, os bônus, os efeitos da armadura e as versões guardadas. Só serve logo depois da conversão, porque apaga mudanças de base feitas desde então. **Se voltar o app antigo, rode também isto:** ele soma os ciclos anteriores por conta própria, e a Vida sairia dobrada.
 
 ```sql
 begin;
 update ficha_sistema s
-  set hp_base = c.hp_base, estamina_base = c.estamina_base, bases_codice = false
+  set hp_base = c.hp_base, estamina_base = c.estamina_base, pm_base = c.pm_base, bases_codice = false,
+      nivel_energetico = c.nivel_energetico, categoria_energia = c.categoria_energia
   from copia_f17_9.ficha_sistema c where c.personagem_id = s.personagem_id;
+delete from bonus_ficha b where nota = 'Bônus de vilão'
+  and not exists (select 1 from copia_f17_9.bonus_ficha c where c.id = b.id);
+delete from efeitos_item e using itens i join personagens p on p.id = i.personagem_id
+  where i.id = e.item_id and p.nome ilike 'Black%' and i.nome ilike 'Armadura negra%'
+    and e.alvo in ('reducao_fisica', 'reducao_magica') and e.tipo = 'fixo' and e.valor = 15;
 insert into bonus_ficha (id, personagem_id, campo, valor, nota, ordem, criado_em)
   select c.id, c.personagem_id, c.campo, c.valor, c.nota, c.ordem, c.criado_em
   from copia_f17_9.bonus_ficha c join personagens p on p.id = c.personagem_id

@@ -3,18 +3,18 @@
 // o arquivo: não acessa o banco. O resultado tem dado real: grave fora do
 // repositório.
 //
-//   npx vite-node scripts/relatorio-codice.ts <backup.zip> <saida.md> [Thorne,Icarus]
+//   npx vite-node scripts/relatorio-codice.ts <backup.zip> <saida.md>
 //
-// O último argumento é a lista de fichas cuja HP base já traz os ciclos
-// anteriores: a mesma de supabase/conversoes/f17_9_bases_codice.sql.
+// Os ajustes por ficha são os de supabase/conversoes/f17_9_bases_codice.sql
+// (AJUSTES, em relatorioCodice.ts).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { strFromU8, unzipSync } from 'fflate';
 import { relatorioCodice, type TabelasRelatorio } from './relatorioCodice';
 
 const inicio = process.argv.findIndex((a) => /relatorio-codice(\.ts)?$/.test(a));
-const [entrada, saida, prontas = 'Thorne'] = process.argv.slice(Math.max(inicio + 1, 2)).filter((a) => a !== '--');
+const [entrada, saida] = process.argv.slice(Math.max(inicio + 1, 2)).filter((a) => a !== '--');
 if (!entrada || !saida) {
-  console.error('Uso: npx vite-node scripts/relatorio-codice.ts <backup.zip> <saida.md> [Thorne,Icarus]');
+  console.error('Uso: npx vite-node scripts/relatorio-codice.ts <backup.zip> <saida.md>');
   process.exit(1);
 }
 
@@ -29,7 +29,7 @@ if (entrada.toLowerCase().endsWith('.zip')) {
 if (!texto) throw new Error('Não achei o JSON das fichas neste backup.');
 
 const backup = JSON.parse(texto) as { dados: TabelasRelatorio };
-const { markdown, fichas } = relatorioCodice(backup.dados, prontas.split(',').map((n) => n.trim()).filter(Boolean));
+const { markdown, fichas } = relatorioCodice(backup.dados);
 writeFileSync(saida, markdown, 'utf8');
 console.log(`${fichas} fichas em ${saida}`);
 process.exit(0);

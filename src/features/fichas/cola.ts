@@ -1,4 +1,4 @@
-import { formatarInteiro, formatarMultiplicador, formatarPassivo, type VisaoCalculo } from './calculo';
+import { formatarDecimal, formatarInteiro, formatarMultiplicador, formatarPassivo, type VisaoCalculo } from './calculo';
 import type { FichaSistema } from './calculo';
 import { fraseDivisao, formatarPorcento } from './divisaoVinculo';
 import { FAIXAS_AMEACA, FATOR_EXTREMO_PADRAO, LIMITES_AMEACA } from './faixaAmeaca';
@@ -19,7 +19,7 @@ import {
   BASES_FICHA_NOVA,
   BONUS_EFETIVO,
   BONUS_SORTE_MAX,
-  CARGA_POR_100,
+  CARGA_POR_PONTO,
   CATEGORIAS_ENERGIA,
   CENTENA,
   CODIGOS_ATRIBUTO,
@@ -275,9 +275,9 @@ function contas(ficha: FichaCola) {
       `Nível ${n(sistema.nivel_energetico)}, categoria ${sistema.categoria_energia}: teto de ${n(energia.teto)}`,
       energia.excedente > 0
         ? `Passam ${n(energia.excedente)}, ${n(Math.floor((energia.excedente * 100) / energia.teto))}% do teto: +${n(energia.bonus)}% na ação de energia`
-        : `${magico ? 'O PM' : 'INT + VON'} não passa do teto: sem excedente`,
+        : `${magico ? 'O PM' : recursosBase.pm.noPiso ? 'O mínimo da classe' : 'INT + VON'} não passa do teto: sem excedente`,
     ].map(texto),
-    carga: [fechar(visao, 'carga', `${n(CARGA_POR_100)} kg × ${n(centenas(base('FOR')))} (${ponto('FOR')})`)],
+    carga: [fechar(visao, 'carga', `${formatarDecimal(CARGA_POR_PONTO / 100, 2)} kg × ${n(Math.max(0, base('FOR')))} de FOR`)],
     velocidade: [
       fechar(visao, 'velocidade', `${decimo(VELOCIDADE_POR_100)} m/s × ${n(centenas(base('AGI')))} (${ponto('AGI')})`),
     ],
@@ -357,7 +357,7 @@ export function montarCola(ficha: FichaCola | null): SecaoCola[] {
       regras: [
         regra(
           'Estamina máxima',
-          `Estamina base + ${n(ESTAMINA_POR_CON)} por ponto de CON + ${n(ESTAMINA_POR_RESET)} por reset. Não sobe por nível.`,
+          `Estamina base + ${n(ESTAMINA_POR_CON)} × os pontos de CON + ${n(ESTAMINA_POR_RESET)} por reset. Não sobe por nível.`,
           c?.estamina,
         ),
       ],
@@ -373,7 +373,7 @@ export function montarCola(ficha: FichaCola | null): SecaoCola[] {
         ),
         regra(
           'Teto e excedente',
-          `O teto sai do nível energético e da categoria, na tabela abaixo. O que passa dele vira bônus na ação de energia: +${n(EXCEDENTE_BONUS_POR_DEGRAU)}% a cada ${n(EXCEDENTE_DEGRAU_PERCENTUAL)}% do teto, até +${n(EXCEDENTE_BONUS_MAX)}%. Na classe Física só conta INT + VON; na Mágica, o PM inteiro.`,
+          `O teto sai do nível energético e da categoria, na tabela abaixo. O que passa dele vira bônus na ação de energia: +${n(EXCEDENTE_BONUS_POR_DEGRAU)}% a cada ${n(EXCEDENTE_DEGRAU_PERCENTUAL)}% do teto, até +${n(EXCEDENTE_BONUS_MAX)}%. Na classe Física conta INT + VON ou o piso de ${n(PISO_PM_FISICO)}, o que for maior; na Mágica, o PM inteiro.`,
           c?.teto,
         ),
       ],
@@ -382,7 +382,7 @@ export function montarCola(ficha: FichaCola | null): SecaoCola[] {
       id: 'passivos',
       titulo: 'Passivos',
       regras: [
-        regra('Carga', `${n(CARGA_POR_100)} kg ${fechados} de FOR.`, c?.carga),
+        regra('Carga', `${formatarDecimal(CARGA_POR_PONTO / 100, 2)} kg por ponto de FOR, arredondado para o kg mais próximo.`, c?.carga),
         regra('Velocidade', `${decimo(VELOCIDADE_POR_100)} m/s ${fechados} de AGI.`, c?.velocidade),
         regra(
           'Redução física',

@@ -5,7 +5,7 @@
 
 **Mudanças da v1.40 (contas pelo Códice, F17.9):** só as contas da ficha mudam. Acesso, visibilidade e abas continuam como na v1.39.
 
-- Estamina, PM, carga, velocidade e reduções de dano seguem o Códice de 26/12/2026 (5.11). Os passivos contam só centenas fechadas.
+- Estamina, PM, carga, velocidade e reduções de dano seguem o Códice de 26/12/2026 (5.11). Os passivos, menos a carga, contam só centenas fechadas.
 - Os níveis dos ciclos anteriores passam a ficar na HP base e na base de PM. Entra o botão "Registrar reset" (5.11).
 - O teto e o excedente de PM são calculados (5.12). Custos de Estamina novos na cola de mesa (5.13).
 - A CON de equipamento só conta para HP e Estamina se o efeito estiver marcado (6.10).
@@ -323,7 +323,7 @@ Regras do Códice (versão de 26/12/2026), capítulos 1, 4, 5, 6 e 7. O app calc
 | Campo | Regra |
 |---|---|
 | Poder total | Soma dos oito atributos |
-| Carga (FOR) | +75 kg a cada 100 pontos fechados |
+| Carga (FOR) | 0,75 kg por ponto de FOR, arredondado para o kg mais próximo |
 | Velocidade (AGI) | +4 m/s a cada 100 pontos fechados |
 | Redução de dano físico (CON) | +0,5% a cada 100 pontos fechados. Teto de 60% na classe Física |
 | Redução de dano mágico (INT e VON) | +0,5% a cada 100 pontos fechados da média dos dois. Teto de 40% na classe Mágica |
@@ -333,10 +333,11 @@ Regras do Códice (versão de 26/12/2026), capítulos 1, 4, 5, 6 e 7. O app calc
 | Bônus efetivo | D4 +1. D6, D8 e D10 +2. D12 +3. D20 +4. D100 +20. Só vale com maestria no atributo |
 | Multiplicador | D4 ×130. D6 ×200. D8 ×260. D10 ×330. D12 ×390. D20 ×650. D100 ×1.300 |
 | HP máximo | HP base + HP por nível acima do 1º (Físico 200, Mágico 75) + 500 a cada 100 pontos fechados de CON + 1.000 por reset |
-| Estamina máxima | Estamina base + 8 por ponto de CON + 500 por reset. Não sobe por nível |
+| Estamina máxima | Estamina base + 8 × os pontos de CON + 500 por reset. Não sobe por nível |
 | PM máximo | Classe Física: o maior entre INT + VON e 300. Classe Mágica: base de PM + INT + VON + 4 por nível acima do 1º. Nas duas, limitado ao teto de PM (5.12) |
 
-- **Centenas fechadas:** os benefícios contam só a cada 100 pontos completos. 99 pontos não dão nada; 435 de FOR dão 4 centenas, 300 kg. As ações rápidas contam a cada 200. Na redução mágica, o app tira a média de INT e VON e só então conta as centenas. Atributo negativo conta como zero nestas contas e na Estamina.
+- **Centenas fechadas:** os benefícios contam só a cada 100 pontos completos. 99 pontos não dão nada; 435 de CON dão 4 centenas, 2% de redução física. A carga conta ponto a ponto. As ações rápidas contam a cada 200. Na redução mágica, o app tira a média de INT e VON e só então conta as centenas. Atributo negativo conta como zero nestas contas e na Estamina.
+- **Defesa:** Toda defesa é redução direta de dano e entra na redução física e na mágica.
 - **Tetos das reduções:** valem para o total (calculado, efeitos de equipamento e bônus manuais). A redução mágica da classe Física e a redução física da classe Mágica não têm teto próprio. O teto geral de 80% do Códice é dos bônus percentuais sobre atributos e habilidades, e o app não o aplica.
 - **Ciclos anteriores:** o que a ficha ganhou por nível antes de um reset fica guardado na base (HP base e, na classe Mágica, base de PM). O app não soma os ciclos anteriores sozinho. Os níveis de reset são 150, 300, 450, 600, 750, 900 e 999.
 - **Exemplos conferidos com o mestre:**
@@ -352,7 +353,7 @@ Regras do Códice (versão de 26/12/2026), capítulos 1, 4, 5, 6 e 7. O app calc
 - **Arredondamento:** os efeitos percentuais de equipamento arredondam meio para cima, com conta em números inteiros. Carga aparece em kg inteiro; velocidade e percentuais, com uma casa. Pontos de formas (multiplicador ou percentual) arredondam para baixo antes da conta.
 - **Bônus de reset:** +1.000 de HP e +500 de Estamina por reset entram sozinhos, a partir do campo Resets.
 - **Ordem da conta:** atributo base e efeitos de atributo; depois recursos e passivos; depois efeitos de recurso e de passivo; depois bônus manuais; por último os tetos.
-- **Fichas que já existiam (conversão única):** na publicação da v1.40, o mestre roda uma conversão, com backup antes. Ficha com reset recebe na HP base os níveis dos ciclos anteriores, a não ser que a base dela já os tenha. A Estamina base passa a ser a da classe (600 ou 300). A classe Mágica recebe a base de PM de 600. A conversão não mexe em atributos, nível, resets, itens nem valores atuais.
+- **Fichas que já existiam (conversão única):** na publicação da v1.40, o mestre roda uma conversão, com backup antes. Ficha com reset recebe na HP base os níveis dos ciclos anteriores, a não ser que a base dela já os tenha. A Estamina base passa a ser a da classe (600 ou 300). A classe Mágica recebe a base de PM de 600. A conversão não mexe em atributos, nível, resets nem valores atuais. Só nas fichas que o mestre corrigiu, ajusta a energia, os bônus e os efeitos de item.
 
 **Bônus manuais:** todo campo calculado aceita uma lista de bônus somados ao resultado. Cada bônus tem valor (inteiro; em pontos percentuais nas reduções, que aceitam uma casa decimal), podendo ser positivo ou negativo, e uma nota com a origem. Exemplo: Estamina 5.340 mais 350 (Anel do Vigor) resulta em 5.690. A tela mostra o calculado, os bônus e o total. **Calculado** é o que a ficha dá sozinha, com os atributos base. **Bônus** é tudo o que vem de fora: equipamento, familiar, maestria e bônus manual. Cada parte aparece numa pílula com o valor e a origem, e o que sobe por causa de um atributo diz qual ("pela CON de Anel do Vigor"). O calculado mais as pílulas dá o total, antes do teto. O atributo que recebe algo de fora mostra o valor base, o total e as pílulas. Cada bônus manual pode ser editado ou removido. Os campos que aceitam bônus: HP, Estamina, PM, carga, velocidade, redução física, redução mágica, ações rápidas e ações por turno.
 
@@ -374,7 +375,7 @@ Regras do Códice (versão de 26/12/2026), capítulos 1, 4, 5, 6 e 7. O app calc
   | 4 | 3.860 | 4.640 | 5.560 | 6.680 | 8.020 |
   | 5 | 9.630 | 11.560 | 13.870 | 16.650 | 20.000 |
 
-- **Excedente de PM (calculado):** é o PM que passa do teto. Na classe Física conta só INT + VON, e o piso de 300 não gera excedente. Na Mágica conta o PM inteiro, com equipamento e bônus manuais.
+- **Excedente de PM (calculado):** é o PM que passa do teto. Na classe Física conta INT + VON ou o piso de 300, o que for maior. Na Mágica conta o PM inteiro, com equipamento e bônus manuais.
 - **Bônus do excedente:** +1% na ação de energia a cada 5% completos do teto, até +50%. O app mostra o bônus e não o soma em nada: quem age decide onde ele entra. Exemplo do Códice: teto 300 e PM 360 deixam 60 de excedente, 20% do teto, e o bônus é de +4%. O PM utilizável continua em 300.
 - O bloco de energia mostra o teto, o excedente e o bônus. Os valores digitados antes da v1.40 ficam no banco, sem uso.
 - **Visibilidade e edição:** a mesma da seção 5.11.
@@ -1184,7 +1185,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 105. **Bônus de reset:** +1.000 de HP e +500 de Estamina por reset, somados automaticamente. O botão "Registrar reset" leva o ganho por nível para as bases (5.11). Os +100 pontos de atributo de cada reset são distribuídos à mão.
 106. **Nível, resets e classe:** campos próprios. Os resets aparecem como estrelas.
 107. **Custos de Estamina (revista na v1.40):** 100, 140, 90 e 0, mais 50 para defesa ou esquiva, pelo Códice de 26/12/2026. Os valores 50, 70 e 45 não valem mais.
-108. **Estamina (revista na v1.40):** base da classe (600 ou 300) + 8 por ponto de CON + 500 por reset, sem nível. A base continua sendo um campo por ficha. Na Trafal, o máximo é 5.340.
+108. **Estamina (revista na v1.40):** base da classe (600 ou 300) + 8 × os pontos de CON + 500 por reset, sem nível. A base continua sendo um campo por ficha. Na Trafal, o máximo é 5.340.
 117. **HP dos ciclos anteriores (revista na v1.40):** o personagem mantém o HP dos ciclos anteriores, guardado na HP base, e o app não o soma sozinho. Na Trafal, a HP base é 32.000 e o máximo continua 60.700.
 118. **Familiares (F17.3):** familiar é um NPC ou PC com um vínculo, sem tipo novo. Um familiar pode ter familiares; só o círculo é proibido. Só o mestre liga, passa, desfaz e muda a afinidade. O jogador lê a ficha inteira do familiar do próprio PC e ajusta só Vida, Estamina e PM (5.14).
 109. **Maestrias e perícias:** estruturadas. No máximo 5 maestrias por atributo. Em NPC, visibilidade por linha.
@@ -1196,7 +1197,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 115. **Cola de mesa (revista na F17.7):** gaveta aberta pelo botão "Cálculos", só para o mestre, com as regras, a conta da ficha e as tabelas do Códice (5.13).
 116. **Mãos Relâmpago:** na ficha nova é perícia comum, e não maestria. Aceito.
 119. **Contas pelo Códice (mestre, 26/12/2026):** na dúvida entre uma resposta resumida e o texto do Códice, vale o Códice.
-120. **Centenas fechadas:** nenhum passivo conta de forma proporcional.
+120. **Centenas fechadas:** nenhum passivo conta de forma proporcional, menos a carga.
 121. **Reduções:** 0,5% por centena, com teto de 60% (física, na classe Física) e de 40% (mágica, na classe Mágica).
 122. **PM:** piso de 300 na classe Física; base de 600, editável, na Mágica.
 123. **CON de equipamento:** fora do HP e da Estamina, salvo efeito marcado (6.10). O equipamento que já existia começa sem a marca.
