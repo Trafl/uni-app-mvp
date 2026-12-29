@@ -1013,3 +1013,8 @@ Pedido do dono em 28/12/2026, feito no mesmo dia por decisão dele, enquanto o m
   - *Situação:* implementada na branch `feature/f21-2-chat-app-fechado`, com `supabase/tests/testes_mensagens_chat.sql` e `tests/e2e/chatAppFechado.spec.ts`, que falham sem a correção. O texto da spec (9.2, 9.3 e decisão 127) e a frase do topo do Chat ("fica neste aparelho", sem o "só") esperam o dono. Falta a validação do dono no app e, depois de publicada, no celular.
   - *Checks (29/12/2026):* tipos sem erro; `npm test` 695/695; `testes_mensagens_chat.sql` (21) e `testes_notificacoes.sql`; E2E completo com 159 de 161. As duas falhas: uma corrida no teste novo, corrigida e repetida 10 de 10; e o LCP da ficha (6,1 a 6,8 s, limite de 2,5 s), que falha igual no código sem esta mudança, medido no mesmo momento (6,8 s).
   - *Pronto quando:* a mensagem enviada com o app fechado aparece ao abrir pelo aviso e pelo ícone; o dono validou no app.
+
+- [x] **F21.3** Playbook de importação em dia com a ficha (pedido do dono, 29/12/2026).
+  - *Escopo:* só o texto de `public/playbook-importacao-ficha.md`: `faccao` é a Ascensão, e a facção da campanha fica fora do JSON; base de PM no dicionário; teto e excedente de PM fora da lista do que se preenche; nível de ameaça no lugar da cor; familiares, facções e cores de energia na lista do que se ajusta à mão; o exemplo pergunta de quê é o "+5%". O formato do JSON, o importador e o banco não mudam.
+  - *Situação:* feita na branch `docs/f21-3-playbook-importacao`; tipos sem erro e `npm test` 695/695, com o teste que valida os JSONs do playbook.
+  - *Pronto quando:* o playbook descreve a ficha de hoje e os exemplos passam no importador.
