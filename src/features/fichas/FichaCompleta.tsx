@@ -34,7 +34,7 @@ type Props = {
   subtitulo?: string;
   /** Ações do mestre sobre a ficha (marcar morte do PC, apagar NPC). */
   acoes?: ReactNode;
-  /** PC de referência da cor de ameaça (spec 5.8); escolhido fora da ficha. */
+  /** PC de referência do nível de ameaça (spec 5.8); escolhido fora da ficha. */
   referenciaAmeacaId?: string;
   /** PC arquivado: marca de morto no cabeçalho (F17.1). */
   morto?: boolean;
@@ -376,6 +376,7 @@ function FichaPrincipal({
           poder={
             <ResumoAmeaca
               personagemId={personagem.id}
+              nome={personagem.nome}
               referenciaId={referenciaAmeacaId}
               // O jogador só abre esta ficha no próprio PC.
               ocultarNivel={papel !== 'mestre' && tipoPersonagem === 'PC'}

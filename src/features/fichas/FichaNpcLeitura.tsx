@@ -99,7 +99,7 @@ export function FichaNpcLeitura({
               <div>
                 <h2>Ficha</h2>
                 <h3>
-                  {personagem.nome} <CorAmeacaChip alvoId={personagem.id} />
+                  {personagem.nome} <CorAmeacaChip alvoId={personagem.id} nome={personagem.nome} />
                 </h3>
               </div>
             </section>

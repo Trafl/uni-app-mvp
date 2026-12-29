@@ -122,8 +122,10 @@ function LinhaRelacao({
         {relacao.familiar && <span className="aba-relacoes__familiar">familiar</span>}
         {morto && <SeloMorto />}
         <Coracoes afinidade={relacao.afinidade} />
-        {/* As caveiras do brasão se confundiriam com a caveira de morto (F17.1). */}
-        {mostrarAmeaca && !morto && <CorAmeacaChip alvoId={relacao.alvoId} referenciaId={referenciaAmeacaId} />}
+        {/* Morto não ameaça ninguém: fica só o selo (F17.1). */}
+        {mostrarAmeaca && !morto && (
+          <CorAmeacaChip alvoId={relacao.alvoId} nome={relacao.alvoNome} referenciaId={referenciaAmeacaId} />
+        )}
         {podeAbrirFicha && (
           <button type="button" className="botao--secundario botao--pequeno" onClick={onAbrirFicha}>
             Ver ficha

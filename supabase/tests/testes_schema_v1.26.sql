@@ -222,40 +222,42 @@ select check_('mestre vê o poder total de qualquer ficha',
 select check_('mestre lê seções e entradas de qualquer ficha',
   (select count(*) from secoes) = 6 and (select count(*) from entradas) = 6);
 
-select check_('mestre sem referência não recebe cor',
-  cor_ameaca(
+select check_('mestre sem referência não recebe nível',
+  nivel_ameaca(
     'f2400002-0000-0000-0000-000000000002',
     null
   ) is null);
 select check_('mestre não usa NPC como referência',
-  cor_ameaca(
+  nivel_ameaca(
     'f2400002-0000-0000-0000-000000000002',
     'cccccccc-0000-0000-0000-000000000005'
   ) is null);
-select check_('ficha inexistente não recebe cor',
-  cor_ameaca(
+select check_('ficha inexistente não recebe nível',
+  nivel_ameaca(
     'ffffffff-0000-0000-0000-000000000001',
     'f2400001-0000-0000-0000-000000000001'
   ) is null);
 
-do $teste_cor_ameaca$
+do $teste_nivel_ameaca$
 declare
   v_ponto record;
 begin
   for v_ponto in
     select * from (values
-      ('um terço ou menos', 3333, -1.000::numeric),
-      ('metade', 5000, -0.631::numeric),
-      ('um sobre raiz de três', 5774, -0.500::numeric),
-      ('um sobre 1,6', 6250, -0.428::numeric),
-      ('um sobre 1,3', 7692, -0.239::numeric),
-      ('equivalente', 10000, 0.000::numeric),
-      ('1,3 vezes', 13000, 0.239::numeric),
-      ('1,6 vezes', 16000, 0.428::numeric),
-      ('raiz de três vezes', 17321, 0.500::numeric),
-      ('duas vezes', 20000, 0.631::numeric),
-      ('três vezes', 30000, 1.000::numeric),
-      ('acima de três vezes', 40000, 1.000::numeric)
+      ('menos da metade', 4999, 1),
+      ('metade', 5000, 2),
+      ('quase 80%', 7999, 2),
+      ('80%', 8000, 3),
+      ('equivalente', 10000, 3),
+      ('quase 1,25 vez', 12499, 3),
+      ('1,25 vez', 12500, 4),
+      ('quase duas vezes', 19999, 4),
+      ('duas vezes', 20000, 5),
+      ('quase três vezes', 29999, 5),
+      ('três vezes', 30000, 6),
+      ('quase cinco vezes', 49999, 6),
+      ('cinco vezes', 50000, 7),
+      ('muito acima de cinco vezes', 900000, 7)
     ) as pontos(nome, poder_alvo, valor_esperado)
   loop
     update atributos_personagem set valor = 0
@@ -265,55 +267,42 @@ begin
       and codigo = 'FOR';
 
     perform check_(
-      'cor de ameaça: ' || v_ponto.nome,
-      cor_ameaca(
+      'nível de ameaça: ' || v_ponto.nome,
+      nivel_ameaca(
         'f2400002-0000-0000-0000-000000000002',
         'f2400001-0000-0000-0000-000000000001'
       ) = v_ponto.valor_esperado
     );
   end loop;
-
-  update configuracao_mesa set fator_extremo = 2 where id = 1;
-  update atributos_personagem set valor = 20000
-  where personagem_id = 'f2400002-0000-0000-0000-000000000002'
-    and codigo = 'FOR';
-  perform check_(
-    'fator extremo é lido de configuracao_mesa',
-    cor_ameaca(
-      'f2400002-0000-0000-0000-000000000002',
-      'f2400001-0000-0000-0000-000000000001'
-    ) = 1.000
-  );
-  update configuracao_mesa set fator_extremo = 3 where id = 1;
 end
-$teste_cor_ameaca$;
+$teste_nivel_ameaca$;
 
 update atributos_personagem set valor = 0
 where personagem_id = 'f2400002-0000-0000-0000-000000000002';
-select check_('alvo com poder zero recebe o extremo fraco',
-  cor_ameaca(
+select check_('alvo com poder zero é Inofensivo',
+  nivel_ameaca(
     'f2400002-0000-0000-0000-000000000002',
     'f2400001-0000-0000-0000-000000000001'
-  ) = -1.000);
+  ) = 1);
 update atributos_personagem set valor = -1
 where personagem_id = 'f2400002-0000-0000-0000-000000000002' and codigo = 'FOR';
-select check_('alvo com poder negativo recebe o extremo fraco',
-  cor_ameaca(
+select check_('alvo com poder negativo é Inofensivo',
+  nivel_ameaca(
     'f2400002-0000-0000-0000-000000000002',
     'f2400001-0000-0000-0000-000000000001'
-  ) = -1.000);
+  ) = 1);
 
 update atributos_personagem set valor = 0
 where personagem_id = 'f2400001-0000-0000-0000-000000000001';
-select check_('referência com poder zero não recebe cor',
-  cor_ameaca(
+select check_('referência com poder zero não recebe nível',
+  nivel_ameaca(
     'f2400002-0000-0000-0000-000000000002',
     'f2400001-0000-0000-0000-000000000001'
   ) is null);
 update atributos_personagem set valor = -1
 where personagem_id = 'f2400001-0000-0000-0000-000000000001' and codigo = 'FOR';
-select check_('referência com poder negativo não recebe cor',
-  cor_ameaca(
+select check_('referência com poder negativo não recebe nível',
+  nivel_ameaca(
     'f2400002-0000-0000-0000-000000000002',
     'f2400001-0000-0000-0000-000000000001'
   ) is null);
@@ -322,16 +311,16 @@ where personagem_id = 'f2400001-0000-0000-0000-000000000001' and codigo = 'FOR';
 
 select como_postgres();
 select as_('f21@x.com');
-select check_('jogador com referência de poder negativo não recebe cor',
-  cor_ameaca('bbbbbbbb-0000-0000-0000-000000000002') is null);
+select check_('jogador com referência de poder negativo não recebe nível',
+  nivel_ameaca('bbbbbbbb-0000-0000-0000-000000000002') is null);
 select como_postgres();
 
 select as_('mestre@x.com');
 update personagens set ativo = false
 where id = 'eeeeeeee-0000-0000-0000-000000000001';
 select as_('f21@x.com');
-select check_('jogador sem PC ativo não recebe cor, mesmo informando referência',
-  cor_ameaca(
+select check_('jogador sem PC ativo não recebe nível, mesmo informando referência',
+  nivel_ameaca(
     'bbbbbbbb-0000-0000-0000-000000000002',
     'f2400001-0000-0000-0000-000000000001'
   ) is null);
@@ -374,17 +363,17 @@ select check_('jogador vê o próprio PC com poder total',
   poder_total('aaaaaaaa-0000-0000-0000-000000000001') = 29262);
 select check_('jogador NÃO vê poder total de outro PC',
   poder_total('bbbbbbbb-0000-0000-0000-000000000002') is null);
-select check_('jogador vê a cor de Luca em relação ao próprio PC (ratio 32000/29262 => 0.081)',
-  cor_ameaca('bbbbbbbb-0000-0000-0000-000000000002') = 0.081);
+select check_('jogador vê o nível de Luca em relação ao próprio PC (32000/29262: Equilibrado)',
+  nivel_ameaca('bbbbbbbb-0000-0000-0000-000000000002') = 3);
 select check_('jogador não pode escolher outra referência',
-  cor_ameaca(
+  nivel_ameaca(
     'bbbbbbbb-0000-0000-0000-000000000002',
     'f2400001-0000-0000-0000-000000000001'
-  ) = 0.081);
-select check_('jogador não vê cor de NPC sem liberação da cor',
-  cor_ameaca('cccccccc-0000-0000-0000-000000000005') is null);
-select check_('jogador não vê cor de NPC não liberado, mesmo com cor liberada',
-  cor_ameaca('cccccccc-0000-0000-0000-000000000003') is null);
+  ) = 3);
+select check_('jogador não vê nível de NPC sem liberação do nível',
+  nivel_ameaca('cccccccc-0000-0000-0000-000000000005') is null);
+select check_('jogador não vê nível de NPC não liberado, mesmo com nível liberado',
+  nivel_ameaca('cccccccc-0000-0000-0000-000000000003') is null);
 select check_('jogador não vê itens do armazém',
   (select count(*) from itens where personagem_id is null) = 0);
 select check_('jogador vê lore liberada recursivamente (pasta + documento filho)',
@@ -397,8 +386,8 @@ select como_postgres();
 update personagens set nivel_ameaca_liberado = true
 where id = 'cccccccc-0000-0000-0000-000000000005';
 select as_('jog1@x.com');
-select check_('jogador vê cor de NPC liberado quando o mestre libera a cor',
-  cor_ameaca('cccccccc-0000-0000-0000-000000000005') = -1.000);
+select check_('jogador vê nível de NPC liberado quando o mestre libera o nível',
+  nivel_ameaca('cccccccc-0000-0000-0000-000000000005') = 1);
 select como_postgres();
 select as_('jog1@x.com');
 select check_('jogador cria seção no próprio PC',

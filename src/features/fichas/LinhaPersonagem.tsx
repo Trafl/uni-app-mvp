@@ -47,7 +47,7 @@ export function LinhaPersonagem({
       {notaMorto && <span>{notaMorto}</span>}
     </span>
   );
-  const botao = (
+  const linha = (
     <button
       type="button"
       className={`ficha-item ficha-item--com-icone ficha-item--linha${className ? ` ${className}` : ''}`}
@@ -60,10 +60,19 @@ export function LinhaPersonagem({
         {detalhe && <span>{detalhe}</span>}
         {marcas}
       </span>
-      {!morto && !semAmeaca && <CorAmeacaChip alvoId={personagem.id} referenciaId={referenciaAmeacaId} />}
       <span className="ficha-item__seta" aria-hidden="true" />
     </button>
   );
+  // A insígnia também é um botão (abre a legenda): fica por cima da linha, e não dentro dela.
+  const botao =
+    morto || semAmeaca ? (
+      linha
+    ) : (
+      <div className="ficha-linha">
+        {linha}
+        <CorAmeacaChip alvoId={personagem.id} nome={personagem.nome} referenciaId={referenciaAmeacaId} />
+      </div>
+    );
   if (!acoes && !extra) return botao;
   return (
     <div className="ficha-cartao">

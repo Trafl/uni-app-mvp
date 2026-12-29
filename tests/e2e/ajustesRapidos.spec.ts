@@ -13,7 +13,7 @@ import { irPara } from './navegacao';
 
 // F16.8 (dado e retrato), F16.10 (sem castelo nem planeta), F17.2 (o jogador
 // não vê a ameaça do próprio PC) e F17.6 (nem o próprio PC em Personagens).
-// A cor de ameaça é respondida pelo teste: assim todo alvo teria brasão, e o
+// O nível de ameaça é respondido pelo teste: assim todo alvo teria brasão, e o
 // que some é por decisão da tela, não por falta de atributos no banco.
 
 const MESTRE = 'unipolaris@gmail.com';
@@ -21,8 +21,8 @@ const JOGADOR = envLocal('UNI_EMAIL');
 const DONO_OUTRO = 'e2e.ajustes@exemplo.com';
 
 async function entrar(page: Page, email: string) {
-  await page.route('**/rest/v1/rpc/cor_ameaca', (rota) =>
-    rota.request().method() === 'POST' ? rota.fulfill({ json: 0.4 }) : rota.fallback(),
+  await page.route('**/rest/v1/rpc/nivel_ameaca', (rota) =>
+    rota.request().method() === 'POST' ? rota.fulfill({ json: 4 }) : rota.fallback(),
   );
   await page.addInitScript(
     ([chave, valor]) => window.localStorage.setItem(chave, valor),
@@ -73,7 +73,7 @@ test.describe('ajustes rápidos da ficha', () => {
       await irPara(page, 'Personagens');
       const busca = page.getByLabel('Buscar por nome');
       await busca.fill(`E2E Outro ${sufixo}`);
-      const outro = page.locator('.ficha-item', { hasText: `E2E Outro ${sufixo}` });
+      const outro = page.locator('.ficha-linha', { hasText: `E2E Outro ${sufixo}` });
       await expect(outro.locator('.brasao-ameaca')).toBeVisible();
 
       // O PC vivo não está na lista; o arquivado está em Arquivados, sem ameaça.

@@ -80,18 +80,22 @@
   --neutro-claro: var(--texto);
   --neutro-fraco: rgba(183, 174, 214, 0.15);
 
-  /* Faixas do nível de ameaça (F14.3): cor da borda e da aura, e o tom claro
-     do nome da faixa (texto sobre os fundos escuros). */
-  --ameaca-inofensivo: #93C5FD;
-  --ameaca-inofensivo-claro: #BFDBFE;
-  --ameaca-fraco: #3B82F6;
-  --ameaca-fraco-claro: #93C5FD;
-  --ameaca-equilibrado: #22C55E;
-  --ameaca-equilibrado-claro: #86EFAC;
-  --ameaca-perigoso: #EF4444;
-  --ameaca-perigoso-claro: #FCA5A5;
-  --ameaca-letal: #DC2626;
-  --ameaca-letal-claro: var(--perigo);
+  /* Níveis de ameaça (F16.13): cor da borda e da aura, e o tom claro
+     do nome do nível (texto sobre os fundos escuros). */
+  --ameaca-inofensivo: #A9C1DA;
+  --ameaca-inofensivo-claro: #E6F2FF;
+  --ameaca-fraco: #5B95F5;
+  --ameaca-fraco-claro: #CFE2FF;
+  --ameaca-equilibrado: #34C46E;
+  --ameaca-equilibrado-claro: #C3F7D3;
+  --ameaca-desafio: #FFD23F;
+  --ameaca-desafio-claro: #FFF3B8;
+  --ameaca-perigoso: #FF7A2B;
+  --ameaca-perigoso-claro: #FFD7B0;
+  --ameaca-letal: #E5263F;
+  --ameaca-letal-claro: #FFB3BB;
+  --ameaca-deus: #C084FC;
+  --ameaca-deus-claro: #FDF4FF;
 
   /* Frascos de Vida, Estamina e PM (F16.6): sombra e contorno do vidro, e a
      espuma do líquido. São as cores das famílias em design/modelos/gera_arte.py. */

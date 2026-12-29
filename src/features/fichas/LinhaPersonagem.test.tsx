@@ -16,6 +16,11 @@ describe('LinhaPersonagem (F17.1)', () => {
     expect(html).not.toContain('imagem-morto');
   });
 
+  it('a insígnia fica fora do botão que abre a ficha: ela abre a legenda', () => {
+    const html = renderToStaticMarkup(<LinhaPersonagem personagem={kael} onAbrir={() => {}} />);
+    expect(html).toMatch(/<\/button><i>brasão<\/i><\/div>$/);
+  });
+
   it('morto: caveira com a palavra, ícone sem cor, a nota e nenhum brasão', () => {
     const html = renderToStaticMarkup(
       <LinhaPersonagem personagem={kael} morto notaMorto="Seu personagem" onAbrir={() => {}} />,

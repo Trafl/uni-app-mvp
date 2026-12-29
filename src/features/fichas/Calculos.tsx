@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Gaveta } from '../../ui/Gaveta';
 import { IconePixel } from '../../ui/IconePixel';
 import { Secao } from '../../ui/Secao';
-import { buscarCorAmeaca, buscarFatorExtremo, buscarPoderTotal } from './ameaca';
+import { buscarNivelAmeaca, buscarPoderTotal } from './ameaca';
 import { buscarCalculo, formatarInteiro } from './calculo';
 import { montarCola, type AmeacaCola, type FichaCola, type LinhaConta } from './cola';
 import { ColaDeMesa } from './ColaDeMesa';
@@ -76,12 +76,11 @@ export function GavetaCalculos({ aberta, onFechar, ...props }: Props & { aberta:
 }
 
 async function buscarAmeaca(personagemId: string, referenciaId?: string): Promise<AmeacaCola> {
-  const [fator, poderReferencia, nivel] = await Promise.all([
-    buscarFatorExtremo(),
+  const [poderReferencia, nivel] = await Promise.all([
     referenciaId ? buscarPoderTotal(referenciaId) : null,
-    referenciaId ? buscarCorAmeaca(personagemId, referenciaId) : null,
+    referenciaId ? buscarNivelAmeaca(personagemId, referenciaId) : null,
   ]);
-  return { fator, poderReferencia, faixa: faixaParaNivelAmeaca(nivel)?.nome ?? null };
+  return { poderReferencia, faixa: faixaParaNivelAmeaca(nivel)?.nome ?? null };
 }
 
 // Monta só com a gaveta aberta, então só aí lê a ficha.

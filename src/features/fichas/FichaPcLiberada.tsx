@@ -139,7 +139,7 @@ export function FichaPcLiberada({
                 <h2>Ficha</h2>
                 <h3>
                   {/* O jogador não vê a ameaça do próprio PC (F17.2). */}
-                  {personagem.nome} {!proprio && <CorAmeacaChip alvoId={personagem.id} />}
+                  {personagem.nome} {!proprio && <CorAmeacaChip alvoId={personagem.id} nome={personagem.nome} />}
                 </h3>
               </div>
             </section>

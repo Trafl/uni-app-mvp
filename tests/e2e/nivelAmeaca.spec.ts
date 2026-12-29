@@ -2,13 +2,14 @@ import { expect, test } from '@playwright/test';
 import { CHAVE_PUBLICA, SUPABASE_URL, chaveSessao, headersRest, sessaoLocal } from './supabaseLocal';
 import { escolherPersonagem, irPara } from './navegacao';
 
-// F14.3: o nível de ameaça vira brasão de caveiras com o nome da faixa, e o
-// cartão da lista ganha a aura. O NPC de teste é muito mais forte que qualquer
-// PC, então cai em Letal. Criado e apagado via REST com o token do mestre.
+// F16.13: o nível de ameaça é uma insígnia com o nome, o cartão da lista ganha a
+// aura, e tocar na insígnia abre a legenda sem abrir a ficha. O NPC de teste é
+// muito mais forte que qualquer PC, então é Deus. Criado e apagado via REST com o
+// token do mestre.
 
 const MESTRE = 'unipolaris@gmail.com';
 
-test('nível de ameaça: brasão Letal na lista e no resumo da ficha', async ({ page }) => {
+test('nível de ameaça: insígnia na lista e na ficha, com a legenda', async ({ page }) => {
   test.skip(!SUPABASE_URL || !CHAVE_PUBLICA, 'Supabase local não configurado.');
   const sessao = await sessaoLocal(MESTRE);
   const token = String(sessao.access_token);
@@ -47,17 +48,37 @@ test('nível de ameaça: brasão Letal na lista e no resumo da ficha', async ({ 
     await page.getByRole('tab', { name: 'NPCs' }).click();
     await escolherPersonagem(page.getByLabel('Referência de ameaça'), referencia!.nome);
 
-    const cartao = page.getByRole('button', { name: new RegExp(nome) });
-    const brasao = cartao.getByRole('img', { name: 'Ameaça: Letal (5 de 5)' });
-    await expect(brasao).toBeVisible();
-    await expect(brasao).toHaveAttribute('data-faixa', 'letal');
-    // Aura: a borda do cartão fica na cor da faixa letal.
-    await expect(cartao).toHaveCSS('border-top-color', 'rgb(220, 38, 38)');
+    const linha = page.locator('.ficha-linha', { hasText: nome });
+    const cartao = linha.getByRole('button', { name: new RegExp(nome) });
+    const insignia = linha.getByRole('button', { name: 'Ameaça: Deus (7 de 7)' });
+    await expect(insignia).toBeVisible();
+    await expect(insignia).toHaveAttribute('data-faixa', 'deus');
+    // Aura: a borda do cartão fica na cor do nível.
+    await expect(cartao).toHaveCSS('border-top-color', 'rgb(192, 132, 252)');
+
+    // A legenda, com os números da referência e a marca de quem foi tocado.
+    const poder = referencia!.atributos_personagem.reduce((soma, a) => soma + a.valor, 0);
+    await insignia.click();
+    const legenda = page.getByRole('dialog', { name: 'Níveis de ameaça' });
+    await expect(legenda).toContainText(`Poder total da referência: ${poder.toLocaleString('pt-BR')}.`);
+    await expect(legenda.getByRole('listitem')).toHaveCount(7);
+    const deus = legenda.getByRole('listitem').first();
+    await expect(deus).toContainText(`${nome} está aqui`);
+    await expect(deus).toContainText(`${(poder * 5).toLocaleString('pt-BR')} ou mais`);
+    await legenda.getByRole('button', { name: 'Fechar' }).click();
+    await expect(legenda).toHaveCount(0);
+    await expect(insignia).toBeFocused();
+
+    // Pelo botão, a mesma legenda, sem ninguém marcado.
+    await page.getByRole('button', { name: 'Entenda os níveis' }).click();
+    await expect(legenda.getByRole('listitem')).toHaveCount(7);
+    await expect(legenda).not.toContainText('está aqui');
+    await page.keyboard.press('Escape');
 
     await cartao.click();
     const resumo = page.locator('.ficha-ameaca');
-    await expect(resumo).toHaveAttribute('data-faixa', 'letal');
-    await expect(resumo.getByRole('img', { name: 'Ameaça: Letal (5 de 5)' })).toBeVisible();
+    await expect(resumo).toHaveAttribute('data-faixa', 'deus');
+    await expect(resumo.getByRole('button', { name: 'Ameaça: Deus (7 de 7)' })).toBeVisible();
   } finally {
     await fetch(`${SUPABASE_URL}/rest/v1/personagens?id=eq.${id}`, { method: 'DELETE', headers });
   }

@@ -74,7 +74,7 @@ O mestre é também o administrador do sistema, com acesso total: pode fazer tud
 | Ver o próprio poder total | Sim | Sim |
 | Ver poder total de outras fichas | Sim | Não |
 | Ver recursos, passivos, energia e bônus de um NPC | Sim | Só se o mestre liberar os atributos |
-| Ver cor de ameaça de outras fichas (seção 5.8) | Sim, com número e cor | Só a cor. Em NPC, se o mestre liberar. Em PC, a cor de qualquer PC |
+| Ver nível de ameaça de outras fichas (seção 5.8) | Sim, com o poder total | Só o nível. Em NPC, se o mestre liberar. Em PC, o nível de qualquer PC |
 | Liberar nível de ameaça de um NPC ao jogador | Sim | Não |
 | Criar itens | Sim, vão para o armazém | Sim, vão para a própria ficha |
 | Adicionar, trocar ou remover imagem de item | Sim (em qualquer item) | Só nos itens da própria ficha |
@@ -132,7 +132,7 @@ Os blocos de sistema seguem o Códice UniPolaris. Modelos prontos de seções po
 
 A ficha de cada personagem tem estas abas:
 
-1. **Ficha:** nome, cabeçalho, imagem, recursos, atributos, passivos, energia, maestrias e perícias (seções 5.8 a 5.12), equipamentos ativos em leitura (vêm da aba Itens), cola de mesa (5.13, só para o mestre), seções, anotações livres e cor de ameaça (5.8). Conteúdo principal. Os passivos são um bloco desta aba, não uma aba nova.
+1. **Ficha:** nome, cabeçalho, imagem, recursos, atributos, passivos, energia, maestrias e perícias (seções 5.8 a 5.12), equipamentos ativos em leitura (vêm da aba Itens), cola de mesa (5.13, só para o mestre), seções, anotações livres e nível de ameaça (5.8). Conteúdo principal. Os passivos são um bloco desta aba, não uma aba nova.
 2. **Itens:** itens e equipamentos do personagem, em dois grupos, com aba separada para os inativos (ver seção 6).
 3. **Conhecimentos:** dois grupos:
    - *Liberados pelo mestre* (somente leitura, vindos da lore, ver seção 7). São referências vivas ao nó da lore: o jogador sempre vê o texto atual. Podem trazer texto e imagens.
@@ -205,7 +205,7 @@ Regras:
 - Versões de NPC são vistas somente pelo mestre.
 - As versões fazem parte do backup (seção 10).
 
-### 5.8 Atributos, cor de ameaça e poder total
+### 5.8 Atributos, nível de ameaça e poder total
 
 Toda ficha, de PC ou NPC, tem os oito atributos base, sempre os mesmos e sempre todos, mesmo que zerados ou negativos:
 
@@ -231,53 +231,30 @@ Os oito atributos ficam fora do cabeçalho livre. Assim, todas as fichas têm o 
 - **Poder total:** soma dos oito valores. Bônus, dados e multiplicadores não entram na soma.
 - **Referência:** a ficha de referência é o PC ativo de quem olha. Para o mestre, a comparação pode ser feita com qualquer PC.
 - **PC ativo:** cada jogador tem um PC ativo por vez. Quando o mestre marca a morte do personagem, o jogador cria outro, que passa a ser o ativo. A ficha anterior fica arquivada e continua visível aos jogadores, como os demais PCs, porque pode estar citado na lore ou nos conhecimentos.
-- **Cálculo da cor:** a comparação é pela razão entre os poderes (poder da ficha observada ÷ poder da referência). Essa razão é convertida para um valor de −1 a 1 com logaritmo de base 3:
-  - 3 vezes mais poder, ou mais: +1 (extremo).
-  - Igual: 0.
-  - Um terço do poder, ou menos: −1 (extremo).
-  - Como é logaritmo, os dois lados são simétricos. Por exemplo, 2 vezes mais poder fica perto de +0,63, e 1,5 vez fica perto de +0,37.
-- **Paleta provisória:** dez pontos de cor, do extremo fraco ao extremo forte. O app interpola entre eles para formar o degradê contínuo. Vermelho e azul têm quatro tons cada, e o verde é o centro:
-  - −1: azul claro (extremo fraco).
-  - −0,631: azul médio-claro.
-  - −0,5: azul normal.
-  - −0,428: azul escuro.
-  - 0: verde (equivalente).
-  - +0,239: verde escuro (transição entre o verde e o vermelho).
-  - +0,428: vermelho claro.
-  - +0,5: vermelho normal.
-  - +0,631: vermelho forte.
-  - +1: vermelho escuro (grande ameaça, 3 vezes ou mais).
-- **Como ler a cor:** quanto mais vermelho e escuro, mais forte a ficha observada é em relação à referência. Vermelho escuro significa que ela tem pelo menos 3 vezes o poder da referência. Azul claro significa que ela tem um terço do poder ou menos.
-- **Precisão:** a diferença de poder é calculada com casas decimais, o que dá mais flexibilidade ao degradê. O valor final tem três casas decimais. Os atributos em si continuam inteiros.
-- **Exemplos de cálculo:** a cor depende da razão exata, então duas fichas com diferença pequena já ficam com tons diferentes. Valores arredondados em três casas:
+- **Nível de ameaça:** a razão entre o poder da ficha observada e o da referência define um de sete níveis, cada um com nome, cor e insígnia próprios. No limite entre dois níveis, vale o mais alto.
 
-  | Razão (poder observado ÷ poder da referência) | Valor da cor | Leitura |
-  |---|---|---|
-  | 0,333 (1 ÷ 3) ou menos | −1,000 | azul claro, extremo fraco |
-  | 0,500 (1 ÷ 2) | −0,631 | azul médio-claro |
-  | 0,577 (1 ÷ √3) | −0,500 | azul normal |
-  | 0,625 (1 ÷ 1,6) | −0,428 | azul escuro |
-  | 0,769 (1 ÷ 1,3) | −0,239 | entre o verde e o azul escuro |
-  | 1,000 | 0,000 | verde, equivalente |
-  | 1,300 | 0,239 | verde escuro |
-  | 1,600 | 0,428 | vermelho claro |
-  | 1,732 (√3) | 0,500 | vermelho normal |
-  | 2,000 | 0,631 | vermelho forte |
-  | 3,000 ou mais | 1,000 | vermelho escuro, extremo |
+  | Nível | Razão |
+  |---|---|
+  | Inofensivo | menos de 0,5 |
+  | Fraco | de 0,5 a menos de 0,8 |
+  | Equilibrado | de 0,8 a menos de 1,25 |
+  | Desafio | de 1,25 a menos de 2 |
+  | Perigoso | de 2 a menos de 3 |
+  | Letal | de 3 a menos de 5 |
+  | Deus | 5 ou mais |
 
-  Com essa paleta, 1,3 fica verde escuro e 1,6 fica vermelho claro. As duas cores são diferentes, e a escala continua contínua: quanto maior a razão, mais a cor se afasta do verde.
-- **Interpolação de cor:** o degradê é calculado no espaço de cor LAB (ou LCH), e não em RGB direto. Assim, as cores intermediárias entre verde e vermelho não ficam marrons ou opacas, e a diferença entre 1,3 (verde escuro) e 1,6 (vermelho claro) continua visível. A biblioteca de cor é definida na seção 12.2.
-- **Casos sem cor:**
-  - Jogador sem PC ativo, por exemplo logo depois que o personagem morreu e antes de criar ou ativar outro: as cores das outras fichas não aparecem, porque não há referência.
-  - Referência com poder igual ou abaixo de zero: a razão não existe, então a cor não aparece.
-  - Ficha observada com poder igual ou abaixo de zero, comparada a uma referência positiva: −1 (azul claro, extremo fraco).
+- **Legenda:** nas listas e nas fichas, tocar na insígnia abre a explicação dos sete níveis, em vezes o poder da referência e em números. O jogador vê os números do próprio PC ativo; o mestre, os do PC de referência. A legenda avisa que só os atributos contam.
+- **Casos sem nível:**
+  - Jogador sem PC ativo, por exemplo logo depois que o personagem morreu e antes de criar ou ativar outro: os níveis das outras fichas não aparecem, porque não há referência.
+  - Referência com poder igual ou abaixo de zero: a razão não existe, então o nível não aparece.
+  - Ficha observada com poder igual ou abaixo de zero, comparada a uma referência positiva: Inofensivo.
 - **Quem vê o quê:**
-  - *Mestre:* vê os atributos e o poder total de todas as fichas, e a cor de cada ficha em relação a qualquer PC.
-  - *Jogador:* vê os próprios atributos e o próprio poder total. Nas outras fichas, vê só a cor, em relação ao próprio PC ativo. Para NPC, a cor aparece só se o mestre liberar a cor, e os atributos só se o mestre liberar os atributos.
-  - Se o mestre liberar os atributos de um NPC, o jogador também consegue somar o poder total dele. Por isso a liberação dos atributos é separada da liberação da cor.
-- **Atualização:** a cor é recalculada quando um atributo muda.
-- **Cálculo no banco:** atributos de PC nunca vão ao navegador de outro jogador. A razão entre duas fichas é calculada no banco, na hora de exibir, para cada par de fichas. Nada disso é guardado. O navegador recebe só o valor da cor, e a paleta e a interpolação ficam no front (seção 12.3).
-- **Efeito conhecido (decisão 59):** como o jogador vê o próprio número, a cor das outras fichas permite estimar o poder delas.
+  - *Mestre:* vê os atributos e o poder total de todas as fichas, e o nível de ameaça de cada ficha em relação a qualquer PC.
+  - *Jogador:* vê os próprios atributos e o próprio poder total. Nas outras fichas, vê só o nível de ameaça, em relação ao próprio PC ativo. Para NPC, o nível aparece só se o mestre liberar o nível, e os atributos só se o mestre liberar os atributos.
+  - Se o mestre liberar os atributos de um NPC, o jogador também consegue somar o poder total dele. Por isso a liberação dos atributos é separada da liberação do nível.
+- **Atualização:** o nível é recalculado quando um atributo muda.
+- **Cálculo no banco:** atributos de PC nunca vão ao navegador de outro jogador. A razão entre duas fichas é calculada no banco, na hora de exibir, para cada par de fichas. Nada disso é guardado. O navegador recebe só o nível (seção 12.3).
+- **Efeito conhecido (decisão 59):** como o jogador vê o próprio número, o nível das outras fichas permite estimar o poder delas.
 
 ### 5.9 Maestrias e perícias
 
@@ -301,7 +278,7 @@ Maestrias e perícias são listas estruturadas, uma linha por item (Códice 1.2)
 
 - Por padrão, a ficha de um PC só é vista pelo dono e pelo mestre. Outro jogador não vê, mesmo que tenha relação com o personagem.
 - O dono pode liberar a ficha a jogadores escolhidos, um por um. Não é liberação para todos, porque o grupo pode ter jogadores de lados opostos.
-- Em cada liberação, o dono escolhe as partes visíveis, com a mesma lista das fichas de NPC: nome, cabeçalho, cor de ameaça, atributos e poder total, imagens, seções, anotações, maestrias e perícias, e itens. Recursos, passivos, energia e bônus fazem parte de atributos e poder total. Equipamentos fazem parte de itens. As notas do mestre nunca entram.
+- Em cada liberação, o dono escolhe as partes visíveis, com a mesma lista das fichas de NPC: nome, cabeçalho, nível de ameaça, atributos e poder total, imagens, seções, anotações, maestrias e perícias, e itens. Recursos, passivos, energia e bônus fazem parte de atributos e poder total. Equipamentos fazem parte de itens. As notas do mestre nunca entram.
 - O dono pode mudar ou revogar a liberação a qualquer momento. O mestre sempre vê tudo.
 - A liberação é por ficha. Um PC novo não herda as liberações do anterior.
 - **Ficha arquivada (PC morto):** fica visível a todos os jogadores, inteira e somente para leitura. As partes são as da ficha ativa, sem seleção. As notas do mestre continuam fora.
@@ -713,7 +690,7 @@ Ferramenta de planejamento para o mestre preparar e consultar cada sessão.
 A documentação de uso é um README em markdown, no repositório. Faz parte da entrega do MVP, não do backlog. A aba "Ajuda" do app mostra a parte do papel de quem usa. O README deve dar ênfase à lore, à linha do tempo, aos links entre personagens, itens e lore, e aos conhecimentos.
 
 - **Manual do jogador:** login, ficha, abas, recursos, passivos e bônus, maestrias e perícias, seções e campos, imagens, itens, relações e afinidade, avisos de afinidade e de transferência de item, versões da ficha, conhecimentos (com texto e imagens), anotações, lore, chat, notificações, backup e limitações conhecidas (como o chat offline e o iPhone, em que as notificações pedem o app na Tela de Início).
-- **Manual do mestre:** tudo do manual do jogador, mais cadastro de jogadores, estrutura da lore (pastas, documentos e linha do tempo), links entre nós com o comando `/`, seletor de imagens, etiquetas obrigatórias nas imagens e comando `/imagem`, liberação de lore, ícones de pasta e capas de documento, texto com imagens na lore, criação de NPCs, visibilidade de seções, campos, anotações, imagens e itens de NPC, cor de ameaça (cálculo, comparação entre fichas e liberação), notas do mestre, guia da aventura do dia, itens (armazém, entrega, retirada), aba do sistema de jogo e backup completo.
+- **Manual do mestre:** tudo do manual do jogador, mais cadastro de jogadores, estrutura da lore (pastas, documentos e linha do tempo), links entre nós com o comando `/`, seletor de imagens, etiquetas obrigatórias nas imagens e comando `/imagem`, liberação de lore, ícones de pasta e capas de documento, texto com imagens na lore, criação de NPCs, visibilidade de seções, campos, anotações, imagens e itens de NPC, nível de ameaça (cálculo, comparação entre fichas e liberação), notas do mestre, guia da aventura do dia, itens (armazém, entrega, retirada), aba do sistema de jogo e backup completo.
 
 Os manuais devem ser atualizados sempre que uma funcionalidade mudar.
 
@@ -754,7 +731,6 @@ O navegador conversa diretamente com o Supabase. Não existe servidor de aplica�
 | PWA | vite-plugin-pwa (Workbox) | Service worker, cache do app e instalação na tela inicial |
 | Histórico do chat | Dexie (IndexedDB) | Armazenamento local das mensagens em cada aparelho |
 | Compressão de imagem | Canvas no navegador | Redimensiona e converte para WebP antes do envio |
-| Degradê de cor de ameaça | Biblioteca de cores para o front-end (por exemplo, chroma-js) | Interpola a escala azul → verde → vermelho em LAB (ou LCH), com valores decimais (5.8) |
 | Banco e autenticação | Supabase (Postgres, Auth) | Dados, login com Google e permissões |
 | Armazenamento de imagens | Supabase Storage | Arquivos de imagem enviados por usuários |
 | Tempo real | Supabase Realtime | Chat da mesa e avisos privados |
@@ -773,7 +749,7 @@ O navegador conversa diretamente com o Supabase. Não existe servidor de aplica�
 | Retirar item (somente mestre) | Função SQL restrita ao papel de mestre |
 | Liberar pasta ou documento para uma ficha | Gravação na tabela de liberações, com RLS que permite só ao mestre |
 | Apagar pasta com documentos | Função SQL que move ou apaga o conteúdo em uma operação, depois da confirmação no app |
-| Cor de ameaça e poder total | Funções SQL: a cor compara duas fichas, e o poder total só é devolvido ao mestre e ao dono da ficha. Os atributos dos PCs não saem do banco |
+| Nível de ameaça e poder total | Funções SQL: o nível compara duas fichas, e o poder total só é devolvido ao mestre e ao dono da ficha. Os atributos dos PCs não saem do banco |
 | Recursos, passivos, bônus efetivo e multiplicador | Cálculo no navegador, a partir dos atributos que o usuário já pode ler. Nada é guardado |
 | Salvar e restaurar versão da ficha | Função SQL que guarda o texto da ficha e mantém 5 versões por ficha. Restaurar salva antes o estado atual |
 | Upload e leitura de imagens | Storage, com bucket privado e RLS nos objetos |
@@ -799,7 +775,7 @@ Os dados que precisam de visibilidade diferente ficam em tabelas separadas, porq
 
 - **usuarios_autorizados:** e-mail, papel (mestre ou jogador).
 - **preferencias_usuario:** e-mail, era, modo sóbrio e notificações de sessão, de lembrete, de familiar e do chat.
-- **configuracao_mesa:** fator do extremo da cor de ameaça (3 vezes por padrão).
+- **configuracao_mesa:** sem uso desde os sete níveis de ameaça (5.8). Continua no banco e no backup.
 - **personagens (identidade):** id, tipo (PC ou NPC), nome (obrigatório), dono (só PC), NPC liberado ao jogador (somente o nome), nível de ameaça liberado ao jogador (só NPC), atributos liberados ao jogador (só NPC). Todo jogador lê os PCs e os NPCs liberados.
   - **vinculado_a_id** (5.14): a quem o personagem está ligado, ou nulo. Só o mestre grava. A coluna não é lida pela API: o vínculo sai só pela função `vinculos_visiveis`, que devolve ao jogador apenas o que ele pode saber. Por isso a leitura da tabela é liberada coluna a coluna, e **toda coluna nova precisa do próprio `grant select`**.
   - Ligar, criar, desfazer e ajustar os recursos passam por funções: `ligar_familiar`, `criar_familiar`, `desfazer_vinculo` e `ajustar_recurso_familiar`. Um trigger recusa o círculo e o vínculo com quem está morto.
@@ -841,9 +817,9 @@ Os campos de entradas são guardados em JSON, com validação no código. Os cam
 - Toda tabela tem RLS ativo. Nenhuma tabela fica sem política.
 - Campos ocultos ficam em tabelas ou linhas separadas dos campos visíveis. Nenhum campo oculto fica na mesma linha de um campo visível, para que o banco possa filtrar o que o jogador recebe.
 - O bucket de imagens é **privado**, e todas as imagens ficam nele. Uma mídia só é lida se pelo menos um conteúdo que a usa estiver visível para o usuário naquele momento. Imagem oculta de NPC não gera link para o jogador. A pixel art compartilhada é a exceção: lida e escrita por qualquer usuário autenticado. O app gera links temporários de acesso para exibir as imagens.
-- Atributos de PC nunca são enviados ao navegador de outro jogador. O poder total só vai ao mestre e ao dono da ficha. A cor de ameaça é calculada no banco e devolve só um valor de cor (seção 5.8). Para NPC, só quando o mestre liberou. Recursos, passivos, energia e bônus seguem a mesma regra dos atributos.
+- Atributos de PC nunca são enviados ao navegador de outro jogador. O poder total só vai ao mestre e ao dono da ficha. O nível de ameaça é calculado no banco, que devolve só o nível (seção 5.8). Para NPC, só quando o mestre liberou. Recursos, passivos, energia e bônus seguem a mesma regra dos atributos.
 - Cada política tem teste automatizado com usuários de cada papel: mestre, jogador, NPC liberado e NPC não liberado.
-- Os testes de permissão cobrem também campos ocultos, anotações ocultas, imagens ocultas, itens no armazém, versões de NPC, relações com NPC não liberado, cor de ameaça e poder total.
+- Os testes de permissão cobrem também campos ocultos, anotações ocultas, imagens ocultas, itens no armazém, versões de NPC, relações com NPC não liberado, nível de ameaça e poder total.
 - O envio de arquivos aceita somente os formatos listados na seção 12.7. A validação acontece no navegador e de novo no servidor, por política do bucket e por verificação do tipo real do arquivo.
 - O markdown é renderizado sem HTML embutido. Isso impede que um texto execute código no app.
 
@@ -975,7 +951,7 @@ Visibilidade do seletor:
 - **Busca e paginação:** as listas de NPCs, fichas, itens, lore, guias e biblioteca de imagens têm barra de pesquisa e paginação, com 20 itens por página. As contas cadastradas e as relações da ficha seguem a mesma regra; nas relações, a pesquisa só aparece com mais de 8. Nas listas de personagens, a pesquisa e a página continuam ao abrir uma ficha e voltar. Todo campo em que se escolhe um personagem tem pesquisa pelo nome (F17.8).
 - **Compatibilidade de navegadores:** as duas últimas versões de Chrome, Edge e Firefox, no computador e no Android, e o Safari do macOS. O iPhone recebe notificações com o app na Tela de Início, mas não entra nos testes do MVP.
 - **Idioma:** interface em português do Brasil.
-- **Testes:** unitários para a lógica de permissão, de itens, de imagens, da cor de ameaça, do poder total e do cálculo de passivos e recursos, e fluxos completos no navegador para login, criação de ficha, upload de imagem (incluindo casos de formato inválido), texto com imagem na lore, liberação de lore, versões da ficha e chat.
+- **Testes:** unitários para a lógica de permissão, de itens, de imagens, do nível de ameaça, do poder total e do cálculo de passivos e recursos, e fluxos completos no navegador para login, criação de ficha, upload de imagem (incluindo casos de formato inválido), texto com imagem na lore, liberação de lore, versões da ficha e chat.
 - **Limites gratuitos:** 500 MB de banco e 1 GB de armazenamento de imagens. Ambos são suficientes para uma campanha, com as imagens ajustadas.
 
 ## 14. Fora do MVP (backlog)
@@ -1037,10 +1013,10 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 | Campo do cabeçalho de NPC | Mestre; jogadores, só os campos marcados como visíveis |
 | Anotações de NPC | Mestre; jogadores, só se o mestre liberar |
 | Imagem de ficha de NPC | Mestre; jogadores, só se a imagem estiver marcada como visível |
-| Cor de ameaça de NPC | Mestre; jogadores, só a cor, se o mestre liberar |
+| Nível de ameaça de NPC | Mestre; jogadores, só o nível, se o mestre liberar |
 | Poder total | Mestre; cada jogador, o da própria ficha |
 | Atributos de NPC | Mestre; jogadores, se o mestre liberar os atributos |
-| Cor de ameaça de PC | Todos os jogadores, só a cor |
+| Nível de ameaça de PC | Todos os jogadores, só o nível |
 | Item de NPC | Mestre; jogadores, só se o item estiver marcado como visível |
 | Imagem de item de NPC | Mesma regra do item de NPC |
 | Item de PC | Dono e mestre |
@@ -1079,7 +1055,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 ### 16.1 Decisões confirmadas
 
 1. **Afinidade:** mestre em qualquer relação, jogador nas próprias, sem histórico, com aviso ao mestre (5.4).
-2. **Sistema de jogo:** aba com PDF e links de referência, geridos pelo mestre (5.5). A cor de ameaça tem seção própria (5.8).
+2. **Sistema de jogo:** aba com PDF e links de referência, geridos pelo mestre (5.5). O nível de ameaça tem seção própria (5.8).
 3. **Notas do mestre:** só o mestre vê, sem liberação.
 4. **Cadastro de jogadores:** o mestre cadastra o e-mail antes do primeiro login.
 5. **Transferência de item:** sem confirmação, com aviso privado ao mestre e aos envolvidos (6.4).
@@ -1123,20 +1099,20 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 43. **Editor de textos:** visual, com acesso ao código markdown.
 44. **Etiquetas de imagem:** obrigatórias no envio, pelo menos uma por imagem.
 45. **Versões da ficha:** 5 por ficha, só com texto. O mestre restaura qualquer uma; o jogador, as da própria ficha.
-46. **Cor de ameaça:** calculada a partir dos oito atributos base, comparando duas fichas, em degradê contínuo azul → verde → vermelho (5.8). O mestre decide, NPC a NPC, se o jogador vê a cor.
+46. **Nível de ameaça:** calculado a partir dos oito atributos base, comparando duas fichas, em sete níveis (5.8). O mestre decide, NPC a NPC, se o jogador vê o nível.
 47. **Ícones:** exibidos em 32 × 32, com arquivo de 128 px.
 48. **Avisos de transferência e de afinidade:** privados (mestre e envolvidos), fora do chat da mesa.
 49. **Conhecimento liberado:** referência viva ao nó da lore.
 50. **Imagens fora de uso:** continuam na biblioteca, para o backup e a lore ficarem completos.
 51. **Biblioteca única:** todas as imagens ficam no mesmo armazenamento e entram no backup. Quem vê cada uma segue a visibilidade do conteúdo que a usa.
 52. **Poder total:** cada ficha tem o seu. Só o mestre e o dono da ficha veem o número.
-53. **Comparação entre fichas:** a cor de uma ficha é sempre em relação a outra ficha (PC ou NPC), tanto PC↔PC quanto PC↔NPC.
+53. **Comparação entre fichas:** o nível de ameaça de uma ficha é sempre em relação a outra ficha (PC ou NPC), tanto PC↔PC quanto PC↔NPC.
 54. **Restaurar versão:** antes de restaurar, o app salva o estado atual como versão.
 55. **Cor contínua:** degradê com decimais. A paleta tem dez pontos de referência, quatro tons de cada lado do verde, e o resto é interpolado (5.8).
 56. **PC ativo:** um por jogador. Quando o mestre marca a morte, o personagem é arquivado e o jogador cria outro.
 57. **Cor de PC:** visível a todos os jogadores, sem número.
 58. **Biblioteca única:** todas as imagens ficam no mesmo armazenamento e entram no backup. Apagar é manual, pelo mestre.
-59. **Efeito da cor:** aceito pelo grupo. Como cada jogador vê o próprio número, a cor permite estimar o poder das outras fichas.
+59. **Efeito do nível de ameaça:** aceito pelo grupo. Como cada jogador vê o próprio número, o nível permite estimar o poder das outras fichas.
 60. **Escala da cor:** 3 vezes de diferença é o extremo, em escala logarítmica. Um terço de poder é o outro extremo.
 61. **PC arquivado:** continua visível aos jogadores, como os demais PCs, porque pode estar citado na lore ou nos conhecimentos.
 62. **Atributos:** números inteiros. As casas decimais aparecem só no cálculo da cor.
@@ -1149,7 +1125,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 69. **Bônus e multiplicador:** calculados pelo dado, na seção 5.11 (substitui a versão anterior, que os deixava para o backlog).
 70. **Versões com atributos:** guardam os atributos, porque são dados da ficha, e não imagens.
 71. **Interpolação de cor:** o degradê é calculado em LAB (ou LCH), para as cores intermediárias ficarem limpas. A diferença entre 1,3 e 1,6 continua visível, com a tabela de exemplos na seção 5.8.
-72. **Casos sem cor:** sem PC ativo, ou com referência de poder igual ou abaixo de zero, a cor não aparece. Ficha com poder igual ou abaixo de zero, comparada a uma referência positiva, fica em −1 (5.8).
+72. **Casos sem nível de ameaça:** sem PC ativo, ou com referência de poder igual ou abaixo de zero, o nível não aparece. Ficha com poder igual ou abaixo de zero, comparada a uma referência positiva, é Inofensivo (5.8).
 73. **Paleta com tons iguais:** vermelho e azul têm quatro tons cada. Em +0,239 (razão 1,3), o vermelho bem claro vira verde escuro (5.8).
 74. **Morte de personagem:** só o mestre marca. Ele arquiva a ficha, e o jogador cria outro. O jogador não arquiva a própria ficha.
 75. **Mestre administrador:** tem acesso total, como administrador do sistema (seção 3).

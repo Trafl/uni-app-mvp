@@ -6,6 +6,7 @@ import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import { FichaNpcLeitura } from './FichaNpcLeitura';
 import { FichaPcLiberada } from './FichaPcLiberada';
+import { BotaoLegendaAmeaca } from './LegendaAmeaca';
 import { LinhaPersonagem } from './LinhaPersonagem';
 import { listarNpcsJogador, listarPcsJogador, type NpcListaItem, type PcListaItem } from './npcsJogador';
 import './Personagens.css';
@@ -130,6 +131,7 @@ export function AbaPersonagensJogador({ email }: { email: string }) {
         <IconePixel nome="personagens" tamanho={24} />
         Personagens
       </h2>
+      <BotaoLegendaAmeaca />
       <div className="aba-fichas__abas">
         <AbasSimples
           abas={abas}

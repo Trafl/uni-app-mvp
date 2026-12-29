@@ -323,7 +323,7 @@ begin
   perform check_(v = 0, 'atributos não liberados ficam ocultos');
 end $$;
 
--- ---------- PODER TOTAL / COR DE AMEAÇA ----------
+-- ---------- PODER TOTAL / NÍVEL DE AMEAÇA ----------
 select as_('f2.dona@exemplo.com');
 do $$
 declare v int;
@@ -340,8 +340,8 @@ declare v numeric;
 begin
   select poder_total('f2000001-0000-4000-8000-000000000001') into v;
   perform check_(v is null, 'outra jogadora não vê poder total de PC alheio');
-  select cor_ameaca('f2000001-0000-4000-8000-000000000001') into v;
-  perform check_(v is null, 'outra jogadora não vê cor de ameaça de PC alheio');
+  select nivel_ameaca('f2000001-0000-4000-8000-000000000001') into v;
+  perform check_(v is null, 'outra jogadora não vê nível de ameaça de PC alheio');
 end $$;
 
 select as_('f2.mestre@exemplo.com');

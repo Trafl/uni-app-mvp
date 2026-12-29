@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { buscarCorAmeaca, buscarPoderTotal } from './ameaca';
+import { buscarNivelAmeaca, buscarPoderTotal } from './ameaca';
 import { formatarInteiro } from './calculo';
 import { BrasaoAmeaca } from './CorAmeaca';
 import { faixaParaNivelAmeaca } from './faixaAmeaca';
 
 type Props = {
   personagemId: string;
+  /** Para a legenda dizer quem está naquele nível. */
+  nome: string;
   // PC de referência do mestre; o jogador deixa vazio (o banco usa o PC ativo).
   referenciaId?: string | null;
   // O jogador não vê o nível de ameaça do próprio PC, só o Poder total (F17.2).
@@ -14,7 +16,7 @@ type Props = {
   recarga?: number;
 };
 
-export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false, recarga }: Props) {
+export function ResumoAmeaca({ personagemId, nome, referenciaId, ocultarNivel = false, recarga }: Props) {
   const [poder, setPoder] = useState<number | null>(null);
   const [nivel, setNivel] = useState<number | null>(null);
   const [carregado, setCarregado] = useState(false);
@@ -23,12 +25,12 @@ export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false,
     let ativo = true;
     Promise.all([
       buscarPoderTotal(personagemId),
-      ocultarNivel ? null : buscarCorAmeaca(personagemId, referenciaId),
+      ocultarNivel ? null : buscarNivelAmeaca(personagemId, referenciaId),
     ])
-      .then(([poderTotal, cor]) => {
+      .then(([poderTotal, nivelLido]) => {
         if (!ativo) return;
         setPoder(poderTotal);
-        setNivel(cor);
+        setNivel(nivelLido);
       })
       .catch(() => {
         if (ativo) {
@@ -47,7 +49,7 @@ export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false,
   // Enquanto a leitura não chega, o mesmo quadro guarda o lugar, invisível: sem
   // isso o cabeçalho cresce depois e empurra a ficha inteira.
   const poderNaTela = carregado ? poder : 0;
-  const nivelNaTela = carregado ? nivel : referenciaId && !ocultarNivel ? 0 : null;
+  const nivelNaTela = carregado ? nivel : referenciaId && !ocultarNivel ? 1 : null;
   const faixa = faixaParaNivelAmeaca(nivelNaTela);
   if (poderNaTela === null && faixa === null) return null;
 
@@ -56,7 +58,7 @@ export function ResumoAmeaca({ personagemId, referenciaId, ocultarNivel = false,
       {faixa && nivelNaTela !== null && (
         <span className="ficha-ameaca__rotulo">
           <small>Nível de ameaça</small>
-          <BrasaoAmeaca nivel={nivelNaTela} tamanho="grande" />
+          <BrasaoAmeaca nivel={nivelNaTela} tamanho="grande" nome={nome} referenciaId={referenciaId} />
         </span>
       )}
       {poderNaTela !== null && (

@@ -87,13 +87,11 @@ describe('regras da cola', () => {
     expect(regra(null, 'Resets').regra).toContain('150, 300, 450, 600, 750, 900 e 999, até 7 resets');
   });
 
-  it('os limites da ameaça acompanham o fator extremo da mesa', () => {
+  it('diz os limites dos sete níveis de ameaça', () => {
     expect(regra(null, 'Nível de ameaça').regra).toContain(
-      'até 58%, Inofensivo; até 85%, Fraco; até 132%, Equilibrado; até 193%, Perigoso; acima disso, Letal',
+      'menos de 50%, Inofensivo; menos de 80%, Fraco; menos de 125%, Equilibrado; menos de 200%, Desafio; ' +
+        'menos de 300%, Perigoso; menos de 500%, Letal; daí em diante, Deus',
     );
-    const mesa = ficha({ ameaca: { fator: 4, poderReferencia: null, faixa: null } });
-    expect(regra(mesa, 'Nível de ameaça').regra).toContain('4 (padrão 3)');
-    expect(regra(mesa, 'Nível de ameaça').regra).toContain('até 50%, Inofensivo');
   });
 });
 
@@ -179,10 +177,10 @@ describe('Nesta ficha', () => {
 
   it('compara a ameaça com o PC de referência', () => {
     const com = (ameaca: AmeacaCola) => conta(ficha({ ...trafal, ameaca }), 'Nível de ameaça');
-    expect(com({ fator: 3, poderReferencia: 1500, faixa: 'Letal' })).toEqual([
-      '2.924 contra 1.500 do PC de referência: 195%, Letal',
+    expect(com({ poderReferencia: 1500, faixa: 'Desafio' })).toEqual([
+      '2.924 contra 1.500 do PC de referência: 194%, Desafio',
     ]);
-    expect(com({ fator: 3, poderReferencia: null, faixa: null })).toEqual(['Nenhuma Referência de ameaça escolhida.']);
+    expect(com({ poderReferencia: null, faixa: null })).toEqual(['Nenhuma Referência de ameaça escolhida.']);
   });
 
   it('numa ficha nova, ainda zerada, mostra só a regra', () => {
