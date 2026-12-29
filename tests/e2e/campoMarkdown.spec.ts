@@ -109,6 +109,9 @@ test('ficha: maestria, perícia, entrada e anotações abrem no modo certo e gua
   const pagina = await abrir(browser, DONA);
   await pagina.getByRole('tab', { name: 'Habilidades' }).click();
 
+  // O formulário abre pelo Editar do card (spec 5.9).
+  await pagina.getByRole('button', { name: 'Editar Corte' }).click();
+  await pagina.getByRole('button', { name: 'Editar Escalada' }).click();
   const maestria = pagina.locator('.maestria-card .campo-md');
   await esperarModo(maestria, 'Visualizar');
   await expect(maestria.locator('strong')).toHaveText('rápido');

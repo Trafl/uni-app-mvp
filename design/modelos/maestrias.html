@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo das Maestrias e Perícias · UniPolaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    .pagina { max-width: 1040px; padding: 16px var(--margem-tela) 104px; }
+    .pagina > * + * { margin-top: 18px; }
+    .moldura { padding: 14px 10px 16px; }
+
+    .maestrias { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 10px; }
+    /* Editando, uma coluna: o formulário usa a largura toda. */
+    .maestrias:has(.edicao) { grid-template-columns: minmax(0, 1fr); }
+    .maestria { display: flex; flex-direction: column; gap: 8px; }
+    .maestria__topo { display: flex; align-items: center; gap: 12px; }
+    .maestria__nivel {
+      flex: none;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid currentColor;
+      border-radius: var(--raio-pequeno);
+      background: var(--campo-fundo);
+      font: 700 1.25rem/1 var(--fonte-texto);
+    }
+    .maestria__nivel small { font-size: 0.6875rem; font-weight: 600; line-height: 1.2; }
+    .maestria__titulo { flex: 1; min-width: 0; }
+    .maestria__topo .botao { flex: none; }
+    .maestria__nome { font: 600 1.0625rem/1.3 var(--fonte-texto); overflow-wrap: anywhere; }
+    .maestria__resumo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 8px;
+      font-size: 0.8125rem;
+      color: var(--texto-suave);
+    }
+    .maestria__resumo strong { color: var(--texto); }
+    /* A cor acompanha a palavra da raridade, nunca fica sozinha. */
+    .raridade--comum { color: var(--texto-suave); }
+    .raridade--rara { color: var(--pm-claro); }
+    .raridade--epica { color: var(--lua-300); }
+    .raridade--lendaria { color: var(--sol-300); }
+    .maestria__acoes-extras { color: var(--sucesso-claro); font-weight: 600; }
+
+    .maestria__efeito { font-size: 0.9375rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .maestria__efeito--curto {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+    .maestria__mais {
+      align-self: flex-start;
+      min-height: var(--alvo-toque);
+      margin: -10px 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--lua-300);
+      font: 600 0.875rem/1 var(--fonte-texto);
+      cursor: pointer;
+    }
+    .maestria__mais:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+    .maestria__pe { display: flex; margin-top: auto; align-items: center; justify-content: space-between; gap: 10px; }
+    .maestria__proximo { font-size: 0.8125rem; color: var(--texto-suave); }
+    .maestria__pe .botao { flex: none; margin-left: auto; }
+    .nao-salvo { border-color: var(--fio-ouro); color: var(--aviso-claro); white-space: normal; }
+
+    /* A edição: o formulário de hoje, no lugar do card. */
+    .edicao { display: grid; gap: 12px; border-color: var(--fio-ouro); }
+    .edicao__topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .edicao__alca {
+      width: var(--alvo-toque);
+      height: var(--alvo-toque);
+      border: 0;
+      background: none;
+      color: var(--texto-suave);
+      font-size: 1.25rem;
+      cursor: grab;
+    }
+    .edicao__campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 10px; }
+    .edicao__md { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .edicao__md > div { display: flex; gap: 6px; }
+    .edicao__previa {
+      min-height: 88px;
+      padding: 12px;
+      border: 1px dashed var(--borda);
+      border-radius: var(--raio-medio);
+      color: var(--texto);
+      font-size: 1rem;
+    }
+    .edicao__botoes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--borda);
+    }
+    .edicao__botoes .botao { padding: 6px 8px; line-height: 1.25; }
+    .edicao__descartar { grid-column: 1 / -1; }
+    .painel__acoes { margin-top: 14px; }
+    .painel__acoes:empty { display: none; }
+
+    .controles { display: grid; gap: 10px; }
+    .controles fieldset { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+    .controles legend { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="ceu" aria-hidden="true"><i></i><b class="ceu__cadente"></b></div>
+
+  <main class="pagina">
+    <div class="abas" role="tablist" aria-label="Partes da ficha">
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Resumo</button>
+      <button type="button" class="aba" role="tab" aria-selected="true"><img class="px" src="arte/icone-habilidades-sol.png" alt="" />Habilidades</button>
+      <button type="button" class="aba" role="tab" aria-selected="false"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</button>
+    </div>
+
+    <section class="moldura" aria-labelledby="t-maestria" data-painel="maestria">
+      <h1 class="titulo" id="t-maestria">Maestrias<span class="titulo__recolher" aria-hidden="true"></span></h1>
+      <p class="legenda" data-dica hidden>Arraste para mudar a ordem. Máximo de 5 maestrias por atributo.</p>
+      <div class="maestrias" data-lista></div>
+      <div class="painel__acoes" data-acoes></div>
+    </section>
+
+    <section class="moldura" aria-labelledby="t-pericia" data-painel="pericia">
+      <h1 class="titulo" id="t-pericia">Perícias<span class="titulo__recolher" aria-hidden="true"></span></h1>
+      <p class="legenda" data-dica hidden>Arraste para mudar a ordem.</p>
+      <div class="maestrias" data-lista></div>
+      <div class="painel__acoes" data-acoes></div>
+    </section>
+
+    <p class="nao-desenhado">Caminhos: como hoje.</p>
+    <p class="visually-hidden" role="status" id="aviso"></p>
+
+    <aside class="notas-modelo controles" aria-labelledby="t-controles">
+      <h2 id="t-controles">Controles do modelo (não fazem parte da tela)</h2>
+      <fieldset data-grupo="botao">
+        <legend>Botão de editar</legend>
+        <button type="button" class="aba aba--texto" data-valor="cada">Um em cada card (aprovado)</button>
+        <button type="button" class="aba aba--texto" data-valor="todas">Um só, abre todas</button>
+      </fieldset>
+      <fieldset data-grupo="quem">
+        <legend>Quem está vendo</legend>
+        <button type="button" class="aba aba--texto" data-valor="edita">Quem edita</button>
+        <button type="button" class="aba aba--texto" data-valor="le">Quem só lê</button>
+      </fieldset>
+      <fieldset data-grupo="lista">
+        <legend>Lista</legend>
+        <button type="button" class="aba aba--texto" data-valor="ficha">Da ficha</button>
+        <button type="button" class="aba aba--texto" data-valor="muitas">12 de cada</button>
+        <button type="button" class="aba aba--texto" data-valor="vazia">Nenhuma</button>
+      </fieldset>
+    </aside>
+
+    <aside class="notas-modelo" aria-labelledby="t-notas">
+      <h2 id="t-notas">Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li><strong>Card da maestria:</strong> nível, nome, atributo, raridade, ações extras (só quando há), efeito e o que falta para o próximo nível. A caixa do nível tem a cor da raridade.</li>
+        <li><strong>Card da perícia:</strong> nome e efeito, com o nível, o atributo e o custo só quando preenchidos. Sem próximo nível para mostrar, o Editar sobe para a linha do nome e o card fica menor.</li>
+        <li><strong>Só na edição:</strong> os campos, Apagar, a alça de arrastar e o limite de 5 maestrias por atributo.</li>
+        <li><strong>Efeito longo:</strong> três linhas e "Ver mais". Curto, aparece inteiro.</li>
+        <li><strong>Sem efeito:</strong> o card fica menor, sem aviso de vazio (veja em "12 de cada").</li>
+        <li><strong>No computador:</strong> os cards ficam em colunas. Com um formulário aberto, a lista fica em uma coluna.</li>
+        <li><strong>Muitas:</strong> mesma lista, na ordem escolhida, sem busca nem páginas.</li>
+        <li><strong>Texto não salvo:</strong> "Fechar" guarda o que foi digitado, e o card avisa "Mudança não salva". No app, isso vale também ao trocar de aba ou recarregar. Só "Descartar mudanças" joga fora.</li>
+        <li><strong>Quem só lê:</strong> o mesmo card, sem botão. Vale para o jogador que vê um NPC liberado.</li>
+        <li><strong>Não mudam:</strong> os caminhos.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-ficha-sol.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#"><img class="px" src="arte/icone-mais-lua.png" alt="" />Mais</a>
+  </nav>
+
+  <!-- Textos inventados, com o tamanho e o formato dos de uma ficha da mesa. -->
+  <script type="application/json" id="dados">
+{"maestria":
+[
+  {"nome":"Equilíbrio Cadente","tipo":"reset","raridade":"lendaria","nivel":1,"atributo":"DES","pontos":0,"acoes":0,"efeito":"Mantém o equilíbrio em qualquer superfície com facilidade; não rola dado para andar em cordas, telhados e galhos finos. Sobe no próximo reset."},
+  {"nome":"Passo Cintilante","tipo":"reset","raridade":"lendaria","nivel":1,"atributo":"AGI","pontos":0,"acoes":1,"efeito":"Em corridas longas, saltos, escaladas, quedas, perseguições e testes de AGI e equilíbrio, reduz a CD em 2 (CD até 3) ou em 1 (CD 4 ou mais). +1 ação por turno. No crítico de AGI, troca de lugar com um aliado a até 20 m antes de qualquer reação; se não usar a troca, ganha 10 m de deslocamento. Sobe no próximo reset."},
+  {"nome":"Pele de Cortiça","tipo":"aprendizado","raridade":"rara","nivel":1,"atributo":"CON","pontos":0,"acoes":0,"efeito":"Resistência a frio e umidade; todo o dano de queda reduzido em 20%."},
+  {"nome":"Língua das Marés","tipo":"aprendizado","raridade":"rara","nivel":1,"atributo":"INT","pontos":0,"acoes":0,"efeito":"Lê e compreende a língua das marés e mapas náuticos até o 3º grau."},
+  {"nome":"Ouvido Atento da Floresta","tipo":"aprendizado","raridade":"rara","nivel":1,"atributo":"PER","pontos":0,"acoes":0,"efeito":"Dado extra para ouvir o que está atrás de portas e muros."}
+],
+"pericia":[
+  {"nome":"Salto Medido","nivel":4,"atributo":"","custo":"","efeito":"Maior controle da altura do salto."},
+  {"nome":"Ombros de Pedra","nivel":4,"atributo":"","custo":"","efeito":"Empurrões fortes; +25% de dano com escudo."},
+  {"nome":"Teimosia","nivel":5,"atributo":"","custo":"","efeito":"Resistência a efeitos mentais; -5% de dano mágico."},
+  {"nome":"Passos Silenciosos","nivel":5,"atributo":"","custo":"","efeito":"Furtividade, leveza e esquiva."},
+  {"nome":"Curioso dos Mapas","nivel":5,"atributo":"","custo":"","efeito":"Lê mapas sem ter visto antes."},
+  {"nome":"Nariz de Raposa","nivel":3,"atributo":"","custo":"","efeito":"Alcance e precisão de olfato."},
+  {"nome":"Dialeto do Porto","nivel":1,"atributo":"","custo":"","efeito":"Iniciante."},
+  {"nome":"Dedos Ligeiros","nivel":1,"atributo":"","custo":"","efeito":"Movimentos com os dedos mais delicados."}
+]}
+  </script>
+
+  <script>
+    // Só para o modelo responder ao toque; no app isto é dos componentes.
+    (function () {
+      var RARIDADE = { comum: 'Comum', rara: 'Rara', epica: 'Épica', lendaria: 'Lendária' };
+      var ATRIBUTOS = ['FOR', 'CON', 'DES', 'AGI', 'INT', 'VON', 'PER', 'CAR'];
+      var CUSTO = [100, 200, 400, 800];
+      var TIPOS = {
+        maestria: { nome: 'maestria', plural: 'maestrias', nova: { nome: 'Nova maestria', tipo: 'aprendizado', raridade: 'comum', nivel: 1, atributo: 'FOR', pontos: 0, acoes: 0, efeito: '' } },
+        pericia: { nome: 'perícia', plural: 'perícias', nova: { nome: 'Nova perícia', nivel: '', atributo: '', custo: '', efeito: '' } }
+      };
+      var daFicha = JSON.parse(document.getElementById('dados').textContent);
+      var outras = {
+        maestria: [
+          ['Mão Firme', 'comum', 2, 'FOR', 140, 'Segura **qualquer peso** que consiga erguer sem testar de novo.'],
+          ['Sono Leve', 'comum', 1, 'PER', 35, ''],
+          ['Voz de Comando', 'epica', 5, 'CAR', 0, 'Aliados que ouvem não testam medo.'],
+          ['Memória de Vidro', 'rara', 3, 'INT', 400, 'Lembra de tudo o que leu na última semana.'],
+          ['Fôlego de Mergulhador', 'comum', 1, 'CON', 80, ''],
+          ['Vontade Teimosa', 'epica', 4, 'VON', 250, 'Uma vez por dia, repete um teste de VON.'],
+          ['Mira Calma', 'rara', 2, 'DES', 60, 'Sem se mover no turno, ignora cobertura leve.']
+        ].map(function (l) {
+          return { nome: l[0], tipo: 'aprendizado', raridade: l[1], nivel: l[2], atributo: l[3], pontos: l[4], acoes: 0, efeito: l[5] };
+        }),
+        pericia: [
+          ['Escalada', '', 'FOR', '', ''],
+          ['Impulso Lateral', 2, 'AGI', '50 de Estamina', 'Sai da frente de um ataque em linha reta.'],
+          ['Cozinha de Acampamento', '', '', '', 'Uma refeição quente para até **seis pessoas**.'],
+          ['Nós e Amarras', 3, 'DES', '', '']
+        ].map(function (l) { return { nome: l[0], nivel: l[1], atributo: l[2], custo: l[3], efeito: l[4] }; })
+      };
+      var estado = { botao: 'cada', quem: 'edita', lista: 'ficha' };
+      // Tudo é guardado pelo id do cartão ("maestria-0").
+      var listas, rascunhos, abertas, inteiras, ver, conta;
+
+      function copia(v) { return JSON.parse(JSON.stringify(v)); }
+      function preparar() {
+        conta = 0; listas = {}; rascunhos = {}; abertas = {}; inteiras = {}; ver = {};
+        Object.keys(TIPOS).forEach(function (t) {
+          var itens = estado.lista === 'vazia' ? [] : estado.lista === 'muitas' ? daFicha[t].concat(outras[t]) : daFicha[t];
+          listas[t] = itens.map(function (v) { return { id: t + '-' + conta++, valor: copia(v) }; });
+        });
+      }
+      function tipoDe(id) { return id.split('-')[0]; }
+      function achar(id) { return listas[tipoDe(id)].find(function (x) { return x.id === id; }); }
+      function limpo(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+      function md(t) { return limpo(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'); }
+      function mudou(id) { return Boolean(rascunhos[id]) && JSON.stringify(rascunhos[id]) !== JSON.stringify(achar(id).valor); }
+      function proximo(m) {
+        if (m.tipo === 'reset') return 'Sobe no próximo reset';
+        if (m.nivel >= 5) return 'Nível máximo';
+        var falta = CUSTO[m.nivel - 1] - m.pontos;
+        return falta <= 0 ? 'Pronta para o nível ' + (m.nivel + 1) : 'Faltam ' + falta + ' pontos para o nível ' + (m.nivel + 1);
+      }
+
+      function card(item) {
+        var v = item.valor, id = item.id, maestria = tipoDe(id) === 'maestria';
+        var editar = estado.quem === 'edita' && estado.botao === 'cada'
+          ? '<button type="button" class="botao botao--secundario botao--menor" data-acao="editar" aria-label="Editar ' + limpo(v.nome) + '">Editar</button>' : '';
+        var aviso = mudou(id) ? '<span class="pilula nao-salvo">Mudança não salva</span>' : '';
+        var resumo = (v.atributo ? '<strong>' + v.atributo + '</strong>' : '') + (maestria
+          ? '<span class="raridade--' + v.raridade + '">' + RARIDADE[v.raridade] + '</span>' +
+            (v.acoes > 0 ? '<span class="maestria__acoes-extras">+' + v.acoes + (v.acoes > 1 ? ' ações' : ' ação') + ' por turno</span>' : '')
+          : (v.custo.trim() ? '<span>Custo: ' + limpo(v.custo) + '</span>' : '') + aviso);
+        return '<article class="cartao maestria" data-id="' + id + '"><div class="maestria__topo">' +
+          (v.nivel ? '<span class="maestria__nivel raridade--' + (maestria ? v.raridade : 'comum') + '"><small>Nível</small>' + v.nivel + '</span>' : '') +
+          '<div class="maestria__titulo"><h2 class="maestria__nome">' + limpo(v.nome) + '</h2>' +
+          (resumo ? '<p class="maestria__resumo">' + resumo + '</p>' : '') + '</div>' + (maestria ? '' : editar) + '</div>' +
+          (v.efeito.trim() ? '<div class="maestria__efeito' + (inteiras[id] ? '' : ' maestria__efeito--curto') + '" id="efeito-' + id + '">' + md(v.efeito) + '</div>' +
+            '<button type="button" class="maestria__mais" data-acao="mais" aria-controls="efeito-' + id + '" aria-expanded="' + Boolean(inteiras[id]) + '" aria-label="' + (inteiras[id] ? 'Ver menos' : 'Ver mais') + ' de ' + limpo(v.nome) + '">' + (inteiras[id] ? 'Ver menos' : 'Ver mais') + '</button>' : '') +
+          (maestria ? '<div class="maestria__pe">' + (aviso || '<span class="maestria__proximo">' + proximo(v) + '</span>') + editar + '</div>' : '') +
+          '</article>';
+      }
+
+      function escolha(rotulo, campo, valor, opcoes) {
+        return '<label class="campo">' + rotulo + '<select data-campo="' + campo + '">' + opcoes.map(function (o) {
+          return '<option value="' + o[0] + '"' + (String(o[0]) === String(valor) ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') + '</select></label>';
+      }
+      function texto(rotulo, campo, valor, extra) {
+        return '<label class="campo">' + rotulo + '<input data-campo="' + campo + '" value="' + limpo(valor) + '" ' + (extra || '') + ' /></label>';
+      }
+      function pares(valores) { return valores.map(function (x) { return [x, x]; }); }
+      function campos(r, maestria) {
+        var vazio = [['', '—']];
+        if (!maestria) {
+          return texto('Nome', 'nome', r.nome) + escolha('Nível (opcional)', 'nivel', r.nivel, vazio.concat(pares([1, 2, 3, 4, 5]))) +
+            escolha('Atributo (opcional)', 'atributo', r.atributo, vazio.concat(pares(ATRIBUTOS))) + texto('Custo', 'custo', r.custo);
+        }
+        return texto('Nome', 'nome', r.nome) +
+          escolha('Tipo', 'tipo', r.tipo, [['aprendizado', 'Aprendizado'], ['reset', 'Reset']]) +
+          escolha('Raridade', 'raridade', r.raridade, Object.keys(RARIDADE).map(function (k) { return [k, RARIDADE[k]]; })) +
+          escolha('Nível', 'nivel', r.nivel, pares([1, 2, 3, 4, 5])) + escolha('Atributo', 'atributo', r.atributo, pares(ATRIBUTOS)) +
+          texto('Pontos', 'pontos', r.pontos, 'inputmode="numeric"' + (r.tipo === 'reset' ? ' disabled' : '')) +
+          texto('Ações extras', 'acoes', r.acoes, 'inputmode="numeric"');
+      }
+      function formulario(item) {
+        var id = item.id, maestria = tipoDe(id) === 'maestria', nome = TIPOS[tipoDe(id)].nome;
+        var r = rascunhos[id] = rascunhos[id] || copia(item.valor);
+        var lendo = ver[id] === undefined ? Boolean(r.efeito.trim()) : ver[id];
+        return '<form class="cartao edicao" data-id="' + id + '" aria-label="Editar ' + limpo(item.valor.nome) + '">' +
+          '<div class="edicao__topo"><button type="button" class="edicao__alca" aria-label="Arrastar para reordenar ' + limpo(r.nome) + '">⋮⋮</button>' +
+          (estado.botao === 'cada' ? '<button type="button" class="botao botao--secundario botao--menor" data-acao="fechar">Fechar</button>' : '') + '</div>' +
+          '<div class="edicao__campos">' + campos(r, maestria) + '</div>' +
+          '<div class="campo"><div class="edicao__md"><span>Efeito</span><div role="group" aria-label="Modo do efeito">' +
+          '<button type="button" class="aba aba--texto" data-acao="escrever" aria-pressed="' + !lendo + '">Editar</button>' +
+          '<button type="button" class="aba aba--texto" data-acao="visualizar" aria-pressed="' + lendo + '">Visualizar</button></div></div>' +
+          (lendo ? '<div class="edicao__previa">' + (r.efeito.trim() ? md(r.efeito) : 'Nada escrito ainda.') + '</div>'
+            : '<span>Aceita markdown e links, sem imagens.</span><textarea rows="5" data-campo="efeito" aria-label="Efeito">' + limpo(r.efeito) + '</textarea>') + '</div>' +
+          (maestria ? '<p class="legenda" data-proximo>' + proximo(r) + '</p>' : '') +
+          '<div class="edicao__botoes"><button type="button" class="botao botao--secundario edicao__descartar" data-acao="descartar"' + (mudou(id) ? '' : ' hidden') + '>Descartar mudanças</button>' +
+          '<button type="button" class="botao botao--perigo botao--menor" data-acao="apagar">Apagar ' + nome + '</button>' +
+          '<button type="submit" class="botao botao--menor">Salvar ' + nome + '</button></div></form>';
+      }
+
+      function desenhar() {
+        var edita = estado.quem === 'edita', umSo = edita && estado.botao === 'todas';
+        Object.keys(TIPOS).forEach(function (t) {
+          var painel = document.querySelector('[data-painel="' + t + '"]');
+          var aberto = function (item) { return edita && (abertas[item.id] || (umSo && abertas[t])); };
+          painel.querySelector('[data-lista]').innerHTML = listas[t].length
+            ? listas[t].map(function (item) { return aberto(item) ? formulario(item) : card(item); }).join('')
+            : '<p class="legenda">Nenhuma ' + TIPOS[t].nome + ' cadastrada.</p>';
+          painel.querySelector('[data-dica]').hidden = !listas[t].some(aberto);
+          painel.querySelector('[data-acoes]').innerHTML = !edita ? '' :
+            (umSo ? '<button type="button" class="botao" data-acao="todas" data-tipo="' + t + '">' + (abertas[t] ? 'Fechar edição' : 'Editar ' + TIPOS[t].plural) + '</button> ' : '') +
+            (!umSo || abertas[t] ? '<button type="button" class="botao botao--estrela" data-acao="adicionar" data-tipo="' + t + '">Adicionar ' + TIPOS[t].nome + '</button>' : '');
+        });
+        // "Ver mais" só quando o texto passa das três linhas.
+        document.querySelectorAll('.maestria__efeito--curto').forEach(function (e) {
+          e.nextElementSibling.hidden = e.scrollHeight <= e.clientHeight + 1;
+        });
+        document.querySelectorAll('[data-valor]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(estado[b.parentNode.dataset.grupo] === b.dataset.valor));
+        });
+      }
+      function focar(id, alvo) {
+        var bloco = document.querySelector('[data-id="' + id + '"]');
+        var e = bloco && bloco.querySelector(alvo);
+        if (e) e.focus({ preventScroll: true });
+        if (bloco) bloco.scrollIntoView({ block: 'nearest' });
+      }
+
+      document.addEventListener('click', function (evento) {
+        var grupo = evento.target.closest('[data-valor]');
+        if (grupo) {
+          estado[grupo.parentNode.dataset.grupo] = grupo.dataset.valor;
+          preparar(); desenhar();
+          return;
+        }
+        var botao = evento.target.closest('[data-acao]');
+        if (!botao) return;
+        var bloco = botao.closest('[data-id]'), id = bloco && bloco.dataset.id;
+        var acao = botao.dataset.acao, tipo = botao.dataset.tipo;
+        if (acao === 'mais') { inteiras[id] = !inteiras[id]; desenhar(); focar(id, '.maestria__mais'); }
+        if (acao === 'editar') { abertas[id] = true; desenhar(); focar(id, '[data-acao="fechar"]'); }
+        if (acao === 'fechar') { abertas[id] = false; desenhar(); focar(id, '[data-acao="editar"]'); }
+        if (acao === 'descartar') { delete rascunhos[id]; delete ver[id]; desenhar(); focar(id, '[data-campo="nome"]'); }
+        if (acao === 'escrever' || acao === 'visualizar') { ver[id] = acao === 'visualizar'; desenhar(); focar(id, '[data-acao="' + acao + '"]'); }
+        if (acao === 'todas') { abertas[tipo] = !abertas[tipo]; desenhar(); }
+        if (acao === 'apagar' && confirm('Apagar a ' + TIPOS[tipoDe(id)].nome + ' ' + achar(id).valor.nome + '?')) {
+          listas[tipoDe(id)] = listas[tipoDe(id)].filter(function (x) { return x.id !== id; });
+          desenhar();
+        }
+        if (acao === 'adicionar') {
+          var novo = { id: tipo + '-' + conta++, valor: copia(TIPOS[tipo].nova) };
+          listas[tipo].push(novo); abertas[novo.id] = true; desenhar(); focar(novo.id, '[data-campo="nome"]');
+        }
+      });
+      document.addEventListener('input', function (evento) {
+        var campo = evento.target.dataset.campo;
+        if (!campo) return;
+        var bloco = evento.target.closest('[data-id]'), id = bloco.dataset.id, r = rascunhos[id], valor = evento.target.value;
+        var numero = campo === 'nivel' || campo === 'pontos' || campo === 'acoes';
+        r[campo] = numero && !(campo === 'nivel' && valor === '') ? Number.parseInt(valor, 10) || 0 : valor;
+        bloco.querySelector('[data-acao="descartar"]').hidden = !mudou(id);
+        if (tipoDe(id) === 'maestria') {
+          bloco.querySelector('[data-campo="pontos"]').disabled = r.tipo === 'reset';
+          bloco.querySelector('[data-proximo]').textContent = proximo(r);
+        }
+      });
+      document.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var id = evento.target.dataset.id;
+        achar(id).valor = rascunhos[id];
+        delete rascunhos[id]; delete ver[id];
+        abertas[id] = false; desenhar(); focar(id, '[data-acao="editar"]');
+        document.getElementById('aviso').textContent = tipoDe(id) === 'maestria' ? 'Maestria salva.' : 'Perícia salva.';
+      });
+
+      preparar();
+      desenhar();
+      if (document.fonts) document.fonts.ready.then(desenhar);
+    })();
+  </script>
+</body>
+</html>

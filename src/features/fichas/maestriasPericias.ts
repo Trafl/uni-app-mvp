@@ -56,7 +56,7 @@ export const ROTULO_RARIDADE: Record<MaestriaFicha['raridade'], string> = {
 export const TIPOS_MAESTRIA = ['aprendizado', 'reset'] as const;
 export const RARIDADES = ['comum', 'rara', 'epica', 'lendaria'] as const;
 
-// Texto do "próximo nível" exibido no editor e na leitura de NPC (spec 5.9).
+// Texto do "próximo nível" exibido no formulário (spec 5.9).
 export function textoProximoNivelMaestria(maestria: {
   tipo: TipoMaestria;
   nivel: number;
@@ -71,6 +71,15 @@ export function textoProximoNivelMaestria(maestria: {
     return `Pontos suficientes para o nível ${p.proximoNivel}.`;
   }
   return `Próximo nível ${p.proximoNivel}: faltam ${p.faltaParaProximo} pontos (custo ${p.custoProximo}).`;
+}
+
+/** O mesmo, em poucas palavras, para o card. */
+export function textoCurtoProximoNivel(maestria: { tipo: TipoMaestria; nivel: number; pontos: number }): string {
+  const p = proximoNivel(maestria);
+  if (p.tipoReset) return 'Sobe no próximo reset';
+  if (p.travada) return 'Nível máximo';
+  if (p.faltaParaProximo === 0) return `Pronta para o nível ${p.proximoNivel}`;
+  return `${p.faltaParaProximo === 1 ? 'Falta 1 ponto' : `Faltam ${p.faltaParaProximo} pontos`} para o nível ${p.proximoNivel}`;
 }
 
 // ---------- maestrias ----------
