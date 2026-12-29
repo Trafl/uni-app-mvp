@@ -1,15 +1,17 @@
 # Publicação final do UniPolaris
 
-Roteiro único para levar o `develop` à produção. Escrito em 28/12/2026 e ensaiado num banco descartável. **Nada aqui foi executado em produção.** Só comece quando o projeto local estiver validado por você.
+Roteiro único para levar o `develop` à produção. Escrito em 28/12/2026 e refeito em 29/12/2026, com a decisão de publicar pelo merge na `main`. **O app, as funções e as tabelas de produção ainda não mudaram:** até aqui só entrou o endereço do projeto no Vault (passo 2).
 
-- **Ordem decidida por você (27/12/2026):** app e funções primeiro, banco real por último.
+- **Ordem decidida por você (29/12/2026):** o merge na `main` publica o app, as migrações e as funções, e é o último gatilho. Substitui a de 27/12/2026, que deixava o banco por último.
 - **Nomes de chave aparecem; valores, nunca.** Backup e relatório têm dado real: guarde fora desta pasta, porque o repositório é público.
-- **Quem faz:** "Você" é passo de painel, senha ou aparelho. "Claude, com seu ok" é comando que posso rodar quando você mandar, um a um.
-- **Comandos:** todos no PowerShell, na pasta do projeto. A CLI é a `npx supabase@3.8.0`, já vinculada ao projeto real (conferido nos arquivos locais).
+- **Quem faz:** "Você" é passo de painel, senha, merge ou aparelho. "Claude, com seu ok" roda pela CLI, `npx supabase@3.8.0`, que já entra no projeto real sem pedir a senha do banco.
+- **Um comando de banco por vez:** cada um cria uma senha temporária, e dois ao mesmo tempo derrubam um ao outro.
 
 ## O que você precisa saber antes
 
-**1. Entre o app novo e a migração, a ficha fica sem números.** O app novo pede ao banco colunas e funções que só a migração cria. Conferido no ensaio, contra o banco no estado da `main`, e no navegador, para a ficha do jogador, a lista de NPCs, o Guia e o Chat:
+**1. O merge publica três coisas, em separado.** A Vercel publica o app. A integração do Supabase com o GitHub aplica as migrações e, só se elas passarem, publica as funções declaradas em `supabase/config.jsonc`. As cinco estão declaradas desde 29/12/2026.
+
+**2. Entre o app novo e o fim da conversão, as fichas não valem.** Enquanto a migração não termina, o app novo pede ao banco o que ainda não existe. Se ela falhar, fica assim:
 
 | Parte | No intervalo (app novo, banco antigo) |
 |---|---|
@@ -25,22 +27,18 @@ Roteiro único para levar o `develop` à produção. Escrito em 28/12/2026 e ens
 | Aviso do chat no celular | Não sai |
 | Chat, com o app aberto | Funciona |
 
-Por isso os passos 6 a 10 são feitos **numa sentada só, com a mesa avisada para não usar o app**.
+Depois da migração e antes da conversão (passo 9), a Vida de quem tem reset aparece menor. Por isso os passos 6 a 10 são feitos **numa sentada só, com a mesa avisada para não usar o app**.
 
-**2. O merge na `main` pode aplicar as migrações sozinho.** O repositório tem a integração do Supabase com o GitHub. No último merge na `main` (20/12/2026), a verificação "Supabase Preview" rodou com sucesso; nas outras branches ela é pulada. Se a opção **Deploy to production** estiver ligada, o merge aplica as migrações e publica as funções na hora, e a sua ordem deixa de valer. Só dá para ver isso no painel: é o passo 1.
-
-**3. As chaves antigas do Supabase (`anon` e `service_role`) saem de uso no começo de 2027**, sem dia marcado na documentação. O código novo já lê as novas.
-
-**4. Sobre a ordem.** Ela é viável, com a janela acima. Dois trechos antigos do `plano/tarefas.md` dizem outra coisa, de antes da sua decisão: F17.4 ("a migração antes do app") e F17.9 ("migração, conversão e app, nessa ordem"). Este roteiro segue a decisão mais nova. Para comparar: com o banco primeiro, o app antigo seguiria abrindo as fichas, e o que quebra com certeza é o backup dele. A escolha é sua.
+**3. As chaves antigas do Supabase (`anon` e `service_role`) saem de uso no começo de 2027**, sem dia marcado na documentação. O código novo já lê as novas, e o app que está no ar já usa a publicável nova.
 
 ## Antes do dia
 
 ### Passo 1. Ver a integração do GitHub no painel
 - **Quem:** você.
 - **Onde:** Supabase > Project Settings > Integrations > GitHub Integration.
-- **Faça:** anote se **Deploy to production** está ligada. Para manter a sua ordem, desligue.
-- **Conferir:** a opção aparece desligada depois de recarregar a página.
-- **Voltar atrás:** ligar de novo.
+- **Faça:** confira se **Deploy to production** está **ligada** e se a branch de produção é a `main`.
+- **Indício de que está:** no merge de 20/12/2026, as duas funções foram publicadas no mesmo segundo em que a verificação "Supabase Preview" terminou.
+- **Se estiver desligada:** ligue, ou use o plano B do passo 8 logo depois do merge.
 
 ### Passo 2. Chaves, segredos e endereço do projeto
 Nada disto muda o app que está no ar.
@@ -55,7 +53,7 @@ Nada disto muda o app que está no ar.
 | `url_do_projeto` | Vault do banco (SQL abaixo) | A consulta devolve uma linha |
 
 - **Quem:** você (são segredos e painel).
-- **Atenção:** o plano se contradiz sobre os segredos `VAPID_`. A F12.2 diz que já estão no projeto real; a F9.4 diz que faltam. Confira antes de cadastrar. Se já existirem, **não gere um par novo**: os aparelhos inscritos com o antigo parariam de receber.
+- **Não gere** um par `VAPID_` novo: os aparelhos inscritos com o atual parariam de receber.
 - **Nunca** use `--env-file .env.local`: ele tem outros segredos.
 
 Lista só os nomes e um resumo de cada segredo, sem o valor:
@@ -75,12 +73,13 @@ select name from vault.secrets where name = 'url_do_projeto';
 
 - **Voltar atrás:** o valor anterior na Vercel vale no deploy seguinte. No Vault, `delete from vault.secrets where name = 'url_do_projeto';`.
 
-### Passo 3. Backup de tudo
-O plano gratuito não tem backup automático do Supabase. Este é o único caminho de volta dos dados. Repita no dia, logo antes do passo 6.
+- **Conferido em 29/12/2026:** os três segredos `VAPID_` estão no Supabase e são iguais aos do `.env.local`. O app no ar já traz o endereço do projeto, a chave publicável nova e a chave pública de push. O `url_do_projeto` foi guardado no Vault. Nada falta neste passo.
 
-- **Quem:** você (pede a senha do banco). O Docker precisa estar aberto.
-1. **Pelo app que está no ar hoje**, como mestre: Sistema > Backup. O ZIP traz fichas, lore e **as imagens**, que o backup do banco não inclui. Tem de ser antes do deploy: o app novo, com o banco antigo, faz o backup sem os personagens.
-2. **Pelo banco**, três arquivos numa pasta fora do projeto:
+### Passo 3. Backup
+O plano gratuito não tem backup automático do Supabase. Este é o único caminho de volta dos dados.
+
+1. **Pelo app que está no ar hoje (você, como mestre):** Sistema > Backup. O ZIP traz fichas, lore e **as imagens**, que o backup do banco não inclui. Tem de ser antes do merge.
+2. **Pelo banco (Claude, com seu ok):** três arquivos numa pasta fora do projeto, com o Docker aberto. Feito em 29/12/2026; repita no passo 6.
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\backup-unipolaris"
@@ -98,104 +97,25 @@ npx supabase@3.8.0 db dump --remote -f "$HOME\backup-unipolaris\estrutura.sql"
 npx supabase@3.8.0 db dump --remote --data-only --use-copy -f "$HOME\backup-unipolaris\dados.sql"
 ```
 
-- **Conferir:** os três arquivos têm tamanho maior que zero; `dados.sql` contém `personagens` e `ficha_sistema`; o ZIP abre e tem a pasta de imagens.
-- **Voltar atrás:** não se aplica, só lê.
+- **Conferir:** `estrutura.sql` e `dados.sql` têm mais de 100 KB; `dados.sql` contém `personagens` e `ficha_sistema`; o ZIP abre e tem a pasta de imagens.
 
-### Passo 4. O antes e o depois das fichas, para o mestre
-- **Quem:** Claude gera, só lendo o banco real. O mestre confere e responde.
-- **Trava (dono, 28/12/2026):** nada vai para a `main` antes de o mestre aprovar. **Cumprida em 29/12/2026.**
-- **Situação:** o mestre respondeu em 29/12/2026 (`fichas-revisao-respondida.pdf`, fora do repositório), e esse documento é a fonte da verdade. A conversão traz as respostas na lista `ajustes`: Icarus, Daberu, Black, a energia de Trafal, Black e Lykaon, o PM do Salazar, e a Vida e a Estamina mantidas dos vilões, com um "Bônus de vilão" do que falta. A defesa da Armadura negra vira efeito nas duas reduções.
-- **Aprovado:** o mestre aprovou os valores de depois; o dono confirmou em 29/12/2026. As caixas do documento tinham vindo vazias.
+### Passo 4. O antes e o depois das fichas
+- **Aprovado:** o mestre respondeu e aprovou os valores de depois; o dono confirmou em 29/12/2026. A trava de 28/12/2026, de não levar nada à `main` antes disso, está cumprida.
 - **Até o dia:** a conversão usa a **Vida atual gravada** de Salazar, Glacies, Varg e Lykaon, e a **Estamina atual** dos mesmos, menos o Varg. Se um deles gastar algo antes disso, encha de novo primeiro. E não cadastre à mão os efeitos da Armadura negra: a conversão para, para não somar duas vezes.
 - **Se alguma ficha mudar até o dia,** gere o comparativo de novo antes do passo 6.
-- **Voltar atrás:** não se aplica, só lê.
 
 ### Passo 5. Conferir o que já está no banco real
-- **Quem:** Claude, com seu ok, ou você. Só leitura.
+- **Quem:** Claude, com seu ok. Só leitura.
 
 ```powershell
 npx supabase@3.8.0 migration list --remote
 ```
 
-- **Esperado:** no lado remoto, tudo até `20261230000000`, e as quinze do passo 9 vazias.
-- **Se `20261229000000` ou `20261230000000` estiverem vazias:** o plano diz que foram aplicadas, mas o registro não sabe. Não é problema: o passo 9 aplica as duas de novo, antes das quinze, e o resultado é o mesmo.
-- **Se alguma das quinze já aparecer:** pare. A integração do GitHub pode ter agido (passo 1).
-
-Confira também pelos objetos, no SQL Editor. As duas respostas devem ser verdadeiras:
-
-```sql
-select has_table_privilege('authenticated', 'public.itens', 'select') as migracao_20261229,
-       pg_get_functiondef('public.importar_ficha(jsonb)'::regprocedure) like '%v_tipo = ''NPC'' and%' as migracao_20261230;
-```
-
-## No dia, sem interromper
-
-Avise a mesa, confirme que o projeto do Supabase não está pausado e refaça o passo 3.
-
-### Passo 6. Publicar o app
-- **Quem:** você manda; Claude pode abrir o PR.
-
-```powershell
-gh pr create --base main --head develop --title "Publicação final" --body "Roteiro em plano/publicacao-final.md"
-```
-
-- O ensaio do merge não deu conflito, e o resultado é idêntico ao `develop`.
-- O merge na `main` dispara o deploy da Vercel. O anterior levou menos de um minuto.
-- **Conferir:** Vercel > Deployments mostra o deploy da `main` como Ready; a tela de login abre no endereço de produção com o ícone novo na aba. **Daqui até o passo 9, as fichas ficam sem números.**
-- **Voltar atrás:** Vercel > Deployments > deploy anterior > Instant Rollback. Depois disso, confira se os próximos deploys voltam a ir para produção sozinhos.
-
-### Passo 7. Publicar as funções
-- **Quem:** Claude, com seu ok.
-
-| Função | Situação | Confere o login (JWT)? |
-|---|---|---|
-| `validar-upload-imagem` | Mudou: lê as chaves novas | **Não** (já era assim) |
-| `notify-chat` | Refeita: nome de quem fala e preferências | Sim |
-| `notify-sessao` | Nova | Sim |
-| `notify-lembrete` | Nova: quem chama é o banco, com chave própria | **Não** |
-| `notify-familiar` | Nova | Sim |
-
-```powershell
-git switch main; git pull
-```
-
-```powershell
-npx supabase@3.8.0 functions deploy validar-upload-imagem notify-lembrete --no-verify-jwt
-```
-
-```powershell
-npx supabase@3.8.0 functions deploy notify-chat notify-sessao notify-familiar
-```
-
-- **Conferir:** `npx supabase@3.8.0 functions list` mostra as cinco. No painel, só `validar-upload-imagem` e `notify-lembrete` com a conferência de JWT desligada. Enviar uma imagem já funciona. Os avisos ainda não: dependem do passo 9.
-- **Voltar atrás:** `git switch --detach d0aca68`, publicar de novo `validar-upload-imagem` (com `--no-verify-jwt`) e `notify-chat`, e voltar com `git switch main`. As três novas podem ficar: sem o app novo, ninguém as chama.
-
-### Passo 8. Guardar uma cópia do que a conversão muda
-- **Quem:** você, no SQL Editor. Fica no próprio banco, fora do alcance do app.
-
-```sql
-create schema copia_f17_9;
-create table copia_f17_9.ficha_sistema  as select * from public.ficha_sistema;
-create table copia_f17_9.bonus_ficha    as select * from public.bonus_ficha;
-create table copia_f17_9.fichas_versoes as select * from public.fichas_versoes;
-
-select (select count(*) from public.ficha_sistema) as fichas,
-       (select count(*) from copia_f17_9.ficha_sistema) as copiadas;
-```
-
-- **Conferir:** os dois números são iguais.
-- **Voltar atrás:** `drop schema copia_f17_9 cascade;`.
-
-### Passo 9. Migrar o banco real
-- **Quem:** você, ou Claude com seu ok expresso. Pede a senha do banco.
-
-Primeiro, só mostrar o que seria aplicado:
-
 ```powershell
 npx supabase@3.8.0 db push --remote --dry-run
 ```
 
-**Só siga se a lista for exatamente esta, nesta ordem** (mais as duas do passo 5, se estavam vazias):
+- **Conferido em 29/12/2026:** o banco real tem tudo até `20261230000000`, e a simulação lista exatamente estas quinze:
 
 1. `20261231000000_apagar_itens`
 2. `20270101000000_arquivados`
@@ -213,9 +133,44 @@ npx supabase@3.8.0 db push --remote --dry-run
 14. `20270113000000_niveis_ameaca`
 15. `20270114000000_faccoes`
 
-```powershell
-npx supabase@3.8.0 db push --remote
+- **Se alguma das quinze já aparecer como aplicada antes do dia:** pare e veja o que a aplicou.
+
+## No dia, sem interromper
+
+Avise a mesa e confirme que o projeto do Supabase não está pausado.
+
+### Passo 6. Repetir o backup e copiar o que a conversão muda
+- **Quem:** você faz o backup do app; Claude, com seu ok, o do banco e a cópia.
+- **Tem de ser antes do merge.** A cópia fica no próprio banco, fora do alcance do app.
+
+```sql
+create schema copia_f17_9;
+create table copia_f17_9.ficha_sistema  as select * from public.ficha_sistema;
+create table copia_f17_9.bonus_ficha    as select * from public.bonus_ficha;
+create table copia_f17_9.fichas_versoes as select * from public.fichas_versoes;
+
+select (select count(*) from public.ficha_sistema) as fichas,
+       (select count(*) from copia_f17_9.ficha_sistema) as copiadas;
 ```
+
+- **Conferir:** os dois números são iguais.
+- **Voltar atrás:** `drop schema copia_f17_9 cascade;`.
+
+### Passo 7. O merge na `main`
+- **Quem:** Claude abre o PR; o merge é seu.
+
+```powershell
+gh pr create --base main --head develop --title "Publicação final" --body "Roteiro em plano/publicacao-final.md"
+```
+
+- O merge dispara o deploy da Vercel e a integração do Supabase.
+- **Voltar atrás:** veja o passo 8.
+
+### Passo 8. Conferir o que o merge publicou
+- **Quem:** Claude, com seu ok.
+1. **App:** a Vercel mostra o deploy da `main` como Ready, e a tela de login abre com o ícone novo.
+2. **Banco:** `migration list --remote` mostra as quinze aplicadas.
+3. **Funções:** `functions list` mostra as cinco, com data de hoje, e só `validar-upload-imagem` e `notify-lembrete` sem a conferência de JWT.
 
 - **Conferir**, no SQL Editor. O esperado é `12`, `lembrete-sessao` e `chave_do_lembrete`:
 
@@ -231,20 +186,38 @@ select jobname from cron.job;
 select name from vault.secrets where name = 'chave_do_lembrete';
 ```
 
-- **Se falhar no meio:** pare, não repita às cegas. Guarde a mensagem e rode o `migration list` do passo 5 para ver até onde foi.
-- **Voltar atrás:** não há desfazer automático, e **não tente** apagar o schema `public` e restaurar o backup por cima. No ensaio, isso perdeu as regras de Storage e de Realtime e a trava que recusa e-mail não autorizado. As migrações só acrescentam, menos a dos níveis de ameaça, que troca a função `cor_ameaca`: no app antigo, o brasão de ameaça some. O caminho é corrigir para a frente ou voltar o app (passos 6 e 7): as leituras de personagens do app antigo cabem no banco novo, conferido no código, e o que quebra é o backup dele.
+- **Plano B, se a integração não agir:** aplicar à mão, nesta ordem.
 
-### Passo 10. Converter as fichas pelo Códice, logo em seguida
-- **Quem:** você, no SQL Editor.
-- **Faça:** cole o arquivo `supabase/conversoes/f17_9_bases_codice.sql` inteiro, já com as respostas do mestre, e rode.
+```powershell
+npx supabase@3.8.0 db push --remote
+```
+
+```powershell
+npx supabase@3.8.0 functions deploy validar-upload-imagem notify-lembrete --no-verify-jwt
+```
+
+```powershell
+npx supabase@3.8.0 functions deploy notify-chat notify-sessao notify-familiar
+```
+
+- **Se uma migração falhar no meio:** pare, não repita às cegas. As funções novas não são publicadas, e o app novo fica com o banco antigo. Guarde a mensagem, volte o app em Vercel > Deployments > deploy anterior > Instant Rollback e veja no `migration list` até onde foi.
+- **Voltar atrás:** não há desfazer automático do banco, e **não tente** apagar o schema `public` e restaurar o backup por cima. No ensaio, isso perdeu as regras de Storage e de Realtime e a trava que recusa e-mail não autorizado. As migrações só acrescentam, menos a dos níveis de ameaça, que troca a função `cor_ameaca`: no app antigo, o brasão de ameaça some. O caminho é corrigir para a frente ou voltar o app: as leituras de personagens do app antigo cabem no banco novo, conferido no código, e o que quebra é o backup dele. Para voltar as funções: `git switch --detach d0aca68`, publicar de novo `validar-upload-imagem` (com `--no-verify-jwt`) e `notify-chat`, e voltar com `git switch main`. Depois de um Instant Rollback, confira se os próximos deploys voltam a ir para produção sozinhos.
+
+### Passo 9. Converter as fichas pelo Códice, logo em seguida
+- **Quem:** Claude, com seu ok, ou você, colando o arquivo inteiro no SQL Editor. O merge **não** faz isto.
+
+```powershell
+npx supabase@3.8.0 db query --remote -f supabase/conversoes/f17_9_bases_codice.sql
+```
+
 - **Por que sem intervalo:** com o app novo e sem a conversão, a Vida de quem tem reset aparece menor (a da Trafal cairia de 60.700 para 30.900). **Ninguém usa "Registrar reset" antes disto.**
-- **Conferir:** a tabela final bate com o relatório do passo 4, também nas colunas `bonus_de_vida` e `bonus_de_estamina`. Rodar de novo devolve zero linhas.
-- **Voltar atrás:** o bloco abaixo, ensaiado, devolve as bases, a energia, os bônus, os efeitos da armadura e as versões guardadas. Só serve logo depois da conversão, porque apaga mudanças de base feitas desde então. **Se voltar o app antigo, rode também isto:** ele soma os ciclos anteriores por conta própria, e a Vida sairia dobrada.
+- **Conferir:** onze fichas na tabela final, e a Vida, a Estamina e o PM batem com o documento aprovado pelo mestre. Rodar de novo devolve zero linhas.
+- **Voltar atrás:** o bloco abaixo, ensaiado com as fichas reais, devolve as bases, a energia, os bônus, os efeitos da armadura e as versões guardadas. Só serve logo depois da conversão, porque apaga mudanças de base feitas desde então. **Se voltar o app antigo, rode também isto:** ele soma os ciclos anteriores por conta própria, e a Vida sairia dobrada.
 
 ```sql
 begin;
 update ficha_sistema s
-  set hp_base = c.hp_base, estamina_base = c.estamina_base, pm_base = c.pm_base, bases_codice = false,
+  set hp_base = c.hp_base, estamina_base = c.estamina_base, pm_base = default, bases_codice = false,
       nivel_energetico = c.nivel_energetico, categoria_energia = c.categoria_energia
   from copia_f17_9.ficha_sistema c where c.personagem_id = s.personagem_id;
 delete from bonus_ficha b where nota = 'Bônus de vilão'
@@ -262,10 +235,10 @@ update fichas_versoes v set conteudo = c.conteudo
 commit;
 ```
 
-### Passo 11. Conferir e liberar a mesa
+### Passo 10. Conferir e liberar a mesa
 - **Quem:** você. Feche todas as abas do app e abra de novo.
 1. Entrar com o Google como mestre e como jogador. Um e-mail não cadastrado é recusado.
-2. Abrir a ficha da Trafal, do Thorne e do Icarus e comparar com o relatório.
+2. Abrir a ficha da Trafal, do Thorne e do Icarus e comparar com o documento aprovado pelo mestre.
 3. Enviar uma imagem.
 4. Abrir Guia, Familiares, Relações, Armazém, Biblioteca (os dois medidores mostram números) e Sistema.
 5. Mandar mensagem no chat entre duas contas.
@@ -290,7 +263,7 @@ Depois disto, avise a mesa que pode usar.
 
 A entrega de notificação em celular **nunca foi testada**: localmente foi usado um serviço de push falso.
 
-### Passo 12. Android e iPhone, com o app fechado
+### Passo 11. Android e iPhone, com o app fechado
 - **Quem:** você, com uma conta de jogador no celular e a de mestre em outro aparelho.
 - **Preparar:** desinstalar e instalar de novo, para ver o ícone. No iPhone, iOS 16.4 ou mais novo e app na Tela de Início. Ligar Sistema > Notificações > "Receber notificações neste aparelho" e **fechar o app**.
 
@@ -315,21 +288,22 @@ select created, status_code, content, error_msg from net._http_response order by
 
 Aproveite para a F12.4: abrir o app no Firefox do Android e no Safari do macOS, se tiver acesso.
 
-### Passo 13. Alguns dias depois
+### Passo 12. Alguns dias depois
 - **Quem:** você.
 1. Desativar as chaves antigas em Supabase > Settings > API Keys, quando os aparelhos já estiverem no app novo. Testar login, imagem e avisos. **Voltar atrás:** reativar no mesmo lugar.
-2. Apagar a cópia do passo 8, com os números confirmados pelo mestre: `drop schema copia_f17_9 cascade;`. Não tem volta.
+2. Apagar a cópia do passo 6, com os números confirmados pelo mestre: `drop schema copia_f17_9 cascade;`. Não tem volta.
 3. Marcar no `plano/tarefas.md` o que foi conferido.
 
 O projeto gratuito do Supabase pausa depois de cerca de 7 dias sem uso; pausado, o lembrete não sai.
 
 ## O que foi ensaiado e o que não foi
 
-**Ensaiado (28/12/2026),** num contêiner descartável com a mesma imagem do Postgres local e fichas inventadas:
-- as 38 migrações antigas e as duas de 29 e 30/12, e então as dez novas em ordem, sem erro;
-- a conversão, duas vezes (a segunda não muda nada), e o desfazer do passo 10, sem diferença nenhuma;
-- as 52 migrações num banco limpo, já com as duas últimas (Biblioteca e imagens da lore), e os testes delas em seguida. A última foi aplicada com um documento antigo já gravado, e registrou a imagem do texto dele. As duas não foram ensaiadas sobre as fichas inventadas: nenhuma mexe em ficha.
-- depois desse ensaio entrou `20270112000000_espaco_para_jogador` (29/12/2026), que só troca a permissão de duas funções de leitura. Ela foi aplicada e testada no banco local, fora do ensaio.
-- `20270114000000_faccoes` (29/12/2026) também entrou depois: cria duas tabelas e refaz `midia_visivel` e `usos_das_imagens`. Aplicada e testada só no banco local.
+**Ensaiado com os dados reais (29/12/2026),** num contêiner descartável e sem rede, a partir do backup do banco real:
+- a cópia do passo 6, as quinze migrações em ordem e a conversão, sem erro;
+- Vida e Estamina máximas iguais às aprovadas pelo mestre nas onze fichas;
+- a conversão outra vez, que não muda nada;
+- o desfazer do passo 9, sem diferença nenhuma. O ensaio pegou um erro nele, já corrigido: com a cópia feita antes da migração, a coluna `pm_base` não existe nela.
 
-**Não ensaiado:** os comandos da CLI contra o projeto real, o deploy, a conversão com as fichas de verdade, a publicação das funções com as chaves novas e a notificação em aparelho.
+**Ensaiado antes (28/12/2026),** com fichas inventadas: as migrações num banco limpo, com os testes delas em seguida.
+
+**Não ensaiado:** a integração do GitHub aplicando tantas migrações de uma vez, a publicação das funções com as chaves novas e a notificação em aparelho.
