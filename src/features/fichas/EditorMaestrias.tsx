@@ -1,9 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   DndContext,
   KeyboardSensor,
   PointerSensor,
-  closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -15,7 +14,8 @@ import {
 } from '@dnd-kit/sortable';
 import { CampoMarkdown } from '../texto/CampoMarkdown';
 import { CODIGOS_ATRIBUTO, type CodigoAtributo } from './atributos';
-import { Arrastavel } from './Arrastavel';
+import { ArrastavelLivre, colisaoPelaBorda } from './Arrastavel';
+import { CartaoMaestria, TopoEdicao } from './CartaoHabilidade';
 import { moverItem } from './ordenacaoLista';
 import {
   apagarMaestria,
@@ -32,7 +32,9 @@ import {
   type MaestriaFicha,
 } from './maestriasPericias';
 import { MAESTRIAS_POR_ATRIBUTO_MAX, NIVEL_MAESTRIA_MAX } from './regras/tabelas';
+import { chaveRascunhos } from './rascunhosHabilidades';
 import { TextoAntigo } from './TextoAntigo';
+import { useEdicaoHabilidades } from './useEdicaoHabilidades';
 
 type Props = {
   personagemId: string;
@@ -97,6 +99,8 @@ function LinhaMaestria({
   tipoPersonagem,
   salvando,
   erro,
+  topo,
+  onDescartar,
   onAlterar,
   onSalvar,
   onApagar,
@@ -105,6 +109,9 @@ function LinhaMaestria({
   tipoPersonagem: 'PC' | 'NPC';
   salvando: boolean;
   erro: string | null;
+  /** A alça e o Fechar. */
+  topo: ReactNode;
+  onDescartar?: () => void;
   onAlterar: (mudanca: Partial<Rascunho>) => void;
   onSalvar: () => void;
   onApagar: () => void;
@@ -117,10 +124,11 @@ function LinhaMaestria({
         onSalvar();
       }}
     >
+      {topo}
       <div className="maestria-card__grade">
         <label className="campo">
           <span>Nome</span>
-          <input value={rascunho.nome} onChange={(e) => onAlterar({ nome: e.target.value })} required />
+          <input data-foco="nome" value={rascunho.nome} onChange={(e) => onAlterar({ nome: e.target.value })} required />
         </label>
         <label className="campo">
           <span>Tipo</span>
@@ -205,6 +213,16 @@ function LinhaMaestria({
       <p className="texto-suave">{textoProximoNivel(rascunho)}</p>
       {erro && <p role="alert">{erro}</p>}
       <div className="entrada-card__acoes">
+        {onDescartar && (
+          <button
+            className="botao--secundario botao--pequeno edicao-habilidade__descartar"
+            type="button"
+            disabled={salvando}
+            onClick={onDescartar}
+          >
+            Descartar mudanças
+          </button>
+        )}
         <button className="botao--perigo botao--pequeno" type="button" disabled={salvando} onClick={onApagar}>
           Apagar maestria
         </button>
@@ -218,8 +236,11 @@ function LinhaMaestria({
 
 export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnly = false, mostrarTitulo = true }: Props) {
   const [maestrias, setMaestrias] = useState<MaestriaFicha[] | null>(null);
-  const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({});
   const [erro, setErro] = useState<string | null>(null);
+  // O erro de uma linha aberta aparece no formulário dela.
+  const [erroDe, setErroDe] = useState<string | null>(null);
+  const [aviso, setAviso] = useState('');
+  const edicao = useEdicaoHabilidades<Rascunho>(chaveRascunhos('maestrias', personagemId), !readOnly);
   const [salvandoId, setSalvandoId] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
   const sensores = useSensors(
@@ -235,7 +256,6 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnl
       .then((dados) => {
         if (!ativo) return;
         setMaestrias(dados);
-        setRascunhos(Object.fromEntries(dados.map((m) => [m.id, paraRascunho(m)])));
       })
       .catch((falha: unknown) => {
         if (ativo) setErro(mensagemErro(falha));
@@ -245,33 +265,34 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnl
     };
   }, [personagemId, tentativa]);
 
-  async function executar(acao: () => Promise<void>) {
-    if (readOnly) return;
+  // Devolve se a gravação deu certo, mesmo que a releitura falhe.
+  async function executar(acao: () => Promise<void>, id: string | null = null): Promise<boolean> {
+    if (readOnly) return false;
     setErro(null);
+    setErroDe(id);
+    setAviso('');
+    let gravou = false;
     try {
       await acao();
+      gravou = true;
       const dados = await buscarMaestrias(personagemId);
       setMaestrias(dados);
-      setRascunhos((atuais) => {
-        const novos: Record<string, Rascunho> = {};
-        for (const m of dados) novos[m.id] = atuais[m.id] ?? paraRascunho(m);
-        return novos;
-      });
       onMudou();
     } catch (falha: unknown) {
       setErro(mensagemErro(falha));
     }
+    return gravou;
   }
 
-  function alterar(id: string, mudanca: Partial<Rascunho>) {
+  function alterar(maestria: MaestriaFicha, mudanca: Partial<Rascunho>) {
     if (readOnly) return;
-    setRascunhos((atuais) => ({ ...atuais, [id]: { ...atuais[id], ...mudanca } }));
+    edicao.alterar(maestria.id, paraRascunho(maestria), mudanca);
   }
 
   async function salvar(maestria: MaestriaFicha) {
     if (readOnly) return;
-    const r = rascunhos[maestria.id];
-    if (!r) return;
+    const r = edicao.rascunho(maestria.id, paraRascunho(maestria));
+    setErroDe(maestria.id);
     const nome = r.nome.trim();
     if (nome === '') {
       setErro('O nome da maestria é obrigatório.');
@@ -304,15 +325,20 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnl
       visivel_ao_jogador: r.visivel,
     };
     setSalvandoId(maestria.id);
-    await executar(() => atualizarMaestria(maestria.id, campos));
+    const salvou = await executar(() => atualizarMaestria(maestria.id, campos), maestria.id);
     setSalvandoId(null);
+    if (!salvou) return;
+    edicao.gravou(maestria.id, r);
+    edicao.fechar(maestria.id);
+    setAviso('Maestria salva.');
   }
 
   async function adicionar() {
     if (readOnly) return;
     setSalvandoId('nova');
+    let nova: MaestriaFicha | null = null;
     await executar(async () => {
-      await criarMaestria(personagemId, {
+      nova = await criarMaestria(personagemId, {
         nome: RASCUNHO_PADRAO.nome,
         tipo: RASCUNHO_PADRAO.tipo,
         raridade: RASCUNHO_PADRAO.raridade,
@@ -325,13 +351,15 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnl
       });
     });
     setSalvandoId(null);
+    const criada = nova as MaestriaFicha | null;
+    if (criada) edicao.abrirNova(criada.id);
   }
 
   async function apagar(maestria: MaestriaFicha) {
     if (readOnly) return;
     if (!window.confirm(`Apagar a maestria ${maestria.nome}?`)) return;
     setSalvandoId(maestria.id);
-    await executar(() => apagarMaestria(maestria.id));
+    if (await executar(() => apagarMaestria(maestria.id), maestria.id)) edicao.descartar(maestria.id);
     setSalvandoId(null);
   }
 
@@ -353,11 +381,33 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnl
       ).filter(([, total]) => total >= MAESTRIAS_POR_ATRIBUTO_MAX)
     : [];
 
+  function linha(maestria: MaestriaFicha, alca: ReactNode) {
+    return (
+      <LinhaMaestria
+        rascunho={edicao.rascunho(maestria.id, paraRascunho(maestria))}
+        tipoPersonagem={tipoPersonagem}
+        salvando={salvandoId === maestria.id}
+        erro={erroDe === maestria.id ? erro : null}
+        topo={<TopoEdicao alca={alca} nome={maestria.nome} onFechar={() => edicao.fechar(maestria.id)} />}
+        onDescartar={edicao.temMudanca(maestria.id) ? () => edicao.descartar(maestria.id) : undefined}
+        onAlterar={(mudanca) => alterar(maestria, mudanca)}
+        onSalvar={() => void salvar(maestria)}
+        onApagar={() => void apagar(maestria)}
+      />
+    );
+  }
+
+  const erroNaLinha = erroDe !== null && edicao.aberto(erroDe);
+  const editando = maestrias?.some((m) => edicao.aberto(m.id)) ?? false;
+
   return (
     <section className="editor-maestrias">
       {mostrarTitulo && <h2>Maestrias</h2>}
-      <p className="texto-suave">Arraste para mudar a ordem. Máximo de {MAESTRIAS_POR_ATRIBUTO_MAX} maestrias por atributo.</p>
-      {erro && (
+      {editando && (
+        <p className="texto-suave">Arraste para mudar a ordem. Máximo de {MAESTRIAS_POR_ATRIBUTO_MAX} maestrias por atributo.</p>
+      )}
+      <p className="visually-hidden" role="status">{aviso}</p>
+      {erro && !erroNaLinha && (
         <div className="mensagem-erro" role="alert">
           <p>{erro}</p>
           <button className="botao--pequeno" type="button" onClick={() => setTentativa((v) => v + 1)}>
@@ -377,27 +427,22 @@ export function EditorMaestrias({ personagemId, tipoPersonagem, onMudou, readOnl
       {maestrias !== null && maestrias.length > 0 && (
         <DndContext
           sensors={sensores}
-          collisionDetection={closestCenter}
+          collisionDetection={colisaoPelaBorda}
           onDragEnd={(evento) => void reordenar(evento)}
         >
           <SortableContext items={maestrias.map((m) => m.id)} strategy={verticalListSortingStrategy}>
-            <div className="lista-entradas">
-              {maestrias.map((maestria) => {
-                const rascunho = rascunhos[maestria.id] ?? paraRascunho(maestria);
-                return (
-                  <Arrastavel key={maestria.id} id={maestria.id} rotulo={`maestria ${maestria.nome}`}>
-                    <LinhaMaestria
-                      rascunho={rascunho}
-                      tipoPersonagem={tipoPersonagem}
-                      salvando={salvandoId === maestria.id}
-                      erro={null}
-                      onAlterar={(mudanca) => alterar(maestria.id, mudanca)}
-                      onSalvar={() => void salvar(maestria)}
-                      onApagar={() => void apagar(maestria)}
+            <div ref={edicao.lista} className="cartoes-habilidade">
+              {maestrias.map((maestria) => (
+                <ArrastavelLivre key={maestria.id} id={maestria.id} rotulo={`maestria ${maestria.nome}`}>
+                  {(alca) => (edicao.aberto(maestria.id) && !readOnly ? linha(maestria, alca) : (
+                    <CartaoMaestria
+                      maestria={maestria}
+                      naoSalva={edicao.temMudanca(maestria.id)}
+                      onEditar={readOnly ? undefined : () => edicao.abrir(maestria.id)}
                     />
-                  </Arrastavel>
-                );
-              })}
+                  ))}
+                </ArrastavelLivre>
+              ))}
             </div>
           </SortableContext>
         </DndContext>

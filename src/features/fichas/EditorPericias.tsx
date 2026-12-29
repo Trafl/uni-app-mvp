@@ -1,9 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   DndContext,
   KeyboardSensor,
   PointerSensor,
-  closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -15,7 +14,8 @@ import {
 } from '@dnd-kit/sortable';
 import { CampoMarkdown } from '../texto/CampoMarkdown';
 import { CODIGOS_ATRIBUTO, type CodigoAtributo } from './atributos';
-import { Arrastavel } from './Arrastavel';
+import { ArrastavelLivre, colisaoPelaBorda } from './Arrastavel';
+import { CartaoPericia, TopoEdicao } from './CartaoHabilidade';
 import { moverItem } from './ordenacaoLista';
 import {
   apagarPericia,
@@ -27,7 +27,9 @@ import {
   type PericiaFicha,
 } from './maestriasPericias';
 import { NIVEL_MAESTRIA_MAX } from './regras/tabelas';
+import { chaveRascunhos } from './rascunhosHabilidades';
 import { TextoAntigo } from './TextoAntigo';
+import { useEdicaoHabilidades } from './useEdicaoHabilidades';
 
 type Props = {
   personagemId: string;
@@ -74,6 +76,9 @@ function LinhaPericia({
   rascunho,
   tipoPersonagem,
   salvando,
+  erro,
+  topo,
+  onDescartar,
   onAlterar,
   onSalvar,
   onApagar,
@@ -81,6 +86,10 @@ function LinhaPericia({
   rascunho: Rascunho;
   tipoPersonagem: 'PC' | 'NPC';
   salvando: boolean;
+  erro: string | null;
+  /** A alça e o Fechar. */
+  topo: ReactNode;
+  onDescartar?: () => void;
   onAlterar: (mudanca: Partial<Rascunho>) => void;
   onSalvar: () => void;
   onApagar: () => void;
@@ -93,10 +102,11 @@ function LinhaPericia({
         onSalvar();
       }}
     >
+      {topo}
       <div className="maestria-card__grade">
         <label className="campo">
           <span>Nome</span>
-          <input value={rascunho.nome} onChange={(e) => onAlterar({ nome: e.target.value })} required />
+          <input data-foco="nome" value={rascunho.nome} onChange={(e) => onAlterar({ nome: e.target.value })} required />
         </label>
         <label className="campo">
           <span>Nível (opcional)</span>
@@ -146,7 +156,18 @@ function LinhaPericia({
           />
         )}
       </CampoMarkdown>
+      {erro && <p role="alert">{erro}</p>}
       <div className="entrada-card__acoes">
+        {onDescartar && (
+          <button
+            className="botao--secundario botao--pequeno edicao-habilidade__descartar"
+            type="button"
+            disabled={salvando}
+            onClick={onDescartar}
+          >
+            Descartar mudanças
+          </button>
+        )}
         <button className="botao--perigo botao--pequeno" type="button" disabled={salvando} onClick={onApagar}>
           Apagar perícia
         </button>
@@ -160,8 +181,11 @@ function LinhaPericia({
 
 export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false, mostrarTitulo = true }: Props) {
   const [pericias, setPericias] = useState<PericiaFicha[] | null>(null);
-  const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({});
   const [erro, setErro] = useState<string | null>(null);
+  // O erro de uma linha aberta aparece no formulário dela.
+  const [erroDe, setErroDe] = useState<string | null>(null);
+  const [aviso, setAviso] = useState('');
+  const edicao = useEdicaoHabilidades<Rascunho>(chaveRascunhos('pericias', personagemId), !readOnly);
   const [salvandoId, setSalvandoId] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
   const sensores = useSensors(
@@ -177,7 +201,6 @@ export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false,
       .then((dados) => {
         if (!ativo) return;
         setPericias(dados);
-        setRascunhos(Object.fromEntries(dados.map((p) => [p.id, paraRascunho(p)])));
       })
       .catch((falha: unknown) => {
         if (ativo) setErro(mensagemErro(falha));
@@ -187,32 +210,33 @@ export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false,
     };
   }, [personagemId, tentativa]);
 
-  async function executar(acao: () => Promise<void>) {
-    if (readOnly) return;
+  // Devolve se a gravação deu certo, mesmo que a releitura falhe.
+  async function executar(acao: () => Promise<void>, id: string | null = null): Promise<boolean> {
+    if (readOnly) return false;
     setErro(null);
+    setErroDe(id);
+    setAviso('');
+    let gravou = false;
     try {
       await acao();
+      gravou = true;
       const dados = await buscarPericias(personagemId);
       setPericias(dados);
-      setRascunhos((atuais) => {
-        const novos: Record<string, Rascunho> = {};
-        for (const p of dados) novos[p.id] = atuais[p.id] ?? paraRascunho(p);
-        return novos;
-      });
     } catch (falha: unknown) {
       setErro(mensagemErro(falha));
     }
+    return gravou;
   }
 
-  function alterar(id: string, mudanca: Partial<Rascunho>) {
+  function alterar(pericia: PericiaFicha, mudanca: Partial<Rascunho>) {
     if (readOnly) return;
-    setRascunhos((atuais) => ({ ...atuais, [id]: { ...atuais[id], ...mudanca } }));
+    edicao.alterar(pericia.id, paraRascunho(pericia), mudanca);
   }
 
   async function salvar(pericia: PericiaFicha) {
     if (readOnly) return;
-    const r = rascunhos[pericia.id];
-    if (!r) return;
+    const r = edicao.rascunho(pericia.id, paraRascunho(pericia));
+    setErroDe(pericia.id);
     const nome = r.nome.trim();
     if (nome === '') {
       setErro('O nome da perícia é obrigatório.');
@@ -235,24 +259,31 @@ export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false,
       visivel_ao_jogador: r.visivel,
     };
     setSalvandoId(pericia.id);
-    await executar(() => atualizarPericia(pericia.id, campos));
+    const salvou = await executar(() => atualizarPericia(pericia.id, campos), pericia.id);
     setSalvandoId(null);
+    if (!salvou) return;
+    edicao.gravou(pericia.id, r);
+    edicao.fechar(pericia.id);
+    setAviso('Perícia salva.');
   }
 
   async function adicionar() {
     if (readOnly) return;
     setSalvandoId('nova');
+    let nova: PericiaFicha | null = null;
     await executar(async () => {
-      await criarPericia(personagemId, RASCUNHO_PADRAO);
+      nova = await criarPericia(personagemId, RASCUNHO_PADRAO);
     });
     setSalvandoId(null);
+    const criada = nova as PericiaFicha | null;
+    if (criada) edicao.abrirNova(criada.id);
   }
 
   async function apagar(pericia: PericiaFicha) {
     if (readOnly) return;
     if (!window.confirm(`Apagar a perícia ${pericia.nome}?`)) return;
     setSalvandoId(pericia.id);
-    await executar(() => apagarPericia(pericia.id));
+    if (await executar(() => apagarPericia(pericia.id), pericia.id)) edicao.descartar(pericia.id);
     setSalvandoId(null);
   }
 
@@ -265,11 +296,33 @@ export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false,
     await executar(() => salvarOrdemPericias(novas.map((p) => p.id)));
   }
 
+  function linha(pericia: PericiaFicha, alca: ReactNode) {
+    return (
+      <LinhaPericia
+        rascunho={edicao.rascunho(pericia.id, paraRascunho(pericia))}
+        tipoPersonagem={tipoPersonagem}
+        salvando={salvandoId === pericia.id}
+        erro={erroDe === pericia.id ? erro : null}
+        topo={<TopoEdicao alca={alca} nome={pericia.nome} onFechar={() => edicao.fechar(pericia.id)} />}
+        onDescartar={edicao.temMudanca(pericia.id) ? () => edicao.descartar(pericia.id) : undefined}
+        onAlterar={(mudanca) => alterar(pericia, mudanca)}
+        onSalvar={() => void salvar(pericia)}
+        onApagar={() => void apagar(pericia)}
+      />
+    );
+  }
+
+  const erroNaLinha = erroDe !== null && edicao.aberto(erroDe);
+  const editando = pericias?.some((p) => edicao.aberto(p.id)) ?? false;
+
   return (
     <section className="editor-pericias">
       {mostrarTitulo && <h2>Perícias</h2>}
-      <p className="texto-suave">Arraste para mudar a ordem.</p>
-      {erro && (
+      {editando && (
+        <p className="texto-suave">Arraste para mudar a ordem.</p>
+      )}
+      <p className="visually-hidden" role="status">{aviso}</p>
+      {erro && !erroNaLinha && (
         <div className="mensagem-erro" role="alert">
           <p>{erro}</p>
           <button className="botao--pequeno" type="button" onClick={() => setTentativa((v) => v + 1)}>
@@ -284,26 +337,22 @@ export function EditorPericias({ personagemId, tipoPersonagem, readOnly = false,
       {pericias !== null && pericias.length > 0 && (
         <DndContext
           sensors={sensores}
-          collisionDetection={closestCenter}
+          collisionDetection={colisaoPelaBorda}
           onDragEnd={(evento) => void reordenar(evento)}
         >
           <SortableContext items={pericias.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-            <div className="lista-entradas">
-              {pericias.map((pericia) => {
-                const rascunho = rascunhos[pericia.id] ?? paraRascunho(pericia);
-                return (
-                  <Arrastavel key={pericia.id} id={pericia.id} rotulo={`perícia ${pericia.nome}`}>
-                    <LinhaPericia
-                      rascunho={rascunho}
-                      tipoPersonagem={tipoPersonagem}
-                      salvando={salvandoId === pericia.id}
-                      onAlterar={(mudanca) => alterar(pericia.id, mudanca)}
-                      onSalvar={() => void salvar(pericia)}
-                      onApagar={() => void apagar(pericia)}
+            <div ref={edicao.lista} className="cartoes-habilidade">
+              {pericias.map((pericia) => (
+                <ArrastavelLivre key={pericia.id} id={pericia.id} rotulo={`perícia ${pericia.nome}`}>
+                  {(alca) => (edicao.aberto(pericia.id) && !readOnly ? linha(pericia, alca) : (
+                    <CartaoPericia
+                      pericia={pericia}
+                      naoSalva={edicao.temMudanca(pericia.id)}
+                      onEditar={readOnly ? undefined : () => edicao.abrir(pericia.id)}
                     />
-                  </Arrastavel>
-                );
-              })}
+                  ))}
+                </ArrastavelLivre>
+              ))}
             </div>
           </SortableContext>
         </DndContext>

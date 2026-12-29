@@ -182,8 +182,8 @@ Painéis da v1.0, com id estável e tamanho padrão no desktop:
 | `bonus` | Bônus manuais | lista com valor, nota e total por campo | S |
 | `energia` | Energia | nível, categoria, teto e excedente de PM, refinamento, polaridade | S |
 | `caminhos` | Caminhos | doze caminhos com domínio e anotações | M |
-| `maestrias` | Maestrias | lista com próximo nível | L |
-| `pericias` | Perícias | lista | M |
+| `maestrias` | Maestrias | cards de leitura com próximo nível e Editar | L |
+| `pericias` | Perícias | cards de leitura com Editar | M |
 | `itens` | Itens | itens da ficha | L |
 | `equipamentos` | Equipamentos | equipamentos da ficha | L |
 | `anotacoes` | Anotações | markdown | M |

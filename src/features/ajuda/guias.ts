@@ -111,8 +111,9 @@ export const GUIA_ABAS = {
     'de uso do app.',
   'chat-jogador':
     'Conversa em tempo real com o mestre e os outros jogadores. Você aparece ' +
-    'com o nome do seu personagem. O histórico fica só neste aparelho e some ' +
-    'depois de 2 dias. Em outra aba, um aviso mostra a mensagem nova; toque ' +
+    'com o nome do seu personagem. O histórico fica neste aparelho e some ' +
+    'depois de 2 dias. O que chegar com o app fechado aparece ao abrir, se for ' +
+    'das últimas 12 horas. Em outra aba, um aviso mostra a mensagem nova; toque ' +
     'nele para abrir o Chat. Com o app fechado, só avisa quem ligou as ' +
     'notificações em Sistema.',
 } as const;

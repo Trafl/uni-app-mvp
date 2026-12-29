@@ -112,7 +112,7 @@ export function AbaChat({ email, papel }: { email: string; papel: Papel }) {
     try {
       // Mostra a própria mensagem na hora. O eco do Realtime tem o mesmo id,
       // então não aparece duplicada.
-      const enviada = await enviarMensagemChat(eu, conteudo);
+      const enviada = await enviarMensagemChat(conteudo);
       setTexto('');
       await salvarMensagemChat(enviada, true);
       void avisarMensagemNoChat();
@@ -128,8 +128,8 @@ export function AbaChat({ email, papel }: { email: string; papel: Papel }) {
         Chat da mesa
       </h2>
       <p className="aba-chat__frase">
-        Mensagens ao vivo para todos na campanha. O histórico fica só neste aparelho e some depois
-        de 2 dias.
+        Mensagens ao vivo para todos na campanha. O histórico fica neste aparelho e some depois de
+        2 dias.
       </p>
       <div className="aba-chat__moldura moldura-joias">
         {!conectado && (
