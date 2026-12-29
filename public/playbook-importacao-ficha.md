@@ -40,8 +40,8 @@ Separe cada informação da ficha em um destes grupos:
 |---|---|
 | Nome do personagem | `nome` |
 | PC ou NPC, e o e-mail do jogador (PC) | `tipo`, `dono_email` |
-| Nível, resets, classe Físico/Mágico, facção, raça, HP/Estamina base e atuais, PM atual, Sorte, pontos físicos reservados | `sistema` |
-| Energia: nível energético, categoria, teto e excedente de PM, refinamento, polaridade | `sistema` |
+| Nível, resets, classe Físico/Mágico, Ascensão (Solar ou Lunar), raça, HP/Estamina base e atuais, base de PM (só Mágica), PM atual, Sorte, pontos físicos reservados | `sistema` |
+| Energia: nível energético, categoria, refinamento, polaridade | `sistema` |
 | Os oito atributos (valor, dado, principal, sacrifício) | `atributos` |
 | Bônus manuais em recursos e passivos ("+350 Estamina pelo Anel do Vigor") | `bonus` |
 | Maestrias | `maestrias` |
@@ -52,6 +52,7 @@ Separe cada informação da ficha em um destes grupos:
 | Itens, armas, armaduras, escudos | `itens` |
 | História, personalidade, observações gerais | `anotacoes` |
 | Segredos que só o mestre sabe (só se o mestre pedir) | `notas_mestre` |
+| Facção, ordem ou guilda a que o personagem pertence | fica fora do JSON (seção 7) |
 
 ### Passo 2: monte o rascunho e a lista de dúvidas
 
@@ -66,6 +67,7 @@ Faça o mapeamento e anote cada dúvida. Exemplos do que **sempre** vira pergunt
 - Um caminho energético que não está entre os 12 da lista.
 - Uma arma sem dado, ou um bônus em formato estranho.
 - Uma informação que pode ser campo de sistema **ou** texto livre.
+- "Facção" que não é Solar nem Lunar: é uma facção da campanha, e não a Ascensão?
 - Um total da ficha (como "HP máximo 60.700") que não bate com o que você importou.
 - Visibilidade em NPC: o que o jogador pode ver? (Por padrão, nada; veja a seção 6.)
 
@@ -94,7 +96,7 @@ Antes de mandar, passe pela checklist da seção 8. Depois, mande:
 | Chave | O que é | Valores |
 |---|---|---|
 | `classe_tipo` | Classe do Códice: Físico ou Mágico. O **nome** da classe (ex.: "Guerreiro Lunar") vai no cabeçalho. | `"fisico"` ou `"magico"` |
-| `faccao` | Ascensão da ficha (Solar ou Lunar). Aparece como selo no cabeçalho. | `"solar"`, `"lunar"` ou `null` (sem ascensão) |
+| `faccao` | **Ascensão** da ficha: só Solar ou Lunar. Apesar do nome da chave, **não** é a facção da campanha (ordem, guilda, reino), que fica fora do JSON (seção 7). Aparece como selo no cabeçalho. | `"solar"`, `"lunar"` ou `null` (sem ascensão) |
 | `raca` | Raça do personagem, em texto livre. Aparece ao lado da classe no cabeçalho. Não vai em `cabecalho`. | texto de até 40 letras, ou `null` (sem raça) |
 | `nivel` | Nível atual. | inteiro, a partir de 1 |
 | `resets` | Quantos resets o personagem já fez. Na ficha original podem aparecer como estrelas. | inteiro de 0 a 7 |
@@ -255,12 +257,14 @@ Use para reconhecer o que a ficha original chama de outro jeito. **Se o nome nã
 | Carisma, CHA, CAR | `CAR` |
 | Vida, Pontos de Vida, PV, HP | `hp_*` (confirme se é atual, base ou máximo) |
 | Estamina, Vigor (recurso), ST, Stamina | `estamina_*` (confirme) |
-| Mana, Pontos de Mana, PM, MP | `pm_atual` (só o atual tem campo) |
+| Mana, Pontos de Mana, PM, MP | `pm_atual` ou, na classe Mágica, `pm_base` (confirme se é atual, base ou máximo; o máximo o app calcula) |
 | Sorte, Luck | `sistema.bonus_sorte` (0 a 6) |
 | Resets, Renascimentos, estrelas ★ | `sistema.resets` |
 | Classe: Físico/Guerreiro físico, Mágico/Conjurador | `sistema.classe_tipo` (o nome da classe vai no cabeçalho) |
 | Solar, Sol, Solari | `sistema.faccao: "solar"` |
 | Lunar, Lua, Lunari | `sistema.faccao: "lunar"` |
+| Ascensão | `sistema.faccao` (`"solar"` ou `"lunar"`) |
+| Facção, Ordem, Guilda, Clã (que não seja Solar nem Lunar) | fora do JSON: o mestre liga na aba Facções (seção 7) |
 | Raça, Espécie, Povo | `sistema.raca` (Espécie e Povo: confirme) |
 | Rank de energia, Categoria | `sistema.categoria_energia` |
 | Mastery, Maestria | `maestrias` |
@@ -291,7 +295,7 @@ Evite:
 
 Em NPC, tudo começa **oculto ao jogador**. O mestre libera depois, no app. Só use `visivel_ao_jogador: true` quando o mestre disser o que o jogador pode ver. Em PC, deixe as chaves `visivel_ao_jogador` de fora: o dono e o mestre sempre veem tudo. Se vierem num PC, o app as ignora.
 
-A liberação do NPC em si (nome, cor de ameaça e atributos para o jogador) **não** entra no JSON. O mestre faz isso na ficha, depois de importar.
+A liberação do NPC em si (nome, nível de ameaça e atributos para o jogador) **não** entra no JSON. O mestre faz isso na ficha, depois de importar.
 
 ---
 
@@ -299,6 +303,10 @@ A liberação do NPC em si (nome, cor de ameaça e atributos para o jogador) **n
 
 - **Imagens** (retrato, ícone, imagens de itens): o mestre envia depois, em "Trocar ícone e retrato" e no item.
 - **Relações e afinidade** com outros personagens.
+- **Facções** da campanha: o mestre liga o personagem em **Mais > Facções** ou no Resumo da ficha.
+- **Familiares:** o vínculo com o dono e a divisão de status. Cada familiar é uma ficha própria, e o mestre faz a ligação em **Fichas > Familiares**.
+- **Cores de energia** da galáxia: escolhidas na ficha, no bloco de energia.
+- **Nível de ameaça** e poder total: o app calcula.
 - **Conhecimentos** e liberações de lore.
 - **Liberação da ficha** para outros jogadores.
 - **Versões** antigas da ficha.
@@ -320,6 +328,7 @@ Liste para o mestre o que da ficha original ficou nesses grupos, para ele ajusta
 - [ ] Item comum sem `dado_arma`, `bonus`, `atributo_dano` e `efeitos`.
 - [ ] Bônus de equipamento em `efeitos` do item, e não repetido em `bonus` da ficha.
 - [ ] Nada inventado: toda informação veio da ficha ou de uma resposta do mestre.
+- [ ] `faccao` só com Solar ou Lunar; facção da campanha foi para a lista do que fica fora.
 - [ ] Nada perdido: o que não tem campo foi para cabeçalho, seção ou anotações.
 - [ ] Sem a chave `duvidas`. Se ainda há dúvida, **não mande o JSON**: pergunte.
 
@@ -424,8 +433,9 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
 > 4. "Energia 3/5" é o **nível energético** 3? E a categoria (D, C, B, A ou S)?
 > 5. PER e CAR não aparecem. Ficam zerados?
 > 6. "Exploradora Celestial" é o nome da classe (vai no cabeçalho)?
+> 7. O "+5%" da Adaga de Prata é de quê? Dano, defesa ou outra coisa?
 
-**Depois das respostas** (PC de `ana@gmail.com`; HP base desconhecido; PM 18 é o atual; nível energético 3, categoria C; PER e CAR zerados; sim, é a classe):
+**Depois das respostas** (PC de `ana@gmail.com`; HP base desconhecido; PM 18 é o atual; nível energético 3, categoria C; PER e CAR zerados; sim, é a classe; +5% de dano):
 
 ```json
 {
@@ -460,7 +470,7 @@ Todas as chaves são opcionais, menos `formato`, `versao`, `tipo` e `nome` (e `d
     { "chave": "Idade", "valor": "24 anos" }
   ],
   "itens": [
-    { "nome": "Adaga de Prata", "categoria": "equipamento", "dado_arma": "D4", "bonus": "+5%" },
+    { "nome": "Adaga de Prata", "categoria": "equipamento", "dado_arma": "D4", "bonus": "+5% de dano", "efeitos": [{ "alvo": "dano", "tipo": "percentual", "valor": 5 }] },
     { "nome": "Mapa Estelar" }
   ]
 }
