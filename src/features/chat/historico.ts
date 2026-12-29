@@ -1,9 +1,9 @@
 import Dexie, { type Table } from 'dexie';
 import type { MensagemChat } from './chat';
 
-// F9.2 — histórico do chat por aparelho (IndexedDB via Dexie). Nada
-// disso vai ao servidor. F18.3: cada mensagem é apagada 2 dias depois de
-// enviada.
+// F9.2 — histórico do chat por aparelho (IndexedDB via Dexie). F18.3: cada
+// mensagem é apagada 2 dias depois de enviada. O servidor guarda só as últimas
+// 12 horas, para o aparelho buscar o que perdeu (F21.2).
 
 export type MensagemChatLocal = MensagemChat & { lida: boolean };
 
@@ -80,6 +80,24 @@ export async function salvarMensagemChat(mensagem: MensagemChat, propria: boolea
     await banco.mensagens.put({ ...mensagem, lida: lida || guardada?.lida === true });
   });
   avisar();
+}
+
+/** Põe no aparelho o que ele perdeu. O que já estava aqui não muda. */
+export async function guardarPerdidas(
+  mensagens: MensagemChat[],
+  ehPropria: (mensagem: MensagemChat) => boolean,
+): Promise<void> {
+  const limite = limiteDoHistorico();
+  const novas = await banco.transaction('rw', banco.mensagens, async () => {
+    const guardadas = await banco.mensagens.bulkGet(mensagens.map(({ id }) => id));
+    const faltam = mensagens.filter((mensagem, i) => !guardadas[i] && mensagem.em > limite);
+    const lida = chatEstaAberto();
+    await banco.mensagens.bulkPut(
+      faltam.map((mensagem) => ({ ...mensagem, lida: lida || ehPropria(mensagem) })),
+    );
+    return faltam.length;
+  });
+  if (novas > 0) avisar();
 }
 
 export async function carregarHistoricoChat(): Promise<MensagemChatLocal[]> {

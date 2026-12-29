@@ -75,6 +75,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const caminho = new URL(request.url).pathname;
   if (request.method !== 'GET') return;
+  // O chat tem histórico próprio, com validade (historico.ts): sem cópia aqui.
+  if (caminho === '/rest/v1/mensagens_chat') return;
   if (/^\/rest\/v1\//.test(caminho)) {
     event.respondWith(responderComCache(CACHE_REST, request, EXPIRA_REST_MS));
   } else if (/^\/storage\/v1\//.test(caminho)) {

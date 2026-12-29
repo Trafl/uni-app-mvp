@@ -239,8 +239,10 @@ imagens, só suas).
 ## Chat
 
 Canal único da mesa, em tempo real, para todos os conectados. O
-histórico fica **só no aparelho** (IndexedDB) — nada é gravado no
-servidor — e cada mensagem some **2 dias** depois de enviada.
+histórico fica **no aparelho** (IndexedDB), e cada mensagem some
+**2 dias** depois de enviada. O servidor guarda cada uma por **12 horas**,
+só para entregá-la a quem estava com o app fechado ou sem conexão: ao
+abrir o app, ela aparece no Chat.
 
 Cada jogador aparece com o **nome e o ícone do personagem**, e o mestre
 como **Mestre**, em dourado; o e-mail não aparece nem é enviado. Sem
@@ -315,9 +317,8 @@ imagens.
 
 ## Limitações conhecidas
 
-- **Chat offline:** mensagens enviadas com você desconectado **não**
-  são entregues depois — o chat não grava nada no servidor. Quem estava
-  offline perde a mensagem (o push só avisa que houve mensagem nova).
+- **Chat offline:** quem fica mais de **12 horas** sem abrir o app perde
+  as mensagens enviadas antes disso, mesmo que o aviso tenha chegado.
 - **iPhone:** o app não é testado no iOS. As notificações pedem o app na
   Tela de Início.
 - **Supabase free:** o projeto pausa após ~1 semana sem uso; reative no

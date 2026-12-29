@@ -495,6 +495,18 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"mensagens_chat": {
+                  Row: {
+                    "autor": string,"em": string,"id": string,"morto": boolean,"nome": string,"texto": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "autor": string,"em"?: string,"id": string,"morto"?: boolean,"nome": string,"texto": string
+                  }
+                  Update: {
+                    "autor"?: string,"em"?: string,"id"?: string,"morto"?: boolean,"nome"?: string,"texto"?: string
+                  }
+                  Relationships: []
                 },"midia_referencias": {
                   Row: {
                     "midia_id": string,"origem_id": string,"origem_tipo": string
@@ -858,6 +870,9 @@ isOneToOne: false
                            },
 "entregar_item":
 { Args: { "p_destino": string,"p_item": string }; Returns: undefined
+                           },
+"enviar_mensagem_chat":
+{ Args: { "p_id": string,"p_texto": string }; Returns: { "autor": string,"em": string,"id": string,"morto": boolean,"nome": string,"texto": string }
                            },
 "enviar_aviso_realtime":
 { Args: { "p_evento": string,"p_payload": Json,"p_topico": string }; Returns: undefined

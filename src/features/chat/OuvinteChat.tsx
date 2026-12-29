@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import { supabase } from '../../shared/supabase';
 import { Toast } from '../../ui/Estado';
 import type { Papel } from '../auth/papel';
-import { AUTOR_MESTRE, conectarChat, type MensagemChat } from './chat';
+import { AUTOR_MESTRE, buscarMensagensGuardadas, conectarChat, type MensagemChat } from './chat';
 import { comecoDaMensagem } from './conversa';
-import { apagarVencidas, chatEstaAberto, salvarMensagemChat } from './historico';
+import { apagarVencidas, chatEstaAberto, guardarPerdidas, salvarMensagemChat } from './historico';
 import { IconeAutor } from './IconeAutor';
 import { buscarIdentidadeChat } from './identidade';
 import './Chat.css';
@@ -47,11 +47,13 @@ type Props = {
 };
 
 // F9.2 — ouvinte global do chat: conectado em qualquer aba, grava cada
-// mensagem no Dexie do aparelho (nada vai ao servidor). É o que permite
+// mensagem no Dexie do aparelho. É o que permite
 // o histórico sobreviver a recarregamentos e o contador de não lidas
 // da F9.3 contar mensagens recebidas com o chat fechado.
 // F18.3 — também apaga o que passou dos 2 dias (ao abrir o app, a cada
 // mensagem e de hora em hora) e mostra o aviso de mensagem nova.
+// F21.2 — a cada conexão, e quando o app volta à tela, busca no servidor o que
+// chegou com o app fechado ou sem conexão. Essas entram no contador, sem som.
 export function OuvinteChat({ email, papel, chatNaTela, onAbrirChat }: Props) {
   // Um por vez: a mensagem mais nova troca o aviso anterior.
   const [aviso, setAviso] = useState<MensagemChat | null>(null);
@@ -71,12 +73,29 @@ export function OuvinteChat({ email, papel, chatNaTela, onAbrirChat }: Props) {
     let ativo = true;
     let conexao: ReturnType<typeof conectarChat> | null = null;
 
-    async function receber(mensagem: MensagemChat) {
-      // Sem saber quem é a pessoa (sem rede), a mensagem conta como de outro.
-      const meus = await buscarIdentidadeChat(email, papel).then(
+    // Sem saber quem é a pessoa (sem rede), a mensagem conta como de outro.
+    const buscarMeus = () =>
+      buscarIdentidadeChat(email, papel).then(
         (identidade) => identidade.meus,
         () => null,
       );
+
+    async function recuperar() {
+      try {
+        const [mensagens, meus] = await Promise.all([buscarMensagensGuardadas(), buscarMeus()]);
+        await guardarPerdidas(mensagens, ({ autor }) => meus?.has(autor) ?? false);
+      } catch {
+        // Sem rede: a próxima conexão, ou a volta à tela, tenta de novo.
+      }
+    }
+    // O celular pode ter parado o app sem derrubar a conexão.
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') void recuperar();
+    };
+    document.addEventListener('visibilitychange', aoVoltar);
+
+    async function receber(mensagem: MensagemChat) {
+      const meus = await buscarMeus();
       const propria = meus?.has(mensagem.autor) ?? false;
       await salvarMensagemChat(mensagem, propria);
       void apagarVencidas();
@@ -92,10 +111,15 @@ export function OuvinteChat({ email, papel, chatNaTela, onAbrirChat }: Props) {
         await supabase.realtime.setAuth(sessao.session.access_token);
       }
       if (!ativo) return;
-      conexao = conectarChat((mensagem) => void receber(mensagem));
+      // Buscar só depois de conectar: o que chegar no meio-tempo vem pelo canal.
+      conexao = conectarChat(
+        (mensagem) => void receber(mensagem),
+        () => void recuperar(),
+      );
     })();
     return () => {
       ativo = false;
+      document.removeEventListener('visibilitychange', aoVoltar);
       conexao?.desconectar();
     };
   }, [email, papel]);

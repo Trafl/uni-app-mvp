@@ -155,7 +155,7 @@ Cada fase termina com o que está funcionando e testado. A ordem segue a depend�
 - **Pronto quando:** o jogador vê o PDF e os atalhos, mas não edita nem vê o guia.
 
 ### F9. Chat
-- Canal único com Realtime (`mesa-chat`), sem gravação no servidor.
+- Canal único com Realtime (`mesa-chat`). O servidor guarda cada mensagem por 12 horas (`mensagens_chat`, F21.2), para quem estava com o app fechado.
 - Histórico local em Dexie, por aparelho.
 - Notificação push por Edge Function, que não grava a mensagem e não envia o conteúdo.
 - Preferência de notificação por usuário. Quem envia não recebe a própria notificação.
