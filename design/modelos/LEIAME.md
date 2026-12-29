@@ -32,6 +32,8 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_ceu.py` | Script que desenha a arte do céu da segunda rodada (`arte/ceu-*.png`) | | |
 | `icones-menu.html` | Ícones novos do menu do jogador e das abas da ficha, em 24, 48 e 96 px, com os de antes, as opções não escolhidas, os dois baús lado a lado e o de Personagens | F16.12 | **aprovado em 29/12/2026** |
+| `ameaca.html` | Sete níveis de ameaça (Inofensivo, Fraco, Equilibrado, Desafio, Perigoso, Letal e Deus), cada um com a própria insígnia, na lista em tamanho real e na legenda que explica ao jogador quanto poder cada uma significa | a abrir | aprovado pelo dono em 29/12/2026 |
+| `gera_ameaca.py` | Script que desenha as insígnias, monta `ameaca.html` e, com `--app`, gera `insigniasAmeaca.ts` | | |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
 | `gera_icones_menu.py` | Script que monta `icones-menu.html`. Os desenhos escolhidos estão em `design/pixel/gera_icones_v2.py` | | |
 

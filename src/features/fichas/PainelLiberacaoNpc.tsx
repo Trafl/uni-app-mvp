@@ -129,7 +129,7 @@ export function PainelLiberacaoNpc({ personagemId }: Props) {
 
   const flags: { campo: FlagPersonagemNpc; rotulo: string; valor: boolean }[] = [
     { campo: 'liberado_ao_jogador', rotulo: 'Nome da ficha', valor: dados.nome },
-    { campo: 'nivel_ameaca_liberado', rotulo: 'Cor de ameaça', valor: dados.corAmeaca },
+    { campo: 'nivel_ameaca_liberado', rotulo: 'Nível de ameaça', valor: dados.corAmeaca },
     { campo: 'atributos_liberados_ao_jogador', rotulo: 'Atributos', valor: dados.atributos },
   ];
 

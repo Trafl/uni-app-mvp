@@ -150,7 +150,7 @@ valem para a sub-aba. Abra o cadeado (**Layout travado**) para arrastar
 e redimensionar os painéis; o layout fica salvo para você.
 
 Na sub-aba **Versões** da ficha, **Liberação da ficha** escolhe, por jogador, quais
-partes ele vê: nome, cor de ameaça, atributos e cálculo, imagens,
+partes ele vê: nome, nível de ameaça, atributos e cálculo, imagens,
 seções, anotações, maestrias, perícias e itens. Revogar vale na hora.
 
 Se o mestre **marcar o seu PC como morto**, a ficha vai para
@@ -162,7 +162,11 @@ voltam ao armazém ou ficam na ficha, bloqueados.
 - **Jogadores:** fichas dos outros PCs vivos. Você vê só as partes que cada
   dono liberou para você. O seu PC fica na aba **Ficha** e não aparece
   aqui.
-- O **nível de ameaça** aparece nos outros personagens, nunca no seu.
+- O **nível de ameaça** aparece nos outros personagens, nunca no seu. É uma
+  insígnia que compara o poder deles com o do seu PC ativo: Inofensivo,
+  Fraco, Equilibrado, Desafio, Perigoso, Letal ou Deus. Toque nela, ou em
+  **Entenda os níveis**, para ver quanto poder cada uma significa. Só os
+  atributos contam.
 - **NPCs:** fichas de NPC liberadas pelo mestre, com os blocos
   marcados como visíveis.
 - **Arquivados:** os PCs mortos, com a caveira e a palavra **Morto**. Um PC
@@ -329,11 +333,22 @@ não liberados. Ao abrir uma ficha e voltar, a busca, o filtro e a página
 continuam como estavam. Crie e edite fichas. Na ficha, a **facção** (Solar
 ou Lunar) aparece como selo no cabeçalho, e a **raça** (texto livre, até 40
 letras) como pílula ao lado da classe. A raça segue a liberação dos atributos. Em NPCs, controle a
-visibilidade de nome, cor de ameaça, atributos, cada seção, anotação,
+visibilidade de nome, nível de ameaça, atributos, cada seção, anotação,
 imagem e item. O **nível de ameaça** é calculado por ficha contra a
 **Referência de ameaça** (um PC que você escolhe) e pode ser liberado. Ele
-aparece como um brasão com 1 a 5 caveiras (Inofensivo, Fraco, Equilibrado,
-Perigoso e Letal), e o cartão da ficha ganha a cor da faixa.
+aparece como uma insígnia, e o cartão da ficha ganha a cor do nível. Tocar na
+insígnia, ou em **Entenda os níveis**, abre a legenda, com os números do PC de
+referência:
+
+| Nível | Poder da ficha em relação à referência |
+|---|---|
+| Inofensivo | menos da metade |
+| Fraco | de 50% a 80% |
+| Equilibrado | quase o mesmo (de 80% a 125%) |
+| Desafio | de 1,25 a 2 vezes |
+| Perigoso | de 2 a 3 vezes |
+| Letal | de 3 a 5 vezes |
+| Deus | 5 vezes ou mais |
 
 Preencha o nível energético e a categoria no painel **Energia**: sem eles, o teto
 de PM da ficha é 100.

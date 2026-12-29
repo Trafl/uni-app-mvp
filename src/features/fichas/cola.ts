@@ -1,7 +1,7 @@
 import { formatarDecimal, formatarInteiro, formatarMultiplicador, formatarPassivo, type VisaoCalculo } from './calculo';
 import type { FichaSistema } from './calculo';
 import { fraseDivisao, formatarPorcento } from './divisaoVinculo';
-import { FAIXAS_AMEACA, FATOR_EXTREMO_PADRAO, LIMITES_AMEACA } from './faixaAmeaca';
+import { FAIXAS_AMEACA } from './faixaAmeaca';
 import type { Familiar, VinculosDaFicha } from './familiares';
 import { centenas } from './regras/aritmetica';
 import { type CampoBonus } from './regras/bonus';
@@ -55,7 +55,6 @@ import type { AtributoEntrada, MaestriaEntrada } from './regras/tipos';
 // aberta. Todo número vem de regras/tabelas.ts: não escreva número de regra aqui.
 
 export type AmeacaCola = {
-  fator: number | null;
   // Nulo sem PC de referência escolhido.
   poderReferencia: number | null;
   faixa: string | null;
@@ -245,7 +244,7 @@ function contas(ficha: FichaCola) {
     if (ameaca.poderReferencia === null) contaAmeaca = ['Nenhuma Referência de ameaça escolhida.'];
     else if (ameaca.poderReferencia <= 0) contaAmeaca = ['O PC de referência tem Poder total 0: não há nível.'];
     else {
-      const parte = Math.round((passivos.poderTotal * 100) / ameaca.poderReferencia);
+      const parte = Math.floor((passivos.poderTotal * 100) / ameaca.poderReferencia);
       contaAmeaca = [
         `${n(passivos.poderTotal)} contra ${n(ameaca.poderReferencia)} do PC de referência: ${n(parte)}%${ameaca.faixa ? `, ${ameaca.faixa}` : ''}`,
       ];
@@ -318,10 +317,8 @@ export function montarCola(ficha: FichaCola | null): SecaoCola[] {
   const c = ficha && !fichaZerada(ficha) ? contas(ficha) : null;
   const regra = (titulo: string, frase: string, conta: LinhaConta[] = []): RegraCola => ({ titulo, regra: frase, conta });
 
-  const fator = ficha?.ameaca?.fator ?? FATOR_EXTREMO_PADRAO;
-  const limites = LIMITES_AMEACA.map((l) => Math.round(fator ** l * 100));
   const faixas = FAIXAS_AMEACA.map((f, i) =>
-    i < limites.length ? `até ${n(limites[i])}%, ${f.nome}` : `acima disso, ${f.nome}`,
+    i + 1 < FAIXAS_AMEACA.length ? `menos de ${n(FAIXAS_AMEACA[i + 1].minimo)}%, ${f.nome}` : `daí em diante, ${f.nome}`,
   ).join('; ');
   const tetoFisica = decimo(TETO_REDUCAO.fisico.reducao_fisica);
   const tetoMagica = decimo(TETO_REDUCAO.magico.reducao_magica);
@@ -445,7 +442,7 @@ export function montarCola(ficha: FichaCola | null): SecaoCola[] {
         regra('Poder total', 'Soma dos valores de todos os atributos, sem equipamento nem o que veio de familiares.', c?.poder),
         regra(
           'Nível de ameaça',
-          `Compara o Poder total com o do PC de referência, em escala logarítmica. O fator extremo da mesa, ${fator.toLocaleString('pt-BR')} (padrão ${n(FATOR_EXTREMO_PADRAO)}), diz quantas vezes mais forte já é o extremo. Limites aproximados: ${faixas}.`,
+          `Porcentagem do Poder total em relação ao do PC de referência: ${faixas}.`,
           c?.ameaca,
         ),
       ],

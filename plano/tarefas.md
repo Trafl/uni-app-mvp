@@ -816,6 +816,15 @@ Pedido do dono em 20/12/2026.
   - *Junto, com o ok do dono em 29/12/2026:* o título e a lista vazia de Relações trocam o coração pelo aperto de mãos (os corações de afinidade ficam), e Personagens ganha o ícone de duas pessoas, no lugar do de Ficha.
   - *Pronto quando:* no menu do jogador, nenhum ícone se repete; Itens do menu e Itens da ficha são diferentes; o dono validou no app.
 
+- [x] **F16.13** Sete níveis de ameaça, com insígnia e legenda (pedido do dono, 29/12/2026).
+  - *Origem:* com as fichas novas, quase todos apareciam como Letal para os jogadores, e o mestre disse que nem todos são. O corte antigo dava Letal a partir de 1,93 vez o poder da referência.
+  - *Escopo:* Inofensivo, Fraco, Equilibrado, Desafio, Perigoso, Letal e Deus, com cortes em 0,5, 0,8, 1,25, 2, 3 e 5 vezes o poder da referência. Cada nível tem nome, cor e insígnia em pixel, no lugar das caveiras. Tocar na insígnia, ou em "Entenda os níveis", abre a legenda, em palavras e em números. Quem vê o quê não muda.
+  - *Banco:* migração `20270113000000_niveis_ameaca.sql`, aplicada só no local. A função `nivel_ameaca` devolve só o nível, de 1 a 7, e substitui a `cor_ameaca`. A coluna `fator_extremo` de `configuracao_mesa` fica sem uso; não foi apagada, porque a tabela entra no backup.
+  - *Situação:* insígnias, legenda, cortes e texto da spec (seção 5.8) aprovados pelo dono em 29/12/2026 (`design/modelos/ameaca.html`). Implementada na branch `feature/f16-13-niveis-ameaca`. **Validada pelo dono no app em 29/12/2026.**
+  - *Checks (29/12/2026):* tipos sem erro; `npm test` 674/674; `testes_schema_v1.26.sql` 174 e `testes_fichas.sql` 349 verificações, num banco descartável; E2E completo 148/148; telas conferidas em 390 e 1280 px.
+  - *Com o mestre:* confirmar os cortes, principalmente o de Deus (5 vezes; poderia ser 8 ou 10), e dizer se quer fixar à mão o nível de um NPC. Isso ficou fora desta entrega.
+  - *Pronto quando:* cada nível aparece com a sua insígnia nas listas e nas fichas; a legenda mostra os números do PC ativo do jogador ou da referência do mestre; o dono validou no app.
+
 ## F17. Conteúdo da ficha
 
 Pedidos do dono em 21 e 22/12/2026 que mexem nos dados da ficha. O detalhe está em `plano/proximas-atualizacoes.md`, no item indicado em cada tarefa. Ordem sugerida: F17.5 (cria o diálogo de confirmação), F17.1 junto com a F17.6, F17.2, F17.4, F17.8 e F17.3. A F17.9 vem antes da F17.7: o documento do mestre com as regras chegou em 26/12/2026. A F17.10 vem depois da F17.3 e da F17.9; as regras do mestre para ela chegaram em 26/12/2026. A F17.11 vem depois da F17.9 e pode ir junto da F17.7 ou da F17.10, que usam a mesma pílula.

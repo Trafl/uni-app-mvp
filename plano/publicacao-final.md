@@ -15,6 +15,7 @@ Roteiro único para levar o `develop` à produção. Escrito em 28/12/2026 e ens
 |---|---|
 | Fichas de PC, NPC e familiar | Abrem, mas Recursos, Atributos, Passivos e Energia mostram só um erro (`[object Object]`) |
 | Lista de NPCs do mestre, Familiares e Relações | Dão erro |
+| Nível de ameaça | A insígnia some das listas e das fichas, e o Poder total some do alto da ficha |
 | Guia da aventura | Dá erro |
 | Cartão "Próxima sessão" e chaves de notificação em Sistema | Dão erro |
 | Marcar como morto, desarquivar, apagar PC, "Apagar" item | Dão erro |
@@ -115,9 +116,9 @@ npx supabase@3.8.0 db dump --remote --data-only --use-copy -f "$HOME\backup-unip
 npx supabase@3.8.0 migration list --remote
 ```
 
-- **Esperado:** no lado remoto, tudo até `20261230000000`, e as doze seguintes vazias.
-- **Se `20261229000000` ou `20261230000000` estiverem vazias:** o plano diz que foram aplicadas, mas o registro não sabe. Não é problema: o passo 9 aplica as duas de novo, antes das dez, e o resultado é o mesmo.
-- **Se alguma das doze já aparecer:** pare. A integração do GitHub pode ter agido (passo 1).
+- **Esperado:** no lado remoto, tudo até `20261230000000`, e as catorze do passo 9 vazias.
+- **Se `20261229000000` ou `20261230000000` estiverem vazias:** o plano diz que foram aplicadas, mas o registro não sabe. Não é problema: o passo 9 aplica as duas de novo, antes das catorze, e o resultado é o mesmo.
+- **Se alguma das catorze já aparecer:** pare. A integração do GitHub pode ter agido (passo 1).
 
 Confira também pelos objetos, no SQL Editor. As duas respostas devem ser verdadeiras:
 
@@ -208,12 +209,13 @@ npx supabase@3.8.0 db push --remote --dry-run
 11. `20270110000000_biblioteca`
 12. `20270111000000_imagens_texto_lore`
 13. `20270112000000_espaco_para_jogador`
+14. `20270113000000_niveis_ameaca`
 
 ```powershell
 npx supabase@3.8.0 db push --remote
 ```
 
-- **Conferir**, no SQL Editor. O esperado é `10`, `lembrete-sessao` e `chave_do_lembrete`:
+- **Conferir**, no SQL Editor. O esperado é `11`, `lembrete-sessao` e `chave_do_lembrete`:
 
 ```sql
 select count(to_regprocedure(f)) as funcoes from unnest(array[
@@ -221,13 +223,13 @@ select count(to_regprocedure(f)) as funcoes from unnest(array[
   'public.divisao_recebida(uuid)', 'public.registrar_aviso_sessao(uuid,boolean,text,date,time)',
   'public.reservar_lembretes(text)', 'public.aviso_de_familiar(uuid)',
   'public.destinatarios_push(text,text,uuid)', 'public.espaco_usado_banco()',
-  'public.usos_das_imagens()']) f;
+  'public.usos_das_imagens()', 'public.nivel_ameaca(uuid,uuid)']) f;
 select jobname from cron.job;
 select name from vault.secrets where name = 'chave_do_lembrete';
 ```
 
 - **Se falhar no meio:** pare, não repita às cegas. Guarde a mensagem e rode o `migration list` do passo 5 para ver até onde foi.
-- **Voltar atrás:** não há desfazer automático, e **não tente** apagar o schema `public` e restaurar o backup por cima. No ensaio, isso perdeu as regras de Storage e de Realtime e a trava que recusa e-mail não autorizado. As migrações só acrescentam. O caminho é corrigir para a frente ou voltar o app (passos 6 e 7): as leituras de personagens do app antigo cabem no banco novo, conferido no código, e o que quebra é o backup dele.
+- **Voltar atrás:** não há desfazer automático, e **não tente** apagar o schema `public` e restaurar o backup por cima. No ensaio, isso perdeu as regras de Storage e de Realtime e a trava que recusa e-mail não autorizado. As migrações só acrescentam, menos a dos níveis de ameaça, que troca a função `cor_ameaca`: no app antigo, o brasão de ameaça some. O caminho é corrigir para a frente ou voltar o app (passos 6 e 7): as leituras de personagens do app antigo cabem no banco novo, conferido no código, e o que quebra é o backup dele.
 
 ### Passo 10. Converter as fichas pelo Códice, logo em seguida
 - **Quem:** você, no SQL Editor.

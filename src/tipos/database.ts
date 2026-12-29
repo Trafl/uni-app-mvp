@@ -771,9 +771,6 @@ isOneToOne: false
 "como_postgres":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
-"cor_ameaca":
-{ Args: { "p_alvo": string,"p_referencia"?: string }; Returns: number
-                           },
 "criar_familiar":
 { Args: { "p_afinidade": number,"p_nome": string,"p_nota"?: string,"p_vinculado_a": string }; Returns: string
                            },
@@ -818,6 +815,9 @@ isOneToOne: false
                            },
 "espaco_usado_storage":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"nivel_ameaca":
+{ Args: { "p_alvo": string,"p_referencia"?: string }; Returns: number
                            },
 "usos_das_imagens":
 { Args: Record<PropertyKey, never>; Returns: {

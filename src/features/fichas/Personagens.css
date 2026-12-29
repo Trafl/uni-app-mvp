@@ -120,13 +120,6 @@
   transform: rotate(45deg);
 }
 
-/* No celular o brasão fica só com o escudo; o nome da faixa está no rótulo. */
-@media (max-width: 420px) {
-  .ficha-item--linha .brasao-ameaca__nome {
-    display: none;
-  }
-}
-
 /* Linha com botões próprios (Arquivadas do mestre): o cartão é a caixa de fora. */
 .ficha-cartao {
   display: grid;
@@ -137,7 +130,8 @@
   background: var(--redondo-fundo);
 }
 
-.ficha-cartao > .ficha-item {
+.ficha-cartao > .ficha-item,
+.ficha-cartao > .ficha-linha > .ficha-item {
   padding: 0;
   border: 0;
   border-radius: var(--raio-pequeno);

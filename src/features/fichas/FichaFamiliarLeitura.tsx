@@ -51,7 +51,7 @@ export function FichaFamiliarLeitura({ familiar, dono, onVoltar }: Props) {
               : 'Só o mestre altera esta ficha. Você lê tudo.'}
           </p>
           <DivisaoLeitura familiar={familiar.nome} dono={dono.nome} divisao={familiar.divisao} />
-          {familiar.ativo && <CorAmeacaChip alvoId={familiar.id} />}
+          {familiar.ativo && <CorAmeacaChip alvoId={familiar.id} nome={familiar.nome} />}
         </>
       }
     />
