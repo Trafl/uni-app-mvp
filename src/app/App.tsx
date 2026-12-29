@@ -6,6 +6,7 @@ import { aplicarAparencia, buscarAparencia } from '../features/aparencia/aparenc
 import { TelaLogin } from '../features/auth/TelaLogin';
 import { atualizarServicoPush } from '../features/notificacoes/aparelho';
 import { abaDoDestino, consumirDestinoDoEndereco, ouvirToqueNaNotificacao } from '../features/notificacoes/destino';
+import { limparRascunhos } from '../features/fichas/rascunhosHabilidades';
 import type { ImagemSelecionada } from '../features/imagens/SeletorImagens';
 import { CeuDeFundo } from '../ui/CeuDeFundo';
 import { EstadoCarregando } from '../ui/Estado';
@@ -105,6 +106,11 @@ export function App() {
   // Toque no aviso de familiar: a Ficha abre na sub-aba Familiares (F17.10). Navegar encerra o pedido.
   const [pedidoFamiliares, setPedidoFamiliares] = useState(0);
   const email = sessao?.user.email?.toLowerCase() ?? null;
+
+  // Saiu da conta: o texto não salvo da ficha não fica para quem entrar depois.
+  useEffect(() => {
+    if (!carregando && !email) limparRascunhos();
+  }, [carregando, email]);
 
   useEffect(() => {
     setImagemSelecionada(null);

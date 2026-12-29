@@ -115,7 +115,12 @@ A ficha tem sub-abas:
   girando, e a categoria completa a galáxia do fundo. A polaridade positiva
   gira no sentido horário; a negativa ou sem polaridade, no contrário. Com
   "reduzir movimento" ou no **Modo sóbrio**, tudo fica parado.
-- **Habilidades:** maestrias, perícias e caminhos.
+- **Habilidades:** maestrias, perícias e caminhos. Cada maestria e cada
+  perícia é um cartão só para ler, com **Ver mais** no efeito longo.
+  **Editar** abre os campos no lugar do cartão, com a alça de mudar a ordem.
+  **Fechar** guarda o que você digitou, e o cartão avisa **Mudança não
+  salva** até você salvar ou descartar; o texto some ao fechar o app ou sair
+  da conta.
 - **Itens:** itens e equipamentos da ficha, com a descrição de cada um à
   vista: é nela que costuma estar o poder especial.
 - **Anotações:** anotações, seções com entradas e **Citado em** (onde

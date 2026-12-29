@@ -70,6 +70,8 @@ A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** fica
 ### Ficha
 Sua ficha de PC, com Vida, Estamina e PM no topo, em frascos que enchem até a porcentagem, e as sub-abas **Resumo** (recursos, passivos calculados em cartões, bônus, atributos com o gráfico radar e energia, com um planeta girando em cada órbita acesa), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). O que soma ou tira de um valor aparece numa pílula com a origem (equipamento, maestria ou a nota do bônus manual): no atributo, embaixo do **Total**, e nos passivos, em que **Calculado** é o que a ficha dá sozinha e **Bônus**, tudo o que vem de fora. A **Raça** é um texto livre de até 40 letras, no painel **Recursos**, e aparece ao lado da classe. **Registrar reset**, no mesmo painel, guarda na base o que você ganhou por nível, soma um reset e volta para o nível 1. O teto e o excedente de PM são calculados pelo nível energético e pela categoria. Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
 
+Em **Habilidades**, cada maestria e cada perícia é um cartão só para ler. **Editar** abre os campos no lugar do cartão, e **Fechar** guarda o que você digitou: o cartão avisa **Mudança não salva** até você salvar ou descartar.
+
 Quando o mestre avisa uma sessão, o cartão **Próxima sessão** aparece no alto, com o título, a data e a hora.
 
 ### Familiares

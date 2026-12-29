@@ -1,18 +1,15 @@
-import { MarkdownTexto } from '../texto/MarkdownTexto';
 import { formatarInteiro, ROTULOS_BONUS, valorAtual, type VisaoCalculo } from './calculo';
 import type { BonusFicha, FichaSistema } from './calculo';
 import { EstrelasReset } from './EstrelasReset';
 import {
   ROTULO_CAMINHO,
-  ROTULO_RARIDADE,
-  ROTULO_TIPO_MAESTRIA,
-  textoProximoNivelMaestria,
   type CaminhoFicha,
   type MaestriaFicha,
   type PericiaFicha,
 } from './maestriasPericias';
 import { CAMINHOS_ENERGETICOS } from './maestriasPericias';
 import { lerCores } from './coresEnergia';
+import { CartaoMaestria, CartaoPericia } from './CartaoHabilidade';
 import { OrbitasEnergia } from './OrbitasEnergia';
 import { TabelaPassivos } from './TabelaPassivos';
 import './Personagens.css';
@@ -203,27 +200,9 @@ export function MaestriasNpc({ maestrias }: { maestrias: MaestriaFicha[] }) {
   return (
     <section className="ficha-npc-leitura__secao">
       <h2>Maestrias</h2>
-      {maestrias.map((m) => (
-        <article key={m.id} className="entrada-leitura">
-          <h3>
-            {m.nome}{' '}
-            <small>
-              {ROTULO_TIPO_MAESTRIA[m.tipo as keyof typeof ROTULO_TIPO_MAESTRIA] ?? m.tipo} ·{' '}
-              {ROTULO_RARIDADE[m.raridade as keyof typeof ROTULO_RARIDADE] ?? m.raridade} · Nv.{' '}
-              {m.nivel} · {m.atributo}
-              {m.acoes_extras > 0 && ` · +${m.acoes_extras} ações/turno`}
-            </small>
-          </h3>
-          <p className="texto-suave">
-            {textoProximoNivelMaestria({
-              tipo: m.tipo === 'reset' ? 'reset' : 'aprendizado',
-              nivel: m.nivel,
-              pontos: m.pontos,
-            })}
-          </p>
-          {m.efeito_md.trim() !== '' && <MarkdownTexto>{m.efeito_md}</MarkdownTexto>}
-        </article>
-      ))}
+      <div className="cartoes-habilidade">
+        {maestrias.map((maestria) => <CartaoMaestria key={maestria.id} maestria={maestria} />)}
+      </div>
     </section>
   );
 }
@@ -233,19 +212,9 @@ export function PericiasNpc({ pericias }: { pericias: PericiaFicha[] }) {
   return (
     <section className="ficha-npc-leitura__secao">
       <h2>Perícias</h2>
-      {pericias.map((p) => (
-        <article key={p.id} className="entrada-leitura">
-          <h3>
-            {p.nome}{' '}
-            <small>
-              {p.nivel !== null && `Nv. ${p.nivel} · `}
-              {p.atributo ?? ''}
-              {p.custo.trim() !== '' && ` · Custo: ${p.custo}`}
-            </small>
-          </h3>
-          {p.efeito_md.trim() !== '' && <MarkdownTexto>{p.efeito_md}</MarkdownTexto>}
-        </article>
-      ))}
+      <div className="cartoes-habilidade">
+        {pericias.map((pericia) => <CartaoPericia key={pericia.id} pericia={pericia} />)}
+      </div>
     </section>
   );
 }

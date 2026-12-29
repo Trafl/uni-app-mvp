@@ -996,3 +996,11 @@ Pedido do dono em 28/12/2026, feito no mesmo dia por decisão dele, enquanto o m
   - *Situação:* modelo `design/modelos/faccoes.html` e texto da spec aprovados pelo dono em 29/12/2026. Implementada na branch `feature/f20-1-faccoes`. **Validada pelo dono no app em 29/12/2026.** O dono decidiu em 29/12/2026 que o estandarte da facção pode ser uma pixel art da Biblioteca, o que "Escolher ícone" já faz. O desenho atual fica no menu e na facção sem ícone.
   - *Checks (29/12/2026):* tipos sem erro; `npm test` 681/681; `testes_faccoes.sql` e as outras suítes SQL, com as que gravam num banco descartável; E2E completo, com `tests/e2e/faccoes.spec.ts`; telas conferidas em 390 e 1280 px.
   - *Pronto quando:* o mestre cria uma facção e a liga a documentos e a NPCs; o jogador vê só os assuntos e personagens dela já liberados para ele; o dono validou no app.
+
+## F21. Ajustes depois da publicação
+
+- [x] **F21.1** Maestrias e perícias em cards de leitura (pedido do dono, 29/12/2026).
+  - *Escopo:* cada maestria e cada perícia vira um card só de leitura, com um botão Editar que abre o formulário completo no lugar dele. O mesmo card, sem o botão, no NPC e no PC liberados. No computador e no tablet, os cards ficam em colunas. Os caminhos não mudam.
+  - *Decisões do dono (29/12/2026):* vale para maestrias e perícias, no celular e, por pedido feito depois de ver no app, também no computador; um Editar em cada card, e não um só para a lista.
+  - *Situação:* modelo `design/modelos/maestrias.html` aprovado pelo dono em 29/12/2026. Implementada no local, sem mudança no banco: `CartaoHabilidade.tsx`, `useEdicaoHabilidades.ts` e `rascunhosHabilidades.ts`, com `cartaoHabilidade.test.tsx` e `tests/e2e/cartoesHabilidades.spec.ts`. **Validada pelo dono no app em 29/12/2026.**
+  - *Pronto quando:* o card aparece e o Editar abre a edição completa, sem perder texto não salvo; o dono validou no app.

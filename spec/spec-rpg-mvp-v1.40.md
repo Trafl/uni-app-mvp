@@ -274,6 +274,13 @@ Maestrias e perícias são listas estruturadas, uma linha por item (Códice 1.2)
 
 **Visibilidade e edição:** dono e mestre veem e editam. Em NPC, cada maestria e cada perícia tem a própria marcação de visível ao jogador. Maestrias e perícias entram na versão da ficha (5.7) e no backup (seção 10).
 
+**Cards:** cada maestria e cada perícia aparece num card só de leitura, em todas as telas (pedido do dono, 29/12/2026).
+- **Maestria:** nível, nome, atributo, raridade, ações extras (só quando há), efeito e o que falta para o próximo nível. **Perícia:** nome e efeito, com nível, atributo e custo só quando preenchidos.
+- O efeito mostra três linhas, com "Ver mais" quando passa disso. Sem efeito, o card só fica menor.
+- **Editar**, em cada card, abre no lugar dele o formulário completo, com a alça de ordenar, "Fechar" e, se houver mudança, "Descartar mudanças". Salvar volta ao card. Quem só lê não vê o botão.
+- **Texto não salvo:** "Fechar", trocar de sub-aba e recarregar não perdem o que foi digitado, e o card avisa "Mudança não salva". Fica só na aba do navegador, e some ao fechar o app ou sair da conta.
+- Os cards ficam em colunas onde houver largura e, no celular, numa coluna só. Com um formulário aberto, a lista fica em uma coluna e ele usa a largura toda.
+
 **Texto antigo:** os blocos de maestrias e perícias em markdown da v1.38 continuam guardados, só para leitura, com o rótulo "texto antigo", para o dono refazer nas listas.
 
 ### 5.10 Liberação de ficha de PC

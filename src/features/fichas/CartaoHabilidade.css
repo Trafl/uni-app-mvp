@@ -1,0 +1,201 @@
+/* Card de maestria e de perícia (modelo: design/modelos/maestrias.html). */
+
+.cartoes-habilidade {
+  display: grid;
+  /* Uma coluna no celular; duas ou três onde o painel tem largura. */
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+/* Editando, uma coluna só: o formulário usa a largura toda e a ordem se lê de cima para baixo. */
+.cartoes-habilidade:has(.maestria-card, .pericia-card) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cartao-habilidade {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* Lado a lado, os cards da mesma linha têm a mesma altura. */
+  height: 100%;
+  gap: var(--espaco-2);
+  padding: 10px var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--cartao-fundo);
+}
+
+.cartao-habilidade__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.cartao-habilidade__nivel {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid currentColor;
+  border-radius: var(--raio-pequeno);
+  background: var(--campo-fundo);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cartao-habilidade__nivel small {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cartao-habilidade__titulo {
+  flex: 1;
+  min-width: 0;
+}
+
+.cartao-habilidade .cartao-habilidade__nome {
+  margin: 0;
+  color: var(--texto);
+  font: 600 1.0625rem/1.3 var(--fonte-texto);
+  overflow-wrap: anywhere;
+}
+
+.cartao-habilidade .cartao-habilidade__resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--espaco-2);
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cartao-habilidade__resumo strong {
+  color: var(--texto);
+}
+
+/* A cor acompanha a palavra da raridade, nunca fica sozinha. */
+.raridade--comum { color: var(--texto-suave); }
+.raridade--rara { color: var(--pm-claro); }
+.raridade--epica { color: var(--lua-300); }
+.raridade--lendaria { color: var(--sol-300); }
+
+.cartao-habilidade__acoes {
+  color: var(--sucesso-claro);
+  font-weight: 600;
+}
+
+.cartao-habilidade__efeito {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.cartao-habilidade__efeito .markdown-texto,
+.cartao-habilidade__efeito .markdown-texto p {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.cartao-habilidade__efeito .markdown-texto > :first-child { margin-top: 0; }
+.cartao-habilidade__efeito .markdown-texto > :last-child { margin-bottom: 0; }
+
+/* Três linhas. A altura máxima segura o corte quando há mais de um parágrafo. */
+.cartao-habilidade__efeito--curto {
+  display: -webkit-box;
+  max-height: calc(3 * 1.45em);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.cartao-habilidade__efeito--curto .markdown-texto :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6, blockquote, pre) {
+  margin-block: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.cartao-habilidade .cartao-habilidade__mais,
+.cartao-habilidade .cartao-habilidade__mais:hover:not(:disabled) {
+  align-self: flex-start;
+  min-height: var(--alvo-toque);
+  margin: -10px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lua-300);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+
+.cartao-habilidade__pe {
+  display: flex;
+  margin-top: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cartao-habilidade__proximo {
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.cartao-habilidade__editar {
+  flex: none;
+  margin-left: auto;
+}
+
+.cartao-habilidade__nao-salva {
+  padding: 3px 10px;
+  border: 1px solid var(--fio-ouro);
+  border-radius: 999px;
+  color: var(--aviso-claro);
+  font-size: 0.8125rem;
+}
+
+/* A edição, no lugar do card. */
+.edicao-habilidade__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.edicao-habilidade__alca {
+  width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: grab;
+  font-size: 1.25rem;
+  /* O dedo na alça arrasta o card, e não a página. */
+  touch-action: none;
+}
+
+.cartoes-habilidade :is(.maestria-card, .pericia-card) {
+  border-color: var(--fio-ouro);
+  padding: var(--espaco-3);
+}
+
+.cartoes-habilidade .entrada-card__acoes .edicao-habilidade__descartar {
+  flex-basis: 100%;
+}
+
+.cartoes-habilidade .entrada-card__acoes {
+  flex-wrap: wrap;
+}
+
+/* O foco não para embaixo do cabeçalho fixo nem do menu. */
+.cartoes-habilidade [data-foco] {
+  scroll-margin-block: 200px 90px;
+}
