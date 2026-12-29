@@ -63,40 +63,83 @@ export function valoresAntigos({ sistema, atributos, bonus, efeitos }: EntradaRe
   ) as Valores;
 }
 
+export type Ajuste = {
+  nome: string;
+  ativo: boolean;
+  basePronta?: boolean;
+  tirarBonusPm?: boolean;
+  hpBase?: number;
+  pmBase?: number;
+  energia?: readonly [nivel: number, categoria: string];
+  // O valor atual gravado vira o máximo, com um "Bônus de vilão" do que falta.
+  manter?: readonly ('hp' | 'estamina')[];
+  // Equipamento cuja defesa, só em texto, vira efeito nas duas reduções.
+  defesa?: { item: string; valor: number };
+};
+
+// A mesma lista "ajustes" de supabase/conversoes/f17_9_bases_codice.sql.
+export const AJUSTES: readonly Ajuste[] = [
+  { nome: 'Thorne', ativo: true, basePronta: true, tirarBonusPm: true },
+  { nome: 'Icarus', ativo: true, hpBase: 32000 },
+  { nome: 'Icarus', ativo: false, basePronta: true },
+  { nome: 'Daberu', ativo: true, hpBase: 1500 },
+  { nome: 'Trafal', ativo: true, energia: [0, 'C'] },
+  { nome: 'Black', ativo: true, hpBase: 29800, energia: [3, 'D'], defesa: { item: 'Armadura negra', valor: 15 } },
+  { nome: 'Salazar', ativo: true, pmBase: 1796, manter: ['hp', 'estamina'] },
+  { nome: 'Glacies', ativo: true, manter: ['hp', 'estamina'] },
+  { nome: 'Varg', ativo: true, manter: ['hp'] },
+  { nome: 'Lykaon', ativo: true, energia: [1, 'A'], manter: ['hp', 'estamina'] },
+];
+
 // A mesma conversão de supabase/conversoes/f17_9_bases_codice.sql.
-export function converter(entrada: EntradaRelatorio, basePronta: boolean, tirarBonusPm: boolean): EntradaRelatorio {
+export function converter(entrada: EntradaRelatorio, ajuste?: Ajuste): EntradaRelatorio {
   const { sistema } = entrada;
   if (sistema.bases_codice) return entrada;
   const classe = sistema.classe_tipo as ClasseTipo;
-  return {
+  const { defesa } = ajuste ?? {};
+  const convertida: EntradaRelatorio = {
     ...entrada,
     sistema: {
       ...sistema,
-      hp_base: sistema.hp_base + (basePronta ? 0 : HP_POR_NIVEL[classe] * niveisAnteriores(sistema.resets)),
+      hp_base:
+        ajuste?.hpBase ??
+        sistema.hp_base + (ajuste?.basePronta ? 0 : HP_POR_NIVEL[classe] * niveisAnteriores(sistema.resets)),
       estamina_base: BASES_FICHA_NOVA[classe].estamina,
-      pm_base: PM_BASE_NOVA,
+      pm_base: ajuste?.pmBase ?? PM_BASE_NOVA,
+      nivel_energetico: ajuste?.energia?.[0] ?? sistema.nivel_energetico,
+      categoria_energia: ajuste?.energia?.[1] ?? sistema.categoria_energia,
       bases_codice: true,
     },
-    bonus: tirarBonusPm
+    bonus: ajuste?.tirarBonusPm
       ? entrada.bonus.filter(
           (b) => !(b.campo === 'pm' && Number(b.valor) === 600 && /^diferença da ficha original/i.test(b.nota)),
         )
       : entrada.bonus,
+    efeitos: defesa
+      ? [
+          ...entrada.efeitos,
+          ...(['reducao_fisica', 'reducao_magica'] as const).map(
+            (alvo): EfeitoEquipamento => ({ alvo, tipo: 'fixo', valor: defesa.valor, origem: defesa.item }),
+          ),
+        ]
+      : entrada.efeitos,
   };
+  const { linhas } = montarVisaoCalculo({ ...convertida, maestrias: [] });
+  const mantidos = (ajuste?.manter ?? []).map((campo) => {
+    const falta = (sistema[`${campo}_atual`] ?? 0) - (linhas.find((l) => l.campo === campo)!.total ?? 0);
+    if (falta <= 0) throw new Error(`${ajuste!.nome}: ${campo} atual vazio ou abaixo do máximo novo, sem o que manter.`);
+    return { campo, valor: falta, nota: 'Bônus de vilão' } as BonusFicha;
+  });
+  return { ...convertida, bonus: [...convertida.bonus, ...mantidos] };
 }
 
 const comeca = (nome: string, prefixo: string) => nome.toLowerCase().startsWith(prefixo.toLowerCase());
 
-export function relatorioCodice(
-  dados: TabelasRelatorio,
-  prontas: readonly string[],
-): { markdown: string; fichas: number } {
+export function relatorioCodice(dados: TabelasRelatorio): { markdown: string; fichas: number } {
   const de = <T,>(tabela: string, id: unknown) =>
     (dados[tabela] ?? []).filter((l) => l.personagem_id === id) as unknown as T[];
   const linhas = [
     '# Antes e depois das contas do Códice (F17.9)',
-    '',
-    `HP base já com os ciclos anteriores: ${prontas.join(', ') || 'nenhuma ficha'}.`,
     '',
     '| Ficha | Tipo | Classe | Nível | HP | Estamina | PM | Carga | Velocidade | Red. física | Red. mágica | Conferir |',
     '|---|---|---|---|---|---|---|---|---|---|---|---|',
@@ -128,24 +171,25 @@ export function relatorioCodice(
             })),
         ),
     };
-    const pronta = prontas.some((n) => comeca(nome, n));
-    const visao = montarVisaoCalculo({ ...converter(entrada, pronta, pronta && comeca(nome, 'Thorne')), maestrias: [] });
+    const ajuste = AJUSTES.find((a) => a.ativo === (p.ativo !== false) && comeca(nome, a.nome));
+    const convertida = converter(entrada, ajuste);
+    const visao = montarVisaoCalculo({ ...convertida, maestrias: [] });
     const linha = (campo: Campo) => visao.linhas.find((l) => l.campo === campo)!;
     const antes = valoresAntigos(entrada);
 
     const avisos: string[] = [];
     if (antes.hp !== linha('hp').total) avisos.push('a Vida muda');
-    if (!pronta && sistema.resets > 0 && sistema.hp_base >= HP_POR_NIVEL[classe] * niveisAnteriores(sistema.resets))
+    if (!ajuste?.basePronta && ajuste?.hpBase === undefined && sistema.resets > 0 && sistema.hp_base >= HP_POR_NIVEL[classe] * niveisAnteriores(sistema.resets))
       avisos.push('a HP base parece já ter os ciclos anteriores');
-    if (sistema.hp_base === 0) avisos.push('HP base em 0');
+    if (convertida.sistema.hp_base === 0) avisos.push('HP base em 0');
     if (linha('pm').cortadoEm !== null)
       avisos.push(
-        `PM no teto (nível energético ${sistema.nivel_energetico}, categoria ${sistema.categoria_energia}); ` +
+        `PM no teto (nível energético ${convertida.sistema.nivel_energetico}, categoria ${convertida.sistema.categoria_energia}); ` +
           `excedente ${visao.energia.excedente}, +${visao.energia.bonus}%`,
       );
     const atuais = [
-      ['hp', 'HP', sistema.hp_atual],
-      ['estamina', 'Estamina', sistema.estamina_atual],
+      ['hp', 'HP', convertida.sistema.hp_atual],
+      ['estamina', 'Estamina', convertida.sistema.estamina_atual],
       ['pm', 'PM', sistema.pm_atual],
     ] as const;
     for (const [campo, rotulo, atual] of atuais)

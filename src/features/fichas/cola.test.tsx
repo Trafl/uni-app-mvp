@@ -77,7 +77,7 @@ describe('regras da cola', () => {
     expect(regra(null, 'Vida máxima').regra).toContain(
       'Vida base + 200 (Físico) ou 75 (Mágico) por nível acima do 1º + 500 a cada 100 pontos fechados de CON + 1.000 por reset',
     );
-    expect(regra(null, 'Estamina máxima').regra).toContain('Estamina base + 8 por ponto de CON + 500 por reset');
+    expect(regra(null, 'Estamina máxima').regra).toContain('Estamina base + 8 × os pontos de CON + 500 por reset');
     expect(regra(null, 'Teto e excedente').regra).toContain('+1% a cada 5% do teto, até +50%');
     expect(regra(null, 'Velocidade').regra).toBe('4 m/s a cada 100 pontos fechados de AGI.');
     expect(regra(null, 'Redução física').regra).toBe(
@@ -122,7 +122,7 @@ describe('Nesta ficha', () => {
     ]);
     expect(conta(f, 'Estamina máxima')).toEqual(['600 de base + 8 × 530 de CON + 500 × 1 reset = 5.340']);
     expect(conta(f, 'PM máximo')).toEqual(['INT 124 + VON 181 = 305']);
-    expect(conta(f, 'Carga')).toEqual(['75 kg × 4 (FOR 435) = 300 kg']);
+    expect(conta(f, 'Carga')).toEqual(['0,75 kg × 435 de FOR = 326 kg']);
     expect(conta(f, 'Redução mágica')).toEqual(['0,5% × 1 (média de INT 124 e VON 181: 152,5) = 0,5%']);
     expect(conta(f, 'Ações rápidas')).toEqual(['1 × 3 (DES 620) = 3']);
     expect(conta(f, 'Ações por turno')).toEqual(['2 (AGI D6) [+1 de Passo leve] = 3']);

@@ -132,7 +132,7 @@ describe('cada parcela diz de onde veio', () => {
     expect(textos(linha('hp').parcelas, 'hp')).toEqual(['+500 pela CON de Anel do Vigor', '+1.000 de Bênção do templo']);
     expect(textos(linha('estamina').parcelas, 'estamina')).toEqual(['+640 pela CON de Anel do Vigor']);
     expect(textos(linha('carga').parcelas, 'carga')).toEqual([
-      '+75 kg pela FOR a mais', '+50 kg de Mochila reforçada', '+25 kg de Raça',
+      '+69 kg pela FOR a mais', '+50 kg de Mochila reforçada', '+25 kg de Raça',
     ]);
     expect(textos(linha('velocidade').parcelas, 'velocidade')).toEqual(['−4,0 m/s pela AGI de Armadura pesada']);
     expect(textos(linha('reducao_fisica').parcelas, 'reducao_fisica')).toEqual([
@@ -166,7 +166,7 @@ describe('cada parcela diz de onde veio', () => {
     const dois = ficha({ efeitos: [ef('Tiara', 'INT', 50), ef('Tiara', 'VON', 20)] }).linha('pm');
     expect(textos(dois.parcelas, 'pm')).toEqual(['+70 pela INT e VON de Tiara']);
     const menos = ficha({ efeitos: [ef('Peso', 'FOR', -100), ef('Grilhão', 'FOR', -50)] }).linha('carga');
-    expect(textos(menos.parcelas, 'carga')).toEqual(['−150 kg pela FOR a menos']);
+    expect(textos(menos.parcelas, 'carga')).toEqual(['−112 kg pela FOR a menos']);
   });
 
   it('bônus manual e maestria sem nome', () => {
@@ -191,7 +191,7 @@ describe('quem não vê o item', () => {
 
   it('vale também para o que vem pelo atributo', () => {
     const { linha } = ficha({ efeitos: [ef(null, 'FOR', 100), ef(null, 'FOR', 65)] });
-    expect(textos(linha('carga').parcelas, 'carga')).toEqual(['+150 kg pela FOR de equipamento']);
+    expect(textos(linha('carga').parcelas, 'carga')).toEqual(['+124 kg pela FOR de equipamento']);
   });
 
   it('itens escondidos que se anulam não deixam pílula', () => {

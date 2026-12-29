@@ -118,7 +118,8 @@ Para conferência, pelo Códice:
 - HP máximo = HP base + 200 (Físico) ou 75 (Mágico) por nível acima do 1º + 500 a cada 100 pontos fechados de CON + 1.000 por reset.
 - Estamina máxima = Estamina base + 8 por ponto de CON + 500 por reset. Não sobe por nível.
 - PM do Físico = o maior entre INT + VON e 300. PM do Mágico = base de PM + INT + VON + 4 por nível acima do 1º. O que passa do teto do nível energético e da categoria vira excedente.
-- Carga, velocidade e reduções contam só centenas fechadas: 75 kg, 4 m/s e 0,5%.
+- Carga = 0,75 kg por ponto de FOR, arredondada para o kg mais próximo.
+- Velocidade e reduções contam só centenas fechadas: 4 m/s e 0,5%.
 
 **Ficha com reset:** os níveis dos ciclos anteriores ficam na base. Some a `hp_base` 200 (Físico) ou 75 (Mágico) × (nível do reset − 1) de cada reset feito, se a base da ficha ainda for a da criação. Os níveis de reset são 150, 300, 450, 600, 750, 900 e 999. Exemplo: Físico com base 2.200 e 1 reset → 2.200 + 200 × 149 = 32.000. Se não der para saber se a base já inclui os ciclos, **pergunte**.
 
@@ -228,8 +229,8 @@ Exemplos de seção: Habilidades, Passivas, Tatuagens, Selos, Livros, Magias, De
   - `tipo`: `"fixo"` soma o valor; `"percentual"` é o valor em % da base (sem nenhum equipamento).
   - `valor`: número diferente de zero, positivo ou negativo. Nas reduções e na velocidade, na unidade da tela: `2` em `reducao_fisica` é +2%, com `tipo: "fixo"`.
   - `conta_recursos`: só com `alvo: "CON"`. `true` faz essa CON contar também para HP e Estamina. O padrão é `false`: a CON de equipamento não aumenta os dois. Só use `true` se o mestre disser.
-  - Exemplos: "+300 CON" → `{ "alvo": "CON", "tipo": "fixo", "valor": 300 }`; "+10% de HP" → `{ "alvo": "hp", "tipo": "percentual", "valor": 10 }`; "+25% de dano" → `{ "alvo": "dano", "tipo": "percentual", "valor": 25 }`.
-  - Se não der para saber o alvo ("+25%" sozinho, "+3 defesa"), deixe só no `bonus` e **pergunte**. Os efeitos de dano só valem na ação com a arma e não mudam a ficha.
+  - Exemplos: "+300 CON" → `{ "alvo": "CON", "tipo": "fixo", "valor": 300 }`; "+10% de HP" → `{ "alvo": "hp", "tipo": "percentual", "valor": 10 }`; "+25% de dano" → `{ "alvo": "dano", "tipo": "percentual", "valor": 25 }`; "+15% de defesa" entra nas duas reduções → `{ "alvo": "reducao_fisica", "tipo": "fixo", "valor": 15 }` e `{ "alvo": "reducao_magica", "tipo": "fixo", "valor": 15 }`.
+  - Se não der para saber o alvo ("+25%" sozinho), deixe só no `bonus` e **pergunte**. Os efeitos de dano só valem na ação com a arma e não mudam a ficha.
 - `descricao_md`: descrição em markdown.
 - `ativo`: `true` (padrão) se o item está com o personagem; `false` se está guardado ou inativo.
 - `visivel_ao_jogador`: só importa em NPC.

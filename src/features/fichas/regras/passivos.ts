@@ -1,10 +1,10 @@
-import { centenas } from './aritmetica';
+import { centenas, meioParaCima } from './aritmetica';
 import {
   ACOES_POR_TURNO_DADO,
   ACOES_RAPIDAS_A_CADA,
   ACOES_RAPIDAS_MAX,
   BONUS_EFETIVO,
-  CARGA_POR_100,
+  CARGA_POR_PONTO,
   CODIGOS_ATRIBUTO,
   MULTIPLICADOR,
   REDUCAO_POR_100,
@@ -79,7 +79,7 @@ export function calcularPassivos(entrada: EntradaPassivos): Passivos {
   const inteligencia = pontosDe(atributos, 'INT');
   const forcaVontade = pontosDe(atributos, 'VON');
 
-  const carga = CARGA_POR_100 * centenas(forca);
+  const carga = meioParaCima(CARGA_POR_PONTO * Math.max(0, forca), 100, 0);
   const velocidade = VELOCIDADE_POR_100 * centenas(agilidade);
   const reducaoFisica = REDUCAO_POR_100 * centenas(constituicao);
   // Redução mágica: primeiro a média de INT e VON, depois as centenas fechadas.

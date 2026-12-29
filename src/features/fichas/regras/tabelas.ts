@@ -74,9 +74,12 @@ export const PM_BASE_NOVA = 600;
 // Centena fechada: os benefícios contam a cada 100 pontos completos.
 export const CENTENA = 100;
 
-// Por 100 pontos fechados, na unidade interna do campo: kg inteiros na carga,
-// décimos na velocidade (4 m/s = 40) e nas reduções (0,5% = 5).
-export const CARGA_POR_100 = 75;
+// Carga por ponto de FOR, em centésimos de kg (0,75 kg): não espera a centena
+// fechar (mestre, 29/12/2026).
+export const CARGA_POR_PONTO = 75;
+
+// Por 100 pontos fechados, na unidade interna do campo: décimos na velocidade
+// (4 m/s = 40) e nas reduções (0,5% = 5).
 export const VELOCIDADE_POR_100 = 40;
 export const REDUCAO_POR_100 = 5;
 

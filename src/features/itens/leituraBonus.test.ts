@@ -20,10 +20,18 @@ describe('lerBonus', () => {
   });
 
   it('o que não lê fica listado, sem sumir', () => {
-    expect(lerBonus('+25%, +3 defesa, brilha no escuro')).toEqual({
+    expect(lerBonus('+25%, brilha no escuro')).toEqual({
       efeitos: [],
-      naoLidos: ['+25%', '+3 defesa', 'brilha no escuro'],
+      naoLidos: ['+25%', 'brilha no escuro'],
     });
+  });
+
+  it('defesa entra na redução física e na mágica', () => {
+    expect(lerBonus('+15% de defesa').efeitos).toEqual([
+      { alvo: 'reducao_fisica', tipo: 'fixo', valor: 15 },
+      { alvo: 'reducao_magica', tipo: 'fixo', valor: 15 },
+    ]);
+    expect(lerBonus('+2% defesa mágica').efeitos).toEqual([{ alvo: 'reducao_magica', tipo: 'fixo', valor: 2 }]);
   });
 
   it('texto vazio não sugere nada', () => {
