@@ -3,6 +3,7 @@ import { filtrarPorNome, obterPagina, type ItemComNome } from '../../shared/pagi
 import { AbasSimples, type Aba as AbaUi } from '../../ui/Abas';
 import { Estado } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
+import type { NomePixelArte } from '../../ui/pixelArte';
 import { Secao } from '../../ui/Secao';
 import './Itens.css';
 
@@ -24,9 +25,12 @@ const ROTULOS_ABA: Record<Aba, string> = {
 // Itens, como nas listas da ficha e do armazém.
 export function GradeItens<T extends ItemListavel>({
   itens,
+  icone,
   renderizarItem,
 }: {
   itens: readonly T[];
+  // Ícone da lista vazia: o mesmo da tela onde a lista está.
+  icone: NomePixelArte;
   renderizarItem: (item: T) => ReactNode;
 }) {
   const [aba, setAba] = useState<Aba>('ativos');
@@ -84,7 +88,7 @@ export function GradeItens<T extends ItemListavel>({
           tipo="vazio"
           titulo=""
           tamanho="pequeno"
-          icone={<IconePixel nome="itens" tamanho={48} />}
+          icone={<IconePixel nome={icone} tamanho={48} />}
           mensagem={busca ? 'Nenhum resultado encontrado.' : `Nenhum item ${aba}.`}
         />
       ) : (

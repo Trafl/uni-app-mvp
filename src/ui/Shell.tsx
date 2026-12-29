@@ -42,16 +42,16 @@ const ICONE_TOGGLE = (
   </svg>
 );
 
-// Ícones pixel (spec 3.2). Relações e Anotações usam o ícone de Conhecimentos;
-// Personagens usa o de Ficha.
+// Ícones pixel (spec 3.2). Cada destino de um mesmo menu tem o seu. Itens é o
+// baú aberto; dentro da ficha, a aba Itens usa "equipamento" (F16.12).
 const ICONE_PIXEL_DESTINO: Record<Destino, NomePixelArte> = {
   ficha: 'ficha',
   itens: 'itens',
   conhecimentos: 'conhecimentos',
   chat: 'chat',
-  relacoes: 'conhecimentos',
-  anotacoes: 'conhecimentos',
-  personagens: 'ficha',
+  relacoes: 'relacoes',
+  anotacoes: 'anotacoes',
+  personagens: 'personagens',
   sistema: 'mais',
   fichas: 'ficha',
   lore: 'lore',

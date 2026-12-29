@@ -312,7 +312,7 @@ export function AbaRelacoesFicha({
   return (
     <section className="aba-relacoes">
       <h2 className="aba-relacoes__titulo">
-        <IconePixel nome="vida" familia="vida" tamanho={24} />
+        <IconePixel nome="relacoes" tamanho={24} />
         Relações
       </h2>
       {relacoes.length === 0 && (
@@ -320,7 +320,7 @@ export function AbaRelacoesFicha({
           tipo="vazio"
           titulo=""
           tamanho="pequeno"
-          icone={<IconePixel nome="vida" familia="vida" tamanho={48} />}
+          icone={<IconePixel nome="relacoes" tamanho={48} />}
           mensagem={podeEditar ? 'Nenhuma relação. Adicione uma abaixo.' : 'Nenhuma relação.'}
         />
       )}

@@ -23,7 +23,7 @@ import unicodedata
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "pixel"))
 from gera_icone_app import BAYER, estrela4, intersecao, png, raios  # noqa: E402
-from gera_icones_v2 import anel, circ, icones, menos, poli, rect, uniao  # noqa: E402
+from gera_icones_v2 import anel, circ, grupos_da_forma, icones, menos, poli, rect, uniao  # noqa: E402
 
 # contorno (o), base (b), sombra (s) e luz (h)
 SOL = {"o": "#4E2606", "b": "#F5A623", "s": "#B8560F", "h": "#FFE7A8"}
@@ -262,6 +262,11 @@ def retrato(cores=None):
 
 def icone(forma, familia):
     t = Tela(24, 24)
+    if hasattr(forma, "partes"):  # ícone em partes: cada pixel já vem com o seu tom
+        for tom, pixels in grupos_da_forma(forma, 24).items():
+            for x, y in pixels:
+                t.chapado(rect(x, y, x + 1, y + 1), FAMILIAS[familia][tom])
+        return t
     t.sombreado(forma, FAMILIAS[familia])
     return t
 

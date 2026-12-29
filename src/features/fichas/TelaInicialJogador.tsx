@@ -132,6 +132,7 @@ export function TelaInicialJogador({
         if (!pcAtivo) return <SemPcParaAba titulo="Itens" carregando={estado.status === 'carregando'} />;
         return (
           <AbaItensFicha
+            icone="itens"
             personagemId={pcAtivo.id}
             podeEditar
             podeTransferir

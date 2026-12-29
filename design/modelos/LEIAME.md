@@ -31,7 +31,9 @@ As páginas usam as cores de `src/ui/tokens.css` e as fontes do app (Cinzel e In
 | `modelos.css` | Estilo compartilhado dos modelos | | |
 | `gera_arte.py` | Script que desenha a arte em pixel de `arte/` | | |
 | `gera_ceu.py` | Script que desenha a arte do céu da segunda rodada (`arte/ceu-*.png`) | | |
+| `icones-menu.html` | Ícones novos do menu do jogador e das abas da ficha, em 24, 48 e 96 px, com os de antes, as opções não escolhidas, os dois baús lado a lado e o de Personagens | F16.12 | **aprovado em 29/12/2026** |
 | `gera_energia.py` | Script que monta `energia.html` em cima do desenho real da galáxia (`design/energia/gera_galaxia.py`) | | |
+| `gera_icones_menu.py` | Script que monta `icones-menu.html`. Os desenhos escolhidos estão em `design/pixel/gera_icones_v2.py` | | |
 
 Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem dos modificadores (F17.11), pedido e aprovado em 26/12/2026. A segunda rodada do céu (`ceu-referencias.html`), feita em 26/12/2026 com as referências do dono, foi aprovada no mesmo dia.
 
@@ -115,6 +117,7 @@ Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem
 - **Aviso de "sessão cancelada":** o modelo foi aprovado sem ele. Fica como ideia para depois, se o dono quiser.
 - **Energia aprovado (26/12/2026):** o painel em movimento e as três cores do núcleo. Com a aprovação ficam valendo os tempos do modelo (planetas em 20, 32, 48, 70 e 100 s por volta, galáxia em 75 s, núcleo respirando a cada 5 s), o traço de luz nas órbitas acesas, o brilho do planeta novo, os atalhos Sol, Lua, Vida e Mar e o "Voltar ao padrão". A conta que clareia a cor escura continua sendo um exemplo: a definitiva é da F16.11.
 - **Biblioteca aprovado (28/12/2026):** os dois medidores de espaço (imagens e dados), as cores a partir de 80% e 95%, o filtro de uso, a ordem "Maiores" e o detalhe da imagem com onde ela é usada.
+- **Ícones do menu e da ficha (29/12/2026):** o dono pediu um livro aberto em Conhecimentos, uma página com uma pena em Anotações, um aperto de mãos em Relações, um baú em Itens do menu e uma armadura com espada cruzada em Itens da ficha. Na primeira rodada, os dedos mal apareciam, e a armadura tinha ombreiras e saiote: ele pediu só o peito e a espada. Escolheu as mãos B (de frente, com os quatro dedos embaixo) e a armadura B (o peitoral inteiro, com a espada no canto). No mesmo dia, aceitou as duas pessoas em Personagens e o aperto de mãos também no título de Relações, no lugar do coração.
 
 ## O que é marcação
 
@@ -139,8 +142,9 @@ Todos os modelos combinados estão desenhados e aprovados, incluindo o da origem
 python design/modelos/gera_arte.py design/modelos/arte
 python design/modelos/gera_ceu.py design/modelos/arte
 python design/modelos/gera_energia.py design/modelos/energia.html
+python design/modelos/gera_icones_menu.py design/modelos/icones-menu.html
 ```
 
-O segundo comando desenha a arte do céu da segunda rodada. O terceiro monta a página da Energia de novo; ela não é editada à mão.
+O segundo comando desenha a arte do céu da segunda rodada. O terceiro monta a página da Energia de novo, e o quarto, a dos ícones; elas não são editadas à mão.
 
 Os PNG saem no tamanho da arte (1 pixel do desenho = 1 pixel do arquivo). As páginas ampliam em múltiplos inteiros com `image-rendering: pixelated`: 2x no celular, 2x ou 3x no computador. No céu da segunda rodada, a nebulosa, a espiral e o clarão são ampliados 4x, para o bloco ficar grosso.

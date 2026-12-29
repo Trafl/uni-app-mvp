@@ -193,6 +193,7 @@ export function AbaItensFicha({
   aoMudar,
   mostrarTitulo = true,
   semEquipamentosAtivos = false,
+  icone = 'equipamento',
 }: {
   personagemId: string;
   // Criação e reivindicação (jogador na própria ficha).
@@ -216,6 +217,8 @@ export function AbaItensFicha({
   // Verdadeiro na sub-aba Itens da ficha: os equipamentos ativos ficam no
   // painel Equipamentos, logo acima, e não se repetem aqui.
   semEquipamentosAtivos?: boolean;
+  // Na ficha, a armadura; a aba Itens do menu passa "itens", o baú (F16.12).
+  icone?: 'itens' | 'equipamento';
 }) {
   const [itens, setItens] = useState<ItemFicha[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -329,7 +332,7 @@ export function AbaItensFicha({
     <section className="aba-itens">
       {mostrarTitulo && (
         <h2 className="aba-itens__titulo">
-          <IconePixel nome="itens" tamanho={24} />
+          <IconePixel nome={icone} tamanho={24} />
           Itens
         </h2>
       )}
@@ -377,12 +380,13 @@ export function AbaItensFicha({
           tipo="vazio"
           titulo=""
           tamanho="pequeno"
-          icone={<IconePixel nome="itens" tamanho={48} />}
+          icone={<IconePixel nome={icone} tamanho={48} />}
           mensagem={podeEditar ? 'Nenhum item. Crie um acima ou reivindique pelo ID.' : 'Nenhum item.'}
         />
       ) : (
         <GradeItens
           itens={lista}
+          icone={icone}
           renderizarItem={(item) => (
             <ConteudoItem
               item={item}

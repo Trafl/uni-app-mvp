@@ -6,7 +6,7 @@ import './Parcela.css';
 export type OrigemParcela = 'equipamento' | 'familiar' | 'maestria' | 'manual' | 'atributo';
 
 const ORIGEM: Record<OrigemParcela, { icone: NomePixelArte; nome: string }> = {
-  equipamento: { icone: 'itens', nome: 'Equipamento' },
+  equipamento: { icone: 'equipamento', nome: 'Equipamento' },
   familiar: { icone: 'familiares', nome: 'Familiar' },
   maestria: { icone: 'maestria', nome: 'Maestria' },
   manual: { icone: 'bonus-manual', nome: 'Bônus manual' },
