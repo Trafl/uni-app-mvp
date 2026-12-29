@@ -62,7 +62,7 @@ A biblioteca guarda pixel art e ilustrações. Envie ou escolha imagens ao edita
 export const MANUAL_JOGADOR = `## Manual do jogador
 
 ### Navegação
-A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens** e **Sistema**, com o botão **Sair** no fim de Sistema.
+A barra tem **Ficha**, **Itens**, **Conhecimentos** e **Chat**. Em **Mais** ficam **Relações**, **Anotações**, **Personagens**, **Biblioteca** e **Sistema**, com o botão **Sair** no fim de Sistema.
 
 ### Ficha
 Sua ficha de PC, com Vida, Estamina e PM no topo, em frascos que enchem até a porcentagem, e as sub-abas **Resumo** (recursos, passivos calculados em cartões, bônus, atributos com o gráfico radar e energia, com um planeta girando em cada órbita acesa), **Habilidades** (maestrias, perícias e caminhos), **Itens**, **Anotações** e **Versões** (salvar e restaurar). O que soma ou tira de um valor aparece numa pílula com a origem (equipamento, maestria ou a nota do bônus manual): no atributo, embaixo do **Total**, e nos passivos, em que **Calculado** é o que a ficha dá sozinha e **Bônus**, tudo o que vem de fora. A **Raça** é um texto livre de até 40 letras, no painel **Recursos**, e aparece ao lado da classe. **Registrar reset**, no mesmo painel, guarda na base o que você ganhou por nível, soma um reset e volta para o nível 1. O teto e o excedente de PM são calculados pelo nível energético e pela categoria. Na sub-aba **Versões**, depois das versões, **Liberação da ficha** escolhe o que cada jogador vê. Quando o mestre marca o seu PC como morto, a ficha vai para **Personagens > Arquivados** e fica somente leitura.
@@ -93,8 +93,8 @@ PDFs do sistema de jogo e atalhos de referência cadastrados pelo mestre. Você 
 ### Escrever textos
 Todo campo de texto com markdown tem **Editar** e **Visualizar**. Ele abre em **Visualizar** quando já tem texto e em **Editar** quando está vazio. Trocar de um para o outro não salva: use o botão de salvar da tela.
 
-### Biblioteca de imagens
-Suas imagens e as compartilhadas. Use ao editar textos, conhecimentos e anotações.
+### Biblioteca
+Em **Mais > Biblioteca** ficam as imagens que você pode ver: a pixel art compartilhada, as que você enviou e as de conteúdo liberado para você. Há busca, tipo e ordem; toque numa imagem para ver o tamanho. **Enviar imagem** guarda uma nova, e a pixel art fica disponível a todos. Só o mestre apaga. No alto, dois medidores mostram quanto resta no **banco de imagens** e no **banco de dados**. Para usar uma imagem, escolha-a ao editar textos, itens, conhecimentos e anotações.
 
 ### Avisos
 Transferências de itens e quedas de afinidade aparecem como avisos em tempo real.`;

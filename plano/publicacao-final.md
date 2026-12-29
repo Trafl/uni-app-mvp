@@ -19,7 +19,7 @@ Roteiro único para levar o `develop` à produção. Escrito em 28/12/2026 e ens
 | Cartão "Próxima sessão" e chaves de notificação em Sistema | Dão erro |
 | Marcar como morto, desarquivar, apagar PC, "Apagar" item | Dão erro |
 | Backup do app | Sai sem os personagens |
-| Biblioteca do mestre | Dá erro ao ler o banco de dados e as imagens |
+| Biblioteca (mestre e jogador) | Dá erro ao ler o banco de dados e as imagens |
 | Aviso do chat no celular | Não sai |
 | Chat, com o app aberto | Funciona |
 
@@ -207,6 +207,7 @@ npx supabase@3.8.0 db push --remote --dry-run
 10. `20270109000000_aviso_familiar`
 11. `20270110000000_biblioteca`
 12. `20270111000000_imagens_texto_lore`
+13. `20270112000000_espaco_para_jogador`
 
 ```powershell
 npx supabase@3.8.0 db push --remote
@@ -323,5 +324,6 @@ O projeto gratuito do Supabase pausa depois de cerca de 7 dias sem uso; pausado,
 - as 38 migrações antigas e as duas de 29 e 30/12, e então as dez novas em ordem, sem erro;
 - a conversão, duas vezes (a segunda não muda nada), e o desfazer do passo 10, sem diferença nenhuma;
 - as 52 migrações num banco limpo, já com as duas últimas (Biblioteca e imagens da lore), e os testes delas em seguida. A última foi aplicada com um documento antigo já gravado, e registrou a imagem do texto dele. As duas não foram ensaiadas sobre as fichas inventadas: nenhuma mexe em ficha.
+- depois desse ensaio entrou `20270112000000_espaco_para_jogador` (29/12/2026), que só troca a permissão de duas funções de leitura. Ela foi aplicada e testada no banco local, fora do ensaio.
 
 **Não ensaiado:** os comandos da CLI contra o projeto real, o deploy, a conversão com as fichas de verdade, a publicação das funções com as chaves novas e a notificação em aparelho.

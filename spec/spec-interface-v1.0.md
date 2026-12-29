@@ -117,7 +117,7 @@ Mecanismo: atributo `data-era` no `<html>`. Componentes usam apenas tokens e slo
 
 **Celular (abaixo de 768 px):** barra inferior com quatro destinos fixos e um botão "Mais".
 
-- Jogador: Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Personagens, Sistema).
+- Jogador: Ficha · Itens · Conhecimentos · Chat · Mais (Relações, Anotações, Personagens, Biblioteca, Sistema).
 - Mestre: Fichas (abas PCs, NPCs e Contas) · Lore · Chat · Guia · Mais (Armazém, Biblioteca, Sistema).
 - O botão "Sair" fica só no fim de Sistema, para os dois papéis (decisão do dono, 19/12/2026).
 - Chat mostra contador de não lidas (o hook `useNaoLidasChat` já existe).

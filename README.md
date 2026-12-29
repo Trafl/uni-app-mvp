@@ -93,7 +93,7 @@ no fim de **Mais > Sistema**.
 
 A barra (no celular, embaixo; no computador, na lateral) tem **Ficha**,
 **Itens**, **Conhecimentos** e **Chat**. O botão **Mais** abre
-**Relações**, **Anotações**, **Personagens** e **Sistema**.
+**Relações**, **Anotações**, **Personagens**, **Biblioteca** e **Sistema**.
 
 ## Ficha
 
@@ -232,6 +232,17 @@ Em outra aba do app, a mensagem nova toca um som, soma no contador do
 botão **Chat** e mostra um aviso com o começo do texto; toque nele para
 abrir o Chat. Com o app fechado, o celular mostra "Nova mensagem de" e o
 nome do personagem, sem o texto da mensagem (veja **Notificações**).
+
+## Biblioteca (em Mais)
+
+As imagens que você pode ver: a pixel art compartilhada, as que você enviou e
+as de conteúdo liberado para você. Há busca por nome ou etiqueta, tipo, ordem
+(**Recentes** ou **Maiores**) e páginas de 20. Toque numa imagem para ver o
+tamanho e as dimensões.
+
+**Enviar imagem** guarda uma nova. A pixel art enviada fica disponível a todos.
+Só o mestre apaga imagens. No alto, dois medidores mostram quanto espaço resta
+no banco de imagens e no banco de dados.
 
 ## Sistema (em Mais)
 
@@ -449,7 +460,9 @@ conteúdo que a usa é visível.
 
 ## Biblioteca
 
-Em **Mais > Biblioteca**, só você vê quanto espaço ainda resta:
+Em **Mais > Biblioteca**, você vê quanto espaço ainda resta. Os jogadores
+também têm a aba, com os mesmos medidores, mas só com as imagens que cada um
+pode ver, sem o uso e sem **Apagar**:
 
 - **Banco de imagens:** imagens, miniaturas e PDFs do sistema, até 1 GB.
 - **Banco de dados:** fichas, itens, lore, guias e versões, até 500 MB.
