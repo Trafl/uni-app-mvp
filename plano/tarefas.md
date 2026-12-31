@@ -1024,3 +1024,12 @@ Pedido do dono em 28/12/2026, feito no mesmo dia por decisão dele, enquanto o m
   - *Situação:* modelo `design/modelos/equipamentos-ficha.html` aprovado pelo dono em 30/12/2026. Implementada na branch `feature/f21-4-icone-equipamentos` (`EquipamentosAtivos.tsx`, `Itens.css`), com o teste em `tests/e2e/descricaoItem.spec.ts`. Não mexe no banco.
   - *Checks (30/12/2026):* tipos sem erro; `npm test` 695/695; `descricaoItem` em 390 e 1280 px.
   - *Pronto quando:* o ícone aparece no card do equipamento ativo, no celular e no computador; o dono validou no app.
+
+- [ ] **F21.5** O app instalado se atualiza sozinho, sem reinstalar (pedido do dono, 30/12/2026).
+  - *Causa:* a versão nova baixava, mas ficava esperando o app ser fechado por completo; nada a mandava assumir. Reproduzido no Chromium: quatro recargas na versão antiga, e a nova só depois de fechar tudo.
+  - *Escopo:* o app procura ao abrir, ao voltar para a tela e de hora em hora; troca ao abrir ou depois de 3 segundos fora da tela; com texto não salvo ou janela aberta, mostra o aviso com Atualizar. Sistema ganha "Sobre o app", com data, código e "Procurar versão nova".
+  - *Decisão do dono (30/12/2026):* troca automática, com aviso só quando houver texto não salvo. Modelo `design/modelos/atualizacao.html` aprovado no mesmo dia.
+  - *Situação:* implementada na branch `feature/f21-5-atualizacao-automatica`, em `src/features/atualizacao/`, `src/sw.js` e `vite.config.ts`. Não mexe no banco. Diferença do modelo: na aba Chat, o aviso sobe para não cobrir o campo de mensagem.
+  - *Limite:* quem tem o app anterior precisa fechá-lo por completo e abrir de novo, uma vez. Depois da troca, o app volta à aba inicial.
+  - *Checks (30/12/2026):* tipos sem erro; `npm test` 697/697; `tests/e2e/atualizacao.spec.ts` (4), com troca real de versão num servidor próprio.
+  - *Pronto quando:* uma publicação nova chega ao celular sem reinstalar; o dono validou no aparelho.

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelo da atualização do app · UniPolaris</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="modelos.css" />
+  <script>
+    if (location.hash === '#sobrio') document.documentElement.dataset.sobrio = 'true';
+  </script>
+  <style>
+    .sobre { display: grid; gap: 12px; }
+    .sobre p { margin: 0; }
+    .sobre__versao { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+    .sobre__codigo { color: var(--texto-suave); font-size: .85rem; }
+    .sobre__estado { display: flex; align-items: center; gap: 8px; color: var(--texto-suave); }
+    .sobre__estado img { width: 16px; height: 16px; }
+    .sobre .botao { justify-self: start; }
+    .sobre + .sobre { margin-top: 20px; }
+    .legenda { margin: 22px 0 8px; color: var(--texto-suave); font-size: .875rem; }
+    /* Aviso: mesma faixa do aviso do chat, com botão no lugar do toque. */
+    .aviso-versao { border-left-color: var(--sol-500); align-items: center; gap: 12px; padding: 10px 6px 10px 12px; }
+    .aviso-versao > img { flex: none; width: 32px; height: 32px; }
+    .aviso-versao__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+    .aviso-versao__texto strong { color: var(--sol-300); }
+    .aviso-versao__texto span { color: var(--texto-suave); font-size: .85rem; line-height: 1.35; }
+  </style>
+</head>
+<body class="tela">
+  <div class="ceu" aria-hidden="true"><i></i></div>
+  <nav class="lateral" aria-label="Navegação">
+    <div class="lateral__marca"><img class="px" src="../../public/icon.svg" alt="" />UniPolaris</div>
+    <a href="#"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Ficha</a>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-mais-sol.png" alt="" />Sistema</a>
+  </nav>
+  <main class="pagina">
+    <p class="legenda">Mais &gt; Sistema, seção nova no fim, antes do Sair</p>
+    <section class="moldura sobre">
+      <h2 class="titulo">Sobre o app</h2>
+      <p class="sobre__versao"><strong>Versão de 30/12/2026, 14h05</strong><span class="sobre__codigo">código c9b8f16</span></p>
+      <p class="sobre__estado" role="status"><img class="px" src="arte/estrela-polar-mini.png" alt="" />O app está em dia.</p>
+      <button type="button" class="botao botao--secundario">Procurar versão nova</button>
+    </section>
+    <p class="legenda">A mesma seção, quando há versão nova esperando</p>
+    <section class="moldura sobre">
+      <h2 class="titulo">Sobre o app</h2>
+      <p class="sobre__versao"><strong>Versão de 29/12/2026, 20h05</strong><span class="sobre__codigo">código ae47c4c</span></p>
+      <p class="sobre__estado" role="status"><img class="px" src="arte/estrela-polar-mini.png" alt="" />Há uma versão nova.</p>
+      <button type="button" class="botao botao--estrela">Atualizar</button>
+    </section>
+    <aside class="notas-modelo">
+      <h2>Notas do modelo (não fazem parte da tela)</h2>
+      <ul>
+        <li>O aviso só aparece quando há texto sendo escrito. Sem texto, o app troca de versão sozinho.</li>
+        <li>O × esconde o aviso. A versão nova entra na próxima vez que o app abrir.</li>
+      </ul>
+    </aside>
+  </main>
+  <div class="aviso-chat aviso-chat--fixo aviso-versao" role="status">
+    <img class="px" src="arte/estrela-polar-p.png" alt="" />
+    <div class="aviso-versao__texto">
+      <strong>Versão nova disponível</strong>
+      <span>Salve o que está escrevendo antes.</span>
+    </div>
+    <button type="button" class="botao botao--estrela botao--menor">Atualizar</button>
+    <button type="button" class="aviso-chat__fechar" aria-label="Fechar aviso">×</button>
+  </div>
+  <nav class="inferior" aria-label="Navegação">
+    <a href="#"><img class="px" src="arte/icone-ficha-lua.png" alt="" />Ficha</a>
+    <a href="#"><img class="px" src="arte/icone-itens-lua.png" alt="" />Itens</a>
+    <a href="#"><img class="px" src="arte/icone-conhecimentos-lua.png" alt="" />Conhecimentos</a>
+    <a href="#"><img class="px" src="arte/icone-chat-lua.png" alt="" />Chat</a>
+    <a href="#" aria-current="page"><img class="px" src="arte/icone-mais-sol.png" alt="" />Mais</a>
+  </nav>
+</body>
+</html>
