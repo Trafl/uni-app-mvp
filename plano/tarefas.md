@@ -1018,3 +1018,9 @@ Pedido do dono em 28/12/2026, feito no mesmo dia por decisão dele, enquanto o m
   - *Escopo:* só o texto de `public/playbook-importacao-ficha.md`: `faccao` é a Ascensão, e a facção da campanha fica fora do JSON; base de PM no dicionário; teto e excedente de PM fora da lista do que se preenche; nível de ameaça no lugar da cor; familiares, facções e cores de energia na lista do que se ajusta à mão; o exemplo pergunta de quê é o "+5%". O formato do JSON, o importador e o banco não mudam.
   - *Situação:* feita na branch `docs/f21-3-playbook-importacao`; tipos sem erro e `npm test` 695/695, com o teste que valida os JSONs do playbook.
   - *Pronto quando:* o playbook descreve a ficha de hoje e os exemplos passam no importador.
+
+- [ ] **F21.4** Ícone dos equipamentos em Ficha > Itens (pedido do dono, 30/12/2026).
+  - *Escopo:* cada equipamento ativo mostra a imagem dele, com 64 px, à esquerda do nome, do dado, do bônus e dos efeitos; a descrição continua embaixo. Sem imagem, uma armadura apagada guarda o lugar. A aba Itens do menu não muda.
+  - *Situação:* modelo `design/modelos/equipamentos-ficha.html` aprovado pelo dono em 30/12/2026. Implementada na branch `feature/f21-4-icone-equipamentos` (`EquipamentosAtivos.tsx`, `Itens.css`), com o teste em `tests/e2e/descricaoItem.spec.ts`. Não mexe no banco.
+  - *Checks (30/12/2026):* tipos sem erro; `npm test` 695/695; `descricaoItem` em 390 e 1280 px.
+  - *Pronto quando:* o ícone aparece no card do equipamento ativo, no celular e no computador; o dono validou no app.
