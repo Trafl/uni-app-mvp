@@ -177,6 +177,62 @@
   margin: 0 0 var(--espaco-4);
 }
 
+/* Equipamento ativo na ficha (F21.4): ícone grande ao lado do nome, do dado e
+   dos efeitos; a descrição vem embaixo, na largura toda. */
+.equipamento-ativo {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.equipamento-ativo__texto {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.equipamento-ativo__texto h4 {
+  margin-bottom: 0;
+}
+
+.equipamento-ativo__texto .aba-itens__detalhes {
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+/* 64 px de imagem: metade exata dos 128 px enviados, para o pixel não borrar. */
+.equipamento-ativo__quadro {
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border: 1px solid var(--sol-500);
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, #3A2C7E, #1E1645 72%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--sol-500) 28%, transparent);
+}
+
+.equipamento-ativo__quadro img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 9px;
+  image-rendering: pixelated;
+}
+
+/* Sem imagem: a armadura apagada guarda o lugar e alinha os nomes. */
+.equipamento-ativo__quadro--vazio {
+  border: 1px dashed color-mix(in srgb, var(--lua-500) 60%, transparent);
+  background: #171137;
+  box-shadow: none;
+}
+
+.equipamento-ativo__quadro--vazio svg {
+  opacity: 0.6;
+}
+
 @media (max-width: 700px) {
   .form-item__equipamento {
     grid-template-columns: 1fr;

@@ -21,6 +21,7 @@ import { Estado, EstadoCarregando } from '../../ui/Estado';
 import { IconePixel } from '../../ui/IconePixel';
 import { Secao } from '../../ui/Secao';
 import { SecaoAparencia } from '../aparencia/SecaoAparencia';
+import { SecaoSobre } from '../atualizacao/SecaoSobre';
 import { SecaoNotificacoes } from '../notificacoes/SecaoNotificacoes';
 import './Sistema.css';
 
@@ -134,6 +135,7 @@ export function AbaSistema({ email, papel, onSair }: { email: string; papel: Pap
           <SecaoAjuda papel={papel} />
         </>
       )}
+      <SecaoSobre />
       {onSair && (
         <button className="botao--secundario" type="button" onClick={onSair}>Sair</button>
       )}

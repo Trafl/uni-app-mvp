@@ -122,7 +122,8 @@ A ficha tem sub-abas:
   salva** até você salvar ou descartar; o texto some ao fechar o app ou sair
   da conta.
 - **Itens:** itens e equipamentos da ficha, com a descrição de cada um à
-  vista: é nela que costuma estar o poder especial.
+  vista: é nela que costuma estar o poder especial. Os equipamentos ativos
+  mostram também o ícone; sem imagem, aparece uma armadura apagada.
 - **Anotações:** anotações, seções com entradas e **Citado em** (onde
   a ficha é mencionada).
 
@@ -270,6 +271,17 @@ no banco de imagens e no banco de dados.
 PDFs do sistema de jogo e atalhos de referência cadastrados pelo
 mestre. Você abre os PDFs e segue os links, mas não edita nada. Na
 mesma tela ficam o backup, a aparência, a ajuda e o botão **Sair**.
+
+**Versão nova do app:** o app se atualiza sozinho, sem reinstalar. Ele
+procura versão nova ao abrir, ao voltar para a tela e de hora em hora, e
+troca ao abrir ou quando sai da tela. Se houver texto não salvo, aparece
+**Versão nova disponível**: salve e toque em **Atualizar**. Em **Sobre o
+app** ficam a data e o código da versão deste aparelho e o botão
+**Procurar versão nova**.
+
+Quem tem o app de antes desta melhoria precisa, uma vez só, abrir o app,
+esperar alguns segundos, fechá-lo na lista de apps recentes e abrir de
+novo. Mudança no ícone ou no nome do app ainda pode pedir reinstalação.
 
 ## Notificações
 

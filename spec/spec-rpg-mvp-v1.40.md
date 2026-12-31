@@ -501,7 +501,7 @@ Itens e equipamentos seguem a mesma lógica: a mesma tabela, o mesmo ID, o armaz
 - **Efeitos de equipamento (F15, decisões do dono de 20/12/2026):** cada equipamento pode ter vários efeitos calculados, com alvo (um dos oito atributos, um passivo de `bonus_ficha` ou o dano), tipo (fixo, ou porcentagem da base sem nenhum equipamento) e valor. Enquanto o equipamento está ativo e na ficha, os efeitos de atributo e de passivo entram sozinhos na ficha, com a origem à vista; o poder total conta só os atributos base. Os efeitos de dano e o atributo do dano são só informação: o dano e as rolagens são feitos fora do app. O mestre e o dono do PC ativo editam os efeitos (decisão do dono de 20/12/2026; a RLS já permitia); o editor sugere efeitos lidos do texto do bônus, que o mestre confirma um a um, e o texto nunca é apagado. Os efeitos seguem a visibilidade do item e vão no backup e na importação por JSON.
 - **CON de equipamento:** efeito com alvo CON tem a marca **"Conta para Vida e Estamina"**, desligada por padrão. Desligada, a CON do efeito entra no atributo e na redução física, mas não no HP nem na Estamina. Ligada, conta para tudo. A marca aparece no editor só quando o alvo é a CON. Efeito direto em HP ou Estamina não depende dela. INT e VON de equipamento contam para o PM.
 - **Item:** os demais. Dado e bônus ficam vazios.
-- A aba Itens mostra os dois grupos separados. A aba Ficha mostra os equipamentos ativos em leitura.
+- A aba Itens mostra os dois grupos separados. A aba Ficha mostra os equipamentos ativos em leitura, com o ícone de cada um; sem imagem, uma armadura apagada guarda o lugar (F21.4).
 - Na ficha, a descrição de cada item e equipamento fica sempre à vista, em destaque, porque é nela que costuma estar o poder especial.
 - O item de PC segue a regra de visibilidade de item de PC. O de NPC, a do item de NPC.
 
@@ -971,6 +971,7 @@ Visibilidade do seletor:
 - **Segurança:** permissões aplicadas no banco (RLS), com testes automatizados para cada papel. Bucket de imagens privado, validação de formato no navegador e no servidor, e markdown sem HTML embutido.
 - **Imagens:** ajustadas no navegador antes do envio. Carregadas sob demanda, com miniaturas nas listas e versão em alta na abertura do documento.
 - **Offline:** o service worker faz cache do shell do app. As fichas, a lore, as notas, os conhecimentos e as imagens já carregadas ficam disponíveis sem internet. O histórico do chat fica no aparelho.
+- **Atualização do app (F21.5):** a versão nova baixa em segundo plano e entra sozinha ao abrir o app ou depois de 3 segundos fora da tela. O app procura ao abrir, ao voltar para a tela e de hora em hora. Com campo mudado e não salvo, ou com uma janela aberta, ele não troca: mostra o aviso "Versão nova disponível", com o botão Atualizar. A aba Sistema mostra a data e o código da versão, gravados ao montar o app.
 - **PWA:** instalável na tela inicial, com abertura rápida pelo cache.
 - **Mobile first:** layout pensado para celular, com compatibilidade para PC. Os controles de toque têm tamanho adequado para uso com o dedo. Textos com imagens quebram bem em telas estreitas.
 - **Desempenho:** a lore e as fichas são carregadas sob demanda, para que o app abra rápido mesmo com muitos documentos.
@@ -1208,6 +1209,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 125. **Fora das contas do app:** o bônus de sacrifício de maestria.
 126. **Facções (mestre, 29/12/2026):** aparecem sozinhas conforme o conteúdo é liberado, e o mestre pode deixar uma ligação secreta. O campo Solar ou Lunar da ficha passa a se chamar "Ascensão".
 127. **Mensagem do chat com o app fechado (dono, 29/12/2026):** o servidor guarda cada mensagem por 12 horas, só para entregá-la a quem estava fora. O histórico de 2 dias continua no aparelho (9.2).
+128. **Atualização do app (dono, 30/12/2026):** automática, com aviso só quando houver texto não salvo (13).
 
 ### 16.2 Pontos a confirmar
 
