@@ -9,6 +9,12 @@
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 
+// F21.5: a versão nova espera até o app mandar assumir (src/features/atualizacao),
+// na hora em que recarregar não perde o que a pessoa está escrevendo.
+self.addEventListener('message', (evento) => {
+  if (evento.data?.tipo === 'assumir') void self.skipWaiting();
+});
+
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 

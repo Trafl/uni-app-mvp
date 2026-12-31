@@ -1,6 +1,8 @@
 import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { iniciarAtualizacao } from './features/atualizacao/atualizacao';
+import { AvisoVersao } from './features/atualizacao/AvisoVersao';
 import { aplicarAparencia, lerAparenciaLocal } from './features/aparencia/aparencia';
 import './ui/tokens.css';
 import './ui/eras.css';
@@ -21,6 +23,9 @@ const naAmostra = PaginaAmostra !== null && window.location.pathname === '/amost
 // Era e modo sóbrio (UI.9): a cópia local vale até a preferência do banco chegar.
 aplicarAparencia(lerAparenciaLocal());
 
+// Service worker e troca de versão (F21.5): só no app montado; no desenvolvimento não há o que trocar.
+if (import.meta.env.PROD) iniciarAtualizacao();
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {naAmostra && PaginaAmostra ? (
@@ -28,7 +33,10 @@ createRoot(document.getElementById('root')!).render(
         <PaginaAmostra />
       </Suspense>
     ) : (
-      <App />
+      <>
+        <App />
+        <AvisoVersao />
+      </>
     )}
   </StrictMode>,
 );

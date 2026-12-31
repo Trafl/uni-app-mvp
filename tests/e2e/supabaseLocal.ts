@@ -1,3 +1,4 @@
+import type { BrowserContext } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -145,4 +146,14 @@ export async function garantirUsuarioTeste(email: string): Promise<void> {
   if (!resposta.ok && resposta.status !== 422 && resposta.status !== 400) {
     throw new Error(`Cadastro de teste falhou para ${email} (${resposta.status}).`);
   }
+}
+
+/**
+ * O servidor guarda as mensagens do chat por 12 horas (F21.2): sem isto, o que uma rodada
+ * anterior deixou aparece junto com as desta. As mensagens ao vivo não mudam.
+ */
+export async function semMensagensGuardadas(contexto: BrowserContext): Promise<void> {
+  await contexto.route('**/rest/v1/mensagens_chat?*', (rota) =>
+    rota.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: [] }),
+  );
 }

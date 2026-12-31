@@ -3,6 +3,7 @@ import {
   chaveSessao,
   envLocal,
   garantirPcAtivo,
+  semMensagensGuardadas,
   sessaoLocal,
 } from './supabaseLocal';
 import { irPara } from './navegacao';
@@ -104,6 +105,7 @@ test('chat da mesa: mensagem chega ao outro usuário em tempo real', async ({
 });
 
 async function entrarComo(page: Page, email: string) {
+  await semMensagensGuardadas(page.context());
   const sessao = await sessaoLocal(email);
   await page.addInitScript(
     ({ chave, valor }) => window.localStorage.setItem(chave, JSON.stringify(valor)),

@@ -971,6 +971,7 @@ Visibilidade do seletor:
 - **Segurança:** permissões aplicadas no banco (RLS), com testes automatizados para cada papel. Bucket de imagens privado, validação de formato no navegador e no servidor, e markdown sem HTML embutido.
 - **Imagens:** ajustadas no navegador antes do envio. Carregadas sob demanda, com miniaturas nas listas e versão em alta na abertura do documento.
 - **Offline:** o service worker faz cache do shell do app. As fichas, a lore, as notas, os conhecimentos e as imagens já carregadas ficam disponíveis sem internet. O histórico do chat fica no aparelho.
+- **Atualização do app (F21.5):** a versão nova baixa em segundo plano e entra sozinha ao abrir o app ou depois de 3 segundos fora da tela. O app procura ao abrir, ao voltar para a tela e de hora em hora. Com campo mudado e não salvo, ou com uma janela aberta, ele não troca: mostra o aviso "Versão nova disponível", com o botão Atualizar. A aba Sistema mostra a data e o código da versão, gravados ao montar o app.
 - **PWA:** instalável na tela inicial, com abertura rápida pelo cache.
 - **Mobile first:** layout pensado para celular, com compatibilidade para PC. Os controles de toque têm tamanho adequado para uso com o dedo. Textos com imagens quebram bem em telas estreitas.
 - **Desempenho:** a lore e as fichas são carregadas sob demanda, para que o app abra rápido mesmo com muitos documentos.
@@ -1208,6 +1209,7 @@ Para evitar confusão, cada tipo de informação tem regra própria:
 125. **Fora das contas do app:** o bônus de sacrifício de maestria.
 126. **Facções (mestre, 29/12/2026):** aparecem sozinhas conforme o conteúdo é liberado, e o mestre pode deixar uma ligação secreta. O campo Solar ou Lunar da ficha passa a se chamar "Ascensão".
 127. **Mensagem do chat com o app fechado (dono, 29/12/2026):** o servidor guarda cada mensagem por 12 horas, só para entregá-la a quem estava fora. O histórico de 2 dias continua no aparelho (9.2).
+128. **Atualização do app (dono, 30/12/2026):** automática, com aviso só quando houver texto não salvo (13).
 
 ### 16.2 Pontos a confirmar
 
