@@ -1031,5 +1031,5 @@ Pedido do dono em 28/12/2026, feito no mesmo dia por decisão dele, enquanto o m
   - *Decisão do dono (30/12/2026):* troca automática, com aviso só quando houver texto não salvo. Modelo `design/modelos/atualizacao.html` aprovado no mesmo dia.
   - *Situação:* implementada na branch `feature/f21-5-atualizacao-automatica`, em `src/features/atualizacao/`, `src/sw.js` e `vite.config.ts`. Não mexe no banco. Diferença do modelo: na aba Chat, o aviso sobe para não cobrir o campo de mensagem.
   - *Limite:* quem tem o app anterior precisa fechá-lo por completo e abrir de novo, uma vez. Depois da troca, o app volta à aba inicial.
-  - *Checks (30/12/2026):* tipos sem erro; `npm test` 697/697; `tests/e2e/atualizacao.spec.ts` (4), com troca real de versão num servidor próprio.
+  - *Checks (30/12/2026):* tipos sem erro; `npm test` 697/697; `tests/e2e/atualizacao.spec.ts` (4), com troca real de versão num servidor próprio. E2E completo com 161 de 165: três testes do Chat, que viam mensagens da rodada anterior, foram isolados e passam; o LCP da ficha oscila em volta do limite de 2,5 s com e sem a mudança (medianas de 2,06 s e 2,15 s, seis medições de cada).
   - *Pronto quando:* uma publicação nova chega ao celular sem reinstalar; o dono validou no aparelho.
