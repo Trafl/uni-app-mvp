@@ -6,7 +6,8 @@ import { EfeitosEquipamento } from '../itens/EfeitosEquipamento';
 import { DescricaoItem } from '../itens/DescricaoItem';
 import '../itens/Itens.css';
 
-// Equipamentos ativos em leitura na aba Ficha (spec 6.10 e 5.13).
+// Equipamentos ativos em leitura na aba Ficha (spec 6.10 e 5.13), com o ícone
+// de cada um (F21.4), do modelo aprovado design/modelos/equipamentos-ficha.html.
 export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
   const [equipamentos, setEquipamentos] = useState<ItemFicha[] | null>(null);
 
@@ -55,20 +56,35 @@ export function EquipamentosAtivos({ personagemId }: { personagemId: string }) {
       <ul className="aba-itens__lista">
         {equipamentos.map((item) => (
           <li key={item.id} className="aba-itens__item">
-            <h4>{item.nome}</h4>
-            <p className="aba-itens__detalhes">
-              {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
-              {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
-            </p>
-            <EfeitosEquipamento
-              itemId={item.id}
-              nomeItem={item.nome}
-              atributoDano={item.atributo_dano}
-              efeitos={item.efeitos}
-              textoBonus={item.bonus}
-              podeEditar={false}
-              aoMudar={() => {}}
-            />
+            <div className="equipamento-ativo">
+              {item.imagem?.url ? (
+                <span className="equipamento-ativo__quadro">
+                  <img src={item.imagem.url} alt={`Ícone de ${item.nome}`} />
+                </span>
+              ) : (
+                <span className="equipamento-ativo__quadro equipamento-ativo__quadro--vazio">
+                  <IconePixel nome="equipamento" tamanho={48} familia="lua" />
+                </span>
+              )}
+              <div className="equipamento-ativo__texto">
+                <h4>{item.nome}</h4>
+                {(item.dado_arma || item.bonus.trim() !== '') && (
+                  <p className="aba-itens__detalhes">
+                    {item.dado_arma && <span>Dado: {item.dado_arma}</span>}
+                    {item.bonus.trim() !== '' && <span>Bônus: {item.bonus}</span>}
+                  </p>
+                )}
+                <EfeitosEquipamento
+                  itemId={item.id}
+                  nomeItem={item.nome}
+                  atributoDano={item.atributo_dano}
+                  efeitos={item.efeitos}
+                  textoBonus={item.bonus}
+                  podeEditar={false}
+                  aoMudar={() => {}}
+                />
+              </div>
+            </div>
             <DescricaoItem>{item.descricao_md}</DescricaoItem>
           </li>
         ))}

@@ -122,7 +122,8 @@ A ficha tem sub-abas:
   salva** até você salvar ou descartar; o texto some ao fechar o app ou sair
   da conta.
 - **Itens:** itens e equipamentos da ficha, com a descrição de cada um à
-  vista: é nela que costuma estar o poder especial.
+  vista: é nela que costuma estar o poder especial. Os equipamentos ativos
+  mostram também o ícone; sem imagem, aparece uma armadura apagada.
 - **Anotações:** anotações, seções com entradas e **Citado em** (onde
   a ficha é mencionada).
 
